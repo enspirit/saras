@@ -7,6 +7,8 @@ description: >-
   of a box or a board as searched, named by the view and never one by one.
 input: SelectionSorted
 output: SelectionDone
+# What each mailbox and each board counts of the emails to handle changes with them.
+controls: [mailboxes, boards, emails]
 
 # What "all of a view" names is decided by each example that asks for it: the
 # clauses below are decided for emails ticked.
@@ -170,12 +172,6 @@ counterexamples:
     for: emails are named, those ticked, each by its number, or all of a view
     given: test/base, as member
     input: { selection: {}, status: ignored }
-    then: 400 emails.selectionInvalid
-
-  - when: no selection is given
-    for: emails are named, those ticked, each by its number, or all of a view
-    given: test/base, as member
-    input: { status: ignored }
     then: 400 emails.selectionInvalid
 
   - when: five hundred and one emails are ticked
