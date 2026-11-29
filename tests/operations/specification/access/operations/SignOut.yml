@@ -19,5 +19,5 @@ examples:
     given: test/base, as member
     then: 200
     and:
-      - their other browser stays signed in: seenBy.member.me.email == old.me.email
+      - their other browser stays signed in: seenBy.memberElsewhere.me.email == old.me.email
       - nobody else is signed out: seenBy.admin.me != null

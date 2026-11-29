@@ -36,11 +36,18 @@ const configure: Configure = ({ env, dbagent, noKeyHeld }) => {
     // saras counts wrong guesses by origin, and is told the origin by its proxy.
     originHeader: 'x-forwarded-for',
 
-    // Somebody signs in with their address and their password, or, the software, with its token as a header
-    // of every call (the scheme world.yml names). No second factor in this stack.
+    // Somebody is signed in by the session the seed holds for them (the token world.yml names),
+    // which costs no call; by their address and their password where they have no such session,
+    // on another browser say; or, the software, by its token as a header of every call (the
+    // scheme world.yml names). No second factor in this stack.
     signIn: async (browser, actor, name) => {
       if (actor.scheme === 'bearer') {
         browser.header('authorization', `Bearer ${env('SOFTWARE_TOKEN')}`);
+        return;
+      }
+      // Where the Background holds no session of that token, they are simply not signed in.
+      if (typeof actor.session === 'string') {
+        browser.cookie('sid', actor.session);
         return;
       }
       const { email, password } = actor as { email: string; password: string };
