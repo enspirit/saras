@@ -7,7 +7,6 @@ description: >-
 input: MailboxByServers
 output: MailboxConnected
 # A member is told with the number of mailboxes they connected.
-controls: [members, mailboxes, emails]
 
 DomPre:
   - (x) the organisation has no mailbox for this address: >-
@@ -38,7 +37,7 @@ ReqPost:
       let made = mailbox(output.id)
       in count(mailboxes) == count(old.mailboxes) + 1 && made.canManage && made.folder == null && made.folderName == ''
   - (+) the credentials are kept sealed: >-
-      any(db.accounts, a ~> a.id == output.id && !isBlank(a.config_enc | '') && !contains(a.config_enc, input.password))
+      any(db.mailboxes, a ~> a.id == output.id && !isBlank(a.config_enc | '') && !contains(a.config_enc, input.password))
   - (x) only an administrator's mailbox is shared, and only when asked: >-
       mailbox(output.id).shared == (old.administrator && (input.shared | false))
   - (x) it shows the name given: >-
@@ -47,7 +46,6 @@ ReqPost:
       let made = mailbox(output.id)
       in emails == old.emails
         && made != null && made.lastSyncAt == null && made.lastError == null && made.todo == 0
-  - (x) the mailboxes there were are as they were: among(old.mailboxes, mailboxes)
 
 examples:
   - when: an administrator connects a mailbox for the organisation

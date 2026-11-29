@@ -17,7 +17,6 @@ ReqPre:
   - (x) not the pre-configured attribute, "Stands in": input.key != 'status'
 ReqPost:
   - (x) no other attribute is gone: output.ok && count(attributes) == count(old.attributes) - 1
-  - (x) the other attributes are as they were: among(withoutKey(old.attributes, input.key), attributes)
   - (x) the values emails had for it are left behind: emails == old.emails
   # Its header says "boards that filtered on it no longer do": they still do, and count the same emails.
   - (x) boards and prompts that named it are left as they were: boards == old.boards && prompts == old.prompts
@@ -31,7 +30,7 @@ examples:
       - Stands in, Priority and Who are left: keys(attributes) == ['status', '1001', '1003']
       - no member sees it any more: "!seenBy.member.hasAttribute('1002')"
       - the six emails that had a topic are still told with it: >-
-          count(valued(emails.emails, '1002')) == 6
+          count(valued(emails, '1002')) == 6
       - the board Billing still filters on it, and shows the same three emails: >-
           board(1001).count == 3 && fetch(board(1001).filter.attributes, '1002') == ['1']
       - the prompt Quote still says it suits its second value: >-

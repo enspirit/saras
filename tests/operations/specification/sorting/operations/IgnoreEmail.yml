@@ -6,8 +6,8 @@ description: >-
   which of the three corrections of the sorting it is.
 input: Ignored
 output: Done
-# What each mailbox and each board counts of the emails to handle changes with them.
-controls: [mailboxes, boards, emails]
+# Where that email stands, and whose verdict that is. What each mailbox, each box and each board
+# counts of the emails changes with them.
 
 DomPre:
   - (x) the email is not replied
@@ -18,9 +18,6 @@ ReqPre:
   - (x) the requester may use its mailbox
 ReqPost:
   - (x) the verdict is recorded as the member's
-  - (x) nothing else of the email changes
-  - (+) the reason it was sorted for stays
-  - (x) every other email is as it was
   - (x) another organisation is told nothing of it
 
 examples:
@@ -31,7 +28,7 @@ examples:
     and:
       - it was to handle, as nobody's verdict: old.sorted(1002, 'needs_reply', 'none')
       - the boxes count it where it stands: >-
-          emails.counts == merge(old.emails.counts, {todo: old.emails.counts.todo - 1, ignored: old.emails.counts.ignored + 1})
+          boxes == merge(old.boxes, {todo: old.boxes.todo - 1, ignored: old.boxes.ignored + 1})
       - a colleague sees it so: seenBy.admin.emails == emails
 
   - when: an administrator ignores an email a rule said needs no reply
@@ -41,7 +38,7 @@ examples:
     and:
       - it needed no reply, by a rule: old.sorted(1019, 'no_reply', 'rule')
       - (+) the rule had said why: "!isBlank(withId(db.emails, 1019).triage_reason)"
-      - the boxes count it where it stands: emails.counts.none == 6 && emails.counts.ignored == 2
+      - the boxes count it where it stands: boxes.none == 6 && boxes.ignored == 2
 
   # Deviation 5 of doc/2-deviations.md: where the email stands is not checked.
   - when: an administrator ignores an email a member had already ignored

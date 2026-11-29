@@ -1,5 +1,6 @@
-// FetchMailbox, asked by a member — see fetch-mailbox.ts for what fetching does. The same
-// happens on the server's own clock for every mailbox that watches a folder.
+// FetchMailboxNow — a member has a mailbox fetched, and waits for it: see fetch-mailbox.ts for
+// what fetching does, which the software does of a mailbox that is to be fetched, and on its
+// clock.
 //
 //   ReqPre   the member may use the mailbox
 import { mailboxFor } from '../state/mailboxes.ts';

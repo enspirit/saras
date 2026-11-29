@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/enspirit/emb/refs/heads/master/src/config/schema.json#/definitions/ComponentConfig
+description: The language model of the stack, as saras calls it — a stand-in for OpenRouter that answers deterministically
+
+resources:
+  image:
+    type: 'docker/image'
+    # Not published: a stand-in in a registry next to the product is a
+    # stand-in somebody eventually deploys.
+    publish: false
+
+flavors:
+  dev:
+    patches:
+      - path: /resources/image/rebuildTrigger
+        op: add
+        value:
+          strategy: watch-paths
+          paths:
+            - world/llm/Dockerfile
+            - world/llm/server.ts
+
+# Runs on the host and execs into the container: its image has what the request
+# needs, and nothing of a shell is required.
+tasks:
+  requests:
+    description: What it was sent — when, whether it was authorised, the model, and the subject of the email it was asked about
+    executors:
+      - local
+    script: | # shell
+      cd ../.. && docker compose exec -T llm node -e "
+        const requests = await (await fetch('http://127.0.0.1:8080/api/v1/requests')).json();
+        for (const r of requests) console.log(r.at, '|', r.authorized ? 'authorised' : 'refused', '|', r.body.model, '|', (r.body.messages.map((m) => m.content.match(/^Subject: (.*)$/m)?.[1]).find(Boolean) || ''));
+        console.log(requests.length + ' request(s)');"
+
+  forget:
+    description: Forget every request it was sent
+    executors:
+      - local
+    script: | # shell
+      cd ../.. && docker compose exec -T llm node -e "
+        const answer = await fetch('http://127.0.0.1:8080/api/v1/requests', { method: 'DELETE' });
+        if (!answer.ok) { console.error('llm answered ' + answer.status); process.exit(1); }"

@@ -1,16 +1,16 @@
-// PrepareProposals — when the organisation asked for it, the backend writes a proposal for
-// each email to handle that has none, without anyone asking.
+// PrepareProposals — the software writes a proposal for each email to handle that has none. It is
+// performed by the software, never by a person: a fetch triggers it when the organisation writes at
+// fetch, and a member's request asks for it at any time (prepare-proposals-now.ts).
 //
 //   DomPre   emails to handle, with content and no proposal
 //   DomPost  each has a proposal
-//   ReqPre   the organisation has proposals written at fetch
-//            a key is in force for the organisation
+//   ReqPre   a key is in force for the organisation
 //            the organisation has a prompt
 //   ReqPost  written with the prompt that suits the email best by its attributes, else the organisation's first
 //            with the organisation's key and model; as the mailbox's owner: their signature and past corrections
-//            at most MAX_PREPARED per fetch, most recent first
+//            at most MAX_PREPARED per run, most recent first
 //            when the organisation has them filed in the mailbox, each is then filed: FileProposalAsDraft
-//   ReqTrig  part of every fetch, after sorting
+//   ReqTrig  after the sorting of a fetch, when the organisation writes at fetch; and when a member asks
 import { errorMessage } from '../../tooling/errors.ts';
 import { LlmError } from '../../tooling/llm/openrouter.ts';
 import { buildPromptMessages } from '../computations/llm-prompts.ts';
@@ -23,6 +23,7 @@ import type { UserRow } from '../model/member.ts';
 import type { OrganizationRow } from '../model/organization.ts';
 import { promptToPrepareWith } from '../computations/replying.ts';
 import { emailsAwaitingProposal } from '../state/emails.ts';
+import { memberById, organizationById } from '../state/members.ts';
 import { valuesOf } from '../computations/prompt-affinity.ts';
 import { lessonsFor, promptsWithAffinity } from '../state/prompts.ts';
 import type { Reach } from '../world.ts';
@@ -35,7 +36,6 @@ const MAX_PREPARED = 10;
 /** Returns what went wrong, if anything: a fetch records it on the mailbox. */
 export async function prepareProposals(world: Reach, mailbox: AccountRow, organization: OrganizationRow, owner: UserRow): Promise<ServerProblem | null> {
   const { db } = world;
-  if (organization.automation === 'none') return null;
   const settings = llmSettings(organization, world);
   const prompts = await promptsWithAffinity(db, organization.id);
   if (!settings.apiKey || !prompts.length) return null;
@@ -52,3 +52,7 @@ export async function prepareProposals(world: Reach, mailbox: AccountRow, organi
     return e instanceof LlmError ? e.problem : problem('sync.prepareFailed', { detail: errorMessage(e) });
   }
 }
+
+/** What the software writes for a mailbox, as its owner: the organisation and the owner are read here. */
+export const prepareProposalsOf = async (world: Reach, mailbox: AccountRow): Promise<ServerProblem | null> =>
+  prepareProposals(world, mailbox, await organizationById(world.db, mailbox.org_id), await memberById(world.db, mailbox.user_id));

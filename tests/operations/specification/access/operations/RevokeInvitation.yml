@@ -18,14 +18,9 @@ ReqPre:
 ReqPost:
   - (+) its link opens nothing any more - nothing is kept of it: >-
       !old.seesInvitation(input.id) || withId(db.invitations, input.id) == null
-  - (x) the other invitations of the organisation are as they were: >-
-      invitations == without(old.invitations, input.id)
   - (x) nothing else is revoked - no invitation of another organisation: >-
       seenBy.coadmin.invitations == (if old.seesInvitation(input.id)
         then without(old.seenBy.coadmin.invitations, input.id) else old.seenBy.coadmin.invitations)
-  - (+) of all the invitations there are, that one at most is gone, and the others are as they were: >-
-      count(old.db.invitations) - count(db.invitations) == (if old.seesInvitation(input.id) then 1 else 0)
-      && among(db.invitations, old.db.invitations)
   - (x) nobody stops being a member: members == old.members
 
 examples:

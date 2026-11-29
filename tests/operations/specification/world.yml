@@ -5,37 +5,62 @@ description: |
   Who may call in a case, and what they hold that no route tells: the people of Atelier Nord and
   one of another organisation, each the agent they are and what they sign in with, and the links
   the seed planted, an invitation and a new password. One password opens every account, and
-  nothing but a seed.
+  nothing but a seed; each is signed in by a session the seed holds for them, and two of them
+  are also somebody on another browser, who signed in with that password.
 
 # The people of the Background test/base (backgrounds/base.ts): who each is,
 # the agent they are, and what they sign in with. One password for all, and it
 # opens nothing but a seed. `world.actors.<name>` is what one signs in with.
+#
+# Each is signed in by a session the seed holds for them, under the token said
+# here (software/storage/data/test/base/after_seeding.sql): the suite gives
+# their browser its cookie, and no case pays for a sign-in but those that are
+# one. The password is what SignIn, ChangePassword and the like are given.
 actors:
   - name: admin
     description: Ada, an administrator of Atelier Nord.
     is: Administrator
-    with: { email: ada@atelier.example, password: a-password-for-the-tests }
+    with: { email: ada@atelier.example, password: a-password-for-the-tests, session: the-session-of-ada }
 
   - name: coadmin
     description: Ines, the other administrator of Atelier Nord.
     is: Administrator
-    with: { email: ines@atelier.example, password: a-password-for-the-tests }
+    with: { email: ines@atelier.example, password: a-password-for-the-tests, session: the-session-of-ines }
 
   - name: member
     description: Milo, a member of Atelier Nord who is not an administrator.
     is: Member
-    with: { email: milo@atelier.example, password: a-password-for-the-tests }
+    with: { email: milo@atelier.example, password: a-password-for-the-tests, session: the-session-of-milo }
 
   - name: outsider
     description: >-
       Otto, the only member of Bureau Sud, and so its administrator: he is
       nothing to Atelier Nord.
     is: Administrator
-    with: { email: otto@bureau.example, password: a-password-for-the-tests }
+    with: { email: otto@bureau.example, password: a-password-for-the-tests, session: the-session-of-otto }
+
+  # The same people on another browser, where each signed in with their password: a session of
+  # its own, which an operation of the first browser closes or leaves open.
+  - name: adminElsewhere
+    description: Ada again, on another browser.
+    is: Administrator
+    with: { email: ada@atelier.example, password: a-password-for-the-tests }
+
+  - name: memberElsewhere
+    description: Milo again, on another browser.
+    is: Member
+    with: { email: milo@atelier.example, password: a-password-for-the-tests }
 
   - name: visitor
     description: Nobody is signed in.
     is: Visitor
+
+  # Not a person: the software of the server, which signs in with its token, the scheme named
+  # here; the token itself is the stack's, given to the suite by its environment.
+  - name: software
+    description: The software of the server, which calls for its own jobs with its token.
+    is: Software
+    with: { scheme: bearer }
 
 # What the server tells once and keeps as a hash: the hook of the seed
 # (software/storage/data/test/base/after_seeding.sql) gives it these.

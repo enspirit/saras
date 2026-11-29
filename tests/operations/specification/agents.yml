@@ -8,9 +8,9 @@ description: |
   - **The operator** hosts the installation: its environment, its brand, whether sign-up is
     open, the retention period, whether a second factor is required. They act in files, outside
     the running system.
-  - **The server** performs every operation on behalf of a person, and some on its own clock
-    (see the Overview). It may be several servers on one database: what is done on its own, and
-    what must not be done twice, is done by one of them at a time.
+  - **The server** performs every operation on behalf of a person, or of the software below. It
+    may be several servers on one database: what must not be done twice is done by one of them
+    at a time.
   - **The interface**, in the browser, controls what is being written before it is submitted,
     and the language in use.
   - **The mail provider** (an IMAP and SMTP server, Gmail, Microsoft 365) controls the mailbox
@@ -31,6 +31,14 @@ agents:
       Answers email: reads, writes, asks the AI, sends or files; connects and
       manages their own mailboxes; sets their own settings.
     is: Visitor
+
+  # The software of the server, on its own clock: it runs the jobs no person asks for. It calls
+  # the front door with its token alone, and no session: no person is behind what it does.
+  - name: Software
+    description: >-
+      The software of the server: it runs what the server does on its own clock,
+      expiring sessions, erasing what is past retention, fetching every watched
+      mailbox, when its clock says so or when it is asked, and nothing else.
 
   - name: Administrator
     description: >-

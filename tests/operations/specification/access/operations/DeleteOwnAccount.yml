@@ -5,8 +5,9 @@ description: >-
   A member leaves saras: their account is deleted, by themselves.
 input: Leaving
 output: Done
-# The values of a member attribute are the members.
-controls: [me, members, mailboxes, prompts, attributes, boards, emails]
+# Who leaves goes with what is theirs alone: their boards, their sessions, their links. The
+# values of a member attribute are the members, and a reply they handed over is nobody's from
+# then on.
 
 # The other administrator of Atelier Nord, who stays, tells who its members are.
 DomPre:
@@ -24,7 +25,7 @@ ReqPre:
 ReqPost:
   - (+) no account is left for their address, in any organisation, and no other is deleted: >-
       !hasAccount(world.requester.email)
-      && count(db.users) == count(old.db.users) - 1
+      && count(db.members) == count(old.db.members) - 1
   - (x) with their sessions: >-
       !seenBy.admin.signedInAs(world.requester.email) && !seenBy.member.signedInAs(world.requester.email)
   - (+) no session of theirs is left, on any browser: >-

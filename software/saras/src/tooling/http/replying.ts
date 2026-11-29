@@ -5,6 +5,7 @@ import { addressesGiven, clipped } from '../../domain/computations/given.ts';
 import { Refusal } from '../../domain/refusal.ts';
 import { checkTypos } from '../../domain/replying/check-typos.ts';
 import { fileReplyAsDraft } from '../../domain/replying/file-reply-as-draft.ts';
+import { requestProposals } from '../../domain/replying/request-proposals.ts';
 import { improveStyle } from '../../domain/replying/improve-style.ts';
 import { sendReply } from '../../domain/replying/send-reply.ts';
 import { writeWithPrompt } from '../../domain/replying/write-with-prompt.ts';
@@ -38,8 +39,12 @@ const send: Handle = async ({ world }, req, res) => void res.json({ ok: true, ..
 
 const fileAsDraft: Handle = async ({ world }, req, res) => void res.json({ ok: true, ...(await fileReplyAsDraft(world, actorOf(req), replyGiven(req))) });
 
+/** A member asks for the proposals of a mailbox now: the software writes them, as the mailbox's owner. */
+const request: Handle = async ({ world }, req, res) => void res.json({ error: await requestProposals(world, actorOf(req), req.params.id) });
+
 export const REPLYING: Route[] = [
   { method: 'post', path: '/emails/:id/assist', handle: assist },
   { method: 'post', path: '/emails/:id/send', handle: send },
   { method: 'post', path: '/emails/:id/file-as-draft', handle: fileAsDraft },
+  { operation: 'RequestProposals', handle: request },
 ];

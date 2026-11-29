@@ -31,8 +31,6 @@ ReqPost:
   - (x) it is one of the organisation's own, named by its number: "!output.system && output.key != 'status'"
   - (x) the values of a choice are numbered from 1, in the order given: >-
       output.kind == 'member' || keys(output.values) == numbered(output.values)
-  - (x) the attributes there were are as they were: among(old.attributes, attributes)
-  - (x) the emails already kept have no value for it, and are as they were: emails == old.emails
   - (x) every member of the organisation sees it: >-
       world.requester.name == 'outsider' || seenBy.member.attribute(output.key) == output
   - (x) nobody of another organisation does: >-
@@ -65,7 +63,7 @@ examples:
     then: 201
     and:
       - its rule is kept as written: output.elo == input.elo && output.decidedBy == 'elo'
-      - no email already kept has a value for it: count(valued(emails.emails, '5001')) == 0
+      - no email already kept has a value for it: count(valued(emails, '5001')) == 0
 
   - when: an administrator makes an attribute whose values are the members
     given: test/base, as admin

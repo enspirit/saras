@@ -18,7 +18,6 @@ ReqPost:
   - (x) it is one board more, with this name and this filter: >-
       count(boards) == count(old.boards) + 1
       && board(output.id).name == input.name && board(output.id).filter == input.filter
-  - (x) the boards there were are as they were: among(old.boards, boards)
   - ( ) the filter is kept reduced to the attributes we know
   - ( ) a board shows each member only the emails of mailboxes they may use
 

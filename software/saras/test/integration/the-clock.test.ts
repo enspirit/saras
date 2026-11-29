@@ -2,7 +2,7 @@
 // keep the clock on one database, and a server that starts again does not start the count again.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { startClock, takesTurn, tick } from '../../src/tooling/clock.ts';
+import { runNow, startClock, takesTurn, tick } from '../../src/tooling/clock.ts';
 import type { Task } from '../../src/tooling/clock.ts';
 import type { Db } from '../../src/tooling/db.ts';
 import { startLogging } from '../../src/tooling/log.ts';
@@ -53,6 +53,19 @@ test('a task that fails is told, waits for its next turn, and keeps none of the 
   assert.deepEqual(ran, ['after-it']);
   assert.deepEqual(told.map(({ level, msg, task, error }) => ({ level, msg, task, error })), [{ level: 'error', msg: 'task failed', task: 'failing', error: 'the mail host is away' }]);
   assert.equal(await takesTurn(db, failing), false);
+});
+
+test('a task asked for runs whatever its turn was, each time it is asked; its next turn follows from the ask', async () => {
+  let runs = 0;
+  const task = hourly('asked-for', async () => void runs++);
+  await takesTurn(db, task);
+  assert.equal(await takesTurn(db, task), false, 'not due: the clock would not run it');
+  await runNow(db, task);
+  assert.equal(runs, 1);
+  assert.equal((await secondsToNext('asked-for')) > 3_500, true, 'the next turn is an hour from the ask');
+  await Promise.all([1, 2, 3].map(() => runNow(db, task)));
+  assert.equal(runs, 4, 'the asks of several servers queue on the task: each one runs it');
+  assert.equal(await takesTurn(db, task), false, 'and the clock finds it taken');
 });
 
 test('a server that starts again does not start the count again', async () => {

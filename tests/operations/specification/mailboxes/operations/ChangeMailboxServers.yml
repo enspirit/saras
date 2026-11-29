@@ -4,14 +4,17 @@ entry: PUT /api/mailboxes/:id/servers
 description: >-
   The one who manages a mailbox reached by its servers corrects them: a host
   that moved, a port, the user name, and the password if it changed too.
+  Nothing is fetched by it: the mailbox is left to be fetched, which is what
+  has the software fetch one that watches a folder (FetchMailbox).
 input: MailboxServersGiven
 output: Done
+# Its credentials, sealed; what went wrong before is forgotten, and it has no last fetch any more.
 
 DomPre:
   - ( ) the mailbox is reached as it was
 DomPost:
   - (+) what is kept to reach it is no longer what it was: >-
-      withId(db.accounts, input.id).config_enc != withId(old.db.accounts, input.id).config_enc
+      withId(db.mailboxes, input.id).config_enc != withId(old.db.mailboxes, input.id).config_enc
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use the mailbox
@@ -33,9 +36,10 @@ ReqPre:
 ReqPost:
   - (x) the same mailbox: count(mailboxes) == count(old.mailboxes)
   - (x) its last error is forgotten: mailbox(input.id).lastError == null
+  - (x) it is to be fetched anew - it has no last fetch: mailbox(input.id).lastSyncAt == null
   - ( ) a password left empty keeps the one it has
   - (+) the credentials are kept sealed: >-
-      !contains(withId(db.accounts, input.id).config_enc, input.password | 'testpass')
+      !contains(withId(db.mailboxes, input.id).config_enc, input.password | 'testpass')
   - (x) the address, the folder watched and the emails kept do not change: >-
       let b = old.mailbox(input.id), a = mailbox(input.id)
       in a.email == b.email && sameWatch(a, b) && a.todo == b.todo && emails == old.emails
@@ -45,9 +49,6 @@ ReqPost:
       in a.kind == b.kind && a.displayName == b.displayName && a.shared == b.shared && a.canManage == b.canManage
   - (x) who may use it, and who manages it, do not change: >-
       seenBy.member.onlyUses(input.id) && seenBy.coadmin.manages(input.id) && !seenBy.outsider.seesMailbox(input.id)
-ReqTrig:
-  - a mailbox that watches a folder is fetched at once
-
 examples:
   - when: an administrator names the servers by another name, leaving the password empty
     given: test/base, as admin
@@ -60,8 +61,6 @@ examples:
     then: 200
 
 counterexamples:
-  # These three come first, and are told of no mailbox: the fetch an example started
-  # may still be under way, and ends on the mailbox of the Background.
   - when: the organisation has no mailbox
     for: the requester may use the mailbox
     given: test/unconnected, as admin

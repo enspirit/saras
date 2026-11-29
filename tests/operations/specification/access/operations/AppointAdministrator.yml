@@ -6,8 +6,8 @@ description: >-
   which operation it is: `admin` here, `user` for RemoveAdministratorRole.
 input: RoleGiven
 output: Done
-# What the member is told of the mailboxes, the prompts and the boards follows their role.
-controls: [me, members, mailboxes, prompts, boards]
+# What a member is told of themselves, of the mailboxes, the prompts and the boards follows
+# their role.
 
 DomPre:
   - (x) the member named is a member of the requester's organisation
@@ -18,9 +18,6 @@ ReqPre:
   - (x) the requester is an administrator
   - (x) the role sent is administrator or user
 ReqPost:
-  - (x) nothing else of the member changes: sameButRole(member(input.id), old.member(input.id))
-  - (x) the other members are as they were: >-
-      without(members, input.id) == without(old.members, input.id)
   - (x) nobody of another organisation changes: seenBy.outsider.members == old.seenBy.outsider.members
 
 examples:

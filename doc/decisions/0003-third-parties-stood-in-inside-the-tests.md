@@ -1,5 +1,7 @@
 # 0003 — Third parties are stood in for inside the test process
 
+> **Partly superseded by [0023](0023-the-stack-has-a-stand-in-for-the-llm.md)**: the stand-in for the LLM now joins `world/`, the reversal condition below being met. The rest stands.
+
 ## Context
 
 saras talks to mail providers (IMAP, SMTP, Gmail, Microsoft Graph), to an LLM through OpenRouter, and to identity providers. No suite may talk to the real ones. The layout has a place for their stand-ins, `world/<mock>/`: a container of the stack, with one definition per endpoint.

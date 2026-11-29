@@ -1,0 +1,56 @@
+name: RequestProposals
+agent: Member
+entry: POST /api/mailboxes/:id/proposals
+description: >-
+  A member asks for the proposals of a mailbox now, whatever the organisation
+  chose for fetching: the software writes them (PrepareProposals), as the
+  mailbox's owner, for the ten most recent emails to handle that have content and
+  none yet. What went wrong is told to the member who asked; the mailbox keeps
+  none of it.
+input: MailboxNamed
+output: PreparedProposals
+
+DomPre:
+  - ( ) an email to handle has content and no proposal yet
+DomPost:
+  - (+) the software has written a proposal for each of the ten most recent such emails, and for no other: >-
+      count(db.drafts) - count(old.db.drafts) <= 10
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester may use the mailbox
+ReqPost:
+  - (+) what went wrong is told, and the mailbox keeps none of it: >-
+      mailbox(input.id).lastError == old.mailbox(input.id).lastError
+  - ( ) nothing is sent
+
+examples:
+  - when: a member asks for the proposals of a mailbox, and the organisation writes them on demand
+    given: test/proposals-waiting, as member
+    input: { id: 1001 }
+    then: 200
+    and:
+      - the model answered for each, and nothing went wrong: output.error == null
+      - (+) the ten most recent emails to handle get a proposal: count(db.drafts) == 10
+      - (+) nothing is filed, as the organisation does not file them: db.replies == old.db.replies
+
+  - when: a member asks, and the organisation files its proposals in the Drafts folder
+    given: test/files-waiting, as member
+    input: { id: 1001 }
+    then: 200
+    and:
+      - (+) the ten proposals are filed, one reply each: count(db.replies) == count(old.db.replies) + 10
+
+  - when: a member asks, and the model the organisation chose is refused by the stand-in
+    given: test/refused-waiting, as member
+    input: { id: 1001 }
+    then: 200
+    and:
+      - the refusal is told to the member, with its code: output.error.code == 'llm.noZdrProvider'
+      - (+) no proposal is written: count(db.drafts) == 0
+
+counterexamples:
+  - when: somebody of another organisation asks for the mailbox
+    for: the requester may use the mailbox
+    given: test/proposals-waiting, as outsider
+    input: { id: 1001 }
+    then: 404 mailboxes.notFound

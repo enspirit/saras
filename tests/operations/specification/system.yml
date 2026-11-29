@@ -15,36 +15,22 @@ description: |
 
   - **Getting started**: a visitor [creates the organisation](#op-CreateOrganization),
     [connects a mailbox](#op-ConnectMailboxByServers) and
-    [chooses the folder it watches](#op-ChooseWatchedFolder), [fetches it](#op-FetchMailbox),
+    [chooses the folder it watches](#op-ChooseWatchedFolder), which the software then [fetches](#op-FetchMailbox),
     [prepares the prompts](#op-EditPrompt) and [chooses when proposals are written](#op-ChooseWriting).
-  - **A fetch**: the emails that arrived are kept, each is sorted by the rules of the
-    organisation's attributes, and, where the organisation chose it, a proposal is written for
-    each email to handle, and filed in the mailbox's drafts.
+  - **A fetch**: the emails that arrived are kept, each is [sorted by the rules](#op-FetchMailbox) of
+    the organisation's attributes, and, where the organisation chose it, a
+    [proposal is written](#op-PrepareProposals) for each email to handle, and filed in the
+    mailbox's drafts.
   - **Answering**: a member [writes with a prompt](#op-WriteWithPrompt),
     [checks the typos](#op-CheckTypos) or [improves the style](#op-ImproveStyle), as often as
     they like, then [sends the reply](#op-SendReply) or [files it as a draft](#op-FileReplyAsDraft).
-
-  ## What it does on its own
-
-  No route asks for these, so no specification here says them: the server's own tests do
-  (`software/saras/test/integration/`). What must happen once is done by one server, however
-  many share the database.
-
-  - **Sorting by the rules**, at each fetch: an email just fetched has, for each attribute whose
-    rule speaks of it, that value, as the rule's. A rule that says nothing, fails or runs too long
-    leaves the attribute undecided; an email nobody sorted is to handle; a rule never marks an
-    email as replied.
-  - **Preparing proposals**, at each fetch, when the organisation's writing is at fetch: each email
-    to handle, with its content and no proposal, gets one, with the prompt that suits it best by
-    its attributes, else the organisation's first; at most ten per fetch, the most recent first.
-    It needs a key in force, as the mailbox's owner, and a prompt.
-  - **Filing a proposal as a draft**, when the writing is at fetch and filed in the mailbox: the
-    proposal just prepared is a draft in the mailbox, and the email is replied, as a draft, by the
-    mailbox's owner, the proposal not edited. Not when the email has nobody to reply to.
-  - **Expiring sessions**, every hour: a session past its date is gone.
-  - **Erasing what is past retention**, every hour, when the operator sets a retention period: of
-    an email older than it, its text and its HTML, its proposals and the texts of its replies are
-    erased; where it stood, and why a proposal was changed, are kept.
+  - **The software's own jobs**: the software, an agent like the others, runs on the server's
+    clock, or when it is asked with its token: it [expires sessions](#op-ExpireSessions),
+    [erases what is past retention](#op-ErasePastRetention),
+    [fetches every watched mailbox](#op-FetchEveryMailbox), and
+    [fetches a mailbox that is left to be fetched](#op-FetchMailbox): an operation that leaves
+    work to be done says so in the state it leaves, and that state is what triggers the software.
+    Its jobs run on one server at a time, however many share the database.
 
   ## What no specification says yet
 

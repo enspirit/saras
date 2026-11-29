@@ -7,6 +7,8 @@ description: >-
   values are fixed, because the application relies on them.
 input: AttributeChanged
 output: Attribute
+# "Stands in", which every organisation starts with, is kept as an attribute of its own once it
+# is changed; and whether automated mail is set aside first follows who decides it.
 
 DomPre:
   - (x) an attribute of the organisation
@@ -49,7 +51,6 @@ ReqPost:
   - '(x) "Stands in", given no rule, tells the automated-mail rule again': >-
       !output.system || !isBlank(input.elo | '') || !isBlank(output.elo)
   - (x) the organisation has the same attributes, in the same order: keys(attributes) == keys(old.attributes)
-  - (x) the other attributes are as they were: among(withoutKey(old.attributes, input.key), attributes)
   - (x) emails already kept stay as they were sorted: emails == old.emails
   - '(x) only "Stands in" changes what a member is told of their organisation': >-
       input.key == 'status' || me == old.me
@@ -81,7 +82,7 @@ examples:
     then: 200
     and:
       - it is decided by this rule: output.decidedBy == 'elo' && output.elo == input.elo
-      - no email already kept is given a priority: count(valued(emails.emails, '1001')) == 0
+      - no email already kept is given a priority: count(valued(emails, '1001')) == 0
 
   - when: an administrator leaves the topic to nobody, and renames a value
     given: test/base, as admin
@@ -90,7 +91,7 @@ examples:
     and:
       - its rule is gone: output.decidedBy == 'nobody' && output.elo == ''
       - the six emails its rule had decided keep their value, by its key: >-
-          count(filter(emails.emails, e ~> valueFor(e, '1002').source == 'rule')) == 6
+          count(filter(emails, e ~> valueFor(e, '1002').source == 'rule')) == 6
 
   - when: an administrator makes Who a choice
     given: test/base, as admin

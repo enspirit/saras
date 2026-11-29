@@ -21,14 +21,8 @@ ReqPost:
   - ( ) replies already sent are not changed
   - (x) every member who may use it is told the new name: >-
       seenBy.member.mailbox(input.id).displayName == trim(input.displayName | '')
-  - (x) nothing else of the mailbox changes: >-
-      let b = old.mailbox(input.id), a = mailbox(input.id)
-      in a.kind == b.kind && a.email == b.email && a.shared == b.shared && a.canManage == b.canManage
-        && sameWatch(a, b)
-        && a.lastSyncAt == b.lastSyncAt && a.lastError == b.lastError && a.todo == b.todo
   - (+) nothing of its credentials changes: >-
-      withId(db.accounts, input.id).config_enc == withId(old.db.accounts, input.id).config_enc
-  - (x) the emails kept are as they were: emails == old.emails
+      withId(db.mailboxes, input.id).config_enc == withId(old.db.mailboxes, input.id).config_enc
 
 examples:
   - when: an administrator renames the shared mailbox

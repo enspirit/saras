@@ -6,6 +6,7 @@ description: >-
   before anything else looks at it.
 input: AutomatedSetAside
 output: Done
+# Who decides "Stands in" follows it.
 
 DomPre:
   - ( ) automated mail is set aside first, or not, as it was

@@ -9,6 +9,7 @@
 - **IMAP on `127.0.0.1:1143`** and **SMTP on `127.0.0.1:1025`**, *as saras sees them*: the container runs in the network of the saras container, and listens on its loopback. User `testuser`, password `testpass`, no TLS. The address of the mailbox is `me@corp.example`.
 - **Its content**: an inbox of twenty emails in English and in French — requests for quotes, invoices, problems, meetings, and the newsletters, notifications and automatic replies around them ([`emails.ts`](emails.ts)) — each dated from the moment the server starts; a `Sent` and a `Drafts` folder, empty.
 - **What it was given to send**, in its log: `emb logs mailbox`.
+- **`POST /put-back`**, on the port `MAILBOX_PUT_BACK_PORT` names, where one is named and there only: the mailbox is as it starts again, its inbox of twenty emails dated from that moment, `Sent` and `Drafts` empty, its messages numbered anew. Answered `204`; anything else asked there is `404`. The stack under the suites names `1180` ([`docker-compose.test.yml`](../../docker-compose.test.yml)), which the operations suite reaches as `http://saras:1180`, in the network the mailbox shares with saras: it asks before each case, as it has the database put in a seed ([decision 0025](../../doc/decisions/0025-the-mailbox-of-the-stack-is-put-back-before-each-case.md)). No other stack names one.
 
 It is connected to the demo organisation by `emb run demo` ([`bin/demo`](../../bin/demo)), which makes the container anew first: it keeps nothing, so that puts the mailbox back as it was.
 
@@ -25,13 +26,13 @@ Not Gmail and not Microsoft Graph, which saras reaches through their own APIs.
 ## Must not
 
 1. **Send anything.**
-2. **Be reached from anywhere but saras**: it listens on the loopback of the network it shares with it, and publishes no port.
+2. **Give or take mail from anywhere but saras**: IMAP and SMTP listen on the loopback of the network it shares with it. Where it is asked to be put back, that is all the port takes, and it tells nothing. It publishes no port.
 3. **Be published or deployed**: `publish: false`.
-4. **Keep anything**: what was sent, filed or flagged is forgotten when the container is made anew.
+4. **Keep anything**: what was sent, filed or flagged is forgotten when the container is made anew, and when it is put back.
 
 ## Harness
 
-None of its own. `emb run demo` fails when saras cannot connect it or fetches nothing from it, and CI runs it.
+None of its own. `emb run demo` fails when saras cannot connect it or fetches nothing from it, and CI runs it. That it is put back is held by the operations suite, three cases of which fail on a mailbox an earlier case has used.
 
 ## Status
 
@@ -39,4 +40,5 @@ None of its own. `emb run demo` fails when saras cannot connect it or fetches no
 
 - **Why it shares the network of saras** rather than being a service beside it is [decision 0005](../../doc/decisions/0005-the-mailbox-of-the-stack-is-local-to-saras.md). One consequence to know: when the saras container alone is made anew (`emb up saras`), the mailbox is left in the network of the old one, until the next `emb up` or `emb run demo`.
 - The server is a second copy of what `software/saras/test/support/mailbox.ts` sets up for the tests, which need a mailbox of their own per test.
-- [`tests/operations`](../../tests/operations/) specifies the operations on mailboxes against it. A seed does not put it back: what a case hands it stays until the container is made anew.
+- [`tests/operations`](../../tests/operations/) specifies the operations on mailboxes against it, and has it put back before each case. It has one state to be put back to: a Background cannot ask for another mailbox, a second one, or one with other emails.
+- A connection saras holds open while the mailbox is put back keeps the folder it had selected: saras opens one per operation, and the suite waits for the server to be at rest before a case.

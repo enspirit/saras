@@ -1,6 +1,6 @@
 # opspicy — what saras asks of it
 
-[opspicy](https://github.com/enspirit/opspicy), taken as the image `enspirit/opspicy:0.3.1` ([decision 0020](../decisions/0020-opspicy-is-a-project-of-its-own.md)). How an entry is written: [`README.md`](README.md).
+[opspicy](https://github.com/enspirit/opspicy), taken as the image `enspirit/opspicy:0.4.0` ([decision 0020](../decisions/0020-opspicy-is-a-project-of-its-own.md)). How an entry is written: [`README.md`](README.md).
 
 ## O1 — Counterexamples made from the input type, on demand
 
@@ -45,3 +45,43 @@
 **What is asked.** `changed()` (`src/judging.ts`) names a state seen by somebody as the state itself is named: `seenBy.member.me`, then `me`.
 
 **What saras changes once it is there.** `OPSPICY_IMAGE` names 0.3.1: done, and nothing else was needed.
+
+## O5 — A browser signs in by a header as well as by its cookies
+
+**Status**: released, in 0.3.2.
+
+**What saras needs.** The software of the server calls its own jobs with a bearer token (decision 0022). A browser of opspicy kept cookies and an origin, and sent nothing else, so no case could be signed in as the software.
+
+**What is asked.** `Browser.header(name, value)`: a header sent with every call, replacing one of the same name, set by a configuration's `signIn`, so that a scheme other than the cookies is a configuration's and not a suite's. A run is told of what a call sent and answered, never of what it was signed with (`test/auth-schemes.test.ts`).
+
+**What saras changes once it is there.** Done: `OPSPICY_IMAGE` names 0.4.0, which has it; the suite's `config.ts` signs the `bearer` scheme in with `browser.header`, and `world.yml` names the scheme.
+
+## O6 — The state is its state variables, whatever shows them
+
+**Status**: released, in 0.4.0, without its part on what an operation controls: 0.4.0 removed `controls` and `monitors`, and nothing says what an operation changes any more. The suite was upgraded by `opspicy upgrade`, and its clauses that said that nothing else moved went with it ([decision 0024](../decisions/0024-what-an-operation-controls-says-that-nothing-else-moved.md)).
+
+**What saras needs.** `state.yml` said the routes of the state and, apart, the relations of the database: `boards` and `db.boards`, `members` and `db.users`, `mailboxes` and `db.accounts` were two sources of state each, where saras keeps one. What an operation controlled was a list of routes, `controls: [mailboxes, boards, emails]`, which let it change any email where it changes one; and it was derived from what a case says as well as from the clauses. A relation was no state, so a row that changed was held against nothing.
+
+**What is asked.** One list of state variables, each with what observes it (`web`, `db`), a collection with its item (`board(id)`); a variable named as narrowly as it is read or changed (`boards`, `boards(*).count`, `board(input.id)`, `email(input.id).status`, `me.language`), a key that gives a list naming each of them; what an operation monitors and controls derived from its clauses alone; what changed told by its name and held against what the operation controls, in the database as through the front door, a column under the attribute it is (`filter_json: filter`); and the fast run asking for what a case touches.
+
+**What saras changes once it is there.** Done: `state.yml` is one list (`db.users` is `db.members`, `db.accounts` is `db.mailboxes`, the emails and what each box counts are two states of one route); the functions that read one item are the items of their states; and `opspicy upgrade` took the `controls` of the operations out. `OPSPICY_IMAGE` names 0.4.0, which is released.
+
+## O7 — A run that reads the database by key
+
+**Status**: idea.
+
+**What saras needs.** The complete run reads every table whole, before and after every case, to say that nothing else changed; the fast run reads nothing behind the front door. A clause marked `(+)` is therefore checked by the long run alone.
+
+**What is asked.** A run between the two: every clause, `(+)` included, with each case observing what it reads, the database selecting the rows of those keys, which opspicy 0.4.0 can do and no run asks of it. It says nothing of what else changed, and nothing says it any more.
+
+**What saras changes once it is there.** A task beside `FAST=yes`, for the clauses that read the database while an operation is being written.
+
+## O8 — What triggers an operation says its formaldef
+
+**Status**: released, in 0.4.0.
+
+**What saras needs.** An operation that leaves work to be done leaves a state that says so, and another operation, the software's, does it ([decision 0027](../decisions/0027-what-is-left-to-be-done-is-in-the-state.md)). That the postcondition of the first implies what triggers the second is only there to read when both are said in the same state variables, and opspicy did not read a `ReqTrig` that had a formaldef.
+
+**What is asked.** A `ReqTrig` may say its formaldef, of the state before the operation is performed: read as a precondition is, monitored, and told. And, later, a trigger that is checked: a case of the first operation showing that the state it leaves is one the second is triggered by.
+
+**What saras changes once it is there.** Done: FetchMailbox says `mailbox(input.id).folder != null && mailbox(input.id).lastSyncAt == null`. `config.ts` says no `atRest` any more.

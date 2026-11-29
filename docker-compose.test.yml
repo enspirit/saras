@@ -25,6 +25,18 @@ services:
       - ./.env.commons
       - ./software/saras/env/devel.env
       - ./software/saras/env/test.env
+    depends_on:
+      # Its OpenRouter is the stand-in of the stack, which must be up before a fetch asks it.
+      llm:
+        condition: service_healthy
+
+  mailbox:
+    environment:
+      # A case hands the mailbox replies, drafts and flags, and the next one starts from the
+      # mailbox as it was: the suite has it put back before each case, as it has the database
+      # put in a seed. Only this stack has it listen for that (world/mailbox, decision 0025),
+      # on a port of the network it shares with saras, which this stack does not publish.
+      MAILBOX_PUT_BACK_PORT: '1180'
 
   storage:
     volumes:

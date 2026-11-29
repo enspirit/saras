@@ -11,7 +11,7 @@
 
 # The same of everybody, whoever looks: what is kept of each.
 - description: nothing of another member changes
-  formaldef: all(old.db.users, u ~> u.email == old.me.email || any(db.users, a ~> a == u))
+  formaldef: all(old.db.members, u ~> u.email == old.me.email || any(db.members, a ~> a == u))
 
 - description: nothing of another organisation changes
   formaldef: old.seenBy.outsider.me != null && seenBy.outsider.me.organization == old.seenBy.outsider.me.organization

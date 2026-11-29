@@ -10,3 +10,7 @@ ReplyGiven = { id: Int, html :? String, to :? [String], cc :? [String], proposal
 
 # What handing a reply over tells back.
 HandedOver = { ok: Bool, wasEdited: Bool }
+
+# What preparing the proposals of a mailbox tells back: what went wrong, if anything. Nothing is
+# kept of it on the mailbox: the member who asked is told.
+PreparedProposals = { error: MailboxProblem|Null }

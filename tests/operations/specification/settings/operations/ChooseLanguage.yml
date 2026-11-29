@@ -15,7 +15,6 @@ ReqPre:
 ReqPost:
   - ( ) what the server writes for them follows it
   - ( ) a tag we do not recognise is taken as English
-  - (x) nothing else of theirs changes: "me == merge(old.me, { language: me.language })"
   - (x) every other member is told of themselves what they were
   - (+) nothing of another member changes
 

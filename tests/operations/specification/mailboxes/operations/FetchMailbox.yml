@@ -1,76 +1,93 @@
 name: FetchMailbox
-agent: Member
-entry: POST /api/mailboxes/:id/fetch
+agent: Software
+entry: POST /api/software/mailboxes/:id/fetch
 description: >-
-  A member has saras bring in what arrived in the watched folder of a mailbox,
-  each email sorted by the organisation's rules. The same happens on the
-  server's own clock.
+  The software brings in what arrived in the watched folder of a mailbox, each
+  email sorted by the organisation's rules; then, where the organisation writes
+  proposals at fetch, they are written (PrepareProposals). It does so of a
+  mailbox that is to be fetched: one that watches a folder and has no last
+  fetch, as choosing its folder leaves it, and giving saras access to it again.
+  The server does it at once where it fetches on its own, which is where
+  SYNC_INTERVAL_MINUTES is not 0; the stack under the suites leaves that off,
+  and the software asks for it, with its token.
 input: MailboxNamed
 output: FetchResult
-# Each board counts the emails it shows.
-controls: [mailboxes, boards, emails]
+# Emails arrive, and the mailbox is fetched. What each mailbox, each box and each board counts of
+# the emails changes with them. Where the organisation writes proposals at fetch, the fetch
+# triggers PrepareProposals, within the call: what that one changes moves too.
 
+# The software is told nothing through the front door: what it does is seen by an administrator of
+# the organisation of the mailbox, and in the database.
 DomPre:
-  - (x) the mailbox watches a folder: "!seesMailbox(input.id) || mailbox(input.id).folder != null"
+  # Of a mailbox that is kept: of one that is not, the ReqPre says it.
+  - (x) the mailbox watches a folder: "!seenBy.admin.seesMailbox(input.id) || seenBy.admin.mailbox(input.id).folder != null"
 DomPost:
   - (x) the emails that arrived in that folder since the last fetch are kept: >-
-      count(emails.emails) == count(old.emails.emails) + output.fetched
+      count(seenBy.admin.emails) == count(old.seenBy.admin.emails) + output.fetched
 ReqPre:
-  - (x) the requester is signed in
-  - (x) the requester may use the mailbox
+  - ( ) the requester is the software, by its token
+  - (+) a mailbox of this number is kept: db.mailbox(input.id) != null
 ReqPost:
   - (+) no other email is kept, for anybody: count(db.emails) == count(old.db.emails) + output.fetched
-  - (x) each where the rules put it - to handle, unless one sets it aside: >-
-      all(emails.emails, e ~> old.seesEmail(e.id)
+  - (x) each where the rules put it - to handle, unless one sets it aside, or its proposal was filed as a draft: >-
+      all(seenBy.admin.emails, e ~> old.seenBy.admin.seesEmail(e.id)
         || (e.status == 'needs_reply' && e.triageSource == 'none')
-        || (e.status != 'needs_reply' && e.status != 'sent' && e.triageSource == 'rule'))
-  - (x) an email already kept is left as it is: among(old.emails.emails, emails.emails)
-  - ( ) no further back than the days chosen for the mailbox, and only what is unread when the mailbox says so
-  - ( ) no more at a time than the number the server is set up for, the most recent first
+        || (e.status != 'needs_reply' && e.status != 'sent' && e.triageSource == 'rule')
+        || e.replyMode == 'draft')
+  - (x) an email already kept is left as it is: among(old.seenBy.admin.emails, seenBy.admin.emails)
   - (x) how many that leaves for later fetches is told: output.toCome >= 0
   - (x) what went wrong, fetching or preparing, is told and kept as the mailbox's last error: >-
-      mailbox(input.id).lastError == output.error
-  - (x) when it was fetched is kept: >-
-      mailbox(input.id).lastSyncAt != null
-      && mailbox(input.id).lastSyncAt != old.mailbox(input.id).lastSyncAt
-  - (x) the mailbox says how many of its emails are to handle: >-
-      mailbox(input.id).todo == count(standing(emails.emails, 'needs_reply'))
-  - (x) nothing else of the mailbox changes: >-
-      let b = old.mailbox(input.id), a = mailbox(input.id)
-      in a.kind == b.kind && a.email == b.email && a.displayName == b.displayName && a.shared == b.shared && a.canManage == b.canManage
-        && sameWatch(a, b)
-  - (+) nothing of its credentials changes, and nothing kept of any other mailbox: db.accounts == old.db.accounts
+      seenBy.admin.mailbox(input.id).lastError == output.error
+  - (x) it is fetched, and no longer to be - it has a last fetch: seenBy.admin.mailbox(input.id).lastSyncAt != null
+  - (+) nothing of its credentials changes, and nothing kept of any other mailbox: >-
+      without(db.mailboxes, input.id) == without(old.db.mailboxes, input.id)
+      && db.mailbox(input.id).config_enc == old.db.mailbox(input.id).config_enc
+  - ( ) no further back than the days chosen for the mailbox, and only what is unread when the mailbox says so
   - ( ) one fetch at a time per mailbox - whoever asks meanwhile shares the one under way
   - ( ) a mailbox that watches no folder is not fetched, and says so
+
+# What ChooseWatchedFolder, RenewMailboxCredentials and ChangeMailboxServers leave a mailbox
+# in: each says that it has no last fetch, and the first that it watches a folder.
 ReqTrig:
-  - on the server's clock, for every mailbox that watches a folder
-  - when a member asks, when a folder is chosen, when a mailbox is reconnected
+  - the mailbox watches a folder, and was not fetched since it does, or since saras was given access to it again: >-
+      seenBy.admin.mailbox(input.id).folder != null && seenBy.admin.mailbox(input.id).lastSyncAt == null
 
 examples:
-  - when: a member who does not manage the mailbox has it fetched for the first time
-    given: test/unfetched, as member
+  - when: the software fetches a mailbox that watches a folder, and of which nothing was fetched yet
+    given: test/unfetched, as software
     input: { id: 1001 }
     then: 200
     and:
       - the twenty emails of the stack's inbox are brought in, and none is left for later: >-
           output.fetched == 20 && output.toCome == 0 && output.error == null
-      - nothing was kept before: count(old.emails.emails) == 0
-      - every member who may use the mailbox reads them: count(seenBy.admin.emails.emails) == 20
-      - nobody of another organisation does: count(seenBy.outsider.emails.emails) == 0
+      - nothing was kept before: count(old.seenBy.admin.emails) == 0
+      - every member who may use the mailbox reads them: count(seenBy.member.emails) == 20
+      - nobody of another organisation does: count(seenBy.outsider.emails) == 0
 
-  - when: an administrator has it fetched again, and nothing arrived since
-    given: test/base, as admin
+  - when: the software fetches a mailbox again, and nothing arrived since
+    given: test/base, as software
     input: { id: 1001 }
     then: 200
     and:
       - nothing is brought in: output.fetched == 0 && output.toCome == 0 && output.error == null
-      - what was kept is as it was: emails == old.emails
       - (+) nothing kept of an email changes, for anybody, nor the record of a reply: >-
           db.emails == old.db.emails && db.replies == old.db.replies
 
 counterexamples:
+  - when: nobody signs in, and no token is sent
+    for: the requester is the software, by its token
+    given: test/unfetched, as visitor
+    input: { id: 1001 }
+    then: 401 auth.softwareOnly
+
+  - when: a member asks, with the session of a browser and no token
+    for: the requester is the software, by its token
+    given: test/unfetched, as member
+    input: { id: 1001 }
+    then: 401 auth.softwareOnly
+
   - when: no mailbox has this number
-    for: the requester may use the mailbox
-    given: test/base, as admin
+    for: a mailbox of this number is kept
+    given: test/base, as software
     input: { id: 4242 }
     then: 404 mailboxes.notFound

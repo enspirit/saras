@@ -13,15 +13,15 @@ ReqPost:
   - (x) each email told stands in the box asked for, among the emails to handle when none we know is: >-
       ofBox(output.emails, input.box | 'todo') == output.emails
   - (x) nothing searched, every email of the box is told, as every box tells it: >-
-      !isBlank(input.search | '') || output.emails == ofBox(old.emails.emails, input.box | 'todo')
+      !isBlank(input.search | '') || output.emails == ofBox(old.emails, input.box | 'todo')
   - ( ) with a search, those that hold every word in who sent them, their subject or their text, in any case
   - (x) the most recent comes first: mostRecentFirst(output.emails)
   - (x) under a search, an email is told as every box tells it, but for its snippet: >-
       all(output.emails, e ~> let kept = old.email(e.id) in kept == merge(e, {snippet: kept.snippet}))
   - ( ) the snippet is the start of its text, or with a search its text from a little before the first word searched
-  - (x) how many emails each box holds is told, whatever is asked or searched: output.counts == old.emails.counts
+  - (x) how many emails each box holds is told, whatever is asked or searched: output.counts == old.boxes
   - (x) each box counts the emails that stand in it: >-
-      let kept = old.emails.emails
+      let kept = old.emails
       in output.counts == {
         todo: count(standing(kept, 'needs_reply')),
         none: count(standing(kept, 'no_reply')),
@@ -168,7 +168,7 @@ examples:
     then: 200
     and:
       - emails are kept, of which none is told or counted: >-
-          count(old.seenBy.admin.emails.emails) == 20 && count(output.emails) == 0 && output.counts == {todo: 0, none: 0, sent: 0, ignored: 0}
+          count(old.seenBy.admin.emails) == 20 && count(output.emails) == 0 && output.counts == {todo: 0, none: 0, sent: 0, ignored: 0}
 
   - when: somebody of another organisation searches a word of an email of this one
     given: test/base, as outsider

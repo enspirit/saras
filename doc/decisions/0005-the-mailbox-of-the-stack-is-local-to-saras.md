@@ -21,7 +21,7 @@ The access to a mailbox is sealed with the server's `APP_SECRET`, so a seed cann
 ## Consequences
 
 - The mailbox lives and dies with the saras container: made anew alone, saras leaves it in the network of the old one. `emb up` puts that right, and `emb run demo` makes the mailbox anew every time.
-- No other service of the stack can reach the mailbox. A suite that wants to read what was sent has to ask saras, or its log.
+- No other service of the stack can reach the mailbox. A suite that wants to read what was sent has to ask saras, or its log. Under the suites, one thing is asked of it from outside saras, and it is no mail: to be put back as it starts ([decision 0025](0025-the-mailbox-of-the-stack-is-put-back-before-each-case.md)).
 
 ## What would reverse this
 

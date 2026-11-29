@@ -1,10 +1,6 @@
 # What is read of who gets in, and of the invitations of the organisation, as
 # an administrator sees them at one moment.
 
-- name: invitation(id)
-  description: The invitation of this number.
-  formaldef: find(invitations | [], i ~> i.id == id)
-
 - name: invitationTo(address)
   description: >-
     The invitation to this address: an organisation has one at most.
@@ -15,7 +11,7 @@
 
 - name: account(address)
   description: The account that signs in with this address.
-  formaldef: find(db.users, u ~> u.email == address)
+  formaldef: find(db.members, u ~> u.email == address)
 
 - name: sessionsOf(id)
   description: The sessions open for the member of this number.

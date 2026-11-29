@@ -13,10 +13,10 @@ ReqPre:
 ReqPost:
   - (x) the board is told as the member sees it: among([output.board], old.boards)
   - (x) the emails it shows them are told, the most recent first: >-
-      among(ids(output.emails), ids(old.emails.emails | [])) && mostRecentFirst(output.emails)
+      among(ids(output.emails), ids(old.emails | [])) && mostRecentFirst(output.emails)
   - (x) when nothing is searched, as many as the board says, and each as its box lists it: >-
       !isBlank(input.search | '')
-      || (count(output.emails) == output.board.count && among(output.emails, old.emails.emails))
+      || (count(output.emails) == output.board.count && among(output.emails, old.emails))
   - ( ) when something is searched, only the emails that hold every word in their sender, their subject or their text
   - ( ) the 200 most recent, of the mailboxes the member may use
 
@@ -44,7 +44,7 @@ examples:
     input: { id: 1002 }
     then: 200
     and:
-      - every email, the most recent first: ids(output.emails) == ids(old.emails.emails) && count(output.emails) == 20
+      - every email, the most recent first: ids(output.emails) == ids(old.emails) && count(output.emails) == 20
 
   - when: a word is searched
     given: test/base, as admin

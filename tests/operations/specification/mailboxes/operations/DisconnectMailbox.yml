@@ -6,6 +6,8 @@ description: >-
   saras kept from it.
 input: MailboxNamed
 output: Done
+# It goes with its emails, their proposals and their replies. What each mailbox, each box and
+# each board counts of the emails changes with them.
 
 DomPre:
   - ( ) the organisation has the mailbox
@@ -18,7 +20,7 @@ ReqPre:
   - (x) the requester may use the mailbox
   - (x) the requester manages the mailbox
 ReqPost:
-  - (+) nothing of the mailbox is kept, not its credentials: withId(db.accounts, input.id) == null
+  - (+) nothing of the mailbox is kept, not its credentials: withId(db.mailboxes, input.id) == null
   - (x) its emails are gone with it: >-
       let address = old.mailbox(input.id).email
       in count(emailsOf(address)) == 0 && count(seenBy.member.emailsOf(address)) == 0
@@ -40,7 +42,7 @@ examples:
     then: 200
     and:
       - there were emails, proposals to forget: >-
-          count(old.emails.emails) == 20 && any(old.emails.emails, e ~> e.replyMode != null)
+          count(old.emails) == 20 && any(old.emails, e ~> e.replyMode != null)
       - (+) there were twenty emails in all, and a record of replies: count(old.db.emails) == 20 && count(old.db.replies) > 0
 
   - when: another administrator disconnects it

@@ -5,6 +5,8 @@ description: >-
   A visitor signs up: their team gets its own space, and they administer it.
 input: SignUp
 output: Admitted
+# An organisation is made with its first member, signed in, and with what every organisation
+# starts with: a prompt, an attribute.
 
 DomPre:
   - ( ) the organisation does not exist yet
