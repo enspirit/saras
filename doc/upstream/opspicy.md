@@ -45,3 +45,13 @@
 **What is asked.** `changed()` (`src/judging.ts`) names a state seen by somebody as the state itself is named: `seenBy.member.me`, then `me`.
 
 **What saras changes once it is there.** `OPSPICY_IMAGE` names 0.3.1: done, and nothing else was needed.
+
+## O5 — A browser signs in by a header as well as by its cookies
+
+**Status**: to file, on branch `auth-schemes` of opspicy (commit `df58cd9`, 308 tests pass), not yet released.
+
+**What saras needs.** The software of the server calls its own jobs with a bearer token (decision 0022). A browser of opspicy kept cookies and an origin, and sent nothing else, so no case could be signed in as the software.
+
+**What is asked.** `Browser.header(name, value)`: a header sent with every call, replacing one of the same name, set by a configuration's `signIn`, so that a scheme other than the cookies is a configuration's and not a suite's. A run is told of what a call sent and answered, never of what it was signed with (`test/auth-schemes.test.ts`).
+
+**What saras changes once it is there.** `OPSPICY_IMAGE` names the release that has it; the suite's `config.ts` signs the `bearer` scheme in with `browser.header`, and `world.yml` names the scheme. Until then, the suite runs on a local image of the branch.

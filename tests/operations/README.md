@@ -40,7 +40,7 @@ The fast run is the one a change inside the server must leave as it is: it knows
 | --- | --- |
 | [`specification/`](specification/)…`/<area>/operations/<Operation>.yml` | The specifications of what changes the state, by area: [`boards/operations/CreateBoard.yml`](specification/boards/operations/CreateBoard.yml) specifies what `src/domain/boards/create-board.ts` performs. |
 | `specification/<area>/observations/<Observation>.yml` | The specifications of what only reads it, beside the operations on the same subject: [`boards/observations/ListBoards.yml`](specification/boards/observations/ListBoards.yml). Filed there, a route is checked to change nothing. |
-| [`specification/system.yml`](specification/system.yml) | What saras is, how it goes, what it does on its own clock and what no specification says yet: the Overview of the explorer. Each file at the root says what its section is about as its `description`. |
+| [`specification/system.yml`](specification/system.yml) | What saras is, how it goes, and what no specification says yet: the Overview of the explorer. What it does on its own clock is specified as operations of the software ([`agents.yml`](specification/agents.yml)). Each file at the root says what its section is about as its `description`. |
 | [`specification/areas.yml`](specification/areas.yml) | The areas, each described: the subjects of saras, `_shared`, and two that hold words only. |
 | [`specification/agents.yml`](specification/agents.yml) | Who performs the operations: the Visitor, the Member, the Administrator; and, in its description, the agents that act without calling the front door. An Administrator is a Member, and a Member may ask what a Visitor does. |
 | [`specification/backgrounds.yml`](specification/backgrounds.yml) | [The Backgrounds](#the-backgrounds) a case starts from, each with what it holds. |
@@ -95,7 +95,7 @@ What it leaves to `software/saras/test/integration/`, and why:
 - **No LLM in the stack** ([decision 0003](../../doc/decisions/0003-third-parties-stood-in-inside-the-tests.md)): CheckTypos, ImproveStyle and WriteWithPrompt are specified as far as their refusals go, PrepareProposals not at all. A call that reaches the LLM is answered `502 llm.noKey` here.
 - **No second factor**: the stack does not require one, so GiveSecondFactor and ResetSecondFactor are not specified.
 - **The lock-out is told, not checked.** Each case calls from an origin of its own, so no case meets it. Specifying it needs a Background of ten wrong guesses, which a seed cannot hold: the count is in the server's memory.
-- **What the server does on its own** (ExpireSessions, ErasePastRetention, a fetch on the clock) has no entry to call.
+- **Preparing proposals at fetch, and filing one as a draft**: they need the LLM, which the stack does not run (decision 0003). The jobs of the software's clock are specified and called through their own route, under `/api/software`, with the software's token.
 - **Signing in at a mail host** (`/api/oauth/…`) and `GET /api/mail/host`, which asks the DNS.
 - **Two routes that read**: `GET /api/emails/:id/attachments/:index`, the file attached to an email, specified nowhere here: that it is refused to somebody of another organisation is held by the integration tests; and `GET /api/attributes/skill`, the skill of writing a rule for no attribute in particular, beside ReadRuleWritingSkill, which specifies it for one.
 

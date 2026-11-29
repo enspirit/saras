@@ -37,6 +37,13 @@ actors:
     description: Nobody is signed in.
     is: Visitor
 
+  # Not a person: the software of the server, which signs in with its token, the scheme named
+  # here; the token itself is the stack's, given to the suite by its environment.
+  - name: software
+    description: The software of the server, which calls for its own jobs with its token.
+    is: Software
+    with: { scheme: bearer }
+
 # What the server tells once and keeps as a hash: the hook of the seed
 # (software/storage/data/test/base/after_seeding.sql) gives it these.
 password: a-password-for-the-tests

@@ -11,6 +11,7 @@
   "auth": {
     "signedOut": "Non connecté.",
     "adminOnly": "Réservé aux administrateurs.",
+    "softwareOnly": "Réservé au logiciel de ce serveur.",
     "invalidCredentials": "Email ou mot de passe incorrect.",
     "invalidEmail": "Adresse email invalide.",
     "passwordTooShort": "Mot de passe : 10 caractères minimum.",

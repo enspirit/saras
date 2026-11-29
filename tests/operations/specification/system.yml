@@ -24,27 +24,13 @@ description: |
     [checks the typos](#op-CheckTypos) or [improves the style](#op-ImproveStyle), as often as
     they like, then [sends the reply](#op-SendReply) or [files it as a draft](#op-FileReplyAsDraft).
 
-  ## What it does on its own
+  ## What the software does on its own
 
-  No route asks for these, so no specification here says them: the server's own tests do
-  (`software/saras/test/integration/`). What must happen once is done by one server, however
-  many share the database.
-
-  - **Sorting by the rules**, at each fetch: an email just fetched has, for each attribute whose
-    rule speaks of it, that value, as the rule's. A rule that says nothing, fails or runs too long
-    leaves the attribute undecided; an email nobody sorted is to handle; a rule never marks an
-    email as replied.
-  - **Preparing proposals**, at each fetch, when the organisation's writing is at fetch: each email
-    to handle, with its content and no proposal, gets one, with the prompt that suits it best by
-    its attributes, else the organisation's first; at most ten per fetch, the most recent first.
-    It needs a key in force, as the mailbox's owner, and a prompt.
-  - **Filing a proposal as a draft**, when the writing is at fetch and filed in the mailbox: the
-    proposal just prepared is a draft in the mailbox, and the email is replied, as a draft, by the
-    mailbox's owner, the proposal not edited. Not when the email has nobody to reply to.
-  - **Expiring sessions**, every hour: a session past its date is gone.
-  - **Erasing what is past retention**, every hour, when the operator sets a retention period: of
-    an email older than it, its text and its HTML, its proposals and the texts of its replies are
-    erased; where it stood, and why a proposal was changed, are kept.
+  The server's own clock is the software: its jobs are operations of the agent Software, and are
+  asked for by its token as well as by the clock. Expiring sessions is ExpireSessions, erasing what
+  is past retention is ErasePastRetention, fetching every watched mailbox is FetchEveryMailbox. What
+  the fetch does to each email is in FetchMailbox and FetchEveryMailbox: sorting by the rules.
+  What must happen once is done by one server at a time, however many share the database.
 
   ## What no specification says yet
 
@@ -57,5 +43,8 @@ description: |
     connected yet becomes a mailbox, watching no folder, shared only when an administrator asks.
   - **Putting one's text back**: the interface keeps what a proposal replaced, until the member
     takes it back. The server is not told.
+  - **Preparing proposals at fetch, and filing one as a draft**: an email to handle gets the
+    proposal of the prompt that suits it, and the mailbox's draft of its reply, when the organisation
+    writes at fetch. It needs the LLM, which the stack does not run ([decision 0003](../../../doc/decisions/0003-third-parties-stood-in-inside-the-tests.md)).
 
   What saras does that its documents say otherwise is in `doc/2-deviations.md`.

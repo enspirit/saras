@@ -1,0 +1,41 @@
+name: ExpireSessions
+agent: Software
+entry: POST /api/software/expire-sessions
+description: >-
+  The software forgets the sessions whose time is up, with the sign-ins that
+  waited too long for a second factor and the links to a new password that ran
+  out. The server does it on its clock, every hour; the software asks for it too.
+output: Done
+
+DomPre:
+  - ( ) a session is past its date
+DomPost:
+  - (+) the session past its date is gone, and no other: count(db.sessions) == count(old.db.sessions) - 1
+ReqPre:
+  - ( ) the requester is the software, by its token
+ReqPost:
+  - (+) a session still open is still there: any(db.sessions, s ~> s.id == 'live-one')
+  - ( ) the sign-ins that waited too long for a second factor are gone
+  - ( ) the links to a new password that ran out are gone
+
+ReqTrig:
+  - on the server's clock, every hour, and when the server starts
+  - when the software asks
+
+examples:
+  - when: the software asks for it, and one session is past its date
+    given: test/expired, as software
+    then: 200
+    and:
+      - the session of milo that is still open stays, and milo is still signed in: seenBy.member.me.email == old.seenBy.member.me.email
+
+counterexamples:
+  - when: nobody signs in, and no token is sent
+    for: the requester is the software, by its token
+    given: test/expired, as visitor
+    then: 401 auth.softwareOnly
+
+  - when: an administrator asks, with the session of a browser and no token
+    for: the requester is the software, by its token
+    given: test/expired, as admin
+    then: 401 auth.softwareOnly

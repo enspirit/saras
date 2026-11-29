@@ -15,8 +15,8 @@ export type Handle<Input = never> = (http: Http, req: Request, res: Response, in
 
 interface Guarded {
   handle: Handle;
-  /** Who may call it: anyone, a signed-in member (the default), or an administrator. */
-  for?: 'visitors' | 'members' | 'administrators';
+  /** Who may call it: anyone, a signed-in member (the default), an administrator, or the software, by its token. */
+  for?: 'visitors' | 'members' | 'administrators' | 'software';
 }
 
 /** A route of the specification: its entry, and the type of its input, are the operation's there. */

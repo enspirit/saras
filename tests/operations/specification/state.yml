@@ -104,7 +104,7 @@ relations:
       other.
     table: sessions
     key: [id]
-    attributes: [user_id]
+    attributes: [user_id, expires_at]
 
   - name: invitations
     description: >-

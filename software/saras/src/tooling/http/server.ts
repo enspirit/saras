@@ -27,11 +27,12 @@ import { REPLYING } from './replying.ts';
 import type { Http, Route } from './route.ts';
 import { administratorsOnly, membersOnly } from './session.ts';
 import { SETTINGS } from './settings.ts';
+import { SOFTWARE, softwareOnly } from './software.ts';
 import { readSpecification } from '../specification.ts';
 import type { Specification, Specified } from '../specification.ts';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../../../public', import.meta.url));
-export const ROUTES: Route[] = [...ACCESS, ...SETTINGS, ...MAILBOXES, ...PROMPTS, ...MEMBERS, ...EMAILS, ...REPLYING, ...BOARDS, ...ATTRIBUTES];
+export const ROUTES: Route[] = [...ACCESS, ...SETTINGS, ...MAILBOXES, ...PROMPTS, ...MEMBERS, ...EMAILS, ...REPLYING, ...BOARDS, ...ATTRIBUTES, ...SOFTWARE];
 
 /** A route where it is mounted: its method and path, and the check of what it is given, for an operation of the specification. */
 type Mounted = Route & Pick<Specified, 'method' | 'path'> & { check?: Check };
@@ -65,6 +66,7 @@ function serveInterface(app: Express, config: Config): void {
 /** Who a route lets through, before it is handled. */
 function guardsOf(route: Route, http: Http): RequestHandler[] {
   if (route.for === 'visitors') return [];
+  if (route.for === 'software') return [softwareOnly(http.world.config.softwareToken)];
   const members = membersOnly(http.world);
   return route.for === 'administrators' ? [members, administratorsOnly] : [members];
 }
@@ -72,7 +74,9 @@ function guardsOf(route: Route, http: Http): RequestHandler[] {
 function serveApi(app: Express, http: Http): void {
   app.use('/api', jsonOnly);
   app.use(express.json({ limit: '1mb' }));
-  for (const route of MOUNTED) app[route.method](`/api${route.path}`, ...guardsOf(route, http), async (req, res) => route.handle(http, req, res, route.check?.(req) as never));
+  // The software's calls are answered only where its token is set: elsewhere they are unknown routes.
+  const answered = MOUNTED.filter((route) => route.for !== 'software' || http.world.config.softwareToken);
+  for (const route of answered) app[route.method](`/api${route.path}`, ...guardsOf(route, http), async (req, res) => route.handle(http, req, res, route.check?.(req) as never));
   app.use('/api', unknownRoute);
 }
 

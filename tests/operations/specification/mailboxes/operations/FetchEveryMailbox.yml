@@ -1,0 +1,46 @@
+name: FetchEveryMailbox
+agent: Software
+entry: POST /api/software/fetch-mailboxes
+description: >-
+  The software has every mailbox that watches a folder fetched, each email sorted
+  by its organisation's rules, as a member asking for one mailbox does. The server
+  does it on its clock, every SYNC_INTERVAL_MINUTES when that is not 0; the
+  software asks for it too, and the stack under the suites leaves the clock off.
+output: Done
+# Each board counts the emails it shows, as a fetch of one mailbox does.
+controls: [mailboxes, boards, emails]
+
+DomPre:
+  - ( ) a mailbox watches a folder
+DomPost:
+  - (x) the emails that arrived in the watched folders are kept, none is lost: >-
+      count(seenBy.admin.emails.emails) >= count(old.seenBy.admin.emails.emails)
+ReqPre:
+  - ( ) the requester is the software, by its token
+ReqPost:
+  - (x) an email already kept is left as it is: >-
+      all(old.seenBy.admin.emails.emails, e ~> find(seenBy.admin.emails.emails, f ~> f.id == e.id).status == e.status)
+  - ( ) a mailbox that watches no folder is not fetched, and says nothing of it
+  - ( ) one fetch at a time per mailbox, whoever asks meanwhile shares the one under way
+
+ReqTrig:
+  - on the server's clock, every SYNC_INTERVAL_MINUTES, when that is not 0
+  - when the software asks
+
+examples:
+  - when: the software asks for it, and a mailbox that watches a folder was never fetched
+    given: test/unfetched, as software
+    then: 200
+    and:
+      - the emails of the watched folder are kept, sorted by the rules: count(seenBy.admin.emails.emails) == 20
+
+counterexamples:
+  - when: nobody signs in, and no token is sent
+    for: the requester is the software, by its token
+    given: test/unfetched, as visitor
+    then: 401 auth.softwareOnly
+
+  - when: a member asks, with the session of a browser and no token
+    for: the requester is the software, by its token
+    given: test/unfetched, as member
+    then: 401 auth.softwareOnly

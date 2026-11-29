@@ -79,12 +79,22 @@ function roles(env: Env) {
   return { roles: { migrate: named.includes('migrate'), web: named.includes('web'), clock: named.includes('clock') } };
 }
 
+/**
+ * The token the software signs its own calls in with, which run the server's jobs (decision 0022).
+ * Empty: no such route is answered. Set, it is as much a secret as APP_SECRET.
+ */
+function softwareOf(env: Env) {
+  const softwareToken = env.SOFTWARE_TOKEN || '';
+  if (softwareToken && softwareToken.length < 32) throw new Error('SOFTWARE_TOKEN is too short (32 characters minimum), or empty to answer no software call. Generate one with: openssl rand -hex 32');
+  return { softwareToken };
+}
+
 export function loadConfig(env: Env = process.env) {
   const appSecret = env.APP_SECRET || '';
   if (appSecret.length < 32) {
     throw new Error('APP_SECRET is missing or too short (32 characters minimum). Generate one with: openssl rand -hex 32');
   }
-  return { appSecret, ...hosting(env), ...logging(env), ...joining(env), ...fetching(env), ...otherHosts(env), ...roles(env) };
+  return { appSecret, ...hosting(env), ...logging(env), ...joining(env), ...fetching(env), ...otherHosts(env), ...softwareOf(env), ...roles(env) };
 }
 
 export function loadDotEnv(path = '.env') {

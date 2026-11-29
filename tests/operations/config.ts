@@ -21,8 +21,14 @@ const configure: Configure = ({ env, dbagent, noKeyHeld }) => ({
   // saras counts wrong guesses by origin, and is told the origin by its proxy.
   originHeader: 'x-forwarded-for',
 
-  // Somebody signs in with their address and their password. No second factor in this stack.
-  signIn: async (browser, { email, password }, name) => {
+  // Somebody signs in with their address and their password, or, the software, with its token as a header
+  // of every call (the scheme world.yml names). No second factor in this stack.
+  signIn: async (browser, actor, name) => {
+    if (actor.scheme === 'bearer') {
+      browser.header('authorization', `Bearer ${env('SOFTWARE_TOKEN')}`);
+      return;
+    }
+    const { email, password } = actor as { email: string; password: string };
     const answer = await browser.call('POST', '/api/auth/login', { email, password });
     if (answer.status !== 200) throw new Error(`"${name}" cannot sign in: ${answer.status} ${JSON.stringify(answer.body)}`);
   },

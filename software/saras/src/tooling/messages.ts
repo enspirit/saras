@@ -14,6 +14,7 @@ export const MESSAGES = {
   // Accounts of the application
   'auth.signedOut': 'Not signed in.',
   'auth.adminOnly': 'Reserved for administrators.',
+  'auth.softwareOnly': 'Reserved for the software of this server.',
   'auth.invalidCredentials': 'Wrong email or password.',
   'auth.wrongPassword': 'This is not your current password.',
   'auth.wrongCode': 'This code is not the right one, or was already used.',

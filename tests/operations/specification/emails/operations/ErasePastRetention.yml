@@ -1,0 +1,48 @@
+name: ErasePastRetention
+agent: Software
+entry: POST /api/software/erase-past-retention
+description: >-
+  The software erases the content of the emails older than the retention period
+  of the stack: their text and their HTML, their proposals, and the text of their
+  replies. The email itself stays, sorted as it was, and so does the reason a
+  member gave for a correction. The server does it on its clock, every hour, when
+  a retention period is set; the software asks for it too.
+output: Done
+# The content of an email is what goes; its sorting stays.
+controls: [emails]
+
+DomPre:
+  - ( ) an email older than the retention period has content
+DomPost:
+  - (x) the text of an email past retention is gone, as a member sees it: >-
+      find(seenBy.admin.emails.emails, e ~> e.id == 1001).snippet == ''
+  - ( ) its proposals and the text of its replies are gone
+ReqPre:
+  - ( ) the requester is the software, by its token
+ReqPost:
+  - (x) every email is still there, sorted as it was: >-
+      count(seenBy.admin.emails.emails) == count(old.seenBy.admin.emails.emails)
+  - ( ) no email within the retention period loses its content
+
+ReqTrig:
+  - on the server's clock, every hour, when a retention period is set
+  - when the software asks
+
+examples:
+  - when: the software asks for it, and an email is kept past the retention period
+    given: test/expired, as software
+    then: 200
+    and:
+      - the email is still listed, with its status: >-
+          find(seenBy.admin.emails.emails, e ~> e.id == 1001).status == find(old.seenBy.admin.emails.emails, e ~> e.id == 1001).status
+
+counterexamples:
+  - when: nobody signs in, and no token is sent
+    for: the requester is the software, by its token
+    given: test/expired, as visitor
+    then: 401 auth.softwareOnly
+
+  - when: a member asks, with the session of a browser and no token
+    for: the requester is the software, by its token
+    given: test/expired, as member
+    then: 401 auth.softwareOnly
