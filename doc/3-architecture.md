@@ -33,6 +33,7 @@ A component is a directory under one of the three, with a `README.md` that is it
 | [`software/storage`](../software/storage/) | The seeds: the datasets the stack's database is put into, the demo among them. | The service `storage`, which is `dbagent`: never deployed, never published |
 | [`world/mailbox`](../world/mailbox/) | A member's mailbox, as the stack meets it: an IMAP server holding sample emails, an SMTP server that sends nothing. | The service `mailbox`, image `saras/mailbox`, in the network of `saras`; never published |
 | [`world/fakesmtp`](../world/fakesmtp/) | The outgoing mail server, as the stack meets it: it delivers nothing and shows what it was given. | The service `fakesmtp`, image `saras/fakesmtp`, never published |
+| [`world/llm`](../world/llm/) | The language model, as the stack meets it: a stand-in for OpenRouter that answers deterministically and keeps what it was sent. | The service `llm`, image `saras/llm`, never published |
 | [`world/chart`](../world/chart/) | The Helm chart: how an operator runs the published image on Kubernetes. | Nowhere here: no stack names it, and no suite installs it |
 | [`tests/operations`](../tests/operations/) | The black-box specification of the operations: what each is and what the rules demand of it, knowing nothing of what performs it. | The service `operations`, image `saras/operations`, never published: it sleeps, and the suite is run inside it, on a stack whose database is the suites' own |
 | [`tests/harness`](../tests/harness/) | The checks on the repository itself: links, import boundaries. | On a checkout, inside `emb run lint` |
@@ -75,9 +76,9 @@ A new arrow is a decision, not an edit.
 | The server's own outgoing mail server | A real one, when `SMTP_URL` names it | `world/fakesmtp` in the stack; an SMTP server started by the tests that need only a checkout |
 | Mail providers | The real ones | `world/mailbox` in the stack, for the demo; a real IMAP server and a real SMTP server started by the tests, in their own process |
 | Identity providers | The real ones | None: the tests stand in for their answers |
-| The LLM (OpenRouter) | The real one, zero retention enforced | A stand-in started by the tests, recording what it is sent; none in the stack, which has no key |
+| The LLM (OpenRouter) | The real one, zero retention enforced | `world/llm` in the stack, which answers deterministically and refuses a request without the privacy clauses; a stand-in started by the tests, recording what it is sent |
 
-No suite talks to a real one. Why the tests keep stand-ins of their own for the mailboxes and the LLM is [decision 0003](decisions/0003-third-parties-stood-in-inside-the-tests.md); why the mailbox of the stack runs in the network of saras is [decision 0005](decisions/0005-the-mailbox-of-the-stack-is-local-to-saras.md).
+No suite talks to a real one. Why the tests keep stand-ins of their own for the mailboxes is [decision 0003](decisions/0003-third-parties-stood-in-inside-the-tests.md), and why the stack has one for the LLM is [decision 0023](decisions/0023-the-stack-has-a-stand-in-for-the-llm.md); why the mailbox of the stack runs in the network of saras is [decision 0005](decisions/0005-the-mailbox-of-the-stack-is-local-to-saras.md).
 
 ## State
 

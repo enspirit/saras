@@ -52,7 +52,7 @@ The fast run is the one a change inside the server must leave as it is: it knows
 
 ### The Backgrounds
 
-A seed of [`software/storage`](../../software/storage/), by its name. [`specification/backgrounds.yml`](specification/backgrounds.yml) names each and says what it holds: `test/base`, which is arrived at through the API by [`backgrounds/base.ts`](backgrounds/base.ts), then flushed (`emb run storage:test.rebuild`); `test/unfetched` and `test/unconnected`, which inherit it; and `empty`. A case that names another is not read.
+A seed of [`software/storage`](../../software/storage/), by its name. [`specification/backgrounds.yml`](specification/backgrounds.yml) names each and says what it holds: `test/base`, which is arrived at through the API by [`backgrounds/base.ts`](backgrounds/base.ts), then flushed (`emb run storage:test.rebuild`); `test/unfetched` and `test/unconnected`, which inherit it; `test/expired`, which inherits it with two sessions and an old email planted; `test/writes-at-fetch`, `test/files-at-fetch` and `test/refused-at-fetch`, which inherit `test/unfetched` with an organisation that writes its proposals at fetch, with a key of the stand-in of the LLM; and `empty`. A case that names another is not read.
 
 Everything a case makes is numbered from 5001, in every table.
 
@@ -88,20 +88,19 @@ To add a specification: the file, in the `operations/` of its area, or in its `o
 
 > **In flight:** nothing.
 
-55 operations and 22 observations are specified, in 618 cases: every operation a person asks for through the API, and every route that reads, but those named below. Of their 733 clauses, 518 are checked through the front door, 76 in the database, in the complete run only, and 139 are told, 5 of them what triggers an operation; a run says which. What an example alone also shows is 474 more, 28 of them in the database. A run takes two and a half minutes, and says how long any case took that waited a second or more.
+59 operations and 22 observations are specified, in 623 cases: every operation a person asks for through the API, and every route that reads, but those named below. Of their 803 clauses, 610 are checked, 82 of them in the database in the complete run only, and 193 are told; a run says which. A run takes two and a half minutes, and says how long any case took that waited a second or more.
 
 What it leaves to `software/saras/test/integration/`, and why:
 
-- **No LLM in the stack** ([decision 0003](../../doc/decisions/0003-third-parties-stood-in-inside-the-tests.md)): CheckTypos, ImproveStyle and WriteWithPrompt are specified as far as their refusals go, PrepareProposals not at all. A call that reaches the LLM is answered `502 llm.noKey` here.
+- **No key in test/base** ([decision 0003](../../doc/decisions/0003-third-parties-stood-in-inside-the-tests.md), [decision 0023](../../doc/decisions/0023-the-stack-has-a-stand-in-for-the-llm.md)): the stack has a stand-in of the LLM ([`world/llm`](../../world/llm/)), but no organisation of `test/base` holds a key. CheckTypos, ImproveStyle and WriteWithPrompt are therefore specified as far as their refusals go, and a call that reaches the LLM is answered `502 llm.noKey` there. PrepareProposals is run on the Backgrounds that hold one.
 - **No second factor**: the stack does not require one, so GiveSecondFactor and ResetSecondFactor are not specified.
 - **The lock-out is told, not checked.** Each case calls from an origin of its own, so no case meets it. Specifying it needs a Background of ten wrong guesses, which a seed cannot hold: the count is in the server's memory.
-- **Preparing proposals at fetch, and filing one as a draft**: they need the LLM, which the stack does not run (decision 0003). The jobs of the software's clock are specified and called through their own route, under `/api/software`, with the software's token.
 - **Signing in at a mail host** (`/api/oauth/…`) and `GET /api/mail/host`, which asks the DNS.
 - **Two routes that read**: `GET /api/emails/:id/attachments/:index`, the file attached to an email, specified nowhere here: that it is refused to somebody of another organisation is held by the integration tests; and `GET /api/attributes/skill`, the skill of writing a rule for no attribute in particular, beside ReadRuleWritingSkill, which specifies it for one.
 
 What the notation cannot say yet is in [the status of opspicy](https://github.com/enspirit/opspicy#status).
 
-What a Background would let it say, that none holds yet: a personal mailbox, and a second one in an organisation; a mailbox with no folder chosen; an invitation that expired; an email kept with its HTML, one whose content was erased, one with a proposal; a reply written with a prompt and edited; a rule changed after the fetch; an organisation with a model and a key of its own.
+What a Background would let it say, that none holds yet: a personal mailbox, and a second one in an organisation; a mailbox with no folder chosen; an invitation that expired; an email kept with its HTML, one whose content was erased, one with a proposal; a reply written with a prompt and edited; a rule changed after the fetch.
 
 And of the stack:
 

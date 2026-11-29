@@ -158,10 +158,10 @@ relations:
     attributes: [status, triage_source, triage_reason, attributes_json]
 
   - name: drafts
-    description: The proposals the AI wrote, by email.
+    description: The proposals the AI wrote, by email, and what the model answered.
     table: drafts
     key: [id]
-    attributes: [email_id, action, prompt_id]
+    attributes: [email_id, action, prompt_id, model, ai_text]
 
   - name: replies
     description: >-
@@ -169,4 +169,4 @@ relations:
       proposal was edited.
     table: replies
     key: [id]
-    attributes: [email_id, mode, was_edited, change_reason]
+    attributes: [email_id, user_id, mode, was_edited, change_reason]

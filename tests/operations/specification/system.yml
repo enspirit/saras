@@ -43,8 +43,5 @@ description: |
     connected yet becomes a mailbox, watching no folder, shared only when an administrator asks.
   - **Putting one's text back**: the interface keeps what a proposal replaced, until the member
     takes it back. The server is not told.
-  - **Preparing proposals at fetch, and filing one as a draft**: an email to handle gets the
-    proposal of the prompt that suits it, and the mailbox's draft of its reply, when the organisation
-    writes at fetch. It needs the LLM, which the stack does not run ([decision 0003](../../../doc/decisions/0003-third-parties-stood-in-inside-the-tests.md)).
 
   What saras does that its documents say otherwise is in `doc/2-deviations.md`.

@@ -4,7 +4,8 @@ entry: POST /api/mailboxes/:id/fetch
 description: >-
   A member has saras bring in what arrived in the watched folder of a mailbox,
   each email sorted by the organisation's rules. The same happens on the
-  server's own clock.
+  server's own clock. Then, where the organisation writes proposals at fetch, they
+  are written: PrepareProposals says what that does.
 input: MailboxNamed
 output: FetchResult
 # Each board counts the emails it shows.

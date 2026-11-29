@@ -94,6 +94,20 @@ services:
       retries: 10
 
   # -------------------------------------------------------------------------
+  # llm — the language model, as the stack meets it: a stand-in for OpenRouter
+  # that answers deterministically and keeps what it was sent (world/llm). Only
+  # the stack under the suites points saras at it (software/saras/env/test.env).
+  # Never published and never deployed.
+  # -------------------------------------------------------------------------
+  llm:
+    image: saras/llm:${DOCKER_TAG:-latest}
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/api/v1/requests']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # -------------------------------------------------------------------------
   # storage — dbagent, long-running: `emb run storage:…` execs here. It owns
   # the seeds (software/storage/data), the datasets the database is put into.
   #

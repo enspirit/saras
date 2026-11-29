@@ -25,6 +25,10 @@ services:
       - ./.env.commons
       - ./software/saras/env/devel.env
       - ./software/saras/env/test.env
+    depends_on:
+      # Its OpenRouter is the stand-in of the stack, which must be up before a fetch asks it.
+      llm:
+        condition: service_healthy
 
   storage:
     volumes:

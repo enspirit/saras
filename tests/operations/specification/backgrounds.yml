@@ -35,5 +35,23 @@ backgrounds:
       past its date (`expired-one`), one of milo's that is still open (`live-one`);
       and the email 1001 kept since 40 days, past the retention period of the stack.
 
+  - name: test/writes-at-fetch
+    description: >-
+      The same as `test/unfetched`, Atelier Nord's mailbox not yet fetched, and
+      the organisation writes a proposal at fetch (`draft`), with a key of its
+      own: the test key of the stand-in of the language model (`world/llm`),
+      which answers for it.
+
+  - name: test/files-at-fetch
+    description: >-
+      The same as `test/writes-at-fetch`, and the proposals written at fetch are
+      filed in the mailbox's drafts (`mailbox`).
+
+  - name: test/refused-at-fetch
+    description: >-
+      The same as `test/writes-at-fetch`, with a model that no provider of which
+      keeps nothing serves (`nozdr/model`): the stand-in refuses it, as OpenRouter
+      does.
+
   - name: empty
     description: Nobody. No case starts from it yet.

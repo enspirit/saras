@@ -9,7 +9,7 @@ description: >-
 input: HelpAsked
 output: Proposal
 
-# The stack has no LLM and no key in force: nothing here shows a proposal
+# No organisation of test/base holds a key, so no key is in force: nothing here shows a proposal
 # written, and every call that would ask the LLM is refused for want of a key.
 # What is shown is each refusal that comes before the LLM is asked. That a key
 # is in force is told and not decided, `me.hasKey` being false in

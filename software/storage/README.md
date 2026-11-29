@@ -16,6 +16,7 @@ Its seeds, by id, its tasks, and the pages of the schema. Nothing else.
 | `empty` | Every table, with no row. The root every other seed inherits. | `emb run storage:db.seed`: **empties the database** |
 | `test/base` | The Background of the [operations suite](../../tests/operations/README.md), which says what it holds: two organisations, their members, a mailbox with its emails fetched, boards, prompts, attributes, an invitation and a link to a new password. Its hook gives the two tokens the suite knows, dates the emails from the day it is installed, and numbers from 5001 what is made after it. | The suite, before every case: **empties the database** |
 | `test/unfetched`, `test/unconnected` | `test/base` with no email fetched; with no mailbox. They hold the tables they empty and nothing else. | The same |
+| `test/writes-at-fetch`, `test/files-at-fetch`, `test/refused-at-fetch` | `test/unfetched` whose organisation writes its proposals at fetch, with a key of the stand-in of the language model (`world/llm`): kept as drafts, filed in the mailbox, or refused by the model. | The same |
 
 Sign in to the demo with `demo@saras.example` and `saras-demo-password`.
 

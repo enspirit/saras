@@ -1,0 +1,95 @@
+name: PrepareProposals
+agent: Member
+entry: POST /api/mailboxes/:id/fetch
+description: >-
+  What a fetch does once the emails are kept, when the organisation writes
+  proposals at fetch: the AI writes a proposal for each of the ten most recent
+  emails to handle that have content and none yet, with the prompt that suits
+  it best by its attributes, as the mailbox's owner; and, when the organisation
+  files them, each proposal is then filed in the Drafts folder of the mailbox as
+  the owner's reply, recorded as not edited. It is not a route of its own: it is
+  asked through the member's fetch, which the suite can sign in as, and the
+  software's fetch (FetchEveryMailbox) runs the same, on the server's clock too.
+  The stand-in of the language model answers for the organisation's key
+  (world/llm).
+input: MailboxNamed
+output: FetchResult
+# Each board counts the emails it shows, as a fetch does; a proposal changes what the email shows, and
+# how often its prompt was used.
+controls: [mailboxes, boards, emails, prompts]
+
+DomPre:
+  - ( ) an email to handle has content and no proposal yet
+DomPost:
+  - (+) a proposal is kept for each of the ten most recent such emails, and for no other: >-
+      count(db.drafts) - count(old.db.drafts) <= 10
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester may use the mailbox
+ReqPost:
+  - (+) each proposal is the answer of the model, for the email it was asked for: >-
+      all(db.drafts, d ~> d.model == 'test/model' && startsWith(d.ai_text, '<p>Test proposal for: '))
+  - (+) a proposal is written with the prompt that suits the email, and kept as a prompt's: >-
+      all(db.drafts, d ~> d.action == 'prompt' && d.prompt_id != null)
+  - ( ) the proposal is written as the mailbox's owner, with their signature and their past corrections taken into account
+  - ( ) only what a reply may contain is kept of the answer
+  - ( ) an email that has a proposal gets no other, at a later fetch
+  - (x) what went wrong preparing is told and kept as the mailbox's last error: >-
+      mailbox(input.id).lastError == output.error
+  - (+) when the organisation files them, each proposal is filed as a draft, by the mailbox's owner, and recorded as not edited: >-
+      all(db.replies, r ~> r.mode == 'draft' && !r.was_edited && r.change_reason == '' && r.user_id == 1001)
+  - ( ) nothing is sent
+
+examples:
+  - when: an administrator has a mailbox fetched, the organisation writes at fetch, and the model answers
+    given: test/writes-at-fetch, as admin
+    input: { id: 1001 }
+    then: 200
+    and:
+      - the fetch brings in the twenty emails, and reports no error: output.fetched == 20 && output.error == null
+      - the emails to handle are the fourteen that the rules leave to handle: count(standing(emails.emails, 'needs_reply')) == 14
+      - (+) the ten most recent of them get a proposal, and no other: >-
+          count(db.drafts) == 10
+          && all(db.drafts, d ~> any(standing(emails.emails, 'needs_reply'), e ~> e.id == d.email_id))
+      - (+) the most recent one's proposal is the model's answer for its subject: >-
+          any(db.drafts, d ~> d.email_id == find(emails.emails, e ~> e.subject == 'Signed quote needed before Friday').id
+            && d.ai_text == '<p>Test proposal for: Signed quote needed before Friday</p>')
+      - (+) an email older than those ten gets none: >-
+          !any(db.drafts, d ~> d.email_id == find(emails.emails, e ~> e.subject == 'Payment sent for invoice 2026-097').id)
+      - (+) nothing is filed: db.replies == old.db.replies
+
+  - when: a member has a mailbox fetched, and the organisation writes its proposals on demand
+    given: test/unfetched, as member
+    input: { id: 1001 }
+    then: 200
+    and:
+      - the fetch brings in the twenty emails, and reports no error: output.fetched == 20 && output.error == null
+      - (+) no proposal is written at fetch: count(db.drafts) == 0
+
+  - when: an administrator has a mailbox fetched, the organisation files its proposals in the Drafts folder
+    given: test/files-at-fetch, as admin
+    input: { id: 1001 }
+    then: 200
+    and:
+      - (+) the ten proposals are filed, one reply each, and no other is recorded: count(db.replies) == 10
+      - (+) each is recorded as a draft of the mailbox's owner, not edited: >-
+          all(db.replies, r ~> r.mode == 'draft' && r.user_id == 1001 && !r.was_edited && r.change_reason == '')
+      - the emails filed are replied, as drafts: count(replied(emails.emails)) == 10 && all(replied(emails.emails), e ~> e.replyMode == 'draft')
+      - the four others are still to handle: count(standing(emails.emails, 'needs_reply')) == 4
+
+  - when: an administrator has a mailbox fetched, and the model the organisation chose is refused by the stand-in
+    given: test/refused-at-fetch, as admin
+    input: { id: 1001 }
+    then: 200
+    and:
+      - the emails are kept all the same: output.fetched == 20 && count(standing(emails.emails, 'needs_reply')) == 14
+      - the fetch tells why no proposal was written, with the code of the refusal: output.error.code == 'llm.noZdrProvider'
+      - the mailbox keeps that as its last error: mailbox(input.id).lastError == output.error
+      - (+) no proposal is written: count(db.drafts) == 0
+
+counterexamples:
+  - when: somebody of another organisation has the mailbox fetched
+    for: the requester may use the mailbox
+    given: test/writes-at-fetch, as outsider
+    input: { id: 1001 }
+    then: 404 mailboxes.notFound
