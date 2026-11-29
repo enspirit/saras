@@ -27,10 +27,10 @@ ReqPost:
       in a.kind == b.kind && a.email == b.email && a.displayName == b.displayName
         && sameWatch(a, b)
         && a.lastSyncAt == b.lastSyncAt && a.lastError == b.lastError && a.todo == b.todo
-        && emails.counts == old.emails.counts
-        && map(emails.emails, e ~> merge(e, {shared: true})) == map(old.emails.emails, e ~> merge(e, {shared: true}))
+        && boxes == old.boxes
+        && map(emails, e ~> merge(e, {shared: true})) == map(old.emails, e ~> merge(e, {shared: true}))
   - (+) its credentials are unchanged, and nothing kept of an email changes, for anybody: >-
-      withId(db.accounts, input.id).config_enc == withId(old.db.accounts, input.id).config_enc
+      withId(db.mailboxes, input.id).config_enc == withId(old.db.mailboxes, input.id).config_enc
       && db.emails == old.db.emails
   - ( ) what was fetched before is every member's to read
   - (x) nobody of another organisation sees it: "!seenBy.outsider.seesMailbox(input.id)"
@@ -44,7 +44,7 @@ examples:
       - it stays as it is: >-
           mailboxes == old.mailboxes
           && seenBy.member.mailboxes == old.seenBy.member.mailboxes && emails == old.emails
-      - (+) nothing kept of a mailbox changes, for anybody: db.accounts == old.db.accounts
+      - (+) nothing kept of a mailbox changes, for anybody: db.mailboxes == old.db.mailboxes
 
   - when: an administrator who did not connect it shares a mailbox already shared
     given: test/base, as coadmin
@@ -52,7 +52,7 @@ examples:
     then: 200
     and:
       - it stays as it is: mailboxes == old.mailboxes
-      - (+) nothing kept of a mailbox changes, for anybody: db.accounts == old.db.accounts
+      - (+) nothing kept of a mailbox changes, for anybody: db.mailboxes == old.db.mailboxes
 
 counterexamples:
   - when: no mailbox has this number

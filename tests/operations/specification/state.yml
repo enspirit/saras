@@ -1,8 +1,11 @@
-# The state of saras, as the suite observes it: through the front door, and
-# behind it. What is said of it is by area: _shared/ for every area.
+# The state of saras: its state variables, each with what observes it. It is one
+# state, which the front door tells to who looks (`web`) and the database shows
+# behind it (`db`). What is said of it is by area: _shared/ for every area.
 #
-# How a formaldef reads all this (`boards`, `old.boards`, `seenBy.admin.boards`,
-# `db.users`) is in https://github.com/enspirit/opspicy/blob/main/doc/suite.md.
+# How a formaldef reads all this (`boards`, `board(1001)`, `old.boards`,
+# `seenBy.admin.boards`, `db.members`, `db.board(1001)`), and how an operation names
+# what it monitors and controls (`board(input.id).name`, `boards(*).count`), is in
+# https://github.com/enspirit/opspicy/blob/main/doc/suite.md#state-variables.
 
 description: |
   What saras keeps, and another agent can observe.
@@ -31,142 +34,145 @@ description: |
   What is being written in the reply area is the interface's, and lost on leaving the page; the
   messages themselves are the mail provider's.
 
-# What a requester can observe, through the front door: the route that tells
-# it, and the type of what is told, so that a formaldef that misspells a member
-# of it is not read.
+# A collection says its item, and what it is known by: its number, but an
+# attribute, which the front door knows by its key. What the front door tells is
+# of the type said, so that a formaldef that misspells a member of it is not
+# read.
+#
+# What the database shows is behind the API, so it moves when the schema does:
+# a `db` names as little as the clauses need, and nothing of who belongs to
+# which organisation, which the API tells. It shows every organisation's, where
+# a route tells who looks their own.
 state:
   - name: public
     description: What anyone is told before signing in.
-    formaldef: GET /api/public -> WhatVisitorsAreTold
+    web: GET /api/public -> WhatVisitorsAreTold
 
   - name: me
     description: >-
       What who looks is told about themselves, their organisation and this
       server; nothing when they are not signed in.
-    formaldef: GET /api/me -> Profile
+    web: GET /api/me -> Profile
 
   - name: members
-    description: The members of the organisation, as its administrators are told them.
-    formaldef: GET /api/members -> Members
+    description: >-
+      The members of the organisation, as its administrators are told them. In
+      the database, the accounts of every organisation: that an address is
+      free, and that of a password only its hash is kept.
+    item: member(id)
+    web: GET /api/members -> Members
+    db:
+      table: users
+      attributes: [email, name, language, signature, password_hash]
 
   - name: invitations
     description: >-
       The pending invitations of the organisation, as its administrators are
-      told them: nothing of their link.
-    formaldef: GET /api/invitations -> Invitations
+      told them: nothing of their link. In the database, those of every
+      organisation: that of a link only its hash is kept, and that an earlier
+      one opens nothing any more.
+    item: invitation(id)
+    web: GET /api/invitations -> Invitations
+    db:
+      table: invitations
+      attributes: [email, role, token_hash]
 
   - name: mailboxes
-    description: The mailboxes who looks may use.
-    formaldef: GET /api/mailboxes -> Mailboxes
+    description: >-
+      The mailboxes who looks may use. In the database, as they are kept: what
+      is watched, the last error, and the credentials, sealed.
+    item: mailbox(id)
+    web: GET /api/mailboxes -> Mailboxes
+    db:
+      table: accounts
+      attributes: [email, kind, shared, display_name, folder, fetch_days, unread_only, config_enc, last_error]
 
   - name: prompts
-    description: The prompts of the organisation.
-    formaldef: GET /api/prompts -> Prompts
+    description: The prompts of the organisation; in the database, of every organisation.
+    item: prompt(id)
+    web: GET /api/prompts -> Prompts
+    db:
+      table: prompts
+      attributes: [name, description, system_prompt, affinity_json]
 
   - name: attributes
-    description: The attributes of the organisation.
-    formaldef: GET /api/attributes -> Attributes
+    description: >-
+      The attributes of the organisation; in the database, of every
+      organisation.
+    # The front door knows an attribute by its key, which is its number as a
+    # text, or `status` for the one every organisation starts with; the
+    # database by its number.
+    item: attribute(key)
+    web: GET /api/attributes -> Attributes
+    db:
+      table: attributes
+      key: [id]
+      attributes: [key, name, kind, values_json, decided_by, elo]
 
   - name: boards
     description: >-
-      The boards who looks sees: their own, and those shared.
-    formaldef: GET /api/boards -> Boards
+      The boards who looks sees: their own, and those shared. In the database,
+      as they are kept, whoever sees them: that no other is touched.
+    item: board(id)
+    web: GET /api/boards -> Boards
+    db:
+      table: boards
+      attributes: [name, shared, filter_json]
 
   - name: emails
     description: >-
-      The emails of the mailboxes who looks may use, in every box, and how many
-      each box holds.
-    formaldef: GET /api/emails?box=all -> EmailsOfBox
+      The emails of the mailboxes who looks may use, in every box. In the
+      database, what is kept of each: where it stands, whose verdict that is
+      and the reason, which no route tells.
+    item: email(id)
+    web: GET /api/emails?box=all -> EmailsOfBox.emails
+    db:
+      table: emails
+      attributes: [status, triage_source, triage_reason, attributes_json]
 
-# What only the database shows: each table by its key, with the attributes a
-# formaldef may read. Behind the API, so this is what moves when the schema
-# does: a relation names as little as the clauses need, and nothing of who
-# belongs to which organisation, which the API tells.
-relations:
+  - name: boxes
+    description: How many emails each box holds, for who looks.
+    web: GET /api/emails?box=all -> EmailsOfBox.counts
+
+  # What the database alone shows: `db.organizations`, `db.session(…)`.
   - name: organizations
     description: >-
       The organisations, each with how it works: that one is made, or gone.
-    table: organizations
-    key: [id]
-    attributes: [name, automation, skip_automated, model]
-
-  - name: users
-    description: >-
-      The accounts, in every organisation: that an address is free, and that of
-      a password only its hash is kept.
-    table: users
-    key: [email]
-    attributes: [name, language, signature, password_hash]
+    item: organization(id)
+    db:
+      table: organizations
+      attributes: [name, automation, skip_automated, model]
 
   - name: sessions
     description: >-
       The sessions open, by whose they are: that one is opened or closed, and no
       other.
-    table: sessions
-    key: [id]
-    attributes: [user_id, expires_at]
-
-  - name: invitations
-    description: >-
-      The invitations, in every organisation: that of a link only its hash is
-      kept, and that an earlier one opens nothing any more.
-    table: invitations
-    key: [id]
-    attributes: [email, role, token_hash]
+    item: session(id)
+    db:
+      table: sessions
+      attributes: [user_id, expires_at]
 
   - name: password_resets
     description: >-
       The links to choose a new password, by their hash: that one is spent, and
       those of the others are as they were.
-    table: password_resets
-    key: [token_hash]
-    attributes: [user_id]
-
-  - name: accounts
-    description: >-
-      The mailboxes as they are kept: what is watched, the last error, and the
-      credentials, sealed.
-    table: accounts
-    key: [id]
-    attributes: [email, kind, shared, display_name, folder, fetch_days, unread_only, config_enc, last_error]
-
-  - name: prompts
-    description: The prompts as they are kept, in every organisation.
-    table: prompts
-    key: [id]
-    attributes: [name, description, system_prompt, affinity_json]
-
-  - name: attributes
-    description: The attributes as they are kept, in every organisation.
-    table: attributes
-    key: [id]
-    attributes: [key, name, kind, values_json, decided_by, elo]
-
-  - name: boards
-    description: >-
-      The boards as they are kept, whoever sees them: that no other is touched.
-    table: boards
-    key: [id]
-    attributes: [name, shared, filter_json]
-
-  - name: emails
-    description: >-
-      What is kept of an email: where it stands, whose verdict that is and the
-      reason, which no route tells.
-    table: emails
-    key: [id]
-    attributes: [status, triage_source, triage_reason, attributes_json]
+    item: password_reset(token_hash)
+    db:
+      table: password_resets
+      attributes: [user_id]
 
   - name: drafts
     description: The proposals the AI wrote, by email, and what the model answered.
-    table: drafts
-    key: [id]
-    attributes: [email_id, action, prompt_id, model, ai_text]
+    item: draft(id)
+    db:
+      table: drafts
+      attributes: [email_id, action, prompt_id, model, ai_text]
 
   - name: replies
     description: >-
       The record of the replies handed over, by email: how, and whether the
       proposal was edited.
-    table: replies
-    key: [id]
-    attributes: [email_id, user_id, mode, was_edited, change_reason]
+    item: reply(id)
+    db:
+      table: replies
+      attributes: [email_id, user_id, mode, was_edited, change_reason]

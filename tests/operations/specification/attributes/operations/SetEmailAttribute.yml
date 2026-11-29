@@ -31,7 +31,7 @@ ReqPost:
       let was = old.email(input.id),
           is = email(input.id)
       in is.status == was.status && is.triageSource == was.triageSource && is.replyMode == was.replyMode
-  - (x) the other emails are as they were: among(without(old.emails.emails, input.id), emails.emails)
+  - (x) the other emails are as they were: among(without(old.emails, input.id), emails)
   - (x) the attributes are as they were
   - ( ) a value set by hand is not overwritten by later sorting
 

@@ -13,4 +13,4 @@
   description: >-
     What only the database shows: an account signs in with this address,
     whatever the organisation.
-  formaldef: any(db.users, u ~> u.email == address)
+  formaldef: any(db.members, u ~> u.email == address)

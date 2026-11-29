@@ -27,7 +27,7 @@ ReqPost:
         && sameWatch(a, b)
         && a.lastSyncAt == b.lastSyncAt && a.lastError == b.lastError && a.todo == b.todo
   - (+) nothing of its credentials changes: >-
-      withId(db.accounts, input.id).config_enc == withId(old.db.accounts, input.id).config_enc
+      withId(db.mailboxes, input.id).config_enc == withId(old.db.mailboxes, input.id).config_enc
   - (x) the emails kept are as they were: emails == old.emails
 
 examples:

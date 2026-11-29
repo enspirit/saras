@@ -35,8 +35,8 @@
 
 - description: every other email is as it was
   formaldef: >-
-    count(emails.emails) == count(old.emails.emails)
-    && among(without(old.emails.emails, input.id), emails.emails)
+    count(emails) == count(old.emails)
+    && among(without(old.emails, input.id), emails)
 
 - description: another organisation is told nothing of it
   formaldef: seenBy.outsider.emails == old.seenBy.outsider.emails
@@ -75,8 +75,8 @@
 # which is no route of the state: the relation shows it.
 - description: one reply is recorded for the email, and no other changes
   formaldef: >-
-    let was = replied(old.emails.emails),
-        now = replied(emails.emails)
+    let was = replied(old.emails),
+        now = replied(emails)
     in old.email(input.id).replyMode == null && email(input.id).replyMode != null
        && count(now) == count(was) + 1 && among(was, now)
 

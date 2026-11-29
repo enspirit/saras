@@ -14,7 +14,7 @@ ReqPost:
   - (x) a shared board is managed by the administrators, a personal one by its owner, who alone sees it: >-
       all(output, b ~> b.canManage == (!b.shared || old.administrator))
   - (x) each says how many emails it shows the member, of the mailboxes they may use: >-
-      all(output, b ~> b.count >= 0 && b.count <= count(old.emails.emails))
+      all(output, b ~> b.count >= 0 && b.count <= count(old.emails))
   - (x) a personal board is told to its owner alone, of the four people of the Background: >-
       all(filter(output, b ~> !b.shared), b ~>
         count(filter([old.seenBy.admin.seesBoard(b.id), old.seenBy.coadmin.seesBoard(b.id),
@@ -35,10 +35,10 @@ examples:
       - they manage both: all(output, b ~> b.canManage)
       - Billing shows the emails whose Topic is Billing: >-
           withId(output, 1001).count == 3
-          && count(filter(old.emails.emails, e ~> fetch(e.attributes, '1002').value == '1')) == 3
+          && count(filter(old.emails, e ~> fetch(e.attributes, '1002').value == '1')) == 3
       - From customers shows every email, each from an address that holds what its filter says: >-
           withId(output, 1002).count == 20
-          && all(old.emails.emails, e ~> contains(e.fromAddr, 'example'))
+          && all(old.emails, e ~> contains(e.fromAddr, 'example'))
 
   - when: another administrator asks
     given: test/base, as coadmin

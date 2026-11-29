@@ -2,10 +2,6 @@
 # one moment. An attribute is named by its key: its number as a text, or
 # `status`.
 
-- name: attribute(key)
-  description: The attribute of this key.
-  formaldef: find(attributes | [], a ~> a.key == key)
-
 - name: preconfigured
   description: >-
     The attribute every organisation starts with and cannot remove: "Stands in".

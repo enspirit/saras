@@ -6,7 +6,7 @@ description: >-
 input: Credentials
 output: Admitted
 # A browser where another member was signed in is told, from then on, what this one sees.
-controls: [me, mailboxes, prompts, attributes, boards, emails]
+controls: [me, mailboxes, mailboxes(*), prompts, prompts(*), attributes, attributes(*), boards, boards(*), emails, emails(*)]
 
 DomPre:
   - ( ) the session is not opened yet

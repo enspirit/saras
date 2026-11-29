@@ -1,10 +1,6 @@
 # What is read of the emails, as somebody sees them at one moment: one whose
 # mailbox they may not use does not exist for them.
 
-- name: email(id)
-  description: The email of this number.
-  formaldef: find(emails.emails | [], e ~> e.id == id)
-
 - name: standing(these, status)
   description: >-
     Of any list of emails: those that stand there.
@@ -40,11 +36,11 @@
 
 - name: emailsOf(address)
   description: The emails that arrived in the mailbox of this address.
-  formaldef: filter(emails.emails | [], e ~> e.mailbox == address)
+  formaldef: filter(emails | [], e ~> e.mailbox == address)
 
 - name: mostRecent(n)
   description: The most recent emails, this many at most.
-  formaldef: slice(emails.emails | [], 0, n)
+  formaldef: slice(emails | [], 0, n)
 
 - name: standsIn(e)
   description: >-

@@ -9,19 +9,19 @@ description: >-
   a retention period is set; the software asks for it too.
 output: Done
 # The content of an email is what goes; its sorting stays.
-controls: [emails]
+controls: [emails, emails(*)]
 
 DomPre:
   - ( ) an email older than the retention period has content
 DomPost:
   - (x) the text of an email past retention is gone, as a member sees it: >-
-      find(seenBy.admin.emails.emails, e ~> e.id == 1001).snippet == ''
+      find(seenBy.admin.emails, e ~> e.id == 1001).snippet == ''
   - ( ) its proposals and the text of its replies are gone
 ReqPre:
   - ( ) the requester is the software, by its token
 ReqPost:
   - (x) every email is still there, sorted as it was: >-
-      count(seenBy.admin.emails.emails) == count(old.seenBy.admin.emails.emails)
+      count(seenBy.admin.emails) == count(old.seenBy.admin.emails)
   - ( ) no email within the retention period loses its content
 
 ReqTrig:
@@ -34,7 +34,7 @@ examples:
     then: 200
     and:
       - the email is still listed, with its status: >-
-          find(seenBy.admin.emails.emails, e ~> e.id == 1001).status == find(old.seenBy.admin.emails.emails, e ~> e.id == 1001).status
+          find(seenBy.admin.emails, e ~> e.id == 1001).status == find(old.seenBy.admin.emails, e ~> e.id == 1001).status
 
 counterexamples:
   - when: nobody signs in, and no token is sent

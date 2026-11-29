@@ -7,7 +7,7 @@ description: >-
 input: ReplyGiven
 output: HandedOver
 # What each mailbox and each board counts of the emails to handle changes with them.
-controls: [mailboxes, boards, emails]
+controls: [mailboxes, mailboxes(*), boards, boards(*), emails, emails(*)]
 
 DomPre:
   - (x) the email is not replied
@@ -44,7 +44,7 @@ examples:
       - it was to handle: old.stands(1003, 'needs_reply')
       - it is told handed over, and not edited: output.ok && !output.wasEdited
       - the boxes count it among the replied: >-
-          emails.counts == merge(old.emails.counts, {todo: old.emails.counts.todo - 1, sent: old.emails.counts.sent + 1})
+          boxes == merge(old.boxes, {todo: old.boxes.todo - 1, sent: old.boxes.sent + 1})
       - a colleague sees it replied as a draft: seenBy.admin.emails == emails
 
   - when: an administrator files a reply, with somebody in copy, to an email a member said needs no reply
@@ -54,7 +54,7 @@ examples:
     and:
       - it needed no reply, as a member's verdict: old.sorted(1018, 'no_reply', 'user')
       - the boxes count it among the replied: >-
-          emails.counts == merge(old.emails.counts, {none: old.emails.counts.none - 1, sent: old.emails.counts.sent + 1})
+          boxes == merge(old.boxes, {none: old.boxes.none - 1, sent: old.boxes.sent + 1})
 
   - when: a member gives a reason for a change, and a proposal the email does not have
     given: test/base, as member

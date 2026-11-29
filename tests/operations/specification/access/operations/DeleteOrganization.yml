@@ -28,7 +28,7 @@ ReqPost:
   - (+) with its invitations, its prompts and its mailboxes: >-
       !any(db.invitations, i ~> old.seesInvitation(i.id))
       && !any(db.prompts, p ~> old.seesPrompt(p.id))
-      && !any(db.accounts, a ~> old.seesMailbox(a.id))
+      && !any(db.mailboxes, a ~> old.seesMailbox(a.id))
   - (+) with the emails, proposals and replies kept from them: >-
       !any(db.emails, e ~> old.seesEmail(e.id))
       && !any(db.drafts, d ~> old.seesEmail(d.email_id))
@@ -47,7 +47,7 @@ examples:
           old.seenBy.coadmin.me != null && seenBy.coadmin.me == null
           && old.seenBy.member.me != null && seenBy.member.me == null
       - (+) their addresses are free again, and so are those it invited: >-
-          addresses(db.users) == ['otto@bureau.example'] && count(db.invitations) == 0
+          addresses(db.members) == ['otto@bureau.example'] && count(db.invitations) == 0
       - what another organisation is told is as it was: seenBy.outsider == old.seenBy.outsider
 
 counterexamples:

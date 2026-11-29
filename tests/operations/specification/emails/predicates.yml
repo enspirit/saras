@@ -3,7 +3,7 @@
 
 - name: seesEmail(id)
   description: There is an email of this number, for who looks.
-  formaldef: any(emails.emails | [], e ~> e.id == id)
+  formaldef: email(id) != null
 
 - name: stands(id, status)
   description: >-

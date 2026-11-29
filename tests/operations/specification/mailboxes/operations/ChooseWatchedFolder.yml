@@ -28,12 +28,12 @@ ReqPost:
   - (x) its last error is forgotten: mailbox(input.id).lastError == null
   - ( ) how far back is otherwise left to what the server is set up for
   - (x) what was fetched before, from another folder or further back, is kept: >-
-      among(old.emails.emails, emails.emails)
+      among(old.emails, emails)
   - (x) its address, its name, and that it is shared or not, do not change: >-
       let b = old.mailbox(input.id), a = mailbox(input.id)
       in a.kind == b.kind && a.email == b.email && a.displayName == b.displayName && a.shared == b.shared && a.canManage == b.canManage
   - (+) its credentials do not change: >-
-      withId(db.accounts, input.id).config_enc == withId(old.db.accounts, input.id).config_enc
+      withId(db.mailboxes, input.id).config_enc == withId(old.db.mailboxes, input.id).config_enc
   - (x) every member who may use it is told what it watches, and nobody else: >-
       let a = mailbox(input.id), told = seenBy.member.mailbox(input.id)
       in a != null

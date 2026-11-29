@@ -12,7 +12,7 @@ ReqPre:
 ReqPost:
   - (x) how many emails the filter would show the member, and the five most recent of them: >-
       count(output.emails) == min(output.count, 5) && mostRecentFirst(output.emails)
-      && among(output.emails, old.emails.emails)
+      && among(output.emails, old.emails)
   - (x) nothing is kept, and nothing changes: nothingChanged
   - ( ) every condition given must hold, and within one made of several values, any of them
   - ( ) the filter is tried reduced to the conditions we know
@@ -25,7 +25,7 @@ examples:
     then: 200
     and:
       - every email they may see, the five most recent told: >-
-          output.count == count(old.emails.emails) && output.count == 20
+          output.count == count(old.emails) && output.count == 20
           && ids(output.emails) == [1020, 1019, 1018, 1017, 1016]
 
   - when: a value of an attribute is asked for
@@ -51,7 +51,7 @@ examples:
     then: 200
     and:
       - the emails to handle: >-
-          output.count == old.emails.counts.todo && output.count == 10
+          output.count == old.boxes.todo && output.count == 10
           && notStanding(output.emails, 'needs_reply') == []
 
   - when: two boxes are asked for

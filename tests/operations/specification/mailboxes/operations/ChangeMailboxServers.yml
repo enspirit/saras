@@ -11,7 +11,7 @@ DomPre:
   - ( ) the mailbox is reached as it was
 DomPost:
   - (+) what is kept to reach it is no longer what it was: >-
-      withId(db.accounts, input.id).config_enc != withId(old.db.accounts, input.id).config_enc
+      withId(db.mailboxes, input.id).config_enc != withId(old.db.mailboxes, input.id).config_enc
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use the mailbox
@@ -35,7 +35,7 @@ ReqPost:
   - (x) its last error is forgotten: mailbox(input.id).lastError == null
   - ( ) a password left empty keeps the one it has
   - (+) the credentials are kept sealed: >-
-      !contains(withId(db.accounts, input.id).config_enc, input.password | 'testpass')
+      !contains(withId(db.mailboxes, input.id).config_enc, input.password | 'testpass')
   - (x) the address, the folder watched and the emails kept do not change: >-
       let b = old.mailbox(input.id), a = mailbox(input.id)
       in a.email == b.email && sameWatch(a, b) && a.todo == b.todo && emails == old.emails

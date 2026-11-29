@@ -6,7 +6,7 @@ description: >-
 input: ReplyGiven
 output: HandedOver
 # What each mailbox and each board counts of the emails to handle changes with them.
-controls: [mailboxes, boards, emails]
+controls: [mailboxes, mailboxes(*), boards, boards(*), emails, emails(*)]
 
 DomPre:
   - (x) the email is not replied
@@ -45,7 +45,7 @@ examples:
       - it was to handle: old.stands(1002, 'needs_reply')
       - it is told handed over, and not edited: output.ok && !output.wasEdited
       - the boxes count it where it stands: >-
-          emails.counts == merge(old.emails.counts, {todo: old.emails.counts.todo - 1, sent: old.emails.counts.sent + 1})
+          boxes == merge(old.boxes, {todo: old.boxes.todo - 1, sent: old.boxes.sent + 1})
       - a colleague sees it replied: seenBy.admin.emails == emails
 
   - when: an administrator sends a reply, with somebody in copy, to an email a rule had set aside
@@ -56,7 +56,7 @@ examples:
       - it needed no reply, by a rule: old.sorted(1012, 'no_reply', 'rule')
       - the verdict is still told as the rule's: email(1012).triageSource == 'rule'
       - the boxes count it where it stands: >-
-          emails.counts == merge(old.emails.counts, {none: old.emails.counts.none - 1, sent: old.emails.counts.sent + 1})
+          boxes == merge(old.boxes, {none: old.boxes.none - 1, sent: old.boxes.sent + 1})
 
   - when: an administrator sends a reply to an email a member ignored
     given: test/base, as coadmin
@@ -64,7 +64,7 @@ examples:
     then: 200
     and:
       - it was ignored: old.stands(1020, 'ignored')
-      - no email is ignored any more: emails.counts.ignored == 0
+      - no email is ignored any more: boxes.ignored == 0
 
   - when: a member gives a reason for a change, and a proposal the email does not have
     given: test/base, as member
