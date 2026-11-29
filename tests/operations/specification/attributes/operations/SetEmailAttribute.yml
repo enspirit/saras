@@ -5,6 +5,8 @@ description: >-
   A member gives an email a value for an attribute by hand, or takes it away.
 input: ValueSet
 output: Done
+# Each board counts the emails it shows, by their values.
+controls: [email(input.id).attributes, boards(*).count]
 
 DomPre:
   - (x) an attribute of the organisation

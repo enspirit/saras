@@ -6,6 +6,8 @@ description: >-
   kept with the member, and is theirs alone (decision 0016).
 input: BoardsArranged
 output: Done
+# Their order, and nothing of what a board is.
+controls: [boards]
 
 DomPre:
   - ( ) the boards come in the order they had

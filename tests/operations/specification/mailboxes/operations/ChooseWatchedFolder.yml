@@ -6,6 +6,12 @@ description: >-
   is fetched from it: how far back, and whether only what is unread.
 input: FolderToWatch
 output: FolderWatched
+# What is watched of it; and it is to be fetched anew.
+controls:
+  - mailbox(input.id).folder
+  - mailbox(input.id).fetchDays
+  - mailbox(input.id).unreadOnly
+  - mailbox(input.id).lastSyncAt
 
 DomPre:
   - ( ) the mailbox watches another folder, or none

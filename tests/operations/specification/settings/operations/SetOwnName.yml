@@ -5,6 +5,7 @@ description: >-
   A member says how the other members should see them.
 input: NameGiven
 output: Done
+controls: [me.name, members(*).name]
 
 DomPre:
   - ( ) the member has the name they had

@@ -4,6 +4,7 @@ entry: POST /api/auth/logout
 description: >-
   A member ends their session.
 output: Done
+controls: [sessions]
 
 DomPre:
   - (x) the requester is signed in

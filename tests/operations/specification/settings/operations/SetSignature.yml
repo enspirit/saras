@@ -5,6 +5,7 @@ description: >-
   A member gives the signature their proposals end with.
 input: SignatureGiven
 output: Done
+controls: [me.signature, members(*).signature]
 
 DomPre:
   - ( ) the member has the signature they had

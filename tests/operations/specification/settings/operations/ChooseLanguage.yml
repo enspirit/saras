@@ -5,6 +5,7 @@ description: >-
   A member, or the interface on their behalf, says which language they use.
 input: LanguageGiven
 output: Done
+controls: [me.language, members(*).language]
 
 DomPre:
   - ( ) the member's language is the one they had

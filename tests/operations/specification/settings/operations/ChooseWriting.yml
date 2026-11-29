@@ -6,6 +6,7 @@ description: >-
   handle: the second of the two steps an email goes through.
 input: WritingGiven
 output: Done
+controls: [me.organization, organizations(*).automation]
 
 DomPre:
   - ( ) proposals are written as they were

@@ -6,6 +6,7 @@ description: >-
   to use it, the instructions, and the emails it suits.
 input: PromptGiven
 output: PromptAdded
+controls: [prompt(output.id)]
 
 DomPre:
   - ( ) the prompt is not made yet

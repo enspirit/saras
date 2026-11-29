@@ -6,6 +6,7 @@ description: >-
   made, or the priority it started with.
 input: AttributeNamed
 output: Done
+controls: [attribute(input.key)]
 
 DomPre:
   - (x) an attribute of the organisation

@@ -6,6 +6,7 @@ description: >-
   among values they define, or a member of the organisation.
 input: AttributeGiven
 output: Attribute
+controls: [attribute(output.key)]
 
 DomPre:
   - ( ) the attribute is not made yet

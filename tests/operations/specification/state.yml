@@ -40,7 +40,8 @@ description: |
 # read.
 #
 # What the database shows is behind the API, so it moves when the schema does:
-# a `db` names as little as the clauses need, and nothing of who belongs to
+# a `db` names as little as the clauses need, each column with the attribute it
+# is where the table calls it otherwise (`filter_json: filter`), and nothing of who belongs to
 # which organisation, which the API tells. It shows every organisation's, where
 # a route tells who looks their own.
 state:
@@ -85,7 +86,7 @@ state:
     web: GET /api/mailboxes -> Mailboxes
     db:
       table: accounts
-      attributes: [email, kind, shared, display_name, folder, fetch_days, unread_only, config_enc, last_error]
+      attributes: [email, kind, shared, display_name: displayName, folder, fetch_days: fetchDays, unread_only: unreadOnly, config_enc, last_error: lastError]
 
   - name: prompts
     description: The prompts of the organisation; in the database, of every organisation.
@@ -93,7 +94,7 @@ state:
     web: GET /api/prompts -> Prompts
     db:
       table: prompts
-      attributes: [name, description, system_prompt, affinity_json]
+      attributes: [name, description, system_prompt: systemPrompt, affinity_json: affinity]
 
   - name: attributes
     description: >-
@@ -107,7 +108,7 @@ state:
     db:
       table: attributes
       key: [id]
-      attributes: [key, name, kind, values_json, decided_by, elo]
+      attributes: [key, name, kind, values_json: values, decided_by: decidedBy, elo]
 
   - name: boards
     description: >-
@@ -117,7 +118,7 @@ state:
     web: GET /api/boards -> Boards
     db:
       table: boards
-      attributes: [name, shared, filter_json]
+      attributes: [name, shared, filter_json: filter]
 
   - name: emails
     description: >-
@@ -128,7 +129,7 @@ state:
     web: GET /api/emails?box=all -> EmailsOfBox.emails
     db:
       table: emails
-      attributes: [status, triage_source, triage_reason, attributes_json]
+      attributes: [status, triage_source: triageSource, triage_reason, attributes_json: attributes]
 
   - name: boxes
     description: How many emails each box holds, for who looks.

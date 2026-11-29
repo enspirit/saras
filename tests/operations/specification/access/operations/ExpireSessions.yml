@@ -6,6 +6,7 @@ description: >-
   waited too long for a second factor and the links to a new password that ran
   out. The server does it on its clock, every hour; the software asks for it too.
 output: Done
+controls: [sessions]
 
 DomPre:
   - ( ) a session is past its date

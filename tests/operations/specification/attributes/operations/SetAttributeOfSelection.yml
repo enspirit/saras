@@ -7,7 +7,7 @@ description: >-
 input: ValueSetOnSelection
 output: SelectionDone
 # Each board counts the emails it shows, by their values.
-controls: [attributes, attributes(*), boards, boards(*), emails, emails(*)]
+controls: [emails(*).attributes, boards(*).count]
 
 DomPre:
   - (x) an attribute of the organisation

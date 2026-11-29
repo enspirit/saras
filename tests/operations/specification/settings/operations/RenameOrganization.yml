@@ -5,6 +5,7 @@ description: >-
   An administrator changes the name of the organisation.
 input: NameGiven
 output: Done
+controls: [me.organization, organizations(*).name]
 
 DomPre:
   - ( ) the organisation has the name it had

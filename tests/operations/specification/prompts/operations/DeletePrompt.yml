@@ -6,6 +6,7 @@ description: >-
   with it remains, without it.
 input: PromptNamed
 output: Done
+controls: [prompt(input.id)]
 
 DomPre:
   - (x) the prompt is one of the organisation's

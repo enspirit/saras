@@ -5,8 +5,16 @@ description: >-
   An administrator removes a member from the organisation.
 input: MemberNamed
 output: Done
-# The values of a member attribute are the members.
-controls: [me, members, members(*), attributes, attributes(*)]
+# The member goes with what is theirs alone: their boards, their sessions, their links. The
+# values of a member attribute are the members, and a reply they handed over is nobody's from
+# then on.
+controls:
+  - member(input.id)
+  - boards
+  - sessions
+  - password_resets
+  - attributes(*).values
+  - replies(*).user_id
 
 DomPre:
   - (x) the member named is a member of the requester's organisation

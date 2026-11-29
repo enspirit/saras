@@ -6,6 +6,8 @@ description: >-
   that moved, a port, the user name, and the password if it changed too.
 input: MailboxServersGiven
 output: Done
+# Its credentials, sealed; and it is to be fetched anew.
+controls: [mailbox(input.id).config_enc, mailbox(input.id).lastSyncAt]
 
 DomPre:
   - ( ) the mailbox is reached as it was

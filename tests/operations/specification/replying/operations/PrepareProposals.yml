@@ -14,9 +14,19 @@ description: >-
   (world/llm).
 input: MailboxNamed
 output: FetchResult
-# Each board counts the emails it shows, as a fetch does; a proposal changes what the email shows, and
-# how often its prompt was used.
-controls: [mailboxes, mailboxes(*), boards, boards(*), emails, emails(*), prompts, prompts(*)]
+# Emails arrive, and a proposal is written for those to handle: a prompt is told how often it
+# was used. Where the organisation files its proposals in the mailbox, each is a reply handed
+# over. What each mailbox, each box and each board counts of the emails changes with them.
+controls:
+  - emails
+  - drafts
+  - replies
+  - boxes
+  - mailbox(input.id).lastSyncAt
+  - mailbox(input.id).lastError
+  - mailbox(input.id).todo
+  - boards(*).count
+  - prompts(*).used
 
 DomPre:
   - ( ) an email to handle has content and no proposal yet

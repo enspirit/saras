@@ -9,7 +9,7 @@ description: >-
   a retention period is set; the software asks for it too.
 output: Done
 # The content of an email is what goes; its sorting stays.
-controls: [emails, emails(*)]
+controls: [emails(*).snippet]
 
 DomPre:
   - ( ) an email older than the retention period has content

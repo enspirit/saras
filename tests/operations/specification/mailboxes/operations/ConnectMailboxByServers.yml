@@ -7,7 +7,7 @@ description: >-
 input: MailboxByServers
 output: MailboxConnected
 # A member is told with the number of mailboxes they connected.
-controls: [members, members(*), mailboxes, mailboxes(*), emails, emails(*)]
+controls: [mailbox(output.id), members(*).mailboxes]
 
 DomPre:
   - (x) the organisation has no mailbox for this address: >-

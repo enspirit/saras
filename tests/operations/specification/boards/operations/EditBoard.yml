@@ -6,6 +6,8 @@ description: >-
   shared. What is given replaces what was kept, whole.
 input: BoardChanged
 output: Board
+# That board: what it is, and who sees it.
+controls: [board(input.id)]
 
 DomPre:
   - (x) it is a board the member sees

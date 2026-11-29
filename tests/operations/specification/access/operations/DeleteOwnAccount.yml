@@ -5,8 +5,10 @@ description: >-
   A member leaves saras: their account is deleted, by themselves.
 input: Leaving
 output: Done
-# The values of a member attribute are the members.
-controls: [me, members, members(*), mailboxes, mailboxes(*), prompts, prompts(*), attributes, attributes(*), boards, boards(*), emails, emails(*)]
+# Who leaves goes with what is theirs alone: their boards, their sessions, their links. The
+# values of a member attribute are the members, and a reply they handed over is nobody's from
+# then on.
+controls: [members, boards, sessions, password_resets, attributes(*).values, replies(*).user_id]
 
 # The other administrator of Atelier Nord, who stays, tells who its members are.
 DomPre:

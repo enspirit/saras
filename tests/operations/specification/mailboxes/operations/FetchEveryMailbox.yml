@@ -7,8 +7,15 @@ description: >-
   does it on its clock, every SYNC_INTERVAL_MINUTES when that is not 0; the
   software asks for it too, and the stack under the suites leaves the clock off.
 output: Done
-# Each board counts the emails it shows, as a fetch of one mailbox does.
-controls: [mailboxes, mailboxes(*), boards, boards(*), emails, emails(*)]
+# Emails arrive. What each mailbox, each box and each board counts of the emails changes with
+# them.
+controls:
+  - emails
+  - boxes
+  - mailboxes(*).lastSyncAt
+  - mailboxes(*).lastError
+  - mailboxes(*).todo
+  - boards(*).count
 
 DomPre:
   - ( ) a mailbox watches a folder

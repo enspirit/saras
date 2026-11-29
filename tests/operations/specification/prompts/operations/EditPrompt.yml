@@ -6,6 +6,7 @@ description: >-
   prompt, or the emails it suits. What is given replaces what was kept, whole.
 input: PromptChanged
 output: Done
+controls: [prompt(input.id)]
 
 DomPre:
   - (x) the prompt is one of the organisation's

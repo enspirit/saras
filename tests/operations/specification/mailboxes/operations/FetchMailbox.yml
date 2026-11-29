@@ -8,8 +8,15 @@ description: >-
   are written: PrepareProposals says what that does.
 input: MailboxNamed
 output: FetchResult
-# Each board counts the emails it shows.
-controls: [mailboxes, mailboxes(*), boards, boards(*), emails, emails(*)]
+# Emails arrive. What each mailbox, each box and each board counts of the emails changes with
+# them.
+controls:
+  - emails
+  - boxes
+  - mailbox(input.id).lastSyncAt
+  - mailbox(input.id).lastError
+  - mailbox(input.id).todo
+  - boards(*).count
 
 DomPre:
   - (x) the mailbox watches a folder: "!seesMailbox(input.id) || mailbox(input.id).folder != null"

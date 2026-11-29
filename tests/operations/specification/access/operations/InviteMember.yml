@@ -6,6 +6,9 @@ description: >-
   saras has no mailbox of its own: the administrator passes the link on.
 input: InvitationGiven
 output: NewInvitation
+# An invitation is made, or the one the address had is given again: its role, its date, its
+# link.
+controls: [invitation(output.id)]
 
 DomPre:
   - ( ) the invitation is not made yet

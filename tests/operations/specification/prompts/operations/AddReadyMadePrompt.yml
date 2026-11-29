@@ -7,6 +7,7 @@ description: >-
   tells it.
 input: ReadyMadePrompt
 output: PromptAdded
+controls: [prompt(output.id)]
 
 DomPre:
   # Deviation 8 of doc/2-deviations.md: the server does not check it, as the last example shows.

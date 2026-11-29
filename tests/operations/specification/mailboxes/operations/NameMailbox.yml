@@ -6,6 +6,7 @@ description: >-
   recipients.
 input: MailboxName
 output: Done
+controls: [mailbox(input.id).displayName]
 
 DomPre:
   - ( ) the mailbox shows another name, or none

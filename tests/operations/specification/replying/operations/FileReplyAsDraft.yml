@@ -6,8 +6,15 @@ description: >-
   and send it from their mail client.
 input: ReplyGiven
 output: HandedOver
-# What each mailbox and each board counts of the emails to handle changes with them.
-controls: [mailboxes, mailboxes(*), boards, boards(*), emails, emails(*)]
+# Where the email stands, and the record of the reply. What each mailbox, each box and each
+# board counts of the emails changes with them.
+controls:
+  - email(input.id).status
+  - email(input.id).replyMode
+  - replies
+  - boxes
+  - mailboxes(*).todo
+  - boards(*).count
 
 DomPre:
   - (x) the email is not replied

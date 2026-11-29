@@ -6,6 +6,7 @@ description: >-
   empty one it is RemoveOrganizationKey.
 input: KeyGiven
 output: Done
+controls: [me.organization, me.hasKey]
 
 DomPre:
   - ( ) the organisation has the key it had, or none

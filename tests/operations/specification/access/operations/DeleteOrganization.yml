@@ -5,6 +5,20 @@ description: >-
   An administrator deletes the organisation and all saras holds for it.
 input: OrganizationLeft
 output: Done
+# Everything of the organisation goes with it.
+controls:
+  - organizations
+  - members
+  - invitations
+  - mailboxes
+  - prompts
+  - attributes
+  - boards
+  - emails
+  - sessions
+  - password_resets
+  - drafts
+  - replies
 
 DomPre:
   - ( ) the requester's organisation exists

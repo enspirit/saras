@@ -7,8 +7,9 @@ description: >-
   of a box or a board as searched, named by the view and never one by one.
 input: SelectionSorted
 output: SelectionDone
-# What each mailbox and each board counts of the emails to handle changes with them.
-controls: [mailboxes, mailboxes(*), boards, boards(*), emails, emails(*)]
+# Where each of them stands, and whose verdict that is. What each mailbox, each box and each
+# board counts of the emails changes with them.
+controls: [emails(*).status, emails(*).triageSource, boxes, mailboxes(*).todo, boards(*).count]
 
 # What "all of a view" names is decided by each example that asks for it: the
 # clauses below are decided for emails ticked.

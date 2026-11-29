@@ -6,6 +6,7 @@ description: >-
   server's then applies. It is SetOrganizationKey with an empty key.
 input: KeyRemoved
 output: Done
+controls: [me.organization, me.hasKey]
 
 DomPre:
   - ( ) the organisation has its key, if it has one

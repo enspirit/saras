@@ -6,6 +6,7 @@ description: >-
   the emails it showed goes with it.
 input: BoardNamed
 output: Done
+controls: [board(input.id)]
 
 DomPre:
   - (x) it is a board the member sees

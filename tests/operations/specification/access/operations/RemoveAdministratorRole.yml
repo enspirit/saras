@@ -6,8 +6,17 @@ description: >-
   sent says which operation it is: `user` here, `admin` for AppointAdministrator.
 input: RoleGiven
 output: Done
-# What the member is told of the mailboxes, the prompts and the boards follows their role.
-controls: [me, members, members(*), invitations, invitations(*), mailboxes, mailboxes(*), prompts, prompts(*), boards, boards(*)]
+# What a member is told of themselves, of the mailboxes, the prompts and the boards follows
+# their role.
+controls:
+  - member(input.id).role
+  - me.role
+  - me.organization
+  - mailboxes(*).canManage
+  - prompts(*).systemPrompt
+  - prompts(*).used
+  - prompts(*).edited
+  - boards(*).canManage
 
 DomPre:
   - (x) the member named is a member of the requester's organisation

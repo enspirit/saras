@@ -7,6 +7,9 @@ description: >-
   values are fixed, because the application relies on them.
 input: AttributeChanged
 output: Attribute
+# "Stands in", which every organisation starts with, is kept as an attribute of its own once it
+# is changed; and whether automated mail is set aside first follows who decides it.
+controls: [attribute(input.key), attributes, me.organization, organizations(*).skip_automated]
 
 DomPre:
   - (x) an attribute of the organisation

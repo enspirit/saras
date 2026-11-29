@@ -6,6 +6,7 @@ description: >-
   attributes and on the facts of an email.
 input: BoardGiven
 output: Board
+controls: [board(output.id)]
 
 DomPre:
   - ( ) the board is not made yet

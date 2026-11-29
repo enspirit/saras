@@ -6,8 +6,14 @@ description: >-
   `needs_reply`, says which of the three corrections of the sorting it is.
 input: BackToHandle
 output: Done
-# What each mailbox and each board counts of the emails to handle changes with them.
-controls: [mailboxes, mailboxes(*), boards, boards(*), emails, emails(*)]
+# Where that email stands, and whose verdict that is. What each mailbox, each box and each board
+# counts of the emails changes with them.
+controls:
+  - email(input.id).status
+  - email(input.id).triageSource
+  - boxes
+  - mailboxes(*).todo
+  - boards(*).count
 
 DomPre:
   - (x) the email is not replied

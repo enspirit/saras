@@ -5,6 +5,7 @@ description: >-
   An administrator withdraws an invitation before it is accepted.
 input: InvitationToRevoke
 output: Done
+controls: [invitation(input.id)]
 
 # The DomPre, "a pending invitation of the organisation", is told and not
 # checked: the server refuses nothing for it, as the last two examples show.

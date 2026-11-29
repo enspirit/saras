@@ -5,8 +5,9 @@ description: >-
   A visitor proves who they are and becomes a signed-in member.
 input: Credentials
 output: Admitted
-# A browser where another member was signed in is told, from then on, what this one sees.
-controls: [me, mailboxes, mailboxes(*), prompts, prompts(*), attributes, attributes(*), boards, boards(*), emails, emails(*)]
+# A session is opened. A browser where another member was signed in is told, from then on, what
+# this one sees.
+controls: [sessions, me, mailboxes, prompts, attributes, boards, emails, boxes]
 
 DomPre:
   - ( ) the session is not opened yet

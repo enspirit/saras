@@ -1,6 +1,6 @@
 # opspicy — what saras asks of it
 
-[opspicy](https://github.com/enspirit/opspicy), taken as the image `enspirit/opspicy:0.3.1` ([decision 0020](../decisions/0020-opspicy-is-a-project-of-its-own.md)). How an entry is written: [`README.md`](README.md).
+[opspicy](https://github.com/enspirit/opspicy), taken as the image `enspirit/opspicy:0.4.0` ([decision 0020](../decisions/0020-opspicy-is-a-project-of-its-own.md)). How an entry is written: [`README.md`](README.md).
 
 ## O1 — Counterexamples made from the input type, on demand
 
@@ -55,3 +55,23 @@
 **What is asked.** `Browser.header(name, value)`: a header sent with every call, replacing one of the same name, set by a configuration's `signIn`, so that a scheme other than the cookies is a configuration's and not a suite's. A run is told of what a call sent and answered, never of what it was signed with (`test/auth-schemes.test.ts`).
 
 **What saras changes once it is there.** `OPSPICY_IMAGE` names the release that has it; the suite's `config.ts` signs the `bearer` scheme in with `browser.header`, and `world.yml` names the scheme. Until then, the suite runs on a local image of the branch.
+
+## O6 — The state is its state variables, whatever shows them
+
+**Status**: done on branch `claude/opspicy-state-variables-yqroee` of opspicy, as 0.4.0; not released: no image `enspirit/opspicy:0.4.0` is on Docker Hub yet, and the suite ran on one built from that branch.
+
+**What saras needs.** `state.yml` said the routes of the state and, apart, the relations of the database: `boards` and `db.boards`, `members` and `db.users`, `mailboxes` and `db.accounts` were two sources of state each, where saras keeps one. What an operation controlled was a list of routes, `controls: [mailboxes, boards, emails]`, which let it change any email where it changes one; and it was derived from what a case says as well as from the clauses. A relation was no state, so a row that changed was held against nothing.
+
+**What is asked.** One list of state variables, each with what observes it (`web`, `db`), a collection with its item (`board(id)`); a variable named as narrowly as it is read or changed (`boards`, `boards(*).count`, `board(input.id)`, `email(input.id).status`, `me.language`), a key that gives a list naming each of them; what an operation monitors and controls derived from its clauses alone; what changed told by its name and held against what the operation controls, in the database as through the front door, a column under the attribute it is (`filter_json: filter`); and the fast run asking for what a case touches.
+
+**What saras changes once it is there.** Done, on the branch of the same name: `state.yml` is one list (`db.users` is `db.members`, `db.accounts` is `db.mailboxes`, the emails and what each box counts are two states of one route); the functions that read one item are the items of their states; and each of the 54 operations that change something says what it controls. `OPSPICY_IMAGE` names 0.4.0: `emb run lint` and the suite fail in CI until that image is released.
+
+## O7 — A run that reads the database by key
+
+**Status**: idea.
+
+**What saras needs.** The complete run reads every table whole, before and after every case, to say that nothing else changed; the fast run reads nothing behind the front door. A clause marked `(+)` is therefore checked by the long run alone.
+
+**What is asked.** A run between the two: every clause, `(+)` included, with each case observing what it reads and what its operation controls, the database selecting the rows of those keys, which opspicy 0.4.0 can do and no run asks of it. It says nothing of what else changed.
+
+**What saras changes once it is there.** A task beside `FAST=yes`, for the clauses that read the database while an operation is being written.
