@@ -20,8 +20,8 @@ export type ListOnScreen = Omit<BoxOnScreen, 'id'> & { id: Box | 'all' };
 
 export const BOXES_ON_SCREEN: BoxOnScreen[] = [
   { id: 'todo', path: 'inbox', label: 'box.todo.label', empty: 'box.todo.empty', about: 'box.todo.about', icon: 'mail' },
-  { id: 'none', path: 'no-reply', label: 'box.none.label', empty: 'box.none.empty', about: 'box.none.about', icon: 'mail-check' },
   { id: 'sent', path: 'replied', label: 'box.sent.label', empty: 'box.sent.empty', about: 'box.sent.about', icon: 'reply' },
+  { id: 'none', path: 'no-reply', label: 'box.none.label', empty: 'box.none.empty', about: 'box.none.about', icon: 'mail-check' },
   { id: 'ignored', path: 'ignored', label: 'box.ignored.label', empty: 'box.ignored.empty', about: 'box.ignored.about', icon: 'archive' },
 ];
 
