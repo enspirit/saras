@@ -153,7 +153,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 ### US-15 — Fetch new email
 **As** a member, **I want** new emails fetched automatically and on demand, **so that** my list is current when I sit down to answer.
 
-- The server fetches every `SYNC_INTERVAL_MINUTES` minutes (10 by default).
+- The server fetches every `SYNC_INTERVAL_MINUTES` minutes (10 by default), and at once a mailbox that is left to be fetched: one whose folder was just chosen, or to which access was just given again. With `SYNC_INTERVAL_MINUTES=0` it fetches nothing on its own: such a mailbox says it was never fetched, until I ask.
 - **Fetch** at the top of a box fetches all my mailboxes and says how many emails arrived; **Fetch now** does it for one mailbox.
 - With the folder, I choose what is fetched from it: the emails received in the last day, 7, 14 or 30 days (never further back than the server keeps emails), and whether only those I have not read yet in my mailbox. Until I choose, it is the last `SYNC_DAYS` days, read or not. I can change it later from **Mailboxes**, with the folder.
 - A fetch takes the most recent of those emails first, at most `SYNC_MAX_EMAILS` at a time; what was fetched before stays. When it leaves older ones for the next fetches, it says how many are still to come.
@@ -174,7 +174,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - **How saras reaches it**: for a mailbox connected by its servers, the IMAP and SMTP servers, their ports, the user name and the password. The password saras has is never shown; left empty, it is kept. For Google or Microsoft, a new sign-in there.
 - The address of a mailbox cannot be changed: another address is another mailbox.
 - The new access is tested before it is saved. Signing in to another mailbox than the one being renewed is refused.
-- The folder watched and the emails kept do not change; the mailbox's last error is cleared and it is fetched at once.
+- The folder watched and the emails kept do not change; the mailbox's last error is cleared, and it is left to be fetched anew: the server then fetches it (US-15).
 
 ### US-18 — Share a mailbox I connected as mine
 **As** an administrator, **I want** to share with my team a mailbox I connected as mine, **so that** I need not disconnect it, and lose what it holds, for having forgotten to say it was shared.

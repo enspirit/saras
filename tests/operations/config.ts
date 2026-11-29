@@ -4,7 +4,7 @@
 // file, and `emb run operations:lint` type-checks it in that image.
 import type { Configure } from '/opt/opspicy/src/configuration.ts';
 
-const configure: Configure = ({ env, dbagent, noKeyHeld }) => {
+const configure: Configure = ({ env, dbagent }) => {
   const seeded = dbagent(env('STORAGE_API'));
   const mailbox = env('MAILBOX_API');
 
@@ -58,8 +58,9 @@ const configure: Configure = ({ env, dbagent, noKeyHeld }) => {
     // A refusal says why in a code the interface translates (specification/_shared/types.elo).
     refusal: { type: 'Refusal', code: (body) => (body as { code?: unknown } | null)?.code },
 
-    // A fetch started by an operation outlives its answer, and holds a key in the database for as long as it lasts.
-    atRest: noKeyHeld,
+    // Nothing is waited for: under the suites the server starts nothing that outlives its answer.
+    // What an operation leaves to be done is in the state it leaves, and is the software's to do,
+    // which the suite asks for as an operation of its own (FetchMailbox).
   };
 };
 

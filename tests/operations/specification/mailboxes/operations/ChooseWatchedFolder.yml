@@ -3,14 +3,18 @@ agent: Member
 entry: PUT /api/mailboxes/:id/folder
 description: >-
   The one who manages a mailbox chooses the one folder saras watches, and what
-  is fetched from it: how far back, and whether only what is unread.
+  is fetched from it: how far back, and whether only what is unread. Nothing is
+  fetched by it: the mailbox is left to be fetched, which is what has the
+  software fetch it (FetchMailbox).
 input: FolderToWatch
 output: FolderWatched
-# What is watched of it; and it is to be fetched anew.
+# What is watched of it; what went wrong before is forgotten, and it has no last fetch any more.
 controls:
   - mailbox(input.id).folder
+  - mailbox(input.id).folderName
   - mailbox(input.id).fetchDays
   - mailbox(input.id).unreadOnly
+  - mailbox(input.id).lastError
   - mailbox(input.id).lastSyncAt
 
 DomPre:
@@ -32,9 +36,10 @@ ReqPost:
       !contains([1, 7, 14, 30], input.days | 0) || mailbox(input.id).fetchDays == input.days
   - (x) unread only or not: mailbox(input.id).unreadOnly == (input.unreadOnly | false)
   - (x) its last error is forgotten: mailbox(input.id).lastError == null
+  - (x) it is to be fetched anew - it has no last fetch: mailbox(input.id).lastSyncAt == null
   - ( ) how far back is otherwise left to what the server is set up for
-  - (x) what was fetched before, from another folder or further back, is kept: >-
-      among(old.emails, emails)
+  - (x) what was fetched before, from another folder or further back, is kept, and nothing is fetched yet: >-
+      emails == old.emails
   - (x) its address, its name, and that it is shared or not, do not change: >-
       let b = old.mailbox(input.id), a = mailbox(input.id)
       in a.kind == b.kind && a.email == b.email && a.displayName == b.displayName && a.shared == b.shared && a.canManage == b.canManage
@@ -46,9 +51,6 @@ ReqPost:
         && seenBy.member.onlyUses(input.id) && told.folder == a.folder && told.fetchDays == a.fetchDays && told.unreadOnly == a.unreadOnly
         && seenBy.coadmin.manages(input.id) && seenBy.coadmin.mailbox(input.id).folder == a.folder
         && !seenBy.outsider.seesMailbox(input.id)
-ReqTrig:
-  - the mailbox is fetched at once
-
 examples:
   - when: an administrator has the inbox watched a month back, for unread mail only
     given: test/base, as admin

@@ -3,6 +3,7 @@
 // under /api/software is answered at all.
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { RequestHandler } from 'express';
+import { fetchMailboxAsked } from '../../domain/mailboxes/fetch-mailbox.ts';
 import { Refusal } from '../../domain/refusal.ts';
 import { runNow } from '../clock.ts';
 import { taskNamed } from '../tasks.ts';
@@ -26,12 +27,18 @@ const JOBS: { operation: string; task: TaskName }[] = [
   { operation: 'FetchEveryMailbox', task: 'fetch-mailboxes' },
 ];
 
-export const SOFTWARE: Route[] = JOBS.map(({ operation, task }) => ({
-  operation,
-  for: 'software',
-  // A job that fails is refused to the software as the error of the server: the same answer as any other failure.
-  handle: async ({ world }, _req, res) => {
-    await runNow(world.db, taskNamed(world, task));
-    done(res);
-  },
-}));
+/** FetchMailbox: what the software does of one mailbox that is to be fetched, asked for here as it is of every mailbox on the clock. */
+const FETCH_MAILBOX: Route = { operation: 'FetchMailbox', for: 'software', handle: async ({ world }, req, res) => void res.json(await fetchMailboxAsked(world, req.params.id)) };
+
+export const SOFTWARE: Route[] = [
+  ...JOBS.map(({ operation, task }): Route => ({
+    operation,
+    for: 'software',
+    // A job that fails is refused to the software as the error of the server: the same answer as any other failure.
+    handle: async ({ world }, _req, res) => {
+      await runNow(world.db, taskNamed(world, task));
+      done(res);
+    },
+  })),
+  FETCH_MAILBOX,
+];

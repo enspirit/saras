@@ -75,3 +75,13 @@
 **What is asked.** A run between the two: every clause, `(+)` included, with each case observing what it reads and what its operation controls, the database selecting the rows of those keys, which opspicy 0.4.0 can do and no run asks of it. It says nothing of what else changed.
 
 **What saras changes once it is there.** A task beside `FAST=yes`, for the clauses that read the database while an operation is being written.
+
+## O8 — What triggers an operation says its formaldef
+
+**Status**: done on the same branch of opspicy, in 0.4.0; not released.
+
+**What saras needs.** An operation that leaves work to be done leaves a state that says so, and another operation, the software's, does it ([decision 0027](../decisions/0027-what-is-left-to-be-done-is-in-the-state.md)). That the postcondition of the first implies what triggers the second is only there to read when both are said in the same state variables, and opspicy did not read a `ReqTrig` that had a formaldef.
+
+**What is asked.** A `ReqTrig` may say its formaldef, of the state before the operation is performed: read as a precondition is, monitored, and told. And, later, a trigger that is checked: a case of the first operation showing that the state it leaves is one the second is triggered by.
+
+**What saras changes once it is there.** Done: FetchMailbox says `mailbox(input.id).folder != null && mailbox(input.id).lastSyncAt == null`. `config.ts` says no `atRest` any more.

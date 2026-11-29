@@ -15,7 +15,7 @@ description: |
 
   - **Getting started**: a visitor [creates the organisation](#op-CreateOrganization),
     [connects a mailbox](#op-ConnectMailboxByServers) and
-    [chooses the folder it watches](#op-ChooseWatchedFolder), [fetches it](#op-FetchMailbox),
+    [chooses the folder it watches](#op-ChooseWatchedFolder), which the software then [fetches](#op-FetchMailbox),
     [prepares the prompts](#op-EditPrompt) and [chooses when proposals are written](#op-ChooseWriting).
   - **A fetch**: the emails that arrived are kept, each is sorted by the rules of the
     organisation's attributes, and, where the organisation chose it, a proposal is written for
@@ -28,7 +28,9 @@ description: |
 
   The server's own clock is the software: its jobs are operations of the agent Software, and are
   asked for by its token as well as by the clock. Expiring sessions is ExpireSessions, erasing what
-  is past retention is ErasePastRetention, fetching every watched mailbox is FetchEveryMailbox. What
+  is past retention is ErasePastRetention, fetching every watched mailbox is FetchEveryMailbox, and
+  fetching a mailbox that is left to be fetched is FetchMailbox: an operation that leaves work to
+  be done says so in the state it leaves, and that state is what triggers the software. What
   the fetch does to each email is in FetchMailbox and FetchEveryMailbox: sorting by the rules.
   What must happen once is done by one server at a time, however many share the database.
 
