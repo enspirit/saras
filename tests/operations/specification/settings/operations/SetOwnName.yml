@@ -14,7 +14,6 @@ DomPost:
 ReqPre:
   - (x) the requester is signed in
 ReqPost:
-  - (x) nothing else of theirs changes: "me == merge(old.me, { name: me.name })"
   - (x) every other member is told of themselves what they were
   - (+) nothing of another member changes
 

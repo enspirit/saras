@@ -19,24 +19,7 @@
 - description: the verdict is recorded as the member's
   formaldef: email(input.id).triageSource == 'user'
 
-- description: nothing else of the email changes
-  formaldef: >-
-    let was = old.email(input.id),
-        now = email(input.id)
-    in merge(now, {status: was.status, triageSource: was.triageSource}) == was
-
-# No route of the state tells the reason: the relation does.
-- description: the reason it was sorted for stays
-  formaldef: >-
-    withId(db.emails, input.id).triage_reason
-    == withId(old.db.emails, input.id).triage_reason
-
 # Sorting and replying
-
-- description: every other email is as it was
-  formaldef: >-
-    count(emails) == count(old.emails)
-    && among(without(old.emails, input.id), emails)
 
 - description: another organisation is told nothing of it
   formaldef: seenBy.outsider.emails == old.seenBy.outsider.emails

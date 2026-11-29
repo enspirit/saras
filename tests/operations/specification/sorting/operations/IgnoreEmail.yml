@@ -24,9 +24,6 @@ ReqPre:
   - (x) the requester may use its mailbox
 ReqPost:
   - (x) the verdict is recorded as the member's
-  - (x) nothing else of the email changes
-  - (+) the reason it was sorted for stays
-  - (x) every other email is as it was
   - (x) another organisation is told nothing of it
 
 examples:

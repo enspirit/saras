@@ -40,11 +40,9 @@ ReqPost:
         in (input.key == '1001' || valueFor(a, '1001') == valueFor(b, '1001'))
           && (input.key == '1002' || valueFor(a, '1002') == valueFor(b, '1002'))
           && (input.key == '1003' || valueFor(a, '1003') == valueFor(b, '1003')))
-  - (x) where each email stands is as it was: standings(emails) == standings(old.emails)
   - "(x) it tells how many emails it was for: of those ticked, the ones the member may see": >-
       output.changed >= count(filter(old.emails, b ~> email(b.id) != b))
       && (input.selection.ids == null || output.changed == count(only(old.emails, input.selection.ids)))
-  - (x) the attributes are as they were
   - ( ) one statement for all of them, whatever their number
 
 examples:

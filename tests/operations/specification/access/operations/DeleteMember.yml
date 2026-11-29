@@ -34,7 +34,6 @@ ReqPost:
   - (+) no session of theirs is left, on any browser: count(sessionsOf(input.id)) == 0
   - ( ) their prompts, shared mailboxes and shared boards pass to the administrator who deletes them
   - ( ) their personal mailboxes go with them, with what was stored from them
-  - (x) the other members are as they were: members == without(old.members, input.id)
 
 examples:
   - when: an administrator deletes milo

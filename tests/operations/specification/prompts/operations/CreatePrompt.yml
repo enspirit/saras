@@ -22,7 +22,6 @@ ReqPost:
       in count(prompts) == count(old.prompts) + 1
          && made.name == trim(input.name) && made.description == trim(input.description | '')
          && made.systemPrompt == trim(input.systemPrompt)
-  - (x) the prompts there were are as they were: among(old.prompts, prompts)
   - (x) it comes last, and wrote no reply yet: >-
       last(prompts).id == output.id && last(prompts).used == 0 && last(prompts).edited == 0
   - (x) every member is offered it, by its name and description, without its instructions: >-

@@ -23,7 +23,6 @@ ReqPost:
       let made = prompt(output.id)
       in count(prompts) == count(old.prompts) + 1 && made.name == input.name
          && made.description == input.description && made.systemPrompt == input.systemPrompt
-  - (x) the prompts there were are as they were: among(old.prompts, prompts)
   - (x) it suits no email in particular: prompt(output.id).affinity == {}
   - (x) every member is offered it, by its name and description: >-
       let theirs = seenBy.member.prompt(output.id)

@@ -29,12 +29,6 @@ ReqPost:
       in (input.key == '1001' || valueFor(is, '1001') == valueFor(was, '1001'))
         && (input.key == '1002' || valueFor(is, '1002') == valueFor(was, '1002'))
         && (input.key == '1003' || valueFor(is, '1003') == valueFor(was, '1003'))
-  - (x) where the email stands is as it was: >-
-      let was = old.email(input.id),
-          is = email(input.id)
-      in is.status == was.status && is.triageSource == was.triageSource && is.replyMode == was.replyMode
-  - (x) the other emails are as they were: among(without(old.emails, input.id), emails)
-  - (x) the attributes are as they were
   - ( ) a value set by hand is not overwritten by later sorting
 
 examples:

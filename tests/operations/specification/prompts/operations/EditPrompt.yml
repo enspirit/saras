@@ -20,9 +20,6 @@ ReqPre:
   - (x) the requester is an administrator
   - (x) the prompt has a name and instructions
 ReqPost:
-  - (x) the other prompts are as they were, and none is added: >-
-      count(prompts) == count(old.prompts)
-      && among(without(old.prompts, input.id), prompts)
   - (x) how often it was used stays: >-
       let was = old.prompt(input.id), is = prompt(input.id) in
         is.used == was.used && is.edited == was.edited

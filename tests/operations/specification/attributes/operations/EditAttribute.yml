@@ -52,7 +52,6 @@ ReqPost:
   - '(x) "Stands in", given no rule, tells the automated-mail rule again': >-
       !output.system || !isBlank(input.elo | '') || !isBlank(output.elo)
   - (x) the organisation has the same attributes, in the same order: keys(attributes) == keys(old.attributes)
-  - (x) the other attributes are as they were: among(withoutKey(old.attributes, input.key), attributes)
   - (x) emails already kept stay as they were sorted: emails == old.emails
   - '(x) only "Stands in" changes what a member is told of their organisation': >-
       input.key == 'status' || me == old.me

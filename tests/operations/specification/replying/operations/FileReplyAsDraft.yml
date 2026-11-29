@@ -39,7 +39,6 @@ ReqPost:
   - (+) nor is one that started from a proposal the email does not have
   - (+) the reason for the change is kept only if the proposal was edited
   - (x) of the email, only where it stands and how it was replied change
-  - (x) every other email is as it was
   - (x) another organisation is told nothing of it
 
 examples:

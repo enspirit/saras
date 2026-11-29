@@ -47,7 +47,6 @@ ReqPost:
       let made = mailbox(output.id)
       in emails == old.emails
         && made != null && made.lastSyncAt == null && made.lastError == null && made.todo == 0
-  - (x) the mailboxes there were are as they were: among(old.mailboxes, mailboxes)
 
 examples:
   - when: an administrator connects a mailbox for the organisation

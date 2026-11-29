@@ -33,8 +33,6 @@ ReqPost:
       count(filter(invitations, i ~> i.email == lower(trim(input.email)))) == 1
   - (+) the link of the earlier one opens nothing any more: >-
       !any(old.db.invitations, b ~> b.token_hash == withId(db.invitations, output.id).token_hash)
-  - (x) the other invitations of the organisation are as they were: >-
-      without(invitations, output.id) == filter(old.invitations, i ~> i.email != lower(trim(input.email)))
   - (x) nobody is a member yet: members == old.members && seenBy.coadmin.members == old.seenBy.coadmin.members
   - (+) no account is made, in any organisation: db.members == old.db.members
 

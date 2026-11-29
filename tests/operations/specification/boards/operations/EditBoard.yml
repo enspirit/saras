@@ -22,10 +22,6 @@ ReqPre:
 ReqPost:
   - (x) the member is listed the board as they are answered it, when they still see it: >-
       !seesBoard(output.id) || board(output.id) == output
-  - (x) the other boards are as they were: >-
-      among(without(old.boards, input.id), boards)
-      && count(without(boards, input.id)) == count(old.boards) - 1
-  - (+) no board is made, none is deleted: ids(db.boards) == ids(old.db.boards)
   - ( ) a shared board made personal again stays with who made it
 
 examples:

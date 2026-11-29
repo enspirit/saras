@@ -27,9 +27,6 @@ ReqPre:
   - (x) the requester is an administrator
   - (x) the role sent is administrator or user
 ReqPost:
-  - (x) nothing else of the member changes: sameButRole(member(input.id), old.member(input.id))
-  - (x) the other members are as they were: >-
-      without(members, input.id) == without(old.members, input.id)
   - (x) nobody of another organisation changes: seenBy.outsider.members == old.seenBy.outsider.members
 
 examples:

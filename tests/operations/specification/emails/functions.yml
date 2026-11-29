@@ -67,10 +67,3 @@
     Of any list of emails: those that have just this for the attribute of this
     key, as in `{value: '1', source: 'user'}`.
   formaldef: filter(these, e ~> valueFor(e, key) == what)
-
-- name: standings(these)
-  description: >-
-    Of any list of emails: where each stands, whose verdict that is and how it
-    was replied.
-  formaldef: >-
-    map(these, e ~> {id: e.id, status: e.status, source: e.triageSource, replied: e.replyMode})
