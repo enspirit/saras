@@ -7,12 +7,13 @@ description: >-
 input: WritingGiven
 output: Done
 
+DomPre:
+  - ( ) proposals are written as they were
 DomPost:
   - (x) proposals are written on demand, at fetch, or at fetch and filed in the mailbox's drafts: me.organization.writing == input.writing
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester is an administrator
-  - (x) it is one of those three - nothing sends by itself: contains(['none', 'draft', 'mailbox'], input.writing | '')
 ReqPost:
   - (x) every member of the organisation is told: seenBy.member.me.organization.writing == input.writing
   - (x) nothing else of the organisation changes: >-
@@ -42,13 +43,13 @@ examples:
 
 counterexamples:
   - when: what is asked is to send by itself
-    for: it is one of those three - nothing sends by itself
+    for: WritingGiven
     given: test/base, as admin
     input: { writing: send }
     then: 400 organization.invalidWriting
 
   - when: what is given says nothing
-    for: it is one of those three - nothing sends by itself
+    for: WritingGiven
     given: test/base, as admin
     input: { writing: ~ }
     then: 400 organization.invalidWriting

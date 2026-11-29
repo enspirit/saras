@@ -6,6 +6,8 @@ description: >-
   says which of the three corrections of the sorting it is.
 input: NoReplyNeeded
 output: Done
+# What each mailbox and each board counts of the emails to handle changes with them.
+controls: [mailboxes, boards, emails]
 
 DomPre:
   - (x) the email is not replied
@@ -14,7 +16,6 @@ DomPost:
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use its mailbox
-  - (x) the status asked for is one of the three corrections
 ReqPost:
   - (x) the verdict is recorded as the member's
   - (x) nothing else of the email changes
@@ -41,7 +42,7 @@ examples:
       - it was ignored: old.stands(1020, 'ignored')
       - the boxes count it where it stands: emails.counts.ignored == 0 && emails.counts.none == 8
 
-  # Deviation 5 of doc/2-operations.md: where the email stands is not checked.
+  # Deviation 5 of doc/2-deviations.md: where the email stands is not checked.
   - when: a member says so of an email a rule had already set aside
     given: test/base, as member
     input: { id: 1004, status: no_reply }
@@ -70,7 +71,7 @@ counterexamples:
     then: 404 emails.notFound
 
   - when: a member says of an email that it is replied
-    for: the status asked for is one of the three corrections
+    for: NoReplyNeeded
     given: test/base, as member
     input: { id: 1001, status: sent }
     then: 400 emails.invalidStatus

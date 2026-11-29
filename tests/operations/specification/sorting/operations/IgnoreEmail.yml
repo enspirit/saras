@@ -6,6 +6,8 @@ description: >-
   which of the three corrections of the sorting it is.
 input: Ignored
 output: Done
+# What each mailbox and each board counts of the emails to handle changes with them.
+controls: [mailboxes, boards, emails]
 
 DomPre:
   - (x) the email is not replied
@@ -14,7 +16,6 @@ DomPost:
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use its mailbox
-  - (x) the status asked for is one of the three corrections
 ReqPost:
   - (x) the verdict is recorded as the member's
   - (x) nothing else of the email changes
@@ -42,7 +43,7 @@ examples:
       - (+) the rule had said why: "!isBlank(withId(db.emails, 1019).triage_reason)"
       - the boxes count it where it stands: emails.counts.none == 6 && emails.counts.ignored == 2
 
-  # Deviation 5 of doc/2-operations.md: where the email stands is not checked.
+  # Deviation 5 of doc/2-deviations.md: where the email stands is not checked.
   - when: an administrator ignores an email a member had already ignored
     given: test/base, as admin
     input: { id: 1020, status: ignored }
@@ -65,7 +66,7 @@ counterexamples:
     then: 409 emails.alreadySent
 
   - when: the status is none we know
-    for: the status asked for is one of the three corrections
+    for: Ignored
     given: test/base, as member
     input: { id: 1002, status: archived }
     then: 400 emails.invalidStatus

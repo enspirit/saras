@@ -6,6 +6,8 @@ description: >-
   `needs_reply`, says which of the three corrections of the sorting it is.
 input: BackToHandle
 output: Done
+# What each mailbox and each board counts of the emails to handle changes with them.
+controls: [mailboxes, boards, emails]
 
 DomPre:
   - (x) the email is not replied
@@ -14,7 +16,6 @@ DomPost:
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use its mailbox
-  - (x) the status asked for is one of the three corrections
 ReqPost:
   - (x) the verdict is recorded as the member's
   - (x) nothing else of the email changes
@@ -49,7 +50,7 @@ examples:
     and:
       - it needed no reply, as a member's verdict: old.sorted(1018, 'no_reply', 'user')
 
-  # Deviation 5 of doc/2-operations.md: where the email stands is not checked.
+  # Deviation 5 of doc/2-deviations.md: where the email stands is not checked.
   - when: a member puts back an email that is to handle
     given: test/base, as member
     input: { id: 1001, status: needs_reply }
@@ -72,7 +73,7 @@ counterexamples:
     then: 409 emails.alreadySent
 
   - when: no status is said
-    for: the status asked for is one of the three corrections
+    for: BackToHandle
     given: test/base, as member
     input: { id: 1012 }
     then: 400 emails.invalidStatus

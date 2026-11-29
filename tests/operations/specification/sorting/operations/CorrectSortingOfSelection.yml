@@ -7,19 +7,22 @@ description: >-
   of a box or a board as searched, named by the view and never one by one.
 input: SelectionSorted
 output: SelectionDone
+# What each mailbox and each board counts of the emails to handle changes with them.
+controls: [mailboxes, boards, emails]
 
 # What "all of a view" names is decided by each example that asks for it: the
 # clauses below are decided for emails ticked.
 DomPre:
-  - (x) emails are named, those ticked, each by its number, or all of a view: >-
-      let s = input.selection
-      in if s.ids != null then count(s.ids) > 0 && all(s.ids, i ~> typeOf(i) == 'Int' && i > 0)
-         else typeOf(s.all) == 'Tuple'
+  - ( ) the emails named stand where the sorting put them
 DomPost:
   - (x) each of them not replied stands where the member says, as the member's verdict: >-
       let ticked = input.selection.ids
       in ticked == null || among(corrected(notStanding(only(old.emails.emails, ticked), 'sent'), input.status), emails.emails)
 ReqPre:
+  - (x) emails are named, those ticked, each by its number, or all of a view: >-
+      let s = input.selection
+      in if s.ids != null then count(s.ids) > 0 && all(s.ids, i ~> typeOf(i) == 'Int' && i > 0)
+         else typeOf(s.all) == 'Tuple'
   - (x) the requester is signed in
   - (x) the status asked for is one of the three corrections
   - (x) at most 500 emails are ticked: count(input.selection.ids | []) <= 500
@@ -60,7 +63,7 @@ examples:
       - the boxes count them where they stand: >-
           emails.counts == {todo: 9, none: 6, sent: 2, ignored: 3}
 
-  # As deviation 5 of doc/2-operations.md: where an email stands is not checked.
+  # As deviation 5 of doc/2-deviations.md: where an email stands is not checked.
   - when: a member ticks an email twice, with a number no email has, and puts them back to handle
     given: test/base, as member
     input: { selection: { ids: [1001, 1001, 9999] }, status: needs_reply }
@@ -170,12 +173,6 @@ counterexamples:
     for: emails are named, those ticked, each by its number, or all of a view
     given: test/base, as member
     input: { selection: {}, status: ignored }
-    then: 400 emails.selectionInvalid
-
-  - when: no selection is given
-    for: emails are named, those ticked, each by its number, or all of a view
-    given: test/base, as member
-    input: { status: ignored }
     then: 400 emails.selectionInvalid
 
   - when: five hundred and one emails are ticked

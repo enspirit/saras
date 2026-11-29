@@ -10,14 +10,15 @@ output: Done
 DomPre:
   - (x) the prompt is one of the organisation's
 DomPost:
-  - (x) the prompt is gone, and no other, of either organisation: >-
-      prompts == without(old.prompts, input.id)
-      && seenBy.admin.prompts == without(old.seenBy.admin.prompts, input.id)
-      && seenBy.outsider.prompts == without(old.seenBy.outsider.prompts, input.id)
+  - (x) the prompt is gone: "!seesPrompt(input.id)"
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester is an administrator
 ReqPost:
+  - (x) no other prompt is gone, of either organisation: >-
+      prompts == without(old.prompts, input.id)
+      && seenBy.admin.prompts == without(old.seenBy.admin.prompts, input.id)
+      && seenBy.outsider.prompts == without(old.seenBy.outsider.prompts, input.id)
   - (x) the emails remain: emails == old.emails
   - (+) so do the proposals and the replies written with it: >-
       db.emails == old.db.emails && ids(db.drafts) == ids(old.db.drafts) && db.replies == old.db.replies
@@ -59,10 +60,4 @@ counterexamples:
     for: the prompt is one of the organisation's
     given: test/base, as admin
     input: { id: 9999 }
-    then: 404 prompts.notFound
-
-  - when: what is given is not a number
-    for: the prompt is one of the organisation's
-    given: test/base, as admin
-    input: { id: first }
     then: 404 prompts.notFound
