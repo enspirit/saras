@@ -47,7 +47,7 @@ The fast run is the one a change inside the server must leave as it is: it knows
 | [`specification/state.yml`](specification/state.yml) | What saras keeps, in its description, and its state variables: each with what observes it, the route that tells it to who looks and the table that shows it behind, and a collection with what one of it is known by (`board(id)`). An operation says what it controls of them, as narrowly as it does: [state variables](https://github.com/enspirit/opspicy/blob/main/doc/suite.md#state-variables). |
 | [`specification/world.yml`](specification/world.yml) | What the runner knows of the world: the actors, each the agent they are and what they sign in with, and the tokens the seed's hook planted. |
 | `specification/<area>/predicates.yml`, `functions.yml`, `conditions.yml`, `types.elo` | What an area says: the predicates, true or false of the state (`seesBoard(id)`), and the functions, which read something of it (`board(id)`), each with its description and its formaldef; the conditions, which are the sentences several operations say in the same words, with their formaldef; and the data saras exchanges, in types that the suite and the server read alike, each described in a comment above it; their names are one namespace across the areas. A constraint labelled with a code of the server (`String(n | 'boards.nameRequired': !isBlank(n))`) is refused with that code. [`_shared/`](specification/_shared/) holds those of every area. [`emails/`](specification/emails/) holds words that sorting and replying say, and observations only; [`members/`](specification/members/) words that access says, and nothing of its own. |
-| [`config.ts`](config.ts) | How the suite meets saras: its front door, how somebody signs in, how a Background is set, what a refusal looks like, how to know the server is at rest. |
+| [`config.ts`](config.ts) | How the suite meets saras: its front door, how somebody signs in, how a Background is set (the mailbox of the stack put back as it starts, then the seed installed), what a refusal looks like, how to know the server is at rest. |
 | [`backgrounds/`](backgrounds/) | How the state of a seed is arrived at, through the API. |
 
 ### The Backgrounds
@@ -65,7 +65,7 @@ Everything a case makes is numbered from 5001, in every table.
 | saras, running | Reached through its front door, and no other way to act on it. |
 | [`software/storage`](../../software/storage/) | dbagent, over HTTP, beside the front door: it installs the seed of a case. |
 | PostgreSQL | The stack's database, read for what `state.yml` says it shows of the state, and to know that the server has nothing under way. |
-| [`world/mailbox`](../../world/mailbox/) | The mailbox the Backgrounds have connected. |
+| [`world/mailbox`](../../world/mailbox/) | The mailbox the Backgrounds have connected: put back as it starts before each case, where it listens for that (`MAILBOX_API`), which it does in the stack under the suites alone. |
 
 Nothing of saras is in its process: no source, no type.
 
@@ -106,5 +106,5 @@ What a Background would let it say, that none holds yet: a personal mailbox, and
 
 And of the stack:
 
-- **The mailbox of the stack is not put back by a seed.** What a case hands it (a reply, a draft, a flag) stays until its container is made anew. Three cases depend on it, those of PrepareProposals that count the emails a fetch leaves to handle: they pass on a mailbox no run has used, and fail on a second run of the suite, whatever runs it (`docker compose up -d --force-recreate mailbox` makes it anew). And FetchMailbox counts on emails less than a fortnight old: on a mailbox container started within a week.
+- **The mailbox of the stack has one state to start from**: the suite has it put back before each case ([`config.ts`](config.ts), [decision 0025](../../doc/decisions/0025-the-mailbox-of-the-stack-is-put-back-before-each-case.md)), to its twenty sample emails, dated from that moment. A Background names a seed of the database, and cannot ask for another mailbox.
 - **The suite waits for the server to be at rest** before a seed is installed and after a call that changed something, by looking at the keys held in the database: a fetch started by an operation holds one for as long as it lasts. Work the server would start without holding a key would not be waited for.

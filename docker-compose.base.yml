@@ -63,7 +63,8 @@ services:
   #
   # In the network of saras, not beside it: saras refuses a mail server
   # without TLS unless it is one of its own machine, and this one listens on
-  # 127.0.0.1 there (doc/decisions/0005). Nothing else reaches it.
+  # 127.0.0.1 there (doc/decisions/0005). Nothing else reaches its mail; under
+  # the suites, the operations ask it to be put back (doc/decisions/0025).
   # Never published and never deployed.
   # -------------------------------------------------------------------------
   mailbox:

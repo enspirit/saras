@@ -4,40 +4,56 @@
 // file, and `emb run operations:lint` type-checks it in that image.
 import type { Configure } from '/opt/opspicy/src/configuration.ts';
 
-const configure: Configure = ({ env, dbagent, noKeyHeld }) => ({
-  // The front door, as the suite's container reaches it.
-  api: env('SARAS_API'),
+const configure: Configure = ({ env, dbagent, noKeyHeld }) => {
+  const seeded = dbagent(env('STORAGE_API'));
+  const mailbox = env('MAILBOX_API');
 
-  // Every case installs a seed, which empties the database. Only the stack under the suites
-  // says it may (docker-compose.test.yml): the development stack does not, and nothing runs there.
-  mayEmptyTheDatabase: process.env.OPERATIONS_MAY_EMPTY_THE_DATABASE === 'yes',
+  /** The mailbox of the stack as it starts: a reply, a draft or a flag an earlier case handed it is gone. */
+  const mailboxPutBack = async (): Promise<void> => {
+    const answer = await fetch(`${mailbox}/put-back`, { method: 'POST' });
+    if (!answer.ok) throw new Error(`the mailbox was not put back: ${answer.status}`);
+  };
 
-  // A Background is a seed of software/storage, installed by dbagent, beside the front door.
-  background: dbagent(env('STORAGE_API')),
+  return {
+    // The front door, as the suite's container reaches it.
+    api: env('SARAS_API'),
 
-  // The relations of state.yml are read there, and never written.
-  database: env('DATABASE_URL'),
+    // Every case installs a seed, which empties the database. Only the stack under the suites
+    // says it may (docker-compose.test.yml): the development stack does not, and nothing runs there.
+    mayEmptyTheDatabase: process.env.OPERATIONS_MAY_EMPTY_THE_DATABASE === 'yes',
 
-  // saras counts wrong guesses by origin, and is told the origin by its proxy.
-  originHeader: 'x-forwarded-for',
+    // A Background is the world a case starts from: the database in a seed of software/storage,
+    // installed by dbagent, and the mailbox of the stack as it starts. Both beside the front door.
+    // The mailbox first: a seed holds emails fetched from it as it starts.
+    background: async (seed) => {
+      await mailboxPutBack();
+      await seeded(seed);
+    },
 
-  // Somebody signs in with their address and their password, or, the software, with its token as a header
-  // of every call (the scheme world.yml names). No second factor in this stack.
-  signIn: async (browser, actor, name) => {
-    if (actor.scheme === 'bearer') {
-      browser.header('authorization', `Bearer ${env('SOFTWARE_TOKEN')}`);
-      return;
-    }
-    const { email, password } = actor as { email: string; password: string };
-    const answer = await browser.call('POST', '/api/auth/login', { email, password });
-    if (answer.status !== 200) throw new Error(`"${name}" cannot sign in: ${answer.status} ${JSON.stringify(answer.body)}`);
-  },
+    // What state.yml says the database shows of the state is read there, and never written.
+    database: env('DATABASE_URL'),
 
-  // A refusal says why in a code the interface translates (specification/_shared/types.elo).
-  refusal: { type: 'Refusal', code: (body) => (body as { code?: unknown } | null)?.code },
+    // saras counts wrong guesses by origin, and is told the origin by its proxy.
+    originHeader: 'x-forwarded-for',
 
-  // A fetch started by an operation outlives its answer, and holds a key in the database for as long as it lasts.
-  atRest: noKeyHeld,
-});
+    // Somebody signs in with their address and their password, or, the software, with its token as a header
+    // of every call (the scheme world.yml names). No second factor in this stack.
+    signIn: async (browser, actor, name) => {
+      if (actor.scheme === 'bearer') {
+        browser.header('authorization', `Bearer ${env('SOFTWARE_TOKEN')}`);
+        return;
+      }
+      const { email, password } = actor as { email: string; password: string };
+      const answer = await browser.call('POST', '/api/auth/login', { email, password });
+      if (answer.status !== 200) throw new Error(`"${name}" cannot sign in: ${answer.status} ${JSON.stringify(answer.body)}`);
+    },
+
+    // A refusal says why in a code the interface translates (specification/_shared/types.elo).
+    refusal: { type: 'Refusal', code: (body) => (body as { code?: unknown } | null)?.code },
+
+    // A fetch started by an operation outlives its answer, and holds a key in the database for as long as it lasts.
+    atRest: noKeyHeld,
+  };
+};
 
 export default configure;
