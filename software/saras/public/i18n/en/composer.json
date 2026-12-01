@@ -26,7 +26,7 @@
   "noPromptAdmin": "No prompt: create one in <link>Writing</link>.",
   "noPrompt": "No prompt available: ask an administrator to create one.",
   "placeholder": "Write your reply, or just a few notes on what to say.",
-  "help": "Help from the AI",
+  "help": "Use AI",
   "typos": "Check typos",
   "typosTitle": "Corrects spelling and grammar, and changes nothing else. The email received is not sent to the AI.",
   "style": "Improve style",

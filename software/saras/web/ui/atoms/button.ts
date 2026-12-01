@@ -7,7 +7,7 @@ import { cx, h } from '../dom.ts';
  * 'danger' marks a destructive action among others; 'destructive' is the same action about to
  * happen, in a confirmation. 'ghost' has no frame. 'tool' is a compact button of a toolbar.
  */
-export type ButtonVariant = 'default' | 'primary' | 'danger' | 'destructive' | 'ghost' | 'link' | 'tool';
+export type ButtonVariant = 'default' | 'primary' | 'danger' | 'destructive' | 'ghost' | 'link' | 'tool' | 'ai' | 'ai-strong';
 
 export interface ButtonOptions {
   variant?: ButtonVariant;

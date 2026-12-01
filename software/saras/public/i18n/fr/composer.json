@@ -26,7 +26,7 @@
   "noPromptAdmin": "Aucun prompt : créez-en un dans <link>Rédaction</link>.",
   "noPrompt": "Aucun prompt disponible : demandez à un administrateur d’en créer.",
   "placeholder": "Écrivez votre réponse, ou simplement quelques notes sur ce qu’il faut dire.",
-  "help": "Aide de l’IA",
+  "help": "Utiliser l’IA",
   "typos": "Corriger les fautes",
   "typosTitle": "Corrige l’orthographe et la grammaire, sans rien changer d’autre. L’email reçu n’est pas transmis à l’IA.",
   "style": "Améliorer le style",

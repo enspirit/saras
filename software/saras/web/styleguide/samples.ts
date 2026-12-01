@@ -61,7 +61,7 @@ export const sampleDock = (): HTMLElement => {
     label: t('composer.title'),
     recipients: [RecipientField({ label: t('composer.to'), values: ['claire@client.example'], removeLabel }).element, RecipientField({ label: t('composer.cc'), removeLabel }).element, CheckField(t('composer.replyAll'), Checkbox())],
     write: [editor.element, ReasonField(t('composer.reason'), Input({ placeholder: t('composer.reasonPlaceholder') }), t('composer.reasonHint'))],
-    help: AiHelp({ label: t('composer.help'), note: t('composer.helpNote') }, Button(t('composer.typos'), { size: 'small', icon: 'spell-check' }), Button(t('composer.style'), { size: 'small', icon: 'pen-line' }), pick.element),
+    help: AiHelp({ label: t('composer.help'), note: t('composer.helpNote') }, Button(t('composer.typos'), { variant: 'ai', size: 'small', icon: 'spell-check' }), Button(t('composer.style'), { variant: 'ai', size: 'small', icon: 'pen-line' }), pick.element),
     actions: [Button(t('composer.send'), { variant: 'primary', icon: 'send' }), Button(t('composer.saveDraft')), Caution(t('composer.toComplete', { count: 1 }))],
   });
 };

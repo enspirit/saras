@@ -21,6 +21,7 @@ Principles that follow:
 4. **Privacy has one sign.** A lock marks every statement about what is, or is not, sent to the AI.
 5. **Complete sentences.** The wording is plain and precise; it may be short, never vague.
 6. **A brand is more than a tint.** Surfaces, borders, muted text and shadows all derive from the brand's own inputs.
+7. **The AI has one colour.** Everything about the AI (what it wrote, the actions that call it, what it is sent) is in the AI colour, `--color-ai-ink` and its tints, and nothing else is. Today a magenta, apart from every brand accent and from the status colours; the value may change as the palette grows, the rule stays.
 
 ## 2. Rules the design lives within
 
@@ -67,7 +68,7 @@ Three tiers: **brand inputs**, declared by the default brand in `public/brand/th
 | Brand inputs | `--brand-accent`, `--brand-on-accent`, `--brand-canvas`, `--brand-ink` (and `-dark` of each), `--brand-font-body`, `--brand-font-heading`, `--brand-radius`, `--brand-color-scheme`, `--logo-height` | Their values are a brand's, and the default brand's are written in `public/brand/theme.css` only: a blue accent, a warm off-white canvas, the system font stack, a radius of 8 px. |
 | Surfaces and text | `--color-bg`, `--color-surface`, `--color-surface-sunken`, `--color-text`, `--color-text-soft`, `--color-text-muted`, `--color-border`, `--color-border-strong`, `--color-line`, `--color-hover`, `--color-scrim` | All mixes of ink into canvas. `line` is a hairline inside a surface; `sunken` is the navigation; `scrim` veils the page behind a dialog. |
 | Accent | `--color-accent`, `--color-on-accent`, `--color-accent-soft`, `--color-focus` | Soft is 12 % accent on surface. |
-| AI | `--color-ai`, `--color-ai-border` | The surface under text the AI proposed, until the user takes it over. |
+| AI | `--color-ai-ink`, `--color-on-ai`, `--color-ai`, `--color-ai-border` | The one AI hue, fixed for every brand (principle 7). `ai-ink` for text, icons and filled AI actions; `on-ai` on it; `ai` (7 %) is the surface under AI content and AI help; `ai-border` (28 %) its edge. |
 | Sign-in ground | `--color-brand-panel`, `--color-on-brand-panel`, `--color-on-brand-panel-soft`, `--color-brand-panel-line`, `--color-brand-panel-ok` | The accent taken down to a deep tone; the same in both schemes. |
 | Status | `--color-ok`, `--color-warn`, `--color-danger`, `--color-on-danger`, a `-soft` of each, `--color-warn-border` | |
 | Type | `--font-body`, `--font-heading`, `--font-mono`, `--font-icon`; `--text-xs` 12, `-sm` 13, `-md` 14, `-lg` 18, `-xl` 22, `-2xl` 28; `--leading`, `--leading-tight`; weights 400 / 500 / 600 / 700 | Body text is 14 px. |
@@ -149,7 +150,7 @@ The reading pane has three parts: a header, the email itself, and the reply area
 - **Proposal.** When the AI wrote the text, a note above it says what was done and with which model, and holds *Put my text back*. The text is tinted until the user edits it; the note then adds that it was edited.
 - **To complete.** Passages in square brackets, which prompts use where information is missing, are highlighted in the text and counted next to Send. The highlight goes through the browser's highlight registry: the text that is sent is untouched.
 - **Why.** After editing a proposal made with a prompt, one line under the text asks why, and says what the answer is for and who reads it.
-- **Help from the AI.** One row: *Check typos*, *Improve style*, and *Write with* joined to the list of prompts. The prompt that suits the email by its attributes is the one selected, and carries a *Suits this email* label. A line with the lock says that typos and style do not send the email received.
+- **Use AI.** A framed box in the AI colour. One row: *Check typos* and *Improve style* (outline: they work on the user's text only), and *Write with* joined to the list of prompts (filled: it sends the email received). The prompt that suits the email by its attributes is the one selected, and carries a *Suits this email* label. A line with the lock says that typos and style do not send the email received.
 - **Actions.** *Send* and *Save as draft*. Sending opens a dialog that lists From, To and Cc.
 
 An email in **Solved** or **Archive** shows one line in place of the reply area, with *Reply anyway*. An email in **Answered** shows the reply as a panel under the email: sent or filed as a draft, by whom and when, To, Cc, the reason given for an edit, and whether the proposal was edited.

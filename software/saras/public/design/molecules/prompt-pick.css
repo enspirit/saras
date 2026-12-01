@@ -18,3 +18,9 @@
   cursor: pointer;
 }
 .prompt-pick__badge { display: inline-flex; align-items: center; padding-right: var(--space-2); }
+/* As tall as a small button, whatever the list's own height: the frame sets it, its parts fill it (the button as flush). */
+.prompt-pick { height: var(--control-sm); }
+.prompt-pick__select { height: 100%; }
+/* Writing with a prompt sends the email received to the AI: the control is in the AI colour. */
+.prompt-pick { border-color: var(--color-ai-ink); }
+.prompt-pick__select { border-left-color: var(--color-ai-border); color: var(--color-ai-ink); }

@@ -44,8 +44,8 @@ const noPrompt = (): HTMLElement =>
 /** The three kinds of help, as equals, each asked for with what is written at that moment. */
 export function replyHelp(reply: ReplyInProgress, prompts: Prompt[]): HTMLDivElement {
   const pick = promptPick(reply.email, prompts);
-  const typos = ActionButton(t('composer.typos'), t('composer.working'), asking(reply, checkTypos), { size: 'small', icon: 'spell-check', title: t('composer.typosTitle') });
-  const style = ActionButton(t('composer.style'), t('composer.working'), asking(reply, improveStyle), { size: 'small', icon: 'pen-line', title: t('composer.styleTitle') });
+  const typos = ActionButton(t('composer.typos'), t('composer.working'), asking(reply, checkTypos), { variant: 'ai', size: 'small', icon: 'spell-check', title: t('composer.typosTitle') });
+  const style = ActionButton(t('composer.style'), t('composer.working'), asking(reply, improveStyle), { variant: 'ai', size: 'small', icon: 'pen-line', title: t('composer.styleTitle') });
   const withPrompt: Help = (emailId, html) => writeWithPrompt(emailId, html, Number(pick?.select.value));
   pick?.button.addEventListener('click', busy(pick.button, t('composer.working'), asking(reply, withPrompt)));
   return AiHelp({ label: t('composer.help'), note: t('composer.helpNote') }, typos, style, pick ? pick.element : noPrompt());

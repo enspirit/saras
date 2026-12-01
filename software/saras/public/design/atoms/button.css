@@ -50,7 +50,12 @@
 .btn--icon-only { width: var(--btn-height); padding: 0; }
 .btn--block { width: 100%; }
 /* Flush: part of a joined control, which draws the frame itself. */
-.btn--flush { border: 0; border-radius: 0; }
+.btn--flush { border: 0; border-radius: 0; min-height: 0; align-self: stretch; }
+/* AI: an action that calls the AI, in the AI colour. Strong: it sends the email received to the AI. */
+.btn--ai { --btn-text: var(--color-ai-ink); --btn-border: var(--color-ai-border); }
+.btn--ai:hover { --btn-bg: var(--color-ai); --btn-border: var(--color-ai-ink); }
+.btn--ai-strong { --btn-bg: var(--color-ai-ink); --btn-text: var(--color-on-ai); --btn-border: var(--color-ai-ink); font-weight: var(--weight-strong); }
+.btn--ai-strong:hover { --btn-bg: var(--color-ai-ink); --btn-border: var(--color-ai-ink); filter: brightness(0.92); }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; pointer-events: none; }
 /* Busy: the spinner takes the place of the icon; the label stays, so the button keeps its width. */
 .btn[aria-busy="true"] { opacity: 1; cursor: progress; }
