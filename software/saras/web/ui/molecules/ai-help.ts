@@ -9,3 +9,11 @@ export function AiHelp({ label, note }: { label: string; note?: Child }, ...acti
     note && h('div', { class: 'ai-help__note' }, Icon('lock', { size: 'small' }), h('span', {}, note)),
   );
 }
+
+/** In place of the help while the AI isn't set up: what it will do once it is, and who can set it up. */
+export function AiHelpOff({ title, text }: { title: string; text: Child }): HTMLDivElement {
+  return h('div', { class: 'ai-help ai-help--off' },
+    h('p', { class: 'ai-help__label' }, title),
+    h('p', { class: 'ai-help__text' }, text),
+  );
+}

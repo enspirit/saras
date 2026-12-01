@@ -9,10 +9,10 @@ import { t, tRich } from '../i18n.ts';
 import { ActionButton, busy } from './actions.ts';
 import { showProposal } from './reply-in-progress.ts';
 import type { ReplyInProgress } from './reply-in-progress.ts';
-import { isAdmin } from '../session.ts';
+import { isAdmin, me } from '../session.ts';
 import { Notice } from '../ui/atoms/notice.ts';
 import { Link } from '../ui/atoms/text.ts';
-import { AiHelp } from '../ui/molecules/ai-help.ts';
+import { AiHelp, AiHelpOff } from '../ui/molecules/ai-help.ts';
 import { PromptPick } from '../ui/molecules/prompt-pick.ts';
 
 /** A kind of help: what is written goes in, a proposal comes back. */
@@ -41,8 +41,15 @@ const asking = (reply: ReplyInProgress, help: Help) => async (): Promise<void> =
 const noPrompt = (): HTMLElement =>
   Notice('warn', isAdmin() ? tRich('composer.noPromptAdmin', {}, { link: (label) => Link(label, '#/prompts') }) : t('composer.noPrompt'));
 
+/** While the organisation has no AI key: what the AI will do, and who can set it up. */
+const aiNotSetUp = (): HTMLDivElement => AiHelpOff({
+  title: t('composer.noAiTitle'),
+  text: [t('composer.noAiText'), ' ', isAdmin() ? tRich('composer.noAiSetUp', {}, { link: (label) => Link(label, '#/settings/ai') }) : t('composer.noAiAsk')],
+});
+
 /** The three kinds of help, as equals, each asked for with what is written at that moment. */
 export function replyHelp(reply: ReplyInProgress, prompts: Prompt[]): HTMLDivElement {
+  if (!me().hasKey) return aiNotSetUp();
   const pick = promptPick(reply.email, prompts);
   const typos = ActionButton(t('composer.typos'), t('composer.working'), asking(reply, checkTypos), { variant: 'ai', size: 'small', icon: 'spell-check', title: t('composer.typosTitle') });
   const style = ActionButton(t('composer.style'), t('composer.working'), asking(reply, improveStyle), { variant: 'ai', size: 'small', icon: 'pen-line', title: t('composer.styleTitle') });

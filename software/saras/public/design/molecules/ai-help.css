@@ -10,3 +10,7 @@
 .ai-help__label { margin: 0 var(--space-1) 0 0; font-size: var(--text-sm); font-weight: var(--weight-strong); color: var(--color-ai-ink); }
 .ai-help__label::before { content: "\e412"; margin-right: var(--space-1); font-family: var(--font-icon); font-weight: var(--weight-regular); }
 .ai-help__note { display: flex; align-items: flex-start; gap: var(--space-1); font-size: var(--text-xs); color: var(--color-ai-ink); }
+/* Off: while the AI isn't set up, what it will do and who can set it up, in place of the help. */
+.ai-help--off { gap: var(--space-1); }
+.ai-help__text { font-size: var(--text-sm); color: var(--color-text-soft); }
+.ai-help__text a { color: var(--color-ai-ink); }
