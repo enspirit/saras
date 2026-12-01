@@ -1,6 +1,14 @@
 # What is true or false of who gets in, and of the invitations of the
 # organisation, as an administrator sees them at one moment.
 
+- name: signedIn
+  description: Who looks is signed in.
+  formaldef: me != null
+
+- name: administrator
+  description: Who looks is an administrator of their organisation.
+  formaldef: me.role == 'admin'
+
 - name: signedInAs(address)
   description: Who looks is signed in, as the member who has this address.
   formaldef: me != null && me.email == address
@@ -9,8 +17,7 @@
   description: There is an invitation of this number, for who looks.
   formaldef: any(invitations | [], i ~> i.id == id)
 
-- name: hasAccount(address)
+- name: keyInForce
   description: >-
-    What only the database shows: an account signs in with this address,
-    whatever the organisation.
-  formaldef: any(db.members, u ~> u.email == address)
+    A key is in force for who looks: their organisation's, or the server's.
+  formaldef: me.hasKey

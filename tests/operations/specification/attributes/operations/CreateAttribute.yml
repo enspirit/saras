@@ -63,7 +63,7 @@ examples:
     then: 201
     and:
       - its rule is kept as written: output.elo == input.elo && output.decidedBy == 'elo'
-      - no email already kept has a value for it: count(valued(emails, '5001')) == 0
+      - no email already kept has a value for it: count(valued(emailsTold, '5001')) == 0
 
   - when: an administrator makes an attribute whose values are the members
     given: test/base, as admin

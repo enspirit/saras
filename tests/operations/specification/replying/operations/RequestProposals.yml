@@ -30,7 +30,7 @@ examples:
     then: 200
     and:
       - the model answered for each, and nothing went wrong: output.error == null
-      - (+) the ten most recent emails to handle get a proposal: count(db.drafts) == 10
+      - (+) the ten most recent emails to handle get a proposal: count(proposalsKept) == 10
       - (+) nothing is filed, as the organisation does not file them: db.replies == old.db.replies
 
   - when: a member asks, and the organisation files its proposals in the Drafts folder
@@ -46,7 +46,7 @@ examples:
     then: 200
     and:
       - the refusal is told to the member, with its code: output.error.code == 'llm.noZdrProvider'
-      - (+) no proposal is written: count(db.drafts) == 0
+      - (+) no proposal is written: count(proposalsKept) == 0
 
 counterexamples:
   - when: somebody of another organisation asks for the mailbox

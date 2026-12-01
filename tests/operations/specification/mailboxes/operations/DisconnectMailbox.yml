@@ -26,7 +26,7 @@ ReqPost:
       in count(emailsOf(address)) == 0 && count(seenBy.member.emailsOf(address)) == 0
   # The Backgrounds have one mailbox: what was kept is what was kept from it.
   - (+) their proposals and the record of their replies are gone with it: >-
-      count(db.emails) == 0 && count(db.drafts) == 0 && count(db.replies) == 0
+      count(emailsKept) == 0 && count(proposalsKept) == 0 && count(repliesKept) == 0
   - ( ) nothing changes in the mailbox itself
   - (x) the members, the prompts, the attributes and the boards of the organisation stay: >-
       members == old.members && prompts == old.prompts && attributes == old.attributes
@@ -42,8 +42,8 @@ examples:
     then: 200
     and:
       - there were emails, proposals to forget: >-
-          count(old.emails) == 20 && any(old.emails, e ~> e.replyMode != null)
-      - (+) there were twenty emails in all, and a record of replies: count(old.db.emails) == 20 && count(old.db.replies) > 0
+          count(old.emailsTold) == 20 && any(old.emailsTold, e ~> e.replyMode != null)
+      - (+) there were twenty emails in all, and a record of replies: count(old.emailsKept) == 20 && count(old.repliesKept) > 0
 
   - when: another administrator disconnects it
     given: test/base, as coadmin

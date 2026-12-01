@@ -10,12 +10,12 @@ output: Done
 DomPre:
   - ( ) proposals are written as they were
 DomPost:
-  - (x) proposals are written on demand, at fetch, or at fetch and filed in the mailbox's drafts: me.organization.writing == input.writing
+  - (x) proposals are written on demand, at fetch, or at fetch and filed in the mailbox's drafts: myOrganization.writing == input.writing
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester is an administrator
 ReqPost:
-  - (x) every member of the organisation is told: seenBy.member.me.organization.writing == input.writing
+  - (x) every member of the organisation is told: seenBy.member.myOrganization.writing == input.writing
   - (x) nothing else of the organisation changes: >-
       me == merge(old.me, {
         organization: merge(old.me.organization, { writing: me.organization.writing })
@@ -29,7 +29,7 @@ examples:
     input: { writing: draft }
     then: 200
     and:
-      - they were written on demand: old.me.organization.writing == 'none'
+      - they were written on demand: old.myOrganization.writing == 'none'
 
   - when: an administrator has them written at fetch and filed in the mailbox's drafts
     given: test/base, as coadmin

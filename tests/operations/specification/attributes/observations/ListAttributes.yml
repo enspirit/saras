@@ -17,10 +17,10 @@ ReqPost:
       first(output).name == 'Stands in' && first(output).kind == 'choice'
       && keys(first(output).values) == ['todo', 'none', 'sent', 'ignored']
   - (x) whether its rule decides "Stands in" is the organisation's setting: >-
-      (first(output).decidedBy == 'elo') == old.me.organization.skipAutomated
+      (first(output).decidedBy == 'elo') == old.myOrganization.skipAutomated
   - '(x) "Stands in" always tells a rule: the one kept for it, the automated-mail rule by default': "!isBlank(first(output).elo)"
   - "(x) the values of a member attribute are the members of the organisation: their number, and their address": >-
-      let people = old.members | old.seenBy.admin.members
+      let people = old.membersTold | old.seenBy.admin.membersTold
       in all(filter(output, a ~> a.kind == 'member'), a ~> a.values == map(people, m ~> {key: String(m.id), label: m.email}))
   - (x) nothing of another organisation is told: >-
       let theirs = if world.requester.name == 'outsider' then old.seenBy.admin.attributes else old.seenBy.outsider.attributes

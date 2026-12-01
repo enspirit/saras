@@ -24,16 +24,16 @@ ReqPost:
   - (x) with its members and their sessions: >-
       me == null && seenBy.coadmin.me == null && seenBy.member.me == null
   - (+) no account is left for their addresses, and no session of theirs, on any browser: >-
-      !any(old.members, m ~> hasAccount(m.email))
+      !any(old.membersTold, m ~> hasAccount(m.email))
       && !any(db.sessions, s ~> old.seesMember(s.user_id))
   - (+) with its invitations, its prompts and its mailboxes: >-
       !any(db.invitations, i ~> old.seesInvitation(i.id))
-      && !any(db.prompts, p ~> old.seesPrompt(p.id))
-      && !any(db.mailboxes, a ~> old.seesMailbox(a.id))
+      && !any(promptsKept, p ~> old.seesPrompt(p.id))
+      && !any(mailboxesKept, a ~> old.seesMailbox(a.id))
   - (+) with the emails, proposals and replies kept from them: >-
-      !any(db.emails, e ~> old.seesEmail(e.id))
-      && !any(db.drafts, d ~> old.seesEmail(d.email_id))
-      && !any(db.replies, r ~> old.seesEmail(r.email_id))
+      !any(emailsKept, e ~> old.seesEmail(e.id))
+      && !any(proposalsKept, d ~> old.seesEmail(d.email_id))
+      && !any(repliesKept, r ~> old.seesEmail(r.email_id))
   - ( ) a wrong password counts as a wrong guess
   - ( ) nothing changes in the mailboxes themselves
   - ( ) the other members are not told - they find themselves signed out
@@ -48,7 +48,7 @@ examples:
           old.seenBy.coadmin.me != null && seenBy.coadmin.me == null
           && old.seenBy.member.me != null && seenBy.member.me == null
       - (+) their addresses are free again, and so are those it invited: >-
-          addresses(db.members) == ['otto@bureau.example'] && count(db.invitations) == 0
+          addresses(accountsKept) == ['otto@bureau.example'] && count(db.invitations) == 0
       - what another organisation is told is as it was: seenBy.outsider == old.seenBy.outsider
 
 counterexamples:

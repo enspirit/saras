@@ -28,7 +28,7 @@ ReqPost:
   - (x) a session is opened: old.me == null && me != null
   - (x) it is named as asked: me.organization.name == input.organization
   - (x) it starts with one prompt, and with one attribute of its own beside where an email stands: >-
-      count(prompts) == 1 && count(attributes) == 2
+      count(promptsTold) == 1 && count(attributesTold) == 2
 
 examples:
   - when: a visitor signs up, giving a name to their organisation

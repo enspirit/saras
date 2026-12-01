@@ -2,6 +2,12 @@
 # state, which the front door tells to who looks (`web`) and the database shows
 # behind it (`db`). What is said of it is by area: _shared/ for every area.
 #
+# Each state is held by one area, named above it. That area reads it by its
+# name. Another area reads it through a predicate or a function of the area
+# that holds it (`emailsTold`, `repliedAs(id, mode)`, `myOrganization`), but
+# where it compares the state before and after (`emails == old.emails`), which
+# a name said of one moment cannot say.
+#
 # How a formaldef reads all this (`boards`, `board(1001)`, `old.boards`,
 # `seenBy.admin.boards`, `db.members`, `db.board(1001)`), is in
 # https://github.com/enspirit/opspicy/blob/main/doc/suite.md#state-variables.
@@ -44,16 +50,19 @@ description: |
 # which organisation, which the API tells. It shows every organisation's, where
 # a route tells who looks their own.
 state:
+  # Held by access.
   - name: public
     description: What anyone is told before signing in.
     web: GET /api/public -> WhatVisitorsAreTold
 
+  # Held by access.
   - name: me
     description: >-
       What who looks is told about themselves, their organisation and this
       server; nothing when they are not signed in.
     web: GET /api/me -> Profile
 
+  # Held by members.
   - name: members
     description: >-
       The members of the organisation, as its administrators are told them. In
@@ -65,6 +74,7 @@ state:
       table: users
       attributes: [email, name, language, signature, password_hash]
 
+  # Held by access.
   - name: invitations
     description: >-
       The pending invitations of the organisation, as its administrators are
@@ -77,6 +87,7 @@ state:
       table: invitations
       attributes: [email, role, token_hash]
 
+  # Held by mailboxes.
   - name: mailboxes
     description: >-
       The mailboxes who looks may use. In the database, as they are kept: what
@@ -87,6 +98,7 @@ state:
       table: accounts
       attributes: [email, kind, shared, display_name: displayName, folder, fetch_days: fetchDays, unread_only: unreadOnly, config_enc, last_error: lastError]
 
+  # Held by prompts.
   - name: prompts
     description: The prompts of the organisation; in the database, of every organisation.
     item: prompt(id)
@@ -95,6 +107,7 @@ state:
       table: prompts
       attributes: [name, description, system_prompt: systemPrompt, affinity_json: affinity]
 
+  # Held by attributes.
   - name: attributes
     description: >-
       The attributes of the organisation; in the database, of every
@@ -109,6 +122,7 @@ state:
       key: [id]
       attributes: [key, name, kind, values_json: values, decided_by: decidedBy, elo]
 
+  # Held by boards.
   - name: boards
     description: >-
       The boards who looks sees: their own, and those shared. In the database,
@@ -119,6 +133,7 @@ state:
       table: boards
       attributes: [name, shared, filter_json: filter]
 
+  # Held by emails.
   - name: emails
     description: >-
       The emails of the mailboxes who looks may use, in every box. In the
@@ -130,11 +145,13 @@ state:
       table: emails
       attributes: [status, triage_source: triageSource, triage_reason, attributes_json: attributes]
 
+  # Held by emails.
   - name: boxes
     description: How many emails each box holds, for who looks.
     web: GET /api/emails?box=all -> EmailsOfBox.counts
 
   # What the database alone shows: `db.organizations`, `db.session(…)`.
+  # Held by access.
   - name: organizations
     description: >-
       The organisations, each with how it works: that one is made, or gone.
@@ -143,6 +160,7 @@ state:
       table: organizations
       attributes: [name, automation, skip_automated, model]
 
+  # Held by access.
   - name: sessions
     description: >-
       The sessions open, by whose they are: that one is opened or closed, and no
@@ -152,6 +170,7 @@ state:
       table: sessions
       attributes: [user_id, expires_at]
 
+  # Held by access.
   - name: password_resets
     description: >-
       The links to choose a new password, by their hash: that one is spent, and
@@ -161,6 +180,7 @@ state:
       table: password_resets
       attributes: [user_id]
 
+  # Held by emails.
   - name: drafts
     description: The proposals the AI wrote, by email, and what the model answered.
     item: draft(id)
@@ -168,6 +188,7 @@ state:
       table: drafts
       attributes: [email_id, action, prompt_id, model, ai_text]
 
+  # Held by emails.
   - name: replies
     description: >-
       The record of the replies handed over, by email: how, and whether the

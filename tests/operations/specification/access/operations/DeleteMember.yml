@@ -22,7 +22,7 @@ ReqPost:
       !hasAccount(old.member(input.id).email)
       && count(db.members) == count(old.db.members) - 1
   - (x) with their sessions: >-
-      let theirs = old.member(input.id).email in
+      let theirs = old.addressOf(input.id) in
       !seenBy.coadmin.signedInAs(theirs) && !seenBy.member.signedInAs(theirs)
   - (+) no session of theirs is left, on any browser: count(sessionsOf(input.id)) == 0
   - ( ) their prompts, shared mailboxes and shared boards pass to the administrator who deletes them

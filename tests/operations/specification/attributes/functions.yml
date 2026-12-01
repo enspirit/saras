@@ -56,3 +56,12 @@
   description: >-
     Those whose value was decided by this one: a `rule`, the `user`, `nobody`.
   formaldef: filter(tried, one ~> one.now.source == who)
+
+- name: attributesTold
+  description: The attributes of the organisation, as who looks is told them.
+  formaldef: attributes
+
+- name: whoDecides(key)
+  description: >-
+    Who decides the attribute of this key: a rule (`elo`), or `nobody`.
+  formaldef: attribute(key).decidedBy

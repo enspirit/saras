@@ -12,7 +12,7 @@ output: HandedOver
 DomPre:
   - (x) the email is not replied
 DomPost:
-  - (x) the email is replied, as a draft: stands(input.id, 'sent') && email(input.id).replyMode == 'draft'
+  - (x) the email is replied, as a draft: stands(input.id, 'sent') && repliedAs(input.id, 'draft')
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use its mailbox
@@ -25,7 +25,7 @@ ReqPost:
   - ( ) nothing is sent
   - (x) one reply is recorded for the email, and no other changes
   - (+) it is recorded once, the way the email tells, and every reply recorded before is as it was
-  - (x) it is recorded as a draft: email(input.id).replyMode == 'draft'
+  - (x) it is recorded as a draft: repliedAs(input.id, 'draft')
   - (+) whether the proposal was edited is recorded
   - ( ) who filed it is recorded with it
   - (x) a reply that started from no proposal is not edited
@@ -44,7 +44,7 @@ examples:
       - it is told handed over, and not edited: output.ok && !output.wasEdited
       - the boxes count it among the replied: >-
           boxes == merge(old.boxes, {todo: old.boxes.todo - 1, sent: old.boxes.sent + 1})
-      - a colleague sees it replied as a draft: seenBy.admin.emails == emails
+      - a colleague sees it replied as a draft: seenBy.admin.emailsTold == emailsTold
 
   - when: an administrator files a reply, with somebody in copy, to an email a member said needs no reply
     given: test/base, as coadmin
@@ -60,10 +60,10 @@ examples:
     input: { id: 1007, html: "<p>Nous regardons cela ce matin.</p>", to: [julien@morel-industrie.example], proposalId: 4242, changeReason: Plus court }
     then: 200
     and:
-      - (+) the email has no proposal: count(old.db.drafts) == 0
+      - (+) the email has no proposal: count(old.proposalsKept) == 0
       - it is not edited: "!output.wasEdited"
       - (+) the reason is not kept: >-
-          any(db.replies, r ~> r.email_id == 1007 && !r.was_edited && r.change_reason == '')
+          any(repliesKept, r ~> r.email_id == 1007 && !r.was_edited && r.change_reason == '')
 
 counterexamples:
   - when: the email was replied

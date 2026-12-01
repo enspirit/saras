@@ -33,7 +33,7 @@ examples:
     given: test/unfetched, as software
     then: 200
     and:
-      - the emails of the watched folder are kept, sorted by the rules: count(seenBy.admin.emails) == 20
+      - the emails of the watched folder are kept, sorted by the rules: count(seenBy.admin.emailsTold) == 20
 
 counterexamples:
   - when: nobody signs in, and no token is sent

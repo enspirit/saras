@@ -29,7 +29,7 @@ examples:
       - it was to handle, as nobody's verdict: old.sorted(1002, 'needs_reply', 'none')
       - the boxes count it where it stands: >-
           boxes == merge(old.boxes, {todo: old.boxes.todo - 1, ignored: old.boxes.ignored + 1})
-      - a colleague sees it so: seenBy.admin.emails == emails
+      - a colleague sees it so: seenBy.admin.emailsTold == emailsTold
 
   - when: an administrator ignores an email a rule said needs no reply
     given: test/base, as coadmin
@@ -37,8 +37,8 @@ examples:
     then: 200
     and:
       - it needed no reply, by a rule: old.sorted(1019, 'no_reply', 'rule')
-      - (+) the rule had said why: "!isBlank(withId(db.emails, 1019).triage_reason)"
-      - the boxes count it where it stands: boxes.none == 6 && boxes.ignored == 2
+      - (+) the rule had said why: "!isBlank(withId(emailsKept, 1019).triage_reason)"
+      - the boxes count it where it stands: boxesTold.none == 6 && boxesTold.ignored == 2
 
   # Deviation 5 of doc/2-deviations.md: where the email stands is not checked.
   - when: an administrator ignores an email a member had already ignored

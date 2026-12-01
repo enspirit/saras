@@ -12,15 +12,15 @@ DomPre:
 DomPost:
   # Where an email stands is not among its values: for `status` it reads as none.
   - (x) the email has this value for the attribute, as the member's, or none: >-
-      let now = valueFor(email(input.id), input.key)
+      let now = valueOf(input.id, input.key)
       in output.ok && (if isBlank(input.value | '') then now == null else now == {value: input.value, source: 'user'})
 ReqPre:
   - (x) the requester is signed in
   - (+) the member may use the email's mailbox: >-
-      withId(db.emails, input.id) == null || seesEmail(input.id)
+      withId(emailsKept, input.id) == null || seesEmail(input.id)
   - (x) the value is one of the attribute's
   - (x) not "Stands in", unless the value is taken away
-  - (+) an email: withId(db.emails, input.id) != null
+  - (+) an email: withId(emailsKept, input.id) != null
 ReqPost:
   - (x) the values the email has for the other attributes are kept: >-
       let was = old.email(input.id),
@@ -36,8 +36,8 @@ examples:
     input: { id: 1002, key: "1001", value: "1" }
     then: 200
     and:
-      - it is High, as a member's: "valueFor(email(1002), '1001') == {value: '1', source: 'user'}"
-      - the other members see it: "valueFor(seenBy.admin.email(1002), '1001') == {value: '1', source: 'user'}"
+      - it is High, as a member's: "valueOf(1002, '1001') == {value: '1', source: 'user'}"
+      - the other members see it: "seenBy.admin.valueOf(1002, '1001') == {value: '1', source: 'user'}"
 
   - when: a member corrects the topic a rule gave
     given: test/base, as member
@@ -45,9 +45,9 @@ examples:
     then: 200
     and:
       - it was Billing, by the rule, with its reason: >-
-          valueFor(old.email(1001), '1002') == {value: '1', source: 'rule', reason: 'it speaks of an invoice'}
+          old.valueOf(1001, '1002') == {value: '1', source: 'rule', reason: 'it speaks of an invoice'}
       - it is Sales, as the member's, and the reason is gone: >-
-          valueFor(email(1001), '1002') == {value: '2', source: 'user'}
+          valueOf(1001, '1002') == {value: '2', source: 'user'}
       - the board Billing shows one email less: >-
           old.board(1001).count == 3 && board(1001).count == 2
 
@@ -65,7 +65,7 @@ examples:
     input: { id: 1010, key: "1002", value: "" }
     then: 200
     and:
-      - it is taken away as well: valueFor(email(1010), '1002') == null
+      - it is taken away as well: valueOf(1010, '1002') == null
 
   - when: a member takes away a value the email does not have
     given: test/base, as member
@@ -79,14 +79,14 @@ examples:
     input: { id: 1005, key: "1003", value: "1003" }
     then: 200
     and:
-      - it is milo, by his number: "valueFor(email(1005), '1003') == {value: '1003', source: 'user'}"
+      - it is milo, by his number: "valueOf(1005, '1003') == {value: '1003', source: 'user'}"
 
   - when: a member gives a priority to an email already replied
     given: test/base, as member
     input: { id: 1017, key: "1001", value: "3" }
     then: 200
     and:
-      - it stays replied: email(1017).status == 'sent'
+      - it stays replied: stands(1017, 'sent')
 
   - when: a member takes away the value of "Stands in"
     given: test/base, as member

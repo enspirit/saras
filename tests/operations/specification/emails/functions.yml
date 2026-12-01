@@ -67,3 +67,36 @@
     Of any list of emails: those that have just this for the attribute of this
     key, as in `{value: '1', source: 'user'}`.
   formaldef: filter(these, e ~> valueFor(e, key) == what)
+
+# What another area reads of the emails, by name: as who looks is told them,
+# then as the database keeps them, whatever the organisation.
+
+- name: emailsTold
+  description: >-
+    The emails of the mailboxes who looks may use, in every box.
+  formaldef: emails
+
+- name: boxesTold
+  description: How many emails each box holds, for who looks.
+  formaldef: boxes
+
+- name: valueOf(id, key)
+  description: >-
+    What the email of this number has for the attribute of this key: its
+    value, and who gave it. Nothing, when it has none.
+  formaldef: valueFor(email(id), key)
+
+- name: emailsKept
+  description: >-
+    What is kept of each email: where it stands, whose verdict that is, and
+    the reason.
+  formaldef: db.emails
+
+- name: proposalsKept
+  description: The proposals the AI wrote, as they are kept, by email.
+  formaldef: db.drafts
+
+- name: repliesKept
+  description: >-
+    The record of the replies handed over, as it is kept, by email.
+  formaldef: db.replies

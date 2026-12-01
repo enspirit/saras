@@ -22,3 +22,29 @@
 - name: administrators
   description: Those who are administrators.
   formaldef: filter(members | [], m ~> m.role == 'admin')
+
+- name: membersTold
+  description: >-
+    The members of the organisation, as who looks is told them: nothing, for
+    who is not an administrator.
+  formaldef: members
+
+- name: roleOf(id)
+  description: What the member of this number is, `admin` or `user`.
+  formaldef: member(id).role
+
+- name: addressOf(id)
+  description: The address of the member of this number.
+  formaldef: member(id).email
+
+# What only the database shows of the members: whatever the organisation, and
+# through nobody's eyes.
+
+- name: accountsKept
+  description: >-
+    The accounts, as they are kept: those of every organisation.
+  formaldef: db.members
+
+- name: account(address)
+  description: The account that signs in with this address.
+  formaldef: find(db.members, u ~> u.email == address)

@@ -30,11 +30,11 @@ examples:
       - Stands in, Priority and Who are left: keys(attributes) == ['status', '1001', '1003']
       - no member sees it any more: "!seenBy.member.hasAttribute('1002')"
       - the six emails that had a topic are still told with it: >-
-          count(valued(emails, '1002')) == 6
+          count(valued(emailsTold, '1002')) == 6
       - the board Billing still filters on it, and shows the same three emails: >-
-          board(1001).count == 3 && fetch(board(1001).filter.attributes, '1002') == ['1']
+          shownBy(1001) == 3 && fetch(filterOf(1001).attributes, '1002') == ['1']
       - the prompt Quote still says it suits its second value: >-
-          fetch(prompt(1002).affinity, '1002') == ['2']
+          fetch(affinityOf(1002), '1002') == ['2']
       - Bureau Sud is told what it was: seenBy.outsider.attributes == old.seenBy.outsider.attributes
 
   - when: an administrator deletes the priority the organisation started with

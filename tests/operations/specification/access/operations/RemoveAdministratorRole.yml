@@ -14,7 +14,7 @@ DomPre:
 # As an administrator is told after the call: the requester, or the other
 # administrator of Atelier Nord when the requester is one no more.
 DomPost:
-  - (x) the member is a user: withId(members | seenBy.coadmin.members, input.id).role == 'user'
+  - (x) the member is a user: withId(membersTold | seenBy.coadmin.membersTold, input.id).role == 'user'
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester is an administrator
@@ -29,7 +29,7 @@ examples:
     input: { id: 1002, role: user }
     then: 200
     and:
-      - ines was an administrator: old.member(input.id).role == 'admin'
+      - ines was an administrator: old.roleOf(input.id) == 'admin'
       - ines is a user in the session she had - she is not told who the members are any more: >-
           old.seenBy.coadmin.members == old.members && seenBy.coadmin.me.role == 'user'
           && seenBy.coadmin.members == null
@@ -39,7 +39,7 @@ examples:
     input: { id: 1001, role: user }
     then: 200
     and:
-      - ada is a user from then on: me.role == 'user' && members == null && invitations == null
+      - ada is a user from then on: me.role == 'user' && membersTold == null && invitations == null
       - ines is the only administrator left: count(seenBy.coadmin.administrators) == 1
 
   - when: who loses the role is a user already

@@ -12,7 +12,7 @@ output: Done
 DomPre:
   - (x) the member named is a member of the requester's organisation
 DomPost:
-  - (x) the member is an administrator: member(input.id).role == 'admin'
+  - (x) the member is an administrator: roleOf(input.id) == 'admin'
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester is an administrator
@@ -26,7 +26,7 @@ examples:
     input: { id: 1003, role: admin }
     then: 200
     and:
-      - milo was a user: old.member(input.id).role == 'user'
+      - milo was a user: old.roleOf(input.id) == 'user'
       - milo is an administrator in the session he had - he is told who the members are: >-
           old.seenBy.member.members == null && seenBy.member.me.role == 'admin'
           && seenBy.member.members == members
