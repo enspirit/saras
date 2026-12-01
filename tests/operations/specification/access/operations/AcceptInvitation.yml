@@ -44,7 +44,7 @@ examples:
     and:
       - she is a user, named and speaking as she said: >-
           me.role == 'user' && me.name == 'Nora New' && me.language == 'fr'
-      - a user is not told who the members are: members == null
+      - a user is not told who the members are: membersTold == null
 
   - when: nora accepts with a password of ten characters, and nothing more
     given: test/base, as visitor

@@ -11,14 +11,14 @@ output: Done
 DomPre:
   - ( ) automated mail is set aside first, or not, as it was
 DomPost:
-  - (x) it is, or it is not: me.organization.skipAutomated == input.skipAutomated
+  - (x) it is, or it is not: myOrganization.skipAutomated == input.skipAutomated
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester is an administrator
 ReqPost:
   - (x) it is the same as choosing who decides where an email stands - its rule, or nobody: >-
-      attribute('status').decidedBy == (if input.skipAutomated then 'elo' else 'nobody')
-  - (x) every member of the organisation is told: seenBy.member.me.organization.skipAutomated == input.skipAutomated
+      whoDecides('status') == (if input.skipAutomated then 'elo' else 'nobody')
+  - (x) every member of the organisation is told: seenBy.member.myOrganization.skipAutomated == input.skipAutomated
   - (x) nothing else of the organisation changes: >-
       me == merge(old.me, {
         organization: merge(old.me.organization, { skipAutomated: me.organization.skipAutomated })
@@ -32,7 +32,7 @@ examples:
     input: { skipAutomated: false }
     then: 200
     and:
-      - it was set aside by the rule: old.me.organization.skipAutomated && old.attribute('status').decidedBy == 'elo'
+      - it was set aside by the rule: old.myOrganization.skipAutomated && old.whoDecides('status') == 'elo'
       - the other attributes are decided as they were: among(withoutKey(old.attributes, 'status'), attributes)
 
   - when: an administrator says what is already so

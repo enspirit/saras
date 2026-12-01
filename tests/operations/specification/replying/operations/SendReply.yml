@@ -11,7 +11,7 @@ output: HandedOver
 DomPre:
   - (x) the email is not replied
 DomPost:
-  - (x) the email is replied: stands(input.id, 'sent') && email(input.id).replyMode == 'sent'
+  - (x) the email is replied: stands(input.id, 'sent') && repliedAs(input.id, 'sent')
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use its mailbox
@@ -26,7 +26,7 @@ ReqPost:
   - ( ) the original is flagged answered in the mailbox
   - (x) one reply is recorded for the email, and no other changes
   - (+) it is recorded once, the way the email tells, and every reply recorded before is as it was
-  - (x) it is recorded as sent: email(input.id).replyMode == 'sent'
+  - (x) it is recorded as sent: repliedAs(input.id, 'sent')
   - (+) whether the proposal was edited is recorded
   - ( ) who replied is recorded with it
   - (x) a reply that started from no proposal is not edited
@@ -45,7 +45,7 @@ examples:
       - it is told handed over, and not edited: output.ok && !output.wasEdited
       - the boxes count it where it stands: >-
           boxes == merge(old.boxes, {todo: old.boxes.todo - 1, sent: old.boxes.sent + 1})
-      - a colleague sees it replied: seenBy.admin.emails == emails
+      - a colleague sees it replied: seenBy.admin.emailsTold == emailsTold
 
   - when: an administrator sends a reply, with somebody in copy, to an email a rule had set aside
     given: test/base, as admin
@@ -53,7 +53,7 @@ examples:
     then: 200
     and:
       - it needed no reply, by a rule: old.sorted(1012, 'no_reply', 'rule')
-      - the verdict is still told as the rule's: email(1012).triageSource == 'rule'
+      - the verdict is still told as the rule's: sortedBy(1012, 'rule')
       - the boxes count it where it stands: >-
           boxes == merge(old.boxes, {none: old.boxes.none - 1, sent: old.boxes.sent + 1})
 
@@ -63,17 +63,17 @@ examples:
     then: 200
     and:
       - it was ignored: old.stands(1020, 'ignored')
-      - no email is ignored any more: boxes.ignored == 0
+      - no email is ignored any more: boxesTold.ignored == 0
 
   - when: a member gives a reason for a change, and a proposal the email does not have
     given: test/base, as member
     input: { id: 1005, html: "<p>Next week suits us.</p>", to: [elena@costa-studio.example], cc: [], proposalId: 4242, changeReason: Shorter }
     then: 200
     and:
-      - (+) the email has no proposal: count(old.db.drafts) == 0
+      - (+) the email has no proposal: count(old.proposalsKept) == 0
       - it is not edited: "!output.wasEdited"
       - (+) the reason is not kept: >-
-          any(db.replies, r ~> r.email_id == 1005 && !r.was_edited && r.change_reason == '')
+          any(repliesKept, r ~> r.email_id == 1005 && !r.was_edited && r.change_reason == '')
 
 counterexamples:
   - when: the email was replied

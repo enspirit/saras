@@ -27,10 +27,10 @@ examples:
     then: 200
     and:
       - it needed no reply, by a rule: old.sorted(1012, 'no_reply', 'rule')
-      - (+) the rule had said why: "!isBlank(withId(db.emails, 1012).triage_reason)"
+      - (+) the rule had said why: "!isBlank(withId(emailsKept, 1012).triage_reason)"
       - the boxes count it where it stands: >-
           boxes == merge(old.boxes, {todo: old.boxes.todo + 1, none: old.boxes.none - 1})
-      - a colleague sees it so: seenBy.admin.emails == emails
+      - a colleague sees it so: seenBy.admin.emailsTold == emailsTold
 
   - when: an administrator puts back an email a member ignored
     given: test/base, as admin
@@ -38,7 +38,7 @@ examples:
     then: 200
     and:
       - it was ignored: old.stands(1020, 'ignored')
-      - the boxes count it where it stands: boxes.ignored == 0 && boxes.todo == 11
+      - the boxes count it where it stands: boxesTold.ignored == 0 && boxesTold.todo == 11
 
   - when: a member puts back an email an administrator said needs no reply
     given: test/base, as member

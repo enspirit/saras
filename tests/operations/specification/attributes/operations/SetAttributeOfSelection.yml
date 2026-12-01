@@ -52,10 +52,10 @@ examples:
     and:
       - the three are High, as a member's: >-
           output.changed == 3
-          && among(only(emails, [1001, 1002, 1003]), valuedAs(emails, '1001', {value: '1', source: 'user'}))
-      - no other email has a priority: count(valued(emails, '1001')) == 3
-      - the first keeps the topic its rule gave: valueFor(email(1001), '1002').source == 'rule'
-      - the other members see it: seenBy.admin.emails == emails
+          && among(only(emailsTold, [1001, 1002, 1003]), valuedAs(emailsTold, '1001', {value: '1', source: 'user'}))
+      - no other email has a priority: count(valued(emailsTold, '1001')) == 3
+      - the first keeps the topic its rule gave: valueOf(1001, '1002').source == 'rule'
+      - the other members see it: seenBy.admin.emailsTold == emailsTold
 
   - when: one of the emails ticked does not exist, and one is ticked twice
     given: test/base, as member
@@ -71,7 +71,7 @@ examples:
     and:
       - the seven of them are ines's, and no other: >-
           output.changed == 7
-          && valuedAs(emails, '1003', {value: '1002', source: 'user'}) == standing(emails, 'no_reply')
+          && valuedAs(emailsTold, '1003', {value: '1002', source: 'user'}) == standing(emailsTold, 'no_reply')
 
   - when: no box is said
     given: test/base, as member
@@ -80,7 +80,7 @@ examples:
     and:
       - they are the ten emails to handle: >-
           output.changed == 10
-          && valuedAs(emails, '1001', {value: '3', source: 'user'}) == standing(emails, 'needs_reply')
+          && valuedAs(emailsTold, '1001', {value: '3', source: 'user'}) == standing(emailsTold, 'needs_reply')
 
   - when: a member gives a priority to all the emails of a shared board
     given: test/base, as member
@@ -89,7 +89,7 @@ examples:
     and:
       - they are the three emails whose topic is Billing: >-
           output.changed == 3
-          && valuedAs(emails, '1001', {value: '1', source: 'user'}) == filter(emails, e ~> valueFor(e, '1002').value == '1')
+          && valuedAs(emailsTold, '1001', {value: '1', source: 'user'}) == filter(emailsTold, e ~> valueFor(e, '1002').value == '1')
 
   - when: a member gives a priority to all the emails of every box that hold a word
     given: test/base, as member
@@ -97,18 +97,18 @@ examples:
     then: 200
     and:
       - those whose subject holds it, in any case, are among them: >-
-          output.changed == count(valued(emails, '1001'))
-          && among(filter(emails, e ~> contains(lower(e.subject), 'invoice')), valuedAs(emails, '1001', {value: '1', source: 'user'}))
+          output.changed == count(valued(emailsTold, '1001'))
+          && among(filter(emailsTold, e ~> contains(lower(e.subject), 'invoice')), valuedAs(emailsTold, '1001', {value: '1', source: 'user'}))
       - they are emails 1001 and 1018: >-
-          sort(ids(valued(emails, '1001'))) == [1001, 1018]
+          sort(ids(valued(emailsTold, '1001'))) == [1001, 1018]
 
   - when: a member takes the topic away from all the emails of every box
     given: test/base, as member
     input: { key: "1002", selection: { all: { box: all } }, value: null }
     then: 200
     and:
-      - six had one, by its rule: count(valued(old.emails, '1002')) == 6
-      - none has one: count(valued(emails, '1002')) == 0
+      - six had one, by its rule: count(valued(old.emailsTold, '1002')) == 6
+      - none has one: count(valued(emailsTold, '1002')) == 0
       - "it says the twenty, those that had none among them": output.changed == 20
 
   - when: a member takes the value of "Stands in" away from two emails

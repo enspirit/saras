@@ -8,3 +8,16 @@
   formaldef: >-
     let first = unique(filter(named, id ~> contains(menu, id)))
     in flat([first, filter(menu, id ~> !contains(first, id))])
+
+- name: boardsTold
+  description: >-
+    The boards who looks sees: their own, and those shared.
+  formaldef: boards
+
+- name: shownBy(id)
+  description: How many emails the board of this number shows who looks.
+  formaldef: board(id).count
+
+- name: filterOf(id)
+  description: The filter of the board of this number.
+  formaldef: board(id).filter

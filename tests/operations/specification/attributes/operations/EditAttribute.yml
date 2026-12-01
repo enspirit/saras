@@ -39,7 +39,7 @@ ReqPost:
       !output.system || all([0, 1, 2, 3], place ~>
         colourGiven(input.values, place) == null || at(output.values, place).color == colourGiven(input.values, place))
   - '(x) "Stands in": whether its rule decides it is the organisation''s setting (automated mail set aside first)': >-
-      input.key != 'status' || me.organization.skipAutomated == (output.decidedBy == 'elo')
+      input.key != 'status' || myOrganization.skipAutomated == (output.decidedBy == 'elo')
   - (x) the pre-configured one keeps its name and its values, whatever is given: >-
       !output.system || (
         output.name == 'Stands in' && output.kind == 'choice'
@@ -82,7 +82,7 @@ examples:
     then: 200
     and:
       - it is decided by this rule: output.decidedBy == 'elo' && output.elo == input.elo
-      - no email already kept is given a priority: count(valued(emails, '1001')) == 0
+      - no email already kept is given a priority: count(valued(emailsTold, '1001')) == 0
 
   - when: an administrator leaves the topic to nobody, and renames a value
     given: test/base, as admin
@@ -91,7 +91,7 @@ examples:
     and:
       - its rule is gone: output.decidedBy == 'nobody' && output.elo == ''
       - the six emails its rule had decided keep their value, by its key: >-
-          count(filter(emails, e ~> valueFor(e, '1002').source == 'rule')) == 6
+          count(filter(emailsTold, e ~> valueFor(e, '1002').source == 'rule')) == 6
 
   - when: an administrator makes Who a choice
     given: test/base, as admin
@@ -107,11 +107,11 @@ examples:
     then: 200
     and:
       - automated mail is no longer set aside first: old.me.organization.skipAutomated && !me.organization.skipAutomated
-      - every member is told so: "!seenBy.member.me.organization.skipAutomated"
+      - every member is told so: "!seenBy.member.myOrganization.skipAutomated"
       - its rule is still there to read: output.elo == old.preconfigured.elo
       - its values keep their colours: output.values == old.preconfigured.values
       - Bureau Sud keeps its own setting: >-
-          seenBy.outsider.me.organization.skipAutomated
+          seenBy.outsider.myOrganization.skipAutomated
           && seenBy.outsider.attributes == old.seenBy.outsider.attributes
 
   - when: an administrator gives "Stands in" another rule, and colours to some of its values
@@ -124,7 +124,7 @@ examples:
       values: [{ color: red }, { color: pink }, {}, { color: blue }]
     then: 200
     and:
-      - it is decided by this rule: output.decidedBy == 'elo' && output.elo == input.elo && me.organization.skipAutomated
+      - it is decided by this rule: output.decidedBy == 'elo' && output.elo == input.elo && myOrganization.skipAutomated
       - "To handle is red and Ignored blue; No reply needed, given pink, and Replied, given none, keep theirs": >-
           map(output.values, v ~> v.color) == ['red', 'grey', 'green', 'blue']
 
@@ -146,7 +146,7 @@ examples:
     then: 200
     and:
       - Atelier Nord keeps its own setting: >-
-          seenBy.admin.me.organization.skipAutomated
+          seenBy.admin.myOrganization.skipAutomated
           && seenBy.admin.attributes == old.seenBy.admin.attributes
 
 counterexamples:

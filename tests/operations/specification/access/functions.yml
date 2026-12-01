@@ -9,10 +9,6 @@
 # What only the database shows of who gets in: whatever the organisation, and
 # through nobody's eyes.
 
-- name: account(address)
-  description: The account that signs in with this address.
-  formaldef: find(db.members, u ~> u.email == address)
-
 - name: sessionsOf(id)
   description: The sessions open for the member of this number.
   formaldef: filter(db.sessions, s ~> s.user_id == id)
@@ -24,3 +20,38 @@
 - name: resetLinksOfOthers(id)
   description: The links to choose a new password of everybody but the member of this number.
   formaldef: filter(db.password_resets, r ~> r.user_id != id)
+
+# What who looks is told of themselves and of their organisation: what another
+# area reads of it, by name.
+
+- name: myAddress
+  description: The address who looks signs in with.
+  formaldef: me.email
+
+- name: myName
+  description: The name of who looks.
+  formaldef: me.name
+
+- name: myLanguage
+  description: The language of who looks.
+  formaldef: me.language
+
+- name: mySignature
+  description: The signature of who looks.
+  formaldef: me.signature
+
+- name: myOrganization
+  description: >-
+    The organisation of who looks, as they are told it: its name, when it
+    writes proposals, whether automated mail is set aside first, and, for an
+    administrator, its model and whether it has a key.
+  formaldef: me.organization
+
+- name: modelInForce
+  description: >-
+    The model in force for who looks: their organisation's, or the server's.
+  formaldef: me.model
+
+- name: daysKept
+  description: For how many days content is kept, as visitors are told.
+  formaldef: public.retentionDays

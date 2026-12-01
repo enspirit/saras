@@ -21,3 +21,15 @@
   description: >-
     Of any list of emails: the most recent comes first.
   formaldef: let dates = map(these, e ~> e.date) in dates == reverse(sort(dates))
+
+- name: repliedAs(id, mode)
+  description: >-
+    The email of this number is replied this way: `sent`, or filed as a
+    `draft`.
+  formaldef: email(id).replyMode == mode
+
+- name: sortedBy(id, by)
+  description: >-
+    Where the email of this number stands is told as the verdict of this one:
+    `none`, a `rule`, the `user`.
+  formaldef: email(id).triageSource == by

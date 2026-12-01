@@ -92,7 +92,7 @@ examples:
     then: 200
     and:
       - its topic is Sales: fetch(output.attributes, '1002').value == '2'
-      - the prompt for that topic is suggested: output.suggestedPromptId == 1002 && old.prompt(1002).name == 'Quote'
+      - the prompt for that topic is suggested: output.suggestedPromptId == 1002 && old.promptName(1002) == 'Quote'
 
   - when: a member reads an email an administrator replied to
     given: test/base, as member

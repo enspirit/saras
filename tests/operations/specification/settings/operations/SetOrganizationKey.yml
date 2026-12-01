@@ -10,15 +10,15 @@ output: Done
 DomPre:
   - ( ) the organisation has the key it had, or none
 DomPost:
-  - (x) the organisation has this key: me.organization.hasKey
+  - (x) the organisation has this key: myOrganization.hasKey
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester is an administrator
 ReqPost:
   - ( ) the key is kept sealed
   - ( ) the key is told to nobody afterwards
-  - (x) a key is in force for every member of the organisation: me.hasKey && seenBy.member.me.hasKey
-  - (x) members who are not administrators are not told whether the organisation has one: seenBy.member.me.organization.hasKey == null
+  - (x) a key is in force for every member of the organisation: keyInForce && seenBy.member.keyInForce
+  - (x) members who are not administrators are not told whether the organisation has one: seenBy.member.myOrganization.hasKey == null
   - (x) nothing else of the organisation changes: >-
       me == merge(old.me, {
         hasKey: true, organization: merge(old.me.organization, { hasKey: true })
@@ -32,4 +32,4 @@ examples:
     input: { openrouterKey: a-key-that-opens-nothing }
     then: 200
     and:
-      - it had none, and none was in force: "!old.me.organization.hasKey && !old.me.hasKey && !old.seenBy.member.me.hasKey"
+      - it had none, and none was in force: "!old.myOrganization.hasKey && !old.keyInForce && !old.seenBy.member.keyInForce"

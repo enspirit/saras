@@ -56,9 +56,9 @@ examples:
     then: 200
     and:
       - the prompts, the shared mailbox and the shared board she made are still the organisation's: >-
-          ids(seenBy.coadmin.prompts) == [1001, 1002]
-          && ids(seenBy.coadmin.mailboxes) == [1001]
-          && ids(seenBy.coadmin.boards) == [1001]
+          ids(seenBy.coadmin.promptsTold) == [1001, 1002]
+          && ids(seenBy.coadmin.mailboxesTold) == [1001]
+          && ids(seenBy.coadmin.boardsTold) == [1001]
       - the emails kept from the shared mailbox are still there: seenBy.coadmin.emails == old.seenBy.coadmin.emails
 
 counterexamples:

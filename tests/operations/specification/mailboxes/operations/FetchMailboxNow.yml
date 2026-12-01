@@ -25,7 +25,7 @@ ReqPre:
 ReqPost:
   - (+) no other email is kept, for anybody: count(db.emails) == count(old.db.emails) + output.fetched
   - (x) each where the rules put it - to handle, unless one sets it aside, or its proposal was filed as a draft: >-
-      all(emails, e ~> old.seesEmail(e.id)
+      all(emailsTold, e ~> old.seesEmail(e.id)
         || (e.status == 'needs_reply' && e.triageSource == 'none')
         || (e.status != 'needs_reply' && e.status != 'sent' && e.triageSource == 'rule')
         || e.replyMode == 'draft')
@@ -39,7 +39,7 @@ ReqPost:
       mailbox(input.id).lastSyncAt != null
       && mailbox(input.id).lastSyncAt != old.mailbox(input.id).lastSyncAt
   - (x) the mailbox says how many of its emails are to handle: >-
-      mailbox(input.id).todo == count(standing(emails, 'needs_reply'))
+      mailbox(input.id).todo == count(standing(emailsTold, 'needs_reply'))
   - (x) nothing else of the mailbox changes: >-
       let b = old.mailbox(input.id), a = mailbox(input.id)
       in a.kind == b.kind && a.email == b.email && a.displayName == b.displayName && a.shared == b.shared && a.canManage == b.canManage
@@ -57,9 +57,9 @@ examples:
     and:
       - the twenty emails of the stack's inbox are brought in, and none is left for later: >-
           output.fetched == 20 && output.toCome == 0 && output.error == null
-      - nothing was kept before: count(old.emails) == 0
-      - every member who may use the mailbox reads them: count(seenBy.admin.emails) == 20
-      - nobody of another organisation does: count(seenBy.outsider.emails) == 0
+      - nothing was kept before: count(old.emailsTold) == 0
+      - every member who may use the mailbox reads them: count(seenBy.admin.emailsTold) == 20
+      - nobody of another organisation does: count(seenBy.outsider.emailsTold) == 0
 
   - when: an administrator has it fetched again, and nothing arrived since
     given: test/base, as admin
@@ -77,14 +77,14 @@ examples:
     then: 200
     and:
       - the twenty emails are brought in, and the fetch reports no error: output.fetched == 20 && output.error == null
-      - (+) the ten most recent emails to handle get a proposal, as the fetch triggers PrepareProposals: count(db.drafts) == 10
+      - (+) the ten most recent emails to handle get a proposal, as the fetch triggers PrepareProposals: count(proposalsKept) == 10
 
   - when: an administrator has a mailbox fetched, and the organisation files its proposals in the Drafts folder
     given: test/files-at-fetch, as admin
     input: { id: 1001 }
     then: 200
     and:
-      - (+) the ten proposals are filed, one reply each: count(db.replies) == 10
+      - (+) the ten proposals are filed, one reply each: count(repliesKept) == 10
 
   - when: a member has a mailbox fetched, and the model the organisation chose is refused by the stand-in
     given: test/refused-at-fetch, as member

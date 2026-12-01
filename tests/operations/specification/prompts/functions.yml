@@ -5,3 +5,22 @@
   description: >-
     Those of this name: nothing keeps two prompts from having the same.
   formaldef: filter(prompts | [], p ~> p.name == name)
+
+- name: promptsTold
+  description: The prompts of the organisation, as who looks is told them.
+  formaldef: prompts
+
+- name: promptName(id)
+  description: The name of the prompt of this number.
+  formaldef: prompt(id).name
+
+- name: affinityOf(id)
+  description: >-
+    What the prompt of this number says it suits: for an attribute, by its
+    key, the values.
+  formaldef: prompt(id).affinity
+
+- name: promptsKept
+  description: >-
+    The prompts, as they are kept: those of every organisation.
+  formaldef: db.prompts

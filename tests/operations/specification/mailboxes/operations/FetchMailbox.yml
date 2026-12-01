@@ -30,7 +30,7 @@ ReqPre:
 ReqPost:
   - (+) no other email is kept, for anybody: count(db.emails) == count(old.db.emails) + output.fetched
   - (x) each where the rules put it - to handle, unless one sets it aside, or its proposal was filed as a draft: >-
-      all(seenBy.admin.emails, e ~> old.seenBy.admin.seesEmail(e.id)
+      all(seenBy.admin.emailsTold, e ~> old.seenBy.admin.seesEmail(e.id)
         || (e.status == 'needs_reply' && e.triageSource == 'none')
         || (e.status != 'needs_reply' && e.status != 'sent' && e.triageSource == 'rule')
         || e.replyMode == 'draft')
@@ -60,9 +60,9 @@ examples:
     and:
       - the twenty emails of the stack's inbox are brought in, and none is left for later: >-
           output.fetched == 20 && output.toCome == 0 && output.error == null
-      - nothing was kept before: count(old.seenBy.admin.emails) == 0
-      - every member who may use the mailbox reads them: count(seenBy.member.emails) == 20
-      - nobody of another organisation does: count(seenBy.outsider.emails) == 0
+      - nothing was kept before: count(old.seenBy.admin.emailsTold) == 0
+      - every member who may use the mailbox reads them: count(seenBy.member.emailsTold) == 20
+      - nobody of another organisation does: count(seenBy.outsider.emailsTold) == 0
 
   - when: the software fetches a mailbox again, and nothing arrived since
     given: test/base, as software

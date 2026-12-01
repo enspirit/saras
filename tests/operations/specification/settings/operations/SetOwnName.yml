@@ -9,7 +9,7 @@ output: Done
 DomPre:
   - ( ) the member has the name they had
 DomPost:
-  - (x) the member's name is this one, trimmed and cut at 120 characters: me.name == substring(trim(input.name), 0, 120)
+  - (x) the member's name is this one, trimmed and cut at 120 characters: myName == substring(trim(input.name), 0, 120)
 ReqPre:
   - (x) the requester is signed in
 ReqPost:
@@ -22,19 +22,19 @@ examples:
     input: { name: "  Milo M. " }
     then: 200
     and:
-      - it is the one given, without the spaces around: me.name == 'Milo M.'
-      - the administrators see it: seenBy.admin.memberWith(old.me.email).name == 'Milo M.'
+      - it is the one given, without the spaces around: myName == 'Milo M.'
+      - the administrators see it: seenBy.admin.memberWith(old.myAddress).name == 'Milo M.'
 
   - when: a member gives a name of 130 characters
     given: test/base, as member
     input: "{ name: padEnd('M', 130, 'o') }"
     then: 200
     and:
-      - its first 120 characters are kept: length(me.name) == 120
+      - its first 120 characters are kept: length(myName) == 120
 
   - when: a member takes their name back
     given: test/base, as member
     input: { name: "" }
     then: 200
     and:
-      - they have none: me.name == ''
+      - they have none: myName == ''

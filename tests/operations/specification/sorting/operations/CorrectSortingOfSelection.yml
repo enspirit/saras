@@ -35,7 +35,7 @@ ReqPost:
       in ticked == null || among(except(old.emails, ticked), emails)
   - (x) it tells how many emails it was for, the replied ones aside: >-
       let ticked = input.selection.ids
-      in ticked == null || output.changed == count(notStanding(only(old.emails, ticked), 'sent'))
+      in ticked == null || output.changed == count(notStanding(only(old.emailsTold, ticked), 'sent'))
   - (x) only what the requester may see is touched: >-
       among(except(old.seenBy.coadmin.emails, ids(old.emails)), seenBy.coadmin.emails)
   - (+) nothing at all changes of an email the requester may not see: >-
@@ -52,7 +52,7 @@ examples:
       - three emails changed: output.changed == 3
       - the boxes count them where they stand: >-
           boxes == merge(old.boxes, {todo: old.boxes.todo - 3, none: old.boxes.none + 3})
-      - a colleague sees them so: seenBy.admin.emails == emails
+      - a colleague sees them so: seenBy.admin.emailsTold == emailsTold
 
   - when: an administrator ignores emails ticked in several boxes, one of them replied
     given: test/base, as admin
@@ -61,7 +61,7 @@ examples:
     and:
       - the replied one aside, three emails changed: output.changed == 3
       - the boxes count them where they stand: >-
-          boxes == {todo: 9, none: 6, sent: 2, ignored: 3}
+          boxesTold == {todo: 9, none: 6, sent: 2, ignored: 3}
 
   # As deviation 5 of doc/2-deviations.md: where an email stands is not checked.
   - when: a member ticks an email twice, with a number no email has, and puts them back to handle
@@ -82,13 +82,13 @@ examples:
   - when: a member ticks five hundred emails
     given: test/base, as member
     input: >-
-      let kept = emails
+      let kept = emailsTold
       in {selection: {ids: slice(flat(map(kept, a ~> flat(map(kept, b ~> ids(kept))))), 0, 500)}, status: 'ignored'}
     then: 200
     and:
       - five hundred were ticked: count(input.selection.ids) == 500
       - every email not replied is ignored: >-
-          output.changed == 18 && boxes == {todo: 0, none: 0, sent: 2, ignored: 18}
+          output.changed == 18 && boxesTold == {todo: 0, none: 0, sent: 2, ignored: 18}
 
   - when: a member puts back to handle all the emails that need no reply
     given: test/base, as member
@@ -133,7 +133,7 @@ examples:
     input: { selection: { all: { board: 1001 } }, status: ignored }
     then: 200
     and:
-      - the board showed three emails: old.board(1001).count == 3
+      - the board showed three emails: old.shownBy(1001) == 3
       - three emails changed: output.changed == 3
       - each of the three is ignored, as the member's verdict: >-
           among(corrected(only(old.emails, [1001, 1010, 1018]), 'ignored'), emails)
@@ -179,7 +179,7 @@ counterexamples:
     for: at most 500 emails are ticked
     given: test/base, as member
     input: >-
-      let kept = emails
+      let kept = emailsTold
       in {selection: {ids: slice(flat(map(kept, a ~> flat(map(kept, b ~> ids(kept))))), 0, 501)}, status: 'ignored'}
     then: 400 emails.selectionInvalid
 
