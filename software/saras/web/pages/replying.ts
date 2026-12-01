@@ -6,16 +6,15 @@ import type { EmailWithItsReply } from '../../shared/email.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import { fileReplyAsDraft, sendReply } from '../api/replying.ts';
 import type { ReplyToHandOver } from '../api/replying.ts';
-import { t, tRich } from '../i18n.ts';
+import { t } from '../i18n.ts';
 import { route } from '../navigation.ts';
 import { ActionButton } from './actions.ts';
 import { replyHelp } from './asking-the-ai.ts';
 import { replyToHandOver, showProposal, startReply, syncReply } from './reply-in-progress.ts';
 import type { ReplyInProgress } from './reply-in-progress.ts';
-import { me } from '../session.ts';
 import { Checkbox } from '../ui/atoms/input.ts';
 import { Notice } from '../ui/atoms/notice.ts';
-import { Link, Text } from '../ui/atoms/text.ts';
+import { Text } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
 import { confirmDialog } from '../ui/molecules/dialog.ts';
 import { Facts } from '../ui/molecules/facts.ts';
@@ -46,11 +45,10 @@ const fileAsDraftButton = (reply: ReplyInProgress, done: Done): HTMLButtonElemen
   done(t('composer.draftSaved', { account: reply.email.mailbox }));
 }, { title: t('composer.saveDraftTitle') });
 
-/** What to know before writing: what to try at the end of the getting-started path, and a missing key. */
+/** What to know before writing: what to try at the end of the getting-started path. */
 const replyNotices = (email: EmailWithItsReply): Child => [
   // Arriving from the getting-started path: say what to try, once.
   route().query.has('welcome') && Block(Notice('info', email.proposal ? t('welcome.tryPrepared') : t('welcome.tryIt'))),
-  !me().hasKey && Notice('warn', tRich('composer.noKey', {}, { link: (label) => Link(label, '#/settings') })),
 ];
 
 /** The recipients, and replying to all when the email had others in copy. */
