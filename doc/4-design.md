@@ -168,7 +168,7 @@ An empty box says so with an icon and a sentence, and links to Connected account
 
 Sign-in, sign-up and the invitation page share one layout that fills the window. On the brand's ground: the name or logo, the tagline, and the guarantees with their signs. Beside it: the form, centred, with the language picker in the corner. Sign-up and the invitation ask for a name, shown to other members in place of the address.
 
-A brand can add three things to this screen through `brand.json`: a byline next to the name, a credit under the form, and a statement that the installation and its AI are hosted in Europe.
+A brand can add three things to this screen through `brand.json`: a byline next to the name, a credit under the form, whose words may link (`creditLinks`, a map of the text of each link to its address), and a statement that the installation and its AI are hosted in Europe.
 
 ### 6.5 Connecting a mailbox (US-10 to US-16)
 
@@ -205,7 +205,7 @@ A brand is a folder, named by `BRAND_DIR`: the look is changed without touching 
 | File | Role |
 | --- | --- |
 | `theme.css` | The inputs of section 4, a dozen variables: accent colour, background, text (light and dark), fonts, corner radius, light/dark mode. Everything else is derived from them. One left out keeps the default brand's value. |
-| `brand.json` | `name` (title, tab, wording), `tagline` (one text, or one per language: `{ "fr": "…", "en": "…" }`), `logo` and `logoDark` (file names in the folder, optional). For the sign-in page, optionally: `byline` and `credit` (one text, or one per language) and `euHosting` (`true` when the installation and the AI it calls are hosted in Europe: the page then says so). |
+| `brand.json` | `name` (title, tab, wording), `tagline` (one text, or one per language: `{ "fr": "…", "en": "…" }`; a `{a|b|c}` in it is a word typed in turn, one at a time, and erased before the next), `logo` and `logoDark` (file names in the folder, optional). For the sign-in page, optionally: `byline` and `credit` (one text, or one per language), `creditLinks` (`{ "Enspirit": "https://enspirit.be" }`: the words of the credit that link) and `euHosting` (`true` when the installation and the AI it calls are hosted in Europe: the page then says so). |
 | `favicon.svg`, logos, fonts | Served from the folder. |
 
 `/styleguide.html` shows every token and component with the brand in place: it is the page to watch while tuning `theme.css`. Start from the default brand: `cp -r public/brand my-brand`, then `BRAND_DIR=./my-brand npm start`; with Docker, mount the folder.

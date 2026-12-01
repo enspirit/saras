@@ -10,7 +10,17 @@
 .auth__mark .brandmark { font-size: var(--text-2xl); }
 .auth__byline { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-on-brand-panel-soft); }
 .auth__pitch { display: grid; gap: var(--space-6); margin-block: auto; }
-.auth__tagline { max-width: 16em; font-family: var(--font-heading); font-size: calc(var(--text-2xl) * 1.3); font-weight: var(--weight-heading); line-height: var(--leading-tight); letter-spacing: -0.02em; text-wrap: balance; }
+.auth__tagline { max-width: 14em; font-family: var(--font-heading); font-size: calc(var(--text-2xl) * 1.5); font-weight: var(--weight-heading); line-height: var(--leading-tight); letter-spacing: -0.02em; text-wrap: balance; }
+.auth__rule { display: block; width: var(--space-7); height: 4px; margin-block: var(--space-4); border-radius: var(--radius-pill); background: var(--color-brand-panel-ok); }
+/* The words of a rotator share one cell: the current one rolls up into place, the one before leaves upwards. */
+/* overflow: clip, not hidden: a hidden box takes its baseline at the bottom edge, which lifts the word above the line. */
+.auth__rotator { display: inline-grid; overflow: clip; overflow-clip-margin: 0.1em; padding-block: 0.08em; color: var(--color-brand-panel-ok); }
+.auth__word, .auth__sizer { grid-area: 1 / 1; white-space: nowrap; }
+.auth__word { transform: translateY(100%); opacity: 0; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.5s ease; }
+.auth__word[data-state="current"] { transform: none; opacity: 1; }
+.auth__word[data-state="leaving"] { transform: translateY(-100%); opacity: 0; }
+.auth__sizer { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .auth__word { transition: none; } }
 .auth__points { margin: 0; padding: 0; list-style: none; border-top: var(--border-width) solid var(--color-brand-panel-line); }
 .auth__point { display: flex; align-items: flex-start; gap: var(--space-3); margin: 0; padding: var(--space-3) 0; border-bottom: var(--border-width) solid var(--color-brand-panel-line); color: var(--color-on-brand-panel-soft); }
 .auth__point > .icon { margin-top: 2px; color: var(--color-brand-panel-ok); }
@@ -22,3 +32,6 @@
 .auth__intro { color: var(--color-text-muted); }
 .auth__foot { font-size: var(--text-sm); color: var(--color-text-muted); }
 .auth__credit { text-align: center; font-size: var(--text-xs); color: var(--color-text-muted); }
+.auth__credit a { color: inherit; text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: 2px; }
+.auth__credit a:hover { color: var(--color-text); text-decoration-color: currentColor; }
+.auth__credit a:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }

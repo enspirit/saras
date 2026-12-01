@@ -1,0 +1,15 @@
+/* ---- Segmented: a few choices side by side, the current one pressed ---- */
+.segmented {
+  display: inline-flex; gap: var(--space-1); padding: var(--space-1);
+  border: var(--border-width) solid var(--color-border); border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+}
+.segmented__option {
+  padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius-pill);
+  background: transparent; color: var(--color-text-muted);
+  font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-tight);
+  cursor: pointer; white-space: nowrap;
+}
+.segmented__option:hover { color: var(--color-text); }
+.segmented__option:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+.segmented__option[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); font-weight: var(--weight-strong); box-shadow: var(--shadow-1); }

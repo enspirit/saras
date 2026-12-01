@@ -52,6 +52,7 @@
 @import url("molecules/card.css") layer(molecules);
 @import url("molecules/page-header.css") layer(molecules);
 @import url("molecules/tabs.css") layer(molecules);
+@import url("molecules/segmented.css") layer(molecules);
 @import url("molecules/steps.css") layer(molecules);
 @import url("molecules/choices.css") layer(molecules);
 @import url("molecules/table.css") layer(molecules);

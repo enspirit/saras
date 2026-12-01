@@ -15,6 +15,8 @@ export interface Brand {
   byline: string;
   /** Small print under the sign-in form ("Engineered by …"). */
   credit: string;
+  /** The words of the credit that link somewhere, by their text: { "Enspirit": "https://enspirit.be" }. */
+  creditLinks: Record<string, string>;
   /** The installation and the AI it calls are hosted in Europe: the sign-in screen may say so. */
   euHosting: boolean;
 }
@@ -29,6 +31,8 @@ interface BrandFile {
   /** Optional, one text or one per language: who offers the installation, and small print for the sign-in screen. */
   byline?: string | Record<string, string>;
   credit?: string | Record<string, string>;
+  /** Links of the credit, by the text they are on, whatever the language. */
+  creditLinks?: Record<string, string>;
   /** True when the installation and the AI it calls are hosted in Europe. */
   euHosting?: boolean;
 }
@@ -49,5 +53,5 @@ export async function loadBrand(language: string): Promise<Brand> {
   document.title = brand.name;
   const asset = (file: string | null): string | null => (file ? `/brand/${file}` : null);
   const text = (value: string | Record<string, string> | undefined): string => (typeof value === 'string' ? value : (value?.[language] ?? Object.values(value ?? {})[0] ?? ''));
-  return { name: brand.name, tagline: text(brand.tagline), logo: asset(brand.logo), logoDark: asset(brand.logoDark), byline: text(brand.byline), credit: text(brand.credit), euHosting: brand.euHosting === true };
+  return { name: brand.name, tagline: text(brand.tagline), logo: asset(brand.logo), logoDark: asset(brand.logoDark), byline: text(brand.byline), credit: text(brand.credit), creditLinks: brand.creditLinks ?? {}, euHosting: brand.euHosting === true };
 }

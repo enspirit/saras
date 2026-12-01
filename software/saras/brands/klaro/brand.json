@@ -1,18 +1,18 @@
 {
-  "name": "saras",
+  "name": "Klaro Inbox",
   "tagline": {
-    "fr": "Vos réponses aux emails, proposées par l’IA, validées par vous.",
-    "en": "Your email replies, drafted by AI, validated by you."
+    "fr": "Votre entreprise avance par email ?\nOk. Rendons ça {plus agréable|plus fluide|plus intelligent}",
+    "en": "Your company runs on email?\nFine. Let's make it {nicer|smoother|smarter}"
   },
   "logo": null,
   "logoDark": null,
-  "byline": {
-    "en": "by Klaro Cards",
-    "fr": "par Klaro Cards"
-  },
   "credit": {
-    "en": "saras by Klaro Cards · Engineered by Enspirit",
-    "fr": "saras par Klaro Cards · Conçu par Enspirit"
+    "en": "Klaro Inbox by Klaro Cards · Engineered by Enspirit",
+    "fr": "Klaro Inbox par Klaro Cards · Conçu par Enspirit"
+  },
+  "creditLinks": {
+    "Klaro Cards": "https://klaro.cards",
+    "Enspirit": "https://enspirit.be"
   },
   "euHosting": true
 }
