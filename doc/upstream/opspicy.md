@@ -78,11 +78,11 @@
 
 ## O9 — The explorer's API from a container, at the operator's choice
 
-**Status**: to file, with the request written in full in [`opspicy-api-on-any-host.md`](opspicy-api-on-any-host.md): a flag that lets `serve --api` listen on a non-loopback host, so that the development stack's `operations` container can run the explorer's runs.
+**Status**: released, in 0.7.1: `--allow-api-on-any-host`, the operator's word that the stack's database may be emptied, lets `serve --api` listen on any address.
 
-**What saras needs.** The explorer's runs from its page on the development stack (decision 0028). Today `serve --api` refuses any host but loopback, which a container cannot publish.
+**What saras needs.** The explorer's runs from its page on the development stack (decision 0028), where `serve --api` refused any host but loopback, which a container cannot publish.
 
-**What saras changes once it is there.** `docker-compose.devel.yml` adds `--api` and `--host=0.0.0.0` to the `operations` service's command.
+**What saras changes once it is there.** Done: `docker-compose.devel.yml` serves the API from the `operations` container with `--api --allow-api-on-any-host`, and `OPSPICY_IMAGE` names 0.7.1.
 
 ## O8 — What triggers an operation says its formaldef
 

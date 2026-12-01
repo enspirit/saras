@@ -15,7 +15,7 @@ Two facts settle the split. A stack with real secrets must not give a test the c
 - **The operations service is first-class on the development stack, and absent from the QA stack.** It moves out of `docker-compose.base.yml` into the development and test overlays, so that a stack that holds real data does not have it. On the development stack it serves the explorer read-only on `127.0.0.1:7280` (`EXPLORER_PORT`), from the checkout, and `emb run test:operations` runs the suite there. `OPERATIONS_MAY_EMPTY_THE_DATABASE` is set on the development stack and the test stack, and on no other.
 - **The test stack is unchanged in purpose**: what CI runs, no published port, no secret.
 - **`env/test.env` pins what the QA stack takes from `.env`**, as it did for the development one: the suites see none of a laptop's secrets, whichever stack they run on.
-- **The explorer's runs from its page are not offered on the development stack yet.** opspicy refuses its API on any address but the machine's own, because a run empties a database. It is the operator's call to lift that, and it is asked of opspicy in [doc/upstream/opspicy-api-on-any-host.md](../upstream/opspicy-api-on-any-host.md). Until then the runs are made from the terminal, which is a CLI and needs no API.
+- **The explorer's runs from its page are on the development stack too.** opspicy refuses its API on any address but the machine's own, because a run empties a database; from 0.7.1, the operator says so with `--allow-api-on-any-host`, which the development stack's `operations` service passes, since its database is the disposable one. The runs also stay available from the terminal (`emb run test:operations`).
 
 ## Alternatives
 
@@ -28,12 +28,11 @@ Two facts settle the split. A stack with real secrets must not give a test the c
 - `emb up` no longer reads `.env`. A developer who had secrets there and wants the real LLM or mail on the development stack now uses the QA stack, which is a different stack with a different database and port.
 - The QA stack still starts the mock services of the base file (`mailbox`, `fakesmtp`, `llm`). They are harmless there, and the QA stack's mail and LLM are the real ones by configuration, not by which services run.
 - The development database is emptied whenever the suite runs on it. Its contents are the developer's to lose.
-- The explorer on the development stack is read-only until opspicy offers its API from a container.
 - `software/saras/env/devel.env` and `test.env` carry the same development values for the secret and the software token, so that a case can open the sealed mailbox of the test seed on either stack.
 - `test/unit/configuration.test.ts` now reads what the QA stack takes from `.env` (`qa.env`), and holds `test.env` to pin it.
 
 ## What would reverse it
 
-- opspicy offering the explorer's API from a container, which makes the development stack's runs possible from its page.
+- opspicy dropping `--allow-api-on-any-host`, or a stack that holds real data taking the operations service: either would make the explorer's runs a risk where they are now a choice.
 - A developer who needs the real LLM or mail on every day of development: then the QA stack is the one they use for it, or a mocked world is extended to replay what the real service said.
 - A second real environment that holds data the QA database must not share: then `qa` becomes one of several, each with its own `.env` section.

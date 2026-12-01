@@ -1,0 +1,13 @@
+# Held by attributes.
+- name: attributes
+  description: >-
+    The attributes of the organisation; in the database, of every organisation.
+  # The front door knows an attribute by its key, which is its number as a
+  # text, or `status` for the one every organisation starts with; the
+  # database by its number.
+  item: attribute(key)
+  web: GET /api/attributes -> Attributes
+  db:
+    table: attributes
+    key: [id]
+    attributes: [key, name, kind, {values_json: values}, {decided_by: decidedBy}, elo]

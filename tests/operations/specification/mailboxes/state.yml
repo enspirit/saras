@@ -1,0 +1,10 @@
+# Held by mailboxes.
+- name: mailboxes
+  description: >-
+    The mailboxes who looks may use. In the database, as they are kept: what is
+    watched, the last error, and the credentials, sealed.
+  item: mailbox(id)
+  web: GET /api/mailboxes -> Mailboxes
+  db:
+    table: accounts
+    attributes: [email, kind, shared, {display_name: displayName}, folder, {fetch_days: fetchDays}, {unread_only: unreadOnly}, config_enc, {last_error: lastError}]

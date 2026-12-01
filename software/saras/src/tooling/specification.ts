@@ -2,7 +2,9 @@
 // exchanges, and, for each operation, its entry and the type of its input. One text says them,
 // for the server that is held to them and for the suite that holds it: tests/operations/
 // specification, reached here as specification/ (a link on a checkout, a copy in the image).
-// It is read as opspicy reads it: _shared/ first, then each area in the order of its name.
+// The types are read in the order of the directories: _shared/ first, then each module by its name,
+// which is the order system.yml lists them in today. Kept the same as opspicy's by hand: a module
+// that system.yml lists out of name order is read here in another one, and the server would say so.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';

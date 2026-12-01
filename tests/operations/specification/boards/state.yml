@@ -1,0 +1,10 @@
+# Held by boards.
+- name: boards
+  description: >-
+    The boards who looks sees: their own, and those shared. In the database, as
+    they are kept, whoever sees them: that no other is touched.
+  item: board(id)
+  web: GET /api/boards -> Boards
+  db:
+    table: boards
+    attributes: [name, shared, {filter_json: filter}]

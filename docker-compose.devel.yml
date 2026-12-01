@@ -69,12 +69,13 @@ services:
   # stack: `emb run test:operations`. It empties the development database, which
   # holds nothing real here (the real world is docker-compose.qa.yml).
   #
-  # The explorer is read-only here: `--api` (the page running cases) waits for
-  # opspicy to offer it from a container (doc/upstream/opspicy-api-on-any-host.md).
+  # The explorer's API (the page running cases) is offered from this container:
+  # opspicy's `--allow-api-on-any-host` is the operator's word that this stack's
+  # database may be emptied, and it is said here, where that is so.
   # -------------------------------------------------------------------------
   operations:
     image: saras/operations:${DOCKER_TAG:-latest}
-    command: ['opspicy', 'serve', '/suite', '--host=0.0.0.0', '--port=8080', '--name=saras', '--report=/report/last.json', '--runner=emb run test:operations']
+    command: ['opspicy', 'serve', '/suite', '--host=0.0.0.0', '--port=8080', '--api', '--allow-api-on-any-host', '--name=saras', '--report=/report/last.json', '--runner=emb run test:operations']
     ports:
       - '127.0.0.1:${EXPLORER_PORT:-7280}:8080'
     env_file:

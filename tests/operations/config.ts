@@ -30,7 +30,7 @@ const configure: Configure = ({ env, dbagent }) => {
       await seeded(seed);
     },
 
-    // What state.yml says the database shows of the state is read there, and never written.
+    // What the state.yml files say the database shows of the state is read there, and never written.
     database: env('DATABASE_URL'),
 
     // saras counts wrong guesses by origin, and is told the origin by its proxy.

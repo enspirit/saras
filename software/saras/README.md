@@ -18,7 +18,7 @@ Nothing else is public.
 - **The software's own calls**, under `/api/software`: one per job of the clock (`tooling/tasks.ts`), expiring sessions, erasing what is past retention, fetching every watched mailbox; and fetching one mailbox, `POST /api/software/mailboxes/:id/fetch`, which is what the server does of a mailbox left to be fetched. Each runs at once, when the software asks with `SOFTWARE_TOKEN` as its bearer token (decision 0022). Unset, `SOFTWARE_TOKEN` answers no such route at all; a token shorter than 32 characters is refused at start.
 - **Its roles**, `ROLES`: `migrate` (bringing the database to what this version expects, at start), `web` (the two first items above) and `clock` (the one just above, which runs the jobs of `tooling/tasks.ts`). A process takes all three unless told otherwise, and is then a whole installation. Several may run on one PostgreSQL server, with all three or sharing them out; `migrate` alone ends once the database is migrated, with status 0.
 
-**The state it controls** is every variable [the state of the specification](../../tests/operations/specification/state.yml) gives to the Backend, kept in PostgreSQL. It changes the schema itself, one migration after the other, when it starts (`src/tooling/db/migrations/`): see [the decision](../../doc/decisions/0010-the-server-migrates-its-database-and-several-may-share-it.md).
+**The state it controls** is every variable [the state of the specification](../../tests/operations/specification/) gives to the Backend, kept in PostgreSQL. It changes the schema itself, one migration after the other, when it starts (`src/tooling/db/migrations/`): see [the decision](../../doc/decisions/0010-the-server-migrates-its-database-and-several-may-share-it.md).
 
 ## Depends on
 
@@ -90,7 +90,7 @@ Green means: `lint` clean, and every test passing on both databases.
 
 ### Where the state is kept
 
-Each variable of [the state](../../tests/operations/specification/state.yml), who controls it and who monitors it, and where the code keeps it. Essential state only: what another agent can observe.
+Each variable of [the state](../../tests/operations/specification/) (the `state.yml` of each module), who controls it and who monitors it, and where the code keeps it. Essential state only: what another agent can observe.
 
 | Variable | Meaning | Controlled by | Monitored by | Concrete copies |
 | --- | --- | --- | --- | --- |

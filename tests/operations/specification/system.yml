@@ -44,4 +44,90 @@ description: |
   - **Putting one's text back**: the interface keeps what a proposal replaced, until the member
     takes it back. The server is not told.
 
+  ## What saras keeps
+
+  - **An organisation**: its name; when a proposal is written for an email to handle (on demand,
+    at fetch, or at fetch and filed in the mailbox's drafts); whether plainly automated mail is
+    set aside first; its AI, a model and a key of its own, the same for every member.
+  - **Its members**: each an address, a name, a role, a password, a language, a signature, and,
+    where one is required, a second factor and recovery codes. A **session** says that a browser
+    is signed in as a member, until when; a **sign-in in progress** that a password was
+    accepted and a second factor is awaited, for ten minutes.
+  - **Invitations** and **links to choose a new password**: a pending right, until a date; of
+    each link only a hash is kept. Wrong guesses of a password or a link are counted by origin,
+    for fifteen minutes.
+  - **Mailboxes**: an address connected, personal or shared, who manages it, its sealed
+    credentials, the one folder it watches, when it was last fetched and what went wrong.
+  - **Emails**: a message as saras keeps it, who sent it, its subject, its text, its HTML and the
+    names of its files; where it stands (to handle, no reply needed, ignored, replied), and who
+    sorted it and why. Its content is erased past retention.
+  - **Proposals**, the texts the AI wrote for an email, and **replies**, what was handed to the
+    mailbox: sent or filed as a draft, to whom, by whom, whether the proposal was edited and why.
+  - **Prompts**, ways of replying; **attributes**, what the organisation wants to know of each
+    email, decided by nobody or by a rule, and the value of each email for each; **boards**,
+    named views of emails, personal or shared, in the order each member gives them.
+
+  What is being written in the reply area is the interface's, and lost on leaving the page; the
+  messages themselves are the mail provider's.
+
+  Held by access.
+
   What saras does that its documents say otherwise is in `doc/2-deviations.md`.
+# What saras does, by subject: the modules listed here, read in this order. Each operation is
+# one specification, named after what it brings about; one that only reads is an observation.
+# `_shared` holds the words every module says, and `members` words of access only.
+modules:
+  - name: _shared
+    description: >-
+      What every module says: the predicates, the functions, the conditions and
+      the types of no subject in particular.
+
+  - name: access
+    description: >-
+      Who gets in: an organisation is created, its members are invited, sign in
+      and out, choose a password, become administrators, and leave.
+
+  - name: attributes
+    description: >-
+      The attributes of the organisation: what an email is sorted by, each a
+      choice a member makes or a rule decides.
+
+  - name: boards
+    description: >-
+      The boards: named views of emails, each defined by a filter, a member's
+      own or shared with the organisation.
+
+  - name: emails
+    description: >-
+      The emails fetched, as a member reads them. Its words are those sorting
+      and replying say; of its own, it has observations only.
+
+  - name: mailboxes
+    description: >-
+      The mailboxes: one is connected, named, shared, told which folder to
+      watch, fetched, and disconnected.
+
+  - name: members
+    description: >-
+      The members of the organisation: words that access says, and nothing of
+      its own.
+
+  - name: prompts
+    description: >-
+      The prompts of the organisation: what the AI is asked to write a reply
+      with, written here or taken ready-made.
+
+  - name: replying
+    description: >-
+      Replying: the help asked of the AI, and a reply handed to the mailbox,
+      sent or filed as a draft.
+
+  - name: settings
+    description: >-
+      A member's own settings, their organisation's, and what a member is told
+      of both.
+
+  - name: sorting
+    description: >-
+      Sorting: where an email stands, to handle or set aside, as a member
+      corrects it.

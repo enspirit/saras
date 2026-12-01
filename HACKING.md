@@ -50,7 +50,7 @@ In `software/saras`, each task is the npm script of the same name (`npm test`, `
 | `storage` | `dbagent`, for the seeds and the pages of the schema | — |
 | `mailbox` | The mailbox of sample emails, in the network of `saras` | — (`emb logs mailbox` shows what it was given to send) |
 | `fakesmtp` | Where saras's own mail goes (the link of a lost password) | http://localhost:7210 |
-| `operations` | The black-box specification, its explorer, and the suite: the database is disposable here, so every case may empty it | http://localhost:7280 (the explorer, read-only from the browser; `emb run test:operations` runs the suite) |
+| `operations` | The black-box specification, its explorer, and the suite: the database is disposable here, so every case may empty it | http://localhost:7280 (the explorer, with its runs; `emb run test:operations` runs the suite from the terminal) |
 
 The ports are saras's own, so that the stack starts beside another project's: **72, then the two digits the usual port starts with** (3000 is 7230, 5432 is 7254, 1080 is 7210). They are numbered in [`.env.commons`](.env.commons), and `SARAS_PORT=3000 emb up` takes another for once ([decision 0018](doc/decisions/0018-the-stack-takes-the-ports-72xx-of-a-laptop.md)).
 
