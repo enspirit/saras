@@ -1,5 +1,8 @@
 # Boards.
 
+# The number of something kept: a board, a mailbox, an email, a member.
+Id = Int(i | i > 0)
+
 # A text a filter looks for, in the name or the address of a sender or in the words of an
 # email: something, as it is meant, and not a page of it.
 Sought = String(s | !isBlank(s) && trim(s) == s && length(s) <= 200)

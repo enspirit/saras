@@ -55,7 +55,7 @@ const configure: Configure = ({ env, dbagent }) => {
       if (answer.status !== 200) throw new Error(`"${name}" cannot sign in: ${answer.status} ${JSON.stringify(answer.body)}`);
     },
 
-    // A refusal says why in a code the interface translates (specification/_shared/types.elo).
+    // A refusal says why in a code the interface translates (specification/access/types.elo).
     refusal: { type: 'Refusal', code: (body) => (body as { code?: unknown } | null)?.code },
 
     // Nothing is waited for: under the suites the server starts nothing that outlives its answer.

@@ -1,5 +1,5 @@
-# What several areas read of what they are given: said once, and read by name.
-# Those of one area are in its functions.yml.
+# What several modules read of what they are given: said once, and read by name. Those of one
+# module are in its functions.yml. They read no state, and depend on no module.
 
 - name: ids(things)
   description: >-
@@ -21,19 +21,6 @@
 - name: except(things, numbers)
   description: Of things that have a number, those of none of these numbers.
   formaldef: filter(things, thing ~> !contains(numbers, thing.id))
-
-- name: keys(things)
-  description: >-
-    The keys of these things: of any list of things that have a key.
-  formaldef: map(things, thing ~> thing.key)
-
-- name: withKey(things, key)
-  description: Of things that have a key, the one of this key.
-  formaldef: find(things, thing ~> thing.key == key)
-
-- name: withoutKey(things, key)
-  description: Of things that have a key, all but the one of this key.
-  formaldef: filter(things, thing ~> thing.key != key)
 
 - name: names(things)
   description: >-

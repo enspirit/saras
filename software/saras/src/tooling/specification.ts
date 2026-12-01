@@ -2,7 +2,7 @@
 // exchanges, and, for each operation, its entry and the type of its input. One text says them,
 // for the server that is held to them and for the suite that holds it: tests/operations/
 // specification, reached here as specification/ (a link on a checkout, a copy in the image).
-// The types are read in the order of the directories: _shared/ first, then each module by its name,
+// The types are read in the order of the directories: utils/ first, then each module by its name,
 // which is the order system.yml lists them in today. Kept the same as opspicy's by hand: a module
 // that system.yml lists out of name order is read here in another one, and the server would say so.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { parse } from 'yaml';
 
 export const SPECIFICATION_DIR = fileURLToPath(new URL('../../specification', import.meta.url));
 
-const SHARED = '_shared';
+const FIRST = 'utils';
 
 /** What the specification says of one operation or observation. */
 export interface Specified {
@@ -34,7 +34,7 @@ export interface Specification {
 
 const areasIn = (root: string): string[] => {
   const areas = readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
-  return [...areas.filter((area) => area === SHARED), ...areas.filter((area) => area !== SHARED)];
+  return [...areas.filter((area) => area === FIRST), ...areas.filter((area) => area !== FIRST)];
 };
 
 const typesOf = (root: string, area: string): string => (existsSync(join(root, area, 'types.elo')) ? readFileSync(join(root, area, 'types.elo'), 'utf8') : '');

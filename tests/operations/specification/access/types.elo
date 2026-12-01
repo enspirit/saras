@@ -31,3 +31,10 @@ PasswordResetOpened = { email: String }
 
 # The password chosen with a link.
 PasswordChosen = { token: String, password: String }
+
+# What saras says when it refuses: a sentence in English, and the code and
+# parameters the interface translates it from.
+Refusal = { error: String, code: String, params: . }
+
+# The answer of an operation that tells nothing back.
+Done = { ok: Bool }

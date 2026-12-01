@@ -1,5 +1,8 @@
 # Members, invitations, leaving.
 
+# What a member is in their organisation: an administrator, or not.
+Role = String(r | r == 'admin' || r == 'user')
+
 # A member, as the administrators of their organisation see them.
 Member = {
   id: Int,

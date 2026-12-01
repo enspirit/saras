@@ -65,3 +65,12 @@
   description: >-
     Who decides the attribute of this key: a rule (`elo`), or `nobody`.
   formaldef: attribute(key).decidedBy
+
+- name: keys(things)
+  description: >-
+    The keys of these things: of any list of things that have a key.
+  formaldef: map(things, thing ~> thing.key)
+
+- name: withKey(things, key)
+  description: Of things that have a key, the one of this key.
+  formaldef: find(things, thing ~> thing.key == key)

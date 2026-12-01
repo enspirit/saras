@@ -41,7 +41,7 @@ A failing key would be told as a `schema` (or `constraint`) failure at `.attribu
 
 **Status**: idea.
 
-**What saras needs.** opspicy reads the types of the areas as one prelude, `_shared/` first and then the areas in the order of their names, and Elo requires a type to be declared before it is used. An output of boards cannot name `EmailSummary`, which `emails/` declares, and says `[.]`: the answer of `GET /boards/:id/emails` is not checked email by email. Gap 7 of [decision 0021](../decisions/0021-an-input-is-refused-when-it-is-not-of-its-type.md#where-the-code-falls-short-of-it).
+**What saras needs.** opspicy reads the types of the modules as one prelude, in the order `system.yml` lists them, and Elo requires a type to be declared before it is used. An output of boards cannot name `EmailSummary`, which `emails/` declares, and says `[.]`: the answer of `GET /boards/:id/emails` is not checked email by email. Gap 7 of [decision 0021](../decisions/0021-an-input-is-refused-when-it-is-not-of-its-type.md#where-the-code-falls-short-of-it).
 
 **What is asked.** Within one prelude, type definitions that may refer to each other whatever their order (they are definitions, not statements), refusing only a cycle that has no base. Imports between files are the other way out, but opspicy hands Elo one text, with no loader (see [O2](opspicy.md#o2--the-types-of-an-area-may-import-those-of-another)).
 

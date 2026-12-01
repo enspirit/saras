@@ -75,12 +75,12 @@ description: |
   What saras does that its documents say otherwise is in `doc/2-deviations.md`.
 # What saras does, by subject: the modules listed here, read in this order. Each operation is
 # one specification, named after what it brings about; one that only reads is an observation.
-# `_shared` holds the words every module says, and `members` words of access only.
+# `utils` holds the functions over lists every module reads.
 modules:
-  - name: _shared
+  - name: utils
     description: >-
-      What every module says: the predicates, the functions, the conditions and
-      the types of no subject in particular.
+      The functions and predicates over lists that every module reads: of things that
+      have a number or a key, and whether these are among those. They read no state.
 
   - name: access
     description: >-

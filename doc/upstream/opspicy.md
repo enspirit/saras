@@ -20,7 +20,7 @@
 
 **Status**: idea.
 
-**What saras needs.** The types of the areas are read as one text, `_shared/` first and then each area in the order of its name, so a type can only use what an area before it declares: boards cannot name `EmailSummary`, which `emails/` declares, and says `[.]`. Gap 7 of [decision 0021](../decisions/0021-an-input-is-refused-when-it-is-not-of-its-type.md#where-the-code-falls-short-of-it). The server of saras reads the same files in the same order.
+**What saras needs.** The types of the modules are read as one text, in the order `system.yml` lists them, so a type can only use what an area before it declares: boards cannot name `EmailSummary`, which `emails/` declares, and says `[.]`. Gap 7 of [decision 0021](../decisions/0021-an-input-is-refused-when-it-is-not-of-its-type.md#where-the-code-falls-short-of-it). The server of saras reads the same files in the same order.
 
 **What is asked.** Either opspicy hands Elo each `types.elo` with a loader, so that one may `import { EmailSummary } from '../emails/types'`; or Elo reads definitions whatever their order ([E4](elo.md#e4--types-that-refer-to-types-declared-after-them)), and nothing changes here. The second is the lighter for a suite.
 

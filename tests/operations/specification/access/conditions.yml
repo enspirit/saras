@@ -3,3 +3,11 @@
 # The one live link the runner knows is the one the seed's hook planted.
 - description: the link is live - not used, not replaced, less than an hour old
   formaldef: input.token == world.passwordReset.token && count(db.password_resets) > 0
+
+- description: the requester is signed in
+  formaldef: signedIn
+  violated: as visitor -> 401 auth.signedOut
+
+- description: the requester is an administrator
+  formaldef: administrator
+  violated: as member -> 403 auth.adminOnly

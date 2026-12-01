@@ -29,3 +29,6 @@
 
 - description: the attributes are as they were
   formaldef: attributes == old.attributes
+
+- description: it has a name
+  formaldef: "!isBlank(input.name | '')"
