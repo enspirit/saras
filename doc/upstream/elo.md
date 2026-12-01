@@ -39,10 +39,10 @@ A failing key would be told as a `schema` (or `constraint`) failure at `.attribu
 
 ## E4 — Types that refer to types declared after them
 
-**Status**: idea.
+**Status**: dropped. saras lists its modules each after those it depends on ([decision 0029](../decisions/0029-the-modules-are-listed-by-what-they-depend-on.md)), so a type is declared before it is used, and nothing is asked of Elo.
 
-**What saras needs.** opspicy reads the types of the modules as one prelude, in the order `system.yml` lists them, and Elo requires a type to be declared before it is used. An output of boards cannot name `EmailSummary`, which `emails/` declares, and says `[.]`: the answer of `GET /boards/:id/emails` is not checked email by email. Gap 7 of [decision 0021](../decisions/0021-an-input-is-refused-when-it-is-not-of-its-type.md#where-the-code-falls-short-of-it).
+**What saras needed.** opspicy reads the types of the modules as one prelude, in the order `system.yml` lists them, and Elo requires a type to be declared before it is used. With the modules listed by name, an output of boards could not name `EmailSummary`, which `emails/` declares, and said `[.]`: the answer of `GET /boards/:id/emails` was not checked email by email. Gap 7 of [decision 0021](../decisions/0021-an-input-is-refused-when-it-is-not-of-its-type.md#where-the-code-falls-short-of-it).
 
-**What is asked.** Within one prelude, type definitions that may refer to each other whatever their order (they are definitions, not statements), refusing only a cycle that has no base. Imports between files are the other way out, but opspicy hands Elo one text, with no loader (see [O2](opspicy.md#o2--the-types-of-an-area-may-import-those-of-another)).
+**What was asked.** Within one prelude, type definitions that may refer to each other whatever their order (they are definitions, not statements), refusing only a cycle that has no base. Imports between files were the other way out (see [O2](opspicy.md#o2--the-types-of-an-area-may-import-those-of-another)).
 
-**What saras changes once it is there.** `EmailsOfBoard` and `FilterTried` say `[EmailSummary]`.
+**What saras changed without it.** `EmailsOfBoard` and `FilterTried` say `[EmailSummary]`.

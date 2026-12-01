@@ -64,11 +64,11 @@ BoardsArranged = { boards: BoardList(l | count(unique(l)) == count(l)) }
 # A board asked for its emails, as searched.
 BoardAsked = { id: Id, search :? String(s | length(s) <= 200) }
 
-# The emails a board shows who asks. An email is typed where emails are.
-EmailsOfBoard = { board: Board, emails: [.] }
+# The emails a board shows who asks.
+EmailsOfBoard = { board: Board, emails: [EmailSummary] }
 
 # A filter being written.
 FilterGiven = { filter: BoardFilter }
 
 # What a filter being written would show.
-FilterTried = { count: Int, emails: [.] }
+FilterTried = { count: Int, emails: [EmailSummary] }

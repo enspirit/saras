@@ -19,15 +19,11 @@ DomPost:
       let ticked = input.selection.ids
       in ticked == null || among(corrected(notStanding(only(old.emails, ticked), 'sent'), input.status), emails)
 ReqPre:
-  - (x) emails are named, those ticked, each by its number, or all of a view: >-
-      let s = input.selection
-      in if s.ids != null then count(s.ids) > 0 && all(s.ids, i ~> typeOf(i) == 'Int' && i > 0)
-         else typeOf(s.all) == 'Tuple'
+  - (x) emails are named, those ticked, each by its number, or all of a view
   - (x) the requester is signed in
   - (x) the status asked for is one of the three corrections
-  - (x) at most 500 emails are ticked: count(input.selection.ids | []) <= 500
-  - (x) a board named is one the requester sees: >-
-      input.selection.all.board == null || seesBoard(input.selection.all.board)
+  - (x) at most 500 emails are ticked
+  - (x) a board named is one the requester sees
 ReqPost:
   - (x) a replied email is left as it is: among(standing(old.emails, 'sent'), emails)
   - (x) an email that is not one of them is as it was: >-

@@ -2,17 +2,14 @@
 // exchanges, and, for each operation, its entry and the type of its input. One text says them,
 // for the server that is held to them and for the suite that holds it: tests/operations/
 // specification, reached here as specification/ (a link on a checkout, a copy in the image).
-// The types are read in the order of the directories: utils/ first, then each module by its name,
-// which is the order system.yml lists them in today. Kept the same as opspicy's by hand: a module
-// that system.yml lists out of name order is read here in another one, and the server would say so.
+// The types are read in the order system.yml lists the modules, as opspicy reads them: each after
+// those whose types its own are made of.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 
 export const SPECIFICATION_DIR = fileURLToPath(new URL('../../specification', import.meta.url));
-
-const FIRST = 'utils';
 
 /** What the specification says of one operation or observation. */
 export interface Specified {
@@ -32,10 +29,9 @@ export interface Specification {
   operations: Map<string, Specified>;
 }
 
-const areasIn = (root: string): string[] => {
-  const areas = readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
-  return [...areas.filter((area) => area === FIRST), ...areas.filter((area) => area !== FIRST)];
-};
+/** The modules, in the order system.yml lists them. */
+const areasIn = (root: string): string[] =>
+  (parse(readFileSync(join(root, 'system.yml'), 'utf8')) as { modules: { name: string }[] }).modules.map((module) => module.name);
 
 const typesOf = (root: string, area: string): string => (existsSync(join(root, area, 'types.elo')) ? readFileSync(join(root, area, 'types.elo'), 'utf8') : '');
 

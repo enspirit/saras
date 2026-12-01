@@ -73,49 +73,53 @@ description: |
   Held by access.
 
   What saras does that its documents say otherwise is in `doc/2-deviations.md`.
-# What saras does, by subject: the modules listed here, read in this order. Each operation is
-# one specification, named after what it brings about; one that only reads is an observation.
-# `utils` holds the functions over lists every module reads.
+# What saras does, by subject: the modules listed here, read in this order, each after those it
+# depends on, so that a type is declared before another module names it. Each operation is one
+# specification, named after what it brings about; one that only reads is an observation.
 modules:
   - name: utils
     description: >-
       The functions and predicates over lists that every module reads: of things that
-      have a number or a key, and whether these are among those. They read no state.
+      have a number or a name, and whether these are among those. They read no state.
 
   - name: access
     description: >-
-      Who gets in: an organisation is created, its members are invited, sign in
-      and out, choose a password, become administrators, and leave.
-
-  - name: attributes
-    description: >-
-      The attributes of the organisation: what an email is sorted by, each a
-      choice a member makes or a rule decides.
-
-  - name: boards
-    description: >-
-      The boards: named views of emails, each defined by a filter, a member's
-      own or shared with the organisation.
-
-  - name: emails
-    description: >-
-      The emails fetched, as a member reads them. Its words are those sorting
-      and replying say; of its own, it has observations only.
+      Who gets in, and who they are: an organisation is created, its members
+      are invited, sign in and out, choose a password, become administrators,
+      and leave. What a member is told of themselves is held here.
 
   - name: mailboxes
     description: >-
       The mailboxes: one is connected, named, shared, told which folder to
       watch, fetched, and disconnected.
 
-  - name: members
+  - name: attributes
     description: >-
-      The members of the organisation: words that access says, and nothing of
-      its own.
+      The attributes of the organisation: what an email is sorted by, each a
+      choice a member makes or a rule decides, as an administrator defines
+      them.
+
+  - name: emails
+    description: >-
+      The emails fetched, as a member reads them, each with its proposal and
+      its reply, until what is past retention is erased. What sorting and
+      replying change is held here.
+
+  - name: boards
+    description: >-
+      The boards: named views of emails, each defined by a filter, a member's
+      own or shared with the organisation.
 
   - name: prompts
     description: >-
       The prompts of the organisation: what the AI is asked to write a reply
       with, written here or taken ready-made.
+
+  - name: sorting
+    description: >-
+      Sorting: what an email is given, where it stands and its value for an
+      attribute, as a member says it of one email or of several at once, and
+      as a rule decides it again.
 
   - name: replying
     description: >-
@@ -124,10 +128,4 @@ modules:
 
   - name: settings
     description: >-
-      A member's own settings, their organisation's, and what a member is told
-      of both.
-
-  - name: sorting
-    description: >-
-      Sorting: where an email stands, to handle or set aside, as a member
-      corrects it.
+      A member's own settings and their organisation's, as each is chosen.

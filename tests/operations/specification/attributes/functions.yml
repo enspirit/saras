@@ -74,3 +74,7 @@
 - name: withKey(things, key)
   description: Of things that have a key, the one of this key.
   formaldef: find(things, thing ~> thing.key == key)
+
+- name: withoutKey(things, key)
+  description: Of things that have a key, all but the one of this key.
+  formaldef: filter(things, thing ~> thing.key != key)

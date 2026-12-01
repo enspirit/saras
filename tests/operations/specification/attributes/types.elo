@@ -42,13 +42,6 @@ AttributeNamed = { key: String }
 # The value an email has for an attribute, and who decided it.
 ValueOfEmail = { value: String, source: String(s | s == 'rule' || s == 'user' || s == 'nobody'), reason :? String }
 
-# A value given to one email by hand: the key of a value, or nothing to take it away.
-ValueSet = { id: Int, key: String, value: String|Null }
-
-# The same for several emails: those ticked `{ids}`, or all of a view `{all: {box|board, search}}`.
-# What is answered is the `SelectionDone` of emails/types.elo.
-ValueSetOnSelection = { key: String, selection: ., value: String|Null }
-
 # A rule to try on recent emails: for the attribute of this key, or with the values being typed.
 RuleToTry = { elo :? String, key :? String, values :? [.] }
 
@@ -67,6 +60,3 @@ RuleProblem = { line: Int, column: Int, length: Int, message: String, suggestion
 
 # What is wrong in a rule being written: nothing when it reads.
 RuleProblems = [RuleProblem]
-
-# What applying a rule again to the emails already kept did.
-SortedAgain = { examined: Int, changed: Int }

@@ -1,9 +1,10 @@
-// Routes: the attributes an organisation gives its emails. The operations are in domain/attributes.
+// Routes: the attributes an organisation gives its emails. The operations are in domain/attributes,
+// and in domain/sorting those that give an email a value.
 import { createAttribute } from '../../domain/attributes/create-attribute.ts';
 import { deleteAttribute } from '../../domain/attributes/delete-attribute.ts';
 import { editAttribute } from '../../domain/attributes/edit-attribute.ts';
-import { setEmailAttribute } from '../../domain/attributes/set-email-attribute.ts';
-import { setAttributeOfSelection } from '../../domain/attributes/set-attribute-of-selection.ts';
+import { setEmailAttribute } from '../../domain/sorting/set-email-attribute.ts';
+import { setAttributeOfSelection } from '../../domain/sorting/set-attribute-of-selection.ts';
 import { SKILL_NAME, ruleWritingSkill } from '../../domain/computations/rule-writing-skill.ts';
 import { checkRule, tryRule } from '../../domain/observations/attributes.ts';
 import { sortAgainByRule } from '../../domain/sorting/sort-again-by-rule.ts';

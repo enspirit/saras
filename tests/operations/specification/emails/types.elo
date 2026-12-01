@@ -1,5 +1,4 @@
-# Emails: the boxes, one email with its proposal and its reply, and what
-# sorting several at once exchanges.
+# Emails: the boxes, and one email with its proposal and its reply.
 
 # Where an email stands: to handle, needing no reply, ignored, replied.
 EmailStatus = String(s | s == 'needs_reply' || s == 'no_reply' || s == 'ignored' || s == 'sent')
@@ -105,23 +104,3 @@ EmailWithItsReply = {
 
 # An email as it was written: a document, told as a text.
 EmailAsWritten = String
-
-# A member says an email needs no reply. Of the three corrections, the status
-# sent says which it is.
-NoReplyNeeded = { id: Int, status: String(s | s == 'no_reply') }
-
-# A member ignores an email.
-Ignored = { id: Int, status: String(s | s == 'ignored') }
-
-# A member moves an email back to handle.
-BackToHandle = { id: Int, status: String(s | s == 'needs_reply') }
-
-# A view of emails, named: a box or a board, as searched.
-ViewNamed = { box :? String, board :? Int, search :? String }
-
-# The emails a correction of several is for, those ticked or all of a view, and
-# where they are said to stand.
-SelectionSorted = { selection: { ids :? [Int], all :? ViewNamed }, status: String }
-
-# How many emails an action on several changed.
-SelectionDone = { changed: Int }

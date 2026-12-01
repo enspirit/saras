@@ -18,13 +18,13 @@
 
 ## O2 — The types of an area may import those of another
 
-**Status**: idea.
+**Status**: dropped. The order `system.yml` lists the modules in is the suite's to choose, and saras now lists each after those it depends on ([decision 0029](../decisions/0029-the-modules-are-listed-by-what-they-depend-on.md)): a type is declared before another module names it, and nothing is asked of opspicy.
 
-**What saras needs.** The types of the modules are read as one text, in the order `system.yml` lists them, so a type can only use what an area before it declares: boards cannot name `EmailSummary`, which `emails/` declares, and says `[.]`. Gap 7 of [decision 0021](../decisions/0021-an-input-is-refused-when-it-is-not-of-its-type.md#where-the-code-falls-short-of-it). The server of saras reads the same files in the same order.
+**What saras needed.** The types of the modules are read as one text, in the order `system.yml` lists them, so a type can only use what a module before it declares. saras listed them by name, as its server read them: boards could not name `EmailSummary`, which `emails/` declares, and said `[.]`. Gap 7 of [decision 0021](../decisions/0021-an-input-is-refused-when-it-is-not-of-its-type.md#where-the-code-falls-short-of-it).
 
-**What is asked.** Either opspicy hands Elo each `types.elo` with a loader, so that one may `import { EmailSummary } from '../emails/types'`; or Elo reads definitions whatever their order ([E4](elo.md#e4--types-that-refer-to-types-declared-after-them)), and nothing changes here. The second is the lighter for a suite.
+**What was asked.** Either opspicy hands Elo each `types.elo` with a loader, so that one may `import { EmailSummary } from '../emails/types'`; or Elo reads definitions whatever their order ([E4](elo.md#e4--types-that-refer-to-types-declared-after-them)).
 
-**What saras changes once it is there.** `EmailsOfBoard` and `FilterTried` say `[EmailSummary]`.
+**What saras changed without it.** `EmailsOfBoard` and `FilterTried` say `[EmailSummary]`.
 
 ## O3 — `--check` says when an example's input is not of its type
 

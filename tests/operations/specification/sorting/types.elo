@@ -1,0 +1,33 @@
+# Sorting: what a member says of one email or of several, where it stands and the value it
+# has for an attribute, and what applying a rule again tells.
+
+# A member says an email needs no reply. Of the three corrections, the status
+# sent says which it is.
+NoReplyNeeded = { id: Int, status: String(s | s == 'no_reply') }
+
+# A member ignores an email.
+Ignored = { id: Int, status: String(s | s == 'ignored') }
+
+# A member moves an email back to handle.
+BackToHandle = { id: Int, status: String(s | s == 'needs_reply') }
+
+# A view of emails, named: a box or a board, as searched.
+ViewNamed = { box :? String, board :? Int, search :? String }
+
+# Several emails, named at once: those ticked, each by its number, or all of a view.
+Selection = { ids :? [Int], all :? ViewNamed }
+
+# The emails a correction of several is for, and where they are said to stand.
+SelectionSorted = { selection: Selection, status: String }
+
+# How many emails an action on several changed.
+SelectionDone = { changed: Int }
+
+# A value given to one email by hand: the key of a value, or nothing to take it away.
+ValueSet = { id: Int, key: String, value: String|Null }
+
+# The same for several emails.
+ValueSetOnSelection = { key: String, selection: Selection, value: String|Null }
+
+# What applying a rule again to the emails already kept did.
+SortedAgain = { examined: Int, changed: Int }

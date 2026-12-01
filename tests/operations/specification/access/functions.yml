@@ -55,3 +55,54 @@
 - name: daysKept
   description: For how many days content is kept, as visitors are told.
   formaldef: public.retentionDays
+
+# What is read of the members of the organisation, as somebody sees them at
+# one moment.
+
+- name: addresses(people)
+  description: >-
+    Of any list of people: their addresses.
+  formaldef: map(people, one ~> one.email)
+
+- name: roles(people)
+  description: >-
+    Of any list of people: what each is, `admin` or `user`.
+  formaldef: map(people, one ~> one.role)
+
+- name: memberWith(address)
+  description: The member who has this address.
+  formaldef: find(members | [], m ~> m.email == address)
+
+- name: membersBut(address)
+  description: The members but the one who has this address.
+  formaldef: filter(members | [], m ~> m.email != address)
+
+- name: administrators
+  description: Those who are administrators.
+  formaldef: filter(members | [], m ~> m.role == 'admin')
+
+- name: membersTold
+  description: >-
+    The members of the organisation, as who looks is told them: nothing, for
+    who is not an administrator.
+  formaldef: members
+
+- name: roleOf(id)
+  description: What the member of this number is, `admin` or `user`.
+  formaldef: member(id).role
+
+- name: addressOf(id)
+  description: The address of the member of this number.
+  formaldef: member(id).email
+
+# What only the database shows of the members: whatever the organisation, and
+# through nobody's eyes.
+
+- name: accountsKept
+  description: >-
+    The accounts, as they are kept: those of every organisation.
+  formaldef: db.members
+
+- name: account(address)
+  description: The account that signs in with this address.
+  formaldef: find(db.members, u ~> u.email == address)

@@ -21,3 +21,18 @@
   description: >-
     A key is in force for who looks: their organisation's, or the server's.
   formaldef: me.hasKey
+
+# What is true or false of the members of the organisation, as somebody sees
+# them at one moment.
+
+- name: seesMember(id)
+  description: There is a member of this number, for who looks.
+  formaldef: any(members | [], m ~> m.id == id)
+
+# What only the database shows of the members: whatever the organisation, and
+# through nobody's eyes.
+
+- name: hasAccount(address)
+  description: >-
+    An account signs in with this address, whatever the organisation.
+  formaldef: any(db.members, u ~> u.email == address)

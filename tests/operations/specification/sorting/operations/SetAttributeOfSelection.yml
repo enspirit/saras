@@ -24,14 +24,11 @@ DomPost:
           else a == b)
 ReqPre:
   - (x) the requester is signed in
-  - "(x) the emails are said: those ticked, each by its number, or all of a box or a board": >-
-      if input.selection.ids == null then input.selection.all != null
-      else count(input.selection.ids) > 0 && all(input.selection.ids, id ~> id > 0)
-  - (x) at most 500 emails are ticked: count(input.selection.ids | []) <= 500
+  - (x) emails are named, those ticked, each by its number, or all of a view
+  - (x) at most 500 emails are ticked
   - (x) the value is one of the attribute's
   - (x) not "Stands in", unless the value is taken away
-  - (x) a board they are all of is one the member sees: >-
-      input.selection.all.board == null || seesBoard(input.selection.all.board)
+  - (x) a board named is one the requester sees
 ReqPost:
   - (x) their other values are kept: >-
       all(old.emails, b ~>
@@ -157,31 +154,31 @@ counterexamples:
     then: 404 attributes.notFound
 
   - when: the board is another member's own
-    for: a board they are all of is one the member sees
+    for: a board named is one the requester sees
     given: test/base, as member
     input: { key: "1001", selection: { all: { board: 1002 } }, value: "1" }
     then: 404 boards.notFound
 
   - when: the board is one of Bureau Sud
-    for: a board they are all of is one the member sees
+    for: a board named is one the requester sees
     given: test/base, as member
     input: { key: "1001", selection: { all: { board: 1004 } }, value: "1" }
     then: 404 boards.notFound
 
   - when: no email is said
-    for: "the emails are said: those ticked, each by its number, or all of a box or a board"
+    for: emails are named, those ticked, each by its number, or all of a view
     given: test/base, as member
     input: { key: "1001", selection: {}, value: "1" }
     then: 400 emails.selectionInvalid
 
   - when: none is ticked
-    for: "the emails are said: those ticked, each by its number, or all of a box or a board"
+    for: emails are named, those ticked, each by its number, or all of a view
     given: test/base, as member
     input: { key: "1001", selection: { ids: [] }, value: "1" }
     then: 400 emails.selectionInvalid
 
   - when: one of those ticked is not the number of an email
-    for: "the emails are said: those ticked, each by its number, or all of a box or a board"
+    for: emails are named, those ticked, each by its number, or all of a view
     given: test/base, as member
     input: { key: "1001", selection: { ids: [1001, 0] }, value: "1" }
     then: 400 emails.selectionInvalid
