@@ -7,5 +7,5 @@
   color: var(--color-text-soft);
   font-size: var(--text-sm);
 }
-.ai-note > .icon { color: var(--color-accent); }
+.ai-note > .icon { color: var(--color-ai-ink); }
 .ai-note__text { flex: 1 1 200px; min-width: 0; padding: var(--space-1) 0; }

@@ -16,7 +16,7 @@ export interface PromptPickOptions {
 
 /** Write with a prompt: the action and the choice of the prompt, as one control. */
 export function PromptPick({ label, selectLabel, options, suggested, title }: PromptPickOptions): { element: HTMLSpanElement; button: HTMLButtonElement; select: HTMLSelectElement } {
-  const button = Button(label, { variant: 'ghost', size: 'small', icon: 'file-text', flush: true, title });
+  const button = Button(label, { variant: 'ai-strong', size: 'small', icon: 'file-text', flush: true, title });
   const select = h('select', { class: 'prompt-pick__select', 'aria-label': selectLabel }, options.map((o) => h('option', { value: o.value, selected: o.selected }, o.label)));
   const badge = h('span', { class: 'prompt-pick__badge' }, suggested && Badge(suggested.label));
   const sync = (): void => void (badge.hidden = !suggested || select.value !== String(suggested.value));

@@ -56,9 +56,13 @@
   --color-on-brand-panel-soft: color-mix(in srgb, #ffffff 80%, var(--color-brand-panel));
   --color-brand-panel-line: color-mix(in srgb, #ffffff 18%, var(--color-brand-panel));
   --color-brand-panel-ok: #8fe3bd;
-  /* Text proposed by the AI sits on this surface until the user takes it over. */
-  --color-ai: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface));
-  --color-ai-border: color-mix(in srgb, var(--color-accent) 28%, var(--color-surface));
+  /* The AI's own colour, the same for every brand and apart from the status colours: everything about
+     the AI is in it, and nothing else is. Ink for text, icons and filled actions; the surface under what
+     the AI proposed, and its edge. */
+  --color-ai-ink: light-dark(#a3127a, #ff8fd6);
+  --color-on-ai: light-dark(#ffffff, #2a0620);
+  --color-ai: color-mix(in srgb, var(--color-ai-ink) 7%, var(--color-surface));
+  --color-ai-border: color-mix(in srgb, var(--color-ai-ink) 28%, var(--color-surface));
 
   /* Status colours keep their meaning across brands. */
   --color-ok: light-dark(#14744a, #6fd3a0);

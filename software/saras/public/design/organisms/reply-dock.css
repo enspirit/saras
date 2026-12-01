@@ -19,7 +19,7 @@
 .dock .editor { border: 0; border-radius: 0; }
 .dock .editor:focus-within { outline: none; }
 .dock .editor__surface { min-height: 132px; max-height: none; }
-.dock__help { padding: var(--space-2) var(--space-3); background: var(--color-bg); border-top: var(--border-width) solid var(--color-line); }
+.dock__help { padding: var(--space-2) var(--space-3); border-top: var(--border-width) solid var(--color-line); }
 .dock__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-3); border-top: var(--border-width) solid var(--color-line); }
 /* Closed: no reply is expected, one line says so and offers to open the reply area. */
 .dock--closed { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); box-shadow: var(--shadow-1); }
