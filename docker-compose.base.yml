@@ -145,26 +145,10 @@ services:
       timeout: 5s
       retries: 10
 
-  # -------------------------------------------------------------------------
-  # operations — the black-box specification of the operations, on the image
-  # of what runs it (opspicy, at the version .env.commons names). It sleeps,
-  # and the suite is `exec`ed into it. Not published to any registry.
-  #
-  # It calls saras through the front door, asks storage for the seed a case
-  # starts from, and reads the database: never writes it.
-  # -------------------------------------------------------------------------
-  operations:
-    image: saras/operations:${DOCKER_TAG:-latest}
-    env_file:
-      - ./tests/operations/env/base.env
-    environment:
-      # Interpolated, never retyped: the same variables postgres reads.
-      DATABASE_URL: postgres://${POSTGRES_USER:-saras}:${POSTGRES_PASSWORD:-saras}@postgres:5432/${POSTGRES_DB:-saras}
-    depends_on:
-      saras:
-        condition: service_healthy
-      storage:
-        condition: service_healthy
+  # operations — the black-box specification of the operations, is NOT here: it
+  # runs in the development and the test stacks only, which say it may empty
+  # their database (docker-compose.devel.yml, docker-compose.test.yml). A stack
+  # that holds real data does not have it.
 
 volumes:
   postgres-data:

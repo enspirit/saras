@@ -21,9 +21,8 @@ services:
     env_file:
       # After env/base.env, which docker-compose.base.yml lists. Later files win.
       #
-      # `.env` is not listed, here or anywhere: env/devel.env names what it
-      # takes from it, as ${NAME:-default}, and nothing else reaches the
-      # container.
+      # `.env` is not listed, here or anywhere, and the development stack takes
+      # nothing from it: the real secrets are the QA stack's (docker-compose.qa.yml).
       - ./.env.commons
       - ./software/saras/env/devel.env
     # `npm run dev` runs two watchers under a shell: an init process hands
@@ -56,3 +55,47 @@ services:
     ports:
       # The page that shows what saras gave it to send.
       - '127.0.0.1:${FAKESMTP_PORT:-7210}:1080'
+
+  mailbox:
+    environment:
+      # Put back before each case, as the suite asks (decision 0025). Only here and under the suites.
+      MAILBOX_PUT_BACK_PORT: '1180'
+
+  # -------------------------------------------------------------------------
+  # operations — the black-box specification of the operations, on the image
+  # of what runs it (opspicy, at the version .env.commons names), as a first-
+  # class part of the development stack. It serves the explorer of the
+  # specification on 127.0.0.1:7280 (EXPLORER_PORT) and runs the suite on this
+  # stack: `emb run test:operations`. It empties the development database, which
+  # holds nothing real here (the real world is docker-compose.qa.yml).
+  #
+  # The explorer is read-only here: `--api` (the page running cases) waits for
+  # opspicy to offer it from a container (doc/upstream/opspicy-api-on-any-host.md).
+  # -------------------------------------------------------------------------
+  operations:
+    image: saras/operations:${DOCKER_TAG:-latest}
+    command: ['opspicy', 'serve', '/suite', '--host=0.0.0.0', '--port=8080', '--name=saras', '--report=/report/last.json', '--runner=emb run test:operations']
+    ports:
+      - '127.0.0.1:${EXPLORER_PORT:-7280}:8080'
+    env_file:
+      - ./tests/operations/env/base.env
+    environment:
+      # Interpolated, never retyped: the same variables postgres reads.
+      DATABASE_URL: postgres://${POSTGRES_USER:-saras}:${POSTGRES_PASSWORD:-saras}@postgres:5432/${POSTGRES_DB:-saras}
+      # Every case installs a seed, which empties the database. Only here and under the
+      # suites: the development database holds nothing real.
+      OPERATIONS_MAY_EMPTY_THE_DATABASE: 'yes'
+    volumes:
+      # The specification, live: a change is read by the explorer and the next run.
+      - ./tests/operations:/suite
+      # The report of the last run, for the explorer: in the container, as the explorer is, so it is
+      # written by the node user and lost with the container. No folder of the checkout is made.
+      - type: tmpfs
+        target: /report
+        tmpfs:
+          mode: 1023   # 1777 in octal: world-writable, sticky
+    depends_on:
+      saras:
+        condition: service_healthy
+      storage:
+        condition: service_healthy

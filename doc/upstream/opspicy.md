@@ -1,6 +1,6 @@
 # opspicy — what saras asks of it
 
-[opspicy](https://github.com/enspirit/opspicy), taken as the image `enspirit/opspicy:0.4.0` ([decision 0020](../decisions/0020-opspicy-is-a-project-of-its-own.md)). How an entry is written: [`README.md`](README.md).
+[opspicy](https://github.com/enspirit/opspicy), taken as the image `enspirit/opspicy:0.6.0` ([decision 0020](../decisions/0020-opspicy-is-a-project-of-its-own.md)). How an entry is written: [`README.md`](README.md).
 
 ## O1 — Counterexamples made from the input type, on demand
 
@@ -75,6 +75,14 @@
 **What is asked.** A run between the two: every clause, `(+)` included, with each case observing what it reads, the database selecting the rows of those keys, which opspicy 0.4.0 can do and no run asks of it. It says nothing of what else changed, and nothing says it any more.
 
 **What saras changes once it is there.** A task beside `FAST=yes`, for the clauses that read the database while an operation is being written.
+
+## O9 — The explorer's API from a container, at the operator's choice
+
+**Status**: to file, with the request written in full in [`opspicy-api-on-any-host.md`](opspicy-api-on-any-host.md): a flag that lets `serve --api` listen on a non-loopback host, so that the development stack's `operations` container can run the explorer's runs.
+
+**What saras needs.** The explorer's runs from its page on the development stack (decision 0028). Today `serve --api` refuses any host but loopback, which a container cannot publish.
+
+**What saras changes once it is there.** `docker-compose.devel.yml` adds `--api` and `--host=0.0.0.0` to the `operations` service's command.
 
 ## O8 — What triggers an operation says its formaldef
 

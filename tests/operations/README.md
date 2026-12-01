@@ -14,27 +14,29 @@ A component with no API of its own. Its tasks, and what it holds.
 
 | | |
 | --- | --- |
-| `emb run test:operations` | The suite, on the stack this is run in: the one under the suites (`docker-compose.test.yml`), whose database may be emptied. `FAST=yes` runs it as a black box: nothing is read in the database, and a clause marked `(+)` is told and not checked. `O`, `METHOD`, `CASE` and `ROBUST` narrow it, `FAILFAST=yes` stops it at the first failure, and `LOG_LEVEL=DEBUG` shows what each case sent and was answered. Every run also writes `.report/last.json` and `.report/explorer.html`, the explorer of the run: [what a run may be asked](https://github.com/enspirit/opspicy#the-command). |
+| `emb run test:operations` | The suite, on the stack this is run in: the development stack (`emb up`), whose database is disposable, or the one under the suites (`docker-compose.test.yml`). The QA stack refuses it. `FAST=yes` runs it as a black box: nothing is read in the database, and a clause marked `(+)` is told and not checked. `O`, `METHOD`, `CASE` and `ROBUST` narrow it, `FAILFAST=yes` stops it at the first failure, and `LOG_LEVEL=DEBUG` shows what each case sent and was answered. Every run also writes `.report/last.json` and `.report/explorer.html`, the explorer of the run: [what a run may be asked](https://github.com/enspirit/opspicy#the-command). |
 | `emb run operations:lint` | Reads every file and says what cannot be read, and type-checks what of the suite is code. Needs no stack. Part of `emb run lint`. |
 | `emb run report:prepare` | Creates `.report/`, where the runner writes `last.json` (through `docker-compose.test.yml`). Run it once before `emb up`: Docker would otherwise create the folder as root. Ignored by git. |
 | `emb run explorer` | Writes `.report/explorer.html`: the wiki of this suite and its last run, one standalone file, opened offline. Needs no stack. |
-| `emb run explorer:serve` | Serves the same wiki read-only on `http://127.0.0.1:7280` (`EXPLORER_PORT` in [`.env.commons`](../../.env.commons)), re-read when the suite changes. Needs no stack. |
+| `emb run explorer:serve` | Serves the same wiki read-only on `http://127.0.0.1:7280` (`EXPLORER_PORT` in [`.env.commons`](../../.env.commons)), on the host, with no stack. The development stack serves it too, from its `operations` container: run one or the other, not both. |
 
-To read the suite and comment it, neither a stack nor docker is needed, only Node: `npx @enspirit/opspicy serve tests/operations --name=saras` serves the same wiki on `http://127.0.0.1:8080`, where notes are taken and saved as one `review.md`.
+To read the suite and comment it, no stack is needed. On the development stack (`emb up`), the `operations` service serves the explorer on <http://127.0.0.1:7280>, from the specification of the checkout as it is: a change is read at once. Its notes are saved beside the specification, as `review.md`.
 
-On a laptop, the stack under the suites runs beside the development one:
+The development stack is a mocked world, whose database is disposable: the suite runs there as a first-class part of it.
 
 ```sh
-export COMPOSE_PROJECT_NAME=saras-try COMPOSE_FILE=docker-compose.base.yml:docker-compose.test.yml
-emb run report:prepare       # once, before the stack is up
-emb up                       # again after a specification changed: they are in the image
-emb run test:operations      # the complete run, which CI does
+emb up                       # the development stack, and the explorer on :7280
+emb run test:operations      # the complete run, which CI does on its own stack
 FAST=yes emb run test:operations   # what must hold, through the front door alone
 O=boards ROBUST=no FAILFAST=yes emb run test:operations             # the examples of an area, up to the first that fails
 O=CreateBoard CASE=blank LOG_LEVEL=DEBUG emb run test:operations    # one case, with what went over the wire
 ```
 
+The runs from the explorer's page are not offered yet: opspicy refuses its API on any address but the machine's own ([doc/upstream/opspicy-api-on-any-host.md](../../doc/upstream/opspicy-api-on-any-host.md)).
+
 The fast run is the one a change inside the server must leave as it is: it knows the routes and nothing of the schema. What the complete run adds is what only the database shows, clause by clause: each is marked `(+)`.
+
+On a stack that is not the development one, the suite is run under the suites (`COMPOSE_PROJECT_NAME=saras-try COMPOSE_FILE=docker-compose.base.yml:docker-compose.test.yml emb up`, then `emb run test:operations`, then `docker compose -p saras-try down -v`).
 
 | | |
 | --- | --- |
@@ -73,7 +75,7 @@ Nothing of saras is in its process: no source, no type.
 
 1. **Import anything of `software/saras`.** A suite that shares the product's types cannot say they are wrong. Held by [`tests/harness`](../harness/).
 2. **Read through `db` what the API tells.** What the database shows of a state is behind the API, so it moves when the schema does: it is for what no route shows anybody of the Background (that only a hash is kept, that a link was spent, that nothing at all changed for anybody), and it names no column of who belongs to which organisation. A clause that reads one is marked `(+)`, which opspicy holds, and says in a sentence of its own what only the database shows: what a route tells is said by the clause before it, marked `(x)`.
-3. **Run where the database is somebody's.** Every case installs a seed, which empties it. [`config.ts`](config.ts) says the database may be emptied only where `OPERATIONS_MAY_EMPTY_THE_DATABASE` is set, which `docker-compose.test.yml` alone does: on the development stack nothing runs.
+3. **Run where the database is somebody's.** Every case installs a seed, which empties it. [`config.ts`](config.ts) says the database may be emptied only where `OPERATIONS_MAY_EMPTY_THE_DATABASE` is set, which the development stack (`docker-compose.devel.yml`, a mocked world) and the test stack (`docker-compose.test.yml`) set, and the QA stack never does, nor any stack that holds real data.
 4. **Be edited to make a mismatch pass.** When the specification and the server disagree, one is wrong, and the suite is how it was found. A behaviour that is the server's and not what the documents say is specified as it is, and told: [what was found so far](../../doc/deviation-candidates.md).
 5. **Hold a credential that opens anything real.** The passwords, the tokens and the sessions of `world.yml` open a seed.
 6. **Ship**: `publish: false`.
@@ -82,7 +84,7 @@ Nothing of saras is in its process: no source, no type.
 
 It *is* the harness. `emb run operations:lint` reads every specification and type-checks `config.ts` and `backgrounds/`.
 
-To add a specification: the file, in the `operations/` of its area, or in its `observations/` for a route that only reads, with its name, its description and its agent; its types in the area's `types.elo`, each under a comment that describes it; the clauses before the cases, said with the predicates and the functions there are (a new one when the area says the same thing twice, in the long form: its name, its description, its formaldef); one counterexample per precondition. Nothing says what an operation changes: a change that no clause speaks of is not checked, and a clause that must say that the others are as they were says so, as `nothingChanged` does ([decision 0024](../../doc/decisions/0024-what-an-operation-controls-says-that-nothing-else-moved.md)). A clause still says what a reader would not guess of what stays (that the emails a deleted board showed are untouched), and what somebody else is told, which is what has them look on. That what is given is of the type of its `input` is a precondition of every operation, implicit: no clause says it, nor repeats a constraint of the type; the server refuses what does not fit `400` ([decision 0021](../../doc/decisions/0021-an-input-is-refused-when-it-is-not-of-its-type.md)). Every example's input must fit, and so must a counterexample's, unless it says `for: <the type>`: one is written only where what the type refuses matters (a blank name). A new area is also an entry of `areas.yml`, and a new Background one of `backgrounds.yml`. Then `emb up` and `O=<Name> LOG_LEVEL=DEBUG emb run test:operations`, on the stack under the suites.
+To add a specification: the file, in the `operations/` of its area, or in its `observations/` for a route that only reads, with its name, its description and its agent; its types in the area's `types.elo`, each under a comment that describes it; the clauses before the cases, said with the predicates and the functions there are (a new one when the area says the same thing twice, in the long form: its name, its description, its formaldef); one counterexample per precondition. Nothing says what an operation changes: a change that no clause speaks of is not checked, and a clause that must say that the others are as they were says so, as `nothingChanged` does ([decision 0024](../../doc/decisions/0024-what-an-operation-controls-says-that-nothing-else-moved.md)). A clause still says what a reader would not guess of what stays (that the emails a deleted board showed are untouched), and what somebody else is told, which is what has them look on. That what is given is of the type of its `input` is a precondition of every operation, implicit: no clause says it, nor repeats a constraint of the type; the server refuses what does not fit `400` ([decision 0021](../../doc/decisions/0021-an-input-is-refused-when-it-is-not-of-its-type.md)). Every example's input must fit, and so must a counterexample's, unless it says `for: <the type>`: one is written only where what the type refuses matters (a blank name). A new area is also an entry of `areas.yml`, and a new Background one of `backgrounds.yml`. Then `emb up` and `O=<Name> LOG_LEVEL=DEBUG emb run test:operations`.
 
 ## Status
 

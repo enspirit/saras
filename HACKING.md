@@ -33,7 +33,7 @@ emb run test            # unit and integration tests: needs a checkout, not a st
 emb up                  # the stack, in Docker
 emb run demo            # the demo organisation and its mailbox, on the stack
 emb run test:postgres   # the integration tests on the stack's PostgreSQL
-emb run test:operations # the operations' specification: on the stack under the suites, not on this one
+emb run test:operations # the operations' specification, on the development stack (its database is disposable) or the stack under the suites
 emb down
 ```
 
@@ -50,13 +50,13 @@ In `software/saras`, each task is the npm script of the same name (`npm test`, `
 | `storage` | `dbagent`, for the seeds and the pages of the schema | — |
 | `mailbox` | The mailbox of sample emails, in the network of `saras` | — (`emb logs mailbox` shows what it was given to send) |
 | `fakesmtp` | Where saras's own mail goes (the link of a lost password) | http://localhost:7210 |
-| `operations` | The black-box suite; it sleeps, and refuses to run on this stack: every case empties the database | — |
+| `operations` | The black-box specification, its explorer, and the suite: the database is disposable here, so every case may empty it | http://localhost:7280 (the explorer, read-only from the browser; `emb run test:operations` runs the suite) |
 
 The ports are saras's own, so that the stack starts beside another project's: **72, then the two digits the usual port starts with** (3000 is 7230, 5432 is 7254, 1080 is 7210). They are numbered in [`.env.commons`](.env.commons), and `SARAS_PORT=3000 emb up` takes another for once ([decision 0018](doc/decisions/0018-the-stack-takes-the-ports-72xx-of-a-laptop.md)).
 
-It needs no `.env`. With one at the root of the repository, the server is given what [`software/saras/env/devel.env`](software/saras/env/devel.env) names of it, and nothing else: `APP_SECRET`, `BASE_URL`, `LOG_LEVEL`, the OpenRouter key, model and address, the OAuth applications, the outgoing mail. `SARAS_BRAND=klaro` in it picks a folder of `software/saras/brands/`.
+It is a **mocked world**, and needs no `.env`: the server is given what [`software/saras/env/devel.env`](software/saras/env/devel.env) says, development values only: a stand-in LLM ([`world/llm`](world/llm/)), a fake mail server, a disposable database. The real secrets, the real LLM and the real mail are the QA stack's, below ([decision 0028](doc/decisions/0028-the-development-stack-is-a-mocked-world-and-qa-is-the-real-one.md)).
 
-Three compose files, two stacks: `docker-compose.base.yml` says what each service is; `devel` adds ports and mounts; `test` is what CI runs, with no published port and no secret. To try something without touching the development database, and to run the operations suite, which empties the database it runs on, run that second stack beside the first:
+Four compose files, three stacks: `docker-compose.base.yml` says what each service is; `devel` is the mocked world, with ports and mounts, and the operations suite; `qa` is the real world, with `.env` and a database of its own, and no suite; `test` is what CI runs, with no published port and no secret. To run the operations suite on a stack that is not the development one, and to try something without touching the development database, run the test stack beside the first:
 
 ```sh
 export COMPOSE_PROJECT_NAME=saras-try COMPOSE_FILE=docker-compose.base.yml:docker-compose.test.yml
@@ -65,7 +65,15 @@ emb up
 emb run test:operations
 ```
 
-The database of that stack is a volume of its own (`postgres-suites`), whatever the project is called: the suites empty it, and the development database is never under them.
+The database of that stack is a volume of its own (`postgres-suites`), whatever the project is called: the suites empty it, and the QA database is never under them.
+
+The QA stack, which holds the real secrets and the real world, is started with its own project name, so that its volumes are its own:
+
+```sh
+COMPOSE_PROJECT_NAME=saras-qa COMPOSE_FILE=docker-compose.base.yml:docker-compose.qa.yml emb up
+```
+
+It is on http://localhost:7240 (`QA_PORT`), and reads [`software/saras/env/qa.env`](software/saras/env/qa.env) and `.env`.
 
 ## The demo and the seeds
 
@@ -106,8 +114,9 @@ Green means `emb run lint` clean and `emb run test` passing; and, for what touch
 | `.env.commons` | The stack's vocabulary: compose files, published ports. Committed | `emb`, for every task |
 | `.env` | Secrets, and one laptop's overrides. Not committed | `emb`; no compose file lists it |
 | `software/saras/env/base.env` | Every variable the server reads, described, with its default. A test holds it to the code | The stack, and you |
-| `software/saras/env/devel.env` | What the development stack changes, and what it takes from `.env`, as `${NAME:-default}` | The development stack |
-| `software/saras/env/test.env` | What only the suites change; it pins everything `devel.env` takes from `.env` | The stack under the suites |
+| `software/saras/env/devel.env` | What the development stack changes: a mocked world, development values only | The development stack |
+| `software/saras/env/qa.env` | What the QA stack changes: what it takes from `.env`, as `${NAME:-default}` | The QA stack |
+| `software/saras/env/test.env` | What only the suites change; it pins everything `qa.env` takes from `.env` | The stack under the suites |
 
 A new variable is read in `software/saras/src/tooling/config.ts` and described in `base.env`; `test/unit/configuration.test.ts` fails otherwise.
 

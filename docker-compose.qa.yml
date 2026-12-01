@@ -1,0 +1,23 @@
+# The QA stack: the real world, as a laptop's `.env` describes it. Layered on
+# base, never on devel or test.
+#
+# What it is for: trying saras against its real secrets, its real LLM and its
+# real mail, with a database of its own. It holds real data, so it never runs the
+# operations suite (which empties its database): that is the development stack's
+# and the test stack's, and only those say so.
+#
+#   COMPOSE_PROJECT_NAME=saras-qa COMPOSE_FILE=docker-compose.base.yml:docker-compose.qa.yml emb up
+#
+# COMPOSE_PROJECT_NAME is the point of it: without it, the volumes are the
+# development stack's.
+
+services:
+  saras:
+    ports:
+      # Published on this machine alone, on a port of its own.
+      - '127.0.0.1:${QA_PORT:-7240}:3000'
+    env_file:
+      # After env/base.env, which docker-compose.base.yml lists. Later files win.
+      # `.env` is not listed: env/qa.env names what it takes from it, as ${NAME:-default}.
+      - ./.env.commons
+      - ./software/saras/env/qa.env

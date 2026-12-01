@@ -18,8 +18,8 @@ const configure: Configure = ({ env, dbagent }) => {
     // The front door, as the suite's container reaches it.
     api: env('SARAS_API'),
 
-    // Every case installs a seed, which empties the database. Only the stack under the suites
-    // says it may (docker-compose.test.yml): the development stack does not, and nothing runs there.
+    // Every case installs a seed, which empties the database. Only the development stack (a mocked
+    // world) and the stack under the suites say it may: the QA stack, which holds real data, does not.
     mayEmptyTheDatabase: process.env.OPERATIONS_MAY_EMPTY_THE_DATABASE === 'yes',
 
     // A Background is the world a case starts from: the database in a seed of software/storage,
