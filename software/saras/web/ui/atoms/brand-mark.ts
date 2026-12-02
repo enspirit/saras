@@ -1,3 +1,4 @@
+import { darkLogoMedia } from '../appearance.ts';
 import type { Brand } from '../brand.ts';
 import { cx, h } from '../dom.ts';
 
@@ -7,7 +8,7 @@ export function BrandMark({ name, logo, logoDark }: Pick<Brand, 'name' | 'logo' 
   const image = logo && (onDark
     ? h('img', { class: 'brandmark__logo', src: logoDark ?? logo, alt: name })
     : h('picture', {},
-      logoDark && h('source', { srcset: logoDark, media: '(prefers-color-scheme: dark)' }),
+      logoDark && h('source', { srcset: logoDark, media: darkLogoMedia(), 'data-dark-logo': '' }),
       h('img', { class: 'brandmark__logo', src: logo, alt: name }),
     ));
   return h('div', { class: cx('brandmark', large && 'brandmark--large') }, image || name);

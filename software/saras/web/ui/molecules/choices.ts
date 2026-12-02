@@ -24,10 +24,13 @@ const Choice = (o: ChoiceOption, name: string, chosen?: string, onChange?: (valu
     h('span', { class: 'choice__text' }, h('span', { class: 'choice__title' }, o.title), o.hint && h('span', { class: 'choice__hint' }, o.hint)),
   );
 
-/** One among a few, each explained. `rows` lays them out as a list, for names without explanation. */
-export function Choices({ legend, name, options, value, rows = false, onChange }: { legend: string; name: string; options: ChoiceOption[]; value?: string; rows?: boolean; onChange?: (value: string) => void }): ChoicesHandle {
+/**
+ * One among a few, each explained. `rows` lays them out as a list, for names without explanation;
+ * `inline`, side by side on one line, for a few short names.
+ */
+export function Choices({ legend, name, options, value, rows = false, inline = false, onChange }: { legend: string; name: string; options: ChoiceOption[]; value?: string; rows?: boolean; inline?: boolean; onChange?: (value: string) => void }): ChoicesHandle {
   const list = h('div', { class: 'choices__list' });
-  const element = h('fieldset', { class: cx('choices', rows && 'choices--rows') }, h('legend', { class: 'choices__legend' }, legend), list);
+  const element = h('fieldset', { class: cx('choices', (rows || inline) && 'choices--rows', inline && 'choices--inline') }, h('legend', { class: 'choices__legend' }, legend), list);
   const fill = (items: ChoiceOption[], chosen?: string): void => list.replaceChildren(...items.map((o) => Choice(o, name, chosen, onChange)));
   fill(options, value);
   return {
