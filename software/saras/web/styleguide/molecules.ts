@@ -65,6 +65,7 @@ const choicesCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.choices') },
     Choices({ legend: t('mailboxes.whose'), name: 'sample-whose', value: 'mine', options: [{ value: 'mine', title: t('mailboxes.mine'), hint: t('mailboxes.mineHint') }, { value: 'shared', title: t('mailboxes.sharedChoice'), hint: t('mailboxes.imapHint') }, { value: 'off', title: t('mailboxes.connectGoogle'), hint: t('styleguide.unavailableWhy'), disabled: true }] }).element,
     Choices({ legend: t('mailboxes.folders'), name: 'sample-folder', rows: true, value: 'a', options: [{ value: 'a', title: t('styleguide.firstOption') }, { value: 'b', title: t('styleguide.secondOption') }] }).element,
+    Choices({ legend: t('settings.appearance'), name: 'sample-appearance', inline: true, value: 'system', options: [{ value: 'system', title: t('settings.appearanceSystem') }, { value: 'light', title: t('settings.appearanceLight') }, { value: 'dark', title: t('settings.appearanceDark') }] }).element,
   );
 
 const tablesCard = (): HTMLDivElement =>

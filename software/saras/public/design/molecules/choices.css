@@ -3,6 +3,7 @@
 .choices__legend { margin-bottom: var(--space-2); padding: 0; font-family: var(--font-heading); font-weight: var(--weight-strong); }
 .choices__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3); }
 .choices--rows .choices__list { grid-template-columns: 1fr; gap: 2px; }
+.choices--inline .choices__list { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
 .choice {
   display: flex; align-items: flex-start; gap: var(--space-3);
   padding: var(--space-3) var(--space-4);

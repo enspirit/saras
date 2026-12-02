@@ -23,6 +23,10 @@
   font-display: block;
 }
 
+/* Light or dark as the user chose on this device (Settings › You), instead of the system's. */
+:root[data-appearance="light"] { color-scheme: light; }
+:root[data-appearance="dark"] { color-scheme: dark; }
+
 :root {
   /* ---- 1. Brand inputs: in brand/theme.css, the default brand ----------------------------- */
 

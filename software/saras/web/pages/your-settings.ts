@@ -1,10 +1,11 @@
-// Settings → You: one's name and signature, one's password, the language, and deleting one's
-// own account.
+// Settings → You: one's name and signature, one's password, the language and light or dark
+// mode, and deleting one's own account.
 
 import type { Profile } from '../../shared/member.ts';
 import { changePassword, deleteOwnAccount } from '../api/access.ts';
 import { changeOwnSettings } from '../api/settings.ts';
-import { languages, t } from '../i18n.ts';
+import { AppearancePicker } from './appearance.ts';
+import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
 import { SubmitForm, toast } from './actions.ts';
 import { LanguagePicker } from './language.ts';
@@ -61,6 +62,6 @@ const deleteAccountForm = (who: Profile): Child => LeavingForm({
 export const yourSettings = (who: Profile): Child => [
   Card({ title: t('settings.profileTitle'), form: true }, ownSettingsForm(who)),
   Card({ title: t('settings.passwordTitle'), form: true }, passwordForm()),
-  languages().length > 1 && Card({ title: t('settings.display'), form: true }, LanguagePicker()),
+  Card({ title: t('settings.display'), form: true }, LanguagePicker(), AppearancePicker()),
   Card({ title: t('settings.deleteAccountTitle'), form: true, danger: true }, deleteAccountForm(who)),
 ];
