@@ -93,3 +93,87 @@
 **What is asked.** A `ReqTrig` may say its formaldef, of the state before the operation is performed: read as a precondition is, monitored, and told. And, later, a trigger that is checked: a case of the first operation showing that the state it leaves is one the second is triggered by.
 
 **What saras changes once it is there.** Done: FetchMailbox says `mailbox(input.id).folder != null && mailbox(input.id).lastSyncAt == null`. `config.ts` says no `atRest` any more.
+
+## O10 — Scenarios: a chain of operations, and what eventually holds
+
+**Status**: idea.
+
+**What saras needs.** A case is one call from a Background, and a clause is of the state right after it ([decision 0027](../decisions/0027-what-is-left-to-be-done-is-in-the-state.md)). Two things no case says:
+
+- **A chain.** That the state one operation leaves is one the next starts from: a folder is chosen, the software fetches the mailbox, a member sorts an email of it. The postconditions are only ever checked from the states a seed holds, and [what no Background holds yet](../../tests/operations/README.md#status) (an email with a proposal, a rule changed after the fetch) is said by no case.
+- **What happens later.** Where the server fetches on its own (`SYNC_INTERVAL_MINUTES` not 0), choosing a folder has the mailbox fetched, a moment after the answer. A postcondition must not say it, and nothing else can: it is held by an integration test of the server (`a-mailbox-to-fetch.test.ts`), and the trigger of FetchMailbox is read, not checked ([O8](#o8--what-triggers-an-operation-says-its-formaldef)).
+
+webspicy said the second in a postcondition written in Ruby, which made calls of its own. That is not asked: a postcondition and the `and` of an example stay of the state right after the call.
+
+**What is asked.** A third thing a suite says, beside its operations and their cases: **scenarios**, in `specification/scenarios/`, a directory that is no module and that `system.yml` does not list. One file per scenario. It reads as Gherkin does, and every sentence of it is one of three things: an operation called, a clause of the state right after that call, or a clause that eventually holds.
+
+```yaml
+# specification/scenarios/a-mailbox-is-fetched-once-its-folder-is-chosen.yml
+name: A mailbox is fetched once its folder is chosen
+description: >-
+  Choosing the folder fetches nothing: it leaves the mailbox to be fetched, which the
+  software then does, and its emails are there for the members to sort.
+given: test/unfetched                    # Given: a Background, set once
+
+steps:
+  - when: an administrator has the inbox watched         # When: an operation, called
+    as: admin
+    call: ChooseWatchedFolder
+    input: { id: 1001, folder: INBOX }
+    then: 200                                            # Then: its answer,
+    and:                                                 # And: the state right after it
+      - description: nothing is fetched yet
+        formaldef: count(emailsTold) == 0
+
+  - when: the software fetches the mailbox
+    name: fetch
+    as: software
+    call: FetchMailbox
+    triggered by: the mailbox watches a folder, and was not fetched since it does, or since saras was given access to it again
+    input: { id: 1001 }
+    then: 200
+    and:
+      - description: the twenty emails of the inbox are brought in
+        formaldef: output.fetched == 20
+
+  - when: a member says of one that is to handle that it needs no reply
+    as: member
+    call: MarkNoReplyNeeded
+    input: "{ id: first(standing(emailsTold, 'needs_reply')).id }"   # Elo, of the state the chain has reached
+    then: 200
+    and:
+      - description: of the emails that fetch brought in, one less is to handle
+        formaldef: >-
+          count(emailsTold) == steps.fetch.output.fetched
+          && count(standing(emailsTold, 'needs_reply')) == count(standing(old.emailsTold, 'needs_reply')) - 1
+```
+
+And what happens later, on a stack whose server fetches on its own:
+
+```yaml
+given: test/unfetched
+steps:
+  - when: an administrator has the inbox watched
+    as: admin
+    call: ChooseWatchedFolder
+    input: { id: 1001, folder: INBOX }
+    then: 200
+    and:
+      - (x) it is to be fetched anew - it has no last fetch
+    eventually:                                          # Then eventually
+      - description: the software fetched it, and its emails are there
+        formaldef: mailbox(1001).lastSyncAt != null && count(emailsTold) == 20
+    within: 15s
+```
+
+- **A step is a case, where the chain has arrived.** `when`, `input`, `then`, `for` and `and` are those of an example or a counterexample; `call` names the operation and `as` the actor, since the Background is the scenario's. Everything a case checks is checked of each step: the input and the answer against their types, the preconditions of the operation in the state the chain reached, every `DomPost` and `ReqPost`, the `and`. `old` is the state right before that step's call. A step that is refused (`then: 400 boards.nameRequired`, `for:` the precondition) changes nothing, as a counterexample.
+- **The short form of a step** is its sentence alone, `- when: <the when of an example>`: the actor, the input and the answer are that example's, as a clause takes its formaldef from the condition that says the same sentence. So a scenario may be prose only, where the examples and the conditions already say its sentences.
+- **A step may be named**, and what it was given and answered is then read by the steps after it: `steps.fetch.output.fetched`, in a formaldef or in an `input`.
+- **`eventually` is the one thing that waits**, and is said in a scenario alone: under an operation's example it keeps the file from being read. Its sentences are clauses, in [the forms of a sentence](https://github.com/enspirit/opspicy/blob/main/doc/suite.md#the-forms-of-a-sentence), read as the `and` is (`old` and `output` are the step's), of a state observed again and again: only what their formaldefs read is asked for, at a growing interval, until they all hold of one same observation or `within` has passed. `within` is the step's, or the configuration's (`eventually: { within: '10s' }`). A run tells how long it took, and when it failed what was last seen. The next step starts from the state then observed.
+- **`triggered by`** says a `ReqTrig` of the operation called, in its words: its formaldef is checked of the state before the call. It is the trigger checked that O8 left for later: the state the step before leaves is one the software acts on.
+- **A scenario stops at its first step that fails**: the steps after it are told as not run. Its Background is set once, and each actor is signed in once.
+- **Around it**: `--check` reads the scenarios as it reads the cases (an operation, an actor, a sentence or a name of `steps` that names nothing keeps the file from being read); a run takes them after the cases, or alone (`--scenarios`, and by name); `--fast` leaves out their `(+)` sentences; the explorer has them under The tests, and each operation links to the scenarios that call it.
+
+What is not asked: a sentence that takes parameters (`a member makes a board named "Invoices"`), a clause said with no call before it, and a clause that must hold all along a wait. A step that differs from an example says its own input.
+
+**What saras changes once it is there.** `tests/operations/specification/scenarios/`, with the chains above and those that reach what no Background holds; decision 0027's "nothing checks a trigger yet" goes. The scenarios that say `eventually` need a stack whose server fetches on its own, which the stack under the suites is not: either a second stack for them, or `SYNC_INTERVAL_MINUTES` set there and the cases told apart from it. That choice is a decision of its own, and "the suite waits for nothing" then reads "a case waits for nothing".
