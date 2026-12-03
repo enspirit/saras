@@ -2,7 +2,8 @@
   "request": {
     "jsonRequired": "Content-Type application/json is required.",
     "unknownRoute": "Unknown route.",
-    "tooManyAttempts": "Too many attempts, try again in a few minutes."
+    "tooManyAttempts": "Too many attempts, try again in a few minutes.",
+    "invalid": "This request is not what the operation takes, at {at}."
   },
   "error": {
     "internal": "Internal server error."
@@ -10,6 +11,7 @@
   "auth": {
     "signedOut": "Not signed in.",
     "adminOnly": "Reserved for administrators.",
+    "softwareOnly": "Reserved for the software of this server.",
     "invalidCredentials": "Wrong email or password.",
     "invalidEmail": "Invalid email address.",
     "passwordTooShort": "Password: 10 characters minimum.",

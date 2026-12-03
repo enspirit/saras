@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { createApp } from './tooling/http/server.ts';
 import { startClock } from './tooling/clock.ts';
-import type { Task } from './tooling/clock.ts';
+import { tasksOf } from './tooling/tasks.ts';
 import { loadConfig, loadDotEnv } from './tooling/config.ts';
 import { createVault } from './tooling/crypto.ts';
 import { connectDb } from './tooling/db.ts';
@@ -10,9 +10,7 @@ import { errorMessage } from './tooling/errors.ts';
 import { log, startLogging } from './tooling/log.ts';
 import { createOpenRouter } from './tooling/llm/openrouter.ts';
 import { createMailService } from './tooling/mail/mail-service.ts';
-import { expireSessions } from './domain/access/expire-sessions.ts';
 import { createSync } from './domain/mailboxes/fetch-mailbox.ts';
-import { erasePastRetention } from './domain/retention/erase-past-retention.ts';
 
 loadDotEnv();
 startLogging();
@@ -74,13 +72,8 @@ if (roles.web) {
 }
 
 /** What the backend owes on its own, the ReqTrig of each operation: run by one server at a time, however many keep the clock. */
-const tasks: Task[] = [
-  { name: 'expire-sessions', everySeconds: 3_600, run: () => expireSessions({ db }) },
-  { name: 'erase-past-retention', everySeconds: 3_600, run: () => erasePastRetention({ db, config }) },
-  ...(config.syncIntervalMinutes > 0 ? [{ name: 'fetch-mailboxes', everySeconds: config.syncIntervalMinutes * 60, run: () => sync.syncAll() }] : []),
-];
 if (roles.clock) {
-  startClock(db, tasks);
+  startClock(db, tasksOf({ db, config, fetching: sync }).filter((task) => task.everySeconds > 0));
   if (!roles.web) log.info('saras keeping the clock, and answering nothing', running);
 }
 

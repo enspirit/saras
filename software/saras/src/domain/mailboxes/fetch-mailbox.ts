@@ -1,4 +1,4 @@
-// FetchMailbox — the backend brings in what arrived in a mailbox's watched folder, sorted by
+// FetchMailbox — the software brings in what arrived in a mailbox's watched folder, sorted by
 // the organisation's rules, then has proposals prepared where the organisation wants them.
 //
 //   DomPre   a mailbox that watches a folder
@@ -12,9 +12,15 @@
 //            what went wrong, fetching or preparing, is kept as the mailbox's last error
 //            one fetch at a time per mailbox: whoever asks meanwhile shares the one under way,
 //            or waits for its turn when it is under way on another server
-//   ReqTrig  on the server's clock, for every mailbox that watches a folder
-//            when a member asks, when a folder is chosen, when a mailbox is reconnected
+//   ReqTrig  the mailbox watches a folder and has no last fetch: it was never fetched since it
+//            watches what it does, or since saras was given access to it again (ChooseWatchedFolder,
+//            RenewMailboxCredentials and ChangeMailboxServers leave it so). The software then fetches
+//            it at once, where it fetches on its own: not where SYNC_INTERVAL_MINUTES is 0.
 //   Then     PrepareProposals, unless fetching failed
+//
+// On the server's clock, for every mailbox that watches a folder, it is FetchEveryMailbox; asked
+// by a member, FetchMailboxNow (fetch-mailbox-now.ts); asked by the software, with its token,
+// `fetchMailboxAsked` here.
 import type { FetchResult } from '../../../shared/mailbox.ts';
 import type { Config } from '../../tooling/config.ts';
 import type { Vault } from '../../tooling/crypto.ts';
@@ -31,16 +37,22 @@ import { prepareProposals } from '../replying/prepare-proposals.ts';
 import { ruled, sortByRules } from '../sorting/sort-by-rules.ts';
 import { attributesOf } from '../state/attributes.ts';
 import { keepFetched, knownIn } from '../state/emails.ts';
-import { recordFetch, watchedMailboxes } from '../state/mailboxes.ts';
+import { mailboxKept, recordFetch, watchedMailboxes } from '../state/mailboxes.ts';
 import { memberById, organizationById } from '../state/members.ts';
+import type { World } from '../world.ts';
 
 /** What a fetch brought in, and what went wrong if anything did. */
 export type SyncResult = FetchResult;
 
 export interface Sync {
   syncAccount(account: AccountRow): Promise<SyncResult>;
-  /** The same, without waiting for it: what goes wrong is kept with the mailbox, and logged. */
-  inBackground(account: AccountRow): void;
+  /**
+   * What the software does of a mailbox that is to be fetched, when it is left so: it fetches it
+   * at once, without being waited for, where it fetches on its own. What goes wrong is kept with
+   * the mailbox, and logged. Where it does not (SYNC_INTERVAL_MINUTES is 0), the mailbox stays
+   * to be fetched until the software, or a member, asks.
+   */
+  atOnce(account: AccountRow): void;
   syncAll(): Promise<void>;
 }
 
@@ -78,9 +90,12 @@ async function broughtIn(deps: Dependencies, account: AccountRow, folder: string
   }
 }
 
-/** Proposals are prepared last, as the mailbox's owner. */
-const prepared = async (deps: Dependencies, account: AccountRow): Promise<ServerProblem | null> =>
-  prepareProposals(deps, account, await organizationById(deps.db, account.org_id), await memberById(deps.db, account.user_id));
+/** Proposals are prepared last, as the mailbox's owner, when the organisation writes them at fetch: the trigger of PrepareProposals. */
+const prepared = async (deps: Dependencies, account: AccountRow): Promise<ServerProblem | null> => {
+  const organization = await organizationById(deps.db, account.org_id);
+  if (organization.automation === 'none') return null;
+  return prepareProposals(deps, account, organization, await memberById(deps.db, account.user_id));
+};
 
 async function fetchMailbox(deps: Dependencies, account: AccountRow): Promise<SyncResult> {
   const { folder } = account;
@@ -120,5 +135,11 @@ export function createSync(deps: Dependencies): Sync {
   const syncAll = async (): Promise<void> => {
     for (const account of await watchedMailboxes(deps.db)) await syncAccount(account).catch(logged(account));
   };
-  return { syncAccount, syncAll, inBackground: (account) => void syncAccount(account).catch(logged(account)) };
+  const atOnce = (account: AccountRow): void => {
+    if (deps.config.syncIntervalMinutes > 0 && account.folder) void syncAccount(account).catch(logged(account));
+  };
+  return { syncAccount, syncAll, atOnce };
 }
+
+/** FetchMailbox, asked by the software with its token: the mailbox of this number, of whatever organisation. */
+export const fetchMailboxAsked = async (world: World, mailboxId: unknown): Promise<SyncResult> => world.fetching.syncAccount(await mailboxKept(world.db, mailboxId));

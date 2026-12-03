@@ -1,0 +1,11 @@
+# What is read of the mailboxes, as somebody sees them at one moment, then as
+# the database keeps them, whatever the organisation.
+
+- name: mailboxesTold
+  description: The mailboxes who looks may use.
+  formaldef: mailboxes
+
+- name: mailboxesKept
+  description: >-
+    The mailboxes, as they are kept: those of every organisation.
+  formaldef: db.mailboxes

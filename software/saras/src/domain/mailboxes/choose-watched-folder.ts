@@ -7,7 +7,8 @@
 //            the mailbox answers, and the folder is one of its folders
 //            how far back is one of the spans offered; otherwise it is left to what the server is set up for
 //   ReqPost  what was fetched before, from another folder or further back, is kept
-//   ReqTrig  the mailbox is fetched at once
+//            it is to be fetched anew: it has no last fetch
+//   Then     FetchMailbox, by the software: that it watches a folder and has no last fetch triggers it
 import { clipped } from '../computations/given.ts';
 import { folderAmong, mayManage, whatIsFetchedGiven } from '../computations/mailboxes.ts';
 import { accepted } from '../refusal.ts';
@@ -20,6 +21,6 @@ export async function chooseWatchedFolder(world: World, actor: Actor, mailboxId:
   const mailbox = await mailboxFor(world.db, actor, mailboxId);
   accepted(mayManage(actor, mailbox));
   const folder = accepted(folderAmong(await foldersOf(world, mailbox), clipped(given.folder, 1000)));
-  world.fetching.inBackground(await watchFolder(world.db, mailbox.id, folder, whatIsFetchedGiven(given)));
+  world.fetching.atOnce(await watchFolder(world.db, mailbox.id, folder, whatIsFetchedGiven(given)));
   return folder;
 }

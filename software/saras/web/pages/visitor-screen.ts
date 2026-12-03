@@ -4,7 +4,7 @@
 import type { WhatVisitorsAreTold } from '../../shared/member.ts';
 import { readPublicInfo } from '../api/access.ts';
 import { t } from '../i18n.ts';
-import { LanguagePicker } from './language.ts';
+import { LanguageSwitch } from './language.ts';
 import { showScreen } from './screen.ts';
 import { session } from '../session.ts';
 import { Input } from '../ui/atoms/input.ts';
@@ -28,7 +28,7 @@ export const publicInfo = (): Promise<WhatVisitorsAreTold> =>
 /** Shows what a visitor is asked, beside the brand. */
 export function showVisitorScreen(info: WhatVisitorsAreTold, asked: { title: string; intro?: Child; foot?: Child }, ...children: Child[]): void {
   const { brand } = session;
-  showScreen(AuthPanel({ brand, tagline: brand.tagline, points: guarantees(info), tools: LanguagePicker(), ...asked }, ...children));
+  showScreen(AuthPanel({ brand, tagline: brand.tagline, points: guarantees(info), tools: LanguageSwitch(),...asked }, ...children));
 }
 
 /** A password being typed, with the eye that shows it. The input is returned for its value; the field is what goes on screen. */

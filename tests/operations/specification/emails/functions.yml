@@ -1,0 +1,102 @@
+# What is read of the emails, as somebody sees them at one moment: one whose
+# mailbox they may not use does not exist for them.
+
+- name: standing(these, status)
+  description: >-
+    Of any list of emails: those that stand there.
+  formaldef: filter(these, e ~> e.status == status)
+
+- name: notStanding(these, status)
+  description: >-
+    Of any list of emails: those that do not stand there.
+  formaldef: filter(these, e ~> e.status != status)
+
+- name: replied(these)
+  description: >-
+    Of any list of emails: those a reply was handed over for, sent or left as a
+    draft.
+  formaldef: filter(these, e ~> e.replyMode != null)
+
+- name: corrected(these, status)
+  description: These emails as a member's correction leaves them.
+  formaldef: >-
+    map(these, e ~> merge(e, {status: status, triageSource: 'user'}))
+
+- name: statusOfBox(box)
+  description: >-
+    Where the emails of a box stand: `todo`, `none`, `sent` or `ignored`, and
+    those to handle for a box that is none of these.
+  formaldef: >-
+    if box == 'none' then 'no_reply' else if box == 'sent' then 'sent' else if box == 'ignored' then 'ignored' else 'needs_reply'
+
+- name: ofBox(these, box)
+  description: >-
+    Of any list of emails: those of a box, and all of them for the box `all`.
+  formaldef: if box == 'all' then these else standing(these, statusOfBox(box))
+
+- name: emailsOf(address)
+  description: The emails that arrived in the mailbox of this address.
+  formaldef: filter(emails | [], e ~> e.mailbox == address)
+
+- name: mostRecent(n)
+  description: The most recent emails, this many at most.
+  formaldef: slice(emails | [], 0, n)
+
+- name: standsIn(e)
+  description: >-
+    Where an email stands, as the attribute `status` tells it: its box, `todo`,
+    `none`, `sent` or `ignored`, and who put it there, a `rule`, the `user` or
+    `nobody`.
+  formaldef: >-
+    {value: if e.status == 'needs_reply' then 'todo' else if e.status == 'no_reply' then 'none' else e.status,
+     source: if e.triageSource == 'rule' || e.triageSource == 'user' then e.triageSource else 'nobody'}
+
+- name: valueFor(e, key)
+  description: >-
+    What an email has for the attribute of this key: a value and who decided it,
+    a `rule` or the `user`; nothing when it has none.
+  formaldef: fetch(e.attributes, [key])
+
+- name: valued(these, key)
+  description: >-
+    Of any list of emails: those that have a value for the attribute of this key.
+  formaldef: filter(these, e ~> valueFor(e, key) != null)
+
+- name: valuedAs(these, key, what)
+  description: >-
+    Of any list of emails: those that have just this for the attribute of this
+    key, as in `{value: '1', source: 'user'}`.
+  formaldef: filter(these, e ~> valueFor(e, key) == what)
+
+# What another area reads of the emails, by name: as who looks is told them,
+# then as the database keeps them, whatever the organisation.
+
+- name: emailsTold
+  description: >-
+    The emails of the mailboxes who looks may use, in every box.
+  formaldef: emails
+
+- name: boxesTold
+  description: How many emails each box holds, for who looks.
+  formaldef: boxes
+
+- name: valueOf(id, key)
+  description: >-
+    What the email of this number has for the attribute of this key: its
+    value, and who gave it. Nothing, when it has none.
+  formaldef: valueFor(email(id), key)
+
+- name: emailsKept
+  description: >-
+    What is kept of each email: where it stands, whose verdict that is, and
+    the reason.
+  formaldef: db.emails
+
+- name: proposalsKept
+  description: The proposals the AI wrote, as they are kept, by email.
+  formaldef: db.drafts
+
+- name: repliesKept
+  description: >-
+    The record of the replies handed over, as it is kept, by email.
+  formaldef: db.replies

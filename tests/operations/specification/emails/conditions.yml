@@ -1,0 +1,15 @@
+# What sorting and replying both say of an email, in the same words.
+#
+# An email whose mailbox the requester may not use does not exist for them.
+# That it is not replied is said of an email they see, so that it holds of one
+# they do not.
+
+- description: the requester may use its mailbox
+  formaldef: seesEmail(input.id)
+  violated: as outsider -> 404 emails.notFound
+
+- description: the email is not replied
+  formaldef: "!stands(input.id, 'sent')"
+
+- description: another organisation is told nothing of it
+  formaldef: seenBy.outsider.emails == old.seenBy.outsider.emails

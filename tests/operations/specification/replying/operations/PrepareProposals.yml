@@ -1,0 +1,94 @@
+name: PrepareProposals
+agent: Software
+entry: POST /api/software/mailboxes/:id/proposals
+description: >-
+  The software writes the proposals of a mailbox: for each of the ten most recent
+  emails to handle that have content and none yet, the AI writes one, with the
+  prompt that suits it best by its attributes, as the mailbox's owner; and, when
+  the organisation files them, each is filed in the Drafts folder of the mailbox
+  as the owner's reply, recorded as not edited. It is performed by the software,
+  never by a person: a fetch triggers it when the organisation writes at fetch
+  (FetchMailbox, FetchEveryMailbox), and a member's request asks for it
+  (RequestProposals), whatever the organisation chose. The entry is the
+  software's own, with its token. The stand-in of the language model answers for
+  the organisation's key (world/llm).
+input: MailboxNamed
+output: PreparedProposals
+# A proposal is written for the emails to handle, and a prompt is told how often it was used.
+# Where the organisation files its proposals in the mailbox, each is a reply handed over: the
+# email is replied, and what each mailbox, each box and each board counts of the emails changes.
+
+DomPre:
+  - ( ) an email to handle has content and no proposal yet
+DomPost:
+  - (+) a proposal is kept for each of the ten most recent such emails, and for no other: >-
+      count(db.drafts) - count(old.db.drafts) <= 10
+# The software is told nothing through the front door: what it does is seen by an administrator of
+# the organisation of the mailbox, and in the database.
+ReqPre:
+  - ( ) the requester is the software, by its token
+ReqPost:
+  - (+) each proposal is the answer of the model, for the email it was asked for: >-
+      all(proposalsKept, d ~> d.model == 'test/model' && startsWith(d.ai_text, '<p>Test proposal for: '))
+  - (+) a proposal is written with the prompt that suits the email, and kept as a prompt's: >-
+      all(proposalsKept, d ~> d.action == 'prompt' && d.prompt_id != null)
+  - ( ) the proposal is written as the mailbox's owner, with their signature and their past corrections taken into account
+  - ( ) only what a reply may contain is kept of the answer
+  - ( ) an email that has a proposal gets no other, at a later fetch
+  - (+) what went wrong is told, and the mailbox keeps none of it: >-
+      seenBy.admin.mailbox(input.id).lastError == old.seenBy.admin.mailbox(input.id).lastError
+  - (+) when the organisation files them, each proposal is filed as a draft, by the mailbox's owner, and recorded as not edited: >-
+      all(db.replies, r ~> any(old.db.replies, o ~> o.id == r.id)
+        || (r.mode == 'draft' && !r.was_edited && r.change_reason == '' && r.user_id == 1001))
+  - ( ) nothing is sent
+
+ReqTrig:
+  - after the sorting of a fetch, when the organisation writes at fetch, by a member's fetch or on the software's clock
+  - when a member asks for the proposals of a mailbox (RequestProposals), whatever the organisation chose
+
+examples:
+  - when: the software asks for the proposals of a mailbox, and the organisation writes them on demand
+    given: test/proposals-waiting, as software
+    input: { id: 1001 }
+    then: 200
+    and:
+      - the model answered for each, and nothing went wrong: output.error == null
+      - (+) the ten emails to handle get a proposal, and no other: count(proposalsKept) == 10
+      - (+) the most recent one's proposal is the model's answer for its subject: >-
+          any(proposalsKept, d ~> d.email_id == find(seenBy.admin.emailsTold, e ~> e.subject == 'Dates for the January workshop').id
+            && d.ai_text == '<p>Test proposal for: Dates for the January workshop</p>')
+      - (+) an email that is not to handle gets none - the one milo ignored: >-
+          !any(proposalsKept, d ~> d.email_id == find(seenBy.admin.emailsTold, e ~> e.subject == 'Signed quote needed before Friday').id)
+      - (+) nothing is filed, as the organisation does not file them: db.replies == old.db.replies
+
+  - when: the software asks, and the organisation files its proposals in the Drafts folder
+    given: test/files-waiting, as software
+    input: { id: 1001 }
+    then: 200
+    and:
+      - (+) the ten proposals are filed, one reply each, and no other is recorded: count(db.replies) == count(old.db.replies) + 10
+      - the emails filed are replied, as drafts: >-
+          count(replied(seenBy.admin.emails)) == count(replied(old.seenBy.admin.emails)) + 10
+          && all(replied(seenBy.admin.emails), e ~> e.replyMode == 'draft' || any(replied(old.seenBy.admin.emails), o ~> o.id == e.id))
+      - none is left to handle: count(standing(seenBy.admin.emailsTold, 'needs_reply')) == 0
+
+  - when: the software asks, and the model the organisation chose is refused by the stand-in
+    given: test/refused-waiting, as software
+    input: { id: 1001 }
+    then: 200
+    and:
+      - the refusal is told, with its code: output.error.code == 'llm.noZdrProvider'
+      - (+) no proposal is written: count(proposalsKept) == 0
+
+counterexamples:
+  - when: a member calls the software's own route, with their session
+    for: the requester is the software, by its token
+    given: test/proposals-waiting, as member
+    input: { id: 1001 }
+    then: 401 auth.softwareOnly
+
+  - when: nobody signs in, and no token is sent
+    for: the requester is the software, by its token
+    given: test/proposals-waiting, as visitor
+    input: { id: 1001 }
+    then: 401 auth.softwareOnly

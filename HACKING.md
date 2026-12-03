@@ -13,9 +13,9 @@ The directory says what a thing is for; [`doc/3-architecture.md`](doc/3-architec
 | [`world/mailbox/`](world/mailbox/) | A member's mailbox, as the stack meets it: sample emails, and replies that go nowhere. |
 | [`world/fakesmtp/`](world/fakesmtp/) | The outgoing mail server of the stack: it delivers nothing, and shows what it was given. |
 | [`world/chart/`](world/chart/) | The Helm chart: saras on Kubernetes, for an operator. Nothing of the stack. |
-| [`tests/webspicy/`](tests/webspicy/) | The black-box specification of the API, run through the front door of the stack. |
+| [`tests/operations/`](tests/operations/) | The black-box specification of the operations, clause by clause, run through the front door of a stack. What reads and runs it is [opspicy](https://github.com/enspirit/opspicy), a project of its own, taken as the image [`.env.commons`](.env.commons) names. |
 | [`tests/harness/`](tests/harness/) | The checks on the repository itself: links, and who may import whom. |
-| [`doc/`](doc/) | The [user stories](doc/1-user-stories.md), the [operations and the state](doc/2-operations.md), the [architecture](doc/3-architecture.md), the [design](doc/4-design.md), the [decisions](doc/decisions/). |
+| [`doc/`](doc/) | The [user stories](doc/1-user-stories.md), the [deviations](doc/2-deviations.md), the [architecture](doc/3-architecture.md), the [design](doc/4-design.md), the [decisions](doc/decisions/). |
 | [`bin/`](bin/) | The few commands of the repository itself. |
 
 Each component has a `README.md`, which is its contract (public interface, depends on, must not, harness, status), and an `Embfile.yml`, which holds its tasks.
@@ -33,7 +33,7 @@ emb run test            # unit and integration tests: needs a checkout, not a st
 emb up                  # the stack, in Docker
 emb run demo            # the demo organisation and its mailbox, on the stack
 emb run test:postgres   # the integration tests on the stack's PostgreSQL
-emb run test:webspicy   # the API's contract, from a container of its own
+emb run test:operations # the operations' specification, on the development stack (its database is disposable) or the stack under the suites
 emb down
 ```
 
@@ -45,20 +45,35 @@ In `software/saras`, each task is the npm script of the same name (`npm test`, `
 
 | Service | Is | On a laptop |
 | --- | --- | --- |
-| `saras` | The server, restarted and rebundled on change | http://localhost:3000 (`emb logs saras` shows its log, one JSON object per line: [decision 0012](doc/decisions/0012-the-server-logs-json-lines-and-never-what-it-protects.md)) |
-| `postgres` | The database | `localhost:5432`, user and database `saras` |
+| `saras` | The server, restarted and rebundled on change | http://localhost:7230 (`emb logs saras` shows its log, one JSON object per line: [decision 0012](doc/decisions/0012-the-server-logs-json-lines-and-never-what-it-protects.md)) |
+| `postgres` | The database | `localhost:7254`, user and database `saras` |
 | `storage` | `dbagent`, for the seeds and the pages of the schema | — |
 | `mailbox` | The mailbox of sample emails, in the network of `saras` | — (`emb logs mailbox` shows what it was given to send) |
-| `fakesmtp` | Where saras's own mail goes (the link of a lost password) | http://localhost:1080 |
-| `webspicy` | The black-box suite; it sleeps until run | — |
+| `fakesmtp` | Where saras's own mail goes (the link of a lost password) | http://localhost:7210 |
+| `operations` | The black-box specification, its explorer, and the suite: the database is disposable here, so every case may empty it | http://localhost:7280 (the explorer, with its runs; `emb run test:operations` runs the suite from the terminal) |
 
-It needs no `.env`. With one at the root of the repository, the server is given what [`software/saras/env/devel.env`](software/saras/env/devel.env) names of it, and nothing else: `APP_SECRET`, `BASE_URL`, `LOG_LEVEL`, the OpenRouter key, model and address, the OAuth applications, the outgoing mail. `SARAS_BRAND=klaro` in it picks a folder of `software/saras/brands/`.
+The ports are saras's own, so that the stack starts beside another project's: **72, then the two digits the usual port starts with** (3000 is 7230, 5432 is 7254, 1080 is 7210). They are numbered in [`.env.commons`](.env.commons), and `SARAS_PORT=3000 emb up` takes another for once ([decision 0018](doc/decisions/0018-the-stack-takes-the-ports-72xx-of-a-laptop.md)).
 
-Three compose files, two stacks: `docker-compose.base.yml` says what each service is; `devel` adds ports and mounts; `test` is what CI runs, with no published port and no secret. To try something without touching the development database, run a second stack beside the first:
+It is a **mocked world**, and needs no `.env`: the server is given what [`software/saras/env/devel.env`](software/saras/env/devel.env) says, development values only: a stand-in LLM ([`world/llm`](world/llm/)), a fake mail server, a disposable database. The real secrets, the real LLM and the real mail are the QA stack's, below ([decision 0028](doc/decisions/0028-the-development-stack-is-a-mocked-world-and-qa-is-the-real-one.md)).
+
+Four compose files, three stacks: `docker-compose.base.yml` says what each service is; `devel` is the mocked world, with ports and mounts, and the operations suite; `qa` is the real world, with `.env` and a database of its own, and no suite; `test` is what CI runs, with no published port and no secret. To run the operations suite on a stack that is not the development one, and to try something without touching the development database, run the test stack beside the first:
 
 ```sh
-COMPOSE_PROJECT_NAME=saras-try COMPOSE_FILE=docker-compose.base.yml:docker-compose.test.yml emb up
+export COMPOSE_PROJECT_NAME=saras-try COMPOSE_FILE=docker-compose.base.yml:docker-compose.test.yml
+emb run report:prepare      # once: the folder the suite writes its report to, yours and not root's
+emb up
+emb run test:operations
 ```
+
+The database of that stack is a volume of its own (`postgres-suites`), whatever the project is called: the suites empty it, and the QA database is never under them.
+
+The QA stack, which holds the real secrets and the real world, is started with its own project name, so that its volumes are its own:
+
+```sh
+COMPOSE_PROJECT_NAME=saras-qa COMPOSE_FILE=docker-compose.base.yml:docker-compose.qa.yml emb up
+```
+
+It is on http://localhost:7240 (`QA_PORT`), and reads [`software/saras/env/qa.env`](software/saras/env/qa.env) and `.env`.
 
 ## The demo and the seeds
 
@@ -86,7 +101,7 @@ Several servers on one database: `ROLES` says what a process takes on (`migrate`
 | --- | --- | --- | --- |
 | unit | The computations, as pure functions; and the checks that read the sources (sizes, shared types, design system, translations, configuration) | `software/saras/test/unit/` | `emb run test` |
 | integration | The operations over HTTP, in an application each test starts itself, against a real local IMAP server, a real local SMTP server and a stand-in for OpenRouter that records what it is sent | `software/saras/test/integration/` | `emb run test`; `emb run test:postgres` on a PostgreSQL server |
-| api | An operation as a client sees it, black box | `tests/webspicy/formaldoc/` | `emb run test:webspicy` |
+| operations | An operation as its clauses say it, black box: every precondition violated alone, every postcondition observed | `tests/operations/specification/<area>/operations/` | `emb run test:operations`, on the stack under the suites |
 | repository | Links, import boundaries | `tests/harness/` | `emb run lint` |
 | chart | What the Helm chart renders and refuses, and that it knows every variable of `env/base.env` | `world/chart/` | `emb run lint`, `emb run test` |
 
@@ -99,8 +114,9 @@ Green means `emb run lint` clean and `emb run test` passing; and, for what touch
 | `.env.commons` | The stack's vocabulary: compose files, published ports. Committed | `emb`, for every task |
 | `.env` | Secrets, and one laptop's overrides. Not committed | `emb`; no compose file lists it |
 | `software/saras/env/base.env` | Every variable the server reads, described, with its default. A test holds it to the code | The stack, and you |
-| `software/saras/env/devel.env` | What the development stack changes, and what it takes from `.env`, as `${NAME:-default}` | The development stack |
-| `software/saras/env/test.env` | What only the suites change; it pins everything `devel.env` takes from `.env` | The stack under the suites |
+| `software/saras/env/devel.env` | What the development stack changes: a mocked world, development values only | The development stack |
+| `software/saras/env/qa.env` | What the QA stack changes: what it takes from `.env`, as `${NAME:-default}` | The QA stack |
+| `software/saras/env/test.env` | What only the suites change; it pins everything `qa.env` takes from `.env` | The stack under the suites |
 
 A new variable is read in `software/saras/src/tooling/config.ts` and described in `base.env`; `test/unit/configuration.test.ts` fails otherwise.
 
@@ -122,7 +138,7 @@ mailbox ──► fetch the watched folder (IMAP / Gmail API / Graph)
               sent in your name, or filed as a draft (SMTP / IMAP / Gmail API / Graph)
 ```
 
-Every operation is one file under `software/saras/src/domain/<area>/`, named after it and headed by its clauses; [`doc/2-operations.md`](doc/2-operations.md) is the inventory. The paths below are in `software/saras/`.
+Every operation is one file under `software/saras/src/domain/<area>/`, named after it and headed by its clauses, and specified in [`tests/operations`](tests/operations/). The paths below are in `software/saras/`.
 
 **Sorting** is done when an email is fetched, by the rules of the organisation's attributes (`src/domain/sorting/sort-by-rules.ts`): each rule is an Elo expression given the email, which answers a value of its attribute or nothing. The rule of "Stands in" says where the email stands; when it says nothing the email is to handle. No LLM sorts ([decision 0011](doc/decisions/0011-the-ai-does-not-sort.md)), so nothing waits to be sorted and sorting cannot fail a fetch. Which prompt suits an email follows from its attributes and from what each prompt says it suits (`src/domain/computations/prompt-affinity.ts`).
 
@@ -146,7 +162,8 @@ The server never sends sentences of its own to the interface: errors, verdicts m
 | To know | Read |
 | --- | --- |
 | What saras is for, feature by feature | [`doc/1-user-stories.md`](doc/1-user-stories.md) |
-| What it does, as state and operations; where the code deviates | [`doc/2-operations.md`](doc/2-operations.md) |
+| What it does, as state and operations | [`tests/operations`](tests/operations/), whose explorer reads it best (`emb run explorer`) |
+| Where the code deviates, what the product's owner decided | [`doc/2-deviations.md`](doc/2-deviations.md) |
 | Who may rely on whom; the stacks; the test levels | [`doc/3-architecture.md`](doc/3-architecture.md) |
 | The design system, the screens, the brands | [`doc/4-design.md`](doc/4-design.md) |
 | How a designer works on them, with Node.js alone | [`DESIGN.md`](DESIGN.md) |

@@ -1,0 +1,35 @@
+# What the operations of sorting say in the same words.
+
+# Where an email stands
+
+- description: the status asked for is one of the three corrections
+  formaldef: contains(['needs_reply', 'no_reply', 'ignored'], input.status)
+
+- description: the verdict is recorded as the member's
+  formaldef: email(input.id).triageSource == 'user'
+
+# Setting a value by hand: nothing, or the key of a value. Said of an attribute
+# there is, so that it holds of one there is not.
+
+- description: the value is one of the attribute's
+  formaldef: >-
+    isBlank(input.value | '')
+    || !hasAttribute(input.key)
+    || contains(keys(attribute(input.key).values), input.value)
+
+# The rule is: not "Stands in". Taking its value away is accepted, and changes nothing.
+- description: not "Stands in", unless the value is taken away
+  formaldef: input.key != 'status' || isBlank(input.value | '')
+
+# Several emails at once: those ticked, or all of a view.
+
+- description: emails are named, those ticked, each by its number, or all of a view
+  formaldef: >-
+    let s = input.selection
+    in if s.ids == null then s.all != null else count(s.ids) > 0 && all(s.ids, id ~> id > 0)
+
+- description: at most 500 emails are ticked
+  formaldef: count(input.selection.ids | []) <= 500
+
+- description: a board named is one the requester sees
+  formaldef: input.selection.all.board == null || seesBoard(input.selection.all.board)

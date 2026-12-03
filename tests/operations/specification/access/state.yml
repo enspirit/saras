@@ -1,0 +1,65 @@
+- name: public
+  description: What anyone is told before signing in.
+  web: GET /api/public -> WhatVisitorsAreTold
+
+# Held by access.
+- name: me
+  description: >-
+    What who looks is told about themselves, their organisation and this server;
+    nothing when they are not signed in.
+  web: GET /api/me -> Profile
+
+# Held by access.
+- name: invitations
+  description: >-
+    The pending invitations of the organisation, as its administrators are told
+    them: nothing of their link. In the database, those of every organisation:
+    that of a link only its hash is kept, and that an earlier one opens nothing
+    any more.
+  item: invitation(id)
+  web: GET /api/invitations -> Invitations
+  db:
+    table: invitations
+    attributes: [email, role, token_hash]
+
+# Held by access.
+- name: sessions
+  description: >-
+    The sessions open, by whose they are: that one is opened or closed, and no
+    other.
+  item: session(id)
+  db:
+    table: sessions
+    attributes: [user_id, expires_at]
+
+# What the database alone shows: `db.organizations`, `db.session(…)`.
+# Held by access.
+- name: organizations
+  description: >-
+    The organisations, each with how it works: that one is made, or gone.
+  item: organization(id)
+  db:
+    table: organizations
+    attributes: [name, automation, skip_automated, model]
+
+# Held by access.
+- name: password_resets
+  description: >-
+    The links to choose a new password, by their hash: that one is spent, and
+    those of the others are as they were.
+  item: password_reset(token_hash)
+  db:
+    table: password_resets
+    attributes: [user_id]
+
+# Held by access.
+- name: members
+  description: >-
+    The members of the organisation, as its administrators are told them. In the
+    database, the accounts of every organisation: that an address is free, and
+    that of a password only its hash is kept.
+  item: member(id)
+  web: GET /api/members -> Members
+  db:
+    table: users
+    attributes: [email, name, language, signature, password_hash]

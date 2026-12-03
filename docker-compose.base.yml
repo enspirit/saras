@@ -5,7 +5,7 @@
 # every stack. The overlays add their own files after it, and later files win.
 #
 #   emb up                                                      base + devel
-#   COMPOSE_FILE=docker-compose.base.yml:docker-compose.test.yml emb up
+#   COMPOSE_PROJECT_NAME=saras-try COMPOSE_FILE=docker-compose.base.yml:docker-compose.test.yml emb up
 #
 # Images are named, never built here: `emb` builds them from each component's
 # Embfile.yml, so the target is chosen in one place.
@@ -63,7 +63,8 @@ services:
   #
   # In the network of saras, not beside it: saras refuses a mail server
   # without TLS unless it is one of its own machine, and this one listens on
-  # 127.0.0.1 there (doc/decisions/0005). Nothing else reaches it.
+  # 127.0.0.1 there (doc/decisions/0005). Nothing else reaches its mail; under
+  # the suites, the operations ask it to be put back (doc/decisions/0025).
   # Never published and never deployed.
   # -------------------------------------------------------------------------
   mailbox:
@@ -89,6 +90,20 @@ services:
     image: saras/fakesmtp:${DOCKER_TAG:-latest}
     healthcheck:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:1080/api/emails']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # -------------------------------------------------------------------------
+  # llm — the language model, as the stack meets it: a stand-in for OpenRouter
+  # that answers deterministically and keeps what it was sent (world/llm). Only
+  # the stack under the suites points saras at it (software/saras/env/test.env).
+  # Never published and never deployed.
+  # -------------------------------------------------------------------------
+  llm:
+    image: saras/llm:${DOCKER_TAG:-latest}
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/api/v1/requests']
       interval: 5s
       timeout: 3s
       retries: 10
@@ -130,17 +145,10 @@ services:
       timeout: 5s
       retries: 10
 
-  # -------------------------------------------------------------------------
-  # webspicy — the black-box specification of the API. It sleeps, and the
-  # suite is `exec`ed into it. Not published to any registry.
-  # -------------------------------------------------------------------------
-  webspicy:
-    image: saras/webspicy:${DOCKER_TAG:-latest}
-    env_file:
-      - ./tests/webspicy/env/base.env
-    depends_on:
-      saras:
-        condition: service_healthy
+  # operations — the black-box specification of the operations, is NOT here: it
+  # runs in the development and the test stacks only, which say it may empty
+  # their database (docker-compose.devel.yml, docker-compose.test.yml). A stack
+  # that holds real data does not have it.
 
 volumes:
   postgres-data:

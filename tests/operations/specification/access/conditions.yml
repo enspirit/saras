@@ -1,0 +1,34 @@
+# What the operations of getting in say in the same words.
+
+# The one live link the runner knows is the one the seed's hook planted.
+- description: the link is live - not used, not replaced, less than an hour old
+  formaldef: input.token == world.passwordReset.token && count(db.password_resets) > 0
+
+- description: the requester is signed in
+  formaldef: signedIn
+  violated: as visitor -> 401 auth.signedOut
+
+- description: the requester is an administrator
+  formaldef: administrator
+  violated: as member -> 403 auth.adminOnly
+
+# Of a member
+
+- description: the member named is a member of the requester's organisation
+  formaldef: seesMember(input.id)
+
+- description: the role sent is administrator or user
+  formaldef: input.role == 'admin' || input.role == 'user'
+
+# What a member is told of themselves, by those the Background has eyes of: a
+# second browser of the requester's own is set aside, since it is told the change.
+- description: every other member is told of themselves what they were
+  formaldef: >-
+    (world.requester.name == 'admin' || seenBy.admin.me == old.seenBy.admin.me)
+    && (world.requester.name == 'coadmin' || seenBy.coadmin.me == old.seenBy.coadmin.me)
+    && (world.requester.name == 'member' || seenBy.member.me == old.seenBy.member.me)
+    && (world.requester.name == 'outsider' || seenBy.outsider.me == old.seenBy.outsider.me)
+
+# The same of everybody, whoever looks: what is kept of each.
+- description: nothing of another member changes
+  formaldef: all(old.db.members, u ~> u.email == old.myAddress || any(db.members, a ~> a == u))

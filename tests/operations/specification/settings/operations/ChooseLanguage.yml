@@ -1,0 +1,48 @@
+name: ChooseLanguage
+agent: Member
+entry: PUT /api/settings
+description: >-
+  A member, or the interface on their behalf, says which language they use.
+input: LanguageGiven
+output: Done
+
+DomPre:
+  - ( ) the member's language is the one they had
+DomPost:
+  - (x) the member's language is this one, or English: myLanguage == input.language || myLanguage == 'en'
+ReqPre:
+  - (x) the requester is signed in
+ReqPost:
+  - ( ) what the server writes for them follows it
+  - ( ) a tag we do not recognise is taken as English
+  - (x) every other member is told of themselves what they were
+  - (+) nothing of another member changes
+
+examples:
+  - when: a member chooses French
+    given: test/base, as member
+    input: { language: fr }
+    then: 200
+    and:
+      - it is their language: myLanguage == 'fr'
+
+  - when: the interface says a language with its region
+    given: test/base, as admin
+    input: { language: nl-BE }
+    then: 200
+    and:
+      - it is kept as said: myLanguage == 'nl-BE'
+
+  - when: a tag has the shape of one, in no language the interface speaks
+    given: test/base, as member
+    input: { language: zz }
+    then: 200
+    and:
+      - it is kept as said: myLanguage == 'zz'
+
+  - when: what is given is not a tag
+    given: test/base, as member
+    input: { language: Français }
+    then: 200
+    and:
+      - it is taken as English: myLanguage == 'en'

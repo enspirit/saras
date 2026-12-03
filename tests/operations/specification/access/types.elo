@@ -1,0 +1,123 @@
+# Getting in, members, invitations, leaving.
+
+# What anyone is told before signing in.
+WhatVisitorsAreTold = {
+  allowSignup: Bool,
+  passwordResetByEmail: Bool,
+  firstAccount: Bool,
+  retentionDays: Int
+}
+
+# A new member's account, as a visitor asks for it.
+SignUp = { email: String, password: String, organization :? String, name :? String, language :? String }
+
+# Signed in, or one step short of it: a second factor is asked for.
+Admitted = { ok: Bool, secondFactor :? ., recoveryCodes :? [String] }
+
+# Who signs in says who they are.
+Credentials = { email: String, password: String }
+
+# A member's password, replaced by them: the one they have, and the next.
+PasswordChanged = { current: String, next: String }
+
+# The address somebody asks a link to a new password for.
+PasswordResetAsked = { email: String }
+
+# A link to a new password, as its holder shows it.
+PasswordResetShown = { token: String }
+
+# Whose password a link to a new password opens.
+PasswordResetOpened = { email: String }
+
+# The password chosen with a link.
+PasswordChosen = { token: String, password: String }
+
+# What saras says when it refuses: a sentence in English, and the code and
+# parameters the interface translates it from.
+Refusal = { error: String, code: String, params: . }
+
+# The answer of an operation that tells nothing back.
+Done = { ok: Bool }
+
+# Members, invitations, leaving.
+
+# What a member is in their organisation: an administrator, or not.
+Role = String(r | r == 'admin' || r == 'user')
+
+# A member, as the administrators of their organisation see them.
+Member = {
+  id: Int,
+  email: String,
+  name: String,
+  role: Role,
+  createdAt: String,
+  mailboxes: Int,
+  secondFactor: Bool
+}
+
+# The members of an organisation, as its administrators see them.
+Members = [Member]
+
+# A member, named by their number.
+MemberNamed = { id: Int }
+
+# The role asked for a member: which says whether they are appointed, or the role removed.
+RoleGiven = { id: Int, role :? String }
+
+# A pending invitation, as the administrators see it: nothing of its link.
+Invitation = { id: Int, email: String, role: Role, expiresAt: String, expired: Bool }
+
+# The pending invitations of an organisation.
+Invitations = [Invitation]
+
+# An invitation, as an administrator asks for it.
+InvitationGiven = { email: String, role :? String }
+
+# An invitation as it is told once, with its link.
+NewInvitation = { id: Int, email: String, link: String, validDays: Int }
+
+# An invitation, named by its number, to revoke it.
+InvitationToRevoke = { id: Int }
+
+# What an invitation link carries.
+InvitationLink = { token :? String }
+
+# What opening an invitation link tells: who is invited, and where.
+InvitationOpened = { email: String, organization: String }
+
+# What the invited person gives to join.
+InvitationAccepted = { token: String, password: String, name :? String, language :? String }
+
+# A link to choose a new password, as an administrator is given it for a member.
+PasswordResetLink = { link: String, validMinutes: Int }
+
+# What confirms that one leaves: one's password.
+Leaving = { password :? String }
+
+# What confirms that an organisation is deleted: one's password, and its name.
+OrganizationLeft = { password :? String, name :? String }
+
+# What a member is told of themselves and of their organisation.
+
+# When the AI writes a proposal: on demand, at fetch, or at fetch and filed in the mailbox's drafts.
+# Nothing sends by itself.
+Writing = String(w | w == 'none' || w == 'draft' || w == 'mailbox')
+
+# The organisation as one of its members sees it: its model and whether it has
+# a key are told to its administrators only.
+Organization = { name: String, writing: Writing, skipAutomated: Bool, model :? String, hasKey :? Bool }
+
+# What a signed-in member is told about themselves, their organisation and this server.
+Profile = {
+  email: String,
+  name: String,
+  organization: Organization,
+  role: Role,
+  language: String,
+  signature: String,
+  model: String,
+  hasKey: Bool,
+  oauth: { google: Bool, microsoft: Bool },
+  privacy: .,
+  retentionDays: Int
+}

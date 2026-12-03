@@ -1,0 +1,21 @@
+# What the operations on attributes say in the same words.
+#
+# An attribute is named by its key, `input.key`: its number as a text, or
+# `status`. One of another organisation does not exist for the requester.
+
+- description: an attribute of the organisation
+  formaldef: hasAttribute(input.key)
+
+# Making and changing one
+
+- description: "it is decided in a way we know: by a rule, or by nobody"
+  formaldef: contains(['nobody', 'elo'], input.decidedBy | 'nobody')
+
+- description: decided by a rule, it has one
+  formaldef: input.decidedBy != 'elo' || !isBlank(input.elo | '')
+
+- description: the attributes are as they were
+  formaldef: attributes == old.attributes
+
+- description: it has a name
+  formaldef: "!isBlank(input.name | '')"

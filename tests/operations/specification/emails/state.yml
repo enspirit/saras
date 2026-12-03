@@ -1,0 +1,34 @@
+# Held by emails.
+- name: boxes
+  description: How many emails each box holds, for who looks.
+  web: GET /api/emails?box=all -> EmailsOfBox.counts
+
+# Held by emails.
+- name: drafts
+  description: The proposals the AI wrote, by email, and what the model answered.
+  item: draft(id)
+  db:
+    table: drafts
+    attributes: [email_id, action, prompt_id, model, ai_text]
+
+# Held by emails.
+- name: replies
+  description: >-
+    The record of the replies handed over, by email: how, and whether the
+    proposal was edited.
+  item: reply(id)
+  db:
+    table: replies
+    attributes: [email_id, user_id, mode, was_edited, change_reason]
+
+# Held by emails.
+- name: emails
+  description: >-
+    The emails of the mailboxes who looks may use, in every box. In the
+    database, what is kept of each: where it stands, whose verdict that is and
+    the reason, which no route tells.
+  item: email(id)
+  web: GET /api/emails?box=all -> EmailsOfBox.emails
+  db:
+    table: emails
+    attributes: [status, {triage_source: triageSource}, triage_reason, {attributes_json: attributes}]

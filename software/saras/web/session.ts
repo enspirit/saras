@@ -15,7 +15,7 @@ export const session: { me: Profile | null; counts: Partial<Record<Box, number>>
   counts: {},
   boards: [],
   attributes: [],
-  brand: { name: '', tagline: '', logo: null, logoDark: null, byline: '', credit: '', euHosting: false },
+  brand: { name: '', tagline: '', logo: null, logoDark: null, byline: '', credit: '', creditLinks: {}, euHosting: false },
 };
 
 /** The signed-in user. Only called from pages shown after sign-in. */

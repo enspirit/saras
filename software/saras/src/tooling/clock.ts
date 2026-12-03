@@ -35,6 +35,24 @@ async function inTurn(db: Db, task: Task): Promise<void> {
   log.info('task done', { ms: Date.now() - started });
 }
 
+// Asked for, a run is a turn taken now, whatever the clock had due: one statement, so that the asks
+// of several servers at once queue on the row, and each takes its turn after the one before.
+const TAKE_NOW = `
+  INSERT INTO scheduled_tasks (name, next_run_at) VALUES ($1, now() + make_interval(secs => $2))
+  ON CONFLICT (name) DO UPDATE SET next_run_at = now() + make_interval(secs => $2)
+  RETURNING name`;
+
+/**
+ * Runs the task now, because it was asked for: a turn taken at once, then the task. What fails is
+ * not caught: whoever asked for it is told. Not the clock's turn: the next one follows from now.
+ */
+export async function runNow(db: Db, task: Task): Promise<void> {
+  await db.query(TAKE_NOW, [task.name, task.everySeconds]);
+  const started = Date.now();
+  await task.run();
+  log.info('task done', { ms: Date.now() - started, asked: true });
+}
+
 /** Runs each task whose turn this server took. What fails is logged, and waits for its next turn. */
 export async function tick(db: Db, tasks: Task[]): Promise<void> {
   for (const task of tasks) {

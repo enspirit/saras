@@ -1,0 +1,8 @@
+# Held by prompts.
+- name: prompts
+  description: The prompts of the organisation; in the database, of every organisation.
+  item: prompt(id)
+  web: GET /api/prompts -> Prompts
+  db:
+    table: prompts
+    attributes: [name, description, {system_prompt: systemPrompt}, {affinity_json: affinity}]

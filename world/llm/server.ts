@@ -1,0 +1,84 @@
+// The language model of the stack: a stand-in for the chat-completions API of OpenRouter, as
+// saras calls it. It answers deterministically, refuses what OpenRouter would refuse (a request
+// that does not ask for providers that keep nothing, a key it does not know, a model with no such
+// provider), and keeps what it was sent, so that a suite can read it.
+//
+//   POST   /api/v1/chat/completions   the answer to a request
+//   GET    /api/v1/requests           what it was sent, the oldest first
+//   DELETE /api/v1/requests           forget it
+//
+// On the compose network only, port 8080: nothing reaches it from a laptop, and nothing leaves it.
+import { createServer } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+
+const PORT = 8080;
+
+/** The key the organisations of the test stack hold: a test value, which opens nothing else. */
+const KEY = 'Bearer test-only-llm-key';
+
+/** The privacy clauses saras sends with every request (src/tooling/llm/openrouter.ts). */
+const PRIVACY = { zdr: true, data_collection: 'deny' };
+
+/** A model no provider of which keeps nothing: OpenRouter refuses it, whatever the clauses. */
+const MODEL_WITHOUT_ZDR = 'nozdr/model';
+
+const NO_PROVIDER = { status: 404, json: { error: { code: 404, message: 'No endpoints found matching your data policy.' } } };
+
+interface Body {
+  model: string;
+  provider?: Partial<typeof PRIVACY>;
+  messages: { content: string }[];
+}
+
+interface Recorded {
+  at: string;
+  authorized: boolean;
+  body: Body;
+}
+
+const recorded: Recorded[] = [];
+
+const send = (res: ServerResponse, status: number, json: unknown): void => void res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(json));
+
+/** The answer a model gives: a proposal that names the subject of the email, so that a suite can tell which email it was written for. */
+function answerTo(body: Body): string {
+  const subject = body.messages.map((m) => m.content.match(/^Subject: (.*)$/m)?.[1]).find(Boolean) ?? '';
+  return `<p>Test proposal for: ${subject}</p>`;
+}
+
+/** What OpenRouter answers to a request: refused without the privacy clauses, or for a model with no such provider. */
+function complete(body: Body): { status: number; json: unknown } {
+  if (body.model === MODEL_WITHOUT_ZDR) return NO_PROVIDER;
+  if (body.provider?.zdr !== PRIVACY.zdr || body.provider?.data_collection !== PRIVACY.data_collection) return NO_PROVIDER;
+  const content = answerTo(body);
+  return { status: 200, json: { model: body.model, provider: 'stand-in', choices: [{ message: { role: 'assistant', content } }] } };
+}
+
+async function chat(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const raw = await new Promise<string>((resolve) => {
+    let data = '';
+    req.on('data', (chunk) => (data += chunk));
+    req.on('end', () => resolve(data));
+  });
+  const body = JSON.parse(raw || '{}') as Body;
+  const authorized = req.headers.authorization === KEY;
+  recorded.push({ at: new Date().toISOString(), authorized, body });
+  if (!authorized) return send(res, 401, { error: { code: 401, message: 'No auth credentials found' } });
+  const { status, json } = complete(body);
+  send(res, status, json);
+}
+
+const server = createServer((req, res) => {
+  if (req.method === 'POST' && req.url === '/api/v1/chat/completions') {
+    // A request that is not JSON is refused, and the stand-in keeps running.
+    return void chat(req, res).catch(() => send(res, 400, { error: { code: 400, message: 'the body is not JSON' } }));
+  }
+  if (req.method === 'GET' && req.url === '/api/v1/requests') return send(res, 200, recorded);
+  if (req.method === 'DELETE' && req.url === '/api/v1/requests') {
+    recorded.length = 0;
+    return void res.writeHead(204).end();
+  }
+  send(res, 404, { error: { code: 404, message: 'not found' } });
+});
+
+server.listen(PORT, '0.0.0.0', () => console.log(`llm stand-in on ${PORT}`));

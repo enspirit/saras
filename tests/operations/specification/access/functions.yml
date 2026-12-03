@@ -1,0 +1,108 @@
+# What is read of who gets in, and of the invitations of the organisation, as
+# an administrator sees them at one moment.
+
+- name: invitationTo(address)
+  description: >-
+    The invitation to this address: an organisation has one at most.
+  formaldef: find(invitations | [], i ~> i.email == address)
+
+# What only the database shows of who gets in: whatever the organisation, and
+# through nobody's eyes.
+
+- name: sessionsOf(id)
+  description: The sessions open for the member of this number.
+  formaldef: filter(db.sessions, s ~> s.user_id == id)
+
+- name: resetLinksOf(id)
+  description: The links to choose a new password of the member of this number.
+  formaldef: filter(db.password_resets, r ~> r.user_id == id)
+
+- name: resetLinksOfOthers(id)
+  description: The links to choose a new password of everybody but the member of this number.
+  formaldef: filter(db.password_resets, r ~> r.user_id != id)
+
+# What who looks is told of themselves and of their organisation: what another
+# area reads of it, by name.
+
+- name: myAddress
+  description: The address who looks signs in with.
+  formaldef: me.email
+
+- name: myName
+  description: The name of who looks.
+  formaldef: me.name
+
+- name: myLanguage
+  description: The language of who looks.
+  formaldef: me.language
+
+- name: mySignature
+  description: The signature of who looks.
+  formaldef: me.signature
+
+- name: myOrganization
+  description: >-
+    The organisation of who looks, as they are told it: its name, when it
+    writes proposals, whether automated mail is set aside first, and, for an
+    administrator, its model and whether it has a key.
+  formaldef: me.organization
+
+- name: modelInForce
+  description: >-
+    The model in force for who looks: their organisation's, or the server's.
+  formaldef: me.model
+
+- name: daysKept
+  description: For how many days content is kept, as visitors are told.
+  formaldef: public.retentionDays
+
+# What is read of the members of the organisation, as somebody sees them at
+# one moment.
+
+- name: addresses(people)
+  description: >-
+    Of any list of people: their addresses.
+  formaldef: map(people, one ~> one.email)
+
+- name: roles(people)
+  description: >-
+    Of any list of people: what each is, `admin` or `user`.
+  formaldef: map(people, one ~> one.role)
+
+- name: memberWith(address)
+  description: The member who has this address.
+  formaldef: find(members | [], m ~> m.email == address)
+
+- name: membersBut(address)
+  description: The members but the one who has this address.
+  formaldef: filter(members | [], m ~> m.email != address)
+
+- name: administrators
+  description: Those who are administrators.
+  formaldef: filter(members | [], m ~> m.role == 'admin')
+
+- name: membersTold
+  description: >-
+    The members of the organisation, as who looks is told them: nothing, for
+    who is not an administrator.
+  formaldef: members
+
+- name: roleOf(id)
+  description: What the member of this number is, `admin` or `user`.
+  formaldef: member(id).role
+
+- name: addressOf(id)
+  description: The address of the member of this number.
+  formaldef: member(id).email
+
+# What only the database shows of the members: whatever the organisation, and
+# through nobody's eyes.
+
+- name: accountsKept
+  description: >-
+    The accounts, as they are kept: those of every organisation.
+  formaldef: db.members
+
+- name: account(address)
+  description: The account that signs in with this address.
+  formaldef: find(db.members, u ~> u.email == address)

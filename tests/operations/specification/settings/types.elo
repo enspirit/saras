@@ -1,0 +1,29 @@
+# A member's own settings and their organisation's: what each operation is given. What a member
+# is told of both is the Profile of access/types.elo.
+
+# PUT /api/settings and PUT /api/organization carry one operation per field:
+# what each is given is its own field, and no other.
+
+# The name a member gives themselves, or an administrator their organisation.
+NameGiven = { name: String }
+
+# The language a member chooses.
+LanguageGiven = { language: String }
+
+# The signature a member sets.
+SignatureGiven = { signature: String }
+
+# When the AI writes a proposal, as an administrator chooses it.
+WritingGiven = { writing: Writing }
+
+# Whether automated emails are set aside first.
+AutomatedSetAside = { skipAutomated: Bool }
+
+# The model the organisation's AI uses.
+ModelGiven = { model: String }
+
+# The organisation's own key: not blank.
+KeyGiven = { openrouterKey: String(k | !isBlank(k)) }
+
+# A blank key, which removes the organisation's own.
+KeyRemoved = { openrouterKey: String(k | isBlank(k)) }

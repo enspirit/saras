@@ -31,7 +31,11 @@ else
   exit 1
 fi
 
-build=(docker buildx build software/saras
+# From the root of the repository, as software/saras/Embfile.yml builds it: the
+# image takes the specification of the operations, which is outside software/saras
+# (decision 0021), and .dockerignore narrows the context to the two.
+build=(docker buildx build .
+  --file software/saras/Dockerfile
   --target saras-production
   --platform "$platforms"
   --label "org.opencontainers.image.source=https://github.com/enspirit/saras"

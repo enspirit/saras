@@ -1,0 +1,4 @@
+# What the operations on settings say in the same words.
+
+- description: nothing of another organisation changes
+  formaldef: old.seenBy.outsider.me != null && seenBy.outsider.me.organization == old.seenBy.outsider.me.organization

@@ -7,7 +7,8 @@
 //            the new credentials were just seen to work, for that very mailbox
 //   ReqPost  the credentials are kept sealed
 //            the folder watched, the emails kept and who owns the mailbox do not change
-//   ReqTrig  a mailbox that watches a folder is fetched at once
+//            it is to be fetched anew: it has no last fetch
+//   Then     FetchMailbox, by the software, of a mailbox that watches a folder: that it has no last fetch triggers it
 //
 // By password, here, for a mailbox reached by its servers. By sign-in at the host, for the
 // others: that one starts and ends in connect-mailbox-by-host-sign-in.ts, which the member
@@ -29,7 +30,7 @@ export async function mailboxToRenew({ db }: World, actor: Actor, mailboxId: unk
 /** The common end of both ways: the mailbox has the new credentials, and is fetched again. */
 export async function renewWith(world: World, mailbox: AccountRow, credentials: ImapCredentials | OAuthTokens): Promise<AccountRow> {
   const renewed = await renewCredentials(world.db, mailbox.id, world.vault.seal(credentials), mailbox.display_name);
-  if (renewed.folder) world.fetching.inBackground(renewed);
+  world.fetching.atOnce(renewed);
   return renewed;
 }
 

@@ -12,15 +12,59 @@
 # take from a laptop's `.env`.
 
 services:
+  postgres:
+    volumes:
+      # A database of the suites' own, whatever the project this is started in: the suites empty
+      # it. Compose merges volumes by the path they are mounted at, so this one takes the place
+      # of base's postgres-data, and the development database is never under this stack.
+      - postgres-suites:/var/lib/postgresql/data
+
   saras:
     env_file:
       # After env/base.env, which docker-compose.base.yml lists. Later files win.
       - ./.env.commons
       - ./software/saras/env/devel.env
       - ./software/saras/env/test.env
+    depends_on:
+      # Its OpenRouter is the stand-in of the stack, which must be up before a fetch asks it.
+      llm:
+        condition: service_healthy
+
+  mailbox:
+    environment:
+      # A case hands the mailbox replies, drafts and flags, and the next one starts from the
+      # mailbox as it was: the suite has it put back before each case, as it has the database
+      # put in a seed. Only this stack has it listen for that (world/mailbox, decision 0025),
+      # on a port of the network it shares with saras, which this stack does not publish.
+      MAILBOX_PUT_BACK_PORT: '1180'
 
   storage:
     volumes:
       # Read-only here, writable on a laptop: a suite that could rewrite the
       # seed it just installed is a suite that can make itself pass.
       - ./software/storage/data:/home/app/data:ro
+
+  operations:
+    image: saras/operations:${DOCKER_TAG:-latest}
+    env_file:
+      - ./tests/operations/env/base.env
+    environment:
+      # Interpolated, never retyped: the same variables postgres reads.
+      DATABASE_URL: postgres://${POSTGRES_USER:-saras}:${POSTGRES_PASSWORD:-saras}@postgres:5432/${POSTGRES_DB:-saras}
+      # Every case of the suite installs a seed, which empties the database.
+      # Only this stack says it may: its database is nobody's but the suites'
+      # (postgres-suites, above), which is what makes this true and not the
+      # name of this file. The QA stack does not say it, and the suite refuses
+      # to run there.
+      OPERATIONS_MAY_EMPTY_THE_DATABASE: 'yes'
+    volumes:
+      # Where the runner writes its report, for the explorer: written, never read back by the suite.
+      - ./tests/operations/.report:/report
+    depends_on:
+      saras:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+
+volumes:
+  postgres-suites:
