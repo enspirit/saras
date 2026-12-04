@@ -65,6 +65,7 @@
 @import url("molecules/nav-item.css") layer(molecules);
 @import url("molecules/sortable.css") layer(molecules);
 @import url("molecules/email-list-item.css") layer(molecules);
+@import url("molecules/kanban-card.css") layer(molecules);
 @import url("molecules/search-field.css") layer(molecules);
 @import url("molecules/selection-bar.css") layer(molecules);
 @import url("molecules/message.css") layer(molecules);
@@ -90,6 +91,7 @@
 @import url("organisms/app-shell.css") layer(organisms);
 @import url("organisms/page.css") layer(organisms);
 @import url("organisms/mailbox.css") layer(organisms);
+@import url("organisms/kanban.css") layer(organisms);
 @import url("organisms/reading.css") layer(organisms);
 @import url("organisms/reply-dock.css") layer(organisms);
 @import url("organisms/small-screens.css") layer(organisms);

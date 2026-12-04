@@ -30,6 +30,7 @@
 .icon--info::before { content: "\e0f9"; }
 .icon--italic::before { content: "\e0fb"; }
 .icon--link::before { content: "\e102"; }
+.icon--kanban::before { content: "\e170"; }
 .icon--list::before { content: "\e106"; }
 .icon--list-ordered::before { content: "\e1d1"; }
 .icon--lock::before { content: "\e10b"; }

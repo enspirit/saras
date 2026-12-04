@@ -1,0 +1,66 @@
+/* ---- Kanban: a board's emails as cards, in the columns of the mail process ----
+   Its grounds are named here, its cards' ground and the blur in tokens.css: plain today; a
+   background behind translucent columns and cards, and a blur, will make them frosted glass. */
+.kanban {
+  --kanban-ground: var(--color-bg);
+  --kanban-column: var(--color-surface-sunken);
+  position: relative;
+  display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0;
+  background: var(--kanban-ground);
+}
+.kanban__head {
+  display: flex; align-items: center; gap: var(--space-2);
+  min-height: calc(var(--control-lg) + var(--space-4));
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-line);
+  background: var(--color-surface);
+}
+.kanban__count { font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.kanban__meta { margin-left: auto; font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; }
+.kanban__action { display: flex; align-items: center; gap: var(--space-1); }
+.kanban__head > h2 + .kanban__action, .kanban__count + .kanban__action { margin-left: auto; }
+.kanban__columns {
+  flex: 1; min-height: 0;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 320px); gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-4);
+  overflow: auto;
+}
+
+/* ---- Kanban column: one step, its name and count, then its cards ---- */
+.kanban-column {
+  display: flex; flex-direction: column; max-height: 100%; min-height: 0;
+  border-radius: var(--radius-lg);
+  background: var(--kanban-column);
+  -webkit-backdrop-filter: var(--kanban-blur); backdrop-filter: var(--kanban-blur);
+  outline: var(--focus-width) dashed transparent; outline-offset: -2px;
+  transition: outline-color var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease);
+}
+/* A card dragged over a column that would take it. */
+.kanban-column--over { outline-color: var(--color-accent); background: var(--color-accent-soft); }
+.kanban-column__head {
+  display: flex; align-items: baseline; gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.kanban-column__count { font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.kanban-column__cards {
+  display: grid; gap: var(--space-2); align-content: start;
+  min-height: 0; overflow-y: auto;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+}
+.kanban-column__empty { padding: var(--space-2) var(--space-1); font-size: var(--text-sm); color: var(--color-text-muted); }
+/* While a dropped card waits here, the column is not empty. */
+.kanban-column__cards:has(> .slot:not(:empty)) > .kanban-column__empty { display: none; }
+
+/* ---- An email open over the kanban: the same reading pane as beside a list, on the right; a click
+   on the veil beside it closes it. ---- */
+.kanban__veil { position: absolute; inset: 0; z-index: var(--z-overlay); background: color-mix(in srgb, var(--color-scrim) 35%, transparent); }
+.kanban__panel {
+  position: absolute; inset: 0 0 0 auto; z-index: var(--z-overlay);
+  display: flex; flex-direction: column;
+  width: min(100%, calc(100% - var(--list-width))); min-height: 0;
+  overflow: hidden;
+  border-left: var(--border-width) solid var(--color-line);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-3);
+}
