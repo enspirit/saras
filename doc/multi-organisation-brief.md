@@ -4,6 +4,47 @@ A plan, of which the prerequisite is built: a mailbox is connected once ([2b](#2
 
 Vocabulary and the present state are in [the specification of the operations](../tests/operations/), its [state](../tests/operations/specification/) and its [agents](../tests/operations/specification/agents.yml); the layout of the code in the [architecture](3-architecture.md).
 
+## Where it stands
+
+Written on 2026-12-04, for whoever takes this up without having followed it. Bring it up to date with each step.
+
+| Step | State | Its record |
+| --- | --- | --- |
+| A start state for the black-box suite, and its coverage | Done | [`tests/operations`](../tests/operations/README.md) |
+| 2b. A mailbox connected once | Built | [Decision 0030](decisions/0030-a-mailbox-is-connected-once-on-the-installation.md), migration `0008` |
+| 2a. Person, membership, session | Built: no specification was touched, and all pass | [Decision 0031](decisions/0031-a-session-says-which-organisation-it-acts-in.md), migration `0009` |
+| 3a. The contest for a mailbox | Built, with one condition the plan did not have | [Decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md) |
+| 3b. The two gates, then the old columns removed | Not begun: the next step | |
+| 3c, 3d. Several memberships, boards across organisations | Not begun | |
+| 3e. Attributes across organisations | Open: a product question | |
+
+**How each step was built**, at the product owner's request: one commit for what changes in the specification of [`tests/operations`](../tests/operations/), which may leave cases red, then one for the implementation that turns them green, with its decision and the documents. A step that changes nothing for a member has no first commit, and that is its test.
+
+### To check before this reaches a database that holds something
+
+- **An address held twice.** Migration `0008` fails whole on one, and the server does not start. The QA database was not looked at. What counts them and names none: `SELECT count(*) FROM (SELECT email FROM accounts GROUP BY email HAVING count(*) > 1) twice;`
+- **A server of the version before, on the new schema.** What it writes was stood in for by SQL (`software/saras/test/integration/a-membership-apart-from-the-person.test.ts`); none was run beside a new one.
+
+### Open, for the product's owner
+
+1. **Connecting by servers tells whether an address is connected anywhere on the installation**, to a member of any organisation: the address is what they typed, and nothing ties it to the servers given. The refusal was left as it is: B7 of [the deviation candidates](deviation-candidates.md).
+2. **An address is claimed by typing it.** Whoever connects it by servers of their own holds it, and its true owner is refused, unless they sign in at its host and the holder's credentials are refused or their organisation the younger. Only the operator settles it ([decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md), its consequences).
+3. **Three choices of decision 0032 were made in building it**, and not asked: a mailbox the member may already use is never contested, it is renewed; the credentials held are tried at both servers, so that a holder whose outgoing server refuses them loses the mailbox; organisations of the same age keep things as they are, which is also what holds of a colleague's own mailbox.
+4. **The demo and the Background of the suite want the same mailbox.** After the operations suite, `emb run demo` is refused it until the development database is emptied ([`software/storage`](../software/storage/README.md), its status). The other way is a Background whose mailbox has another address.
+5. What 3e asks, below.
+
+### Held by no test
+
+- A mailbox contested by a sign-in at Google or Microsoft, from end to end: what a host's refusal is taken for is tested by its kind, on answers stood in for. Nor is the refusal of an address already connected, when it comes back from such a sign-in: both go through the `connectMailbox` the cases by servers go through.
+- Two members contesting one mailbox at the same moment: that a mailbox is forgotten only while it holds the credentials that were tried is tested alone.
+- Two members connecting an address nobody holds at the same moment, which the index settles: what the second is answered was not looked at.
+
+### What the next step starts from
+
+- `users.org_id` and `users.role` are still written, by this version as by the one before; a trigger gives each row its membership, and everything reads `memberships`. 3b ends by removing the columns and the trigger, once no server of the version before runs.
+- `memberships` is in no seed, and joins `data/empty` at that moment ([`software/storage`](../software/storage/README.md), its status).
+- The operations 3b changes are those the table of section 2 says to specify lightly: DeleteMember, CreatePasswordResetLink, DeleteOwnAccount and DeleteOrganization, which have a specification to change first, and ResetSecondFactor, which has none: the stack of the suite requires no second factor.
+
 ## The aim
 
 - A person belongs to several organisations, with a role in each.
@@ -16,10 +57,10 @@ Vocabulary and the present state are in [the specification of the operations](..
 | --- | --- |
 | What identifies a mailbox | Its address alone, across the installation, whatever its kind (IMAP, Google, Microsoft). |
 | Where a mailbox lives | In exactly one organisation: its emails take their attributes, rules, prompts, key and writing setting from it. |
-| May a refusal reveal that an address is connected elsewhere | Yes: it is only given once the credentials were seen to work. |
+| May a refusal reveal that an address is connected elsewhere | Yes: it is only given once the credentials were seen to work. Which proves less than was thought when the mailbox is connected by its servers: see [where it stands](#open-for-the-products-owner). |
 | Who gets a contested mailbox | Working credentials win over refused ones. When both work, the older organisation (`organizations.created_at`) wins. When the credentials held cannot be tried (timeout, provider down), nothing changes hands. Built with one condition more: only who was let in to the very mailbox held contests it, since an address typed beside servers proves nothing ([decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md)). |
 | What happens to what the loser kept | Erased, not moved. The loser sees a mailbox disconnected, and is not told by whom. |
-| Existing duplicates | There are none. The migration assumes it and fails whole if it is wrong. |
+| Existing duplicates | There are none. The migration assumes it and fails whole if it is wrong. Not verified on the QA database: see [where it stands](#to-check-before-this-reaches-a-database-that-holds-something). |
 | The isolation guarantee | Restated, not dropped: a person sees what each of their memberships allows; a board across organisations is personal, never shared; an organisation's key never writes for another's mail. |
 
 Each of these becomes a record in [`decisions/`](decisions/) when its part is built.
@@ -186,7 +227,7 @@ Each organisation owns its attributes and their values ([decision 0014](decision
 ## Order
 
 1. A start state for the black-box suite, then the coverage of the table in section 2.
-2. A mailbox connected once (2b).
-3. Person, membership, session (2a): every specification passes unchanged.
+2. A mailbox connected once (2b): built.
+3. Person, membership, session (2a): built, and every specification passed unchanged.
 4. The contest (3a): built.
 5. The gates (3b), then 3c and 3d as wanted.
