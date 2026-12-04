@@ -75,6 +75,16 @@ test('nothing of an organisation is reachable from another', async () => {
   assert.equal((await zoe('GET', `/mailboxes/${sharedId}/folders`)).status, 404);
   // A member cannot use a prompt of another organisation on their own email either.
   assert.equal((await bruno('POST', `/emails/${email.id}/assist`, { action: 'prompt', promptId: prompt.id })).status, 404);
-  // The same mailbox may be connected by another organisation: they are separate worlds.
-  assert.equal((await zoe('POST', '/mailboxes/imap', stack.imapAccount)).status, 201);
+});
+
+test('a mailbox is connected once on the installation: another organisation is refused its address, and only with credentials that work', async () => {
+  const refused = await zoe('POST', '/mailboxes/imap', stack.imapAccount);
+  assert.deepEqual([refused.status, refused.body.code], [409, 'mailboxes.alreadyConnected']);
+  assert.deepEqual((await zoe('GET', '/mailboxes')).body, []);
+  // Who cannot open the mailbox is not told that somebody has it.
+  const guessed = await zoe('POST', '/mailboxes/imap', { ...stack.imapAccount, password: 'a-guess' });
+  assert.deepEqual([guessed.status, guessed.body.code], [400, 'mailboxes.connectionFailed']);
+  // Another address is theirs to connect, on the same servers.
+  assert.equal((await zoe('POST', '/mailboxes/imap', { ...stack.imapAccount, email: 'zoe@other.example' })).status, 201);
+  assert.equal((await alice('GET', '/mailboxes')).body.length, 1);
 });

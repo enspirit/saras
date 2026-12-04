@@ -29,9 +29,8 @@ export async function mailboxFor(db: Db, { member, organization }: Actor, id: un
   return mailbox;
 }
 
-/** The mailbox an organisation has connected for this address, if any: an address is connected once per organisation. */
-export const mailboxAt = (db: Db, organizationId: number, kind: AccountKind, address: string): Promise<AccountRow | undefined> =>
-  db.one<AccountRow>('SELECT * FROM accounts WHERE org_id = $1 AND kind = $2 AND email = $3', [organizationId, kind, address]);
+/** The mailbox connected at this address, if any, in whatever organisation and of whatever kind: an address is connected once on the installation. */
+export const mailboxAt = (db: Db, address: string): Promise<AccountRow | undefined> => db.one<AccountRow>('SELECT * FROM accounts WHERE email = $1', [address]);
 
 export interface NewMailbox {
   organizationId: number;

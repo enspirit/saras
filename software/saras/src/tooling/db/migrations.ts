@@ -12,6 +12,7 @@ import { nothingKeptOfTheAiSorting } from './migrations/0004-nothing-kept-of-the
 import { theHtmlOfAnEmail } from './migrations/0005-the-html-of-an-email.ts';
 import { priorityIsAnAttributeLikeAnyOther } from './migrations/0006-priority-is-an-attribute-like-any-other.ts';
 import { aMemberArrangesTheirBoards } from './migrations/0007-a-member-arranges-their-boards.ts';
+import { aMailboxIsConnectedOnce } from './migrations/0008-a-mailbox-is-connected-once.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -20,4 +21,13 @@ export interface Migration {
   sql: string;
 }
 
-export const MIGRATIONS: Migration[] = [baseline, scheduledTasks, noSortingByTheAi, nothingKeptOfTheAiSorting, theHtmlOfAnEmail, priorityIsAnAttributeLikeAnyOther, aMemberArrangesTheirBoards];
+export const MIGRATIONS: Migration[] = [
+  baseline,
+  scheduledTasks,
+  noSortingByTheAi,
+  nothingKeptOfTheAiSorting,
+  theHtmlOfAnEmail,
+  priorityIsAnAttributeLikeAnyOther,
+  aMemberArrangesTheirBoards,
+  aMailboxIsConnectedOnce,
+];

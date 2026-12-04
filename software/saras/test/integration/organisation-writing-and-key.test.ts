@@ -15,7 +15,7 @@ const bruno = client(); // member of Acme
 const chloe = client(); // member of Acme
 const zoe = client(); // administrator of another organisation
 
-// Acme has a shared mailbox, fetched; the other organisation has connected the same one, not fetched yet.
+// Acme has a shared mailbox, fetched; the other organisation has connected one of its own on the same servers, not fetched yet.
 before(async () => {
   stack = await startStack();
   assert.equal((await signUp(alice, 'alice@acme.example', 'Acme')).status, 201);
@@ -23,7 +23,7 @@ before(async () => {
   await join(alice, bruno, 'bruno@acme.example');
   await join(alice, chloe, 'chloe@acme.example');
   await connectInbox(alice, stack.imapAccount, true);
-  await connectMailbox(zoe, stack.imapAccount);
+  await connectMailbox(zoe, { ...stack.imapAccount, email: 'zoe@other.example' });
 });
 after(() => stack.stop());
 
