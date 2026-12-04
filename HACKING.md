@@ -77,7 +77,7 @@ It is on http://localhost:7240 (`QA_PORT`), and reads [`software/saras/env/qa.en
 
 ## The demo and the seeds
 
-`emb run demo` applies the `demo` seed (one organisation, added to whatever the database holds), makes the mailbox of the stack anew, and connects it through the API. It is safe on a database you care about; **installing** a seed is not: `emb run storage:db.seed` empties every table, and asks for a word to be typed.
+`emb run demo` applies the `demo` seed (one organisation, added to whatever the database holds), makes the mailbox of the stack anew, and connects it through the API. The stack has one mailbox, and a mailbox is connected once ([decision 0030](doc/decisions/0030-a-mailbox-is-connected-once-on-the-installation.md)): where another organisation holds it, as Atelier Nord does once the operations suite has run, the demo says so and stops, its organisation applied without a mailbox. It is safe on a database you care about; **installing** a seed is not: `emb run storage:db.seed` empties every table, and asks for a word to be typed.
 
 A seed is not written by hand: `emb run storage:demo.rebuild` sets the organisation up through the API in a stack of its own and flushes it. See [`software/storage`](software/storage/README.md).
 

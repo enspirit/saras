@@ -5,10 +5,24 @@
 import { DEMO_ACCOUNT, caller, serverGiven } from './demo/api.ts';
 import { connectMailbox } from './demo/mailbox.ts';
 
+/** The stack has one mailbox, and an address is connected once on the installation: that another organisation holds it is said, with what to do. */
+function heldElsewhere(e: unknown): never {
+  if (!String(e).includes('mailboxes.alreadyConnected')) throw e;
+  console.error(
+    [
+      'The mailbox of the stack is held by another organisation of this database, and a mailbox is connected once:',
+      'the demo organisation is there, without it. Disconnect the mailbox where it is, and run the demo again.',
+      'On the development stack, whose database is disposable, it is most likely the Background the operations',
+      'suite left: `S=empty emb run storage:db.seed` empties the database, then `emb run demo`.',
+    ].join('\n'),
+  );
+  process.exit(1);
+}
+
 const url = serverGiven('demo-mailbox.ts');
 const call = caller(url);
 await call('POST', '/auth/login', { email: DEMO_ACCOUNT.email, password: DEMO_ACCOUNT.password });
-const fetched = await connectMailbox(call);
+const fetched = await connectMailbox(call).catch(heldElsewhere);
 if (fetched === 0) {
   console.error('The mailbox of the stack is connected, but no email was fetched from it.');
   process.exit(1);
