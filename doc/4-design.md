@@ -31,7 +31,7 @@ Principles that follow:
 | **Strict layering**: tokens → base → atoms → molecules → organisms → pages. | Pages hold behaviour only: they write no class name and create no element. Anything visual is a component. |
 | **Literals only in `tokens.css` and in a brand's `theme.css`.** | Every colour and font is a token, and the inputs of a brand are written once, in its `theme.css`. Components read semantic tokens (`--color-*`), never brand inputs (`--brand-*`). |
 | **Brandable.** A brand sets about a dozen inputs; the rest is derived with `color-mix()` and `light-dark()`. | Every screen must hold when accent, canvas, ink, fonts and radius change. Status colours keep their meaning across brands. |
-| **Light and dark** from the same tokens, following the visitor's system. | Nothing is designed for one scheme only. |
+| **Light and dark** from the same tokens, following the visitor's system, or what they chose on their device in Settings › You. | Nothing is designed for one scheme only. |
 | **Content-Security-Policy `default-src 'self'`.** | Fonts and icons are self-hosted; there is no inline `style` attribute and no asset from another site. |
 | **All wording in translation files** (English, French), ICU format. | No text in code. French runs 20–30 % longer: nothing is sized for English. |
 | **Accessibility:** WCAG 2.1 AA contrast in both schemes, visible focus, everything reachable by keyboard. | Labels wrap their controls; icon-only buttons carry a name; dialogs are native `<dialog>` elements. |
@@ -195,7 +195,7 @@ A destructive action at rest is a red icon button. It is always confirmed in a d
 
 One tab per audience, each with its own address.
 
-- **You:** name and signature, with one Save; password, language and deleting one's account, each in a card of its own.
+- **You:** name and signature, with one Save; password, display and deleting one's account, each in a card of its own. Display holds the language and light or dark, each as radios on one line that apply at once; light or dark is not offered when the brand forces one.
 - **Organisation** (administrators): its name, and deleting it.
 - **AI & privacy:** the model and the key, beside when the AI writes with what it is sent then; then the guarantees as five titled points with their signs, and the one setting that is the user's part.
 

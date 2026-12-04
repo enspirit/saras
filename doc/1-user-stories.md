@@ -388,7 +388,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 ### US-63 — Configure the organisation
 **As** an administrator, **I want** to set my organisation's name, when the AI writes, and its own model and key, **so that** every member works the same way at the organisation's expense.
 
-- Settings has three tabs. **You**: my name and signature, my password, the language, deleting my account. **Organisation** (administrators): its name, deleting it. **AI & privacy**: the AI and what is guaranteed about it, together.
+- Settings has three tabs. **You**: my name and signature, my password, the language and light or dark (US-82), deleting my account. **Organisation** (administrators): its name, deleting it. **AI & privacy**: the AI and what is guaranteed about it, together.
 - In **AI & privacy**, an administrator sets the model (empty: the server's) and the organisation's OpenRouter key (encrypted, never shown again, removable). When the AI writes is chosen where it applies, and the tab leads there: in **Writing** (US-66). The tab shows it as it stands now, with what the AI is sent then, beside the model and the key. A request uses the organisation's key, else the server's.
 
 ### US-66 — Choose when the AI writes
@@ -488,6 +488,7 @@ These are behaviours of the system rather than screens, but they are what the pr
 **As** a member, **I want** the interface to follow my system's light or dark mode, **so that** it is comfortable at any hour.
 
 - Both schemes are derived from the brand; a brand may force one.
+- In **Settings → You** I may choose light or dark instead of my system's, unless the brand forces one. The choice is kept on the device, not in my account.
 
 ### US-83 — Add or correct a translation
 **As** an operator, **I want** every word of the interface in a translation file, **so that** I can add a language or fix a wording without a rebuild.

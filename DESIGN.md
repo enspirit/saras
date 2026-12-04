@@ -39,7 +39,7 @@ Each page of the interface has an address, which a refresh keeps: `#/inbox`, `#/
 
 Look at every change four ways, since the design promises all of them:
 
-- **Light and dark.** The interface follows the system. The browser's developer tools switch it without changing the system (in Chrome: Rendering → *Emulate CSS media feature prefers-color-scheme*).
+- **Light and dark.** The interface follows the system, unless one was chosen in *Settings → You*; the style guide always follows the system. The browser's developer tools switch it without changing the system (in Chrome: Rendering → *Emulate CSS media feature prefers-color-scheme*).
 - **Small screens.** Below 860 px the navigation becomes a bar at the bottom, and the list and the reading pane alternate.
 - **French.** *Settings → You*, or the corner of the sign-in screen. French runs 20 to 30 % longer than English.
 - **Another brand.** `BRAND_DIR=./brands/klaro npm run design`, or `./brands/example`: a component that only holds with the default accent, font or radius does not hold.
