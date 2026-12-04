@@ -22,7 +22,7 @@ export const connectsAsShared = ({ member }: Actor, asked: unknown): boolean => 
 /** ReqPre of ShareMailbox: only administrators decide what every member uses. */
 export const mayShareMailbox = ({ member }: Actor): Verdict<true> => (member.role === 'admin' ? accept(true) : refuse('forbidden', 'mailboxes.sharedByAdministrators'));
 
-/** DomPre of ConnectMailbox: an address is connected once per organisation. */
+/** DomPre of ConnectMailbox: an address is connected once on the installation. The refusal tells that somebody has it, which whoever asks has just shown the credentials of. */
 export const addressIsNotConnected = (existing: unknown): Verdict<true> => (existing ? refuse('conflict', 'mailboxes.alreadyConnected') : accept(true));
 
 /** ReqPre of renewing by password: the mailbox is one reached by its servers. */

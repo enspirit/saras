@@ -57,7 +57,7 @@ test('a colleague does not reach a personal mailbox', async () => {
   assert.equal((await eve('POST', `/emails/${todo[0]!.id}/file-as-draft`, { html: '<p>x</p>', to: ['a@b.example'] })).status, 404);
   assert.equal((await eve('POST', `/mailboxes/${account.id}/fetch`)).status, 404);
   assert.deepEqual((await eve('GET', '/mailboxes')).body, []);
-  // An address is connected once per organisation: she cannot take the mailbox over either.
+  // An address is connected once: she cannot take the mailbox over either.
   const takeover = await eve('POST', '/mailboxes/imap', stack.imapAccount);
   assert.equal(takeover.status, 409);
   assert.equal(takeover.body.code, 'mailboxes.alreadyConnected');

@@ -25,11 +25,11 @@ const box = async (as: ApiClient, name: string): Promise<Listed[]> => (await as(
 /** Every request the language model got: it is asked to write, and nothing else. */
 const proposals = () => stack.llmRequests;
 
-/** Signs up, connects the test mailbox and watches its inbox; returns the mailbox's id. */
-async function start(as: ApiClient, email: string, organization: unknown = {}): Promise<number> {
+/** Signs up, connects the test mailbox, at an address nobody has yet, and watches its inbox; returns the mailbox's id. */
+async function start(as: ApiClient, email: string, organization: unknown = {}, address = stack.imapAccount.email): Promise<number> {
   assert.equal((await as('POST', '/auth/signup', { email, password: 'un-bon-mot-de-passe', organization: email })).status, 201);
   assert.equal((await as('PUT', '/organization', organization)).status, 200);
-  const account = await as('POST', '/mailboxes/imap', stack.imapAccount);
+  const account = await as('POST', '/mailboxes/imap', { ...stack.imapAccount, email: address });
   assert.equal(account.status, 201);
   assert.equal((await as('PUT', `/mailboxes/${account.body.id}/folder`, { folder: 'INBOX' })).status, 200);
   await as('POST', `/mailboxes/${account.body.id}/fetch`);
@@ -82,7 +82,7 @@ test('what a rule set aside never reaches the LLM, and what does is sent under t
 });
 
 test('"mailbox" also files each proposal in the drafts of the mailbox; nothing is sent', async () => {
-  await start(zoe, 'zoe@other.example', { writing: 'mailbox' });
+  await start(zoe, 'zoe@other.example', { writing: 'mailbox' }, 'drafts@other.example');
   assert.deepEqual(await box(zoe, 'todo'), []);
   const replied = await box(zoe, 'sent');
   assert.equal(replied.length, 3, 'every email the rules leave to handle gets its proposal');

@@ -8,7 +8,7 @@ Each deviation is recorded, not fixed: a decision for the product's owner. Their
 
 1. **The lock-out is per origin, not per address, and per server.** US-02 says "per address"; the code counts by origin, the IP address (`req.ip`). Behind a proxy that does not forward the client's address, everyone shares one count. The table of counts is never emptied. It is kept in each server's memory: on an installation of several servers, an origin has as many times the guesses.
 2. **Expired invitations are not forgotten.** The comment on the hourly housekeeping says "forget expired sessions and invitations"; only sessions are deleted. Expired invitations stay listed until revoked.
-3. **An address can be connected twice in one organisation.** "An address is connected once per organisation" is enforced per kind: the same address can be connected over IMAP and again by Google or Microsoft sign-in, and its emails would then be fetched twice.
+3. *(Settled.)* An address could be connected twice in one organisation, over IMAP and again by Google or Microsoft sign-in, and once more in every other organisation. It is now connected once on the installation, however it is reached ([decision 0030](decisions/0030-a-mailbox-is-connected-once-on-the-installation.md)).
 4. **Asking for a shared mailbox without being an administrator is not refused**: a personal one is connected instead, silently.
 5. **The three triage corrections do not check where the email stands.** `POST /emails/:id/status` accepts any of the three statuses on any email not replied: an email to handle can be "moved back to handle", which only relabels its verdict as the member's. The interface never offers it.
 6. **AI help is not refused on an email already replied.** `POST /emails/:id/assist` has no guard on the status. The interface offers no reply area there.
@@ -42,6 +42,6 @@ Taken by the product's owner on the questions the inventory of the operations ra
 
 - **DeleteOrganization tells nobody.** The other members find themselves signed out. saras sends no email of its own today; telling them would be its first.
 - **A shared mailbox that changes owner changes voice**: its proposals are prepared with its owner's signature and corrections (deviation 12), so DeleteMember and DeleteOwnAccount silently change who writes for it.
-- Deviations 1 to 15 (9 aside), each of which is a rule to confirm or a behaviour to change.
+- Deviations 1 to 15 (3 and 9 aside), each of which is a rule to confirm or a behaviour to change.
 - The frontend asks for each operation through a function named after it (`web/api/`), and its pages are named after what a person does (`web/pages/`). Its own decisions (`TO_COMPLETE`, `norm`, `pathOf`) could still be brought out as pure functions with unit tests.
 - What needs the LLM, a second factor or the server's own clock is not specified in [`tests/operations`](../tests/operations/): it is held by the HTTP tests of `software/saras/test/integration/` alone.

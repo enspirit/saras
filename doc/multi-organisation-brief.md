@@ -1,6 +1,6 @@
 # Brief — a person in several organisations, and boards across them
 
-A plan, not yet a decision: nothing here is implemented. It says where the model must go, what can be done first without a member seeing any difference, and how the feature is built afterwards. Its purpose today is to tell which parts of the API are worth specifying now, and which will move.
+A plan, of which the first part is built: a mailbox is connected once ([2b](#2b-a-mailbox-connected-once--no-for-one-case), [decision 0030](decisions/0030-a-mailbox-is-connected-once-on-the-installation.md)). It says where the model must go, what can be done first without a member seeing any difference, and how the feature is built afterwards. Its purpose today is to tell which parts of the API are worth specifying now, and which will move.
 
 Vocabulary and the present state are in [the specification of the operations](../tests/operations/), its [state](../tests/operations/specification/) and its [agents](../tests/operations/specification/agents.yml); the layout of the code in the [architecture](3-architecture.md).
 
@@ -115,7 +115,7 @@ Until the contest of section 3 exists, a mailbox held by the wrong organisation 
 | Emails, sorting, replying | `/emails…` | Unchanged within an organisation; an email may later say which organisation it is of | Fully |
 | Attributes, prompts | `/attributes…`, `/prompts…` | Unchanged | Fully |
 | Boards | `/boards…` | Unchanged within an organisation; a board without organisation is an addition | Fully |
-| Mailboxes | `/mailboxes…`, `/oauth…`, `/mail/host` | Unchanged, but for connecting an address held elsewhere | Fully, leaving out the address connected in another organisation |
+| Mailboxes | `/mailboxes…`, `/oauth…`, `/mail/host` | Unchanged, but for connecting an address held elsewhere | Fully; the address connected in another organisation since 2b was built |
 | Settings | `PUT /settings`, `PUT /organization`, `GET /me` | `GET /me` gains the list of the person's organisations; nothing is removed | Fully |
 | Getting in | `/public`, `/auth/login`, `/auth/logout`, `/auth/second-factor`, `/auth/password…` | Unchanged | Fully |
 | Creating an organisation | `POST /auth/signup` | Unchanged for a new person; an existing person will use another route | Fully |

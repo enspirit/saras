@@ -10,6 +10,7 @@ import { MIGRATIONS } from '../../src/tooling/db/migrations.ts';
 import type { Migration } from '../../src/tooling/db/migrations.ts';
 import { noSortingByTheAi } from '../../src/tooling/db/migrations/0003-no-sorting-by-the-ai.ts';
 import { nothingKeptOfTheAiSorting } from '../../src/tooling/db/migrations/0004-nothing-kept-of-the-ai-sorting.ts';
+import { aMailboxIsConnectedOnce } from '../../src/tooling/db/migrations/0008-a-mailbox-is-connected-once.ts';
 import { testDatabase } from '../support/database.ts';
 
 const ids = MIGRATIONS.map((migration) => migration.id);
@@ -109,6 +110,25 @@ test('nothing is kept of the AI\'s sorting: an organisation has no way of sortin
     assert.deepEqual(emails.map((e) => `${e.status} | ${e.triage_source}`), ['needs_reply | none', 'no_reply | ai', 'needs_reply | ai', 'no_reply | rule'], 'what waited is to handle');
     await assert.rejects(db.run(`INSERT INTO emails (account_id, provider_id, date, status) VALUES (1, 'late', now(), 'pending')`), /emails_status_check/);
     assert.equal(await db.run(`INSERT INTO emails (account_id, provider_id, date, status) VALUES (1, 'late', now(), 'needs_reply')`), 1, 'every status the server knows is still one');
+  }));
+
+const TWICE = `INSERT INTO accounts (org_id, user_id, kind, email, config_enc) VALUES (1, 1, 'imap', 'held@twice.example', 'x'), (2, 2, 'imap', 'held@twice.example', 'x')`;
+
+test('an address is connected once on the installation: a database that holds one twice is left as it was, and nothing said of the failure names the address', () =>
+  onANewDatabase(async (db) => {
+    const before = MIGRATIONS.slice(0, 7);
+    await migrate(db, before);
+    await db.run(`INSERT INTO organizations (name) VALUES ('Acme'), ('Other')`);
+    await db.run(`INSERT INTO users (org_id, email, password_hash) VALUES (1, 'alice@acme.example', 'x'), (2, 'zoe@other.example', 'x')`);
+    await db.run(TWICE);
+    const failure: Error = await migrate(db, [...before, aMailboxIsConnectedOnce]).then(() => new Error('it was applied'), (e) => e);
+    assert.match(failure.message, /migration 0008-a-mailbox-is-connected-once failed at "CREATE UNIQUE INDEX accounts_address/);
+    assert.ok(!`${failure.message} ${failure.stack}`.includes('held@twice.example'), 'PostgreSQL names the address in the detail of its error, which is not repeated');
+    assert.deepEqual(await standing(db, [...before, aMailboxIsConnectedOnce]), { pending: [aMailboxIsConnectedOnce.id], unknown: [] });
+    // Once the operator has settled it, the migration is applied, and no way of reaching the address is a second mailbox.
+    await db.run('DELETE FROM accounts WHERE org_id = 2');
+    assert.deepEqual(await migrate(db, [...before, aMailboxIsConnectedOnce]), [aMailboxIsConnectedOnce.id]);
+    await assert.rejects(db.run(`INSERT INTO accounts (org_id, user_id, kind, email, config_enc) VALUES (2, 2, 'google', 'held@twice.example', 'x')`), /accounts_address/);
   }));
 
 test('a migration that fails leaves nothing of itself, and says where it failed', () =>
