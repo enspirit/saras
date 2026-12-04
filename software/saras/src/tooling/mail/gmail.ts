@@ -2,6 +2,7 @@
 import type { IncomingEmail } from '../../domain/model/email.ts';
 import type { MailFolder, MailProvider, ListQuery, NewEmails, Sender } from '../../domain/model/mailbox.ts';
 import type { OutgoingReply } from '../../domain/model/reply.ts';
+import { failure } from '../errors.ts';
 import type { Fetch } from '../fetch.ts';
 import { gmailToEmail } from './gmail/message.ts';
 import type { GmailMessage } from './gmail/message.ts';
@@ -18,7 +19,7 @@ type Api = <T>(path: string, init?: RequestInit) => Promise<T>;
 
 const apiWith = ({ getAccessToken, fetchImpl = fetch }: HostAccess): Api => async <T>(path: string, init: RequestInit = {}): Promise<T> => {
   const res = await fetchImpl(`${API}${path}`, { ...init, headers: { authorization: `Bearer ${await getAccessToken()}`, 'content-type': 'application/json' } });
-  if (!res.ok) throw new Error(`Gmail API ${res.status} on ${path.split('?')[0]}`);
+  if (!res.ok) throw failure(`Gmail API ${res.status} on ${path.split('?')[0]}`, { status: res.status });
   return (await res.json()) as T;
 };
 

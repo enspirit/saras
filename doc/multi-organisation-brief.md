@@ -1,6 +1,6 @@
 # Brief — a person in several organisations, and boards across them
 
-A plan, of which the prerequisite is built: a mailbox is connected once ([2b](#2b-a-mailbox-connected-once--no-for-one-case), [decision 0030](decisions/0030-a-mailbox-is-connected-once-on-the-installation.md)), and a person has a membership, with a session that says which organisation it acts in ([2a](#2a-person-membership-session--yes-entirely), [decision 0031](decisions/0031-a-session-says-which-organisation-it-acts-in.md)). Nobody has a second membership yet: section 3 is not begun. It says where the model must go, what can be done first without a member seeing any difference, and how the feature is built afterwards. Its purpose today is to tell which parts of the API are worth specifying now, and which will move.
+A plan, of which the prerequisite is built: a mailbox is connected once ([2b](#2b-a-mailbox-connected-once--no-for-one-case), [decision 0030](decisions/0030-a-mailbox-is-connected-once-on-the-installation.md)), and a person has a membership, with a session that says which organisation it acts in ([2a](#2a-person-membership-session--yes-entirely), [decision 0031](decisions/0031-a-session-says-which-organisation-it-acts-in.md)). Of what follows, the contest for a mailbox is built too ([3a](#3a-the-contest-for-a-mailbox), [decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md)). Nobody has a second membership yet: the rest of section 3 is not begun. It says where the model must go, what can be done first without a member seeing any difference, and how the feature is built afterwards. Its purpose today is to tell which parts of the API are worth specifying now, and which will move.
 
 Vocabulary and the present state are in [the specification of the operations](../tests/operations/), its [state](../tests/operations/specification/) and its [agents](../tests/operations/specification/agents.yml); the layout of the code in the [architecture](3-architecture.md).
 
@@ -17,7 +17,7 @@ Vocabulary and the present state are in [the specification of the operations](..
 | What identifies a mailbox | Its address alone, across the installation, whatever its kind (IMAP, Google, Microsoft). |
 | Where a mailbox lives | In exactly one organisation: its emails take their attributes, rules, prompts, key and writing setting from it. |
 | May a refusal reveal that an address is connected elsewhere | Yes: it is only given once the credentials were seen to work. |
-| Who gets a contested mailbox | Working credentials win over refused ones. When both work, the older organisation (`organizations.created_at`) wins. When the credentials held cannot be tried (timeout, provider down), nothing changes hands. |
+| Who gets a contested mailbox | Working credentials win over refused ones. When both work, the older organisation (`organizations.created_at`) wins. When the credentials held cannot be tried (timeout, provider down), nothing changes hands. Built with one condition more: only who was let in to the very mailbox held contests it, since an address typed beside servers proves nothing ([decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md)). |
 | What happens to what the loser kept | Erased, not moved. The loser sees a mailbox disconnected, and is not told by whom. |
 | Existing duplicates | There are none. The migration assumes it and fails whole if it is wrong. |
 | The isolation guarantee | Restated, not dropped: a person sees what each of their memberships allows; a board across organisations is personal, never shared; an organisation's key never writes for another's mail. |
@@ -106,7 +106,7 @@ The migration is one statement, the unique index on `accounts (email)`, with the
 
 During an upgrade, a server of the previous version lets the cross-organisation case through its own check and meets the index: a 500 where a 409 is due, for as long as both versions run.
 
-Until the contest of section 3 exists, a mailbox held by the wrong organisation is released by that organisation, or by the operator.
+A mailbox held by the wrong organisation is released by that organisation, or by the operator, where it does not pass to who contests it (3a).
 
 ### What this means for the coverage to write first
 
@@ -134,6 +134,8 @@ In an order where each step ships alone.
 
 ### 3a. The contest for a mailbox
 
+Built: [decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md) says it as it is, and what it changed of the plan below.
+
 ConnectMailbox, when the address is already connected and the credentials given work, tries the credentials held:
 
 | The credentials held | Outcome |
@@ -144,6 +146,8 @@ ConnectMailbox, when the address is already connected and the credentials given 
 | Cannot be tried | Refused; nothing changes hands. |
 
 Passing means the old mailbox is disconnected, with everything kept from it, and a new one connected. Several servers share the database: the passing is one transaction, decided there. No route changes: the same request is answered 201 where it was answered 409.
+
+Two things were found in building it, which the table does not say. The credentials given prove a mailbox, and not the address typed beside them: the contest is held only for who was let in to the very mailbox held, by a sign-in at its host, or at the same incoming server and as the same user. And a mailbox the member may already use is renewed, never contested.
 
 ### 3b. Two gates, before anyone has a second membership
 
@@ -184,4 +188,5 @@ Each organisation owns its attributes and their values ([decision 0014](decision
 1. A start state for the black-box suite, then the coverage of the table in section 2.
 2. A mailbox connected once (2b).
 3. Person, membership, session (2a): every specification passes unchanged.
-4. The contest (3a), the gates (3b), then 3c and 3d as wanted.
+4. The contest (3a): built.
+5. The gates (3b), then 3c and 3d as wanted.

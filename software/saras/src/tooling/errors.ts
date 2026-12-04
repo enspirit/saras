@@ -18,3 +18,6 @@ export function errorKind(e: unknown): Record<string, unknown> {
   const thrown = (e && typeof e === 'object' ? e : {}) as Record<string, unknown>;
   return Object.fromEntries(KIND.filter((name) => ['string', 'number', 'boolean'].includes(typeof thrown[name])).map((name) => [name, thrown[name]]));
 }
+
+/** An error that carries its kind, in the names `errorKind` reads: for who decides by it, and for the log. */
+export const failure = (message: string, kind: Record<string, string | number>): Error => Object.assign(new Error(message), kind);
