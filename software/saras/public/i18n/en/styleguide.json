@@ -82,7 +82,8 @@
     "subject3": "Thank you for yesterday",
     "body": "Hello,\n\nBody of a message in plain text, as it was received.\n\nKind regards",
     "triage": "A reply is expected.",
-    "rich": "<p>Hello <strong>Claire</strong>,</p><ul><li>a first point</li><li>a <em>second</em> one</li></ul><p>See <a href=\"https://example.com\">the documentation</a>.</p><blockquote>A quoted line.</blockquote>"
+    "rich": "<p>Hello <strong>Claire</strong>,</p><ul><li>a first point</li><li>a <em>second</em> one</li></ul><p>See <a href=\"https://example.com\">the documentation</a>.</p><blockquote>A quoted line.</blockquote>",
+    "board": "Support"
   },
   "editor": "Rich-text editor",
   "richText": "Rich text, as displayed",
@@ -121,5 +122,6 @@
   "choices": "Choices",
   "tables": "Table, person and remark",
   "features": "Features",
-  "columns": "Columns"
+  "columns": "Columns",
+  "kanban": "Kanban (a board seen as a kanban)"
 }

@@ -10,6 +10,7 @@ import { invitationToken, passwordResetToken, route, wireNavigation } from './na
 import { attributesPage } from './pages/attributes.ts';
 import { ruleGuidePage } from './pages/rule-guide.ts';
 import { boardPage } from './pages/board.ts';
+import { boardKanbanPage } from './pages/board-kanban.ts';
 import { editAttributePage } from './pages/edit-attribute.ts';
 import { editBoardPage } from './pages/edit-board.ts';
 import { newPasswordPage } from './pages/lost-password.ts';
@@ -62,10 +63,11 @@ function showGettingStarted(part: string): void {
 }
 
 /** A board, the form that changes it, or the form for a new one. */
-function showBoards(part: string, id: number | null, email: string | null, search: string): void {
+function showBoards(part: string, id: number | null, query: URLSearchParams): void {
   if (part === 'new' || !id) void editBoardPage(null);
   else if (part === 'edit') void editBoardPage(id);
-  else void boardPage(id, Number(email) || null, search);
+  else if (query.get('view') === 'kanban') void boardKanbanPage(id, Number(query.get('email')) || null);
+  else void boardPage(id, Number(query.get('email')) || null, query.get('search') ?? '');
 }
 
 /** The attributes, the form that changes one (named by the last part of the address), the form for a new one, or the guide to writing a rule. */
@@ -85,7 +87,7 @@ function showPageOfAddress(): void {
   else if (r.page === 'members' && isAdmin()) void membersPage();
   else if (r.page === 'mailboxes') void mailboxesPage(r.part, r.id, r.query.get('error'), r.query.get('detail') ?? '');
   else if (r.page === 'settings') void settingsPage(r.part);
-  else if (r.page === 'boards') showBoards(r.part, r.id, r.query.get('email'), r.query.get('search') ?? '');
+  else if (r.page === 'boards') showBoards(r.part, r.id, r.query);
   else if (r.page === 'attributes' && isAdmin()) showAttributes(r.part);
   else if (r.page === 'more') morePage();
   else if (r.page === 'welcome') showGettingStarted(r.part);

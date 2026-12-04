@@ -45,13 +45,13 @@ export interface EmailsShown {
   emptyText: string;
   /** What the list is for, said in the reading pane while no email is open. */
   about?: string;
-  /** Controls of this list, before the fetch button. */
+  /** Controls of this list, after the fetch button. */
   actions?: Child;
   selectedId: number | null;
 }
 
 /** The values an email has for the organisation's own attributes, each as a small chip. */
-const valuesOf = (e: EmailSummary): Child => session.attributes.filter((a) => !a.system).map((a) => chipFor(a, e.attributes[a.key]?.value, true));
+export const valuesOf = (e: EmailSummary): Child => session.attributes.filter((a) => !a.system).map((a) => chipFor(a, e.attributes[a.key]?.value, true));
 
 /** One email of the list: who and when, what about, and what to know first; the words searched marked. */
 const entryOf = (e: EmailSummary, shown: EmailsShown): EmailListEntry => ({
@@ -122,7 +122,7 @@ export async function showEmails(shown: EmailsShown, prompts: Prompt[], mailboxe
     title: shown.title,
     count: places.count.element,
     meta: lastFetch ? t('mailbox.fetchedAt', { time: fmtWhen(lastFetch) }) : undefined,
-    action: [shown.actions, fetchButton(mailboxes)],
+    action: [fetchButton(mailboxes), shown.actions],
     tools: [search, places.scope.element, places.bar.element],
     empty: null, backHref: here(), backLabel: t('mailbox.back'),
     idle: places.idle.element,

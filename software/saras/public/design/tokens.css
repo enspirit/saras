@@ -50,6 +50,7 @@
   /* A surface set back from the page (navigation, wells), and the veil behind a dialog. */
   --color-surface-sunken: color-mix(in srgb, var(--color-text) 4%, var(--color-bg));
   --color-scrim: color-mix(in srgb, var(--brand-ink) 45%, transparent);
+  --color-kanban-card: var(--color-surface); --kanban-blur: none; /* A kanban's cards, and the blur of its cards and columns: plain now, frosted glass once a board has a background. */
 
   --color-accent: light-dark(var(--brand-accent), var(--brand-accent-dark));
   --color-on-accent: light-dark(var(--brand-on-accent), var(--brand-on-accent-dark));

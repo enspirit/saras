@@ -37,5 +37,12 @@
   "matches": "{count, plural, =0 {Aucun email ne correspond} one {# email correspond} other {# emails correspondent}}",
   "matchesHint": "Suit les conditions à mesure que vous les changez. Rien n’est encore enregistré.",
   "moreMatches": "{count, plural, one {et # autre} other {et # autres}}",
-  "movesNothing": "Un tableau ne déplace rien."
+  "movesNothing": "Un tableau ne déplace rien.",
+  "showKanban": "Afficher en kanban",
+  "showList": "Afficher en liste",
+  "showMore": "Afficher {count} de plus",
+  "columnEmpty": "Aucun email ici.",
+  "replyWith": "Répondre avec « {prompt} »",
+  "writeMyself": "L’écrire moi-même",
+  "howToReply": "Comment voulez-vous répondre ?"
 }
