@@ -1,7 +1,7 @@
 /* ---- Proportion: how a whole divides ---- */
 .proportion { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
 .proportion__bar { display: flex; gap: calc(var(--space-1) / 2); height: var(--space-2); border-radius: var(--radius-pill); overflow: hidden; }
-.proportion__part { flex: 1 0 0; background: var(--value); }
+.proportion__part { flex: 1 0 0; background: var(--value-swatch); }
 .proportion__part--none { background: var(--color-border-strong); }
 .proportion__legend { display: flex; flex-wrap: wrap; gap: var(--space-4); font-size: var(--text-sm); color: var(--color-text-soft); }
 .proportion__item { display: inline-flex; align-items: center; gap: var(--space-2); font-variant-numeric: tabular-nums; }

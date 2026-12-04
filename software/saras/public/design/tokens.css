@@ -63,31 +63,66 @@
   /* The AI's own colour, the same for every brand and apart from the status colours: everything about
      the AI is in it, and nothing else is. Ink for text, icons and filled actions; the surface under what
      the AI proposed, and its edge. */
-  --color-ai-ink: light-dark(#a3127a, #ff8fd6);
-  --color-on-ai: light-dark(#ffffff, #2a0620);
-  --color-ai: color-mix(in srgb, var(--color-ai-ink) 7%, var(--color-surface));
-  --color-ai-border: color-mix(in srgb, var(--color-ai-ink) 28%, var(--color-surface));
+  --color-ai-ink: light-dark(#b20788, #fb99bc);
+  --color-on-ai: light-dark(#ffffff, #600063);
+  --color-ai: light-dark(#fde5eb, #600063);
+  --color-ai-border: light-dark(#fb99bc, #b20788);
 
   /* Status colours keep their meaning across brands. */
-  --color-ok: light-dark(#14744a, #6fd3a0);
-  --color-warn: light-dark(#8a5200, #f0b860);
-  --color-danger: light-dark(#b3261e, #ff8a80);
-  --color-on-danger: light-dark(#ffffff, #3d0b08);
-  --color-ok-soft: color-mix(in srgb, var(--color-ok) 13%, var(--color-surface));
-  --color-warn-soft: color-mix(in srgb, var(--color-warn) 15%, var(--color-surface));
-  --color-danger-soft: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
-  --color-warn-border: color-mix(in srgb, var(--color-warn) 45%, var(--color-surface));
+  --color-ok: light-dark(#3b7a0a, #c7f177);
+  --color-warn: light-dark(#934300, #ffcc66);
+  --color-danger: light-dark(#b71a00, #ffa666);
+  --color-on-danger: light-dark(#ffffff, #690008);
+  --color-ok-soft: light-dark(#f1fcd2, #1f5604);
+  --color-warn-soft: light-dark(#fff2cc, #692500);
+  --color-danger-soft: light-dark(#ffe8cc, #690008);
+  --color-warn-border: light-dark(#ffb73f, #b75b00);
+  --color-info: var(--color-accent); /* information is in the brand's accent */
+  --color-info-soft: var(--color-accent-soft);
 
   /* The colours a value of an attribute can be shown in: each readable as text on its own soft ground. */
   --color-value-grey: var(--color-text-soft);
-  --color-value-red: light-dark(#b3261e, #ff8a80);
-  --color-value-orange: light-dark(#8a4700, #f0b464);
-  --color-value-yellow: light-dark(#6b5200, #e8cf6a);
-  --color-value-green: light-dark(#0a7a48, #63d1a4);
-  --color-value-blue: light-dark(#1a56c4, #7fb0ff);
-  --color-value-purple: light-dark(#5a08c4, #c3a2ff);
+  --color-value-red: light-dark(#a10922, #f5876f);
+  --color-value-orange: light-dark(#8f3300, #fcc066);
+  --color-value-yellow: light-dark(#7a4b01, #ffde66);
+  --color-value-green: light-dark(#0a6903, #adf46e);
+  --color-value-blue: light-dark(#012f8b, #93c3f5);
+  --color-value-purple: light-dark(#4302b3, #d69afe);
+  --color-value-sky: light-dark(#023b78, #60d7f0);
+  --color-value-teal: light-dark(#005055, #59dea6);
+  --color-value-brown: light-dark(#782b0d, #e5ad6f);
+  /* The ground of a value: a light step of its Klaro ramp; in dark mode, its colour over the surface. */
+  --color-value-grey-soft: color-mix(in srgb, var(--color-value-grey) 13%, var(--color-surface));
+  --color-value-red-soft: light-dark(#fddfcf, color-mix(in srgb, #f5876f 13%, var(--color-surface)));
+  --color-value-orange-soft: light-dark(#fdefcb, color-mix(in srgb, #fcc066 13%, var(--color-surface)));
+  --color-value-yellow-soft: light-dark(#fff6cc, color-mix(in srgb, #ffde66 13%, var(--color-surface)));
+  --color-value-green-soft: light-dark(#ebfdce, color-mix(in srgb, #adf46e 13%, var(--color-surface)));
+  --color-value-blue-soft: light-dark(#c8e2fa, color-mix(in srgb, #93c3f5 13%, var(--color-surface)));
+  --color-value-purple-soft: light-dark(#ecccfe, color-mix(in srgb, #d69afe 13%, var(--color-surface)));
+  --color-value-sky-soft: light-dark(#cafafc, color-mix(in srgb, #60d7f0 13%, var(--color-surface)));
+  --color-value-teal-soft: light-dark(#c8f9db, color-mix(in srgb, #59dea6 13%, var(--color-surface)));
+  --color-value-brown-soft: light-dark(#faeacf, color-mix(in srgb, #e5ad6f 13%, var(--color-surface)));
+  /* The colour itself, as Klaro shows it (its 050 step): the dot of a value, its swatch in the picker. */
+  --color-value-grey-swatch: var(--color-value-grey);
+  --color-value-red-swatch: light-dark(#e01514, #f5876f);
+  --color-value-orange-swatch: light-dark(#f77d00, #fcc066);
+  --color-value-yellow-swatch: light-dark(#ffba00, #ffde66);
+  --color-value-green-swatch: light-dark(#56dc13, #adf46e);
+  --color-value-blue-swatch: light-dark(#003da2, #93c3f5);
+  --color-value-purple-swatch: light-dark(#7505f9, #d69afe);
+  --color-value-sky-swatch: light-dark(#008fcf, #60d7f0);
+  --color-value-teal-swatch: light-dark(#019472, #59dea6);
+  --color-value-brown-swatch: light-dark(#a85319, #e5ad6f);
+  /* The check on a swatch: the surface, or a dark step where the swatch is too light for it. */
+  --color-on-value-swatch: var(--color-surface);
+  --color-on-value-orange-swatch: light-dark(#762400, var(--color-surface));
+  --color-on-value-yellow-swatch: light-dark(#7a4b01, var(--color-surface));
+  --color-on-value-green-swatch: light-dark(#0a6903, var(--color-surface));
   /* The colour of the value at hand: set by a tone, grey until then. */
   --value: var(--color-value-grey);
+  --value-swatch: var(--color-value-grey-swatch);
+  --value-soft: var(--color-value-grey-soft);
+  --on-value-swatch: var(--color-on-value-swatch);
 
   --color-overlay-bg: var(--color-text);
   --color-overlay-text: var(--color-bg);

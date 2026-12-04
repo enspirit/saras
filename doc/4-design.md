@@ -21,7 +21,7 @@ Principles that follow:
 4. **Privacy has one sign.** A lock marks every statement about what is, or is not, sent to the AI.
 5. **Complete sentences.** The wording is plain and precise; it may be short, never vague.
 6. **A brand is more than a tint.** Surfaces, borders, muted text and shadows all derive from the brand's own inputs.
-7. **The AI has one colour.** Everything about the AI (what it wrote, the actions that call it, what it is sent) is in the AI colour, `--color-ai-ink` and its tints, and nothing else is. Today a magenta, apart from every brand accent and from the status colours; the value may change as the palette grows, the rule stays.
+7. **The AI has one colour.** Everything about the AI (what it wrote, the actions that call it, what it is sent) is in the AI colour, `--color-ai-ink` and its tints, and nothing else is. Today the Rose of the Klaro palette, a magenta apart from every brand accent and from the status colours; the value may change, the rule stays.
 
 ## 2. Rules the design lives within
 
@@ -68,9 +68,11 @@ Three tiers: **brand inputs**, declared by the default brand in `public/brand/th
 | Brand inputs | `--brand-accent`, `--brand-on-accent`, `--brand-canvas`, `--brand-ink` (and `-dark` of each), `--brand-font-body`, `--brand-font-heading`, `--brand-radius`, `--brand-color-scheme`, `--logo-height` | Their values are a brand's, and the default brand's are written in `public/brand/theme.css` only: a blue accent, a warm off-white canvas, the system font stack, a radius of 8 px. |
 | Surfaces and text | `--color-bg`, `--color-surface`, `--color-surface-sunken`, `--color-text`, `--color-text-soft`, `--color-text-muted`, `--color-border`, `--color-border-strong`, `--color-line`, `--color-hover`, `--color-scrim` | All mixes of ink into canvas. `line` is a hairline inside a surface; `sunken` is the navigation; `scrim` veils the page behind a dialog. |
 | Accent | `--color-accent`, `--color-on-accent`, `--color-accent-soft`, `--color-focus` | Soft is 12 % accent on surface. |
-| AI | `--color-ai-ink`, `--color-on-ai`, `--color-ai`, `--color-ai-border` | The one AI hue, fixed for every brand (principle 7). `ai-ink` for text, icons and filled AI actions; `on-ai` on it; `ai` (7 %) is the surface under AI content and AI help; `ai-border` (28 %) its edge. |
+| AI | `--color-ai-ink`, `--color-on-ai`, `--color-ai`, `--color-ai-border` | The one AI hue, fixed for every brand (principle 7). `ai-ink` for text, icons and filled AI actions; `on-ai` on it; `ai` is the surface under AI content and AI help; `ai-border` its edge. Steps of the Klaro Rose ramp. |
 | Sign-in ground | `--color-brand-panel`, `--color-on-brand-panel`, `--color-on-brand-panel-soft`, `--color-brand-panel-line`, `--color-brand-panel-ok` | The accent taken down to a deep tone; the same in both schemes. |
-| Status | `--color-ok`, `--color-warn`, `--color-danger`, `--color-on-danger`, a `-soft` of each, `--color-warn-border` | |
+| Status | `--color-ok`, `--color-warn`, `--color-danger`, `--color-on-danger`, a `-soft` of each, `--color-warn-border` | Steps of the Klaro Success, Warning and Danger ramps, the same for every brand: a dark step for text, a light one for the ground. |
+| Information | `--color-info`, `--color-info-soft` | The brand's accent and its soft tint. |
+| Values | `--color-value-*` for grey, red, orange, yellow, green, blue, purple, sky, teal, brown; a `-soft` and a `-swatch` of each | The colours of an attribute's values, from the Klaro label palette, the same for every brand. The token itself is the text, readable on its `-soft` ground; `-swatch` is the colour as Klaro shows it, for the dot and the picker. `--color-on-value-*-swatch` is the check on a swatch too light for white. |
 | Type | `--font-body`, `--font-heading`, `--font-mono`, `--font-icon`; `--text-xs` 12, `-sm` 13, `-md` 14, `-lg` 18, `-xl` 22, `-2xl` 28; `--leading`, `--leading-tight`; weights 400 / 500 / 600 / 700 | Body text is 14 px. |
 | Space | `--space-1` … `--space-8` = 4, 8, 12, 16, 20, 24, 32, 40 | 4 px grid. |
 | Sizes | `--control-sm` 28, `-md` 36, `-lg` 44; `--icon-sm` 14, `-md` 16, `-lg` 20 | Height of a control; size of an icon. |

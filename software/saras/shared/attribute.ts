@@ -17,7 +17,7 @@ export type Decider = (typeof DECIDERS)[number];
 export const STATUS = 'status';
 
 /** The colours a value can be shown in. Grey is the one a value has until it is given another. */
-export const VALUE_COLORS = ['grey', 'red', 'orange', 'yellow', 'green', 'blue', 'purple'] as const;
+export const VALUE_COLORS = ['grey', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'sky', 'teal', 'brown'] as const;
 export type ValueColor = (typeof VALUE_COLORS)[number];
 
 export interface AttributeValue {

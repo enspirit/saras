@@ -16,10 +16,10 @@
   width: var(--space-3); height: var(--space-3);
   padding: 0;
   border: 0; border-radius: var(--radius-pill);
-  background: var(--value);
+  background: var(--value-swatch);
   cursor: pointer;
 }
-.value-editor__dot:hover { box-shadow: 0 0 0 var(--focus-width) color-mix(in srgb, var(--value) 30%, transparent); }
+.value-editor__dot:hover { box-shadow: 0 0 0 var(--focus-width) color-mix(in srgb, var(--value-swatch) 30%, transparent); }
 .value-editor__remove {
   display: inline-flex; align-items: center; justify-content: center;
   width: var(--space-5); height: var(--space-5);
@@ -45,7 +45,7 @@
   width: var(--control-sm); height: var(--control-sm);
   padding: 0;
   border: 0; border-radius: var(--radius-pill);
-  background: var(--value); color: var(--color-surface);
+  background: var(--value-swatch); color: var(--on-value-swatch);
   cursor: pointer;
 }
-.value-editor__swatch:hover, .value-editor__swatch[aria-pressed="true"] { box-shadow: 0 0 0 var(--focus-width) var(--color-surface), 0 0 0 calc(var(--focus-width) * 2) var(--value); }
+.value-editor__swatch:hover, .value-editor__swatch[aria-pressed="true"] { box-shadow: 0 0 0 var(--focus-width) var(--color-surface), 0 0 0 calc(var(--focus-width) * 2) var(--value-swatch); }
