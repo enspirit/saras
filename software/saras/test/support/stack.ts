@@ -93,6 +93,7 @@ export async function startStack({ messages = INBOX, folders = {}, env = {}, own
     /** A second server on the same database, set up as the first: where it is reached. */
     another: async (): Promise<string> => urlOf(servers[servers.push(await startApplication(config, another(), postman)) - 1] as Server),
     db,
+    vault: createVault(config.appSecret), // the server's: what a test seals with it, the server opens
     outbox: mailbox.outbox,
     llmRequests: openrouter.requests,
     ...seenInMailbox(mailbox),

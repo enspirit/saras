@@ -119,7 +119,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - saras looks up who hosts my address's domain. When it is Google or Microsoft, I am pointed to signing in there (US-11, US-12), or told that my usual password will probably be refused when that is not set up.
 - Changing a port sets "Direct TLS" accordingly (993 / 465 direct; otherwise STARTTLS, which is then required).
 - The connection is tested before anything is saved; a failure shows the server's own message. When direct TLS was asked of a port that starts in clear (587, 143), it says so instead, and what to untick.
-- The password is stored encrypted. An address is connected once, whatever the organisation and however it is reached: connecting it again is refused, here or in another organisation (see US-17 to renew its access).
+- The password is stored encrypted. An address is connected once, whatever the organisation and however it is reached: connecting it again is refused, here or in another organisation (see US-17 to renew its access). One that somebody else holds passes to me when I was let in to that very mailbox and their access to it is refused, or works while my organisation is the older: it is then disconnected where it was, with what was kept from it ([decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md)).
 
 ### US-11 — Connect Gmail / Google Workspace
 **As** a member, **I want** to connect my Google mailbox by granting access at Google, **so that** I never type its password into saras.
