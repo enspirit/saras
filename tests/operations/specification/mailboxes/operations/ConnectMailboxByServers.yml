@@ -3,14 +3,17 @@ agent: Member
 entry: POST /api/mailboxes/imap
 description: >-
   A member connects a mailbox to their organisation by naming its mail servers
-  and giving its password.
+  and giving its password. An address is connected once on the installation,
+  however it is reached: it is refused when anybody has it, in any organisation,
+  and only once its password was seen to work.
 input: MailboxByServers
 output: MailboxConnected
 # A member is told with the number of mailboxes they connected.
 
 DomPre:
-  - (x) the organisation has no mailbox for this address: >-
-      !any(mailboxes, m ~> m.kind == 'imap' && m.email == lower(trim(input.email)))
+  - (x) the requester may use no mailbox at this address: >-
+      !any(mailboxes, m ~> m.email == lower(trim(input.email)))
+  - (+) nor has anybody else connected it, in any organisation: "!connectedOutOfSight(lower(trim(input.email)))"
 DomPost:
   - (x) it has one: >-
       let made = mailbox(output.id)
@@ -82,7 +85,7 @@ examples:
       - it is not refused - a personal one is connected instead: >-
           personalMailbox(output.id) && count(seenBy.admin.mailboxes) == 0
 
-  - when: the administrator of another organisation connects it for theirs
+  - when: the administrator of another organisation connects it for theirs, when nobody has it
     given: test/unconnected, as outsider
     input: { email: me@corp.example, shared: true, username: testuser, password: testpass, imapHost: 127.0.0.1, imapPort: 1143, smtpHost: 127.0.0.1, smtpPort: 1025 }
     then: 201
@@ -93,15 +96,21 @@ examples:
 
 counterexamples:
   - when: the address is already connected in the organisation, by its servers
-    for: the organisation has no mailbox for this address
+    for: the requester may use no mailbox at this address
     given: test/base, as admin
     input: { email: me@corp.example, shared: true, username: testuser, password: testpass, imapHost: 127.0.0.1, imapPort: 1143, smtpHost: 127.0.0.1, smtpPort: 1025 }
     then: 409 mailboxes.alreadyConnected
 
   - when: a member asks for one of their own at the address of the shared mailbox, written in capitals
-    for: the organisation has no mailbox for this address
+    for: the requester may use no mailbox at this address
     given: test/base, as member
     input: { email: ME@CORP.EXAMPLE, username: testuser, password: testpass, imapHost: 127.0.0.1, imapPort: 1143, smtpHost: 127.0.0.1, smtpPort: 1025 }
+    then: 409 mailboxes.alreadyConnected
+
+  - when: the address is connected in another organisation, which the requester sees nothing of
+    for: nor has anybody else connected it, in any organisation
+    given: test/base, as outsider
+    input: { email: me@corp.example, shared: true, username: testuser, password: testpass, imapHost: 127.0.0.1, imapPort: 1143, smtpHost: 127.0.0.1, smtpPort: 1025 }
     then: 409 mailboxes.alreadyConnected
 
   - when: what is given as an address is not one

@@ -56,8 +56,9 @@ description: |
   - **Invitations** and **links to choose a new password**: a pending right, until a date; of
     each link only a hash is kept. Wrong guesses of a password or a link are counted by origin,
     for fifteen minutes.
-  - **Mailboxes**: an address connected, personal or shared, who manages it, its sealed
-    credentials, the one folder it watches, when it was last fetched and what went wrong.
+  - **Mailboxes**: an address connected, once on the installation and in one organisation,
+    personal or shared, who manages it, its sealed credentials, the one folder it watches, when
+    it was last fetched and what went wrong.
   - **Emails**: a message as saras keeps it, who sent it, its subject, its text, its HTML and the
     names of its files; where it stands (to handle, no reply needed, ignored, replied), and who
     sorted it and why. Its content is erased past retention.
