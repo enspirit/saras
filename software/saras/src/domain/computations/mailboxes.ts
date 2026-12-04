@@ -9,18 +9,18 @@ import type { Actor } from '../world.ts';
 import { clipped } from './given.ts';
 
 /** Derived notion "manages a mailbox": its owner; for a shared one, the administrators. */
-export const manages = ({ member }: Actor, mailbox: Pick<AccountRow, 'shared' | 'user_id'>): boolean =>
-  mailbox.shared ? member.role === 'admin' : mailbox.user_id === member.id;
+export const manages = ({ member, membership }: Actor, mailbox: Pick<AccountRow, 'shared' | 'user_id'>): boolean =>
+  mailbox.shared ? membership.role === 'admin' : mailbox.user_id === member.id;
 
 /** ReqPre of changing or disconnecting a mailbox. */
 export const mayManage = (actor: Actor, mailbox: Pick<AccountRow, 'shared' | 'user_id'>): Verdict<true> =>
   manages(actor, mailbox) ? accept(true) : refuse('forbidden', 'mailboxes.adminOnly');
 
 /** Only administrators connect shared mailboxes; anyone else asking for one gets a personal one. */
-export const connectsAsShared = ({ member }: Actor, asked: unknown): boolean => member.role === 'admin' && asked === true;
+export const connectsAsShared = ({ membership }: Actor, asked: unknown): boolean => membership.role === 'admin' && asked === true;
 
 /** ReqPre of ShareMailbox: only administrators decide what every member uses. */
-export const mayShareMailbox = ({ member }: Actor): Verdict<true> => (member.role === 'admin' ? accept(true) : refuse('forbidden', 'mailboxes.sharedByAdministrators'));
+export const mayShareMailbox = ({ membership }: Actor): Verdict<true> => (membership.role === 'admin' ? accept(true) : refuse('forbidden', 'mailboxes.sharedByAdministrators'));
 
 /** DomPre of ConnectMailbox: an address is connected once on the installation. The refusal tells that somebody has it, which whoever asks has just shown the credentials of. */
 export const addressIsNotConnected = (existing: unknown): Verdict<true> => (existing ? refuse('conflict', 'mailboxes.alreadyConnected') : accept(true));

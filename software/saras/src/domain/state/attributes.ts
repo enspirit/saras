@@ -22,7 +22,7 @@ const rowsOf = (db: Db, organizationId: number): Promise<AttributeRow[]> => db.q
 
 /** The members of an organisation as the values of a "member" attribute: their number, and their address to name them in a rule. */
 const membersAsValues = (db: Db, organizationId: number): Promise<AttributeValue[]> =>
-  db.query<AttributeValue>(`SELECT id::text AS key, email AS label FROM users WHERE org_id = $1 ORDER BY id`, [organizationId]);
+  db.query<AttributeValue>(`SELECT u.id::text AS key, u.email AS label FROM users u JOIN memberships m ON m.user_id = u.id WHERE m.org_id = $1 ORDER BY u.id`, [organizationId]);
 
 /**
  * "Stands in": its values are fixed, in the colours the organisation gave them. Whether its rule decides it is the organisation's

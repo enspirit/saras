@@ -1,6 +1,6 @@
 # Brief — a person in several organisations, and boards across them
 
-A plan, of which the first part is built: a mailbox is connected once ([2b](#2b-a-mailbox-connected-once--no-for-one-case), [decision 0030](decisions/0030-a-mailbox-is-connected-once-on-the-installation.md)). It says where the model must go, what can be done first without a member seeing any difference, and how the feature is built afterwards. Its purpose today is to tell which parts of the API are worth specifying now, and which will move.
+A plan, of which the prerequisite is built: a mailbox is connected once ([2b](#2b-a-mailbox-connected-once--no-for-one-case), [decision 0030](decisions/0030-a-mailbox-is-connected-once-on-the-installation.md)), and a person has a membership, with a session that says which organisation it acts in ([2a](#2a-person-membership-session--yes-entirely), [decision 0031](decisions/0031-a-session-says-which-organisation-it-acts-in.md)). Nobody has a second membership yet: section 3 is not begun. It says where the model must go, what can be done first without a member seeing any difference, and how the feature is built afterwards. Its purpose today is to tell which parts of the API are worth specifying now, and which will move.
 
 Vocabulary and the present state are in [the specification of the operations](../tests/operations/), its [state](../tests/operations/specification/) and its [agents](../tests/operations/specification/agents.yml); the layout of the code in the [architecture](3-architecture.md).
 
@@ -26,7 +26,7 @@ Each of these becomes a record in [`decisions/`](decisions/) when its part is bu
 
 ## 1. How the model must evolve
 
-### Today
+### Before the prerequisite
 
 | Fact | Where |
 | --- | --- |

@@ -13,11 +13,12 @@ import { theHtmlOfAnEmail } from './migrations/0005-the-html-of-an-email.ts';
 import { priorityIsAnAttributeLikeAnyOther } from './migrations/0006-priority-is-an-attribute-like-any-other.ts';
 import { aMemberArrangesTheirBoards } from './migrations/0007-a-member-arranges-their-boards.ts';
 import { aMailboxIsConnectedOnce } from './migrations/0008-a-mailbox-is-connected-once.ts';
+import { aMembershipApartFromThePerson } from './migrations/0009-a-membership-apart-from-the-person.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
   id: string;
-  /** SQL statements, separated by semicolons, run one by one. */
+  /** SQL statements, separated by semicolons, run one by one. A body quoted `$$ … $$` keeps its own semicolons. */
   sql: string;
 }
 
@@ -30,4 +31,5 @@ export const MIGRATIONS: Migration[] = [
   priorityIsAnAttributeLikeAnyOther,
   aMemberArrangesTheirBoards,
   aMailboxIsConnectedOnce,
+  aMembershipApartFromThePerson,
 ];

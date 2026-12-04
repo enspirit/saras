@@ -21,8 +21,8 @@ const asAdministratorsSeeThem = (db: Db, organizationId: number): Promise<Kept[]
     [organizationId],
   );
 
-export async function promptsFor(db: Db, { member, organization }: Actor): Promise<Prompt[]> {
-  const kept = await (member.role === 'admin' ? asAdministratorsSeeThem(db, organization.id) : asMembersSeeThem(db, organization.id));
+export async function promptsFor(db: Db, { membership, organization }: Actor): Promise<Prompt[]> {
+  const kept = await (membership.role === 'admin' ? asAdministratorsSeeThem(db, organization.id) : asMembersSeeThem(db, organization.id));
   return kept.map(({ affinity_json, ...prompt }) => ({ ...prompt, affinity: JSON.parse(affinity_json) }));
 }
 

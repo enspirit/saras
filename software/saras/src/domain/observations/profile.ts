@@ -9,8 +9,8 @@ import { installationIsEmpty } from '../state/members.ts';
 import type { Actor, Reach, World } from '../world.ts';
 
 /** The organisation as a member sees it; its model and whether it has a key are the administrators' business. */
-function organizationSeenBy({ member, organization }: Actor): Organization {
-  const admin = member.role === 'admin';
+function organizationSeenBy({ membership, organization }: Actor): Organization {
+  const admin = membership.role === 'admin';
   return {
     name: organization.name,
     writing: organization.automation,
@@ -35,7 +35,7 @@ export const profileOf = (reach: Pick<Reach, 'config' | 'vault'>, actor: Actor):
   email: actor.member.email,
   name: actor.member.name,
   organization: organizationSeenBy(actor),
-  role: actor.member.role,
+  role: actor.membership.role,
   ...settingsOf(reach, actor),
   oauth: { google: isConfigured(reach.config, 'google'), microsoft: isConfigured(reach.config, 'microsoft') },
   privacy: PRIVACY,

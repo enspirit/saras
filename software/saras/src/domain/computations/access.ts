@@ -6,7 +6,7 @@ import type { Verdict } from '../refusal.ts';
 import type { Actor } from '../world.ts';
 
 /** ReqPre of everything that maintains the organisation: the member is one of its administrators. */
-export const isAdministrator = ({ member }: Actor): Verdict<true> => (member.role === 'admin' ? accept(true) : refuse('forbidden', 'auth.adminOnly'));
+export const isAdministrator = ({ membership }: Actor): Verdict<true> => (membership.role === 'admin' ? accept(true) : refuse('forbidden', 'auth.adminOnly'));
 
 /** Derived notion "sign-up is open": the operator allows it, or nobody has an account yet. */
 export const signUpIsOpen = (allowedByOperator: boolean, installationIsEmpty: boolean): boolean => allowedByOperator || installationIsEmpty;

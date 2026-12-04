@@ -32,8 +32,8 @@ interface Unspecified extends Guarded {
 
 export type Route = Specified | Unspecified;
 
-/** The member a request is made by, with their organisation. */
-export const actorOf = (req: Request): Actor => ({ member: req.user, organization: req.org });
+/** Who a request is made by: the person, the organisation their session acts in, and their membership of it. */
+export const actorOf = (req: Request): Actor => ({ member: req.user, membership: req.membership, organization: req.org });
 
 /** Where a request comes from: what the brake on guessing counts by. */
 export const originOf = (req: Request): string => req.ip || '';

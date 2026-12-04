@@ -11,7 +11,7 @@ import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
 
 const outcome = (verdict: Verdict<unknown>): string => (verdict.ok ? 'ok' : `${verdict.refusal.kind}: ${verdict.refusal.problem.code}`);
-const actorWith = (id: number, role: 'admin' | 'user') => ({ member: { id, role }, organization: { id: 1 } }) as Actor;
+const actorWith = (id: number, role: 'admin' | 'user') => ({ member: { id }, membership: { user_id: id, org_id: 1, role }, organization: { id: 1 } }) as Actor;
 
 test('a filter is kept reduced to the attributes we know; what it is otherwise is the type of its input', () => {
   const filter = { mailbox: [3, 4], attributes: { status: ['todo'], 12: ['2'], colour: ['red'] }, received: 7, from: 'claire', attachment: true } as BoardFilter;
