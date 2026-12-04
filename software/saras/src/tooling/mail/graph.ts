@@ -2,6 +2,7 @@
 import type { IncomingEmail } from '../../domain/model/email.ts';
 import type { MailFolder, MailProvider, ListQuery, NewEmails, Sender } from '../../domain/model/mailbox.ts';
 import type { OutgoingReply } from '../../domain/model/reply.ts';
+import { failure } from '../errors.ts';
 import type { HostAccess } from './gmail.ts';
 import { graphToEmail, injectReplyHtml, toRecipients } from './graph/message.ts';
 import type { GraphMessage } from './graph/message.ts';
@@ -14,7 +15,7 @@ type Api = <T>(path: string, init?: RequestInit, extraHeaders?: Record<string, s
 const apiWith = ({ getAccessToken, fetchImpl = fetch }: HostAccess): Api => async <T>(path: string, init: RequestInit = {}, extraHeaders: Record<string, string> = {}): Promise<T> => {
   const headers = { authorization: `Bearer ${await getAccessToken()}`, 'content-type': 'application/json', ...extraHeaders };
   const res = await fetchImpl(`${API}${path}`, { ...init, headers });
-  if (!res.ok) throw new Error(`Microsoft Graph ${res.status} on ${path.split('?')[0]}`);
+  if (!res.ok) throw failure(`Microsoft Graph ${res.status} on ${path.split('?')[0]}`, { status: res.status });
   return (res.status === 202 || res.status === 204 ? null : await res.json()) as T;
 };
 
