@@ -34,10 +34,10 @@ export const boardKept = (given: BoardGiven): BoardGiven => ({ ...given, filter:
 type Owned = { shared: boolean; user_id: number };
 
 /** ReqPre of sharing a board: only administrators decide what every member sees. */
-export const mayShare = ({ member }: Actor, shared: boolean): Verdict<true> => (!shared || member.role === 'admin' ? accept(true) : refuse('forbidden', 'boards.sharedByAdministrators'));
+export const mayShare = ({ membership }: Actor, shared: boolean): Verdict<true> => (!shared || membership.role === 'admin' ? accept(true) : refuse('forbidden', 'boards.sharedByAdministrators'));
 
 /** Derived notion "manages a board": its owner; for a shared one, the administrators. */
-export const managesBoard = ({ member }: Actor, board: Owned): boolean => (board.shared ? member.role === 'admin' : board.user_id === member.id);
+export const managesBoard = ({ member, membership }: Actor, board: Owned): boolean => (board.shared ? membership.role === 'admin' : board.user_id === member.id);
 
 export const mayManageBoard = (actor: Actor, board: Owned): Verdict<true> => (managesBoard(actor, board) ? accept(true) : refuse('forbidden', 'boards.notYours'));
 

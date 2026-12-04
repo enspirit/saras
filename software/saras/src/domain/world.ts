@@ -5,7 +5,7 @@ import type { Db } from '../tooling/db.ts';
 import type { MailService } from '../tooling/mail/mail-service.ts';
 import type { Postman } from '../tooling/postman.ts';
 import type { Llm } from './model/llm.ts';
-import type { UserRow } from './model/member.ts';
+import type { MembershipRow, UserRow } from './model/member.ts';
 import type { OrganizationRow } from './model/organization.ts';
 import type { Attempts } from './computations/access.ts';
 import type { Sync } from './mailboxes/fetch-mailbox.ts';
@@ -31,8 +31,13 @@ export interface World extends Reach {
 
 export const createWorld = (reach: Reach, fetching: Sync, postman: Postman): World => ({ ...reach, attempts: new Map(), fetching, postman });
 
-/** The member an operation is performed by, with their organisation. */
+/**
+ * Who an operation is performed by: a person, the organisation they act in, and their
+ * membership of it, which says their role there. A role is read from the membership, never
+ * from the person.
+ */
 export interface Actor {
   member: UserRow;
+  membership: MembershipRow;
   organization: OrganizationRow;
 }

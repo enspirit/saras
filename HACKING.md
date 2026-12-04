@@ -85,11 +85,11 @@ A seed is not written by hand: `emb run storage:demo.rebuild` sets the organisat
 
 The schema is the migrations of `software/saras/src/tooling/db/migrations/`, applied in order by the server when it starts, each once ([decision 0010](doc/decisions/0010-the-server-migrates-its-database-and-several-may-share-it.md)). To change it:
 
-1. Add `NNNN-what-it-does.ts`, with the next number, and list it last in `src/tooling/db/migrations.ts`. It is SQL, run in one transaction: it need not be safe to run twice.
+1. Add `NNNN-what-it-does.ts`, with the next number, and list it last in `src/tooling/db/migrations.ts`. It is SQL, run in one transaction: it need not be safe to run twice. Its statements are cut at their semicolons, but for the body of a function, quoted `$$ … $$`.
 2. Write it so that **the version before still works on the result**: during an upgrade, servers of both versions share the database. Add now; remove what is no longer used in a later release.
 3. Leave the ones before it alone. A migration that was applied is not applied again.
 
-The development stack watches the sources: **the migration is applied to your development database the moment the file is saved and listed**. Get it right in a stack of its own first (below, `saras-try`), or with `npm test`, which starts from nothing each time. A table that is the server's own and belongs in no seed (the ledger, `scheduled_tasks`) is left out of `software/storage/data/empty`; any other is added there, by `emb run storage:demo.rebuild`.
+The development stack watches the sources: **the migration is applied to your development database the moment the file is saved and listed**. Get it right in a stack of its own first (below, `saras-try`), or with `npm test`, which starts from nothing each time. A table that is the server's own and belongs in no seed (the ledger, `scheduled_tasks`; and `memberships` for now, which the database makes of `users`) is left out of `software/storage/data/empty`; any other is added there, by `emb run storage:demo.rebuild`.
 
 To read the schema as it stands, with its tables, constraints and diagrams: `emb run storage:db.spy`, then open `software/storage/schema/spy/index.html`. See [`software/storage`](software/storage/README.md).
 

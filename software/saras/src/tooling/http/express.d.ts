@@ -1,4 +1,4 @@
-import type { UserRow } from '../../domain/model/member.ts';
+import type { MembershipRow, UserRow } from '../../domain/model/member.ts';
 import type { OrganizationRow } from '../../domain/model/organization.ts';
 
 /** The signed-in user and their session, attached to the request by the `auth` middleware. */
@@ -11,7 +11,9 @@ declare global {
   namespace Express {
     interface Request {
       user: SessionUser;
-      /** The organisation of the signed-in user: nothing outside it is reachable. */
+      /** Their membership of the organisation their session acts in: their role there. */
+      membership: MembershipRow;
+      /** The organisation the session acts in: nothing outside it is reachable. */
       org: OrganizationRow;
     }
   }

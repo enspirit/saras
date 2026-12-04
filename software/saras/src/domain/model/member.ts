@@ -1,14 +1,13 @@
-// A member of an organisation, and an invitation to become one.
+// A person, their membership of an organisation, and an invitation to become a member.
 import type { Role } from '../../../shared/member.ts';
 
 export type { Role } from '../../../shared/member.ts';
 
+/** A person: what they sign in with, and what is theirs whatever the organisation. Their organisation and their role are their membership's. */
 export interface UserRow {
   id: number;
-  org_id: number;
   email: string;
   password_hash: string;
-  role: Role;
   /** Language of the interface as the user last used it: what the server writes for them follows it. */
   language: string;
   /** How the other members see this person; empty until given, the address then stands for it. */
@@ -24,6 +23,17 @@ export interface UserRow {
   recovery_codes_json: string;
   created_at: Date;
 }
+
+/** That a person is a member of an organisation, and with which role. */
+export interface MembershipRow {
+  user_id: number;
+  org_id: number;
+  role: Role;
+  created_at: Date;
+}
+
+/** A person as a member of one organisation: with their role in it. */
+export type MemberRow = UserRow & Pick<MembershipRow, 'role'>;
 
 export interface InvitationRow {
   id: number;

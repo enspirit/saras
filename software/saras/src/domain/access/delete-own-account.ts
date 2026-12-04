@@ -17,10 +17,10 @@ import { administratorsOf, forgetMember, handOverWhatTheyMade, longestStandingAd
 import type { Actor, World } from '../world.ts';
 import { withGuessingBrake } from './guessing-brake.ts';
 
-export function deleteOwnAccount(world: World, origin: string, { member, organization }: Actor, given: { password?: unknown }): Promise<void> {
+export function deleteOwnAccount(world: World, origin: string, { member, membership, organization }: Actor, given: { password?: unknown }): Promise<void> {
   return withGuessingBrake(world, origin, async () => {
     if (!verifyPassword(String(given.password || ''), member.password_hash)) throw new Refusal('unauthenticated', 'auth.wrongPassword');
-    accepted(mayLeave(member.role, await administratorsOf(world.db, organization.id)));
+    accepted(mayLeave(membership.role, await administratorsOf(world.db, organization.id)));
     await world.db.transaction(async (tx) => {
       const heir = await longestStandingAdministrator(tx, organization.id, member.id);
       if (heir) await handOverWhatTheyMade(tx, member.id, heir);

@@ -2,7 +2,7 @@
 import type { CookieOptions, Request, RequestHandler, Response } from 'express';
 import { Refusal } from '../../domain/refusal.ts';
 import { organizationById } from '../../domain/state/members.ts';
-import { memberOfSession } from '../../domain/state/sessions.ts';
+import { signedInBy } from '../../domain/state/sessions.ts';
 import type { SignInInProgress } from '../../domain/state/second-factor.ts';
 import type { Session } from '../../domain/state/sessions.ts';
 import type { World } from '../../domain/world.ts';
@@ -29,14 +29,15 @@ export const forgetSignIn = (http: Http, res: Response): void => void res.clearC
 /** Has the browser forget its session. */
 export const endSession = (http: Http, res: Response): void => void res.clearCookie('sid', cookieOptions(http));
 
-/** Lets signed-in members through, and says who they are and which organisation they act in. */
+/** Lets signed-in members through, and says who they are, which organisation their session acts in and their membership of it. */
 export const membersOnly = ({ db }: World): RequestHandler => async (req, _res, next) => {
   const sid = readCookie(req, 'sid');
-  const member = sid ? await memberOfSession(db, sid) : undefined;
-  if (!member) return next(new Refusal('unauthenticated', 'auth.signedOut'));
-  req.user = member;
-  req.org = await organizationById(db, member.org_id);
+  const signedIn = sid ? await signedInBy(db, sid) : undefined;
+  if (!signedIn) return next(new Refusal('unauthenticated', 'auth.signedOut'));
+  req.user = signedIn.member;
+  req.membership = signedIn.membership;
+  req.org = await organizationById(db, signedIn.membership.org_id);
   next();
 };
 
-export const administratorsOnly: RequestHandler = (req, _res, next) => next(req.user.role === 'admin' ? undefined : new Refusal('forbidden', 'auth.adminOnly'));
+export const administratorsOnly: RequestHandler = (req, _res, next) => next(req.membership.role === 'admin' ? undefined : new Refusal('forbidden', 'auth.adminOnly'));

@@ -14,7 +14,7 @@ import type { EmailStatus } from '../../src/domain/model/email.ts';
 const outcome = (verdict: Verdict<unknown>): string => (verdict.ok ? 'ok' : `${verdict.refusal.kind}: ${verdict.refusal.problem.code}`);
 
 test('maintaining the organisation is for its administrators', () => {
-  const as = (role: string) => ({ member: { role }, organization: {} }) as Actor;
+  const as = (role: string) => ({ member: {}, membership: { role }, organization: {} }) as Actor;
   assert.equal(outcome(isAdministrator(as('admin'))), 'ok');
   assert.equal(outcome(isAdministrator(as('user'))), 'forbidden: auth.adminOnly');
 });
@@ -115,7 +115,7 @@ test('an organisation chooses when proposals are written', () => {
   assert.deepEqual(['send', '', undefined].map((w) => outcome(writingGiven(w))), Array(3).fill('invalid: organization.invalidWriting'), 'nothing sends by itself');
 });
 
-const actorWith = (id: number, role: 'admin' | 'user') => ({ member: { id, role }, organization: { id: 1 } }) as Actor;
+const actorWith = (id: number, role: 'admin' | 'user') => ({ member: { id }, membership: { user_id: id, org_id: 1, role }, organization: { id: 1 } }) as Actor;
 
 test('a mailbox is managed by its owner; a shared one, by the administrators', () => {
   const personal = { shared: false, user_id: 7 };

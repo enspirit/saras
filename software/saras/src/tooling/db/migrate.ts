@@ -19,7 +19,8 @@ export interface Standing {
   unknown: string[];
 }
 
-const statementsOf = (sql: string): string[] => sql.split(';').map((s) => s.trim()).filter(Boolean);
+/** The statements of a migration, separated by semicolons: but for those inside a body quoted `$$ … $$`, which are the body's own. */
+export const statementsOf = (sql: string): string[] => (sql.match(/(?:\$\$[\s\S]*?\$\$|[^;])+/g) ?? []).map((s) => s.trim()).filter(Boolean);
 
 async function applied(db: Db): Promise<string[]> {
   const found = await db.one<{ ledger: string | null }>(`SELECT to_regclass('schema_migrations')::text AS ledger`);
