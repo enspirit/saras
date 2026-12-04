@@ -2,9 +2,9 @@ import { cx, h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 
 /** The colours a value can be shown in. */
-export type Tone = 'grey' | 'red' | 'orange' | 'yellow' | 'green' | 'blue' | 'purple';
+export type Tone = 'grey' | 'red' | 'orange' | 'yellow' | 'green' | 'blue' | 'purple' | 'sky' | 'teal' | 'brown';
 
-const TONES: Record<Tone, string> = { grey: 'tone--grey', red: 'tone--red', orange: 'tone--orange', yellow: 'tone--yellow', green: 'tone--green', blue: 'tone--blue', purple: 'tone--purple' };
+const TONES: Record<Tone, string> = { grey: 'tone--grey', red: 'tone--red', orange: 'tone--orange', yellow: 'tone--yellow', green: 'tone--green', blue: 'tone--blue', purple: 'tone--purple', sky: 'tone--sky', teal: 'tone--teal', brown: 'tone--brown' };
 
 /** The class that gives an element, and what it holds, the colour of a value. */
 export const toneClass = (tone: Tone = 'grey'): string => TONES[tone];

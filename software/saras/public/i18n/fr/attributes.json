@@ -47,7 +47,10 @@
     "yellow": "Jaune",
     "green": "Vert",
     "blue": "Bleu",
-    "purple": "Violet"
+    "purple": "Violet",
+    "sky": "Ciel",
+    "teal": "Sarcelle",
+    "brown": "Brun"
   },
   "byRule": "Une règle le décide quand un email est relevé",
   "decidedBecause": "{who} : « {reason} »",

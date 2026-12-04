@@ -30,7 +30,7 @@
     otherwise.
   formaldef: >-
     let colour = at(given | [], place).color | ''
-    in if contains(['grey', 'red', 'orange', 'yellow', 'green', 'blue', 'purple'], colour) then colour else null
+    in if contains(['grey', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'sky', 'teal', 'brown'], colour) then colour else null
 
 # What is read of the emails a rule was tried on, as TryRule answers them: each
 # tells `value`, what the rule would give it, and `now`, what it has and who

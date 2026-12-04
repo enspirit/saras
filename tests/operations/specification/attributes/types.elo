@@ -10,7 +10,7 @@ AttributeKind = String(k | k == 'choice' || k == 'member')
 Decider = String(d | d == 'nobody' || d == 'elo')
 
 # The colour of a value of a choice: one of the seven we know.
-ValueColor = String(c | contains(['grey', 'red', 'orange', 'yellow', 'green', 'blue', 'purple'], c))
+ValueColor = String(c | contains(['grey', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'sky', 'teal', 'brown'], c))
 
 # A value of an attribute, by its key. Of a choice, with its colour; a member has none.
 AttributeValue = { key: String, label: String, color :? ValueColor }
