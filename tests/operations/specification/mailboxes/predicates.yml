@@ -27,3 +27,12 @@
     or not.
   formaldef: >-
     a.folder == b.folder && a.folderName == b.folderName && a.fetchDays == b.fetchDays && a.unreadOnly == b.unreadOnly
+
+# What only the database shows of the mailboxes: whatever the organisation, and
+# through nobody's eyes.
+
+- name: connectedOutOfSight(address)
+  description: >-
+    A mailbox is connected at this address that who looks may not use: another
+    member's own, or one of another organisation, however it is reached.
+  formaldef: any(db.mailboxes, a ~> a.email == address && !seesMailbox(a.id))
