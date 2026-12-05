@@ -1,10 +1,12 @@
-// Accepting an invitation: the page an invitation link opens.
+// Accepting an invitation: the page an invitation link opens. Somebody who has no account
+// chooses a password here; somebody who has one joins with it (joining-organisation.ts).
 
-import type { WhatVisitorsAreTold } from '../../shared/member.ts';
+import type { InvitationOpened, WhatVisitorsAreTold } from '../../shared/member.ts';
 import { acceptInvitation, checkInvitation } from '../api/access.ts';
 import { language, t } from '../i18n.ts';
 import { start } from '../navigation.ts';
 import { messageOf, SubmitForm } from './actions.ts';
+import { joiningPage } from './joining-organisation.ts';
 import { session } from '../session.ts';
 import { continueSigningIn } from './second-factor.ts';
 import { passwordField, publicInfo, showVisitorScreen } from './visitor-screen.ts';
@@ -39,15 +41,16 @@ function acceptForm(token: string, address: string, name: HTMLInputElement): HTM
   );
 }
 
-/** Landing page of an invitation link: the invited person gives their name and chooses a password. */
+/** Landing page of an invitation link: the invited person gives their name and chooses a password, or joins with the account they have. */
 export async function invitationPage(token: string): Promise<void> {
   const info = await publicInfo();
-  let invitation: { email: string; organization: string };
+  let invitation: InvitationOpened;
   try {
     invitation = await checkInvitation(token);
   } catch (e) {
     return refusedInvitation(info, e);
   }
+  if (invitation.known) return joiningPage(info, { token, invitation, again: () => void invitationPage(token) });
   const name = Input({ autocomplete: 'name' });
   const intro = t('invitation.invited', { organization: invitation.organization, product: session.brand.name });
   showVisitorScreen(info, { title: t('invitation.title'), intro }, acceptForm(token, invitation.email, name));

@@ -39,7 +39,7 @@
   "changePassword": "Change password",
   "passwordChanged": "Password changed. Your other sessions were signed out.",
   "deleteAccountTitle": "Delete my account",
-  "deleteAccountText": "Your personal mailboxes are disconnected and what saras kept from them is erased; the mailboxes themselves are not touched. The prompts you created and the shared mailboxes you connected stay with the organisation.",
+  "deleteAccountText": "You leave every organisation you are a member of. Your personal mailboxes are disconnected and what saras kept from them is erased; the mailboxes themselves are not touched. The prompts you created and the shared mailboxes you connected stay with their organisation.",
   "deleteAccount": "Delete my account",
   "confirmDeleteAccount": "Delete your account {email}? This cannot be undone.",
   "accountDeleted": "Your account was deleted.",

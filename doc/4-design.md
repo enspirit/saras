@@ -134,7 +134,7 @@ Three tiers: **brand inputs**, declared by the default brand in `public/brand/th
 
 ### 6.1 Shell (US-23, US-41)
 
-The four boxes come first, each with an icon and its count. Configuration (Mailboxes, Prompts, Users, Settings) is a quieter group under its title. At the bottom: who is signed in (name, organisation) and an icon button to sign out.
+The four boxes come first, each with an icon and its count. Configuration (Mailboxes, Prompts, Users, Settings) is a quieter group under its title. At the bottom: who is signed in (name, organisation) and an icon button to sign out. For a member of several organisations, the organisation's name is a link to Settings › Your organisations (US-0C).
 
 Below 860 px the boxes are a bar at the bottom of the screen, with a fifth entry, **More**, that leads to a page listing the configuration pages, who is signed in and Sign out.
 
@@ -167,7 +167,7 @@ An empty box says so with an icon and a sentence, and links to Connected account
 
 ### 6.4 Arriving (US-01 to US-04)
 
-Sign-in, sign-up and the invitation page share one layout that fills the window. On the brand's ground: the name or logo, the tagline, and the guarantees with their signs. Beside it: the form, centred, with the language picker in the corner. Sign-up and the invitation ask for a name, shown to other members in place of the address.
+Sign-in, sign-up and the invitation page share one layout that fills the window. On the brand's ground: the name or logo, the tagline, and the guarantees with their signs. Beside it: the form, centred, with the language picker in the corner. Sign-up and the invitation ask for a name, shown to other members in place of the address. An invitation to an address that has an account asks for neither name nor new password (US-0B): the password of the account, or one button for who is signed in with it; signed in with another address, a warning says whom it is for, with the way to sign out.
 
 A brand can add three things to this screen through `brand.json`: a byline next to the name, a credit under the form, whose words may link (`creditLinks`, a map of the text of each link to its address), and a statement that the installation and its AI are hosted in Europe.
 
@@ -191,11 +191,12 @@ Once connected, **Connected accounts** is a table: mailbox, folder watched, last
 
 A destructive action at rest is a red icon button. It is always confirmed in a dialog whose red button says what will happen.
 
-### 6.7 Settings (US-60 to US-65)
+### 6.7 Settings (US-60 to US-69, US-0C to US-0E)
 
 One tab per audience, each with its own address.
 
 - **You:** name and signature, with one Save; password, display and deleting one's account, each in a card of its own. Display holds the language and light or dark, each as radios on one line that apply at once; light or dark is not offered when the brand forces one.
+- **Your organisations:** a table of them, with what one is in each and *Work here* on the others; starting another, where sign-up is open; leaving the one worked in, in red, for a member of several.
 - **Organisation** (administrators): its name, and deleting it.
 - **AI & privacy:** the model and the key, beside when the AI writes with what it is sent then; then the guarantees as five titled points with their signs, and the one setting that is the user's part.
 
