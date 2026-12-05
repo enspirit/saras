@@ -24,13 +24,17 @@
     "resetNotByEmail": "This server sends no email: ask an administrator for a link to a new password."
   },
   "invitation": {
-    "invalid": "Invalid or expired invitation. Ask your administrator for a new one."
+    "invalid": "Invalid or expired invitation. Ask your administrator for a new one.",
+    "forAnother": "This invitation is for another address than the one you are signed in with."
   },
   "members": {
     "notFound": "User not found.",
     "cannotDeleteSelf": "Your own account is deleted from your settings.",
     "invalidRole": "Invalid role.",
-    "lastAdmin": "At least one administrator must remain."
+    "lastAdmin": "At least one administrator must remain.",
+    "memberElsewhere": "This person is also a member of another organisation: only they can reset their own access.",
+    "alreadyMember": "This person is already a member of the organisation.",
+    "onlyOrganization": "This is your only organisation: to leave it, delete your account."
   },
   "settings": {
     "invalidModel": "Invalid model: expected \"provider/model\"."
@@ -104,6 +108,7 @@
   },
   "organization": {
     "nameMismatch": "This is not the name of the organisation.",
+    "notFound": "Organisation not found.",
     "invalidWriting": "Unknown way of preparing replies."
   },
   "assist": {

@@ -1,10 +1,11 @@
 # Each a seed of software/storage, by its name. `test/base` is arrived at
-# through the API (backgrounds/base.ts), then flushed; the two others inherit it.
+# through the API (backgrounds/base.ts), then flushed; the others inherit it.
 
 description: |
   The states a case starts from: Atelier Nord, an organisation of three members with a shared
   mailbox, fetched, not fetched yet, or not connected; and Bureau Sud, another organisation,
-  which must learn nothing of it. Everything a case makes is numbered from 5001.
+  which must learn nothing of it, but where somebody is a member of both. Everything a case
+  makes is numbered from 5001.
 
 backgrounds:
   - name: test/base
@@ -69,6 +70,42 @@ backgrounds:
       The same as `test/proposals-waiting`, with a model that no provider of which
       keeps nothing serves (`nozdr/model`): the stand-in refuses it, as OpenRouter
       does.
+
+  - name: test/password-changed
+    description: >-
+      The same as `test/base`, and the password of the mailbox was changed since
+      Atelier Nord connected it: the credentials the organisation holds are
+      refused by its servers, and nobody renewed them.
+
+  - name: test/held-by-the-younger
+    description: >-
+      The same as `test/unfetched`, but for who holds the mailbox of the stack
+      (1001): Bureau Sud, the younger of the two organisations, which otto
+      connected and shares, with credentials that work. Atelier Nord has none.
+
+  - name: test/held-out-of-reach
+    description: >-
+      The same as `test/held-by-the-younger`, with credentials that cannot be
+      tried: the same server and the same user, at a port where nothing listens.
+
+  - name: test/held-under-another-user
+    description: >-
+      The same as `test/held-by-the-younger`, with credentials that name another
+      user of the same server, whom it does not know: what Bureau Sud holds under
+      the address is not the mailbox the stack opens to `testuser`.
+
+  - name: test/in-several
+    description: >-
+      The same as `test/base`, with people who are of both organisations: milo
+      is also a member of Bureau Sud, and otto of Atelier Nord, neither an
+      administrator there, and each still acts in the organisation they were a
+      member of first; nora, whom Atelier Nord invited, has an account (`invited`,
+      1005), a member of Bureau Sud.
+
+  - name: test/last-in-the-other
+    description: >-
+      The same as `test/in-several`, and milo last acted in Bureau Sud, on a
+      browser he has since signed out of.
 
   - name: empty
     description: Nobody. No case starts from it yet.

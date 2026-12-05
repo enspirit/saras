@@ -82,11 +82,21 @@ InvitationToRevoke = { id: Int }
 # What an invitation link carries.
 InvitationLink = { token :? String }
 
-# What opening an invitation link tells: who is invited, and where.
-InvitationOpened = { email: String, organization: String }
+# What opening an invitation link tells: who is invited, where, and whether the address is known
+# here, which is to have an account already: it is then signed in with to join.
+InvitationOpened = { email: String, organization: String, known: Bool }
 
 # What the invited person gives to join.
 InvitationAccepted = { token: String, password: String, name :? String, language :? String }
+
+# The invitation link, as somebody who has an account joins with it: no password is chosen.
+InvitationJoined = { token: String }
+
+# The organisation somebody who has an account starts: its name, or none.
+OrganizationStarted = { name :? String }
+
+# An organisation, named by its number.
+OrganizationNamed = { id: Int }
 
 # A link to choose a new password, as an administrator is given it for a member.
 PasswordResetLink = { link: String, validMinutes: Int }
@@ -105,14 +115,20 @@ Writing = String(w | w == 'none' || w == 'draft' || w == 'mailbox')
 
 # The organisation as one of its members sees it: its model and whether it has
 # a key are told to its administrators only.
-Organization = { name: String, writing: Writing, skipAutomated: Bool, model :? String, hasKey :? Bool }
+Organization = { id: Int, name: String, writing: Writing, skipAutomated: Bool, model :? String, hasKey :? Bool }
 
-# What a signed-in member is told about themselves, their organisation and this server.
+# One of the organisations a person is a member of, as they are told it: its number, its name,
+# and what they are there.
+OrganizationOfMine = { id: Int, name: String, role: Role }
+
+# What a signed-in member is told about themselves, the organisation their browser acts in,
+# those they are a member of, and this server.
 Profile = {
   email: String,
   name: String,
   organization: Organization,
   role: Role,
+  organizations: [OrganizationOfMine],
   language: String,
   signature: String,
   model: String,

@@ -23,7 +23,7 @@ Until now an address was connected once per organisation and per way of reaching
 
 ## Consequences
 
-- A mailbox held by the wrong organisation is released by that organisation (**DisconnectMailbox**), or by the operator, until the contest of the brief exists: working credentials would then win over refused ones.
+- A mailbox held by the wrong organisation is released by that organisation (**DisconnectMailbox**), or by the operator, where it does not pass to who contests it ([decision 0032](0032-a-contested-mailbox-passes-to-who-proves-it.md)).
 - A member who cannot see a colleague's own mailbox is told the same when they ask for its address: connected, here or in another organisation.
 - While an upgrade is under way, a server of the version before looks for the address in its own organisation only, meets the index, and answers `500` where `409` is due.
 - An operator who upgrades a database holding an address twice sees the server stop at start, naming the migration. One of the two mailboxes is to be disconnected first.

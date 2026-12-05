@@ -98,15 +98,15 @@ Each variable of [the state](../../tests/operations/specification/) (the `state.
 | Writing | When a proposal is written for an email to handle: on demand (`none`), at fetch (`draft`), at fetch and filed in the mailbox's drafts (`mailbox`). | Backend | Members | `organizations.automation`; `Organization.writing` in `shared/` |
 | Automated mail first | Whether plainly automated mail is set aside by rule before anything else. | Backend | Members | `organizations.skip_automated` |
 | Organisation's AI | Its model and its own key, the same for every member. | Backend | Administrators (key: presence only) | `organizations.model`, `.openrouter_key_enc` |
-| Member | A person: address, name, password; and their membership of an organisation, with their role in it ([decision 0031](../../doc/decisions/0031-a-session-says-which-organisation-it-acts-in.md)). Each person has one membership so far. | Backend | Administrators, the member | `users.*`, `memberships` (`users.org_id` and `.role` are still written, for a server of the version before, and no longer read); `session.me` in the frontend |
+| Member | A person: address, name, password; and their membership of an organisation, with their role in it ([decision 0031](../../doc/decisions/0031-a-session-says-which-organisation-it-acts-in.md)). An administrator acts on the membership, not on the person ([decision 0033](../../doc/decisions/0033-an-administrator-acts-on-a-membership.md)). | Backend | Administrators, the member | `users.*`, `memberships`, which alone says who is a member of what ([decision 0034](../../doc/decisions/0034-a-person-says-no-organisation.md)); `session.me` in the frontend |
 | Member's settings | Language, signature. | Backend (language also Frontend) | The member | `users.language`, `.signature` (`.model` and `.openrouter_key_enc` remain from before and are no longer read); `localStorage` (language) |
 | Second factor | The secret a member's authenticator app shares with the server, the last code step accepted, and their recovery codes. | Backend | The member (at set-up only) | `users.totp_secret_enc` (sealed), `.totp_last_step`, `.recovery_codes_json` (hashes) |
 | Sign-in in progress | That a password was accepted and a second factor is awaited, for ten minutes. | Backend | Frontend | `sign_ins_in_progress`; the `signin` cookie |
 | Password reset | A pending right to choose a new password, for an hour. | Backend | Whoever holds the link | `password_resets` (the token as a hash only) |
-| Session | That a browser is signed in as a person, in which organisation it acts, until when. | Backend | Frontend | `sessions`; the `sid` cookie |
+| Session | That a browser is signed in as a person, in which of their organisations it acts, until when: the person chooses it, and signs in where they last did ([decision 0035](../../doc/decisions/0035-a-browser-acts-in-one-organisation-at-a-time.md)). | Backend | Frontend | `sessions`; `memberships.acted_at`; the `sid` cookie |
 | Attempt count | Wrong guesses of a password or an invitation token from one origin, in the last fifteen minutes. | Backend | Visitors (as a refusal) | in memory (`World.attempts`) |
 | Invitation | A pending right to join an organisation with a role, until a date. | Backend | Administrators, the invited person | `invitations` (the token as a hash only) |
-| Mailbox | A connected address, once on the installation ([decision 0030](../../doc/decisions/0030-a-mailbox-is-connected-once-on-the-installation.md)): kind, personal or shared, who manages it, its credentials. | Backend | Members who may use it | `accounts.*` (credentials sealed) |
+| Mailbox | A connected address, once on the installation ([decision 0030](../../doc/decisions/0030-a-mailbox-is-connected-once-on-the-installation.md)), which passes to who contests it with a better claim ([decision 0032](../../doc/decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md)): kind, personal or shared, who manages it, its credentials. | Backend | Members who may use it | `accounts.*` (credentials sealed) |
 | Watched folder | The one folder of a mailbox that is fetched. | Backend | Members who may use it | `accounts.folder`, `.folder_name` |
 | Fetch state | When a mailbox was last fetched and what went wrong. | Backend | Members who may use it | `accounts.last_sync_at`, `.last_error` |
 | Email | A received message as saras keeps it: who, what, when, its text and its HTML when it has one; the text and the HTML erased past retention. Of a file attached, its name, type and size. | Backend | Members who may use its mailbox | `emails.*` |
@@ -130,7 +130,7 @@ What a predicate or a function of the specification names, and where the code de
 
 | Notion | Definition | Where it lives |
 | --- | --- | --- |
-| May use a mailbox | It is in the organisation the member acts in, and is theirs or shared. | `mayUse` (a SQL condition), `mailboxFor`, `emailFor` in `state/` |
+| May use a mailbox | It is in the organisation the member acts in, and is theirs or shared. | `mayUse` (a SQL condition), `mailboxFor`, `emailFor` in `state/`; `uses` in `computations/contest.ts`, of a mailbox at hand |
 | Manages a mailbox | Shared: the member is an administrator. Personal: it is theirs. | `manages` in `computations/mailboxes.ts` |
 | Box | To reply = `needs_reply`; Solved = `no_reply`; Answered = `sent`; Archive = `ignored`. | `BOXES` in `shared/email.ts`; `computations/boxes.ts` counts by it |
 | Sign-up is open | The operator allows it, or no account exists yet. | `signUpIsOpen` in `computations/access.ts` |

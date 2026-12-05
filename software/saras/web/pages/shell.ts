@@ -73,7 +73,7 @@ export function shell(content: Child): void {
       pages: { title: t('nav.configuration'), items: pages.map((p) => item(p.path, t(p.label), p.icon)) },
       // On a phone the boxes fill the bar: this entry leads to everything else.
       more: { href: '#/more', label: t('nav.more'), icon: 'settings', current: current === 'more' || pages.some((p) => p.path === current) },
-      user: { name: called(me().name, me().email), organization: me().organization.name },
+      user: { name: called(me().name, me().email), organization: me().organization.name, choose: me().organizations.length > 1 ? '#/settings/organisations' : undefined },
       logout: signOutButton({ variant: 'ghost', icon: 'log-out', iconOnly: true }),
     }, content),
   );

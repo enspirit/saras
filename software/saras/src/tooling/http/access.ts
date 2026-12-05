@@ -11,9 +11,13 @@ import { deleteOrganization } from '../../domain/access/delete-organization.ts';
 import { deleteOwnAccount } from '../../domain/access/delete-own-account.ts';
 import { giveSecondFactor } from '../../domain/access/give-second-factor.ts';
 import { requestPasswordReset } from '../../domain/access/request-password-reset.ts';
+import { chooseOrganization } from '../../domain/access/choose-organization.ts';
+import { joinOrganization } from '../../domain/access/join-organization.ts';
+import { leaveOrganization } from '../../domain/access/leave-organization.ts';
 import { checkPasswordReset, resetPassword } from '../../domain/access/reset-password.ts';
 import { signIn } from '../../domain/access/sign-in.ts';
 import { signOut } from '../../domain/access/sign-out.ts';
+import { startOrganization } from '../../domain/access/start-organization.ts';
 import { whatVisitorsAreTold } from '../../domain/observations/profile.ts';
 import { actorOf, done, originOf } from './route.ts';
 import type { Handle, Http, Route } from './route.ts';
@@ -79,6 +83,27 @@ const dissolve: Handle = async (http, req, res) => {
   done(res);
 };
 
+// What a person does of their memberships: each is given as the specification says, and acts on the session that asks.
+const joinWithAccount: Handle<{ token: string }> = async ({ world }, req, res, { token }) => {
+  await joinOrganization(world, originOf(req), actorOf(req), req.user.sid, token);
+  res.status(201).json({ ok: true });
+};
+
+const start: Handle<{ name?: string }> = async ({ world }, req, res, { name }) => {
+  await startOrganization(world, actorOf(req), req.user.sid, name);
+  res.status(201).json({ ok: true });
+};
+
+const choose: Handle<{ id: number }> = async ({ world }, req, res, { id }) => {
+  await chooseOrganization(world, actorOf(req), req.user.sid, id);
+  done(res);
+};
+
+const leaveOne: Handle<{ password?: string }> = async ({ world }, req, res, given) => {
+  await leaveOrganization(world, originOf(req), actorOf(req), req.user.sid, given);
+  done(res);
+};
+
 export const ACCESS: Route[] = [
   { method: 'get', path: '/public', handle: tellVisitors, for: 'visitors' },
   { method: 'post', path: '/auth/signup', handle: signUp, for: 'visitors' },
@@ -92,5 +117,9 @@ export const ACCESS: Route[] = [
   { method: 'post', path: '/auth/logout', handle: logOut },
   { method: 'put', path: '/auth/password', handle: newPassword },
   { method: 'delete', path: '/me', handle: leave },
+  { operation: 'JoinOrganization', handle: joinWithAccount },
+  { operation: 'StartOrganization', handle: start },
+  { operation: 'ChooseOrganization', handle: choose },
+  { operation: 'LeaveOrganization', handle: leaveOne },
   { method: 'delete', path: '/organization', handle: dissolve },
 ];

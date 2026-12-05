@@ -16,8 +16,8 @@ export interface AppShellOptions {
   pages: { title: string; items: NavEntry[] };
   /** On a small screen, the entry that leads to everything that is not a box. */
   more: NavEntry;
-  /** Who is signed in, and in which organisation. */
-  user: { name: string; organization: string };
+  /** Who is signed in, and in which organisation; `choose` leads to where they choose another, when they are a member of several. */
+  user: { name: string; organization: string; choose?: string };
   /** The sign-out button. */
   logout: Child;
 }
@@ -35,7 +35,7 @@ export function AppShell({ brand, boxes, boards, pages, more, user, logout }: Ap
       minorGroup(boards),
       minorGroup({ title: pages.title, items: pages.items.map(NavItem) }),
       h('div', { class: 'shell__foot' },
-        h('div', { class: 'shell__user' }, Avatar(user.name, { size: 'small' }), h('div', { class: 'shell__who' }, h('span', { class: 'shell__name' }, user.name), h('span', { class: 'shell__org' }, user.organization)), logout),
+        h('div', { class: 'shell__user' }, Avatar(user.name, { size: 'small' }), h('div', { class: 'shell__who' }, h('span', { class: 'shell__name' }, user.name), user.choose ? h('a', { class: 'shell__org', href: user.choose }, user.organization) : h('span', { class: 'shell__org' }, user.organization)), logout),
       ),
     ),
     h('main', { class: 'shell__main' }, content),

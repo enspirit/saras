@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LOCK_OUT_MS, addressIsFree, isAdministrator, isAnAddress, isLockedOut, mayDeleteMember, mayLeave, mayOpenAccount, namesTheOrganization, mayRemoveAdministratorRole, maySignUp, opensNewWindow, organizationNameFor, roleInvitedAs, signUpIsOpen } from '../../src/domain/computations/access.ts';
 import { addressGiven, addressesGiven, clipped, languageGiven } from '../../src/domain/computations/given.ts';
-import { addressIsNotConnected, answersSignIn, connectsAsShared, mayShareMailbox, notLetIn, isRenewedByPassword, isSameMailbox, withNewPassword, folderAmong, manages, mayManage, portGiven, rememberedSignIn, serversGiven, signInRemembered } from '../../src/domain/computations/mailboxes.ts';
+import { answersSignIn, connectsAsShared, mayShareMailbox, notLetIn, isRenewedByPassword, isSameMailbox, withNewPassword, folderAmong, manages, mayManage, portGiven, rememberedSignIn, serversGiven, signInRemembered } from '../../src/domain/computations/mailboxes.ts';
 import { promptContent } from '../../src/domain/computations/prompts.ts';
 import { modelGiven, writingGiven } from '../../src/domain/computations/settings.ts';
 import { mayBeSortedAgain } from '../../src/domain/computations/sorting.ts';
@@ -165,9 +165,7 @@ test('a sign-in at the mail host is answered once, for the same host, with our s
   assert.equal(outcome(answersSignIn(signInRemembered(null), 'google', '')), 'gone: oauth.expired', 'nothing remembered answers nothing');
 });
 
-test('an address is connected once; access to it is renewed, for that very mailbox', () => {
-  assert.equal(outcome(addressIsNotConnected(undefined)), 'ok');
-  assert.equal(outcome(addressIsNotConnected({ id: 3 })), 'conflict: mailboxes.alreadyConnected');
+test('access to a mailbox is renewed, for that very mailbox', () => {
   assert.equal(outcome(isRenewedByPassword({ kind: 'imap' })), 'ok');
   assert.equal(outcome(isRenewedByPassword({ kind: 'google' })), 'invalid: mailboxes.renewAtHost');
   const mailbox = { kind: 'google' as const, email: 'alex@acme.example' };

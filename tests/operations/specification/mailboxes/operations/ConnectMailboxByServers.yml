@@ -4,8 +4,16 @@ entry: POST /api/mailboxes/imap
 description: >-
   A member connects a mailbox to their organisation by naming its mail servers
   and giving its password. An address is connected once on the installation,
-  however it is reached: it is refused when anybody has it, in any organisation,
-  and only once its password was seen to work.
+  however it is reached. One the requester may already use is refused: it is
+  renewed, not connected again. One that somebody else holds is contested, when
+  the requester was let in to the very mailbox that is held, at the same incoming
+  server and as the same user: the credentials held are then tried. Refused there,
+  the mailbox passes to the requester's organisation; working, it does when that
+  organisation is the older of the two; and when they cannot be tried, nothing
+  changes hands. A mailbox that passes is disconnected where it was, with all that
+  was kept from it, and connected anew: who held it is not told by whom. Every
+  other requester is refused, and all of them only once their password was seen
+  to work.
 input: MailboxByServers
 output: MailboxConnected
 # A member is told with the number of mailboxes they connected.
@@ -13,7 +21,9 @@ output: MailboxConnected
 DomPre:
   - (x) the requester may use no mailbox at this address: >-
       !any(mailboxes, m ~> m.email == lower(trim(input.email)))
-  - (+) nor has anybody else connected it, in any organisation: "!connectedOutOfSight(lower(trim(input.email)))"
+  # Whether the credentials held work is the mail servers' to say, and how the mailbox is reached
+  # is sealed: nothing decides it of the state, and the cases show each way it goes.
+  - ( ) nor does anybody else hold it who keeps it
 DomPost:
   - (x) it has one: >-
       let made = mailbox(output.id)
@@ -49,6 +59,8 @@ ReqPost:
       let made = mailbox(output.id)
       in emails == old.emails
         && made != null && made.lastSyncAt == null && made.lastError == null && made.todo == 0
+  - (+) the address is connected once on the installation - whoever held it no longer does: >-
+      !connectedOutOfSight(lower(trim(input.email)))
 
 examples:
   - when: an administrator connects a mailbox for the organisation
@@ -94,6 +106,32 @@ examples:
           sharedMailbox(output.id) && manages(output.id)
           && count(seenBy.admin.mailboxes) == 0 && count(seenBy.member.mailboxes) == 0
 
+  - when: another organisation holds it, with a password its servers refuse since
+    given: test/password-changed, as outsider
+    input: { email: me@corp.example, shared: true, username: testuser, password: testpass, imapHost: 127.0.0.1, imapPort: 1143, smtpHost: 127.0.0.1, smtpPort: 1025 }
+    then: 201
+    and:
+      - it passes to their organisation: sharedMailbox(output.id) && manages(output.id)
+      - who held it had emails kept from it, and replies: >-
+          count(old.seenBy.admin.emailsTold) == 20 && any(old.seenBy.admin.emailsTold, e ~> e.replyMode != null)
+      - they see it disconnected, and nothing of what was kept: >-
+          count(seenBy.admin.mailboxes) == 0 && count(seenBy.member.mailboxes) == 0
+          && count(seenBy.admin.emailsTold) == 0 && count(seenBy.member.emailsTold) == 0
+      - (+) what was kept from it is erased, not handed over: >-
+          count(emailsKept) == 0 && count(proposalsKept) == 0 && count(repliesKept) == 0
+      - their members, prompts, attributes and boards stay: >-
+          seenBy.admin.members == old.seenBy.admin.members && seenBy.admin.prompts == old.seenBy.admin.prompts
+          && seenBy.admin.attributes == old.seenBy.admin.attributes && count(seenBy.admin.boards) == count(old.seenBy.admin.boards)
+
+  - when: a younger organisation holds it, with credentials that work too
+    given: test/held-by-the-younger, as admin
+    input: { email: me@corp.example, shared: true, username: testuser, password: testpass, imapHost: 127.0.0.1, imapPort: 1143, smtpHost: 127.0.0.1, smtpPort: 1025 }
+    then: 201
+    and:
+      - it passes to the older organisation, for every member of it: >-
+          manages(output.id) && seenBy.member.sharedMailbox(output.id)
+      - the younger sees it disconnected: count(seenBy.outsider.mailboxes) == 0
+
 counterexamples:
   - when: the address is already connected in the organisation, by its servers
     for: the requester may use no mailbox at this address
@@ -107,9 +145,27 @@ counterexamples:
     input: { email: ME@CORP.EXAMPLE, username: testuser, password: testpass, imapHost: 127.0.0.1, imapPort: 1143, smtpHost: 127.0.0.1, smtpPort: 1025 }
     then: 409 mailboxes.alreadyConnected
 
-  - when: the address is connected in another organisation, which the requester sees nothing of
-    for: nor has anybody else connected it, in any organisation
+  - when: the requester may use it, and its password is refused since - it is renewed, not connected again
+    for: the requester may use no mailbox at this address
+    given: test/password-changed, as admin
+    input: { email: me@corp.example, shared: true, username: testuser, password: testpass, imapHost: 127.0.0.1, imapPort: 1143, smtpHost: 127.0.0.1, smtpPort: 1025 }
+    then: 409 mailboxes.alreadyConnected
+
+  - when: an older organisation holds it, with credentials that work
+    for: nor does anybody else hold it who keeps it
     given: test/base, as outsider
+    input: { email: me@corp.example, shared: true, username: testuser, password: testpass, imapHost: 127.0.0.1, imapPort: 1143, smtpHost: 127.0.0.1, smtpPort: 1025 }
+    then: 409 mailboxes.alreadyConnected
+
+  - when: the credentials held cannot be tried, though the requester's organisation is the older
+    for: nor does anybody else hold it who keeps it
+    given: test/held-out-of-reach, as admin
+    input: { email: me@corp.example, shared: true, username: testuser, password: testpass, imapHost: 127.0.0.1, imapPort: 1143, smtpHost: 127.0.0.1, smtpPort: 1025 }
+    then: 409 mailboxes.alreadyConnected
+
+  - when: what is held under this address is another user's mailbox, though the requester's organisation is the older
+    for: nor does anybody else hold it who keeps it
+    given: test/held-under-another-user, as admin
     input: { email: me@corp.example, shared: true, username: testuser, password: testpass, imapHost: 127.0.0.1, imapPort: 1143, smtpHost: 127.0.0.1, smtpPort: 1025 }
     then: 409 mailboxes.alreadyConnected
 

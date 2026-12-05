@@ -17,7 +17,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 
 | Area | Stories |
 | --- | --- |
-| [A. Access and organisation](#a-access-and-organisation) | US-01 – US-09, US-0A |
+| [A. Access and organisation](#a-access-and-organisation) | US-01 – US-09, US-0A – US-0E |
 | [J. Boards and attributes](#j-boards) | US-90 – US-97 |
 | [B. Mailboxes](#b-mailboxes) | US-10 – US-18 |
 | [C. Sorting and the four boxes](#c-sorting-and-the-four-boxes) | US-20 – US-27 |
@@ -37,7 +37,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - Signing up creates the organisation and makes me its administrator.
 - I may give my name, which the other members then see in place of my address.
 - An empty installation always accepts its first sign-up, and says so on the sign-in page; afterwards sign-up is open only if the operator allows it (`ALLOW_SIGNUP`).
-- The password has at least 10 characters. An address has one account, in one organisation.
+- The password has at least 10 characters. An address has one account, whatever the number of organisations it is a member of: somebody who has one starts another organisation from their settings (US-0D).
 - One default prompt is created in my language (US-51), and I am taken through getting started (US-08), which begins with connecting a mailbox.
 
 ### US-08 — Be taken through getting started
@@ -53,6 +53,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 
 - Wrong credentials give one message that does not say which of the two is wrong; repeated attempts are rate-limited.
 - A lost session returns to the sign-in page from any screen.
+- A member of several organisations arrives in the one they last chose to work in (US-0C).
 - When sign-up is closed, the page tells newcomers to ask their administrator for an invitation.
 - There is no password reset and no two-factor authentication (known limitation).
 
@@ -70,6 +71,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 
 - **Forgot your password?** on the sign-in page. Where the server has outgoing mail of its own (`SMTP_URL`, `MAIL_FROM`), I give my address and am sent a link; the page says the same whether the address has an account or not.
 - Where it has none, the page tells me to ask an administrator, who creates the link from **Users** (key button) and hands it to me.
+- An administrator creates no link for somebody who is also a member of another organisation: their password opens more than this one, and only they replace it.
 - The link is good once, for an hour. Choosing the new password signs me out everywhere; I then sign in with it, second factor included where required.
 - On every password field of the sign-in, sign-up, invitation and new-password pages, an eye shows what I typed.
 
@@ -79,7 +81,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - I enter an address and a role (User or Administrator) and get a one-time link, valid for `INVITATION_DAYS` days (7 by default).
 - The link is shown once, with a Copy button; I pass it on myself, because saras has no outgoing mailbox of its own.
 - Only a hash of the link is stored. Inviting the same address again invalidates the earlier link.
-- An address that already has an account cannot be invited.
+- A member of my organisation cannot be invited again. Somebody who has an account in another organisation is invited as anyone else, and joins with it (US-0B): nothing tells me which of the two it is.
 
 ### US-04 — Accept an invitation
 **As** an invited person, **I want** to open my link, give my name and choose a password, **so that** joining takes a few seconds.
@@ -87,6 +89,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - The page names the organisation and shows my address, which I cannot change.
 - An invalid or expired link says so and offers the way to the sign-in page.
 - After accepting I am signed in, on **Mailboxes**, and the token is gone from the address bar.
+- If my address already has an account, I am asked for no name and no password: I join with the account I have (US-0B).
 
 ### US-05 — Follow and revoke pending invitations
 **As** an administrator, **I want** to see the invitations that were not accepted yet, with their role and expiry, and revoke one, **so that** no forgotten link stays usable.
@@ -100,12 +103,42 @@ How the screens are designed and built is in [the design document](4-design.md).
 - Each member is listed with their role, the date they joined and the number of personal mailboxes they connected.
 - At least one administrator always remains; removing my own role takes effect immediately.
 
-### US-07 — Delete a member
-**As** an administrator, **I want** to delete a member's account, **so that** someone who left no longer has access.
+### US-07 — Remove a member
+**As** an administrator, **I want** to remove a member from my organisation, **so that** someone who left no longer has access.
 
 - A confirmation states the consequences: their personal mailboxes, emails and replies stored in saras are erased; the mailboxes themselves are untouched.
 - The prompts and the shared mailboxes they created stay with the organisation.
-- I cannot delete my own account from the list of users: that is done from my settings (US-68).
+- Somebody who is a member of other organisations stays one there, with their account, their password and what they have there. Somebody who was a member of mine alone has no account left.
+- I cannot remove myself from the list of users: I leave from my settings (US-0E), or delete my account there (US-68).
+
+### US-0B — Join an organisation with the account I have
+**As** somebody who has an account and is invited to another organisation, **I want** to join it with that account, **so that** I keep one address and one password.
+
+- The invitation page names the organisation and my address, and asks for my password where I am not signed in: no name, no new password.
+- Signed in with that address already, one button joins. Signed in with another, the page says whom the invitation is for and offers to sign out.
+- Once joined I work in the new organisation at once, with the role the invitation gives, and the link is spent.
+
+### US-0C — Work in several organisations
+**As** a member of several organisations, **I want** to choose the one I work in, **so that** I see one team's mail at a time and never mix them.
+
+- **Settings → Your organisations** lists them, with what I am in each, and **Work here** on the others. The name under mine, at the bottom of the menu, leads there.
+- What I see and what I may do are those of the organisation I work in: its boxes, its boards, its mailboxes, its prompts, its users.
+- The choice is this browser's: another browser of mine stays where it was. When I sign in, I arrive where I last chose to work.
+- My name, my language, my signature, my password and my second factor are mine, the same in each.
+
+### US-0D — Start another organisation
+**As** somebody who has an account, **I want** to start another organisation, **so that** a second team of mine has its own space without a second address.
+
+- In **Settings → Your organisations**, where the operator leaves sign-up open (`ALLOW_SIGNUP`): its name, and I am its administrator.
+- It starts as any new organisation does, with its default prompt (US-51), and I am taken through getting started (US-08).
+
+### US-0E — Leave an organisation
+**As** a member of several organisations, **I want** to leave one, **so that** I no longer have access I do not need.
+
+- In **Settings → Your organisations**, for the one I work in: my password, then a confirmation.
+- My personal mailboxes there are disconnected and what saras kept from them is erased; the prompts I created and the shared mailboxes I connected stay with the organisation, as when an account is deleted (US-68).
+- Its last administrator cannot leave it, and nobody leaves their only organisation: that is deleting one's account (US-68).
+- I go on in another of my organisations; my other browsers that worked in the one I left are signed out.
 
 ---
 
@@ -119,7 +152,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - saras looks up who hosts my address's domain. When it is Google or Microsoft, I am pointed to signing in there (US-11, US-12), or told that my usual password will probably be refused when that is not set up.
 - Changing a port sets "Direct TLS" accordingly (993 / 465 direct; otherwise STARTTLS, which is then required).
 - The connection is tested before anything is saved; a failure shows the server's own message. When direct TLS was asked of a port that starts in clear (587, 143), it says so instead, and what to untick.
-- The password is stored encrypted. An address is connected once, whatever the organisation and however it is reached: connecting it again is refused, here or in another organisation (see US-17 to renew its access).
+- The password is stored encrypted. An address is connected once, whatever the organisation and however it is reached: connecting it again is refused, here or in another organisation (see US-17 to renew its access). One that somebody else holds passes to me when I was let in to that very mailbox and their access to it is refused, or works while my organisation is the older: it is then disconnected where it was, with what was kept from it ([decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md)).
 
 ### US-11 — Connect Gmail / Google Workspace
 **As** a member, **I want** to connect my Google mailbox by granting access at Google, **so that** I never type its password into saras.
@@ -416,12 +449,14 @@ How the screens are designed and built is in [the design document](4-design.md).
 - My personal mailboxes are disconnected and what saras kept from them is erased; the mailboxes themselves are not touched.
 - The prompts I created and the shared mailboxes I connected stay with the organisation, in the hands of its longest-standing other administrator.
 - The organisation's last administrator cannot: they first appoint another, or delete the organisation (US-69).
+- A member of several organisations leaves all of them at once this way, and none may be left without an administrator. To leave one only: US-0E.
 
 ### US-69 — Delete the organisation
 **As** an administrator, **I want** to delete my organisation, **so that** nothing of ours is left in saras when we stop using it.
 
 - In **Settings → Organisation**: the organisation's name typed in full and my password, then a confirmation.
-- Every member's account, every mailbox connection, the prompts and everything saras kept are erased; every member is signed out. The mailboxes themselves are not touched.
+- Every mailbox connection, the prompts and everything saras kept are erased; every member is signed out of it. The mailboxes themselves are not touched.
+- The account of a member goes with it, unless they are a member of another organisation: they then keep it, and what they have there.
 
 ### US-64 — See the privacy guarantees in force
 **As** a member, **I want** to read, in the application, what happens to my emails, **so that** I can trust it — and explain it to a client who asks.

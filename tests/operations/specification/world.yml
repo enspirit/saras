@@ -51,6 +51,15 @@ actors:
     is: Member
     with: { email: milo@atelier.example, password: a-password-for-the-tests }
 
+  # Somebody only where a Background gives her an account (`test/in-several`): everywhere else
+  # the seed holds no session under her token, and she is signed out.
+  - name: invited
+    description: >-
+      Nora, whom Atelier Nord invited, where she has an account already: a
+      member of Bureau Sud, signed in there.
+    is: Member
+    with: { email: nora@atelier.example, password: a-password-for-the-tests, session: the-session-of-nora }
+
   - name: visitor
     description: Nobody is signed in.
     is: Visitor

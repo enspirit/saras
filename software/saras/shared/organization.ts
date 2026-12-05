@@ -14,6 +14,7 @@ export type Writing = (typeof WRITING)[number];
 
 /** The organisation as one of its members sees it. Its model and key are told to administrators only. */
 export interface Organization {
+  id: number;
   name: string;
   writing: Writing;
   /** Whether plainly automated mail is set aside by rule before anything else. */
