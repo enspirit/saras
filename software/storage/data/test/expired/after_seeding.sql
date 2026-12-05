@@ -4,9 +4,9 @@
 
 -- Two sessions of milo: one past its date, one that is still open. Nothing signs in with them:
 -- the suite sees them in the database only.
-INSERT INTO sessions (id, user_id, expires_at)
-VALUES ('expired-one', 1003, now() - interval '1 hour'),
-       ('live-one', 1003, now() + interval '1 day');
+INSERT INTO sessions (id, user_id, org_id, expires_at)
+VALUES ('expired-one', 1003, 1001, now() - interval '1 hour'),
+       ('live-one', 1003, 1001, now() + interval '1 day');
 
 -- The email 1001 was kept since 40 days: past the retention period of the stack (30 days),
 -- so that the software's job erases its text.

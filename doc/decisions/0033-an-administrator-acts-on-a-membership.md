@@ -35,7 +35,7 @@ With two memberships each of these reaches into another organisation: an adminis
 - **The refusal tells an administrator that a member is one of another organisation**, and not which. It is what keeping the two powers costs.
 - A person removed from the organisation `users` says they are of is said to be of their next oldest: a server of the version before then takes them for a member of that one alone.
 - While an upgrade is under way, a server of the version before deletes the person where a membership is to end, takes every member with an organisation, and resets anybody's access: as it did. It matters only once a person has two memberships, which that version cannot give.
-- The two columns, the trigger and `SAYS_THE_OLDEST` go together, in a migration of their own, once no server that writes them is left; `memberships` then joins the seeds ([`software/storage`](../../software/storage/README.md)).
+- The two columns, the trigger and `SAYS_THE_OLDEST` went together, sooner than this record planned: [decision 0034](0034-a-person-says-no-organisation.md).
 
 ## What would reverse it
 
