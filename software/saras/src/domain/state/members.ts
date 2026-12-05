@@ -1,10 +1,7 @@
 // State: the people, their membership of an organisation, and the organisations themselves.
 //
-// Who is a member of which organisation, and with which role, is read from `memberships`, and
-// a person may have several. `users.org_id` and `users.role` still say one, the oldest, where
-// a server of the version before reads it while an upgrade is under way: a person is made
-// there, the database giving them the membership it says (migrations 0009, 0010), and the two
-// columns are kept in step here where a membership changes (`SAYS_THE_OLDEST`).
+// Who is a member of which organisation, and with which role, is said by `memberships` alone,
+// and a person may have several: a person says no organisation (migration 0011).
 import { defaultPrompts } from '../prompts/ready-made-prompts.ts';
 import type { Db } from '../../tooling/db.ts';
 import type { MemberRow, MembershipRow, Role, UserRow } from '../model/member.ts';
@@ -38,15 +35,14 @@ export async function addOrganization(db: Db, organization: { name: string; skip
   return created!.id;
 }
 
+/** That a person is a member of an organisation, with a role. */
+export const addMembership = async (db: Db, memberId: number, organizationId: number, role: Role): Promise<void> =>
+  void (await db.run('INSERT INTO memberships (user_id, org_id, role) VALUES ($1, $2, $3)', [memberId, organizationId, role]));
+
+/** A person, and their membership of the organisation they are made in: within one transaction, a person being a member of one at least. */
 export async function addMember(db: Db, member: { organizationId: number; address: string; passwordHash: string; role: Role; language: string; name: string }): Promise<number> {
-  const created = await db.one<{ id: number }>('INSERT INTO users (org_id, email, password_hash, role, language, name) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id', [
-    member.organizationId,
-    member.address,
-    member.passwordHash,
-    member.role,
-    member.language,
-    member.name,
-  ]);
+  const created = await db.one<{ id: number }>('INSERT INTO users (email, password_hash, language, name) VALUES ($1, $2, $3, $4) RETURNING id', [member.address, member.passwordHash, member.language, member.name]);
+  await addMembership(db, created!.id, member.organizationId, member.role);
   return created!.id;
 }
 
@@ -63,16 +59,9 @@ export async function addFirstPrompt(db: Db, organizationId: number, memberId: n
 export const membershipsOf = (db: Db, memberId: number): Promise<MembershipRow[]> =>
   db.query<MembershipRow>('SELECT * FROM memberships WHERE user_id = $1 ORDER BY created_at, org_id', [memberId]);
 
-/** `users.org_id` and `users.role` are made to say the oldest membership of each person, among those `among` gives. */
-const SAYS_THE_OLDEST = (among: string): string => `UPDATE users u SET org_id = m.org_id, role = m.role
-  FROM (SELECT DISTINCT ON (user_id) user_id, org_id, role FROM memberships ${among} ORDER BY user_id, created_at, org_id) m
-  WHERE m.user_id = u.id AND (u.org_id, u.role) IS DISTINCT FROM (m.org_id, m.role)`;
-
 /** The role of a member in an organisation. */
-export async function setRole(db: Db, memberId: number, organizationId: number, role: Role): Promise<void> {
-  await db.run('UPDATE memberships SET role = $1 WHERE user_id = $2 AND org_id = $3', [role, memberId, organizationId]);
-  await db.run(`${SAYS_THE_OLDEST('')} AND u.id = $1`, [memberId]);
-}
+export const setRole = async (db: Db, memberId: number, organizationId: number, role: Role): Promise<void> =>
+  void (await db.run('UPDATE memberships SET role = $1 WHERE user_id = $2 AND org_id = $3', [role, memberId, organizationId]));
 
 export const setPassword = async (db: Db, memberId: number, passwordHash: string): Promise<void> =>
   void (await db.run('UPDATE users SET password_hash = $1 WHERE id = $2', [passwordHash, memberId]));
@@ -100,16 +89,18 @@ export const forgetMember = async (db: Db, memberId: number): Promise<void> => v
  */
 export async function endMembership(db: Db, memberId: number, organizationId: number): Promise<void> {
   for (const theirs of ['accounts', 'boards', 'sessions', 'memberships']) await db.run(`DELETE FROM ${theirs} WHERE user_id = $1 AND org_id = $2`, [memberId, organizationId]);
-  if ((await membershipsOf(db, memberId)).length === 0) return forgetMember(db, memberId);
-  await db.run(`${SAYS_THE_OLDEST('')} AND u.id = $1`, [memberId]);
+  if ((await membershipsOf(db, memberId)).length === 0) await forgetMember(db, memberId);
 }
+
+/** Of the members of an organisation, those who are members of no other. */
+const ITS_OWN = `SELECT m.user_id FROM memberships m WHERE m.org_id = $1 AND NOT EXISTS (SELECT 1 FROM memberships o WHERE o.user_id = m.user_id AND o.org_id <> $1)`;
 
 /**
  * Forgets an organisation; everything saras holds for it goes with it, and of its members
- * those who are members of nothing else. The others are first said to be of another of their
- * organisations, where the database would take with it whoever `users` says is of this one.
+ * those who are members of nothing else, who go first. `on` is a transaction: nobody is left
+ * a member of nothing.
  */
-export async function forgetOrganization(db: Db, organizationId: number): Promise<void> {
-  await db.run(`${SAYS_THE_OLDEST('WHERE org_id <> $1')} AND u.org_id = $1`, [organizationId]);
-  await db.run('DELETE FROM organizations WHERE id = $1', [organizationId]);
+export async function forgetOrganization(on: Db, organizationId: number): Promise<void> {
+  await on.run(`DELETE FROM users WHERE id IN (${ITS_OWN})`, [organizationId]);
+  await on.run('DELETE FROM organizations WHERE id = $1', [organizationId]);
 }

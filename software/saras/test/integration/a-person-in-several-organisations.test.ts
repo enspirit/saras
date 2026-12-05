@@ -31,8 +31,6 @@ const alsoIn = (email: string, organization: string, role = 'user'): Promise<num
   stack.db.run(`INSERT INTO memberships (user_id, org_id, role) SELECT u.id, o.id, $3 FROM users u, organizations o WHERE u.email = $1 AND o.name = $2`, [email, organization, role]);
 const membershipsOf = (email: string): Promise<string[]> =>
   said(`SELECT o.name || ' as ' || m.role AS said FROM memberships m JOIN users u ON u.id = m.user_id JOIN organizations o ON o.id = m.org_id WHERE u.email = $1 ORDER BY o.name`, [email]);
-/** What a server of the version before reads of a person. */
-const usersSays = (email: string): Promise<string[]> => said(`SELECT o.name || ' as ' || u.role AS said FROM users u JOIN organizations o ON o.id = u.org_id WHERE u.email = $1`, [email]);
 const idOf = async (email: string): Promise<number> => (await stack.db.one<{ id: number }>('SELECT id FROM users WHERE email = $1', [email]))!.id;
 const signsIn = (as: ApiClient, email: string) => as('POST', '/auth/login', { email, password: PASSWORD });
 const actsIn = async (as: ApiClient): Promise<string> => { const me = (await as('GET', '/me')).body; return `${me.organization.name} as ${me.role}`; };
@@ -42,7 +40,6 @@ test('a role is of the membership: appointed in one organisation, a person is wh
   await alsoIn('bruno@acme.example', 'Other');
   assert.equal((await alice('PUT', `/members/${await idOf('bruno@acme.example')}`, { role: 'admin' })).status, 200);
   assert.deepEqual(await membershipsOf('bruno@acme.example'), ['Acme as admin', 'Other as user']);
-  assert.deepEqual(await usersSays('bruno@acme.example'), ['Acme as admin'], 'the oldest, for a server of the version before');
   assert.equal(await actsIn(bruno), 'Acme as admin');
 });
 
@@ -61,7 +58,6 @@ test('removed from an organisation, a person who is a member of another stays wh
   assert.deepEqual([own.status, shared.status, mine.status], [201, 201, 201]);
   assert.equal((await alice('DELETE', `/members/${await idOf('bruno@acme.example')}`)).status, 200);
   assert.deepEqual(await membershipsOf('bruno@acme.example'), ['Other as user']);
-  assert.deepEqual(await usersSays('bruno@acme.example'), ['Other as user']);
   assert.deepEqual(await said(`SELECT name || (CASE WHEN user_id = $1 THEN ' is alice''s' ELSE '' END) AS said FROM boards WHERE name LIKE '%Bruno%'`, [await idOf('alice@acme.example')]), ['Shared by Bruno is alice\'s']);
   assert.deepEqual(await said(`SELECT email AS said FROM accounts`), [], 'their own mailbox there goes with the membership');
   assert.equal((await bruno('GET', '/me')).status, 401, 'the session that acted there is closed');
@@ -77,10 +73,8 @@ test('the last membership ended, the person is gone', async () => {
 
 test('an organisation that is deleted spares who is a member of another, and takes the others', async () => {
   await alsoIn('yan@other.example', 'Acme');
-  assert.deepEqual(await usersSays('yan@other.example'), ['Other as user']);
   assert.equal((await zoe('DELETE', '/organization', { password: PASSWORD, name: 'Other' })).status, 200);
   assert.deepEqual(await membershipsOf('yan@other.example'), ['Acme as user']);
-  assert.deepEqual(await usersSays('yan@other.example'), ['Acme as user']);
   assert.equal((await yan('GET', '/me')).status, 401, 'signed out of the organisation that went');
   assert.equal((await signsIn(yan, 'yan@other.example')).status, 200);
   assert.equal(await actsIn(yan), 'Acme as user');

@@ -15,6 +15,7 @@ import { aMemberArrangesTheirBoards } from './migrations/0007-a-member-arranges-
 import { aMailboxIsConnectedOnce } from './migrations/0008-a-mailbox-is-connected-once.ts';
 import { aMembershipApartFromThePerson } from './migrations/0009-a-membership-apart-from-the-person.ts';
 import { aPersonMayHaveSeveralMemberships } from './migrations/0010-a-person-may-have-several-memberships.ts';
+import { aPersonSaysNoOrganisation } from './migrations/0011-a-person-says-no-organisation.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -34,4 +35,5 @@ export const MIGRATIONS: Migration[] = [
   aMailboxIsConnectedOnce,
   aMembershipApartFromThePerson,
   aPersonMayHaveSeveralMemberships,
+  aPersonSaysNoOrganisation,
 ];

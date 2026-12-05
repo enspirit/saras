@@ -14,7 +14,8 @@ Written on 2026-12-04, for whoever takes this up without having followed it. Bri
 | 2b. A mailbox connected once | Built | [Decision 0030](decisions/0030-a-mailbox-is-connected-once-on-the-installation.md), migration `0008` |
 | 2a. Person, membership, session | Built: no specification was touched, and all pass | [Decision 0031](decisions/0031-a-session-says-which-organisation-it-acts-in.md), migration `0009` |
 | 3a. The contest for a mailbox | Built, with one condition the plan did not have | [Decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md) |
-| 3b. The two gates | Built: no specification was touched, and all pass. The old columns stay for a release more | [Decision 0033](decisions/0033-an-administrator-acts-on-a-membership.md), migration `0010` |
+| 3b. The two gates | Built: no specification was touched, and all pass | [Decision 0033](decisions/0033-an-administrator-acts-on-a-membership.md), migration `0010` |
+| The old columns, `users.org_id` and `users.role` | Gone, with their trigger, at the product owner's word: a release sooner than planned | [Decision 0034](decisions/0034-a-person-says-no-organisation.md), migration `0011` |
 | 3c, 3d. Several memberships, boards across organisations | Not begun | |
 | 3e. Attributes across organisations | Open: a product question | |
 
@@ -23,7 +24,7 @@ Written on 2026-12-04, for whoever takes this up without having followed it. Bri
 ### To check before this reaches a database that holds something
 
 - **An address held twice.** Migration `0008` fails whole on one, and the server does not start. The QA database was not looked at. What counts them and names none: `SELECT count(*) FROM (SELECT email FROM accounts GROUP BY email HAVING count(*) > 1) twice;`
-- **A server of the version before, on the new schema.** What it writes was stood in for by SQL (`software/saras/test/integration/a-membership-apart-from-the-person.test.ts`); none was run beside a new one.
+- **A server of 2.x, on the new schema.** It cannot make a person there: it names the two columns that are gone, and CreateOrganization and AcceptInvitation answer `500` for as long as it runs beside the new one ([decision 0034](decisions/0034-a-person-says-no-organisation.md)). None was run beside a new one.
 
 ### Open, for the product's owner
 
@@ -41,8 +42,8 @@ Written on 2026-12-04, for whoever takes this up without having followed it. Bri
 
 ### What the next step starts from
 
-- `users.org_id` and `users.role` are still there, and say the person's oldest membership: a person is made there, a trigger giving them the membership it says, everything reads `memberships`, and the server keeps the two in step where a membership changes. Removing the columns and the trigger is a migration of the release after: a server of the version before writes them ([decision 0033](decisions/0033-an-administrator-acts-on-a-membership.md)).
-- `memberships` is in no seed, and joins `data/empty` at that moment ([`software/storage`](../software/storage/README.md), its status).
+- `memberships` alone says who is a member of what, and a session always names the organisation it acts in. A person is made with their membership, in one transaction; when an organisation goes, the server takes those of its members who are members of nothing else.
+- The seeds hold `memberships`: the demo and `test/base` were rebuilt ([`software/storage`](../software/storage/README.md)).
 - No Background holds a person with two memberships: what 3b changed is held by `software/saras/test/integration/a-person-in-several-organisations.test.ts`, which plants one. 3c gives the suite a way to arrive at one.
 
 ## The aim
@@ -192,12 +193,12 @@ Two things were found in building it, which the table does not say. The credenti
 
 ### 3b. Two gates, before anyone has a second membership
 
-Built: [decision 0033](decisions/0033-an-administrator-acts-on-a-membership.md) says it as it is. The two powers over a person's access are kept for a person whose only organisation is the administrator's, and the old columns stay for a release more.
+Built: [decision 0033](decisions/0033-an-administrator-acts-on-a-membership.md) says it as it is. The two powers over a person's access are kept for a person whose only organisation is the administrator's.
 
 - **Administrators act on memberships, not on persons.** DeleteMember ends a membership; the person goes only when it was their last. ResetSecondFactor and CreatePasswordResetLink go, or are kept for a person whose only organisation is the administrator's: otherwise an administrator of one organisation resets a password and enters another.
 - **Deleting an organisation spares its people.** DeleteOrganization removes memberships, and a person only when none is left. DeleteOwnAccount refuses while the person is the last administrator of any of their organisations.
 
-Then the old columns go: `users.org_id` and `users.role`, the trigger, in a migration of their own, once no server of the previous version is left.
+Then the old columns went: `users.org_id` and `users.role`, the trigger, in a migration of their own ([decision 0034](decisions/0034-a-person-says-no-organisation.md)).
 
 ### 3c. Several memberships
 
