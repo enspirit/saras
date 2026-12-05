@@ -2,12 +2,13 @@ name: DeleteOwnAccount
 agent: Member
 entry: DELETE /api/me
 description: >-
-  A member leaves saras: their account is deleted, by themselves.
+  A member leaves saras: their account is deleted, by themselves, and they
+  are a member of no organisation any more.
 input: Leaving
 output: Done
-# Who leaves goes with what is theirs alone: their boards, their sessions, their links. The
-# values of a member attribute are the members, and a reply they handed over is nobody's from
-# then on.
+# Who leaves goes with what is theirs alone, in each of their organisations: their boards, their
+# sessions, their links. The values of a member attribute are the members, and a reply they
+# handed over is nobody's from then on.
 
 # The other administrator of Atelier Nord, who stays, tells who its members are.
 DomPre:
@@ -22,6 +23,7 @@ ReqPre:
   - (x) the member gives their current password: input.password == world.requester.password
   - (x) not the last administrator of the organisation: >-
       !administrator || count(administrators) > 1
+  - ( ) nor of any other organisation they are a member of
 ReqPost:
   - (+) no account is left for their address, in any organisation, and no other is deleted: >-
       !hasAccount(world.requester.email)
@@ -32,12 +34,14 @@ ReqPost:
       let theirs = old.seenBy.coadmin.memberWith(world.requester.email).id in
         count(old.sessionsOf(theirs)) > 0 && count(sessionsOf(theirs)) == 0
   - ( ) a wrong password counts as a wrong guess
-  - ( ) their prompts, shared mailboxes and shared boards pass to the longest-standing other administrator
+  - ( ) in each of their organisations, their prompts, shared mailboxes and shared boards pass to its longest-standing other administrator
   - ( ) their personal mailboxes go with them, with what was stored from them
   - (x) the other members are as they were, and stay signed in: >-
       seenBy.coadmin.members == filter(old.seenBy.coadmin.members, m ~> m.email != world.requester.email)
       && seenBy.coadmin.me == old.seenBy.coadmin.me
-  - (x) what another organisation is told is as it was: seenBy.outsider == old.seenBy.outsider
+  - (x) another organisation has the members it had, but for them, and they are told of themselves what they were: >-
+      seenBy.outsider.members == filter(old.seenBy.outsider.members, m ~> m.email != world.requester.email)
+      && (world.requester.name == 'outsider' || seenBy.outsider.me == old.seenBy.outsider.me)
 
 examples:
   - when: a user leaves
@@ -60,6 +64,15 @@ examples:
           && ids(seenBy.coadmin.mailboxesTold) == [1001]
           && ids(seenBy.coadmin.boardsTold) == [1001]
       - the emails kept from the shared mailbox are still there: seenBy.coadmin.emails == old.seenBy.coadmin.emails
+
+  - when: milo, a member of both organisations, leaves
+    given: test/in-several, as member
+    input: "{ password: world.password }"
+    then: 200
+    and:
+      - he was a member of Bureau Sud, and is no more: >-
+          old.seenBy.outsider.memberWith('milo@atelier.example') != null
+          && seenBy.outsider.memberWith('milo@atelier.example') == null
 
 counterexamples:
   - when: the password given is not theirs

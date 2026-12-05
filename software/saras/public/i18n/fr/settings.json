@@ -39,7 +39,7 @@
   "changePassword": "Changer le mot de passe",
   "passwordChanged": "Mot de passe changé. Vos autres sessions ont été fermées.",
   "deleteAccountTitle": "Supprimer mon compte",
-  "deleteAccountText": "Vos boîtes personnelles sont déconnectées et ce que saras en avait conservé est effacé ; les boîtes elles-mêmes ne sont pas touchées. Les prompts que vous avez créés et les boîtes partagées que vous avez connectées restent à l’organisation.",
+  "deleteAccountText": "Vous quittez chaque organisation dont vous êtes membre. Vos boîtes personnelles sont déconnectées et ce que saras en avait conservé est effacé ; les boîtes elles-mêmes ne sont pas touchées. Les prompts que vous avez créés et les boîtes partagées que vous avez connectées restent à leur organisation.",
   "deleteAccount": "Supprimer mon compte",
   "confirmDeleteAccount": "Supprimer votre compte {email} ? Cette action est définitive.",
   "accountDeleted": "Votre compte a été supprimé.",

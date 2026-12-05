@@ -1,8 +1,9 @@
 // DeleteOrganization — an administrator deletes the organisation and all saras holds for it.
 //
 //   DomPre   an organisation
-//   DomPost  it is gone, with its members and their sessions, its invitations, its prompts,
-//            its mailboxes and the emails, proposals and replies kept from them
+//   DomPost  it is gone, with its memberships and the sessions that act in it, its invitations,
+//            its prompts, its mailboxes and the emails, proposals and replies kept from them
+//            a member of it who is a member of nothing else is gone too; the others are spared
 //   ReqPre   the origin is not locked out
 //            the member is an administrator
 //            the member gives their current password
@@ -10,6 +11,7 @@
 //   ReqPost  a wrong password counts as a wrong guess
 //            nothing changes in the mailboxes themselves
 //            the other members are not told (they find themselves signed out)
+//            a person it spares keeps their password, their second factor and what is theirs elsewhere
 import { verifyPassword } from '../../tooling/crypto.ts';
 import { isAdministrator, namesTheOrganization } from '../computations/access.ts';
 import { Refusal, accepted } from '../refusal.ts';
@@ -22,6 +24,6 @@ export function deleteOrganization(world: World, origin: string, actor: Actor, g
     accepted(isAdministrator(actor));
     if (!verifyPassword(String(given.password || ''), actor.member.password_hash)) throw new Refusal('unauthenticated', 'auth.wrongPassword');
     accepted(namesTheOrganization(given.name, actor.organization.name));
-    await forgetOrganization(world.db, actor.organization.id);
+    await world.db.transaction((tx) => forgetOrganization(tx, actor.organization.id));
   });
 }

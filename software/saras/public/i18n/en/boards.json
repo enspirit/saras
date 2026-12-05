@@ -4,6 +4,8 @@
   "intro": "A board is a view: it shows the emails that meet its conditions, wherever they stand.",
   "name": "Name",
   "shared": "Shared with every member of the organisation",
+  "across": "Across all my organisations",
+  "acrossHint": "Yours alone. It shows the emails of every organisation you are a member of, and you see it in each. A condition on an attribute or a mailbox keeps the emails of its organisation only.",
   "create": "Create the board",
   "saved": "Board saved.",
   "edit": "Change this board",

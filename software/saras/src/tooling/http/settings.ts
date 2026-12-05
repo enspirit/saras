@@ -10,10 +10,11 @@ import { setOrganizationKey } from '../../domain/settings/set-organization-key.t
 import { setOrganizationModel } from '../../domain/settings/set-organization-model.ts';
 import { setOwnName } from '../../domain/settings/set-own-name.ts';
 import { setSignature } from '../../domain/settings/set-signature.ts';
+import { organizationsOf } from '../../domain/state/members.ts';
 import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
 
-const profile: Handle = ({ world }, req, res) => void res.json(profileOf(world, actorOf(req)));
+const profile: Handle = async ({ world }, req, res) => void res.json(profileOf(world, actorOf(req), await organizationsOf(world.db, req.user.id)));
 
 const ownSettings: Handle = async ({ world }, req, res) => {
   const { signature, language, name } = req.body;

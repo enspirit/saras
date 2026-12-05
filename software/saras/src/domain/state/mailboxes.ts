@@ -7,11 +7,13 @@ import { Refusal } from '../refusal.ts';
 import type { Actor } from '../world.ts';
 
 /**
- * Derived notion "may use a mailbox": it is in the member's organisation, and is theirs or
- * shared. As a SQL condition on the accounts table aliased `a`; `org` and `user` are the
- * positions of the two parameters.
+ * Derived notion "may use a mailbox": it is in the organisation the member acts in, and is
+ * theirs or shared. As a SQL condition on the accounts table aliased `a`; `org` and `user` are
+ * the positions of the two parameters. In its wider form, for a board across organisations, no
+ * organisation is given (null): the mailbox is then of any organisation the member is a member of.
  */
-export const mayUse = (org: string, user: string): string => `a.org_id = ${org} AND (a.user_id = ${user} OR a.shared)`;
+export const mayUse = (org: string, user: string): string =>
+  `(a.org_id = ${org} OR (${org}::int IS NULL AND a.org_id IN (SELECT m.org_id FROM memberships m WHERE m.user_id = ${user}))) AND (a.user_id = ${user} OR a.shared)`;
 
 export const mailboxById = async (db: Db, id: number): Promise<AccountRow> => (await db.one<AccountRow>('SELECT * FROM accounts WHERE id = $1', [id]))!;
 

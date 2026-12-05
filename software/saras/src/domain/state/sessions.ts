@@ -13,13 +13,13 @@ export interface Session {
   days: number;
 }
 
-/** The organisation a session without one acts in: the person's only one, which is what a server of the version before opened it for. */
-const ONLY_ORGANISATION = `(SELECT min(m.org_id) FROM memberships m WHERE m.user_id = `;
+/** Of the organisations a person is a member of, the one they last chose to act in; the oldest until they choose. */
+const WHERE_THEY_LAST_ACTED = `(SELECT m.org_id FROM memberships m WHERE m.user_id = $2 ORDER BY m.acted_at DESC NULLS LAST, m.created_at, m.org_id LIMIT 1)`;
 
-/** Opens a session for a person, acting in the organisation they are a member of. */
+/** Opens a session for a person, acting in the organisation they last chose, the oldest of theirs until they choose. */
 export async function openSession(db: Db, memberId: number): Promise<Session> {
   const id = randomToken();
-  await db.run(`INSERT INTO sessions (id, user_id, org_id, expires_at) VALUES ($1, $2, ${ONLY_ORGANISATION}$2), now() + make_interval(days => $3))`, [id, memberId, SESSION_DAYS]);
+  await db.run(`INSERT INTO sessions (id, user_id, org_id, expires_at) VALUES ($1, $2, ${WHERE_THEY_LAST_ACTED}, now() + make_interval(days => $3))`, [id, memberId, SESSION_DAYS]);
   return { id, days: SESSION_DAYS };
 }
 
@@ -41,7 +41,7 @@ type SignedInRow = SessionMember & { acts_in: number; acts_as: MembershipRow['ro
 
 const SIGNED_IN = `SELECT u.*, s.id AS sid, s.oauth_state, m.org_id AS acts_in, m.role AS acts_as, m.created_at AS member_since
   FROM sessions s JOIN users u ON u.id = s.user_id
-  JOIN memberships m ON m.user_id = u.id AND m.org_id = COALESCE(s.org_id, ${ONLY_ORGANISATION}u.id))
+  JOIN memberships m ON m.user_id = u.id AND m.org_id = s.org_id
   WHERE s.id = $1 AND s.expires_at > now()`;
 
 /** Who a live session is. Nobody, once the person is no longer a member of the organisation it acts in. */
@@ -50,6 +50,16 @@ export async function signedInBy(db: Db, id: string): Promise<SignedIn | undefin
   if (!found) return undefined;
   const { acts_in, acts_as, member_since, ...member } = found;
   return { member, membership: { user_id: member.id, org_id: acts_in, role: acts_as, created_at: member_since } };
+}
+
+/**
+ * Has a session act in another organisation of its person, who is a member of it: where they
+ * next sign in, it is there. A sign-in under way at a mail host is forgotten, since the
+ * mailbox would be connected in the other organisation.
+ */
+export async function actIn(db: Db, sessionId: string, memberId: number, organizationId: number): Promise<void> {
+  await db.run('UPDATE sessions SET org_id = $2, oauth_state = NULL WHERE id = $1 AND user_id = $3', [sessionId, organizationId, memberId]);
+  await db.run('UPDATE memberships SET acted_at = now() WHERE user_id = $1 AND org_id = $2', [memberId, organizationId]);
 }
 
 /** Closes every session of a member. */

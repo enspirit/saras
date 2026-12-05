@@ -120,6 +120,12 @@ examples:
       - the prompt for its topic is suggested all the same: output.suggestedPromptId == 1002
 
 counterexamples:
+  - when: milo reads, from Atelier Nord, an email of Bureau Sud that his board across organisations shows him
+    for: the requester may use its mailbox
+    given: test/across, as member
+    input: { id: 1021 }
+    then: 404 emails.notFound
+
   - when: no email has this number
     for: the requester may use its mailbox
     given: test/base, as member

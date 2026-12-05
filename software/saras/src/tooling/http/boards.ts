@@ -15,7 +15,7 @@ const list: Handle = async ({ world }, req, res) => void res.json(await boardsFo
 
 const emails: Handle<Named & { search?: string }> = async ({ world }, req, res, { id, search }) => void res.json(await emailsOfBoard(world.db, actorOf(req), id, search));
 
-const tryIt: Handle<{ filter: BoardFilter }> = async ({ world }, req, res, { filter }) => void res.json(await tryFilter(world.db, actorOf(req), filter));
+const tryIt: Handle<{ filter: BoardFilter; across?: boolean }> = async ({ world }, req, res, { filter, across }) => void res.json(await tryFilter(world.db, actorOf(req), filter, across));
 
 const create: Handle<BoardGiven> = async ({ world }, req, res, board) => void res.status(201).json(await createBoard(world, actorOf(req), board));
 

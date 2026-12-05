@@ -1,8 +1,9 @@
 # Held by boards.
 - name: boards
   description: >-
-    The boards who looks sees: their own, and those shared. In the database, as
-    they are kept, whoever sees them: that no other is touched.
+    The boards who looks sees: their own, and those shared in the organisation
+    they act in. In the database, as they are kept, whoever sees them: that no
+    other is touched.
   item: board(id)
   web: GET /api/boards -> Boards
   db:

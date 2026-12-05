@@ -4,7 +4,7 @@
 // translation files, through t() and tRich(). Tests enforce both.
 
 import { isSignedOut } from './api.ts';
-import { chooseLanguage } from './api/settings.ts';
+import { chooseLanguage, readMe } from './api/settings.ts';
 import { initI18n, language, t } from './i18n.ts';
 import { invitationToken, passwordResetToken, route, wireNavigation } from './navigation.ts';
 import { attributesPage } from './pages/attributes.ts';
@@ -92,7 +92,19 @@ function showPageOfAddress(): void {
   else location.hash = '#/inbox';
 }
 
+/**
+ * One browser acts in one organisation at a time. A tab that comes back to the front after
+ * another one chose a different organisation starts over there, rather than show one and act in another.
+ */
+async function followTheBrowser(): Promise<void> {
+  const shown = session.me?.organization.id;
+  if (document.hidden || !shown) return;
+  const now = await readMe().catch(() => null);
+  if (now && now.organization.id !== shown) await startApplication();
+}
+
 wireNavigation({ showPage: showPageOfAddress, start: startApplication });
+document.addEventListener('visibilitychange', () => void followTheBrowser());
 window.addEventListener('hashchange', () => (invitationToken() || passwordResetToken() ? startApplication() : session.me && showPageOfAddress()));
 
 // Translations first: the brand's tagline and every screen depend on the language.

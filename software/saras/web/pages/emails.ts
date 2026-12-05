@@ -17,7 +17,7 @@ import type { Listed } from './email-selection.ts';
 import { emptyList, fetchButton, lastFetchOf, searchField, searchScope } from './email-list-parts.ts';
 import { emailDetail } from './reading.ts';
 import { shell } from './shell.ts';
-import { session } from '../session.ts';
+import { me, session } from '../session.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
 import { Slot } from '../ui/atoms/slot.ts';
@@ -45,6 +45,8 @@ export interface EmailsShown {
   emptyText: string;
   /** What the list is for, said in the reading pane while no email is open. */
   about?: string;
+  /** A board across organisations: each email says its organisation, and what is done to several is done in each. */
+  across?: boolean;
   /** Controls of this list, before the fetch button. */
   actions?: Child;
   selectedId: number | null;
@@ -52,6 +54,9 @@ export interface EmailsShown {
 
 /** The values an email has for the organisation's own attributes, each as a small chip. */
 const valuesOf = (e: EmailSummary): Child => session.attributes.filter((a) => !a.system).map((a) => chipFor(a, e.attributes[a.key]?.value, true));
+
+/** On a board across organisations, the organisation an email is of. */
+const organisationOf = (e: EmailSummary): Child => Badge(me().organizations.find((o) => o.id === e.organization)?.name ?? '', 'neutral');
 
 /** One email of the list: who and when, what about, and what to know first; the words searched marked. */
 const entryOf = (e: EmailSummary, shown: EmailsShown): EmailListEntry => ({
@@ -63,6 +68,7 @@ const entryOf = (e: EmailSummary, shown: EmailsShown): EmailListEntry => ({
     onClick: () => (location.hash = shown.hrefOf(e.id, shown.view.search ?? '')),
     marks: (shown.view.search ?? '').split(/\s+/).filter(Boolean),
     tags: [
+      shown.across && organisationOf(e),
       e.replyMode === 'draft' && Badge(t('mailbox.draft'), 'neutral'),
       valuesOf(e),
     ],
@@ -78,7 +84,7 @@ const countOf = (shown: EmailsShown): Child => (shown.view.search ? t('mailbox.f
 
 /** Shows the emails, what is ticked, and the reading pane while none is open, as they now are. */
 function redraw(shown: EmailsShown, places: ReturnType<typeof slots>, mailboxes: Mailbox[]): void {
-  const listed: Listed = { view: shown.view, ids: shown.emails.map((e) => e.id), total: shown.view.search ? null : shown.total, redraw: () => redraw(shown, places, mailboxes) };
+  const listed: Listed = { view: shown.view, across: shown.across, ids: shown.emails.map((e) => e.id), total: shown.view.search ? null : shown.total, redraw: () => redraw(shown, places, mailboxes) };
   const own = ticksOf(shown.view);
   const tick = (e: EmailSummary, index: number) => ({ checked: own.all || own.ids.has(e.id), label: t('mailbox.selection.tick'), shown: anyTicked(shown.view), onToggle: (range: boolean) => toggle(listed, index, range) });
   places.count.show(countOf(shown));

@@ -3,10 +3,11 @@
 
 import { STATUS } from '../../shared/attribute.ts';
 import type { EmailStatus, Selection, SelectionDone, View } from '../../shared/email.ts';
+import { chooseOrganization } from '../api/access.ts';
 import { correctSelection, setOnSelection } from '../api/emails.ts';
 import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
-import { session } from '../session.ts';
+import { me, session } from '../session.ts';
 import { ActionButton, toast } from './actions.ts';
 import { attributeName } from './attribute-names.ts';
 import { chipOf, noValueChip } from './attribute-values.ts';
@@ -31,6 +32,8 @@ export const anyTicked = (view: View): boolean => ticksOf(view).all || ticksOf(v
 /** A list as the selection sees it: its view, the ids it shows, how many its view holds (unknown when searched beyond what is shown), and how to show it again. */
 export interface Listed {
   view: View;
+  /** The list is of a board across organisations. */
+  across?: boolean;
   ids: number[];
   total: number | null;
   redraw: () => void;
@@ -66,9 +69,22 @@ function clear(listed: Listed): void {
   listed.redraw();
 }
 
+/** Across organisations, something is done to several emails organisation by organisation: the browser works in each in turn, and comes back where it was. */
+async function inEachOrganisation(run: () => Promise<SelectionDone>): Promise<SelectionDone> {
+  const home = me().organization.id;
+  let changed = 0;
+  try {
+    for (const { id } of me().organizations) changed += (await chooseOrganization(id).then(run)).changed;
+  } finally {
+    await chooseOrganization(home);
+  }
+  return { changed };
+}
+
 /** Does it to the selection, says how many changed, and shows the list again, nothing ticked. */
 async function apply(listed: Listed, run: (selection: Selection) => Promise<SelectionDone>): Promise<void> {
-  const { changed } = await run(selectionOf(listed));
+  const selection = selectionOf(listed);
+  const { changed } = await (listed.across ? inEachOrganisation(() => run(selection)) : run(selection));
   clear(listed);
   toast(t('mailbox.selection.done', { count: changed }));
   showPage();
@@ -91,11 +107,11 @@ const setMenu = (listed: Listed): HTMLElement =>
     ],
   })));
 
-/** What can be done to the emails ticked. On a board, whatever box they are in. */
+/** What can be done to the emails ticked. On a board, whatever box they are in; across organisations, no attribute is set, each being of one organisation. */
 export const selectionActions = (listed: Listed): Child[] => [
   ...MOVES.filter((move) => listed.view.board || move.from.includes(listed.view.box)).map((move) =>
     ActionButton(t(move.label), '…', () => apply(listed, (s) => correctSelection(s, move.status)), { size: 'small' })),
-  setMenu(listed),
+  !listed.across && setMenu(listed),
 ];
 
 /** How many are selected, in words. */

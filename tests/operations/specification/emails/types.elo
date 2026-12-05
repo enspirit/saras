@@ -7,9 +7,11 @@ EmailStatus = String(s | s == 'needs_reply' || s == 'no_reply' || s == 'ignored'
 ReplyMode = String(m | m == 'sent' || m == 'draft')
 
 # An email as a line of a box. Its values for the attributes are by the
-# attribute's key: a record of ValueOfEmail.
+# attribute's key: a record of ValueOfEmail. Its organisation is that of its
+# mailbox, by its number: the one acted in, but on a board across organisations.
 EmailSummary = {
   id: Int,
+  organization: Int,
   fromName: String,
   fromAddr: String,
   subject: String,

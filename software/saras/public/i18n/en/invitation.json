@@ -2,5 +2,10 @@
   "invited": "You have been invited to join {organization} on {product}.",
   "choosePassword": "Choose a password",
   "goToSignIn": "Go to sign-in",
-  "title": "Join your team"
+  "title": "Join your team",
+  "invitedWithAccount": "You have been invited to join {organization} on {product}, with the account you have: {email}.",
+  "signInToJoin": "Sign in to join",
+  "join": "Join {organization}",
+  "joined": "You are now a member of {organization}.",
+  "forAnother": "This invitation is for {email}, and you are signed in as {me}. Sign out, then sign in as {email} to join."
 }

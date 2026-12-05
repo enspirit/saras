@@ -14,7 +14,7 @@ Before anybody has a second membership, the model can take its target shape with
 
 **Every route that says nothing of an organisation means "in the one my session acts in"**, which is what "in mine" becomes. `/members/:id` names a person who is a member of that organisation; `GET /api/me` tells one organisation and one role, those of the organisation acted in.
 
-**While an upgrade is under way**, a server of the version before still reads and writes `users.org_id` and `users.role`, and opens sessions that name no organisation. So this version keeps writing those two columns, the database gives every row of `users` the one membership it says (a trigger), and a session without an organisation acts in the person's only one. The columns and the trigger go in a later migration, with the fallback, once no server of that version is left: before anybody is given a second membership.
+**While an upgrade is under way**, a server of the version before still reads and writes `users.org_id` and `users.role`, and opens sessions that name no organisation. So this version keeps writing those two columns, the database gives every row of `users` the one membership it says (a trigger), and a session without an organisation acts in the person's only one. The columns and the trigger go in a later migration, with the fallback, once no server of that version is left: before anybody is given a second membership. They went with [decision 0034](0034-a-person-says-no-organisation.md).
 
 ## Alternatives
 

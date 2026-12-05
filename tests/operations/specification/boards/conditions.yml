@@ -1,7 +1,7 @@
 # What the operations on boards say in the same words.
 
-# Seen: of the member's organisation, and theirs or shared. What one does not
-# see does not exist for them.
+# Seen: of the member's organisation, and theirs or shared; or theirs and of no
+# organisation. What one does not see does not exist for them.
 - description: it is a board the member sees
   formaldef: seesBoard(input.id)
 
@@ -11,3 +11,7 @@
 
 - description: only an administrator makes it shared
   formaldef: "!input.shared || administrator"
+
+# Of no organisation, it is nobody's to share.
+- description: a board across organisations is not shared
+  formaldef: "!(input.across | false) || !input.shared"

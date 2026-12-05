@@ -1,0 +1,71 @@
+name: ChooseOrganization
+agent: Member
+entry: PUT /api/me/organization
+description: >-
+  A person who is a member of several organisations chooses the one their
+  browser acts in.
+input: OrganizationNamed
+output: Done
+# One browser acts in one organisation at a time: everything it asks from then on is asked in
+# the organisation chosen, with what the person is there.
+
+DomPre:
+  - ( ) the browser acts in one of the requester's organisations
+DomPost:
+  - (x) the browser acts in the organisation chosen: me.organization.id == input.id
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester is a member of the organisation chosen: memberOf(input.id)
+ReqPost:
+  - (x) with what they are there: me.role == withId(old.myOrganizations, input.id).role
+  - (x) nothing else of them changes, and they are a member of the same organisations: >-
+      me == merge(old.me, { organization: me.organization, role: me.role, model: me.model, hasKey: me.hasKey })
+  - (+) no session is opened or closed, for anybody: db.sessions == old.db.sessions
+  - (x) every other member is told of themselves what they were
+  - ( ) a sign-in under way at a mail host is forgotten - the mailbox would be connected in the other organisation
+  - ( ) where they next sign in, the browser acts in the organisation they chose last
+
+examples:
+  - when: milo, a member of both, chooses Bureau Sud
+    given: test/in-several, as member
+    input: { id: 1002 }
+    then: 200
+    and:
+      - he is a user there, and sees what Bureau Sud shares: >-
+          me.organization.name == 'Bureau Sud' && me.role == 'user' && ids(boardsTold) == [1004]
+      - on his other browser he acts where he did: seenBy.memberElsewhere.me == old.seenBy.memberElsewhere.me
+
+  - when: milo chooses Bureau Sud, to handle there what his board across organisations showed him
+    given: test/across, as member
+    input: { id: 1002 }
+    then: 200
+    and:
+      - the emails of Bureau Sud were in none of his boxes, and are: "!old.seesEmail(1021) && seesEmail(1021) && seesEmail(1022)"
+      - the board is still his there, and shows the same: board(1005) == old.board(1005)
+
+  - when: otto, an administrator of Bureau Sud, chooses Atelier Nord, where he is none
+    given: test/in-several, as outsider
+    input: { id: 1001 }
+    then: 200
+    and:
+      - he is a user there, and is not told who its members are: me.role == 'user' && membersTold == null
+
+  - when: somebody chooses the organisation their browser acts in
+    given: test/base, as admin
+    input: { id: 1001 }
+    then: 200
+    and:
+      - nothing changes: me == old.me
+
+counterexamples:
+  - when: ada chooses Bureau Sud, of which she is no member
+    for: the requester is a member of the organisation chosen
+    given: test/base, as admin
+    input: { id: 1002 }
+    then: 404 organization.notFound
+
+  - when: no organisation has this number
+    for: the requester is a member of the organisation chosen
+    given: test/base, as admin
+    input: { id: 4999 }
+    then: 404 organization.notFound

@@ -25,4 +25,4 @@ export function searchConditions(search: string, first: number): Conditions {
 }
 
 /** Two sets of conditions as one: those of `more` follow, so their parameters must have been numbered after the first. */
-export const both = (one: Conditions, more: Conditions): Conditions => ({ sql: [...one.sql, ...more.sql], params: [...one.params, ...more.params] });
+export const both = (one: Conditions, more: Conditions): Conditions => ({ ...one, sql: [...one.sql, ...more.sql], params: [...one.params, ...more.params] });

@@ -1,6 +1,6 @@
 // The membership of a person is kept apart from the person, and a session says which
-// organisation it acts in: what the migration makes of a database, and what a server of the
-// version before, which knows neither, still leaves right.
+// organisation it acts in: what the two migrations make of a database, the one that gave
+// each person the membership `users` said, and the one after which `users` says none.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { connectDb } from '../../src/tooling/db.ts';
@@ -8,6 +8,7 @@ import type { Db } from '../../src/tooling/db.ts';
 import { migrate, statementsOf } from '../../src/tooling/db/migrate.ts';
 import { MIGRATIONS } from '../../src/tooling/db/migrations.ts';
 import { aMembershipApartFromThePerson } from '../../src/tooling/db/migrations/0009-a-membership-apart-from-the-person.ts';
+import { aPersonSaysNoOrganisation } from '../../src/tooling/db/migrations/0011-a-person-says-no-organisation.ts';
 import { createClient, join, signUp } from '../support/client.ts';
 import { testDatabase } from '../support/database.ts';
 import { startStack } from '../support/stack.ts';
@@ -59,6 +60,24 @@ test('an organisation that goes takes its memberships and the sessions that act 
     assert.deepEqual((await db.query<{ id: string }>('SELECT id FROM sessions')).map((s) => s.id), ['of-alice']);
   }));
 
+test('a person says no organisation any more: their memberships are what they were, and a session that named none acts in their oldest', () =>
+  onADatabaseOfTheVersionBefore(async (db) => {
+    const until = MIGRATIONS.slice(0, MIGRATIONS.indexOf(aPersonSaysNoOrganisation));
+    await migrate(db, until);
+    // A second membership, and two sessions as a server of that version left them: one that names no organisation, one of nobody's.
+    await db.run(`INSERT INTO memberships (user_id, org_id, role) VALUES (2, 2, 'admin')`);
+    await db.run(`INSERT INTO sessions (id, user_id, expires_at) VALUES ('of-bruno', 2, now() + interval '1 day')`);
+    assert.deepEqual(await migrate(db, [...until, aPersonSaysNoOrganisation]), [aPersonSaysNoOrganisation.id]);
+    assert.deepEqual(await memberships(db), ['1 in 1 as admin', '2 in 1 as user', '2 in 2 as admin', '3 in 2 as admin']);
+    const sessions = await db.query<{ id: string; org_id: number }>('SELECT id, org_id FROM sessions ORDER BY id');
+    assert.deepEqual(sessions.map((s) => `${s.id} in ${s.org_id}`), ['of-alice in 1', 'of-bruno in 1', 'of-zoe in 2']);
+    const columns = await db.query<{ column_name: string }>(`SELECT column_name FROM information_schema.columns WHERE table_name = 'users'`);
+    assert.deepEqual(columns.map((c) => c.column_name).filter((name) => name === 'org_id' || name === 'role'), []);
+    await assert.rejects(db.run(`INSERT INTO sessions (id, user_id, expires_at) VALUES ('of-nowhere', 1, now() + interval '1 day')`), /org_id/);
+    await db.run('DELETE FROM organizations WHERE id = 2');
+    assert.equal((await db.query('SELECT 1 FROM users')).length, 3, 'the database takes no person with an organisation: the server does');
+  }));
+
 test('a migration keeps the semicolons of a body quoted by dollars, and is cut at the others', () => {
   assert.deepEqual(statementsOf('CREATE TABLE a (id INTEGER);\n CREATE FUNCTION f() RETURNS trigger AS $$ BEGIN x; RETURN NEW; END $$ ; DROP TABLE a;'), [
     'CREATE TABLE a (id INTEGER)',
@@ -93,8 +112,7 @@ test('a session acts in the organisation the person is a member of, and in no ot
   await join(alice, bruno, 'bruno@acme.example');
   const opened = await stack.db.query<{ said: string }>(`SELECT u.email || ' in ' || o.name AS said FROM sessions s JOIN users u ON u.id = s.user_id JOIN organizations o ON o.id = s.org_id ORDER BY u.id`);
   assert.deepEqual(opened.map((s) => s.said), ['alice@acme.example in Acme', 'zoe@other.example in Other', 'bruno@acme.example in Acme']);
-  // One that a server of the version before opened names no organisation: it acts in the person's only one.
-  await stack.db.run(`INSERT INTO sessions (id, user_id, expires_at) SELECT 'opened-before', id, now() + interval '1 day' FROM users WHERE email = 'bruno@acme.example'`);
+  await stack.db.run(`INSERT INTO sessions (id, user_id, org_id, expires_at) SELECT 'opened-before', u.id, m.org_id, now() + interval '1 day' FROM users u JOIN memberships m ON m.user_id = u.id WHERE u.email = 'bruno@acme.example'`);
   const before = await toldTo('opened-before');
   assert.deepEqual([before.status, before.body.email, before.body.role, before.body.organization.name], [200, 'bruno@acme.example', 'user', 'Acme']);
   // One that names an organisation the person is not a member of is nobody's.
@@ -102,9 +120,9 @@ test('a session acts in the organisation the person is a member of, and in no ot
   assert.equal((await toldTo('opened-before')).status, 401);
 });
 
-test('a role is read from the membership: one given by a server of the version before is the member\'s at the next request', async () => {
+test('a role is read from the membership: one given by another server is the member\'s at the next request', async () => {
   assert.equal((await bruno('GET', '/members')).status, 403);
-  await stack.db.run(`UPDATE users SET role = 'admin' WHERE email = 'bruno@acme.example'`);
+  await stack.db.run(`UPDATE memberships SET role = 'admin' WHERE user_id = (SELECT id FROM users WHERE email = 'bruno@acme.example')`);
   const members = await bruno('GET', '/members');
   assert.equal(members.status, 200);
   assert.deepEqual(members.body.map((m: { email: string; role: string }) => `${m.email} as ${m.role}`), ['alice@acme.example as admin', 'bruno@acme.example as admin']);

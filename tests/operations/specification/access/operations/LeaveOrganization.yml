@@ -1,0 +1,76 @@
+name: LeaveOrganization
+agent: Member
+entry: DELETE /api/me/membership
+description: >-
+  A person leaves the organisation their browser acts in, and stays a member
+  of their others.
+input: Leaving
+output: Done
+# Who leaves an organisation goes from it with what was theirs alone there: their own boards,
+# their own mailboxes, their sessions that act there. They are who they were everywhere else,
+# and the browser they left from acts in another of their organisations.
+
+# The other administrator of Atelier Nord, who stays, tells who its members are.
+DomPre:
+  - ( ) the requester is a member of the organisation
+DomPost:
+  - (x) the requester is a member of it no more: >-
+      !memberOf(old.me.organization.id)
+      && seenBy.coadmin.memberWith(world.requester.email) == null
+ReqPre:
+  - (x) the requester is signed in
+  - ( ) the origin is not locked out
+  - (x) the member gives their current password: input.password == world.requester.password
+  - (x) not the last administrator of the organisation: >-
+      !administrator || count(administrators) > 1
+  - (x) the requester is a member of another organisation - who leaves their only one leaves saras, and that is DeleteOwnAccount: >-
+      count(myOtherOrganizations) > 0
+ReqPost:
+  - (x) their browser acts in the first of their other organisations, with what they are there: >-
+      let next = first(old.myOtherOrganizations) in
+        me.organization.id == next.id && me.role == next.role
+  - (x) they are a member of their other organisations, as they were: myOrganizations == old.myOtherOrganizations
+  - (+) their account stays, as it was, and no other is deleted: db.members == old.db.members
+  - ( ) their sessions that acted there are closed, on any other browser, and those that act elsewhere stay open
+  - ( ) a wrong password counts as a wrong guess
+  - ( ) their prompts, shared mailboxes and shared boards there pass to the longest-standing other administrator
+  - ( ) their personal mailboxes and their own boards there go with the membership, with what was stored from them
+  - ( ) their boards across organisations stay theirs, and show what their other organisations leave them
+  - (x) the members who stay are as they were, and stay signed in: >-
+      seenBy.coadmin.members == filter(old.seenBy.coadmin.members, m ~> m.email != world.requester.email)
+      && seenBy.coadmin.me == old.seenBy.coadmin.me
+
+examples:
+  - when: milo, a member of both, leaves Atelier Nord
+    given: test/in-several, as member
+    input: "{ password: world.password }"
+    then: 200
+    and:
+      - he is a user of Bureau Sud, and of nothing else: >-
+          names(myOrganizations) == ['Bureau Sud'] && me.organization.name == 'Bureau Sud' && me.role == 'user'
+      - Bureau Sud sees him as it did: seenBy.outsider.members == old.seenBy.outsider.members
+      - on his other browser, which acted in Atelier Nord, he is signed out: >-
+          old.seenBy.memberElsewhere.me != null && seenBy.memberElsewhere.me == null
+      - what Atelier Nord shares is as it was: >-
+          seenBy.coadmin.prompts == old.seenBy.coadmin.prompts
+          && seenBy.coadmin.mailboxes == old.seenBy.coadmin.mailboxes
+          && seenBy.coadmin.boards == old.seenBy.coadmin.boards
+
+counterexamples:
+  - when: the password given is not theirs
+    for: the member gives their current password
+    given: test/in-several, as member
+    input: { password: not-the-password-of-milo }
+    then: 401 auth.wrongPassword
+
+  - when: the only administrator of Bureau Sud, a member of Atelier Nord too, wants to leave it
+    for: not the last administrator of the organisation
+    given: test/in-several, as outsider
+    input: "{ password: world.password }"
+    then: 409 members.lastAdmin
+
+  - when: somebody wants to leave their only organisation
+    for: the requester is a member of another organisation - who leaves their only one leaves saras, and that is DeleteOwnAccount
+    given: test/base, as member
+    input: "{ password: world.password }"
+    then: 409 members.onlyOrganization
