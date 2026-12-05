@@ -52,11 +52,17 @@ test('a constraint labelled with a code of the server is refused with it', () =>
 const served = ROUTES.flatMap((route) => ('operation' in route ? [route.operation] : []));
 
 type Case = { when: string; input?: unknown; then: string };
-const casesOf = (name: string): { input?: string; examples?: Case[]; counterexamples?: Case[] } => parse(readFileSync(specification.operations.get(name)!.file, 'utf8'));
+type Cases = { input?: string; examples: Case[]; counterexamples: Case[] };
+/** An input said as a text is an expression of the state the case starts from, known when the suite runs it: those said as data are held here. */
+const saidAsData = (cases: Case[] = []): Case[] => cases.filter((one) => typeof one.input !== 'string');
+function casesOf(name: string): Cases {
+  const { input, examples, counterexamples } = parse(readFileSync(specification.operations.get(name)!.file, 'utf8'));
+  return { input, examples: saidAsData(examples), counterexamples: saidAsData(counterexamples) };
+}
 
 test('the input of every example of an operation served is of its type; a counterexample the type refuses is refused with the code it says', () => {
   const misfits = served.flatMap((name) => {
-    const { input, examples = [], counterexamples = [] } = casesOf(name);
+    const { input, examples, counterexamples } = casesOf(name);
     if (!input) return [];
     const refusedExamples = examples.filter((example) => typeof said(input, example.input ?? {}) === 'string').map((example) => `${name}, ${example.when}: ${said(input, example.input ?? {})}`);
     const otherwise = counterexamples.flatMap((counter) => {
