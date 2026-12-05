@@ -11,7 +11,7 @@ ReqPre:
 ReqPost:
   - (x) they are told who they are: output.email == world.requester.email
   - (x) the organisations they are a member of are told, each with what they are there, and the one acted in is one of them: >-
-      contains(output.organizations, { id: output.organization.id, name: output.organization.name, role: output.role })
+      any(output.organizations, o ~> o.id == output.organization.id && o.name == output.organization.name && o.role == output.role)
   - (x) the organisation's model and whether it has a key are told to its administrators only: >-
       (output.role == 'admin') == (output.organization.model != null)
       && (output.role == 'admin') == (output.organization.hasKey != null)

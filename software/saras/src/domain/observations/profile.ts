@@ -1,5 +1,6 @@
-// Observation: what a signed-in member is told about themselves, their organisation and this server.
-import type { Profile, WhatVisitorsAreTold } from '../../../shared/member.ts';
+// Observation: what a signed-in member is told about themselves, the organisation their browser
+// acts in, those they are a member of, and this server.
+import type { OrganizationOfMine, Profile, WhatVisitorsAreTold } from '../../../shared/member.ts';
 import type { Organization } from '../../../shared/organization.ts';
 import { PRIVACY } from '../../tooling/llm/openrouter.ts';
 import { isConfigured } from '../../tooling/mail/oauth.ts';
@@ -12,6 +13,7 @@ import type { Actor, Reach, World } from '../world.ts';
 function organizationSeenBy({ membership, organization }: Actor): Organization {
   const admin = membership.role === 'admin';
   return {
+    id: organization.id,
     name: organization.name,
     writing: organization.automation,
     skipAutomated: organization.skip_automated,
@@ -31,11 +33,13 @@ function settingsOf({ config, vault }: Pick<Reach, 'config' | 'vault'>, { member
   };
 }
 
-export const profileOf = (reach: Pick<Reach, 'config' | 'vault'>, actor: Actor): Profile => ({
+/** `organizations` are those the person is a member of: of the ones they do not act in, their name and what the person is there, and nothing else. */
+export const profileOf = (reach: Pick<Reach, 'config' | 'vault'>, actor: Actor, organizations: OrganizationOfMine[]): Profile => ({
   email: actor.member.email,
   name: actor.member.name,
   organization: organizationSeenBy(actor),
   role: actor.membership.role,
+  organizations,
   ...settingsOf(reach, actor),
   oauth: { google: isConfigured(reach.config, 'google'), microsoft: isConfigured(reach.config, 'microsoft') },
   privacy: PRIVACY,

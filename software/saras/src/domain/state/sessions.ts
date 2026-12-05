@@ -13,13 +13,13 @@ export interface Session {
   days: number;
 }
 
-/** The oldest of the organisations a person is a member of. */
-const THEIR_OLDEST = `(SELECT m.org_id FROM memberships m WHERE m.user_id = $2 ORDER BY m.created_at, m.org_id LIMIT 1)`;
+/** Of the organisations a person is a member of, the one they last chose to act in; the oldest until they choose. */
+const WHERE_THEY_LAST_ACTED = `(SELECT m.org_id FROM memberships m WHERE m.user_id = $2 ORDER BY m.acted_at DESC NULLS LAST, m.created_at, m.org_id LIMIT 1)`;
 
-/** Opens a session for a person, acting in the oldest of the organisations they are a member of. */
+/** Opens a session for a person, acting in the organisation they last chose, the oldest of theirs until they choose. */
 export async function openSession(db: Db, memberId: number): Promise<Session> {
   const id = randomToken();
-  await db.run(`INSERT INTO sessions (id, user_id, org_id, expires_at) VALUES ($1, $2, ${THEIR_OLDEST}, now() + make_interval(days => $3))`, [id, memberId, SESSION_DAYS]);
+  await db.run(`INSERT INTO sessions (id, user_id, org_id, expires_at) VALUES ($1, $2, ${WHERE_THEY_LAST_ACTED}, now() + make_interval(days => $3))`, [id, memberId, SESSION_DAYS]);
   return { id, days: SESSION_DAYS };
 }
 
@@ -50,6 +50,16 @@ export async function signedInBy(db: Db, id: string): Promise<SignedIn | undefin
   if (!found) return undefined;
   const { acts_in, acts_as, member_since, ...member } = found;
   return { member, membership: { user_id: member.id, org_id: acts_in, role: acts_as, created_at: member_since } };
+}
+
+/**
+ * Has a session act in another organisation of its person, who is a member of it: where they
+ * next sign in, it is there. A sign-in under way at a mail host is forgotten, since the
+ * mailbox would be connected in the other organisation.
+ */
+export async function actIn(db: Db, sessionId: string, memberId: number, organizationId: number): Promise<void> {
+  await db.run('UPDATE sessions SET org_id = $2, oauth_state = NULL WHERE id = $1 AND user_id = $3', [sessionId, organizationId, memberId]);
+  await db.run('UPDATE memberships SET acted_at = now() WHERE user_id = $1 AND org_id = $2', [memberId, organizationId]);
 }
 
 /** Closes every session of a member. */

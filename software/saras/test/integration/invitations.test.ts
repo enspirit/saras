@@ -52,7 +52,7 @@ test('inviting the same address again invalidates the earlier link', async () =>
 test('the invited person sets a password and is in; the link then stops working', async () => {
   const lea = client();
   const token = tokenOf(invitation.link);
-  assert.deepEqual((await lea('POST', '/invitations/check', { token })).body, { email: 'lea@corp.example', organization: 'Acme' });
+  assert.deepEqual((await lea('POST', '/invitations/check', { token })).body, { email: 'lea@corp.example', organization: 'Acme', known: false });
   assert.equal((await lea('POST', '/invitations/accept', { token, password: 'court' })).status, 400);
   assert.equal((await lea('POST', '/invitations/accept', { token, password: 'le-mot-de-passe-de-lea' })).status, 201);
   const profile = (await lea('GET', '/me')).body;

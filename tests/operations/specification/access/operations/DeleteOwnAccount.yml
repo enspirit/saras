@@ -39,8 +39,9 @@ ReqPost:
   - (x) the other members are as they were, and stay signed in: >-
       seenBy.coadmin.members == filter(old.seenBy.coadmin.members, m ~> m.email != world.requester.email)
       && seenBy.coadmin.me == old.seenBy.coadmin.me
-  - (x) what an organisation they were no member of is told is as it was: >-
-      old.seenBy.outsider.memberWith(world.requester.email) != null || seenBy.outsider == old.seenBy.outsider
+  - (x) another organisation has the members it had, but for them, and they are told of themselves what they were: >-
+      seenBy.outsider.members == filter(old.seenBy.outsider.members, m ~> m.email != world.requester.email)
+      && (world.requester.name == 'outsider' || seenBy.outsider.me == old.seenBy.outsider.me)
 
 examples:
   - when: a user leaves
@@ -69,9 +70,9 @@ examples:
     input: "{ password: world.password }"
     then: 200
     and:
-      - he is a member of Bureau Sud no more: >-
+      - he was a member of Bureau Sud, and is no more: >-
           old.seenBy.outsider.memberWith('milo@atelier.example') != null
-          && seenBy.outsider.members == filter(old.seenBy.outsider.members, m ~> m.email != 'milo@atelier.example')
+          && seenBy.outsider.memberWith('milo@atelier.example') == null
 
 counterexamples:
   - when: the password given is not theirs

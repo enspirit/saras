@@ -24,14 +24,17 @@
     "resetNotByEmail": "Ce serveur n’envoie pas d’email : demandez à un administrateur un lien vers un nouveau mot de passe."
   },
   "invitation": {
-    "invalid": "Invitation invalide ou expirée. Demandez-en une nouvelle à votre administrateur."
+    "invalid": "Invitation invalide ou expirée. Demandez-en une nouvelle à votre administrateur.",
+    "forAnother": "Cette invitation est destinée à une autre adresse que celle avec laquelle vous êtes connecté."
   },
   "members": {
     "notFound": "Utilisateur introuvable.",
     "cannotDeleteSelf": "Votre propre compte se supprime depuis vos réglages.",
     "invalidRole": "Rôle invalide.",
     "lastAdmin": "Il doit rester au moins un administrateur.",
-    "memberElsewhere": "Cette personne est aussi membre d'une autre organisation : elle seule peut réinitialiser son accès."
+    "memberElsewhere": "Cette personne est aussi membre d'une autre organisation : elle seule peut réinitialiser son accès.",
+    "alreadyMember": "Cette personne est déjà membre de l’organisation.",
+    "onlyOrganization": "C’est votre seule organisation : pour la quitter, supprimez votre compte."
   },
   "settings": {
     "invalidModel": "Modèle invalide : attendu « fournisseur/modèle »."
@@ -105,6 +108,7 @@
   },
   "organization": {
     "nameMismatch": "Ce n’est pas le nom de l’organisation.",
+    "notFound": "Organisation introuvable.",
     "invalidWriting": "Façon de préparer les réponses inconnue."
   },
   "assist": {

@@ -12,13 +12,12 @@
 //            a refused sign-up leaves no organisation behind
 import { addressGiven, clipped, languageGiven } from '../computations/given.ts';
 import { isAnAddress, maySignUp, organizationNameFor, signUpIsOpen } from '../computations/access.ts';
-import { firstAttributes } from '../attributes/first-attributes.ts';
 import { accepted } from '../refusal.ts';
-import { addAttribute } from '../state/attributes.ts';
-import { addFirstPrompt, addOrganization, installationIsEmpty } from '../state/members.ts';
+import { addOrganization, installationIsEmpty } from '../state/members.ts';
 import type { World } from '../world.ts';
 import { admit } from './admit.ts';
 import type { Admission } from './admit.ts';
+import { furnishOrganization } from './furnish-organization.ts';
 import { withGuessingBrake } from './guessing-brake.ts';
 import { openAccount } from './open-account.ts';
 
@@ -41,8 +40,7 @@ export function createOrganization(world: World, origin: string, given: SignUp):
       accepted(isAnAddress(address));
       const organizationId = await addOrganization(tx, { name: organizationNameFor(clipped(given.organization, 120), address), skipAutomated: config.skipAutomated });
       const id = await openAccount(tx, { organizationId, address, password: given.password, role: 'admin', language, name: clipped(given.name, 120) });
-      await addFirstPrompt(tx, organizationId, id, language);
-      for (const attribute of firstAttributes(language)) await addAttribute(tx, organizationId, attribute);
+      await furnishOrganization(tx, organizationId, id, language);
       return id;
     });
     return admit(world, memberId);
