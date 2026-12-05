@@ -18,7 +18,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 | Area | Stories |
 | --- | --- |
 | [A. Access and organisation](#a-access-and-organisation) | US-01 – US-09, US-0A – US-0E |
-| [J. Boards and attributes](#j-boards) | US-90 – US-97 |
+| [J. Boards and attributes](#j-boards) | US-90 – US-98 |
 | [B. Mailboxes](#b-mailboxes) | US-10 – US-18 |
 | [C. Sorting and the four boxes](#c-sorting-and-the-four-boxes) | US-20 – US-27 |
 | [D. Writing and sending a reply](#d-writing-and-sending-a-reply) | US-30 – US-41 |
@@ -573,6 +573,16 @@ These are behaviours of the system rather than screens, but they are what the pr
 - A board is its owner's alone unless an administrator shares it. A shared board is managed by administrators.
 - Through a shared board, each member sees only the emails of mailboxes they may use.
 - When the member who shared a board leaves, the board stays with the organisation.
+
+### US-98 — Look across my organisations
+**As** a member of several organisations, **I want** a board that shows the emails of all of them, **so that** I see in one place what waits for me.
+
+- **Across all my organisations**, on the form of a board, for who is a member of several. Such a board is mine alone: it cannot be shared, and I see it in the menu whichever organisation I work in.
+- It shows the emails of the mailboxes I may use in each of my organisations, each line saying which organisation it is of, the most recent first.
+- Opening an email of another organisation than the one I work in takes me there (US-0C), the email open on the same board: its prompts, its attributes and its key are those of its organisation. A line says where I now work.
+- Emails I tick are marked solved, archived or put back to reply in each of their organisations. No attribute is set on several at once there: an attribute is of one organisation.
+- Its conditions on where an email stands, its sender, its keywords, its age and its attachments mean the same everywhere. A condition on an attribute or on a mailbox keeps the emails of that attribute's or that mailbox's organisation only.
+- When I leave an organisation, the board stays, and shows what the others leave me.
 
 ### US-97 — Put my boards in order
 **As** a member, **I want** to arrange the boards of my menu, **so that** the ones I work from most come first.

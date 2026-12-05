@@ -13,7 +13,7 @@ import type { Conditions } from '../computations/boards.ts';
 import { countsPerBox } from '../computations/boxes.ts';
 import { wordsOf } from '../computations/search.ts';
 import { viewGiven } from '../computations/selection.ts';
-import { viewConditions } from '../state/views.ts';
+import { readFrom, viewConditions } from '../state/views.ts';
 import { isPastRetention, rowToEmail } from '../computations/emails.ts';
 import { handsFilesOver } from '../computations/mailboxes.ts';
 import { replyRecipients } from '../computations/reply.ts';
@@ -24,22 +24,23 @@ import type { OwnedEmailRow } from '../state/emails.ts';
 import { mayUse } from '../state/mailboxes.ts';
 import type { Actor } from '../world.ts';
 
-/** The emails a member may see, among those of their organisation's mailboxes they may use: parameters $1 and $2. */
+/** The emails a member may see, among those of the mailboxes they may use, in the organisation they act in or, with none given, in any of theirs: parameters $1 and $2. */
 export const SEEN_BY_MEMBER = `FROM emails e JOIN accounts a ON a.id = e.account_id WHERE ${mayUse('$1', '$2')}`;
 
 /** The start of an email's text; or, with a word searched, its text from a little before where that word first is. */
 const snippetOf = (n: number | null): string =>
   n === null ? 'substr(e.body_text, 1, 160)' : `substr(e.body_text, greatest(1, strpos(lower(e.body_text), lower($${n})) - 40), 160)`;
 
-/** The 200 most recent emails a member may see that meet these conditions, whose parameters are numbered from $3; their snippet around `around`, when said. */
-export async function emailSummaries(db: Db, { member, organization }: Actor, { sql, params }: Conditions, around = ''): Promise<EmailSummary[]> {
+/** The 200 most recent emails a member may see that meet these conditions, whose parameters are numbered from $3; their snippet around `around`, when said. Each says its organisation. */
+export async function emailSummaries(db: Db, actor: Actor, conditions: Conditions, around = ''): Promise<EmailSummary[]> {
+  const { sql, params } = conditions;
   const emails = await db.query<Omit<EmailSummary, 'date' | 'attributes'> & { date: Date; attributesJson: string }>(
-    `SELECT e.id, e.from_name AS "fromName", e.from_addr AS "fromAddr", e.subject, e.date, e.status,
+    `SELECT e.id, a.org_id AS organization, e.from_name AS "fromName", e.from_addr AS "fromAddr", e.subject, e.date, e.status,
             e.triage_source AS "triageSource", ${snippetOf(around ? 3 + params.length : null)} AS snippet, a.email AS mailbox, a.shared, e.attributes_json AS "attributesJson",
             (SELECT r.mode FROM replies r WHERE r.email_id = e.id ORDER BY r.id DESC LIMIT 1) AS "replyMode"
      ${[SEEN_BY_MEMBER, ...sql].join(' AND ')}
      ORDER BY e.date DESC LIMIT 200`,
-    [organization.id, member.id, ...params, ...(around ? [around] : [])],
+    [...readFrom(actor, conditions), ...params, ...(around ? [around] : [])],
   );
   return emails.map(({ attributesJson, ...email }) => ({ ...email, date: email.date.toISOString(), attributes: JSON.parse(attributesJson) }));
 }

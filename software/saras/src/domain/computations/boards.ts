@@ -39,6 +39,9 @@ export const mayShare = ({ membership }: Actor, shared: boolean): Verdict<true> 
 /** Derived notion "manages a board": its owner; for a shared one, the administrators. */
 export const managesBoard = ({ member, membership }: Actor, board: Owned): boolean => (board.shared ? membership.role === 'admin' : board.user_id === member.id);
 
+/** ReqPre of a board across organisations: of no organisation, it is nobody's to share. */
+export const mayBeAcross = ({ across, shared }: Pick<BoardGiven, 'across' | 'shared'>): Verdict<true> => (across && shared ? refuse('invalid', 'boards.acrossNotShared') : accept(true));
+
 export const mayManageBoard = (actor: Actor, board: Owned): Verdict<true> => (managesBoard(actor, board) ? accept(true) : refuse('forbidden', 'boards.notYours'));
 
 /**
@@ -50,10 +53,11 @@ export function boardsArranged(seen: number[], given: number[]): number[] {
   return [...new Set([...named, ...seen])];
 }
 
-/** Conditions on the emails table (aliased `e`), with their parameters. */
+/** Conditions on the emails table (aliased `e`), with their parameters. `across`: said of the emails of every organisation the member is of, not of the one they act in. */
 export interface Conditions {
   sql: string[];
   params: unknown[];
+  across?: boolean;
 }
 
 /** A text to find anywhere in a column: `%`, `_` and the escape character itself are taken literally. */

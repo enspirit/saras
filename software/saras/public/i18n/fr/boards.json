@@ -4,6 +4,8 @@
   "intro": "Un tableau est une vue : il montre les emails qui remplissent ses conditions, où qu’ils se trouvent.",
   "name": "Nom",
   "shared": "Partagé avec tous les membres de l’organisation",
+  "across": "Sur toutes mes organisations",
+  "acrossHint": "Rien qu’à vous. Il montre les e-mails de toutes les organisations dont vous êtes membre, et vous le voyez dans chacune. Une condition sur un attribut ou une boîte ne garde que les e-mails de son organisation.",
   "create": "Créer le tableau",
   "saved": "Tableau enregistré.",
   "edit": "Modifier ce tableau",

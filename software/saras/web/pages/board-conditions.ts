@@ -67,14 +67,27 @@ function onText(key: 'from' | 'keywords', name: string, placeholder: string, fil
   return { key, name, group: t('boards.groupEmail'), verb: way.verb, control: text, has: Boolean(way.given), write: (written) => void (text.value.trim() && (way.side(written)[key] = text.value.trim())) };
 }
 
+/** What one side of a filter says of attributes that are not this organisation's: a board across organisations may name another's, which this page cannot show and must not lose. */
+const ofElsewhere = (side: ReversibleConditions | undefined, known: Set<string>): ReversibleConditions['attributes'] =>
+  Object.fromEntries(Object.entries(side?.attributes ?? {}).filter(([key]) => !known.has(key)));
+
+/** A filter with what it said of another organisation's attributes, on either side, as it was. */
+function withElsewhere(made: BoardFilter, filter: BoardFilter, attributes: Attribute[]): BoardFilter {
+  const known = new Set(attributes.map((a) => a.key));
+  const [must, mustNot] = [ofElsewhere(filter, known)!, ofElsewhere(filter.except, known)!];
+  if (Object.keys(must).length) made.attributes = { ...must, ...made.attributes };
+  if (Object.keys(mustNot).length) made.except = { ...made.except, attributes: { ...mustNot, ...made.except?.attributes } };
+  return made;
+}
+
 export interface BoardConditions {
   element: HTMLElement;
   /** The filter the conditions that are there make. */
   filter(): BoardFilter;
 }
 
-/** The conditions of a board: those `filter` has are there, the others can be added. `changed` is told whenever what they say changes. */
-export function boardConditions(filter: BoardFilter, attributes: Attribute[], mailboxes: Mailbox[], changed: () => void): BoardConditions {
+/** The conditions of a board: those `filter` has are there, the others can be added. `changed` is told whenever what they say changes; `across` says whether the board is across organisations now. */
+export function boardConditions(filter: BoardFilter, attributes: Attribute[], mailboxes: Mailbox[], changed: () => void, across: () => boolean = () => false): BoardConditions {
   const all: BoardCondition[] = [
     ...attributes.map((attribute) => onAttribute(attribute, filter, changed)),
     onMailbox(mailboxes, filter, changed),
@@ -90,7 +103,7 @@ export function boardConditions(filter: BoardFilter, attributes: Attribute[], ma
   const written = (): BoardFilter => {
     const made: BoardFilter = {};
     for (const condition of all) if (list.present().includes(condition.key)) condition.write(made);
-    return made;
+    return across() ? withElsewhere(made, filter, attributes) : made;
   };
   return { element: list.element, filter: written };
 }

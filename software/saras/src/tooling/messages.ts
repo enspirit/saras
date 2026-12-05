@@ -74,6 +74,7 @@ export const MESSAGES = {
   'boards.nameRequired': 'A board needs a name.',
   'boards.sharedByAdministrators': 'Only administrators share a board with the organisation.',
   'boards.notYours': 'A shared board is managed by administrators.',
+  'boards.acrossNotShared': 'A board across organisations is yours alone: it cannot be shared.',
   'prompts.notFound': 'Prompt not found.',
   'prompts.incomplete': 'Name and instructions are required.',
   'emails.notFound': 'Email not found.',

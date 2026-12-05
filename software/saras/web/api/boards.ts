@@ -6,7 +6,7 @@ export const readBoards = (): Promise<Board[]> => api<Board[]>('GET', '/boards')
 /** A board with the emails it shows. */
 export const readBoard = (id: number, search = ''): Promise<EmailsOfBoard> => api<EmailsOfBoard>('GET', `/boards/${id}/emails${search ? `?search=${encodeURIComponent(search)}` : ''}`);
 /** What a filter would show, before any board keeps it. */
-export const tryFilter = (filter: BoardFilter): Promise<FilterTried> => api<FilterTried>('POST', '/boards/try', { filter });
+export const tryFilter = (filter: BoardFilter, across = false): Promise<FilterTried> => api<FilterTried>('POST', '/boards/try', { filter, ...(across ? { across } : {}) });
 export const createBoard = (board: BoardGiven): Promise<Board> => api<Board>('POST', '/boards', board);
 export const editBoard = (id: number, board: BoardGiven): Promise<Board> => api<Board>('PUT', `/boards/${id}`, board);
 export const deleteBoard = (id: number): Promise<unknown> => api('DELETE', `/boards/${id}`);

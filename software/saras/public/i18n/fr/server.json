@@ -119,7 +119,8 @@
     "notFound": "Tableau introuvable.",
     "nameRequired": "Un tableau a besoin d’un nom.",
     "sharedByAdministrators": "Seuls les administrateurs partagent un tableau avec l’organisation.",
-    "notYours": "Un tableau partagé est géré par les administrateurs."
+    "notYours": "Un tableau partagé est géré par les administrateurs.",
+    "acrossNotShared": "Un tableau sur plusieurs organisations n’appartient qu’à vous : il ne peut pas être partagé."
   },
   "attributes": {
     "notFound": "Attribut introuvable.",

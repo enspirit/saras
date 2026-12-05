@@ -119,7 +119,8 @@
     "notFound": "Board not found.",
     "nameRequired": "A board needs a name.",
     "sharedByAdministrators": "Only administrators share a board with the organisation.",
-    "notYours": "A shared board is managed by administrators."
+    "notYours": "A shared board is managed by administrators.",
+    "acrossNotShared": "A board across organisations is yours alone: it cannot be shared."
   },
   "attributes": {
     "notFound": "Attribute not found.",

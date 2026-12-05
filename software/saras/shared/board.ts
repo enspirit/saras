@@ -49,6 +49,8 @@ export interface Board {
   name: string;
   /** Seen by every member of the organisation, each through the mailboxes they may use. */
   shared: boolean;
+  /** Of no organisation: its owner's alone, it shows them the emails of every organisation they are a member of. */
+  across: boolean;
   /** Whether this member may change or delete it: its owner; for a shared one, the administrators. */
   canManage: boolean;
   filter: BoardFilter;
@@ -60,6 +62,8 @@ export interface Board {
 export interface BoardGiven {
   name: string;
   shared: boolean;
+  /** Across organisations: only when it is said. */
+  across?: boolean;
   filter: BoardFilter;
 }
 

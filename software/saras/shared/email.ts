@@ -24,6 +24,8 @@ export interface Attachment {
 /** An email as a line of a box. */
 export interface EmailSummary {
   id: number;
+  /** The organisation of its mailbox, by its number: the one acted in, but on a board across organisations. */
+  organization: number;
   fromName: string;
   fromAddr: string;
   subject: string;

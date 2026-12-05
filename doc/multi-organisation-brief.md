@@ -1,6 +1,6 @@
 # Brief — a person in several organisations, and boards across them
 
-A plan, of which the prerequisite is built: a mailbox is connected once ([2b](#2b-a-mailbox-connected-once--no-for-one-case), [decision 0030](decisions/0030-a-mailbox-is-connected-once-on-the-installation.md)), and a person has a membership, with a session that says which organisation it acts in ([2a](#2a-person-membership-session--yes-entirely), [decision 0031](decisions/0031-a-session-says-which-organisation-it-acts-in.md)). Of what follows, the contest for a mailbox is built ([3a](#3a-the-contest-for-a-mailbox), [decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md)), and a person may be a member of several organisations ([3c](#3c-several-memberships), [decision 0035](decisions/0035-a-browser-acts-in-one-organisation-at-a-time.md)). It says where the model must go, what can be done first without a member seeing any difference, and how the feature is built afterwards. Its purpose today is to tell which parts of the API are worth specifying now, and which will move.
+A plan, of which the prerequisite is built: a mailbox is connected once ([2b](#2b-a-mailbox-connected-once--no-for-one-case), [decision 0030](decisions/0030-a-mailbox-is-connected-once-on-the-installation.md)), and a person has a membership, with a session that says which organisation it acts in ([2a](#2a-person-membership-session--yes-entirely), [decision 0031](decisions/0031-a-session-says-which-organisation-it-acts-in.md)). Of what follows, the contest for a mailbox is built ([3a](#3a-the-contest-for-a-mailbox), [decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md)), a person may be a member of several organisations ([3c](#3c-several-memberships), [decision 0035](decisions/0035-a-browser-acts-in-one-organisation-at-a-time.md)), and a board may look across them ([3d](#3d-boards-across-organisations), [decision 0036](decisions/0036-a-board-of-no-organisation-looks-across.md)). It says where the model must go, what can be done first without a member seeing any difference, and how the feature is built afterwards. Its purpose today is to tell which parts of the API are worth specifying now, and which will move.
 
 Vocabulary and the present state are in [the specification of the operations](../tests/operations/), its [state](../tests/operations/specification/) and its [agents](../tests/operations/specification/agents.yml); the layout of the code in the [architecture](3-architecture.md).
 
@@ -17,7 +17,7 @@ Written on 2026-12-04, for whoever takes this up without having followed it. Bri
 | 3b. The two gates | Built: no specification was touched, and all pass | [Decision 0033](decisions/0033-an-administrator-acts-on-a-membership.md), migration `0010` |
 | The old columns, `users.org_id` and `users.role` | Gone, with their trigger, at the product owner's word: a release sooner than planned | [Decision 0034](decisions/0034-a-person-says-no-organisation.md), migration `0011` |
 | 3c. Several memberships | Built, server and interface: four operations more, on a Background where people are of both organisations | [Decision 0035](decisions/0035-a-browser-acts-in-one-organisation-at-a-time.md), migration `0012` |
-| 3d. Boards across organisations | Not begun | |
+| 3d. Boards across organisations | Built, server and interface, with one part of the plan not taken: an email is handled from its organisation, where the browser goes when it is opened | [Decision 0036](decisions/0036-a-board-of-no-organisation-looks-across.md), migration `0013` |
 | 3e. Attributes across organisations | Open: a product question | |
 
 **How each step was built**, at the product owner's request: one commit for what changes in the specification of [`tests/operations`](../tests/operations/), which may leave cases red, then one for the implementation that turns them green, with its decision and the documents. A step that changes nothing for a member has no first commit, and that is its test.
@@ -35,20 +35,24 @@ Written on 2026-12-04, for whoever takes this up without having followed it. Bri
 4. **The demo and the Background of the suite want the same mailbox.** After the operations suite, `emb run demo` is refused it until the development database is emptied ([`software/storage`](../software/storage/README.md), its status). The other way is a Background whose mailbox has another address.
 5. **An invitation link tells whether its address has an account on the installation**, to whoever holds it: an administrator who invites, to begin with. InviteMember told it before, by refusing; B8 of [the deviation candidates](deviation-candidates.md).
 6. **Four choices of decision 0035 were made in building it**, and not asked: starting another organisation is allowed where sign-up is open, and nowhere else; leaving an organisation asks for the password, as deleting one's account does; who leaves or is removed is signed out on the browsers that acted there, and not moved to another of their organisations, but for the browser they leave from; a person signs in where they last chose to act.
-7. What 3e asks, below.
+7. **3d departs from this plan on one point**, and it was not asked: operations on an email do not reach across organisations. A board of no organisation lists the emails of all of them, and opening one of another organisation moves the browser there; several are acted on organisation by organisation, by the interface. [Decision 0036](decisions/0036-a-board-of-no-organisation-looks-across.md) says why, the alternative, and what would reverse it.
+8. **Three more choices of decision 0036**, not asked either: anybody may make such a board, whatever the number of their memberships; a condition on an organisation's attribute is kept on such a board, and keeps the emails of that organisation; a tab that comes back to the front follows the organisation its browser acts in.
+9. What 3e asks, below.
 
 ### Held by no test
 
 - A mailbox contested by a sign-in at Google or Microsoft, from end to end: what a host's refusal is taken for is tested by its kind, on answers stood in for. Nor is the refusal of an address already connected, when it comes back from such a sign-in: both go through the `connectMailbox` the cases by servers go through.
 - Two members contesting one mailbox at the same moment: that a mailbox is forgotten only while it holds the credentials that were tried is tested alone.
 - Two members connecting an address nobody holds at the same moment, which the index settles: what the second is answered was not looked at.
+- The interface of 3c and 3d, but by hand in a browser on the Backgrounds `test/in-several` and `test/across`: joining with an account, choosing, starting an organisation, a board across organisations, opening an email of another organisation from it, ignoring one email of each. Leaving an organisation was not clicked through, nor a tab following its browser, nor a selection that fails midway.
 
 ### What the next step starts from
 
 - `memberships` alone says who is a member of what, and a session always names the organisation it acts in. A person is made with their membership, in one transaction; when an organisation goes, the server takes those of its members who are members of nothing else.
 - The seeds hold `memberships`: the demo and `test/base` were rebuilt ([`software/storage`](../software/storage/README.md)).
 - A person becomes a member of a second organisation through the front door, and the suite has a Background where two people are members of both: `test/in-several`, a hook over `test/base` ([`tests/operations`](../tests/operations/README.md)).
-- `mayUse` still means "in the organisation acted in, mine or shared": nothing reads a mailbox of another organisation the person is a member of. That is 3d.
+- `mayUse` has its wider form, for a board of no organisation alone: every other reading of a mailbox or an email is of the organisation acted in, and so is every operation on an email.
+- The suite has a Background to look across: `test/across`, where the other organisation has a mailbox and two emails, and milo a board of no organisation.
 
 ## The aim
 
@@ -222,6 +226,8 @@ One browser acts in one organisation at a time, since the session carries it; tw
 
 ### 3d. Boards across organisations
 
+Built, but for the third line below: [decision 0036](decisions/0036-a-board-of-no-organisation-looks-across.md) says it as it is. An email is handled from its organisation, and the interface takes the person there.
+
 - A board may have no organisation: it is then personal, and can never be shared.
 - Its emails are those of every mailbox the person may use, in any of their organisations: `mayUse` in its wider form.
 - Any operation on an email takes its organisation, its key, its prompts and its attributes from the email's mailbox. The session's organisation is not consulted.
@@ -231,7 +237,7 @@ One browser acts in one organisation at a time, since the session carries it; tw
 
 ### 3e. Attributes across organisations — open
 
-Each organisation owns its attributes and their values ([decision 0014](decisions/0014-the-priority-is-an-attribute-of-the-organisation.md)). "Urgent, in all my organisations" has no meaning yet. The candidates: a filter naming one attribute per organisation; attributes of the person, mapped to each organisation's; or nothing, and such boards filter on facts and status only. This is a product question, and nothing above depends on its answer.
+Each organisation owns its attributes and their values ([decision 0014](decisions/0014-the-priority-is-an-attribute-of-the-organisation.md)). "Urgent, in all my organisations" has no meaning yet. The candidates: a filter naming one attribute per organisation; attributes of the person, mapped to each organisation's; or nothing, and such boards filter on facts and status only. This is a product question, and nothing above depends on its answer. Until it is answered, a board of no organisation takes a condition on an attribute as on any board: it keeps the emails of that attribute's organisation, and none of another ([decision 0036](decisions/0036-a-board-of-no-organisation-looks-across.md)).
 
 ## Order
 
@@ -240,4 +246,4 @@ Each organisation owns its attributes and their values ([decision 0014](decision
 3. Person, membership, session (2a): built, and every specification passed unchanged.
 4. The contest (3a): built.
 5. The gates (3b): built.
-6. 3c and 3d as wanted.
+6. 3c and 3d: built.

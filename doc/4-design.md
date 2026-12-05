@@ -161,6 +161,8 @@ The boxes sit under an **Inbox** heading in the navigation, as the boards and th
 
 The list header gives the box's name, how many emails it holds, when mail was last fetched, and a fetch button. A row has three lines: sender with its tags (*Draft*, and a chip for each value it has for the organisation's own attributes) and the time; the subject, with the short name of the shared mailbox when there is one; the first words.
 
+On a board across organisations (US-98), each line says the organisation the email is of, as a neutral badge before its other tags; opening one of another organisation starts the application over there, on the same board, and a toast says where one now works. Its selection offers no attribute.
+
 Opening an email leaves the list where it was scrolled: each list (a box or a board, as searched) is scrolled back to where it was whenever it is shown again.
 
 An empty box says so with an icon and a sentence, and links to Connected accounts when none is connected. With no email open, the reading pane names how many are in the box and what to do.
