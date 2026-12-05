@@ -35,6 +35,14 @@ examples:
           me.organization.name == 'Bureau Sud' && me.role == 'user' && ids(boardsTold) == [1004]
       - on his other browser he acts where he did: seenBy.memberElsewhere.me == old.seenBy.memberElsewhere.me
 
+  - when: milo chooses Bureau Sud, to handle there what his board across organisations showed him
+    given: test/across, as member
+    input: { id: 1002 }
+    then: 200
+    and:
+      - the emails of Bureau Sud were in none of his boxes, and are: "!old.seesEmail(1021) && seesEmail(1021) && seesEmail(1022)"
+      - the board is still his there, and shows the same: board(1005) == old.board(1005)
+
   - when: otto, an administrator of Bureau Sud, chooses Atelier Nord, where he is none
     given: test/in-several, as outsider
     input: { id: 1001 }

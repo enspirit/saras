@@ -35,6 +35,7 @@ ReqPost:
   - ( ) a wrong password counts as a wrong guess
   - ( ) their prompts, shared mailboxes and shared boards there pass to the longest-standing other administrator
   - ( ) their personal mailboxes and their own boards there go with the membership, with what was stored from them
+  - ( ) their boards across organisations stay theirs, and show what their other organisations leave them
   - (x) the members who stay are as they were, and stay signed in: >-
       seenBy.coadmin.members == filter(old.seenBy.coadmin.members, m ~> m.email != world.requester.email)
       && seenBy.coadmin.me == old.seenBy.coadmin.me

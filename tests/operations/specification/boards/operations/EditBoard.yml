@@ -2,8 +2,10 @@ name: EditBoard
 agent: Member
 entry: PUT /api/boards/:id
 description: >-
-  The one who manages a board changes its name, its filter, or whether it is
-  shared. What is given replaces what was kept, whole.
+  The one who manages a board changes its name, its filter, whether it is
+  shared, or whether it is across organisations. What is given replaces what
+  was kept, whole: a board that is not said across organisations is of the one
+  acted in.
 input: BoardChanged
 output: Board
 # That board: what it is, and who sees it.
@@ -13,11 +15,12 @@ DomPre:
 DomPost:
   - (x) the board has this name and this filter, for the conditions we know, and is shared or not: >-
       output.id == input.id && output.name == input.name && output.shared == input.shared
-      && sameFilter(output.filter, input.filter)
+      && output.across == (input.across | false) && sameFilter(output.filter, input.filter)
 ReqPre:
   - (x) the requester is signed in
   - (x) the member manages it, as its owner or, for a shared one, as an administrator
   - (x) only an administrator makes it shared
+  - (x) a board across organisations is not shared
 ReqPost:
   - (x) the member is listed the board as they are answered it, when they still see it: >-
       !seesBoard(output.id) || board(output.id) == output
@@ -94,7 +97,29 @@ examples:
       # 1004 is an attribute of Bureau Sud, 9999 of nobody: "the attributes we know" are those a number names.
       - they are kept as given, and show nothing: output.filter == input.filter && output.count == 0
 
+  - when: milo, a member of both organisations, makes his own board one across them
+    given: test/last-in-the-other, as member
+    input: { id: 1003, name: To follow, shared: false, across: true, filter: { attributes: { status: [todo] } } }
+    then: 200
+    and:
+      - it is of no organisation, and still his alone: "output.across && output.canManage && !seenBy.admin.seesBoard(1003)"
+      - he sees it from Bureau Sud too, on his other browser: seenBy.memberElsewhere.ofNoOrganization(1003)
+
+  - when: milo makes his board across organisations one of the organisation he acts in
+    given: test/across, as member
+    input: { id: 1005, name: To handle here, shared: false, filter: { attributes: { status: [todo] } } }
+    then: 200
+    and:
+      - it showed what is to handle in both, and shows what is here: "old.shownBy(1005) == 12 && output.count == 10 && !output.across"
+      - he no longer sees it from Bureau Sud: "!seenBy.memberElsewhere.seesBoard(1005)"
+
 counterexamples:
+  - when: an administrator makes a shared board one across organisations
+    for: a board across organisations is not shared
+    given: test/base, as admin
+    input: { id: 1001, name: Billing, shared: true, across: true, filter: { attributes: { "1002": ["1"] } } }
+    then: 400 boards.acrossNotShared
+
   - when: the board is of another organisation
     for: it is a board the member sees
     given: test/base, as outsider

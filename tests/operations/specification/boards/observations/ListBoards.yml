@@ -2,19 +2,21 @@ name: ListBoards
 agent: Member
 entry: GET /api/boards
 description: >-
-  Tells a member the boards they see: their own and the shared ones of their
-  organisation, in the order they gave them, each with how many emails it
-  shows them.
+  Tells a member the boards they see: their own and the shared ones of the
+  organisation they act in, and their own across organisations, in the order
+  they gave them, each with how many emails it shows them.
 output: Boards
 
 ReqPre:
   - (x) the requester is signed in
 ReqPost:
-  - (x) the boards the member sees are told, those of their organisation that are theirs or shared: output == old.boards
+  - (x) the boards the member sees are told, those of their organisation that are theirs or shared, and theirs across organisations: output == old.boards
   - (x) a shared board is managed by the administrators, a personal one by its owner, who alone sees it: >-
       all(output, b ~> b.canManage == (!b.shared || old.administrator))
   - (x) each says how many emails it shows the member, of the mailboxes they may use: >-
-      all(output, b ~> b.count >= 0 && b.count <= count(old.emailsTold))
+      all(output, b ~> b.count >= 0 && (b.across || b.count <= count(old.emailsTold)))
+  - (x) a board across organisations is personal: all(output, b ~> !b.across || (!b.shared && b.canManage))
+  - ( ) it is told to its owner in whichever organisation they act, and counts the emails of the mailboxes they may use in each
   - (x) a personal board is told to its owner alone, of the four people of the Background: >-
       all(filter(output, b ~> !b.shared), b ~>
         count(filter([old.seenBy.admin.seesBoard(b.id), old.seenBy.coadmin.seesBoard(b.id),
@@ -54,6 +56,18 @@ examples:
       - they manage their own, not the shared one: map(output, b ~> b.canManage) == [false, true]
       - the shared board shows them the emails of the shared mailbox: first(output).count == 3
       - their own shows them the emails to handle: withId(output, 1003).count == 10
+
+  - when: milo asks, who has a board across his two organisations
+    given: test/across, as member
+    then: 200
+    and:
+      - the shared board of Atelier Nord, his own there, and the one across: >-
+          ids(output) == [1001, 1003, 1005] && map(output, b ~> b.across) == [false, false, true]
+      - the one across counts what is to handle in both, ten here and two in Bureau Sud: >-
+          withId(output, 1005).count == 12 && withId(output, 1003).count == 10
+      - from Bureau Sud, on his other browser, he sees its shared board and the same one across: >-
+          ids(seenBy.memberElsewhere.boards) == [1004, 1005] && seenBy.memberElsewhere.board(1005) == withId(output, 1005)
+      - nobody else sees it, in either organisation: "!seenBy.admin.seesBoard(1005) && !seenBy.outsider.seesBoard(1005)"
 
   - when: nothing was fetched yet
     given: test/unfetched, as admin

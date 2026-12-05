@@ -3,7 +3,9 @@ agent: Member
 entry: GET /api/boards/:id/emails
 description: >-
   Tells a member a board they see, with the most recent emails it shows them,
-  as searched.
+  as searched. A board across organisations shows those of every organisation
+  they are a member of, each saying its own: an email is handled from its
+  organisation, which the member chooses to act in (ChooseOrganization).
 input: BoardAsked
 output: EmailsOfBoard
 
@@ -13,12 +15,16 @@ ReqPre:
 ReqPost:
   - (x) the board is told as the member sees it: among([output.board], old.boards)
   - (x) the emails it shows them are told, the most recent first: >-
-      among(ids(output.emails), ids(old.emailsTold | [])) && mostRecentFirst(output.emails)
+      (output.board.across || among(ids(output.emails), ids(old.emailsTold | []))) && mostRecentFirst(output.emails)
+  - (x) each is of the organisation the member acts in, but on a board across organisations: >-
+      output.board.across || all(output.emails, e ~> e.organization == old.me.organization.id)
   - (x) when nothing is searched, as many as the board says, and each as its box lists it: >-
       !isBlank(input.search | '')
-      || (count(output.emails) == output.board.count && among(output.emails, old.emailsTold))
+      || (count(output.emails) == output.board.count
+          && among(filter(output.emails, e ~> e.organization == old.me.organization.id), old.emailsTold))
   - ( ) when something is searched, only the emails that hold every word in their sender, their subject or their text
   - ( ) the 200 most recent, of the mailboxes the member may use
+  - ( ) across organisations, of the mailboxes they may use in any organisation they are a member of, and of no other
 
 examples:
   - when: an administrator reads a shared board
@@ -99,7 +105,35 @@ examples:
     and:
       - no email of another organisation is told: output.emails == [] && output.board.count == 0
 
+  - when: milo reads his board across organisations
+    given: test/across, as member
+    input: { id: 1005 }
+    then: 200
+    and:
+      - what is to handle in both, the most recent first: >-
+          ids(output.emails) == [1021, 1014, 1013, 1011, 1010, 1008, 1007, 1005, 1003, 1002, 1001, 1022]
+          && output.board.count == 12
+      - each says the organisation it is of: >-
+          ids(filter(output.emails, e ~> e.organization == 1002)) == [1021, 1022]
+          && count(filter(output.emails, e ~> e.organization == 1001)) == 10
+      - those of Bureau Sud are in none of his boxes here: "!seesEmail(1021) && !seesEmail(1022)"
+      - they are as his boxes list them there, on his other browser: >-
+          among(filter(output.emails, e ~> e.organization == 1002), seenBy.memberElsewhere.emailsTold)
+
+  - when: a word is searched in a board across organisations
+    given: test/across, as member
+    input: { id: 1005, search: invoice }
+    then: 200
+    and:
+      - the emails to handle that hold it, in both: ids(output.emails) == [1021, 1001] && output.board.count == 12
+
 counterexamples:
+  - when: an administrator asks for a member's board across organisations
+    for: it is a board the member sees
+    given: test/across, as admin
+    input: { id: 1005 }
+    then: 404 boards.notFound
+
   - when: the board is of another organisation
     for: it is a board the member sees
     given: test/base, as outsider

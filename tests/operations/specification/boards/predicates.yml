@@ -5,6 +5,12 @@
   description: There is a board of this number, for who looks.
   formaldef: any(boards, b ~> b.id == id)
 
+- name: ofNoOrganization(id)
+  description: >-
+    The board of this number is of no organisation: it shows its owner the
+    emails of every organisation they are a member of.
+  formaldef: board(id).across
+
 - name: sameFilter(a, b)
   description: Two filters that say the same, for the conditions we know.
   formaldef: >-

@@ -107,5 +107,14 @@ backgrounds:
       The same as `test/in-several`, and milo last acted in Bureau Sud, on a
       browser he has since signed out of.
 
+  - name: test/across
+    description: >-
+      The same as `test/last-in-the-other`, with something to look across: Bureau
+      Sud has a mailbox of its own, shared (1002), that watches no folder and
+      holds two emails to handle, 1021, more recent than every email to handle of
+      Atelier Nord, and 1022, older than all; and milo has a board that is of no
+      organisation, To handle everywhere (1005). His session acts in Atelier Nord,
+      and he signs in to Bureau Sud on his other browser.
+
   - name: empty
     description: Nobody. No case starts from it yet.
