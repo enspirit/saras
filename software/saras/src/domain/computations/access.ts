@@ -46,6 +46,18 @@ export const mayDeleteMember = (targetId: number, actorId: number): Verdict<true
 /** ReqPre of DeleteOwnAccount: an organisation keeps an administrator, so its last one does not leave. */
 export const mayLeave = (role: Role, administrators: number): Verdict<true> => mayRemoveAdministratorRole(role, administrators);
 
+/** The same, of a person who is a member of several: they are the last administrator of none. */
+export const mayLeaveEach = (theirs: { role: Role; administrators: number }[]): Verdict<true> =>
+  theirs.map((one) => mayLeave(one.role, one.administrators)).find((verdict) => !verdict.ok) ?? accept(true);
+
+/**
+ * ReqPre of what an administrator does to a person's own access (CreatePasswordResetLink,
+ * ResetSecondFactor): the person is a member of that organisation alone. A password and a
+ * second factor are the person's, whatever the organisation: an administrator of one would
+ * otherwise let themselves in to another.
+ */
+export const mayResetAccessOf = (memberships: number): Verdict<true> => (memberships === 1 ? accept(true) : refuse('forbidden', 'members.memberElsewhere'));
+
 /** ReqPre of DeleteOrganization: the name typed is the organisation's, spaces around and letter case aside. */
 export const namesTheOrganization = (typed: unknown, name: string): Verdict<true> =>
   typeof typed === 'string' && typed.trim().toLowerCase() === name.trim().toLowerCase() ? accept(true) : refuse('invalid', 'organization.nameMismatch');

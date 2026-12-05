@@ -14,6 +14,7 @@ import { priorityIsAnAttributeLikeAnyOther } from './migrations/0006-priority-is
 import { aMemberArrangesTheirBoards } from './migrations/0007-a-member-arranges-their-boards.ts';
 import { aMailboxIsConnectedOnce } from './migrations/0008-a-mailbox-is-connected-once.ts';
 import { aMembershipApartFromThePerson } from './migrations/0009-a-membership-apart-from-the-person.ts';
+import { aPersonMayHaveSeveralMemberships } from './migrations/0010-a-person-may-have-several-memberships.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -32,4 +33,5 @@ export const MIGRATIONS: Migration[] = [
   aMemberArrangesTheirBoards,
   aMailboxIsConnectedOnce,
   aMembershipApartFromThePerson,
+  aPersonMayHaveSeveralMemberships,
 ];

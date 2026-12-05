@@ -30,7 +30,8 @@
     "notFound": "Utilisateur introuvable.",
     "cannotDeleteSelf": "Votre propre compte se supprime depuis vos réglages.",
     "invalidRole": "Rôle invalide.",
-    "lastAdmin": "Il doit rester au moins un administrateur."
+    "lastAdmin": "Il doit rester au moins un administrateur.",
+    "memberElsewhere": "Cette personne est aussi membre d'une autre organisation : elle seule peut réinitialiser son accès."
   },
   "settings": {
     "invalidModel": "Modèle invalide : attendu « fournisseur/modèle »."

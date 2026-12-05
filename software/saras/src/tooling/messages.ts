@@ -30,6 +30,7 @@ export const MESSAGES = {
   'members.cannotDeleteSelf': 'Your own account is deleted from your settings.',
   'members.invalidRole': 'Invalid role.',
   'members.lastAdmin': 'At least one administrator must remain.',
+  'members.memberElsewhere': 'This person is also a member of another organisation: only they can reset their own access.',
   'settings.invalidModel': 'Invalid model: expected "provider/model".',
 
   // Mailboxes
