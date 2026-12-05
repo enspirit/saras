@@ -70,6 +70,13 @@ export const watchFolder = async (db: Db, mailboxId: number, folder: { id: strin
 /** Forgets a mailbox, and with it everything saras kept from it. */
 export const forgetMailbox = async (db: Db, mailboxId: number): Promise<void> => void (await db.run('DELETE FROM accounts WHERE id = $1', [mailboxId]));
 
+/**
+ * The same, of a mailbox whose credentials are still those that were read: whether it was there
+ * to forget. One whose access was renewed since, or that somebody took, is left as it is.
+ */
+export const forgetMailboxHolding = async (db: Db, { id, config_enc }: Pick<AccountRow, 'id' | 'config_enc'>): Promise<boolean> =>
+  (await db.run('DELETE FROM accounts WHERE id = $1 AND config_enc = $2', [id, config_enc])) > 0;
+
 export const watchedMailboxes = (db: Db): Promise<AccountRow[]> => db.query<AccountRow>('SELECT * FROM accounts WHERE folder IS NOT NULL');
 
 /** When a mailbox was last fetched, and what went wrong if anything did. */

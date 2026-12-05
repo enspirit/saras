@@ -1,5 +1,6 @@
 import type { Config } from '../config.ts';
 import type { OAuthKind, OAuthTokens } from '../../domain/model/mailbox.ts';
+import { failure } from '../errors.ts';
 import type { Fetch } from '../fetch.ts';
 
 /** OAuth 2 authorization-code flow for Google and Microsoft mailboxes. */
@@ -68,6 +69,12 @@ function grantedInFull(kind: OAuthKind, granted: string | undefined): boolean {
   return PROVIDERS.google.scope.split(' ').every((scope) => have.has(scope));
 }
 
+/** What the host says when it grants nothing: told with its own code where it gives one of the standard's (`invalid_grant`: the access it gave is taken back), for who decides by it. */
+function notGranted(kind: OAuthKind, body: TokenResponse, status: number): Error {
+  const code: Record<string, string> = /^[a-z_]{1,40}$/.test(body.error ?? '') ? { code: String(body.error) } : {};
+  return failure(`${kind} OAuth failed: ${body.error_description || body.error || status}`, code);
+}
+
 async function tokenRequest(config: OAuthConfig, kind: OAuthKind, params: Record<string, string>, fetchImpl: Fetch): Promise<OAuthTokens> {
   const res = await fetchImpl(PROVIDERS[kind].tokenUrl(config), {
     method: 'POST',
@@ -75,9 +82,7 @@ async function tokenRequest(config: OAuthConfig, kind: OAuthKind, params: Record
     body: new URLSearchParams({ client_id: config[kind].clientId, client_secret: config[kind].clientSecret, ...params }),
   });
   const body = (await res.json().catch(() => ({}))) as TokenResponse;
-  if (!res.ok || !body.access_token) {
-    throw new Error(`${kind} OAuth failed: ${body.error_description || body.error || res.status}`);
-  }
+  if (!res.ok || !body.access_token) throw notGranted(kind, body, res.status);
   if (!grantedInFull(kind, body.scope)) throw new PartialGrant(`${kind} granted only: ${body.scope}`);
   return {
     accessToken: body.access_token,
