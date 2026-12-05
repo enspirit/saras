@@ -13,10 +13,13 @@ export interface Session {
   days: number;
 }
 
-/** Opens a session for a person, acting in the oldest of the organisations they are a member of: the one `users` says. */
+/** The oldest of the organisations a person is a member of. */
+const THEIR_OLDEST = `(SELECT m.org_id FROM memberships m WHERE m.user_id = $2 ORDER BY m.created_at, m.org_id LIMIT 1)`;
+
+/** Opens a session for a person, acting in the oldest of the organisations they are a member of. */
 export async function openSession(db: Db, memberId: number): Promise<Session> {
   const id = randomToken();
-  await db.run(`INSERT INTO sessions (id, user_id, org_id, expires_at) VALUES ($1, $2, (SELECT u.org_id FROM users u WHERE u.id = $2), now() + make_interval(days => $3))`, [id, memberId, SESSION_DAYS]);
+  await db.run(`INSERT INTO sessions (id, user_id, org_id, expires_at) VALUES ($1, $2, ${THEIR_OLDEST}, now() + make_interval(days => $3))`, [id, memberId, SESSION_DAYS]);
   return { id, days: SESSION_DAYS };
 }
 
@@ -38,14 +41,10 @@ type SignedInRow = SessionMember & { acts_in: number; acts_as: MembershipRow['ro
 
 const SIGNED_IN = `SELECT u.*, s.id AS sid, s.oauth_state, m.org_id AS acts_in, m.role AS acts_as, m.created_at AS member_since
   FROM sessions s JOIN users u ON u.id = s.user_id
-  JOIN memberships m ON m.user_id = u.id AND m.org_id = COALESCE(s.org_id, u.org_id)
+  JOIN memberships m ON m.user_id = u.id AND m.org_id = s.org_id
   WHERE s.id = $1 AND s.expires_at > now()`;
 
-/**
- * Who a live session is. Nobody, once the person is no longer a member of the organisation it
- * acts in. A session that names none is one a server of the version before opened: it acts in
- * the organisation `users` says, the person's oldest.
- */
+/** Who a live session is. Nobody, once the person is no longer a member of the organisation it acts in. */
 export async function signedInBy(db: Db, id: string): Promise<SignedIn | undefined> {
   const found = await db.one<SignedInRow>(SIGNED_IN, [id]);
   if (!found) return undefined;
