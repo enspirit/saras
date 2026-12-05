@@ -2,7 +2,8 @@ name: AcceptInvitation
 agent: Visitor
 entry: POST /api/invitations/accept
 description: >-
-  An invited person chooses a password and joins the organisation.
+  An invited person who has no account chooses a password and joins the
+  organisation. Who has one joins with it: that is JoinOrganization.
 input: InvitationAccepted
 output: Admitted
 # Who accepts is a member from then on, signed in, and the invitation is spent. The values of a
@@ -18,7 +19,7 @@ ReqPre:
   - ( ) the origin is not locked out
   - (x) the password has ten characters or more: length(input.password) >= 10
   - (x) nobody took the address meanwhile: seenBy.admin.memberWith(world.invitation.email) == null
-  - (+) nobody has the address, in any organisation: "!hasAccount(world.invitation.email)"
+  - (+) nobody has the address, in any organisation - a password is not chosen twice: "!hasAccount(world.invitation.email)"
 ReqPost:
   - (x) one member more, with the invitation's role: >-
       count(seenBy.admin.members) == count(old.seenBy.admin.members) + 1
@@ -65,3 +66,9 @@ counterexamples:
     given: test/base, as visitor
     input: "{ token: world.invitation.token, password: '123456789' }"
     then: 400 auth.passwordTooShort
+
+  - when: nora has an account already, and chooses a password as if she had none
+    for: nobody has the address, in any organisation - a password is not chosen twice
+    given: test/in-several, as visitor
+    input: "{ token: world.invitation.token, password: 'a-long-enough-one' }"
+    then: 409 auth.emailTaken

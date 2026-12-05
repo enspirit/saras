@@ -2,7 +2,9 @@ name: DeleteOrganization
 agent: Administrator
 entry: DELETE /api/organization
 description: >-
-  An administrator deletes the organisation and all saras holds for it.
+  An administrator deletes the organisation and all saras holds for it. Of
+  its members, those who are members of another organisation stay who they
+  are there.
 input: OrganizationLeft
 output: Done
 # Everything of the organisation goes with it.
@@ -21,11 +23,9 @@ ReqPre:
   - (x) the member gives the organisation's name, as it is - spaces around and letter case aside: >-
       lower(trim(input.name | '')) == lower(trim(me.organization.name))
 ReqPost:
-  - (x) with its members and their sessions: >-
-      me == null && seenBy.coadmin.me == null && seenBy.member.me == null
-  - (+) no account is left for their addresses, and no session of theirs, on any browser: >-
-      !any(old.membersTold, m ~> hasAccount(m.email))
-      && !any(db.sessions, s ~> old.seesMember(s.user_id))
+  - (x) who acted in it is signed out: me == null
+  - ( ) of its members, those who were members of nothing else have no account left, and no session; the others keep theirs
+  - (+) no account of anybody else is deleted: among(filter(old.db.members, u ~> !old.seesMember(u.id)), db.members)
   - (+) with its invitations, its prompts and its mailboxes: >-
       !any(db.invitations, i ~> old.seesInvitation(i.id))
       && !any(promptsKept, p ~> old.seesPrompt(p.id))
@@ -47,9 +47,21 @@ examples:
       - the other administrator and the user find themselves signed out: >-
           old.seenBy.coadmin.me != null && seenBy.coadmin.me == null
           && old.seenBy.member.me != null && seenBy.member.me == null
-      - (+) their addresses are free again, and so are those it invited: >-
+      - (+) their addresses are free again, with no session of theirs, and so are those it invited: >-
           addresses(accountsKept) == ['otto@bureau.example'] && count(db.invitations) == 0
+          && !any(db.sessions, s ~> old.seesMember(s.user_id))
       - what another organisation is told is as it was: seenBy.outsider == old.seenBy.outsider
+
+  - when: otto deletes Bureau Sud, of which milo and himself are members as they are of Atelier Nord
+    given: test/in-several, as outsider
+    input: "{ password: world.password, name: 'Bureau Sud' }"
+    then: 200
+    and:
+      - milo, who acts in Atelier Nord, is who he was, but for Bureau Sud: >-
+          seenBy.member.me == merge(old.seenBy.member.me, { organizations: [{ id: 1001, name: 'Atelier Nord', role: 'user' }] })
+      - Atelier Nord has the members it had, otto among them: seenBy.admin.members == old.seenBy.admin.members
+      - (+) nora, who was a member of nothing else, has no account left, and milo and otto have theirs: >-
+          sort(addresses(accountsKept)) == ['ada@atelier.example', 'ines@atelier.example', 'milo@atelier.example', 'otto@bureau.example']
 
 counterexamples:
   - when: the password given is not theirs
