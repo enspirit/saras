@@ -26,11 +26,14 @@ export const MESSAGES = {
   'auth.emailTaken': 'An account already exists with this address.',
   'auth.signupClosed': 'Sign-up is closed: ask an administrator for an invitation.',
   'invitation.invalid': 'Invalid or expired invitation. Ask your administrator for a new one.',
+  'invitation.forAnother': 'This invitation is for another address than the one you are signed in with.',
   'members.notFound': 'User not found.',
   'members.cannotDeleteSelf': 'Your own account is deleted from your settings.',
   'members.invalidRole': 'Invalid role.',
   'members.lastAdmin': 'At least one administrator must remain.',
   'members.memberElsewhere': 'This person is also a member of another organisation: only they can reset their own access.',
+  'members.alreadyMember': 'This person is already a member of the organisation.',
+  'members.onlyOrganization': 'This is your only organisation: to leave it, delete your account.',
   'settings.invalidModel': 'Invalid model: expected "provider/model".',
 
   // Mailboxes
@@ -53,6 +56,7 @@ export const MESSAGES = {
   'mailboxes.renewAtHost': 'Access to this mailbox is renewed by signing in at its host.',
   'organization.invalidWriting': 'Unknown way of preparing replies.',
   'organization.nameMismatch': 'This is not the name of the organisation.',
+  'organization.notFound': 'Organisation not found.',
   'mailboxes.folderRequired': 'Choose the folder to watch.',
   'mailboxes.unknownFolder': 'This folder does not exist in the mailbox.',
   'mailboxes.foldersFailed': 'Could not list the folders: {detail}',

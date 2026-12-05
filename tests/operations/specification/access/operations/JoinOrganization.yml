@@ -28,7 +28,8 @@ ReqPost:
       me.organization.name == world.invitation.organization
       && me.role == old.seenBy.admin.invitationTo(me.email).role
   - (x) they are a member of the organisations they were, and of this one, the last: >-
-      myOrganizations == old.myOrganizations + [{ id: me.organization.id, name: me.organization.name, role: me.role }]
+      count(myOrganizations) == count(old.myOrganizations) + 1 && among(old.myOrganizations, myOrganizations)
+      && last(myOrganizations) == { id: me.organization.id, name: me.organization.name, role: me.role }
   - (+) no account is made, and theirs is as it was: db.members == old.db.members
   - (x) the members there were are as they were: among(old.seenBy.admin.members, seenBy.admin.members)
   - (x) the members of the organisation they were of are as they were: seenBy.outsider.members == old.seenBy.outsider.members

@@ -1,6 +1,6 @@
 # Brief — a person in several organisations, and boards across them
 
-A plan, of which the prerequisite is built: a mailbox is connected once ([2b](#2b-a-mailbox-connected-once--no-for-one-case), [decision 0030](decisions/0030-a-mailbox-is-connected-once-on-the-installation.md)), and a person has a membership, with a session that says which organisation it acts in ([2a](#2a-person-membership-session--yes-entirely), [decision 0031](decisions/0031-a-session-says-which-organisation-it-acts-in.md)). Of what follows, the contest for a mailbox is built too ([3a](#3a-the-contest-for-a-mailbox), [decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md)). Nobody has a second membership yet: the rest of section 3 is not begun. It says where the model must go, what can be done first without a member seeing any difference, and how the feature is built afterwards. Its purpose today is to tell which parts of the API are worth specifying now, and which will move.
+A plan, of which the prerequisite is built: a mailbox is connected once ([2b](#2b-a-mailbox-connected-once--no-for-one-case), [decision 0030](decisions/0030-a-mailbox-is-connected-once-on-the-installation.md)), and a person has a membership, with a session that says which organisation it acts in ([2a](#2a-person-membership-session--yes-entirely), [decision 0031](decisions/0031-a-session-says-which-organisation-it-acts-in.md)). Of what follows, the contest for a mailbox is built ([3a](#3a-the-contest-for-a-mailbox), [decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md)), and a person may be a member of several organisations ([3c](#3c-several-memberships), [decision 0035](decisions/0035-a-browser-acts-in-one-organisation-at-a-time.md)). It says where the model must go, what can be done first without a member seeing any difference, and how the feature is built afterwards. Its purpose today is to tell which parts of the API are worth specifying now, and which will move.
 
 Vocabulary and the present state are in [the specification of the operations](../tests/operations/), its [state](../tests/operations/specification/) and its [agents](../tests/operations/specification/agents.yml); the layout of the code in the [architecture](3-architecture.md).
 
@@ -16,7 +16,8 @@ Written on 2026-12-04, for whoever takes this up without having followed it. Bri
 | 3a. The contest for a mailbox | Built, with one condition the plan did not have | [Decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md) |
 | 3b. The two gates | Built: no specification was touched, and all pass | [Decision 0033](decisions/0033-an-administrator-acts-on-a-membership.md), migration `0010` |
 | The old columns, `users.org_id` and `users.role` | Gone, with their trigger, at the product owner's word: a release sooner than planned | [Decision 0034](decisions/0034-a-person-says-no-organisation.md), migration `0011` |
-| 3c, 3d. Several memberships, boards across organisations | Not begun | |
+| 3c. Several memberships | Built in the server: four operations more, on a Background where people are of both organisations | [Decision 0035](decisions/0035-a-browser-acts-in-one-organisation-at-a-time.md), migration `0012` |
+| 3d. Boards across organisations | Not begun | |
 | 3e. Attributes across organisations | Open: a product question | |
 
 **How each step was built**, at the product owner's request: one commit for what changes in the specification of [`tests/operations`](../tests/operations/), which may leave cases red, then one for the implementation that turns them green, with its decision and the documents. A step that changes nothing for a member has no first commit, and that is its test.
@@ -32,7 +33,9 @@ Written on 2026-12-04, for whoever takes this up without having followed it. Bri
 2. **An address is claimed by typing it.** Whoever connects it by servers of their own holds it, and its true owner is refused, unless they sign in at its host and the holder's credentials are refused or their organisation the younger. Only the operator settles it ([decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md), its consequences).
 3. **Three choices of decision 0032 were made in building it**, and not asked: a mailbox the member may already use is never contested, it is renewed; the credentials held are tried at both servers, so that a holder whose outgoing server refuses them loses the mailbox; organisations of the same age keep things as they are, which is also what holds of a colleague's own mailbox.
 4. **The demo and the Background of the suite want the same mailbox.** After the operations suite, `emb run demo` is refused it until the development database is emptied ([`software/storage`](../software/storage/README.md), its status). The other way is a Background whose mailbox has another address.
-5. What 3e asks, below.
+5. **An invitation link tells whether its address has an account on the installation**, to whoever holds it: an administrator who invites, to begin with. InviteMember told it before, by refusing; B8 of [the deviation candidates](deviation-candidates.md).
+6. **Four choices of decision 0035 were made in building it**, and not asked: starting another organisation is allowed where sign-up is open, and nowhere else; leaving an organisation asks for the password, as deleting one's account does; who leaves or is removed is signed out on the browsers that acted there, and not moved to another of their organisations, but for the browser they leave from; a person signs in where they last chose to act.
+7. What 3e asks, below.
 
 ### Held by no test
 
@@ -44,7 +47,8 @@ Written on 2026-12-04, for whoever takes this up without having followed it. Bri
 
 - `memberships` alone says who is a member of what, and a session always names the organisation it acts in. A person is made with their membership, in one transaction; when an organisation goes, the server takes those of its members who are members of nothing else.
 - The seeds hold `memberships`: the demo and `test/base` were rebuilt ([`software/storage`](../software/storage/README.md)).
-- No Background holds a person with two memberships: what 3b changed is held by `software/saras/test/integration/a-person-in-several-organisations.test.ts`, which plants one. 3c gives the suite a way to arrive at one.
+- A person becomes a member of a second organisation through the front door, and the suite has a Background where two people are members of both: `test/in-several`, a hook over `test/base` ([`tests/operations`](../tests/operations/README.md)).
+- `mayUse` still means "in the organisation acted in, mine or shared": nothing reads a mailbox of another organisation the person is a member of. That is 3d.
 
 ## The aim
 
@@ -201,6 +205,8 @@ Built: [decision 0033](decisions/0033-an-administrator-acts-on-a-membership.md) 
 Then the old columns went: `users.org_id` and `users.role`, the trigger, in a migration of their own ([decision 0034](decisions/0034-a-person-says-no-organisation.md)).
 
 ### 3c. Several memberships
+
+Built: [decision 0035](decisions/0035-a-browser-acts-in-one-organisation-at-a-time.md) says it as it is. Joining with an account one has is an operation of its own, JoinOrganization, beside AcceptInvitation, which stays for who has none.
 
 | Operation | Change |
 | --- | --- |

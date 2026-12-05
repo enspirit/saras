@@ -3,6 +3,7 @@
 // Who is a member of which organisation, and with which role, is said by `memberships` alone,
 // and a person may have several: a person says no organisation (migration 0011).
 import { defaultPrompts } from '../prompts/ready-made-prompts.ts';
+import type { OrganizationOfMine } from '../../../shared/member.ts';
 import type { Db } from '../../tooling/db.ts';
 import type { MemberRow, MembershipRow, Role, UserRow } from '../model/member.ts';
 import type { OrganizationRow } from '../model/organization.ts';
@@ -35,9 +36,13 @@ export async function addOrganization(db: Db, organization: { name: string; skip
   return created!.id;
 }
 
-/** That a person is a member of an organisation, with a role. */
+/** That a person is a member of an organisation, with a role; who is one already stays what they are. */
 export const addMembership = async (db: Db, memberId: number, organizationId: number, role: Role): Promise<void> =>
-  void (await db.run('INSERT INTO memberships (user_id, org_id, role) VALUES ($1, $2, $3)', [memberId, organizationId, role]));
+  void (await db.run('INSERT INTO memberships (user_id, org_id, role) VALUES ($1, $2, $3) ON CONFLICT (user_id, org_id) DO NOTHING', [memberId, organizationId, role]));
+
+/** Whether the person who has this address is a member of this organisation. */
+export const isAMember = async (db: Db, organizationId: number, address: string): Promise<boolean> =>
+  Boolean(await db.one('SELECT 1 FROM users u JOIN memberships m ON m.user_id = u.id WHERE u.email = $1 AND m.org_id = $2', [address, organizationId]));
 
 /** A person, and their membership of the organisation they are made in: within one transaction, a person being a member of one at least. */
 export async function addMember(db: Db, member: { organizationId: number; address: string; passwordHash: string; role: Role; language: string; name: string }): Promise<number> {
@@ -54,6 +59,10 @@ export async function addFirstPrompt(db: Db, organizationId: number, memberId: n
     await db.run('INSERT INTO prompts (org_id, user_id, name, description, system_prompt) VALUES ($1, $2, $3, $4, $5)', [organizationId, memberId, p.name, p.description, p.systemPrompt]);
   }
 }
+
+/** The organisations a person is a member of, the oldest of their memberships first, each with what they are there. */
+export const organizationsOf = (db: Db, memberId: number): Promise<OrganizationOfMine[]> =>
+  db.query<OrganizationOfMine>('SELECT o.id, o.name, m.role FROM memberships m JOIN organizations o ON o.id = m.org_id WHERE m.user_id = $1 ORDER BY m.created_at, m.org_id', [memberId]);
 
 /** The memberships of a person, the oldest first. */
 export const membershipsOf = (db: Db, memberId: number): Promise<MembershipRow[]> =>

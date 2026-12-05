@@ -22,7 +22,8 @@ ReqPost:
       me.organization.name == (if isBlank(input.name | '') then last(split(me.email, '@')) else trim(input.name))
   - (x) they are its only member: addresses(members | []) == [me.email] && roles(members | []) == ['admin']
   - (x) they are a member of the organisations they were, and of this one, the last: >-
-      myOrganizations == old.myOrganizations + [{ id: me.organization.id, name: me.organization.name, role: 'admin' }]
+      count(myOrganizations) == count(old.myOrganizations) + 1 && among(old.myOrganizations, myOrganizations)
+      && last(myOrganizations) == { id: me.organization.id, name: me.organization.name, role: 'admin' }
   - (+) there is one organisation more, and no account more: >-
       count(db.organizations) == count(old.db.organizations) + 1 && db.members == old.db.members
   - (x) it starts with one prompt, and with one attribute of its own beside where an email stands: >-

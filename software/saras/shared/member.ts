@@ -33,18 +33,28 @@ export interface NewInvitation {
   validDays: number;
 }
 
-/** What opening an invitation link tells: who is invited, and where. */
+/** What opening an invitation link tells: who is invited, where, and whether the address has an account already, which is then signed in with to join. */
 export interface InvitationOpened {
   email: string;
   organization: string;
+  known: boolean;
 }
 
-/** What a signed-in member is told about themselves, their organisation and this server. */
+/** One of the organisations a person is a member of, as they are told it: with what they are there. */
+export interface OrganizationOfMine {
+  id: number;
+  name: string;
+  role: Role;
+}
+
+/** What a signed-in member is told about themselves, the organisation their browser acts in, those they are a member of, and this server. */
 export interface Profile {
   email: string;
   name: string;
   organization: Organization;
   role: Role;
+  /** The organisations they are a member of, the one they were a member of first before the others. */
+  organizations: OrganizationOfMine[];
   /** The language the server last knew this member to use. */
   language: string;
   signature: string;

@@ -1,4 +1,5 @@
-// AcceptInvitation — an invited person chooses a password and joins the organisation.
+// AcceptInvitation — an invited person who has no account chooses a password and joins the
+// organisation. Who has one joins with it: JoinOrganization.
 //
 //   DomPre   a pending, unexpired invitation
 //   DomPost  a member with the invitation's address and role, signed in; the invitation is gone
