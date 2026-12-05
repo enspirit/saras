@@ -2,5 +2,10 @@
   "invited": "Vous avez été invité à rejoindre {organization} sur {product}.",
   "choosePassword": "Choisissez un mot de passe",
   "goToSignIn": "Aller à la connexion",
-  "title": "Rejoindre votre équipe"
+  "title": "Rejoindre votre équipe",
+  "invitedWithAccount": "Vous avez été invité à rejoindre {organization} sur {product}, avec le compte que vous avez : {email}.",
+  "signInToJoin": "Se connecter pour rejoindre",
+  "join": "Rejoindre {organization}",
+  "joined": "Vous êtes maintenant membre de {organization}.",
+  "forAnother": "Cette invitation est destinée à {email}, et vous êtes connecté en tant que {me}. Déconnectez-vous, puis connectez-vous en tant que {email} pour rejoindre."
 }

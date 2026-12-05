@@ -16,7 +16,7 @@ Written on 2026-12-04, for whoever takes this up without having followed it. Bri
 | 3a. The contest for a mailbox | Built, with one condition the plan did not have | [Decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md) |
 | 3b. The two gates | Built: no specification was touched, and all pass | [Decision 0033](decisions/0033-an-administrator-acts-on-a-membership.md), migration `0010` |
 | The old columns, `users.org_id` and `users.role` | Gone, with their trigger, at the product owner's word: a release sooner than planned | [Decision 0034](decisions/0034-a-person-says-no-organisation.md), migration `0011` |
-| 3c. Several memberships | Built in the server: four operations more, on a Background where people are of both organisations | [Decision 0035](decisions/0035-a-browser-acts-in-one-organisation-at-a-time.md), migration `0012` |
+| 3c. Several memberships | Built, server and interface: four operations more, on a Background where people are of both organisations | [Decision 0035](decisions/0035-a-browser-acts-in-one-organisation-at-a-time.md), migration `0012` |
 | 3d. Boards across organisations | Not begun | |
 | 3e. Attributes across organisations | Open: a product question | |
 
