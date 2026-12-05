@@ -13,6 +13,10 @@
   description: Who looks is signed in, as the member who has this address.
   formaldef: me != null && me.email == address
 
+- name: memberOf(id)
+  description: Who looks is a member of the organisation of this number.
+  formaldef: any(me.organizations | [], o ~> o.id == id)
+
 - name: seesInvitation(id)
   description: There is an invitation of this number, for who looks.
   formaldef: any(invitations | [], i ~> i.id == id)

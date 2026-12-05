@@ -2,8 +2,9 @@ name: InviteMember
 agent: Administrator
 entry: POST /api/invitations
 description: >-
-  An administrator creates a link that lets one person join the organisation.
-  saras has no mailbox of its own: the administrator passes the link on.
+  An administrator creates a link that lets one person join the organisation,
+  whether or not they have an account in another. saras has no mailbox of its
+  own: the administrator passes the link on.
 input: InvitationGiven
 output: NewInvitation
 # An invitation is made, or the one the address had is given again: its role, its date, its
@@ -20,7 +21,6 @@ ReqPre:
   - (x) the requester is an administrator
   - (x) the address is one: contains(input.email, '@') && contains(input.email, '.')
   - (x) no member has this address: memberWith(lower(trim(input.email))) == null
-  - (+) nobody has the address, in any organisation: "!hasAccount(lower(trim(input.email)))"
 ReqPost:
   - (x) with the role given, a member's unless it is an administrator's, and how long it is valid told: >-
       invitation(output.id).role == (if input.role == 'admin' then 'admin' else 'user')
@@ -34,6 +34,7 @@ ReqPost:
       !any(old.db.invitations, b ~> b.token_hash == withId(db.invitations, output.id).token_hash)
   - (x) nobody is a member yet: members == old.members && seenBy.coadmin.members == old.seenBy.coadmin.members
   - (+) no account is made, in any organisation: db.members == old.db.members
+  - ( ) whether the address has an account elsewhere is not told - the answer is the same
 
 examples:
   - when: an administrator invites somebody as a user
@@ -86,7 +87,22 @@ examples:
       - the one of Atelier Nord is as it was: seenBy.admin.invitations == old.seenBy.admin.invitations
       - (+) the link of Atelier Nord's opens what it did: among(old.db.invitations, db.invitations)
 
+  - when: another organisation invites milo, who has an account in Atelier Nord
+    given: test/base, as outsider
+    input: { email: milo@atelier.example, role: user }
+    then: 201
+    and:
+      - he is invited as anybody is: invitation(output.id).email == 'milo@atelier.example'
+      - nobody of Atelier Nord is told of it: >-
+          seenBy.admin.invitations == old.seenBy.admin.invitations && seenBy.member.me == old.seenBy.member.me
+
 counterexamples:
+  - when: milo, who is a member already, is invited
+    for: no member has this address
+    given: test/base, as admin
+    input: { email: " Milo@Atelier.example ", role: admin }
+    then: 409 members.alreadyMember
+
   - when: what is given as an address is not one
     for: the address is one
     given: test/base, as admin

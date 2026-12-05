@@ -18,7 +18,8 @@ ReqPost:
   - (x) an empty name changes nothing: "!isBlank(input.name) || nothingChanged"
   - (x) nothing else of the organisation changes: >-
       me == merge(old.me, {
-        organization: merge(old.me.organization, { name: me.organization.name })
+        organization: merge(old.me.organization, { name: me.organization.name }),
+        organizations: map(old.me.organizations, o ~> if o.id == me.organization.id then merge(o, { name: me.organization.name }) else o)
       })
   - (x) nothing of another organisation changes
 

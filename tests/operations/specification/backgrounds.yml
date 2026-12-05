@@ -4,7 +4,8 @@
 description: |
   The states a case starts from: Atelier Nord, an organisation of three members with a shared
   mailbox, fetched, not fetched yet, or not connected; and Bureau Sud, another organisation,
-  which must learn nothing of it. Everything a case makes is numbered from 5001.
+  which must learn nothing of it, but where somebody is a member of both. Everything a case
+  makes is numbered from 5001.
 
 backgrounds:
   - name: test/base
@@ -92,6 +93,19 @@ backgrounds:
       The same as `test/held-by-the-younger`, with credentials that name another
       user of the same server, whom it does not know: what Bureau Sud holds under
       the address is not the mailbox the stack opens to `testuser`.
+
+  - name: test/in-several
+    description: >-
+      The same as `test/base`, with people who are of both organisations: milo
+      is also a member of Bureau Sud, and otto of Atelier Nord, neither an
+      administrator there, and each still acts in the organisation they were a
+      member of first; nora, whom Atelier Nord invited, has an account (`invited`,
+      1005), a member of Bureau Sud.
+
+  - name: test/last-in-the-other
+    description: >-
+      The same as `test/in-several`, and milo last acted in Bureau Sud, on a
+      browser he has since signed out of.
 
   - name: empty
     description: Nobody. No case starts from it yet.

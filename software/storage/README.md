@@ -18,6 +18,7 @@ Its seeds, by id, its tasks, and the pages of the schema. Nothing else.
 | `test/unfetched`, `test/unconnected` | `test/base` with no email fetched; with no mailbox. They hold the tables they empty and nothing else. | The same |
 | `test/writes-at-fetch`, `test/files-at-fetch`, `test/refused-at-fetch` | `test/unfetched` whose organisation writes its proposals at fetch, with a key of the stand-in of the language model (`world/llm`): kept as drafts, filed in the mailbox, or refused by the model. | The same |
 | `test/password-changed`, `test/held-by-the-younger`, `test/held-out-of-reach`, `test/held-under-another-user` | The mailbox of the stack as somebody else holds it when it is contested: `test/base` with credentials its servers refuse since; `test/unfetched` with the mailbox in the other organisation, the younger, whose credentials work, cannot be tried, or are another user's. Each is a hook and holds no row. | The same |
+| `test/in-several`, `test/last-in-the-other` | `test/base` with people of both organisations: two who are members of each, a third who has an account in one and is invited to the other; and the same, where one of them last acted in the organisation they joined. Each is a hook and holds no row. | The same |
 
 Sign in to the demo with `demo@saras.example` and `saras-demo-password`.
 
