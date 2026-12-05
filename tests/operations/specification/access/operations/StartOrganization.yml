@@ -1,0 +1,51 @@
+name: StartOrganization
+agent: Member
+entry: POST /api/organizations
+description: >-
+  A person who has an account starts another organisation: they administer
+  it, and stay a member of those they were.
+input: OrganizationStarted
+output: Done
+# An organisation is made, with what every organisation starts with: a prompt, an attribute.
+# Who starts it is its first member, and their browser acts in it from then on.
+
+DomPre:
+  - ( ) the organisation does not exist yet
+DomPost:
+  - (x) an organisation exists, with the requester as its administrator: >-
+      me.organization.id != old.me.organization.id && me.role == 'admin'
+ReqPre:
+  - (x) the requester is signed in
+  - (x) sign-up is open - the operator allows it, or nobody has an account yet: public.allowSignup || public.firstAccount
+ReqPost:
+  - (x) it is named as asked, without the spaces around, or after the domain of their address when no name is given: >-
+      me.organization.name == (if isBlank(input.name | '') then last(split(me.email, '@')) else trim(input.name))
+  - (x) they are its only member: addresses(members | []) == [me.email] && roles(members | []) == ['admin']
+  - (x) they are a member of the organisations they were, and of this one, the last: >-
+      myOrganizations == old.myOrganizations + [{ id: me.organization.id, name: me.organization.name, role: 'admin' }]
+  - (+) there is one organisation more, and no account more: >-
+      count(db.organizations) == count(old.db.organizations) + 1 && db.members == old.db.members
+  - (x) it starts with one prompt, and with one attribute of its own beside where an email stands: >-
+      count(promptsTold) == 1 && count(attributesTold) == 2
+  - (x) it has no mailbox, no email and no board: count(mailboxesTold) == 0 && count(boardsTold) == 0
+  - (x) the members of the organisations there were are as they were: >-
+      seenBy.coadmin.members == old.seenBy.coadmin.members
+      && seenBy.outsider.members == old.seenBy.outsider.members
+
+examples:
+  - when: an administrator of Atelier Nord starts another organisation
+    given: test/base, as admin
+    input: { name: " Studio Ada " }
+    then: 201
+    and:
+      - she administers both: >-
+          names(myOrganizations) == ['Atelier Nord', 'Studio Ada'] && roles(myOrganizations) == ['admin', 'admin']
+      - on her other browser she still acts in Atelier Nord: seenBy.adminElsewhere.me.organization.name == 'Atelier Nord'
+
+  - when: a member who is no administrator starts one, and gives it no name
+    given: test/base, as member
+    input: {}
+    then: 201
+    and:
+      - it is named after the domain of his address: me.organization.name == 'atelier.example'
+      - he administers it, and is a user where he was: roles(myOrganizations) == ['user', 'admin']

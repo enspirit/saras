@@ -2,12 +2,13 @@ name: DeleteMember
 agent: Administrator
 entry: DELETE /api/members/:id
 description: >-
-  An administrator removes a member from the organisation.
+  An administrator removes a member from the organisation: their membership
+  ends, and their account goes with it when they are a member of nothing else.
 input: MemberNamed
 output: Done
-# The member goes with what is theirs alone: their boards, their sessions, their links. The
+# The member goes with what is theirs alone there: their boards, their sessions, their links. The
 # values of a member attribute are the members, and a reply they handed over is nobody's from
-# then on.
+# then on. Who is a member of another organisation is there who they were.
 
 DomPre:
   - (x) the member named is a member of the requester's organisation
@@ -18,15 +19,14 @@ ReqPre:
   - (x) the requester is an administrator
   - (x) not oneself - that is DeleteOwnAccount: memberWith(me.email).id != input.id
 ReqPost:
-  - (+) no account is left for their address, in any organisation, and no other is deleted: >-
-      !hasAccount(old.member(input.id).email)
-      && count(db.members) == count(old.db.members) - 1
+  - ( ) their account goes with it when they were a member of nothing else, and stays as it was otherwise
+  - (+) no other account is deleted: among(without(old.db.members, input.id), db.members)
   - (x) with their sessions: >-
       let theirs = old.addressOf(input.id) in
       !seenBy.coadmin.signedInAs(theirs) && !seenBy.member.signedInAs(theirs)
-  - (+) no session of theirs is left, on any browser: count(sessionsOf(input.id)) == 0
+  - ( ) no session of theirs that acted there is left, on any browser, and those that act in another organisation stay open
   - ( ) their prompts, shared mailboxes and shared boards pass to the administrator who deletes them
-  - ( ) their personal mailboxes go with them, with what was stored from them
+  - ( ) their personal mailboxes there go with them, with what was stored from them
 
 examples:
   - when: an administrator deletes milo
@@ -35,7 +35,18 @@ examples:
     then: 200
     and:
       - milo, who was signed in, is no more: old.seenBy.member.me != null && seenBy.member.me == null
-      - (+) nobody has his address any more: "!hasAccount(world.actors.member.email)"
+      - (+) nobody has his address any more, and no session of his is left: >-
+          !hasAccount(world.actors.member.email) && count(sessionsOf(input.id)) == 0
+          && count(db.members) == count(old.db.members) - 1
+
+  - when: an administrator removes milo, who is also a member of Bureau Sud
+    given: test/in-several, as admin
+    input: { id: 1003 }
+    then: 200
+    and:
+      - milo, who acted in Atelier Nord, is signed out: old.seenBy.member.me != null && seenBy.member.me == null
+      - Bureau Sud sees him as it did: seenBy.outsider.members == old.seenBy.outsider.members
+      - (+) he has the account he had: db.members == old.db.members
 
 counterexamples:
   - when: an administrator names themself

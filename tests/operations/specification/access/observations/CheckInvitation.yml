@@ -2,7 +2,8 @@ name: CheckInvitation
 agent: Visitor
 entry: POST /api/invitations/check
 description: >-
-  A visitor opens an invitation link and is told what it is for.
+  A visitor opens an invitation link and is told what it is for, and whether
+  they join with an account they have or choose a password.
 input: InvitationLink
 output: InvitationOpened
 
@@ -15,6 +16,7 @@ ReqPost:
   - (x) the address and the organisation of the invitation are told: >-
       output.email == world.invitation.email
       && output.organization == old.seenBy.admin.me.organization.name
+  - (+) whether the address has an account is told: output.known == hasAccount(world.invitation.email)
   - (x) nothing changes - the invitation stays pending: nothingChanged
   - ( ) a link that opens nothing counts as a wrong guess
 
@@ -24,12 +26,19 @@ examples:
     input: "{ token: world.invitation.token }"
     then: 200
     and:
-      - she is invited to Atelier Nord: output.organization == 'Atelier Nord'
+      - she is invited to Atelier Nord, and has no account: output.organization == 'Atelier Nord' && !output.known
 
   - when: the link is opened in a browser where somebody of another organisation is signed in
     given: test/base, as outsider
     input: "{ token: world.invitation.token }"
     then: 200
+
+  - when: nora opens her link, where she has an account in another organisation
+    given: test/in-several, as invited
+    input: "{ token: world.invitation.token }"
+    then: 200
+    and:
+      - she is told that she has one, and joins with it: output.known
 
 counterexamples:
   - when: the link opens nothing

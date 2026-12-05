@@ -47,6 +47,17 @@
     administrator, its model and whether it has a key.
   formaldef: me.organization
 
+- name: myOrganizations
+  description: >-
+    The organisations who looks is a member of, the one they were a member of
+    first before the others, each with what they are there.
+  formaldef: me.organizations
+
+- name: myOtherOrganizations
+  description: >-
+    The same, but the one their browser acts in.
+  formaldef: filter(me.organizations, o ~> o.id != me.organization.id)
+
 - name: modelInForce
   description: >-
     The model in force for who looks: their organisation's, or the server's.

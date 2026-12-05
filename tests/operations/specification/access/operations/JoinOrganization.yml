@@ -1,0 +1,59 @@
+name: JoinOrganization
+agent: Member
+entry: POST /api/invitations/join
+description: >-
+  An invited person who has an account joins the organisation with it: they
+  choose no password, and are a member of one organisation more.
+input: InvitationJoined
+output: Done
+# Who joins is a member from then on, their browser acts in the organisation joined, and the
+# invitation is spent. Who they are in their other organisations, they still are.
+
+DomPre:
+  - (x) the link opens a pending, unexpired invitation: >-
+      let pending = seenBy.admin.invitationTo(world.invitation.email)
+      in input.token == world.invitation.token && pending != null && !pending.expired
+DomPost:
+  - (x) a member has the invitation's address: seenBy.admin.memberWith(world.invitation.email) != null
+ReqPre:
+  - (x) the requester is signed in
+  - ( ) the origin is not locked out
+  - (x) the invitation is to the address the requester signs in with: me.email == world.invitation.email
+ReqPost:
+  - (x) one member more, with the invitation's role: >-
+      count(seenBy.admin.members) == count(old.seenBy.admin.members) + 1
+      && seenBy.admin.memberWith(world.invitation.email).role == old.seenBy.admin.invitationTo(world.invitation.email).role
+  - (x) the invitation is gone: seenBy.admin.invitationTo(world.invitation.email) == null
+  - (x) their browser acts in the organisation that invited them, with the invitation's role: >-
+      me.organization.name == world.invitation.organization
+      && me.role == old.seenBy.admin.invitationTo(me.email).role
+  - (x) they are a member of the organisations they were, and of this one, the last: >-
+      myOrganizations == old.myOrganizations + [{ id: me.organization.id, name: me.organization.name, role: me.role }]
+  - (+) no account is made, and theirs is as it was: db.members == old.db.members
+  - (x) the members there were are as they were: among(old.seenBy.admin.members, seenBy.admin.members)
+  - (x) the members of the organisation they were of are as they were: seenBy.outsider.members == old.seenBy.outsider.members
+  - ( ) a link that opens nothing counts as a wrong guess
+
+examples:
+  - when: nora, who has an account in Bureau Sud, joins Atelier Nord
+    given: test/in-several, as invited
+    input: "{ token: world.invitation.token }"
+    then: 201
+    and:
+      - she is a user of both, with the name she had: >-
+          names(myOrganizations) == ['Bureau Sud', 'Atelier Nord'] && roles(myOrganizations) == ['user', 'user']
+          && me.name == 'Nora New'
+      - she sees what Atelier Nord shares, and no longer what Bureau Sud does: ids(boardsTold) == [1001]
+
+counterexamples:
+  - when: the link opens nothing
+    for: the link opens a pending, unexpired invitation
+    given: test/in-several, as invited
+    input: { token: not-the-invitation-of-nora }
+    then: 404 invitation.invalid
+
+  - when: otto, who is signed in, opens the link of nora
+    for: the invitation is to the address the requester signs in with
+    given: test/in-several, as outsider
+    input: "{ token: world.invitation.token }"
+    then: 403 invitation.forAnother

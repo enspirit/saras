@@ -22,6 +22,7 @@ ReqPost:
   - (+) one session is opened, and no more: count(db.sessions) == count(old.db.sessions) + 1
   - ( ) a refusal does not say which of the two was wrong, and counts as a wrong guess
   - ( ) where the installation requires a second factor, no session is opened before it is given
+  - ( ) the browser acts in the organisation the person chose last, and in the one they were a member of first until they choose
   - (x) the sessions there were stay open: seenBy.admin.me != null && seenBy.outsider.me != null
   - (+) no session of anybody is closed, on any browser: among(old.db.sessions, db.sessions)
 
@@ -47,6 +48,22 @@ examples:
     then: 200
     and:
       - the browser is now theirs: old.me.email == 'milo@atelier.example' && me.organization.name == 'Bureau Sud'
+
+  - when: milo, a member of both organisations who never chose one, signs in
+    given: test/in-several, as visitor
+    input: { email: milo@atelier.example, password: a-password-for-the-tests }
+    then: 200
+    and:
+      - his browser acts in the one he was a member of first: me.organization.name == 'Atelier Nord'
+      - he is told he is of both: names(myOrganizations) == ['Atelier Nord', 'Bureau Sud']
+
+  - when: milo, who last acted in Bureau Sud, signs in
+    given: test/last-in-the-other, as visitor
+    input: { email: milo@atelier.example, password: a-password-for-the-tests }
+    then: 200
+    and:
+      - his browser acts there: me.organization.name == 'Bureau Sud' && me.role == 'user'
+      - the browser he was signed in on acts where it did: seenBy.member.me == old.seenBy.member.me
 
 counterexamples:
   - when: the password is not theirs

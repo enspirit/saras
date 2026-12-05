@@ -5,8 +5,9 @@
 # Held by access.
 - name: me
   description: >-
-    What who looks is told about themselves, their organisation and this server;
-    nothing when they are not signed in.
+    What who looks is told about themselves, the organisation their browser
+    acts in, those they are a member of, and this server; nothing when they are
+    not signed in.
   web: GET /api/me -> Profile
 
 # Held by access.
