@@ -14,7 +14,7 @@ Written on 2026-12-04, for whoever takes this up without having followed it. Bri
 | 2b. A mailbox connected once | Built | [Decision 0030](decisions/0030-a-mailbox-is-connected-once-on-the-installation.md), migration `0008` |
 | 2a. Person, membership, session | Built: no specification was touched, and all pass | [Decision 0031](decisions/0031-a-session-says-which-organisation-it-acts-in.md), migration `0009` |
 | 3a. The contest for a mailbox | Built, with one condition the plan did not have | [Decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md) |
-| 3b. The two gates, then the old columns removed | Not begun: the next step | |
+| 3b. The two gates | Built: no specification was touched, and all pass. The old columns stay for a release more | [Decision 0033](decisions/0033-an-administrator-acts-on-a-membership.md), migration `0010` |
 | 3c, 3d. Several memberships, boards across organisations | Not begun | |
 | 3e. Attributes across organisations | Open: a product question | |
 
@@ -41,9 +41,9 @@ Written on 2026-12-04, for whoever takes this up without having followed it. Bri
 
 ### What the next step starts from
 
-- `users.org_id` and `users.role` are still written, by this version as by the one before; a trigger gives each row its membership, and everything reads `memberships`. 3b ends by removing the columns and the trigger, once no server of the version before runs.
+- `users.org_id` and `users.role` are still there, and say the person's oldest membership: a person is made there, a trigger giving them the membership it says, everything reads `memberships`, and the server keeps the two in step where a membership changes. Removing the columns and the trigger is a migration of the release after: a server of the version before writes them ([decision 0033](decisions/0033-an-administrator-acts-on-a-membership.md)).
 - `memberships` is in no seed, and joins `data/empty` at that moment ([`software/storage`](../software/storage/README.md), its status).
-- The operations 3b changes are those the table of section 2 says to specify lightly: DeleteMember, CreatePasswordResetLink, DeleteOwnAccount and DeleteOrganization, which have a specification to change first, and ResetSecondFactor, which has none: the stack of the suite requires no second factor.
+- No Background holds a person with two memberships: what 3b changed is held by `software/saras/test/integration/a-person-in-several-organisations.test.ts`, which plants one. 3c gives the suite a way to arrive at one.
 
 ## The aim
 
@@ -192,6 +192,8 @@ Two things were found in building it, which the table does not say. The credenti
 
 ### 3b. Two gates, before anyone has a second membership
 
+Built: [decision 0033](decisions/0033-an-administrator-acts-on-a-membership.md) says it as it is. The two powers over a person's access are kept for a person whose only organisation is the administrator's, and the old columns stay for a release more.
+
 - **Administrators act on memberships, not on persons.** DeleteMember ends a membership; the person goes only when it was their last. ResetSecondFactor and CreatePasswordResetLink go, or are kept for a person whose only organisation is the administrator's: otherwise an administrator of one organisation resets a password and enters another.
 - **Deleting an organisation spares its people.** DeleteOrganization removes memberships, and a person only when none is left. DeleteOwnAccount refuses while the person is the last administrator of any of their organisations.
 
@@ -230,4 +232,5 @@ Each organisation owns its attributes and their values ([decision 0014](decision
 2. A mailbox connected once (2b): built.
 3. Person, membership, session (2a): built, and every specification passed unchanged.
 4. The contest (3a): built.
-5. The gates (3b), then 3c and 3d as wanted.
+5. The gates (3b): built.
+6. 3c and 3d as wanted.

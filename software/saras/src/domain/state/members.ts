@@ -1,12 +1,13 @@
 // State: the people, their membership of an organisation, and the organisations themselves.
 //
-// Who is a member of which organisation, and with which role, is read from `memberships`. It
-// is still written in `users.org_id` and `users.role`, where a server of the version before
-// reads it while an upgrade is under way: the database gives each row of `users` the
-// membership it says (migration 0009). Each person has one membership so far.
+// Who is a member of which organisation, and with which role, is read from `memberships`, and
+// a person may have several. `users.org_id` and `users.role` still say one, the oldest, where
+// a server of the version before reads it while an upgrade is under way: a person is made
+// there, the database giving them the membership it says (migrations 0009, 0010), and the two
+// columns are kept in step here where a membership changes (`SAYS_THE_OLDEST`).
 import { defaultPrompts } from '../prompts/ready-made-prompts.ts';
 import type { Db } from '../../tooling/db.ts';
-import type { MemberRow, Role, UserRow } from '../model/member.ts';
+import type { MemberRow, MembershipRow, Role, UserRow } from '../model/member.ts';
 import type { OrganizationRow } from '../model/organization.ts';
 import { Refusal } from '../refusal.ts';
 
@@ -58,8 +59,20 @@ export async function addFirstPrompt(db: Db, organizationId: number, memberId: n
   }
 }
 
-/** The role of a member in their organisation. */
-export const setRole = async (db: Db, memberId: number, role: Role): Promise<void> => void (await db.run('UPDATE users SET role = $1 WHERE id = $2', [role, memberId]));
+/** The memberships of a person, the oldest first. */
+export const membershipsOf = (db: Db, memberId: number): Promise<MembershipRow[]> =>
+  db.query<MembershipRow>('SELECT * FROM memberships WHERE user_id = $1 ORDER BY created_at, org_id', [memberId]);
+
+/** `users.org_id` and `users.role` are made to say the oldest membership of each person, among those `among` gives. */
+const SAYS_THE_OLDEST = (among: string): string => `UPDATE users u SET org_id = m.org_id, role = m.role
+  FROM (SELECT DISTINCT ON (user_id) user_id, org_id, role FROM memberships ${among} ORDER BY user_id, created_at, org_id) m
+  WHERE m.user_id = u.id AND (u.org_id, u.role) IS DISTINCT FROM (m.org_id, m.role)`;
+
+/** The role of a member in an organisation. */
+export async function setRole(db: Db, memberId: number, organizationId: number, role: Role): Promise<void> {
+  await db.run('UPDATE memberships SET role = $1 WHERE user_id = $2 AND org_id = $3', [role, memberId, organizationId]);
+  await db.run(`${SAYS_THE_OLDEST('')} AND u.id = $1`, [memberId]);
+}
 
 export const setPassword = async (db: Db, memberId: number, passwordHash: string): Promise<void> =>
   void (await db.run('UPDATE users SET password_hash = $1 WHERE id = $2', [passwordHash, memberId]));
@@ -70,15 +83,33 @@ export async function longestStandingAdministrator(db: Db, organizationId: numbe
   return found?.id;
 }
 
-/** The prompts a member created, the shared mailboxes they connected and the boards they shared pass to another member. */
-export async function handOverWhatTheyMade(db: Db, fromId: number, toId: number): Promise<void> {
-  await db.run('UPDATE prompts SET user_id = $1 WHERE user_id = $2', [toId, fromId]);
-  await db.run('UPDATE accounts SET user_id = $1 WHERE user_id = $2 AND shared', [toId, fromId]);
-  await db.run('UPDATE boards SET user_id = $1 WHERE user_id = $2 AND shared', [toId, fromId]);
+/** In an organisation, the prompts a member created, the shared mailboxes they connected and the boards they shared pass to another member. */
+export async function handOverWhatTheyMade(db: Db, organizationId: number, fromId: number, toId: number): Promise<void> {
+  await db.run('UPDATE prompts SET user_id = $1 WHERE user_id = $2 AND org_id = $3', [toId, fromId, organizationId]);
+  await db.run('UPDATE accounts SET user_id = $1 WHERE user_id = $2 AND org_id = $3 AND shared', [toId, fromId, organizationId]);
+  await db.run('UPDATE boards SET user_id = $1 WHERE user_id = $2 AND org_id = $3 AND shared', [toId, fromId, organizationId]);
 }
 
-/** Forgets a member; what is theirs alone (sessions, personal mailboxes and what was kept from them) goes with them. */
+/** Forgets a person; what is theirs alone (memberships, sessions, personal mailboxes and what was kept from them) goes with them. */
 export const forgetMember = async (db: Db, memberId: number): Promise<void> => void (await db.run('DELETE FROM users WHERE id = $1', [memberId]));
 
-/** Forgets an organisation; everything saras holds for it goes with it. */
-export const forgetOrganization = async (db: Db, organizationId: number): Promise<void> => void (await db.run('DELETE FROM organizations WHERE id = $1', [organizationId]));
+/**
+ * Ends a person's membership of an organisation. What was theirs alone there goes with it:
+ * their own mailboxes with what was kept from them, their own boards, the sessions that act
+ * there. The person goes too when it was their last, and is otherwise the person they were.
+ */
+export async function endMembership(db: Db, memberId: number, organizationId: number): Promise<void> {
+  for (const theirs of ['accounts', 'boards', 'sessions', 'memberships']) await db.run(`DELETE FROM ${theirs} WHERE user_id = $1 AND org_id = $2`, [memberId, organizationId]);
+  if ((await membershipsOf(db, memberId)).length === 0) return forgetMember(db, memberId);
+  await db.run(`${SAYS_THE_OLDEST('')} AND u.id = $1`, [memberId]);
+}
+
+/**
+ * Forgets an organisation; everything saras holds for it goes with it, and of its members
+ * those who are members of nothing else. The others are first said to be of another of their
+ * organisations, where the database would take with it whoever `users` says is of this one.
+ */
+export async function forgetOrganization(db: Db, organizationId: number): Promise<void> {
+  await db.run(`${SAYS_THE_OLDEST('WHERE org_id <> $1')} AND u.org_id = $1`, [organizationId]);
+  await db.run('DELETE FROM organizations WHERE id = $1', [organizationId]);
+}
