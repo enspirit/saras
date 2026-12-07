@@ -7,12 +7,13 @@
 import { isAdministrator } from '../computations/access.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
+import { keepOfOrganization } from '../state/settings.ts';
 import type { Actor } from '../world.ts';
 
 export const setAsideAutomatedFirst = operation({
   name: 'SetAsideAutomatedFirst',
   call: async ({ db }, actor: Actor, value: boolean): Promise<void> => {
     accepted(isAdministrator(actor));
-    await db.run('UPDATE organizations SET skip_automated = $1 WHERE id = $2', [value, actor.organization.id]);
+    await keepOfOrganization(db, actor.organization.id, 'skipAutomated', value);
   },
 });

@@ -9,6 +9,7 @@ import { isAdministrator } from '../computations/access.ts';
 import { clipped } from '../computations/given.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
+import { keepOfOrganization } from '../state/settings.ts';
 import type { Actor } from '../world.ts';
 
 export const setOrganizationKey = operation({
@@ -16,6 +17,6 @@ export const setOrganizationKey = operation({
   call: async ({ db, vault }, actor: Actor, value: unknown): Promise<void> => {
     accepted(isAdministrator(actor));
     const key = clipped(value, 500);
-    await db.run('UPDATE organizations SET openrouter_key_enc = $1 WHERE id = $2', [key ? vault.seal(key) : null, actor.organization.id]);
+    await keepOfOrganization(db, actor.organization.id, 'sealedKey', key ? vault.seal(key) : null);
   },
 });

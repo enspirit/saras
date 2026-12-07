@@ -22,6 +22,7 @@ import { accepted } from '../refusal.ts';
 import { attributeOf, changeAttribute, keepSystemAttribute } from '../state/attributes.ts';
 import type { Actor, Transacted } from '../world.ts';
 import { isDecidable } from './attribute-rules.ts';
+import { keepOfOrganization } from '../state/settings.ts';
 
 /** How the pre-configured attribute is decided and the colours of its values: nothing else of it. */
 async function editSystem({ db }: Transacted, { organization }: Actor, { key, values }: Attribute, given: Record<string, unknown>): Promise<void> {
@@ -30,7 +31,7 @@ async function editSystem({ db }: Transacted, { organization }: Actor, { key, va
   isDecidable({ decidedBy, elo });
   await keepSystemAttribute(db, organization.id, { key, decidedBy, elo, values: recolored(values, given.values) });
   if (key !== STATUS) return;
-  await db.run('UPDATE organizations SET skip_automated = $1 WHERE id = $2', [decidedByRule(decidedBy), organization.id]);
+  await keepOfOrganization(db, organization.id, 'skipAutomated', decidedByRule(decidedBy));
   Object.assign(organization, { skip_automated: decidedByRule(decidedBy) });
 }
 

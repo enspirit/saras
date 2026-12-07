@@ -1,4 +1,5 @@
 // State: the pending rights to join an organisation.
+import type { Invitation } from '../../../shared/member.ts';
 import { tokenHash } from '../../tooling/crypto.ts';
 import type { Sql } from '../../tooling/db.ts';
 import type { InvitationRow, Role } from '../model/member.ts';
@@ -22,3 +23,7 @@ export const forgetInvitation = (db: Sql, id: number): Promise<number> => db.run
 
 export const forgetInvitationOf = (db: Sql, organizationId: number, id: unknown): Promise<number> =>
   db.run('DELETE FROM invitations WHERE id = $1 AND org_id = $2', [Number(id) || 0, organizationId]);
+
+/** The invitations of an organisation, most recent first, each saying whether it expired. */
+export const invitationsListed = (db: Sql, organizationId: number): Promise<(Omit<Invitation, 'expiresAt'> & { expiresAt: Date })[]> =>
+  db.query(`SELECT id, email, role, expires_at AS "expiresAt", expires_at <= now() AS expired FROM invitations WHERE org_id = $1 ORDER BY id DESC`, [organizationId]);

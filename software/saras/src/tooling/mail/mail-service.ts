@@ -1,5 +1,6 @@
 // The mailboxes as saras reaches them: one provider per kind of mailbox, same interface.
 import type { AccountRow, ImapCredentials, MailProvider, OAuthKind, OAuthTokens, Sender } from '../../domain/model/mailbox.ts';
+import { keepRenewedTokens } from '../../domain/state/mailboxes.ts';
 import type { Fetch } from '../fetch.ts';
 import type { Config } from '../config.ts';
 import type { Vault } from '../crypto.ts';
@@ -29,7 +30,7 @@ async function renewedTokens({ db, vault, config, fetchImpl }: Dependencies, acc
   const fresh = await refreshTokens(config, kind, tokens.refreshToken, fetchImpl);
   const next: OAuthTokens = { ...fresh, refreshToken: fresh.refreshToken || tokens.refreshToken };
   account.config_enc = vault.seal(next);
-  await db.run('UPDATE accounts SET config_enc = $1 WHERE id = $2', [account.config_enc, account.id]);
+  await keepRenewedTokens(db, account.id, account.config_enc);
   return next;
 }
 

@@ -1,15 +1,14 @@
-// The emails a member may see, as a list shows them: what ListEmails, ReadEmailsOfBoard and
-// TryBoardFilter have in common.
-import type { EmailSummary, View } from '../../../shared/email.ts';
+// State: the emails a member may see, as a list shows them and as it counts them.
+import type { EmailStatus, EmailSummary, View } from '../../../shared/email.ts';
 import type { Sql } from '../../tooling/db.ts';
 import type { Conditions } from '../computations/boards.ts';
 import { wordsOf } from '../computations/search.ts';
-import { mayUse } from '../state/mailboxes.ts';
-import { viewConditions } from '../state/views.ts';
+import { mayUse } from './mailboxes.ts';
+import { viewConditions } from './views.ts';
 import type { Actor } from '../world.ts';
 
 /** The emails a member may see, among those of their organisation's mailboxes they may use: parameters $1 and $2. */
-export const SEEN_BY_MEMBER = `FROM emails e JOIN accounts a ON a.id = e.account_id WHERE ${mayUse('$1', '$2')}`;
+const SEEN_BY_MEMBER = `FROM emails e JOIN accounts a ON a.id = e.account_id WHERE ${mayUse('$1', '$2')}`;
 
 /** The start of an email's text; or, with a word searched, its text from a little before where that word first is. */
 const snippetOf = (n: number | null): string =>
@@ -31,3 +30,13 @@ export async function emailSummaries(db: Sql, { member, organization }: Actor, {
 /** The 200 most recent emails of a view, their snippets around the first word searched. */
 export const emailsOfView = async (db: Sql, actor: Actor, view: View): Promise<EmailSummary[]> =>
   emailSummaries(db, actor, await viewConditions(db, actor, view), wordsOf(view.search ?? '')[0]);
+
+/** How many of the emails a member may see meet these conditions, whose parameters are numbered from $3. */
+export async function countMeeting(db: Sql, { member, organization }: Actor, { sql, params }: Conditions): Promise<number> {
+  const counted = await db.one<{ n: number }>(`SELECT count(*)::int AS n ${[SEEN_BY_MEMBER, ...sql].join(' AND ')}`, [organization.id, member.id, ...params]);
+  return counted?.n ?? 0;
+}
+
+/** How many of the emails a member may see stand in each status. */
+export const countsPerStatus = (db: Sql, { member, organization }: Actor): Promise<{ status: EmailStatus; n: number }[]> =>
+  db.query(`SELECT e.status, count(*)::int AS n ${SEEN_BY_MEMBER} GROUP BY e.status`, [organization.id, member.id]);

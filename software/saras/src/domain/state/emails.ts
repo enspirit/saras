@@ -90,3 +90,33 @@ export const keepValues = async (db: Sql, changes: (ValueAgain & { id: number })
     [changes.map((c) => c.id), changes.map((c) => JSON.stringify(c.attributes))],
   ));
 };
+
+/** Where a member puts an email: it stands there by their doing, not a rule's. */
+export const sortByMember = async (db: Sql, emailId: number, status: string): Promise<void> =>
+  void (await db.run(`UPDATE emails SET status = $1, triage_source = 'user' WHERE id = $2`, [status, emailId]));
+
+/** The value a member gives an email for an attribute, kept with its others. */
+export const keepValue = async (db: Sql, emailId: number, key: string, value: string): Promise<void> =>
+  void (await db.run(`UPDATE emails SET attributes_json = (attributes_json::jsonb || $1::jsonb)::text WHERE id = $2`, [JSON.stringify({ [key]: { value, source: 'user' } }), emailId]));
+
+/** Takes away the value an email has for an attribute. */
+export const forgetValue = async (db: Sql, emailId: number, key: string): Promise<void> =>
+  void (await db.run(`UPDATE emails SET attributes_json = (attributes_json::jsonb - $1)::text WHERE id = $2`, [key, emailId]));
+
+/** An email with the address of the mailbox it arrived in: what a rule is given. */
+export type EmailForRules = EmailRow & { mailbox: string };
+
+/** The member's twenty most recent emails, as rules see them. */
+export const recentEmails = (db: Sql, { member, organization }: Actor): Promise<EmailForRules[]> =>
+  db.query<EmailForRules>(`SELECT e.*, a.email AS mailbox FROM emails e JOIN accounts a ON a.id = e.account_id WHERE ${mayUse('$1', '$2')} ORDER BY e.date DESC LIMIT 20`, [organization.id, member.id]);
+
+/**
+ * Erases the content of the emails older than this many days: their proposals, the text of their
+ * replies, then their own text and HTML. Returns how many emails lost their text.
+ */
+export async function eraseContentOlderThan(db: Sql, days: number): Promise<number> {
+  const old = `(SELECT id FROM emails WHERE date < now() - make_interval(days => $1))`;
+  await db.run(`DELETE FROM drafts WHERE email_id IN ${old}`, [days]);
+  await db.run(`UPDATE replies SET ai_text = NULL, final_text = '', final_html = '' WHERE email_id IN ${old}`, [days]);
+  return db.run(`UPDATE emails SET body_text = '', body_html = '' WHERE (body_text != '' OR body_html != '') AND date < now() - make_interval(days => $1)`, [days]);
+}

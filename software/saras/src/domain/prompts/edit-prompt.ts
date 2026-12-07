@@ -10,7 +10,7 @@ import { isAdministrator } from '../computations/access.ts';
 import { promptContent } from '../computations/prompts.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { promptOf } from '../state/prompts.ts';
+import { changePrompt, promptOf } from '../state/prompts.ts';
 import type { Actor } from '../world.ts';
 
 export const editPrompt = operation({
@@ -19,6 +19,6 @@ export const editPrompt = operation({
     accepted(isAdministrator(actor));
     const content = accepted(promptContent(given));
     const prompt = await promptOf(db, actor.organization.id, promptId);
-    await db.run('UPDATE prompts SET name = $1, description = $2, system_prompt = $3, affinity_json = $4 WHERE id = $5', [content.name, content.description, content.systemPrompt, JSON.stringify(content.affinity), prompt.id]);
+    await changePrompt(db, prompt.id, content);
   },
 });

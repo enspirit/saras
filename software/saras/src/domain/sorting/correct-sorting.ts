@@ -7,11 +7,11 @@
 import type { EmailStatus } from '../model/email.ts';
 import { mayBeSortedAgain } from '../computations/sorting.ts';
 import { accepted } from '../refusal.ts';
-import { emailFor } from '../state/emails.ts';
+import { emailFor, sortByMember } from '../state/emails.ts';
 import type { Actor, Transacted } from '../world.ts';
 
 export async function correctSorting({ db }: Transacted, actor: Actor, emailId: unknown, status: Extract<EmailStatus, 'needs_reply' | 'no_reply' | 'ignored'>): Promise<void> {
   const email = await emailFor(db, actor, emailId);
   accepted(mayBeSortedAgain(email.status));
-  await db.run(`UPDATE emails SET status = $1, triage_source = 'user' WHERE id = $2`, [status, email.id]);
+  await sortByMember(db, email.id, status);
 }

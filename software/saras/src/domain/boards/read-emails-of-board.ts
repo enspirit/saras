@@ -1,9 +1,9 @@
 // ReadEmailsOfBoard — observation: a board, with the 200 most recent emails it shows this member,
 // as searched: only those of mailboxes they may use.
 import type { EmailsOfBoard } from '../../../shared/board.ts';
-import { emailsOfView } from '../emails/email-summaries.ts';
 import { operation } from '../operation.ts';
 import { boardFor } from '../state/boards.ts';
+import { emailsOfView } from '../state/email-summaries.ts';
 import type { Actor } from '../world.ts';
 import { boardSeenBy } from './board-seen-by.ts';
 

@@ -6,18 +6,12 @@ import type { AttributeValue, RuleTried, ValueOfEmail } from '../../../shared/at
 import type { Sql } from '../../tooling/db.ts';
 import { EloError, compileRule } from '../../tooling/elo.ts';
 import { decidedFrom, keptEmailForRules, valuesGiven } from '../computations/attributes.ts';
-import type { EmailRow } from '../model/email.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';
 import { attributesOf } from '../state/attributes.ts';
-import { mayUse } from '../state/mailboxes.ts';
+import { recentEmails } from '../state/emails.ts';
+import type { EmailForRules } from '../state/emails.ts';
 import type { Actor } from '../world.ts';
-
-type Recent = EmailRow & { mailbox: string };
-
-/** The member's twenty most recent emails, as rules see them. */
-const recentEmails = (db: Sql, { member, organization }: Actor): Promise<Recent[]> =>
-  db.query<Recent>(`SELECT e.*, a.email AS mailbox FROM emails e JOIN accounts a ON a.id = e.account_id WHERE ${mayUse('$1', '$2')} ORDER BY e.date DESC LIMIT 20`, [organization.id, member.id]);
 
 /** The values a rule may give: those of the attribute named, or those being typed for a new one. */
 async function valuesFor(db: Sql, actor: Actor, given: { key?: unknown; values?: unknown }): Promise<AttributeValue[]> {
@@ -31,7 +25,7 @@ const STANDS: Record<string, string> = { needs_reply: 'todo', no_reply: 'none', 
 const sorter = (source: string | null): ValueOfEmail['source'] => (source === 'rule' || source === 'user' ? source : 'nobody');
 
 /** The value an email has now for an attribute, and who decided it. */
-function valueNow(row: Recent, key: string): ValueOfEmail | null {
+function valueNow(row: EmailForRules, key: string): ValueOfEmail | null {
   if (key === STATUS) return { value: STANDS[row.status] ?? 'todo', source: sorter(row.triage_source) };
   return (JSON.parse(row.attributes_json) as Record<string, ValueOfEmail>)[key] ?? null;
 }

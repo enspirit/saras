@@ -5,9 +5,10 @@
 //   ReqPost  a tag we do not recognise is taken as English
 import { languageGiven } from '../computations/given.ts';
 import { operation } from '../operation.ts';
+import { keepOfMember } from '../state/settings.ts';
 import type { Actor } from '../world.ts';
 
 export const chooseLanguage = operation({
   name: 'ChooseLanguage',
-  call: async ({ db }, { member }: Actor, value: unknown): Promise<void> => void (await db.run('UPDATE users SET language = $1 WHERE id = $2', [languageGiven(value), member.id])),
+  call: async ({ db }, { member }: Actor, value: unknown): Promise<void> => keepOfMember(db, member.id, 'language', languageGiven(value)),
 });

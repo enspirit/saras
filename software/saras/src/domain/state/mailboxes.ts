@@ -1,4 +1,5 @@
 // State: the mailboxes of an organisation.
+import type { Mailbox } from '../../../shared/mailbox.ts';
 import type { Sql } from '../../tooling/db.ts';
 import { encodeProblem } from '../../tooling/messages.ts';
 import type { ServerProblem } from '../../tooling/messages.ts';
@@ -82,3 +83,20 @@ export const watchedMailboxes = (db: Sql): Promise<AccountRow[]> => db.query<Acc
 /** When a mailbox was last fetched, and what went wrong if anything did. */
 export const recordFetch = async (db: Sql, mailboxId: number, error: ServerProblem | null): Promise<void> =>
   void (await db.run(`UPDATE accounts SET last_sync_at = now(), last_error = $1 WHERE id = $2`, [encodeProblem(error), mailboxId]));
+
+/** A mailbox as it is listed: with its owner, its last error encoded, its last fetch as a date, and how many of its emails are to handle. */
+export type MailboxListed = Omit<Mailbox, 'canManage' | 'lastError' | 'lastSyncAt'> & { user_id: number; lastError: string | null; lastSyncAt: Date | null };
+
+/** The mailboxes a member may use, shared ones first. Each says how far back it is fetched: what the server is set up for, when nothing was chosen. */
+export const mailboxesListed = (db: Sql, { member, organization }: Actor, { syncDays, retentionDays }: { syncDays: number; retentionDays: number }): Promise<MailboxListed[]> =>
+  db.query<MailboxListed>(
+    `SELECT a.id, a.kind, a.email, a.display_name AS "displayName", a.shared, a.user_id, a.folder, a.folder_name AS "folderName", LEAST(COALESCE(a.fetch_days, $3), $4)::int AS "fetchDays", a.unread_only AS "unreadOnly",
+            a.last_sync_at AS "lastSyncAt", a.last_error AS "lastError",
+            (SELECT count(*)::int FROM emails e WHERE e.account_id = a.id AND e.status = 'needs_reply') AS todo
+     FROM accounts a WHERE ${mayUse('$1', '$2')} ORDER BY a.shared DESC, a.id`,
+    [organization.id, member.id, syncDays, retentionDays],
+  );
+
+/** Keeps the tokens a host renewed, sealed, with the mailbox. */
+export const keepRenewedTokens = async (db: Sql, mailboxId: number, sealedTokens: string): Promise<void> =>
+  void (await db.run('UPDATE accounts SET config_enc = $1 WHERE id = $2', [sealedTokens, mailboxId]));

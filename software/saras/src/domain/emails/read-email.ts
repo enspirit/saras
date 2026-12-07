@@ -2,44 +2,19 @@
 // who a reply would go to, the prompt that suits it, its latest proposal and its reply.
 import type { ValueOfEmail } from '../../../shared/attribute.ts';
 import type { EmailWithItsReply } from '../../../shared/email.ts';
-import type { Proposal, Reply } from '../../../shared/reply.ts';
 import type { Config } from '../../tooling/config.ts';
-import type { Sql } from '../../tooling/db.ts';
 import { readReason } from '../../tooling/messages.ts';
 import { holdsHostedImages } from '../../tooling/received-html.ts';
 import { isPastRetention, rowToEmail } from '../computations/emails.ts';
 import { handsFilesOver } from '../computations/mailboxes.ts';
 import { bestPrompt, valuesOf } from '../computations/prompt-affinity.ts';
 import { replyRecipients } from '../computations/reply.ts';
-import { proposalHtml } from '../computations/replying.ts';
-import type { DraftRow } from '../model/reply.ts';
 import { operation } from '../operation.ts';
 import { emailFor } from '../state/emails.ts';
 import type { OwnedEmailRow } from '../state/emails.ts';
 import { promptsWithAffinity } from '../state/prompts.ts';
+import { latestProposal, latestReply } from '../state/proposals.ts';
 import type { Actor } from '../world.ts';
-
-/** A reply as it is kept: its recipients as JSON, its date as a date. */
-type ReplyKept = Omit<Reply, 'to' | 'cc' | 'sentAt'> & { toJson: string; ccJson: string; sentAt: Date };
-
-/** The latest proposal, to resume where the member left off. */
-async function latestProposal(db: Sql, emailId: number): Promise<Proposal | null> {
-  const draft = await db.one<DraftRow>('SELECT * FROM drafts WHERE email_id = $1 ORDER BY id DESC LIMIT 1', [emailId]);
-  return draft ? { id: draft.id, action: draft.action ?? 'prompt', promptId: draft.prompt_id, model: draft.model, html: proposalHtml(draft) } : null;
-}
-
-/** What was last handed to the mailbox for this email, and by whom. */
-async function latestReply(db: Sql, emailId: number): Promise<Reply | null> {
-  const reply = await db.one<ReplyKept>(
-    `SELECT r.final_text AS "finalText", r.final_html AS "finalHtml", r.was_edited AS "wasEdited", r.change_reason AS "changeReason", r.mode, r.to_json AS "toJson", r.cc_json AS "ccJson",
-            r.sent_at AS "sentAt", u.email AS by, u.name AS "byName"
-     FROM replies r LEFT JOIN users u ON u.id = r.user_id WHERE r.email_id = $1 ORDER BY r.id DESC LIMIT 1`,
-    [emailId],
-  );
-  if (!reply) return null;
-  const { toJson, ccJson, sentAt, ...rest } = reply;
-  return { ...rest, to: JSON.parse(toJson), cc: JSON.parse(ccJson), sentAt: sentAt.toISOString() };
-}
 
 /** Where an email arrived, and how it can be looked at beyond its text: as it was written, and with its files. */
 const shownAs = (row: OwnedEmailRow, { retentionDays }: Pick<Config, 'retentionDays'>) => ({

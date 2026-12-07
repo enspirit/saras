@@ -3,7 +3,7 @@
 // Who is a member of which organisation, and with which role, is said by `memberships` alone,
 // and a person may have several: a person says no organisation (migration 0011).
 import { defaultPrompts } from '../prompts/ready-made-prompts.ts';
-import type { OrganizationOfMine } from '../../../shared/member.ts';
+import type { Member, OrganizationOfMine } from '../../../shared/member.ts';
 import type { Sql } from '../../tooling/db.ts';
 import type { MemberRow, MembershipRow, Role, UserRow } from '../model/member.ts';
 import type { OrganizationRow } from '../model/organization.ts';
@@ -113,3 +113,12 @@ export async function forgetOrganization(on: Sql, organizationId: number): Promi
   await on.run(`DELETE FROM users WHERE id IN (${ITS_OWN})`, [organizationId]);
   await on.run('DELETE FROM organizations WHERE id = $1', [organizationId]);
 }
+
+/** Each member of an organisation, with how many personal mailboxes they connected and whether they have a second factor. */
+export const membersListed = (db: Sql, organizationId: number): Promise<(Omit<Member, 'createdAt'> & { createdAt: Date })[]> =>
+  db.query(
+    `SELECT u.id, u.email, u.name, m.role, m.created_at AS "createdAt", (SELECT count(*)::int FROM accounts a WHERE a.user_id = u.id AND NOT a.shared) AS mailboxes,
+            u.totp_secret_enc IS NOT NULL AS "secondFactor"
+     FROM users u JOIN memberships m ON m.user_id = u.id WHERE m.org_id = $1 ORDER BY u.id`,
+    [organizationId],
+  );

@@ -9,6 +9,7 @@ import { isAdministrator } from '../computations/access.ts';
 import { writingGiven } from '../computations/settings.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
+import { keepOfOrganization } from '../state/settings.ts';
 import type { Actor } from '../world.ts';
 
 export const chooseWriting = operation({
@@ -16,6 +17,6 @@ export const chooseWriting = operation({
   call: async ({ db }, actor: Actor, value: unknown): Promise<void> => {
     accepted(isAdministrator(actor));
     const writing = accepted(writingGiven(value));
-    await db.run('UPDATE organizations SET automation = $1 WHERE id = $2', [writing, actor.organization.id]);
+    await keepOfOrganization(db, actor.organization.id, 'writing', writing);
   },
 });

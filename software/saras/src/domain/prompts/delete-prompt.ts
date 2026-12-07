@@ -9,7 +9,7 @@
 import { isAdministrator } from '../computations/access.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { promptOf } from '../state/prompts.ts';
+import { forgetPrompt, promptOf } from '../state/prompts.ts';
 import type { Actor } from '../world.ts';
 
 export const deletePrompt = operation({
@@ -17,6 +17,6 @@ export const deletePrompt = operation({
   call: async ({ db }, actor: Actor, promptId: unknown): Promise<void> => {
     accepted(isAdministrator(actor));
     const prompt = await promptOf(db, actor.organization.id, promptId);
-    await db.run('DELETE FROM prompts WHERE id = $1', [prompt.id]);
+    await forgetPrompt(db, prompt.id);
   },
 });

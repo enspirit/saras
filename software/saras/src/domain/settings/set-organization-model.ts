@@ -9,6 +9,7 @@ import { isAdministrator } from '../computations/access.ts';
 import { modelGiven } from '../computations/settings.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
+import { keepOfOrganization } from '../state/settings.ts';
 import type { Actor } from '../world.ts';
 
 export const setOrganizationModel = operation({
@@ -16,6 +17,6 @@ export const setOrganizationModel = operation({
   call: async ({ db }, actor: Actor, value: unknown): Promise<void> => {
     accepted(isAdministrator(actor));
     const model = accepted(modelGiven(value));
-    await db.run('UPDATE organizations SET model = $1 WHERE id = $2', [model, actor.organization.id]);
+    await keepOfOrganization(db, actor.organization.id, 'model', model);
   },
 });

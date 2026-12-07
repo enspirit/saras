@@ -8,6 +8,7 @@ import { isAdministrator } from '../computations/access.ts';
 import { clipped } from '../computations/given.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
+import { keepOfOrganization } from '../state/settings.ts';
 import type { Actor } from '../world.ts';
 
 export const renameOrganization = operation({
@@ -15,6 +16,6 @@ export const renameOrganization = operation({
   call: async ({ db }, actor: Actor, value: unknown): Promise<void> => {
     accepted(isAdministrator(actor));
     const name = clipped(value, 120);
-    if (name) await db.run('UPDATE organizations SET name = $1 WHERE id = $2', [name, actor.organization.id]);
+    if (name) await keepOfOrganization(db, actor.organization.id, 'name', name);
   },
 });
