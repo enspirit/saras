@@ -30,14 +30,18 @@ function holdsInMemory(): Holds {
   return { hold: take, holdIfFree: async (key) => (held.has(key) ? null : take(key)) };
 }
 
-/** Its files are kept in the directory given; in memory when there is none. */
-export function embeddedDb(directory: string | null): Db {
-  const lite = new PGlite(directory ?? undefined);
+/** The embedded database, which can also say what it holds, for another to start from. */
+export type EmbeddedDb = Db & { snapshot(): Promise<Blob> };
+
+/** Its files are kept in the directory given; in memory when there is none, and then as `from` holds them, when a snapshot is given. */
+export function embeddedDb(directory: string | null, from?: Blob): EmbeddedDb {
+  const lite = new PGlite({ dataDir: directory ?? undefined, loadDataDir: from });
   const holds = holdsInMemory();
   return {
     ...queries(executor(lite)),
     ...holds,
     transaction: (fn) => lite.transaction((tx) => fn(inTransaction(executor(tx), holds))),
+    snapshot: async () => (await lite.dumpDataDir('none')) as Blob,
     close: () => lite.close(),
   };
 }

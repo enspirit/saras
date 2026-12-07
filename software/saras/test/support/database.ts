@@ -1,10 +1,11 @@
-// The database of a test run: by default the embedded PostgreSQL, in memory. With
-// TEST_DATABASE_URL set, a PostgreSQL server instead, where each stack gets a schema of its
+// The database of a test run: by default the embedded PostgreSQL, in memory, started from a
+// snapshot of what the migrations leave (snapshot.ts). With TEST_DATABASE_URL set, a PostgreSQL server instead, where each stack gets a schema of its
 // own so that test files running side by side do not see each other's rows.
 import { randomBytes } from 'node:crypto';
 import pg from 'pg';
 import { connectDb, openDb } from '../../src/tooling/db.ts';
 import type { Db, DbOptions } from '../../src/tooling/db.ts';
+import { migratedInMemory } from './snapshot.ts';
 
 interface TestDatabase {
   db: Db;
@@ -16,8 +17,8 @@ interface TestDatabase {
 /** How the database is opened: migrated, as a server finds it once started, unless a test says otherwise. */
 type Open = (options: DbOptions) => Db | Promise<Db>;
 
-async function inMemory(open: Open): Promise<TestDatabase> {
-  const db = await open({});
+async function inMemory(open?: Open): Promise<TestDatabase> {
+  const db = open ? await open({}) : await migratedInMemory();
   return { db, another: () => db, drop: () => db.close() };
 }
 
@@ -43,5 +44,5 @@ async function inItsOwnSchema(url: string, open: Open): Promise<TestDatabase> {
   return { db: opened[0] as Db, another: () => opened[opened.push(connectDb({ databaseUrl })) - 1] as Db, drop };
 }
 
-export const testDatabase = (open: Open = openDb): Promise<TestDatabase> =>
-  process.env.TEST_DATABASE_URL ? inItsOwnSchema(process.env.TEST_DATABASE_URL, open) : inMemory(open);
+export const testDatabase = (open?: Open): Promise<TestDatabase> =>
+  process.env.TEST_DATABASE_URL ? inItsOwnSchema(process.env.TEST_DATABASE_URL, open ?? openDb) : inMemory(open);

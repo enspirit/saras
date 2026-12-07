@@ -68,7 +68,7 @@ Each task calls the npm script of the same name, so `npm test` in this directory
 
 - **`test/unit/`**: a table of cases per pure function of `src/domain/computations/` and of the tooling, without a mock; and the checks that read the sources (sizes, shared types, design system, translations).
 - **`test/integration/`**: one file per subject, in the words of the user stories. Each starts the application wired as `src/main.ts` wires it, on a database of its own, with a real local IMAP server, a real local SMTP server and a stand-in for OpenRouter that records what it is sent (`test/support/`). No secret and no outside service.
-- The database is the embedded one, in memory; with `TEST_DATABASE_URL`, a PostgreSQL server, where each file works in a schema of its own.
+- The database is the embedded one, in memory. A file starts it from a snapshot of what the migrations leave rather than from nothing, which costs it a third of a second instead of a second and a half: the snapshot is a file of the system's temporary directory, named after the migrations and the version of the embedded PostgreSQL, written by the first test file that finds none (`test/support/snapshot.ts`), and held to be what the migrations leave by `test/integration/the-database-of-a-test.test.ts`. With `TEST_DATABASE_URL`, a PostgreSQL server, where each file works in a schema of its own.
 
 Green means: `lint` clean, and every test passing on both databases.
 
