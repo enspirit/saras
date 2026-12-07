@@ -1,5 +1,8 @@
 // State: who is signed in from which browser, and the wrong guesses of those who are not.
-import { randomToken } from '../../tooling/crypto.ts';
+//
+// The cookie of a browser carries a token; the table keeps only its hash, and a session's own
+// number, which is not the token. A read of the table signs nobody in (migration 0014).
+import { randomToken, tokenHash } from '../../tooling/crypto.ts';
 import type { Db } from '../../tooling/db.ts';
 import type { MembershipRow, UserRow } from '../model/member.ts';
 import { LOCK_OUT_MS, opensNewWindow } from '../computations/access.ts';
@@ -7,20 +10,21 @@ import type { Attempts } from '../computations/access.ts';
 
 export const SESSION_DAYS = 30;
 
-/** A session just opened: what the browser must keep, and for how long. */
+/** A session just opened: what the browser must keep (its token), and for how long. */
 export interface Session {
+  /** The token: the value of the browser's cookie. */
   id: string;
   days: number;
 }
 
 /** Of the organisations a person is a member of, the one they last chose to act in; the oldest until they choose. */
-const WHERE_THEY_LAST_ACTED = `(SELECT m.org_id FROM memberships m WHERE m.user_id = $2 ORDER BY m.acted_at DESC NULLS LAST, m.created_at, m.org_id LIMIT 1)`;
+const WHERE_THEY_LAST_ACTED = `(SELECT m.org_id FROM memberships m WHERE m.user_id = $3 ORDER BY m.acted_at DESC NULLS LAST, m.created_at, m.org_id LIMIT 1)`;
 
 /** Opens a session for a person, acting in the organisation they last chose, the oldest of theirs until they choose. */
 export async function openSession(db: Db, memberId: number): Promise<Session> {
-  const id = randomToken();
-  await db.run(`INSERT INTO sessions (id, user_id, org_id, expires_at) VALUES ($1, $2, ${WHERE_THEY_LAST_ACTED}, now() + make_interval(days => $3))`, [id, memberId, SESSION_DAYS]);
-  return { id, days: SESSION_DAYS };
+  const token = randomToken();
+  await db.run(`INSERT INTO sessions (id, token_hash, user_id, org_id, expires_at) VALUES ($1, $2, $3, ${WHERE_THEY_LAST_ACTED}, now() + make_interval(days => $4))`, [randomToken(), tokenHash(token), memberId, SESSION_DAYS]);
+  return { id: token, days: SESSION_DAYS };
 }
 
 export const closeSession = (db: Db, id: string): Promise<number> => db.run('DELETE FROM sessions WHERE id = $1', [id]);
@@ -42,11 +46,11 @@ type SignedInRow = SessionMember & { acts_in: number; acts_as: MembershipRow['ro
 const SIGNED_IN = `SELECT u.*, s.id AS sid, s.oauth_state, m.org_id AS acts_in, m.role AS acts_as, m.created_at AS member_since
   FROM sessions s JOIN users u ON u.id = s.user_id
   JOIN memberships m ON m.user_id = u.id AND m.org_id = s.org_id
-  WHERE s.id = $1 AND s.expires_at > now()`;
+  WHERE s.token_hash = $1 AND s.expires_at > now()`;
 
-/** Who a live session is. Nobody, once the person is no longer a member of the organisation it acts in. */
-export async function signedInBy(db: Db, id: string): Promise<SignedIn | undefined> {
-  const found = await db.one<SignedInRow>(SIGNED_IN, [id]);
+/** Who a live session is, from the token its browser holds. Nobody, once the person is no longer a member of the organisation it acts in. */
+export async function signedInBy(db: Db, token: string): Promise<SignedIn | undefined> {
+  const found = await db.one<SignedInRow>(SIGNED_IN, [tokenHash(token)]);
   if (!found) return undefined;
   const { acts_in, acts_as, member_since, ...member } = found;
   return { member, membership: { user_id: member.id, org_id: acts_in, role: acts_as, created_at: member_since } };

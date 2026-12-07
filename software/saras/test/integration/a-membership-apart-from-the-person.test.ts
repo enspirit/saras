@@ -112,11 +112,11 @@ test('a session acts in the organisation the person is a member of, and in no ot
   await join(alice, bruno, 'bruno@acme.example');
   const opened = await stack.db.query<{ said: string }>(`SELECT u.email || ' in ' || o.name AS said FROM sessions s JOIN users u ON u.id = s.user_id JOIN organizations o ON o.id = s.org_id ORDER BY u.id`);
   assert.deepEqual(opened.map((s) => s.said), ['alice@acme.example in Acme', 'zoe@other.example in Other', 'bruno@acme.example in Acme']);
-  await stack.db.run(`INSERT INTO sessions (id, user_id, org_id, expires_at) SELECT 'opened-before', u.id, m.org_id, now() + interval '1 day' FROM users u JOIN memberships m ON m.user_id = u.id WHERE u.email = 'bruno@acme.example'`);
+  await stack.db.run(`INSERT INTO sessions (id, token_hash, user_id, org_id, expires_at) SELECT 'row-opened-before', encode(sha256('opened-before'::bytea), 'hex'), u.id, m.org_id, now() + interval '1 day' FROM users u JOIN memberships m ON m.user_id = u.id WHERE u.email = 'bruno@acme.example'`);
   const before = await toldTo('opened-before');
   assert.deepEqual([before.status, before.body.email, before.body.role, before.body.organization.name], [200, 'bruno@acme.example', 'user', 'Acme']);
   // One that names an organisation the person is not a member of is nobody's.
-  await stack.db.run(`UPDATE sessions SET org_id = (SELECT id FROM organizations WHERE name = 'Other') WHERE id = 'opened-before'`);
+  await stack.db.run(`UPDATE sessions SET org_id = (SELECT id FROM organizations WHERE name = 'Other') WHERE id = 'row-opened-before'`);
   assert.equal((await toldTo('opened-before')).status, 401);
 });
 

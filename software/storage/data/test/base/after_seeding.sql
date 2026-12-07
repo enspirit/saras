@@ -15,10 +15,10 @@ UPDATE password_resets
 
 -- A session open for each person of the Background, under a token the suite knows, acting in
 -- the organisation they are a member of: who calls in a case, and whoever looks on, is signed in
--- by it, and no case pays for a sign-in but those that are one. Open for a day from the moment
+-- by it (the token is kept as its hash, as every token is), and no case pays for a sign-in but those that are one. Open for a day from the moment
 -- the seed is installed, which is before each case.
-INSERT INTO sessions (id, user_id, org_id, expires_at)
-SELECT 'the-session-of-' || split_part(u.email, '@', 1), u.id, m.org_id, now() + interval '1 day'
+INSERT INTO sessions (id, token_hash, user_id, org_id, expires_at)
+SELECT 'the-session-row-of-' || split_part(u.email, '@', 1), encode(sha256(('the-session-of-' || split_part(u.email, '@', 1))::bytea), 'hex'), u.id, m.org_id, now() + interval '1 day'
   FROM users u JOIN memberships m ON m.user_id = u.id
  WHERE u.email IN ('ada@atelier.example', 'ines@atelier.example', 'milo@atelier.example', 'otto@bureau.example');
 

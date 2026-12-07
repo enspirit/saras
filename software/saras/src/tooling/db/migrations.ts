@@ -18,6 +18,7 @@ import { aPersonMayHaveSeveralMemberships } from './migrations/0010-a-person-may
 import { aPersonSaysNoOrganisation } from './migrations/0011-a-person-says-no-organisation.ts';
 import { whereAPersonLastActed } from './migrations/0012-where-a-person-last-acted.ts';
 import { anOperatorOfTheInstallation } from './migrations/0013-an-operator-of-the-installation.ts';
+import { aSessionKeepsAHashOfItsToken } from './migrations/0014-a-session-keeps-a-hash-of-its-token.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -40,4 +41,5 @@ export const MIGRATIONS: Migration[] = [
   aPersonSaysNoOrganisation,
   whereAPersonLastActed,
   anOperatorOfTheInstallation,
+  aSessionKeepsAHashOfItsToken,
 ];
