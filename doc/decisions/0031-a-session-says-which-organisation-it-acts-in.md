@@ -28,7 +28,7 @@ Before anybody has a second membership, the model can take its target shape with
 - Nothing changes for a member, an administrator or a visitor: everyone still has exactly one membership, since **InviteMember** and **CreateOrganization** still refuse an address somebody has.
 - `memberships` is in no seed yet ([`software/storage`](../../software/storage/README.md)): the database makes it of `users`, which the seeds hold.
 - A migration may now hold a function, whose body keeps its semicolons between `$$` (`src/tooling/db/migrate.ts`).
-- What the version before wrote of a member is their membership at the next request, and the other way round: held by `test/integration/a-membership-apart-from-the-person.test.ts`, by statements written as that version writes them, since no suite runs a server of that version.
+- What the version before wrote of a member is their membership at the next request, and the other way round: it was held by a test of the migration, by statements written as that version writes them, since no suite runs a server of that version; the test went once the one deployment had passed that version.
 
 ## What would reverse it
 
