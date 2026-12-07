@@ -31,10 +31,14 @@ async function leave(db: Sql, memberId: number, memberships: MembershipRow[]): P
   await forgetMember(db, memberId);
 }
 
-/** What a person is in each of their organisations, with how many administrators it has: one after the other, on the one transaction. */
+/**
+ * What a person is in each of their organisations, with how many administrators it has: one after the other, on the one
+ * transaction, and in the order of the organisations' numbers, since counting holds each: two who leave at once wait for
+ * each other, never on each other.
+ */
 async function standingIn(db: Sql, memberships: MembershipRow[]): Promise<{ role: MembershipRow['role']; administrators: number }[]> {
   const theirs = [];
-  for (const { role, org_id } of memberships) theirs.push({ role, administrators: await administratorsOf(db, org_id) });
+  for (const { role, org_id } of [...memberships].sort((a, b) => a.org_id - b.org_id)) theirs.push({ role, administrators: await administratorsOf(db, org_id) });
   return theirs;
 }
 

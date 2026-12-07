@@ -5,7 +5,7 @@ import { after, before, test } from 'node:test';
 import { operation, run } from '../../src/domain/operation.ts';
 import type { Transactable } from '../../src/domain/operation.ts';
 import { Refusal } from '../../src/domain/refusal.ts';
-import { addOrganization } from '../../src/domain/access/state/members.ts';
+import { addMember, addOrganization } from '../../src/domain/access/state/members.ts';
 import type { World } from '../../src/domain/world.ts';
 import { loadConfig } from '../../src/tooling/config.ts';
 import { createVault } from '../../src/tooling/crypto.ts';
@@ -46,6 +46,15 @@ const foundInItsOwn = operation({
   },
 });
 
+/** Founds an organisation for a person whose address may be another's already: the database keeps an address once. */
+const foundFor = operation({
+  name: 'FoundFor',
+  call: async ({ db }, name: string, address: string): Promise<number> => {
+    const organizationId = await addOrganization(db, { name, skipAutomated: false });
+    return addMember(db, { organizationId, address, passwordHash: 'x', role: 'admin', language: 'en', name: '' });
+  },
+});
+
 test('an operation that says no policy is run in a transaction: before_call', () => {
   assert.equal(found.transactionPolicy, 'before_call');
   assert.equal(found.name, 'Found');
@@ -73,4 +82,11 @@ test('a within_call operation is given no transaction: what it wrote in one of i
   // Nothing of the rest of the world is reached by this one.
   await assert.rejects(run(world as World, foundInItsOwn, 'on its own'), Refusal);
   assert.equal(await founded('on its own'), 1);
+});
+
+test('what the database keeps once and was kept by another first is a refusal, not a failure, and takes back what the operation wrote', async () => {
+  await run(world, foundFor, 'first there', 'same@example.com');
+  const second = run(world, foundFor, 'second there', 'same@example.com');
+  await assert.rejects(second, (e) => e instanceof Refusal && e.kind === 'conflict' && e.problem.code === 'request.sameMoment');
+  assert.deepEqual([await founded('first there'), await founded('second there')], [1, 0]);
 });

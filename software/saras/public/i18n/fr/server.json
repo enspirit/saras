@@ -3,6 +3,7 @@
     "jsonRequired": "Content-Type application/json requis.",
     "unknownRoute": "Route inconnue.",
     "tooManyAttempts": "Trop de tentatives, réessayez dans quelques minutes.",
+    "sameMoment": "Quelqu’un vient de faire la même chose : regardez ce qu’il en est, puis réessayez.",
     "invalid": "Cette requête n’est pas ce que l’opération attend, en {at}."
   },
   "error": {

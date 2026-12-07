@@ -26,7 +26,13 @@ export const organizationById = async (db: Sql, id: number): Promise<Organizatio
 
 export const memberById = async (db: Sql, id: number): Promise<UserRow> => (await db.one<UserRow>('SELECT * FROM users WHERE id = $1', [id]))!;
 
+/**
+ * How many administrators an organisation has, to decide whether one may go. The organisation is held until the transaction
+ * ends: who asks the same meanwhile waits, and counts after. Without it two administrators who each leave the other in
+ * charge at the same moment would both be let go.
+ */
 export async function administratorsOf(db: Sql, organizationId: number): Promise<number> {
+  await db.one('SELECT id FROM organizations WHERE id = $1 FOR UPDATE', [organizationId]);
   const counted = await db.one<{ n: number }>(`SELECT count(*)::int AS n FROM memberships WHERE role = 'admin' AND org_id = $1`, [organizationId]);
   return counted!.n;
 }

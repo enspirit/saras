@@ -9,6 +9,7 @@ export const MESSAGES = {
   'request.unknownRoute': 'Unknown route.',
   'request.tooManyAttempts': 'Too many attempts, try again in a few minutes.',
   'request.invalid': 'This request is not what the operation takes, at {at}.',
+  'request.sameMoment': 'Someone did the same just before you: look at what is there now, then try again.',
   'error.internal': 'Internal server error.',
 
   // Accounts of the application

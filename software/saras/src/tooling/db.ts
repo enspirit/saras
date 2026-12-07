@@ -37,6 +37,9 @@ export interface Db extends Sql {
   close(): Promise<void>;
 }
 
+/** Whether the database refused a statement because what it writes must be kept once, and already is: a unique index met. */
+export const isAlreadyKept = (thrown: unknown): boolean => (thrown as { code?: unknown } | null)?.code === '23505';
+
 /** Gives up a key that was held. */
 export type Release = () => Promise<void>;
 

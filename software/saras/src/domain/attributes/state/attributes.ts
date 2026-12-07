@@ -66,8 +66,11 @@ export const changeAttribute = async (db: Sql, organizationId: number, key: stri
 /** What is kept of the pre-configured attribute: how it is decided, and the colour of each of its values. */
 export async function keepSystemAttribute(db: Sql, organizationId: number, { key, decidedBy, elo, values }: Pick<Attribute, 'key' | 'decidedBy' | 'elo' | 'values'>): Promise<void> {
   const colors = JSON.stringify(values.map(({ key, color }) => ({ key, color })));
-  await db.run('DELETE FROM attributes WHERE org_id = $1 AND key = $2', [organizationId, key]);
-  await db.run(`INSERT INTO attributes (org_id, key, name, kind, values_json, decided_by, elo) VALUES ($1, $2, $2, 'choice', $3, $4, $5)`, [organizationId, key, colors, decidedBy, elo]);
+  await db.run(
+    `INSERT INTO attributes (org_id, key, name, kind, values_json, decided_by, elo) VALUES ($1, $2, $2, 'choice', $3, $4, $5)
+     ON CONFLICT (org_id, key) WHERE key IS NOT NULL DO UPDATE SET values_json = excluded.values_json, decided_by = excluded.decided_by, elo = excluded.elo`,
+    [organizationId, key, colors, decidedBy, elo],
+  );
 }
 
 /** Forgets one of the organisation's own attributes. The values emails had for it are left behind, unseen. */

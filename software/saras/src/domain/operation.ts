@@ -3,7 +3,9 @@
 // Nothing calls `call` but `run`, here: a route, the clock and a test run an operation, they
 // do not call it. What several operations have in common stays a function, called by each
 // within its own run.
+import { isAlreadyKept } from '../tooling/db.ts';
 import type { Db } from '../tooling/db.ts';
+import { Refusal } from './refusal.ts';
 import type { Transacted, Untransacted, World } from './world.ts';
 
 /**
@@ -47,7 +49,20 @@ type Runnable<Given extends unknown[], Result> = Operation<'before_call', Given,
 export function run<Given extends unknown[], Result>(world: Transactable, operation: Operation<'before_call', Given, Result>, ...given: Given): Promise<Result>;
 export function run<Given extends unknown[], Result>(world: World, operation: Runnable<Given, Result>, ...given: Given): Promise<Result>;
 export function run<Given extends unknown[], Result>(world: Transactable | World, operation: Runnable<Given, Result>, ...given: Given): Promise<Result> {
+  return performed(world, operation, ...given).catch(refusedWhenAlreadyKept);
+}
+
+function performed<Given extends unknown[], Result>(world: Transactable | World, operation: Runnable<Given, Result>, ...given: Given): Promise<Result> {
   if (operation.transactionPolicy === 'within_call') return operation.call(world as World, ...given);
   const { vault, config, attempts } = world;
   return world.db.transaction((tx) => operation.call({ db: tx, vault, config, attempts }, ...given));
+}
+
+/**
+ * Two who do the same at the same moment both find the state free, and the database keeps the first only: the second
+ * is refused, as it would have been a moment later, not failed. An operation checks first, to say which clause refuses;
+ * this is what is said when the check could not see it.
+ */
+function refusedWhenAlreadyKept(thrown: unknown): never {
+  throw isAlreadyKept(thrown) ? new Refusal('conflict', 'request.sameMoment') : thrown;
 }

@@ -68,9 +68,12 @@ export const keepFetched = async (db: Sql, mailboxId: number, folder: string, em
 /** An email the member may use, with the address of the mailbox it arrived in: one query, whatever the number of emails. */
 export type KeptEmail = EmailRow & { mailbox: string };
 
-/** The emails a member may use: those of the mailboxes they may use, the organisation's shared ones and their own. Oldest first. */
+/**
+ * The emails a member may use, to sort them again: those of the mailboxes they may use, the organisation's shared ones and their own, oldest first.
+ * They are held until the transaction ends: a member who sorts one meanwhile waits, and what they decide is written after, not under, what the rule says.
+ */
 export const emailsMayUse = (db: Sql, organizationId: number, memberId: number): Promise<KeptEmail[]> =>
-  db.query<KeptEmail>(`SELECT e.*, a.email AS mailbox FROM emails e JOIN accounts a ON a.id = e.account_id WHERE ${mayUse('$1', '$2')} ORDER BY e.id`, [organizationId, memberId]);
+  db.query<KeptEmail>(`SELECT e.*, a.email AS mailbox FROM emails e JOIN accounts a ON a.id = e.account_id WHERE ${mayUse('$1', '$2')} ORDER BY e.id FOR UPDATE OF e`, [organizationId, memberId]);
 
 /** Where emails stand from now on, who decided it and why: one statement for all of them. */
 export const keepStandings = async (db: Sql, changes: (StatusAgain & { id: number })[]): Promise<void> => {

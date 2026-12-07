@@ -3,6 +3,7 @@
     "jsonRequired": "Content-Type application/json is required.",
     "unknownRoute": "Unknown route.",
     "tooManyAttempts": "Too many attempts, try again in a few minutes.",
+    "sameMoment": "Someone did the same just before you: look at what is there now, then try again.",
     "invalid": "This request is not what the operation takes, at {at}."
   },
   "error": {

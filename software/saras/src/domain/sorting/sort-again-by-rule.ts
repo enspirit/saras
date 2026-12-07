@@ -11,6 +11,7 @@
 //            were kept are left where they stand; one the rule no longer places is to handle
 //            an email in another member's own mailbox is neither read nor changed
 //            the writes are batched: one statement for the statuses, one for the values
+//            what a member decides of an email meanwhile is kept: it waits for the rule, and is written after it
 import { EMAIL_FOR_RULES } from '../../../shared/attribute.ts';
 import { STATUS } from '../../../shared/attribute.ts';
 import type { Attribute, SortedAgain } from '../../../shared/attribute.ts';
