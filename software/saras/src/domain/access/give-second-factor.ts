@@ -10,11 +10,16 @@
 //            — or it is one of their recovery codes, which is then spent
 //   ReqPost  a wrong code counts as a wrong guess
 //            the recovery codes are told once; only their hashes are kept
+//            the member's row is locked for the whole of it: two requests at once cannot both
+//            spend a code, nor a recovery code, nor both set the second factor up
 import { randomBytes } from 'node:crypto';
+import type { Vault } from '../../tooling/crypto.ts';
 import { tokenHash } from '../../tooling/crypto.ts';
+import type { Db } from '../../tooling/db.ts';
+import type { UserRow } from '../model/member.ts';
 import { codeGiven, stepMatching, withoutRecoveryCode } from '../computations/second-factor.ts';
 import { Refusal } from '../refusal.ts';
-import { endSignIn, keepRecoveryCodes, keepSecondFactor, memberSigningIn, recordStepUsed } from '../state/second-factor.ts';
+import { endSignIn, keepRecoveryCodes, keepSecondFactor, lockedMember, memberSigningIn, recordStepUsed } from '../state/second-factor.ts';
 import type { MemberSigningIn } from '../state/second-factor.ts';
 import { openSession } from '../state/sessions.ts';
 import type { Session } from '../state/sessions.ts';
@@ -27,7 +32,7 @@ const wrongCode = (): Refusal => new Refusal('unauthenticated', 'auth.wrongCode'
 const newRecoveryCodes = (): string[] => Array.from({ length: 8 }, () => randomBytes(5).toString('hex').replace(/^(.{5})/, '$1-'));
 
 /** The first code makes the proposed secret the member's. */
-async function setUp({ db, vault }: World, member: MemberSigningIn, code: string): Promise<string[]> {
+async function setUp(db: Db, vault: Vault, member: MemberSigningIn, code: string): Promise<string[]> {
   const step = stepMatching(vault.open<string>(member.proposed_secret_enc ?? ''), code, Date.now(), 0);
   if (step === null) throw wrongCode();
   const recoveryCodes = newRecoveryCodes();
@@ -36,7 +41,7 @@ async function setUp({ db, vault }: World, member: MemberSigningIn, code: string
 }
 
 /** A code of the moment, good once; else a recovery code, spent by this use. */
-async function verify({ db, vault }: World, member: MemberSigningIn, code: string): Promise<void> {
+async function verify(db: Db, vault: Vault, member: UserRow, code: string): Promise<void> {
   const step = stepMatching(vault.open<string>(member.totp_secret_enc!), code, Date.now(), member.totp_last_step);
   if (step !== null) return recordStepUsed(db, member.id, step);
   const left = withoutRecoveryCode(JSON.parse(member.recovery_codes_json), tokenHash(code));
@@ -49,12 +54,24 @@ export interface SecondFactorGiven {
   recoveryCodes?: string[];
 }
 
+/** The whole of it, in one transaction, on the member as they are once their row is locked. */
+async function giveIt(db: Db, vault: Vault, signInId: string, code: string): Promise<SecondFactorGiven> {
+  return db.transaction(async (tx) => {
+    const signingIn = await memberSigningIn(tx, signInId);
+    if (!signingIn) throw new Refusal('gone', 'auth.signInExpired');
+    const member = await lockedMember(tx, signingIn.id);
+    if (!member) throw new Refusal('gone', 'auth.signInExpired');
+    let recoveryCodes: string[] | undefined;
+    if (member.totp_secret_enc) await verify(tx, vault, member, codeGiven(code));
+    else recoveryCodes = await setUp(tx, vault, { ...member, proposed_secret_enc: signingIn.proposed_secret_enc }, codeGiven(code));
+    await endSignIn(tx, signInId);
+    return { session: await openSession(tx, member.id), recoveryCodes };
+  });
+}
+
 export function giveSecondFactor(world: World, origin: string, signInId: string | null, code: unknown): Promise<SecondFactorGiven> {
   return withGuessingBrake(world, origin, async () => {
-    const member = signInId ? await memberSigningIn(world.db, signInId) : undefined;
-    if (!member) throw new Refusal('gone', 'auth.signInExpired');
-    const recoveryCodes = member.totp_secret_enc ? void (await verify(world, member, codeGiven(code))) : await setUp(world, member, codeGiven(code));
-    await endSignIn(world.db, signInId!);
-    return { session: await openSession(world.db, member.id), recoveryCodes: recoveryCodes ?? undefined };
+    if (!signInId) throw new Refusal('gone', 'auth.signInExpired');
+    return giveIt(world.db, world.vault, signInId, String(code ?? ''));
   });
 }

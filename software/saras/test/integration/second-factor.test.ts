@@ -104,3 +104,22 @@ test('an invited member sets theirs up too; an administrator can take it away, a
   assert.equal(again.body.secondFactor.step, 'enrol');
   assert.notEqual(again.body.secondFactor.secret, first);
 });
+
+test('two requests at once with the same code: one is let in, the other is refused', async () => {
+  await alice('POST', '/auth/logout');
+  await alice('POST', '/auth/login', { email: 'alice@acme.example', password });
+  const code = codeAt(secret, stepAt(Date.now()) + 1);
+  const [first, second] = await Promise.all([alice('POST', '/auth/second-factor', { code }), alice('POST', '/auth/second-factor', { code })]);
+  assert.deepEqual([first.status, second.status].sort(), [200, 410], 'a code is spent once, even when asked twice at once');
+  assert.equal((await alice('GET', '/me')).status, 200);
+});
+
+test('two requests at once with the same recovery code: one is let in, the other is refused', async () => {
+  await alice('POST', '/auth/logout');
+  await alice('POST', '/auth/login', { email: 'alice@acme.example', password });
+  const [first, second] = await Promise.all([alice('POST', '/auth/second-factor', { code: recoveryCodes[2] }), alice('POST', '/auth/second-factor', { code: recoveryCodes[2] })]);
+  assert.deepEqual([first.status, second.status].sort(), [200, 410], 'a recovery code is spent once');
+  await alice('POST', '/auth/logout');
+  await alice('POST', '/auth/login', { email: 'alice@acme.example', password });
+  assert.equal((await alice('POST', '/auth/second-factor', { code: recoveryCodes[3] })).status, 200, 'the others are left');
+});

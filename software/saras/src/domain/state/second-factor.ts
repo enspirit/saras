@@ -41,3 +41,9 @@ export const keepRecoveryCodes = async (db: Db, memberId: number, hashes: string
 /** The member has no second factor any more: they set one up at their next sign-in. */
 export const forgetSecondFactor = async (db: Db, memberId: number): Promise<void> =>
   void (await db.run(`UPDATE users SET totp_secret_enc = NULL, recovery_codes_json = '[]', totp_last_step = 0 WHERE id = $1`, [memberId]));
+
+/**
+ * The member as they are now, their row locked until the transaction that asks ends: two requests
+ * at once cannot both spend a code, nor a recovery code. Only within a transaction.
+ */
+export const lockedMember = (tx: Db, memberId: number): Promise<UserRow | undefined> => tx.one<UserRow>('SELECT * FROM users WHERE id = $1 FOR UPDATE', [memberId]);
