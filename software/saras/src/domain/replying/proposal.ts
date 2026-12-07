@@ -4,7 +4,7 @@ import type { Proposal } from '../../../shared/reply.ts';
 import { sanitizeHtml, stripCodeFence } from '../../tooling/html.ts';
 import type { ChatMessage } from '../model/llm.ts';
 import type { AssistAction } from '../model/reply.ts';
-import { keepProposal } from '../state/proposals.ts';
+import { keepProposal } from '../emails/state/proposals.ts';
 import type { UntransactedReach } from '../world.ts';
 
 /** A proposal as the member receives it. */

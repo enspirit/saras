@@ -1,11 +1,10 @@
 // State: the emails a member may see, as a list shows them and as it counts them.
-import type { EmailStatus, EmailSummary, View } from '../../../shared/email.ts';
-import type { Sql } from '../../tooling/db.ts';
-import type { Conditions } from '../computations/boards.ts';
-import { wordsOf } from '../computations/search.ts';
-import { mayUse } from './mailboxes.ts';
-import { viewConditions } from './views.ts';
-import type { Actor } from '../world.ts';
+import type { EmailStatus, EmailSummary, View } from '../../../../shared/email.ts';
+import type { Sql } from '../../../tooling/db.ts';
+import type { Conditions } from '../../computations/boards.ts';
+import { boxConditions, wordsOf } from '../../computations/search.ts';
+import { mayUse } from '../../mailboxes/state/mailboxes.ts';
+import type { Actor } from '../../world.ts';
 
 /** The emails a member may see, among those of their organisation's mailboxes they may use: parameters $1 and $2. */
 const SEEN_BY_MEMBER = `FROM emails e JOIN accounts a ON a.id = e.account_id WHERE ${mayUse('$1', '$2')}`;
@@ -27,9 +26,12 @@ export async function emailSummaries(db: Sql, { member, organization }: Actor, {
   return emails.map(({ attributesJson, ...email }) => ({ ...email, date: email.date.toISOString(), attributes: JSON.parse(attributesJson) }));
 }
 
-/** The 200 most recent emails of a view, their snippets around the first word searched. */
-export const emailsOfView = async (db: Sql, actor: Actor, view: View): Promise<EmailSummary[]> =>
-  emailSummaries(db, actor, await viewConditions(db, actor, view), wordsOf(view.search ?? '')[0]);
+/** The 200 most recent emails of a box, or of every box, as searched: their snippets around the first word searched. */
+export const emailsOfBox = (db: Sql, actor: Actor, view: Pick<View, 'box' | 'search'>): Promise<EmailSummary[]> =>
+  emailSummaries(db, actor, boxConditions(view), wordsOf(view.search ?? '')[0]);
+
+/** A query naming the emails that meet these conditions among those the member may see: its $1 and $2 are the organisation and the member. */
+export const idsMeeting = ({ sql }: Conditions): string => `SELECT e.id ${[SEEN_BY_MEMBER, ...sql].join(' AND ')}`;
 
 /** How many of the emails a member may see meet these conditions, whose parameters are numbered from $3. */
 export async function countMeeting(db: Sql, { member, organization }: Actor, { sql, params }: Conditions): Promise<number> {

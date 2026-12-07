@@ -10,8 +10,8 @@ import { STATUS } from '../../../shared/attribute.ts';
 import type { Attribute } from '../../../shared/attribute.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';
-import { attributeOf } from '../state/attributes.ts';
-import { emailFor, forgetValue, keepValue } from '../state/emails.ts';
+import { attributeOf } from '../attributes/state/attributes.ts';
+import { emailFor, forgetValue, keepValue } from '../emails/state/emails.ts';
 import type { Actor } from '../world.ts';
 
 /** ReqPre: null to take the value away, or one of the attribute's values, by its key. */

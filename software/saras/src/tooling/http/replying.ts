@@ -12,7 +12,7 @@ import { requestProposals } from '../../domain/replying/request-proposals.ts';
 import { improveStyle } from '../../domain/replying/improve-style.ts';
 import { sendReply } from '../../domain/replying/send-reply.ts';
 import { writeWithPrompt } from '../../domain/replying/write-with-prompt.ts';
-import { emailFor } from '../../domain/state/emails.ts';
+import { emailFor } from '../../domain/emails/state/emails.ts';
 import type { Actor } from '../../domain/world.ts';
 import { actorOf } from './route.ts';
 import type { Handle, Route } from './route.ts';

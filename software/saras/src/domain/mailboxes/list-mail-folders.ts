@@ -6,7 +6,7 @@
 import { errorMessage } from '../../tooling/errors.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';
-import { mailboxFor } from '../state/mailboxes.ts';
+import { mailboxFor } from './state/mailboxes.ts';
 import type { AccountRow, MailFolder } from '../model/mailbox.ts';
 import type { Actor, Untransacted } from '../world.ts';
 

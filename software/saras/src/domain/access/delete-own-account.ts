@@ -18,7 +18,7 @@ import { mayLeaveEach } from '../computations/access.ts';
 import type { MembershipRow } from '../model/member.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
-import { administratorsOf, forgetMember, handOverWhatTheyMade, longestStandingAdministrator, membershipsOf } from '../state/members.ts';
+import { administratorsOf, forgetMember, handOverWhatTheyMade, longestStandingAdministrator, membershipsOf } from './state/members.ts';
 import type { Actor } from '../world.ts';
 import { withGuessingBrake } from './guessing-brake.ts';
 

@@ -1,6 +1,7 @@
 // The operations and the observations of the specification, and the operation objects of the
-// domain, are the same by their names; an observation is in the area of its module, in a file named
-// after it; and an operation is run, never called. Run alone with
+// domain, are the same by their names; each is in the area of its module, in a file named after it,
+// and so is the state: the domain is cut as the specification is. An operation is run, never
+// called. Run alone with
 //   node --test test/unit/operations.test.ts
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
@@ -14,8 +15,14 @@ const domain = join(root, 'src/domain');
 /** What the specification names: a file, in the `operations/` or the `observations/` of its module. */
 const namedIn = (kind: string): { name: string; module: string }[] =>
   globSync(join(root, `specification/*/${kind}/*.yml`)).map((path) => ({ name: basename(path, '.yml'), module: basename(join(path, '../..')) }));
-const observations = namedIn('observations');
-const specified = [...namedIn('operations'), ...observations].map(({ name }) => name).sort();
+const located = [...namedIn('operations'), ...namedIn('observations')];
+const specified = located.map(({ name }) => name).sort();
+
+/** The modules of the specification: those that say an operation, an observation or a state. */
+const modules = [...new Set(globSync(join(root, 'specification/*/{operations,observations,state.yml}')).map((path) => basename(join(path, '..'))))].sort();
+
+/** What is shared by the areas, and is none: the pure decisions, and the rows as they are kept. */
+const SHARED = ['computations', 'model'];
 
 /** Specified, and performed by the object of another: the same operation, given something else. */
 const PERFORMED_BY: Record<string, string> = { AddReadyMadePrompt: 'CreatePrompt', RemoveOrganizationKey: 'SetOrganizationKey' };
@@ -55,9 +62,21 @@ test('every operation object bears the name of an operation or an observation of
   assert.deepEqual(names.filter((name, i) => names[i - 1] === name), []);
 });
 
-test('an observation is in the area of its module, in a file named after it', () => {
-  const elsewhere = observations.filter(({ name, module }) => declared.find((operation) => operation.name === name)?.file !== join('src/domain', module, fileNamedAfter(name)));
+test('an operation and an observation are in the area of their module, in a file named after them', () => {
+  const own = located.filter(({ name }) => !PERFORMED_BY[name]);
+  const elsewhere = own.filter(({ name, module }) => declared.find((operation) => operation.name === name)?.file !== join('src/domain', module, fileNamedAfter(name)));
   assert.deepEqual(elsewhere, []);
+});
+
+test('the areas of the domain are the modules of the specification, and what they share', () => {
+  const areas = globSync(join(domain, '*/')).map((path) => basename(path)).sort();
+  assert.deepEqual(areas, [...modules, ...SHARED].sort());
+});
+
+test('a state is kept by the module that declares it: no area holds a state whose module declares none', () => {
+  const declaring = globSync(join(root, 'specification/*/state.yml')).map((path) => basename(join(path, '..'))).sort();
+  const keeping = globSync(join(domain, '*/state/')).map((path) => basename(join(path, '..'))).sort();
+  assert.deepEqual(keeping, declaring);
 });
 
 test('an operation says before_call or within_call, and nothing else', () => {
@@ -71,6 +90,8 @@ test('nothing calls an operation but the runner', () => {
 });
 
 test('the state runs statements on what it is given: it opens no transaction', () => {
-  const opening = globSync(join(domain, 'state/*.ts')).filter((path) => /\.transaction\(|import type \{[^}]*\bDb\b/.test(readFileSync(path, 'utf8')));
+  const state = globSync(join(domain, '*/state/*.ts'));
+  const opening = state.filter((path) => /\.transaction\(|import type \{[^}]*\bDb\b/.test(readFileSync(path, 'utf8')));
   assert.deepEqual(opening.map((path) => relative(root, path)), []);
+  assert.ok(state.length > 10, 'the state was read');
 });

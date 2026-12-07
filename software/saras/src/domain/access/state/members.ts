@@ -2,12 +2,12 @@
 //
 // Who is a member of which organisation, and with which role, is said by `memberships` alone,
 // and a person may have several: a person says no organisation (migration 0011).
-import { defaultPrompts } from '../prompts/ready-made-prompts.ts';
-import type { Member, OrganizationOfMine } from '../../../shared/member.ts';
-import type { Sql } from '../../tooling/db.ts';
-import type { MemberRow, MembershipRow, Role, UserRow } from '../model/member.ts';
-import type { OrganizationRow } from '../model/organization.ts';
-import { Refusal } from '../refusal.ts';
+import { defaultPrompts } from '../../prompts/ready-made-prompts.ts';
+import type { Member, OrganizationOfMine } from '../../../../shared/member.ts';
+import type { Sql } from '../../../tooling/db.ts';
+import type { MemberRow, MembershipRow, Role, UserRow } from '../../model/member.ts';
+import type { OrganizationRow } from '../../model/organization.ts';
+import { Refusal } from '../../refusal.ts';
 
 export const installationIsEmpty = async (db: Sql): Promise<boolean> => !(await db.one('SELECT 1 FROM users LIMIT 1'));
 

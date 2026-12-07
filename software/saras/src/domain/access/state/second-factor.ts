@@ -1,7 +1,7 @@
 // State: the second factor of a member, and the sign-ins that wait for one.
-import { randomToken } from '../../tooling/crypto.ts';
-import type { Sql } from '../../tooling/db.ts';
-import type { UserRow } from '../model/member.ts';
+import { randomToken } from '../../../tooling/crypto.ts';
+import type { Sql } from '../../../tooling/db.ts';
+import type { UserRow } from '../../model/member.ts';
 
 /** How long someone who gave their password has to give their second factor. */
 export const SIGN_IN_MINUTES = 10;

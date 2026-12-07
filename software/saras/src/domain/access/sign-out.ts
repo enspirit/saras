@@ -3,7 +3,7 @@
 //   DomPre   a session
 //   DomPost  the session is gone
 import { operation } from '../operation.ts';
-import { closeSession } from '../state/sessions.ts';
+import { closeSession } from './state/sessions.ts';
 
 export const signOut = operation({
   name: 'SignOut',

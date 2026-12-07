@@ -10,8 +10,8 @@
 import type { InvitationOpened } from '../../../shared/member.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';
-import { pendingInvitation } from '../state/invitations.ts';
-import { addressIsTaken, organizationById } from '../state/members.ts';
+import { pendingInvitation } from './state/invitations.ts';
+import { addressIsTaken, organizationById } from './state/members.ts';
 import { withGuessingBrake } from './guessing-brake.ts';
 
 export const checkInvitation = operation({

@@ -14,7 +14,7 @@ import { addressGiven, clipped, languageGiven } from '../computations/given.ts';
 import { isAnAddress, maySignUp, organizationNameFor, signUpIsOpen } from '../computations/access.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { addOrganization, installationIsEmpty } from '../state/members.ts';
+import { addOrganization, installationIsEmpty } from './state/members.ts';
 import { admit } from './admit.ts';
 import type { Admission } from './admit.ts';
 import { furnishOrganization } from './furnish-organization.ts';

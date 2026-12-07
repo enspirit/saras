@@ -2,7 +2,7 @@
 // board as searched, named by the view and never one by one.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { searchConditions, searchGiven } from '../../src/domain/computations/search.ts';
+import { boxConditions, searchConditions, searchGiven } from '../../src/domain/computations/search.ts';
 import { TICKED_MAX, selectionGiven, viewGiven } from '../../src/domain/computations/selection.ts';
 import { createClient, join } from '../support/client.ts';
 import { connectInbox } from '../support/connected-mailbox.ts';
@@ -17,6 +17,14 @@ test('a search is trimmed and cut; each of its words is a condition on four colu
   assert.deepEqual(params, ['%50\\%%', '%off%']);
   assert.equal(sql[1], '(e.from_name ILIKE $5 OR e.from_addr ILIKE $5 OR e.subject ILIKE $5 OR e.body_text ILIKE $5)');
   assert.deepEqual(searchConditions(' ', 3), { sql: [], params: [] });
+});
+
+test('a box is the statuses it holds, every box all of them; what is searched in it follows', () => {
+  assert.deepEqual(boxConditions({ box: 'todo' }), { sql: ['e.status = ANY($3)'], params: [['needs_reply']] });
+  assert.deepEqual((boxConditions({ box: 'all' }).params[0] as string[]).sort(), ['ignored', 'needs_reply', 'no_reply', 'sent']);
+  const searched = boxConditions({ box: 'sent', search: 'devis' });
+  assert.deepEqual(searched.params, [['sent'], '%devis%']);
+  assert.match(searched.sql[1]!, /e\.subject ILIKE \$4 /);
 });
 
 test('a selection is emails ticked, a few hundred at most, or all of a view, named by the view', () => {

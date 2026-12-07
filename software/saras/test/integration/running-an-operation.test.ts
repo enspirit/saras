@@ -5,7 +5,7 @@ import { after, before, test } from 'node:test';
 import { operation, run } from '../../src/domain/operation.ts';
 import type { Transactable } from '../../src/domain/operation.ts';
 import { Refusal } from '../../src/domain/refusal.ts';
-import { addOrganization } from '../../src/domain/state/members.ts';
+import { addOrganization } from '../../src/domain/access/state/members.ts';
 import type { World } from '../../src/domain/world.ts';
 import { loadConfig } from '../../src/tooling/config.ts';
 import { createVault } from '../../src/tooling/crypto.ts';

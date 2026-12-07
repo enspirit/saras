@@ -19,10 +19,10 @@ import { attributeGiven, decidedByRule, deciderGiven, recolored } from '../compu
 import { clipped } from '../computations/given.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { attributeOf, changeAttribute, keepSystemAttribute } from '../state/attributes.ts';
+import { attributeOf, changeAttribute, keepSystemAttribute } from './state/attributes.ts';
 import type { Actor, Transacted } from '../world.ts';
 import { isDecidable } from './attribute-rules.ts';
-import { keepOfOrganization } from '../state/settings.ts';
+import { keepOfOrganization } from '../access/state/settings.ts';
 
 /** How the pre-configured attribute is decided and the colours of its values: nothing else of it. */
 async function editSystem({ db }: Transacted, { organization }: Actor, { key, values }: Attribute, given: Record<string, unknown>): Promise<void> {

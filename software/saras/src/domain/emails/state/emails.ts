@@ -1,12 +1,12 @@
 // State: the emails saras keeps, and where each stands.
-import type { Sql } from '../../tooling/db.ts';
-import { htmlToKeep, textToKeep } from '../computations/emails.ts';
-import type { Standing } from '../computations/emails.ts';
-import type { StatusAgain, ValueAgain } from '../computations/sorting-again.ts';
-import type { EmailRow, IncomingEmail } from '../model/email.ts';
-import { Refusal } from '../refusal.ts';
-import type { Actor } from '../world.ts';
-import { mayUse } from './mailboxes.ts';
+import type { Sql } from '../../../tooling/db.ts';
+import { htmlToKeep, textToKeep } from '../../computations/emails.ts';
+import type { Standing } from '../../computations/emails.ts';
+import type { StatusAgain, ValueAgain } from '../../computations/sorting-again.ts';
+import type { EmailRow, IncomingEmail } from '../../model/email.ts';
+import { Refusal } from '../../refusal.ts';
+import type { Actor } from '../../world.ts';
+import { mayUse } from '../../mailboxes/state/mailboxes.ts';
 
 /** An email row joined with the address of the mailbox it belongs to. */
 export type OwnedEmailRow = EmailRow & { account_email: string; account_shared: boolean; account_kind: string };

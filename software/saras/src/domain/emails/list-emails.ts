@@ -4,13 +4,13 @@ import type { EmailsOfBox } from '../../../shared/email.ts';
 import { countsPerBox } from '../computations/boxes.ts';
 import { viewGiven } from '../computations/selection.ts';
 import { operation } from '../operation.ts';
-import { countsPerStatus, emailsOfView } from '../state/email-summaries.ts';
+import { countsPerStatus, emailsOfBox } from './state/email-summaries.ts';
 import type { Actor } from '../world.ts';
 
 export const listEmails = operation({
   name: 'ListEmails',
   call: async ({ db }, actor: Actor, box: unknown, search: unknown): Promise<EmailsOfBox> => ({
-    emails: await emailsOfView(db, actor, viewGiven({ box, search })),
+    emails: await emailsOfBox(db, actor, viewGiven({ box, search })),
     counts: countsPerBox(await countsPerStatus(db, actor)),
   }),
 });

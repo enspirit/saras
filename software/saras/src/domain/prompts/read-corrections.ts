@@ -2,7 +2,7 @@
 // improve it: the last fifty.
 import type { Correction } from '../../../shared/prompt.ts';
 import { operation } from '../operation.ts';
-import { correctionsOn, promptOf } from '../state/prompts.ts';
+import { correctionsOn, promptOf } from './state/prompts.ts';
 import type { Actor } from '../world.ts';
 
 export const readCorrections = operation({

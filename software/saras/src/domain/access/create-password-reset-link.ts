@@ -12,8 +12,8 @@ import { isAdministrator, mayResetAccessOf } from '../computations/access.ts';
 import { resetLink } from '../computations/password-reset.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { memberOf, membershipsOf } from '../state/members.ts';
-import { keepPasswordReset, RESET_MINUTES } from '../state/password-resets.ts';
+import { memberOf, membershipsOf } from './state/members.ts';
+import { keepPasswordReset, RESET_MINUTES } from './state/password-resets.ts';
 import type { Actor } from '../world.ts';
 
 export const createPasswordResetLink = operation({

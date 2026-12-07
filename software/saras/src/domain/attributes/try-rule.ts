@@ -8,9 +8,9 @@ import { EloError, compileRule } from '../../tooling/elo.ts';
 import { decidedFrom, keptEmailForRules, valuesGiven } from '../computations/attributes.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';
-import { attributesOf } from '../state/attributes.ts';
-import { recentEmails } from '../state/emails.ts';
-import type { EmailForRules } from '../state/emails.ts';
+import { attributesOf } from './state/attributes.ts';
+import { recentEmails } from '../emails/state/emails.ts';
+import type { EmailForRules } from '../emails/state/emails.ts';
 import type { Actor } from '../world.ts';
 
 /** The values a rule may give: those of the attribute named, or those being typed for a new one. */

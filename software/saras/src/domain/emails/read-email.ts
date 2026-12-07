@@ -10,10 +10,10 @@ import { handsFilesOver } from '../computations/mailboxes.ts';
 import { bestPrompt, valuesOf } from '../computations/prompt-affinity.ts';
 import { replyRecipients } from '../computations/reply.ts';
 import { operation } from '../operation.ts';
-import { emailFor } from '../state/emails.ts';
-import type { OwnedEmailRow } from '../state/emails.ts';
-import { promptsWithAffinity } from '../state/prompts.ts';
-import { latestProposal, latestReply } from '../state/proposals.ts';
+import { emailFor } from './state/emails.ts';
+import type { OwnedEmailRow } from './state/emails.ts';
+import { promptsWithAffinity } from '../prompts/state/prompts.ts';
+import { latestProposal, latestReply } from './state/proposals.ts';
 import type { Actor } from '../world.ts';
 
 /** Where an email arrived, and how it can be looked at beyond its text: as it was written, and with its files. */

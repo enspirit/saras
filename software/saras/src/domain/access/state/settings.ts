@@ -1,5 +1,5 @@
 // State: what a member chose for themselves, and what an organisation is set up with.
-import type { Sql } from '../../tooling/db.ts';
+import type { Sql } from '../../../tooling/db.ts';
 
 const OF_MEMBER = { name: 'name', language: 'language', signature: 'signature' } as const;
 const OF_ORGANIZATION = { name: 'name', writing: 'automation', skipAutomated: 'skip_automated', model: 'model', sealedKey: 'openrouter_key_enc' } as const;

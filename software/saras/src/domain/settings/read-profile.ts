@@ -7,7 +7,7 @@ import { PRIVACY } from '../../tooling/llm/openrouter.ts';
 import { isConfigured } from '../../tooling/mail/oauth.ts';
 import { llmSettings } from '../computations/key-in-force.ts';
 import { operation } from '../operation.ts';
-import { organizationsOf } from '../state/members.ts';
+import { organizationsOf } from '../access/state/members.ts';
 import type { Actor, Transacted } from '../world.ts';
 
 /** The organisation as a member sees it; its model and whether it has a key are the administrators' business. */

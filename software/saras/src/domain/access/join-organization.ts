@@ -13,9 +13,9 @@
 import { isInvited } from '../computations/access.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
-import { forgetInvitation, pendingInvitation } from '../state/invitations.ts';
-import { addMembership } from '../state/members.ts';
-import { actIn } from '../state/sessions.ts';
+import { forgetInvitation, pendingInvitation } from './state/invitations.ts';
+import { addMembership } from './state/members.ts';
+import { actIn } from './state/sessions.ts';
 import type { Actor } from '../world.ts';
 import { withGuessingBrake } from './guessing-brake.ts';
 

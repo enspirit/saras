@@ -18,8 +18,8 @@ import type { Sql } from '../../tooling/db.ts';
 import { hasAnotherOrganization, mayLeave } from '../computations/access.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
-import { administratorsOf, endMembership, handOverWhatTheyMade, longestStandingAdministrator, membershipsOf } from '../state/members.ts';
-import { actIn } from '../state/sessions.ts';
+import { administratorsOf, endMembership, handOverWhatTheyMade, longestStandingAdministrator, membershipsOf } from './state/members.ts';
+import { actIn } from './state/sessions.ts';
 import type { Actor } from '../world.ts';
 import { withGuessingBrake } from './guessing-brake.ts';
 

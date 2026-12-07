@@ -4,7 +4,7 @@
 import type { WhatVisitorsAreTold } from '../../../shared/member.ts';
 import { signUpIsOpen } from '../computations/access.ts';
 import { operation } from '../operation.ts';
-import { installationIsEmpty } from '../state/members.ts';
+import { installationIsEmpty } from './state/members.ts';
 
 /** Whether a link to a new password is sent by mail is the server's own outgoing mail's to say: within_call, for that alone. */
 export const tellVisitors = operation({

@@ -3,7 +3,7 @@
 import type { Role } from '../model/member.ts';
 import { isAdministrator, mayRemoveAdministratorRole } from '../computations/access.ts';
 import { accepted } from '../refusal.ts';
-import { administratorsOf, memberOf, setRole } from '../state/members.ts';
+import { administratorsOf, memberOf, setRole } from './state/members.ts';
 import type { Actor, Transacted } from '../world.ts';
 
 export async function changeRole({ db }: Transacted, actor: Actor, memberId: unknown, role: Role): Promise<void> {

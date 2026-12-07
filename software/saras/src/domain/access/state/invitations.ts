@@ -1,8 +1,8 @@
 // State: the pending rights to join an organisation.
-import type { Invitation } from '../../../shared/member.ts';
-import { tokenHash } from '../../tooling/crypto.ts';
-import type { Sql } from '../../tooling/db.ts';
-import type { InvitationRow, Role } from '../model/member.ts';
+import type { Invitation } from '../../../../shared/member.ts';
+import { tokenHash } from '../../../tooling/crypto.ts';
+import type { Sql } from '../../../tooling/db.ts';
+import type { InvitationRow, Role } from '../../model/member.ts';
 
 /** The invitation this token opens, while it has not expired. Only the hash of a token is ever kept. */
 export const pendingInvitation = (db: Sql, token: unknown): Promise<InvitationRow | undefined> =>

@@ -9,7 +9,7 @@
 import { isAdministrator } from '../computations/access.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
-import { attributeOf, forgetAttribute } from '../state/attributes.ts';
+import { attributeOf, forgetAttribute } from './state/attributes.ts';
 import type { Actor } from '../world.ts';
 
 export const deleteAttribute = operation({

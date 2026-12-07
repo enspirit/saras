@@ -1,11 +1,11 @@
 // State: the mailboxes of an organisation.
-import type { Mailbox } from '../../../shared/mailbox.ts';
-import type { Sql } from '../../tooling/db.ts';
-import { encodeProblem } from '../../tooling/messages.ts';
-import type { ServerProblem } from '../../tooling/messages.ts';
-import type { AccountKind, AccountRow } from '../model/mailbox.ts';
-import { Refusal } from '../refusal.ts';
-import type { Actor } from '../world.ts';
+import type { Mailbox } from '../../../../shared/mailbox.ts';
+import type { Sql } from '../../../tooling/db.ts';
+import { encodeProblem } from '../../../tooling/messages.ts';
+import type { ServerProblem } from '../../../tooling/messages.ts';
+import type { AccountKind, AccountRow } from '../../model/mailbox.ts';
+import { Refusal } from '../../refusal.ts';
+import type { Actor } from '../../world.ts';
 
 /**
  * Derived notion "may use a mailbox": it is in the member's organisation, and is theirs or

@@ -11,7 +11,7 @@ import { listInvitations } from '../../domain/access/list-invitations.ts';
 import { listMembers } from '../../domain/access/list-members.ts';
 import { run } from '../../domain/operation.ts';
 import { Refusal } from '../../domain/refusal.ts';
-import { memberOf } from '../../domain/state/members.ts';
+import { memberOf } from '../../domain/access/state/members.ts';
 import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
 

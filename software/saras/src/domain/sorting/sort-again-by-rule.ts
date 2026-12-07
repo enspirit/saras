@@ -23,9 +23,9 @@ import { standsAgain, valueAgain } from '../computations/sorting-again.ts';
 import { ruleReads } from '../attributes/attribute-rules.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
-import { attributeOf } from '../state/attributes.ts';
-import { emailsMayUse, keepStandings, keepValues } from '../state/emails.ts';
-import type { KeptEmail } from '../state/emails.ts';
+import { attributeOf } from '../attributes/state/attributes.ts';
+import { emailsMayUse, keepStandings, keepValues } from '../emails/state/emails.ts';
+import type { KeptEmail } from '../emails/state/emails.ts';
 import type { Actor, Transacted } from '../world.ts';
 
 /** What the rule says of a kept email; nothing when it fails on it. */

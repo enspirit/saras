@@ -7,7 +7,7 @@
 import type { EmailStatus } from '../model/email.ts';
 import { mayBeSortedAgain } from '../computations/sorting.ts';
 import { accepted } from '../refusal.ts';
-import { emailFor, sortByMember } from '../state/emails.ts';
+import { emailFor, sortByMember } from '../emails/state/emails.ts';
 import type { Actor, Transacted } from '../world.ts';
 
 export async function correctSorting({ db }: Transacted, actor: Actor, emailId: unknown, status: Extract<EmailStatus, 'needs_reply' | 'no_reply' | 'ignored'>): Promise<void> {

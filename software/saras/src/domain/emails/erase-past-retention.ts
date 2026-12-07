@@ -6,7 +6,7 @@
 //            the reasons given for corrections are kept: they are the member's own words
 //   ReqTrig  every hour, and when the server starts, when a retention period is set
 import { operation } from '../operation.ts';
-import { eraseContentOlderThan } from '../state/emails.ts';
+import { eraseContentOlderThan } from './state/emails.ts';
 
 /** The number of emails whose text was erased. */
 export const erasePastRetention = operation({

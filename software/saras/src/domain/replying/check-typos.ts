@@ -12,7 +12,7 @@ import { llmSettings } from '../computations/key-in-force.ts';
 import { hasSomethingWritten } from '../computations/replying.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { emailFor } from '../state/emails.ts';
+import { emailFor } from '../emails/state/emails.ts';
 import type { Actor } from '../world.ts';
 import { writeProposal, writtenSoFar } from './proposal.ts';
 import type { Proposal } from './proposal.ts';

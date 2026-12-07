@@ -12,7 +12,7 @@ import { boardKept, mayShare } from '../computations/boards.ts';
 import { boardSeenBy } from './board-seen-by.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { addBoard } from '../state/boards.ts';
+import { addBoard } from './state/boards.ts';
 import type { Actor } from '../world.ts';
 
 export const createBoard = operation({

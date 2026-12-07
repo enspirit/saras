@@ -20,9 +20,9 @@ import { log } from '../../tooling/log.ts';
 import { isTheMailboxHeld, mayContest, passes, trialOf, uses } from '../computations/contest.ts';
 import type { Trial } from '../computations/contest.ts';
 import { Refusal, accepted } from '../refusal.ts';
-import { addMailbox, forgetMailboxHolding, mailboxAt } from '../state/mailboxes.ts';
-import type { NewMailbox } from '../state/mailboxes.ts';
-import { organizationById } from '../state/members.ts';
+import { addMailbox, forgetMailboxHolding, mailboxAt } from './state/mailboxes.ts';
+import type { NewMailbox } from './state/mailboxes.ts';
+import { organizationById } from '../access/state/members.ts';
 import type { AccountKind, AccountRow, ImapCredentials, OAuthTokens, ServerCredentials } from '../model/mailbox.ts';
 import type { Actor, Units, Untransacted } from '../world.ts';
 

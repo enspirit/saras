@@ -13,9 +13,9 @@ import { isLongEnough } from '../computations/access.ts';
 import type { UserRow } from '../model/member.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
-import { setPassword } from '../state/members.ts';
-import { forgetPasswordResetsOf, memberResetting } from '../state/password-resets.ts';
-import { closeSessionsOf } from '../state/sessions.ts';
+import { setPassword } from './state/members.ts';
+import { forgetPasswordResetsOf, memberResetting } from './state/password-resets.ts';
+import { closeSessionsOf } from './state/sessions.ts';
 import type { Transacted } from '../world.ts';
 import { withGuessingBrake } from './guessing-brake.ts';
 

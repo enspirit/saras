@@ -1,7 +1,7 @@
 // State: the links that let a member choose a new password. Only the hash of a link's token is kept.
-import { tokenHash } from '../../tooling/crypto.ts';
-import type { Sql } from '../../tooling/db.ts';
-import type { UserRow } from '../model/member.ts';
+import { tokenHash } from '../../../tooling/crypto.ts';
+import type { Sql } from '../../../tooling/db.ts';
+import type { UserRow } from '../../model/member.ts';
 
 export const RESET_MINUTES = 60;
 

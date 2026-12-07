@@ -2,7 +2,7 @@
 // in the administrator's language.
 import type { ReadyMadePrompt } from '../../../shared/prompt.ts';
 import { operation } from '../operation.ts';
-import { promptNamesOf } from '../state/prompts.ts';
+import { promptNamesOf } from './state/prompts.ts';
 import type { Actor } from '../world.ts';
 import { defaultPrompts } from './ready-made-prompts.ts';
 

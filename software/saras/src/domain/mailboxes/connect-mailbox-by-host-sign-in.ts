@@ -25,7 +25,7 @@ import type { HostSignIn } from '../computations/mailboxes.ts';
 import { clipped } from '../computations/given.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
-import { forgetHostSignIn, rememberHostSignIn } from '../state/sessions.ts';
+import { forgetHostSignIn, rememberHostSignIn } from '../access/state/sessions.ts';
 import type { AccountRow, OAuthKind, OAuthTokens } from '../model/mailbox.ts';
 import type { Config } from '../../tooling/config.ts';
 import type { Actor, Untransacted } from '../world.ts';

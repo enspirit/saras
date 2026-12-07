@@ -9,7 +9,7 @@ import { verifyPassword } from '../../tooling/crypto.ts';
 import { addressGiven } from '../computations/given.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';
-import { memberByAddress } from '../state/members.ts';
+import { memberByAddress } from './state/members.ts';
 import { admit } from './admit.ts';
 import type { Admission } from './admit.ts';
 import { withGuessingBrake } from './guessing-brake.ts';

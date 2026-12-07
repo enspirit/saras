@@ -8,7 +8,7 @@
 //            shared board; a board the member does not see is left out, as if it was not named
 import { boardsArranged } from '../computations/boards.ts';
 import { operation } from '../operation.ts';
-import { boardsSeenBy, keepBoardOrder } from '../state/boards.ts';
+import { boardsSeenBy, keepBoardOrder } from './state/boards.ts';
 import type { Actor } from '../world.ts';
 
 export const arrangeBoards = operation({

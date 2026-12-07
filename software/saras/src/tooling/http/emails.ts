@@ -10,7 +10,7 @@ import { ignoreEmail } from '../../domain/sorting/ignore-email.ts';
 import { markNoReplyNeeded } from '../../domain/sorting/mark-no-reply-needed.ts';
 import { moveBackToHandle } from '../../domain/sorting/move-back-to-handle.ts';
 import { correctSortingOfSelection } from '../../domain/sorting/correct-sorting-of-selection.ts';
-import { emailFor } from '../../domain/state/emails.ts';
+import { emailFor } from '../../domain/emails/state/emails.ts';
 import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
 

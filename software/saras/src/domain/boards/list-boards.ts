@@ -3,8 +3,8 @@
 import type { Board } from '../../../shared/board.ts';
 import { conditionsOfEach } from '../computations/boards.ts';
 import { operation } from '../operation.ts';
-import { boardsSeenBy } from '../state/boards.ts';
-import { countsMeeting } from '../state/email-summaries.ts';
+import { boardsSeenBy } from './state/boards.ts';
+import { countsMeeting } from '../emails/state/email-summaries.ts';
 import type { Actor } from '../world.ts';
 import { boardShowing, filterOf } from './board-seen-by.ts';
 

@@ -15,8 +15,8 @@ import { isAdministrator, isAnAddress, isNotAMemberYet, roleInvitedAs } from '..
 import { addressGiven } from '../computations/given.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { keepInvitation } from '../state/invitations.ts';
-import { isAMember } from '../state/members.ts';
+import { keepInvitation } from './state/invitations.ts';
+import { isAMember } from './state/members.ts';
 import type { Actor } from '../world.ts';
 
 export const inviteMember = operation({

@@ -14,7 +14,7 @@
 import { isAdministrator, mayDeleteMember } from '../computations/access.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { endMembership, handOverWhatTheyMade, memberOf } from '../state/members.ts';
+import { endMembership, handOverWhatTheyMade, memberOf } from './state/members.ts';
 import type { Actor } from '../world.ts';
 
 export const deleteMember = operation({

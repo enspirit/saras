@@ -3,7 +3,7 @@
 import type { Administration } from '../../../shared/administration.ts';
 import { administrationOf } from '../computations/dashboard.ts';
 import { operation } from '../operation.ts';
-import { accountsMadeAt, membershipsRead, organizationsRead } from '../state/administration.ts';
+import { accountsMadeAt, membershipsRead, organizationsRead } from './state/administration.ts';
 
 export const getAdministration = operation({
   name: 'GetAdministration',

@@ -1,8 +1,8 @@
 // State: the prompts of an organisation, and what its members said when correcting their proposals.
-import type { Correction, Prompt, PromptAffinity } from '../../../shared/prompt.ts';
-import type { Sql } from '../../tooling/db.ts';
-import type { PromptRow } from '../model/prompt.ts';
-import { Refusal } from '../refusal.ts';
+import type { Correction, Prompt, PromptAffinity } from '../../../../shared/prompt.ts';
+import type { Sql } from '../../../tooling/db.ts';
+import type { PromptRow } from '../../model/prompt.ts';
+import { Refusal } from '../../refusal.ts';
 
 /** The organisation's prompt with this number; refused as not found otherwise. */
 export async function promptOf(db: Sql, organizationId: number, id: unknown): Promise<PromptRow> {

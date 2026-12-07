@@ -8,7 +8,7 @@ import { isAdministrator } from '../computations/access.ts';
 import { clipped } from '../computations/given.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { keepOfOrganization } from '../state/settings.ts';
+import { keepOfOrganization } from '../access/state/settings.ts';
 import type { Actor } from '../world.ts';
 
 export const renameOrganization = operation({

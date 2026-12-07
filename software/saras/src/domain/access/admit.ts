@@ -9,11 +9,11 @@ import { randomBytes } from 'node:crypto';
 import type { SecondFactorAsked } from '../../../shared/access.ts';
 import { authenticatorUri, base32 } from '../computations/second-factor.ts';
 import type { UserRow } from '../model/member.ts';
-import { memberById } from '../state/members.ts';
-import { beginSignIn } from '../state/second-factor.ts';
-import type { SignInInProgress } from '../state/second-factor.ts';
-import { openSession } from '../state/sessions.ts';
-import type { Session } from '../state/sessions.ts';
+import { memberById } from './state/members.ts';
+import { beginSignIn } from './state/second-factor.ts';
+import type { SignInInProgress } from './state/second-factor.ts';
+import { openSession } from './state/sessions.ts';
+import type { Session } from './state/sessions.ts';
 import type { Transacted } from '../world.ts';
 
 export type Admission = { session: Session } | { waiting: SignInInProgress; asked: SecondFactorAsked };

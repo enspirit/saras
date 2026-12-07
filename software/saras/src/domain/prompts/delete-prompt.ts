@@ -9,7 +9,7 @@
 import { isAdministrator } from '../computations/access.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { forgetPrompt, promptOf } from '../state/prompts.ts';
+import { forgetPrompt, promptOf } from './state/prompts.ts';
 import type { Actor } from '../world.ts';
 
 export const deletePrompt = operation({

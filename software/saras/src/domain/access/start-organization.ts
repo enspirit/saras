@@ -11,8 +11,8 @@ import { maySignUp, organizationNameFor, signUpIsOpen } from '../computations/ac
 import { clipped } from '../computations/given.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { addMembership, addOrganization } from '../state/members.ts';
-import { actIn } from '../state/sessions.ts';
+import { addMembership, addOrganization } from './state/members.ts';
+import { actIn } from './state/sessions.ts';
 import type { Actor } from '../world.ts';
 import { furnishOrganization } from './furnish-organization.ts';
 

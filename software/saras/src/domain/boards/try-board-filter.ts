@@ -3,7 +3,7 @@
 import type { BoardFilter, FilterTried } from '../../../shared/board.ts';
 import { conditionsOf, filterKept } from '../computations/boards.ts';
 import { operation } from '../operation.ts';
-import { countMeeting, emailSummaries } from '../state/email-summaries.ts';
+import { countMeeting, emailSummaries } from '../emails/state/email-summaries.ts';
 import type { Actor } from '../world.ts';
 
 /** How many of the most recent matches are told when a filter is tried. */

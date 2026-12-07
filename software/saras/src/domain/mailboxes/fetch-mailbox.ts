@@ -18,9 +18,10 @@
 //            it at once, where it fetches on its own: not where SYNC_INTERVAL_MINUTES is 0.
 //   Then     PrepareProposals, unless fetching failed
 //
-// On the server's clock, for every mailbox that watches a folder, it is FetchEveryMailbox; asked
-// by a member, FetchMailboxNow (fetch-mailbox-now.ts); asked by the software, with its token,
-// FetchMailbox, both here. What they have in common is the fetching (`Sync`), which the world holds.
+// On the server's clock, for every mailbox that watches a folder, it is FetchEveryMailbox
+// (fetch-every-mailbox.ts); asked by a member, FetchMailboxNow (fetch-mailbox-now.ts); asked by the
+// software, with its token, FetchMailbox, here. What they have in common is the fetching (`Sync`),
+// made here, which the world holds.
 import type { FetchResult } from '../../../shared/mailbox.ts';
 import { errorKind, errorMessage } from '../../tooling/errors.ts';
 import { about, log } from '../../tooling/log.ts';
@@ -31,10 +32,10 @@ import type { AccountRow } from '../model/mailbox.ts';
 import { operation } from '../operation.ts';
 import { asOwnerOf, prepareAs } from '../replying/prepare-proposals.ts';
 import { ruled, sortByRules } from '../sorting/sort-by-rules.ts';
-import { attributesOf } from '../state/attributes.ts';
-import { keepFetched, knownIn } from '../state/emails.ts';
-import { mailboxKept, recordFetch, watchedMailboxes } from '../state/mailboxes.ts';
-import { organizationById } from '../state/members.ts';
+import { attributesOf } from '../attributes/state/attributes.ts';
+import { keepFetched, knownIn } from '../emails/state/emails.ts';
+import { mailboxKept, recordFetch, watchedMailboxes } from './state/mailboxes.ts';
+import { organizationById } from '../access/state/members.ts';
 import type { UntransactedReach } from '../world.ts';
 
 /** What a fetch brought in, and what went wrong if anything did. */
@@ -137,11 +138,4 @@ export const fetchMailbox = operation({
   name: 'FetchMailbox',
   transactionPolicy: 'within_call',
   call: async ({ db, fetching }, mailboxId: unknown): Promise<SyncResult> => fetching.syncAccount(await db.transaction((tx) => mailboxKept(tx, mailboxId))),
-});
-
-/** On the server's clock, and asked by the software: every mailbox that watches a folder, one after the other. */
-export const fetchEveryMailbox = operation({
-  name: 'FetchEveryMailbox',
-  transactionPolicy: 'within_call',
-  call: ({ fetching }): Promise<void> => fetching.syncAll(),
 });

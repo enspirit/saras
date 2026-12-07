@@ -1,10 +1,10 @@
 // The session of a browser: the cookie that carries it, and the guards that read it.
 import type { CookieOptions, Request, RequestHandler, Response } from 'express';
 import { Refusal } from '../../domain/refusal.ts';
-import { organizationById } from '../../domain/state/members.ts';
-import { signedInBy } from '../../domain/state/sessions.ts';
-import type { SignInInProgress } from '../../domain/state/second-factor.ts';
-import type { Session } from '../../domain/state/sessions.ts';
+import { organizationById } from '../../domain/access/state/members.ts';
+import { signedInBy } from '../../domain/access/state/sessions.ts';
+import type { SignInInProgress } from '../../domain/access/state/second-factor.ts';
+import type { Session } from '../../domain/access/state/sessions.ts';
 import type { World } from '../../domain/world.ts';
 import type { Http } from './route.ts';
 

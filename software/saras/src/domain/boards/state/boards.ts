@@ -1,8 +1,8 @@
 // State: the boards of an organisation's members.
-import type { BoardGiven } from '../../../shared/board.ts';
-import type { Sql } from '../../tooling/db.ts';
-import { Refusal } from '../refusal.ts';
-import type { Actor } from '../world.ts';
+import type { BoardGiven } from '../../../../shared/board.ts';
+import type { Sql } from '../../../tooling/db.ts';
+import { Refusal } from '../../refusal.ts';
+import type { Actor } from '../../world.ts';
 
 /** A board as it is kept: whose it is, and its filter as JSON. */
 export interface BoardRow {

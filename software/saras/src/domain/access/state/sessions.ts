@@ -2,11 +2,11 @@
 //
 // The cookie of a browser carries a token; the table keeps only its hash, and a session's own
 // number, which is not the token. A read of the table signs nobody in (migration 0014).
-import { randomToken, tokenHash } from '../../tooling/crypto.ts';
-import type { Sql } from '../../tooling/db.ts';
-import type { MembershipRow, UserRow } from '../model/member.ts';
-import { LOCK_OUT_MS, opensNewWindow } from '../computations/access.ts';
-import type { Attempts } from '../computations/access.ts';
+import { randomToken, tokenHash } from '../../../tooling/crypto.ts';
+import type { Sql } from '../../../tooling/db.ts';
+import type { MembershipRow, UserRow } from '../../model/member.ts';
+import { LOCK_OUT_MS, opensNewWindow } from '../../computations/access.ts';
+import type { Attempts } from '../../computations/access.ts';
 
 export const SESSION_DAYS = 30;
 

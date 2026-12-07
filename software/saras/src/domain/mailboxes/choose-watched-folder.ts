@@ -13,7 +13,7 @@ import { clipped } from '../computations/given.ts';
 import { folderAmong, mayManage, whatIsFetchedGiven } from '../computations/mailboxes.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { mailboxFor, watchFolder } from '../state/mailboxes.ts';
+import { mailboxFor, watchFolder } from './state/mailboxes.ts';
 import type { MailFolder } from '../model/mailbox.ts';
 import type { Actor } from '../world.ts';
 import { foldersOf } from './list-mail-folders.ts';

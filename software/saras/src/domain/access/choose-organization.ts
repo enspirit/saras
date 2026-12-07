@@ -9,8 +9,8 @@
 import { isOneOfTheirs } from '../computations/access.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { membershipsOf } from '../state/members.ts';
-import { actIn } from '../state/sessions.ts';
+import { membershipsOf } from './state/members.ts';
+import { actIn } from './state/sessions.ts';
 import type { Actor } from '../world.ts';
 
 export const chooseOrganization = operation({

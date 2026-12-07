@@ -1,7 +1,7 @@
 // ListPrompts — observation: the prompts of an organisation, as each kind of member sees them.
 import type { Prompt } from '../../../shared/prompt.ts';
 import { operation } from '../operation.ts';
-import { promptsAsAdministratorsSeeThem, promptsAsMembersSeeThem } from '../state/prompts.ts';
+import { promptsAsAdministratorsSeeThem, promptsAsMembersSeeThem } from './state/prompts.ts';
 import type { Actor } from '../world.ts';
 
 export const listPrompts = operation({

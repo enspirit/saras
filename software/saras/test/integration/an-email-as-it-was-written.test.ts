@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { run } from '../../src/domain/operation.ts';
-import { erasePastRetention } from '../../src/domain/retention/erase-past-retention.ts';
+import { erasePastRetention } from '../../src/domain/emails/erase-past-retention.ts';
 import type { Config } from '../../src/tooling/config.ts';
 import { createClient, join, signUp } from '../support/client.ts';
 import { connectInbox } from '../support/connected-mailbox.ts';

@@ -9,7 +9,7 @@
 import { mayManage, mayShareMailbox } from '../computations/mailboxes.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { mailboxFor, shareMailbox as keepShared } from '../state/mailboxes.ts';
+import { mailboxFor, shareMailbox as keepShared } from './state/mailboxes.ts';
 import type { Actor } from '../world.ts';
 
 export const shareMailbox = operation({

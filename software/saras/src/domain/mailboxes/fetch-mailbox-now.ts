@@ -4,7 +4,7 @@
 //
 //   ReqPre   the member may use the mailbox
 import { operation } from '../operation.ts';
-import { mailboxFor } from '../state/mailboxes.ts';
+import { mailboxFor } from './state/mailboxes.ts';
 import type { Actor } from '../world.ts';
 import type { SyncResult } from './fetch-mailbox.ts';
 

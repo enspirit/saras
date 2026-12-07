@@ -9,9 +9,9 @@
 import { isAdministrator, mayResetAccessOf } from '../computations/access.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { memberOf, membershipsOf } from '../state/members.ts';
-import { forgetSecondFactor } from '../state/second-factor.ts';
-import { closeSessionsOf } from '../state/sessions.ts';
+import { memberOf, membershipsOf } from './state/members.ts';
+import { forgetSecondFactor } from './state/second-factor.ts';
+import { closeSessionsOf } from './state/sessions.ts';
 import type { Actor } from '../world.ts';
 
 export const resetSecondFactor = operation({

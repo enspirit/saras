@@ -5,7 +5,7 @@
 //   ReqPost  a wrong guess (who one is not, or a link that opens nothing) counts; a right one does not
 import { isLockedOut } from '../computations/access.ts';
 import { Refusal } from '../refusal.ts';
-import { countWrongGuess } from '../state/sessions.ts';
+import { countWrongGuess } from './state/sessions.ts';
 import type { Transacted } from '../world.ts';
 
 export async function withGuessingBrake<T>({ attempts }: Pick<Transacted, 'attempts'>, origin: string, operation: () => Promise<T>): Promise<T> {

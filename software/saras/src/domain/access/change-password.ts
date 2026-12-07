@@ -11,8 +11,8 @@ import { hashPassword, verifyPassword } from '../../tooling/crypto.ts';
 import { isLongEnough } from '../computations/access.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
-import { setPassword } from '../state/members.ts';
-import { closeOtherSessions } from '../state/sessions.ts';
+import { setPassword } from './state/members.ts';
+import { closeOtherSessions } from './state/sessions.ts';
 import type { Actor } from '../world.ts';
 import { withGuessingBrake } from './guessing-brake.ts';
 

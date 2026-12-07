@@ -21,10 +21,10 @@ import type { UserRow } from '../model/member.ts';
 import { codeGiven, stepMatching, withoutRecoveryCode } from '../computations/second-factor.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';
-import { endSignIn, keepRecoveryCodes, keepSecondFactor, lockedMember, memberSigningIn, recordStepUsed } from '../state/second-factor.ts';
-import type { MemberSigningIn } from '../state/second-factor.ts';
-import { openSession } from '../state/sessions.ts';
-import type { Session } from '../state/sessions.ts';
+import { endSignIn, keepRecoveryCodes, keepSecondFactor, lockedMember, memberSigningIn, recordStepUsed } from './state/second-factor.ts';
+import type { MemberSigningIn } from './state/second-factor.ts';
+import { openSession } from './state/sessions.ts';
+import type { Session } from './state/sessions.ts';
 import { withGuessingBrake } from './guessing-brake.ts';
 import type { Transacted } from '../world.ts';
 

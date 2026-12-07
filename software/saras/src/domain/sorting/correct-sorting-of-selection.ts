@@ -10,8 +10,8 @@ import type { SelectionDone } from '../../../shared/email.ts';
 import { selectionGiven } from '../computations/selection.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
-import { sortSelectionByMember } from '../state/selections.ts';
-import { selectionConditions } from '../state/views.ts';
+import { sortSelectionByMember } from '../emails/state/selections.ts';
+import { selectionConditions } from '../boards/state/views.ts';
 import type { Actor } from '../world.ts';
 
 const CORRECTIONS = ['needs_reply', 'no_reply', 'ignored'];

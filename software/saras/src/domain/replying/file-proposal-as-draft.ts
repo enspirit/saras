@@ -11,7 +11,7 @@ import { htmlToText } from '../../tooling/text.ts';
 import type { Email } from '../model/email.ts';
 import type { AccountRow } from '../model/mailbox.ts';
 import type { UserRow } from '../model/member.ts';
-import { recordReply } from '../state/proposals.ts';
+import { recordReply } from '../emails/state/proposals.ts';
 import type { UntransactedReach } from '../world.ts';
 import type { Proposal } from './proposal.ts';
 

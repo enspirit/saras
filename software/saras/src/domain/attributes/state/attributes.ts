@@ -1,11 +1,11 @@
 // State: the attributes an organisation gives its emails, and how each is decided.
-import { STATUS } from '../../../shared/attribute.ts';
-import type { Attribute, AttributeGiven, AttributeValue, Decider, ValueGiven } from '../../../shared/attribute.ts';
-import type { Sql } from '../../tooling/db.ts';
-import { STATUS_VALUES, attributeTold, inColorsKept } from '../computations/attributes.ts';
-import { DEFAULT_STATUS_RULE } from '../computations/default-rules.ts';
-import type { OrganizationRow } from '../model/organization.ts';
-import { Refusal } from '../refusal.ts';
+import { STATUS } from '../../../../shared/attribute.ts';
+import type { Attribute, AttributeGiven, AttributeValue, Decider, ValueGiven } from '../../../../shared/attribute.ts';
+import type { Sql } from '../../../tooling/db.ts';
+import { STATUS_VALUES, attributeTold, inColorsKept } from '../../computations/attributes.ts';
+import { DEFAULT_STATUS_RULE } from '../../computations/default-rules.ts';
+import type { OrganizationRow } from '../../model/organization.ts';
+import { Refusal } from '../../refusal.ts';
 
 /** An attribute as it is kept. `key` is null for one of the organisation's own: its number names it. */
 interface AttributeRow {

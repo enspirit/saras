@@ -16,7 +16,7 @@ import { verifyPassword } from '../../tooling/crypto.ts';
 import { isAdministrator, namesTheOrganization } from '../computations/access.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
-import { forgetOrganization } from '../state/members.ts';
+import { forgetOrganization } from './state/members.ts';
 import type { Actor } from '../world.ts';
 import { withGuessingBrake } from './guessing-brake.ts';
 

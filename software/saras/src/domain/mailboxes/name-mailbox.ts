@@ -7,7 +7,7 @@
 import { mailboxNameGiven, mayManage } from '../computations/mailboxes.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { mailboxFor, nameMailbox as keepName } from '../state/mailboxes.ts';
+import { mailboxFor, nameMailbox as keepName } from './state/mailboxes.ts';
 import type { Actor } from '../world.ts';
 
 export const nameMailbox = operation({

@@ -5,7 +5,7 @@ import { after, before, test } from 'node:test';
 import type { BoardFilter } from '../../shared/board.ts';
 import { decidedFrom } from '../../src/domain/computations/attributes.ts';
 import { conditionsOf } from '../../src/domain/computations/boards.ts';
-import { attributesOf } from '../../src/domain/state/attributes.ts';
+import { attributesOf } from '../../src/domain/attributes/state/attributes.ts';
 import type { OrganizationRow } from '../../src/domain/model/organization.ts';
 import { connectDb } from '../../src/tooling/db.ts';
 import type { Db } from '../../src/tooling/db.ts';

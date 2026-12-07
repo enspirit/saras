@@ -83,7 +83,7 @@ Each of these becomes a record in [`decisions/`](decisions/) when its part is bu
 | A session names a person; the organisation follows from the person. | `sessions.user_id`; `membersOnly` in `src/tooling/http/session.ts` |
 | An operation acts on behalf of `Actor { member, organization }`. | `src/domain/world.ts`, received by about 70 files |
 | A mailbox is unique per organisation and kind. | index `accounts_identity (org_id, kind, email)` |
-| "May use a mailbox": in my organisation, and mine or shared. | `mayUse` in `src/domain/state/mailboxes.ts` |
+| "May use a mailbox": in my organisation, and mine or shared. | `mayUse` in `src/domain/mailboxes/state/mailboxes.ts` |
 | A board belongs to one organisation and one member; its filter names mailboxes and attributes by their numbers, which are unique across the installation. | `boards`, `shared/board.ts` |
 
 ### The target

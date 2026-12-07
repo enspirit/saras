@@ -12,10 +12,10 @@ import { handOverRecord, mayHandOver } from '../computations/replying.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import type { Email } from '../model/email.ts';
 import type { MailProvider } from '../model/mailbox.ts';
-import { emailFor } from '../state/emails.ts';
-import type { OwnedEmailRow } from '../state/emails.ts';
-import { mailboxById } from '../state/mailboxes.ts';
-import { proposalOf, recordReply } from '../state/proposals.ts';
+import { emailFor } from '../emails/state/emails.ts';
+import type { OwnedEmailRow } from '../emails/state/emails.ts';
+import { mailboxById } from '../mailboxes/state/mailboxes.ts';
+import { proposalOf, recordReply } from '../emails/state/proposals.ts';
 import type { Actor, Untransacted } from '../world.ts';
 import { writtenSoFar } from './proposal.ts';
 

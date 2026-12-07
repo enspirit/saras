@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { ImapCredentials } from '../../src/domain/model/mailbox.ts';
-import { forgetMailboxHolding } from '../../src/domain/state/mailboxes.ts';
+import { forgetMailboxHolding } from '../../src/domain/mailboxes/state/mailboxes.ts';
 import { createClient, join, signUp } from '../support/client.ts';
 import type { ApiClient, ApiResponse } from '../support/client.ts';
 import { connectInbox } from '../support/connected-mailbox.ts';

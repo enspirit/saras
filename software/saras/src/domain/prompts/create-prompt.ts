@@ -9,7 +9,7 @@ import { isAdministrator } from '../computations/access.ts';
 import { promptContent } from '../computations/prompts.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { addPrompt } from '../state/prompts.ts';
+import { addPrompt } from './state/prompts.ts';
 import type { Actor } from '../world.ts';
 
 export const createPrompt = operation({

@@ -10,9 +10,9 @@ import { isPastRetention } from '../computations/emails.ts';
 import type { AttachedFile } from '../model/mailbox.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';
-import { emailFor } from '../state/emails.ts';
-import type { OwnedEmailRow } from '../state/emails.ts';
-import { mailboxFor } from '../state/mailboxes.ts';
+import { emailFor } from './state/emails.ts';
+import type { OwnedEmailRow } from './state/emails.ts';
+import { mailboxFor } from '../mailboxes/state/mailboxes.ts';
 import type { Actor, Untransacted } from '../world.ts';
 
 /** The place of a file in the list of an email's attachments, from 0; -1 for what is not one. */

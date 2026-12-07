@@ -8,7 +8,7 @@
 import { mayManage } from '../computations/mailboxes.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { forgetMailbox, mailboxFor } from '../state/mailboxes.ts';
+import { forgetMailbox, mailboxFor } from './state/mailboxes.ts';
 import type { Actor } from '../world.ts';
 
 export const disconnectMailbox = operation({

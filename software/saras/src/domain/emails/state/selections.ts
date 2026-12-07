@@ -1,9 +1,9 @@
 // State: what is changed of several emails at once: those that meet the conditions of a selection,
-// among those the member may see (views.ts).
-import type { Sql } from '../../tooling/db.ts';
-import type { Conditions } from '../computations/boards.ts';
-import type { Actor } from '../world.ts';
-import { idsMeeting } from './views.ts';
+// among those the member may see (email-summaries.ts).
+import type { Sql } from '../../../tooling/db.ts';
+import type { Conditions } from '../../computations/boards.ts';
+import type { Actor } from '../../world.ts';
+import { idsMeeting } from './email-summaries.ts';
 
 /** What changes in each email: `set` says it, `$n` being its one parameter; `only` is a further condition. */
 interface Change {

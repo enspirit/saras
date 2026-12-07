@@ -18,7 +18,7 @@ import { errorMessage } from '../../tooling/errors.ts';
 import { isRenewedByPassword, mayManage, notLetIn, withNewPassword } from '../computations/mailboxes.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { mailboxFor, renewCredentials } from '../state/mailboxes.ts';
+import { mailboxFor, renewCredentials } from './state/mailboxes.ts';
 import type { AccountRow, ImapCredentials, OAuthTokens } from '../model/mailbox.ts';
 import type { Actor, Untransacted } from '../world.ts';
 

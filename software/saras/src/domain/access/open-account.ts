@@ -9,7 +9,7 @@ import type { Sql } from '../../tooling/db.ts';
 import type { Role } from '../model/member.ts';
 import { addressIsFree, mayOpenAccount } from '../computations/access.ts';
 import { accepted } from '../refusal.ts';
-import { addMember, addressIsTaken } from '../state/members.ts';
+import { addMember, addressIsTaken } from './state/members.ts';
 
 /** In the transaction of the operation that opens the account. Returns the member's number. */
 export async function openAccount(db: Sql, account: { organizationId: number; address: string; password: unknown; role: Role; language: string; name: string }): Promise<number> {

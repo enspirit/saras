@@ -17,8 +17,8 @@ import { resetLetter, resetLink } from '../computations/password-reset.ts';
 import type { UserRow } from '../model/member.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';
-import { memberByAddress } from '../state/members.ts';
-import { askedRecently, keepPasswordReset, RESET_MINUTES } from '../state/password-resets.ts';
+import { memberByAddress } from './state/members.ts';
+import { askedRecently, keepPasswordReset, RESET_MINUTES } from './state/password-resets.ts';
 
 /** DomPost, but for the letter: the link is made for the member this address is of, unless one just was. What the letter needs, or nothing. */
 async function linkFor(db: Sql, address: string): Promise<{ member: UserRow; token: string } | null> {

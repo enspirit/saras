@@ -11,9 +11,9 @@ import type { SelectionDone } from '../../../shared/email.ts';
 import { selectionGiven } from '../computations/selection.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { attributeOf } from '../state/attributes.ts';
-import { giveValueToSelection } from '../state/selections.ts';
-import { selectionConditions } from '../state/views.ts';
+import { attributeOf } from '../attributes/state/attributes.ts';
+import { giveValueToSelection } from '../emails/state/selections.ts';
+import { selectionConditions } from '../boards/state/views.ts';
 import type { Actor } from '../world.ts';
 import { valueOf } from './set-email-attribute.ts';
 

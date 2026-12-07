@@ -5,7 +5,7 @@ import type { Mailbox } from '../../../shared/mailbox.ts';
 import { decodeProblem } from '../../tooling/messages.ts';
 import { manages } from '../computations/mailboxes.ts';
 import { operation } from '../operation.ts';
-import { mailboxesListed } from '../state/mailboxes.ts';
+import { mailboxesListed } from './state/mailboxes.ts';
 import type { Actor } from '../world.ts';
 
 export const listMailboxes = operation({

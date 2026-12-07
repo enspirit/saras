@@ -2,9 +2,9 @@
 // software's route runs one at once when it is asked to (tooling/http/software.ts): the same jobs,
 // so that a test sees what the clock would do.
 import { expireSessions } from '../domain/access/expire-sessions.ts';
-import { fetchEveryMailbox } from '../domain/mailboxes/fetch-mailbox.ts';
+import { fetchEveryMailbox } from '../domain/mailboxes/fetch-every-mailbox.ts';
 import { run } from '../domain/operation.ts';
-import { erasePastRetention } from '../domain/retention/erase-past-retention.ts';
+import { erasePastRetention } from '../domain/emails/erase-past-retention.ts';
 import type { World } from '../domain/world.ts';
 import type { Task } from './clock.ts';
 

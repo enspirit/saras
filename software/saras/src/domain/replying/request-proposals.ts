@@ -4,7 +4,7 @@
 //   ReqPre   the member may use the mailbox
 import type { ServerProblem } from '../../tooling/messages.ts';
 import { operation } from '../operation.ts';
-import { mailboxFor } from '../state/mailboxes.ts';
+import { mailboxFor } from '../mailboxes/state/mailboxes.ts';
 import type { Actor } from '../world.ts';
 import { prepareFor } from './prepare-proposals.ts';
 

@@ -4,7 +4,7 @@
 //   DomPost  the member's name is this one
 import { clipped } from '../computations/given.ts';
 import { operation } from '../operation.ts';
-import { keepOfMember } from '../state/settings.ts';
+import { keepOfMember } from '../access/state/settings.ts';
 import type { Actor } from '../world.ts';
 
 export const setOwnName = operation({

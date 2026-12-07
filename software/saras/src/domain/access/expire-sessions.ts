@@ -4,9 +4,9 @@
 //   DomPost  they are gone
 //   ReqTrig  every hour, and when the server starts
 import { operation } from '../operation.ts';
-import { forgetExpiredPasswordResets } from '../state/password-resets.ts';
-import { forgetExpiredSignIns } from '../state/second-factor.ts';
-import { forgetExpiredSessions } from '../state/sessions.ts';
+import { forgetExpiredPasswordResets } from './state/password-resets.ts';
+import { forgetExpiredSignIns } from './state/second-factor.ts';
+import { forgetExpiredSessions } from './state/sessions.ts';
 
 /** With them go the sign-ins that waited too long for a second factor, and the links to a new password that ran out. */
 export const expireSessions = operation({

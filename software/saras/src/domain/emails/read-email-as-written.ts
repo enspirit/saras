@@ -3,7 +3,7 @@
 import { receivedDocument } from '../../tooling/received-html.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';
-import { emailFor } from '../state/emails.ts';
+import { emailFor } from './state/emails.ts';
 import type { Actor } from '../world.ts';
 
 export const readEmailAsWritten = operation({

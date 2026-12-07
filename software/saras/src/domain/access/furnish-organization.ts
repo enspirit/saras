@@ -2,8 +2,8 @@
 // one prompt and one attribute of its own, a priority, in the language of who makes it.
 import type { Sql } from '../../tooling/db.ts';
 import { firstAttributes } from '../attributes/first-attributes.ts';
-import { addAttribute } from '../state/attributes.ts';
-import { addFirstPrompt } from '../state/members.ts';
+import { addAttribute } from '../attributes/state/attributes.ts';
+import { addFirstPrompt } from './state/members.ts';
 
 /** In the transaction the organisation is made in: that of the operation that makes it. */
 export async function furnishOrganization(db: Sql, organizationId: number, memberId: number, language: string): Promise<void> {

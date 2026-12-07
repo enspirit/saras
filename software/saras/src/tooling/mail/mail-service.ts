@@ -1,6 +1,6 @@
 // The mailboxes as saras reaches them: one provider per kind of mailbox, same interface.
 import type { AccountRow, ImapCredentials, MailProvider, OAuthKind, OAuthTokens, Sender } from '../../domain/model/mailbox.ts';
-import { keepRenewedTokens } from '../../domain/state/mailboxes.ts';
+import { keepRenewedTokens } from '../../domain/mailboxes/state/mailboxes.ts';
 import type { Fetch } from '../fetch.ts';
 import type { Config } from '../config.ts';
 import type { Vault } from '../crypto.ts';

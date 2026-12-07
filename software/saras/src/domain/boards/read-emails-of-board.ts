@@ -2,10 +2,10 @@
 // as searched: only those of mailboxes they may use.
 import type { EmailsOfBoard } from '../../../shared/board.ts';
 import { operation } from '../operation.ts';
-import { boardFor } from '../state/boards.ts';
-import { emailsOfView } from '../state/email-summaries.ts';
+import { boardFor } from './state/boards.ts';
 import type { Actor } from '../world.ts';
 import { boardSeenBy } from './board-seen-by.ts';
+import { emailsOfView } from './state/views.ts';
 
 export const readEmailsOfBoard = operation({
   name: 'ReadEmailsOfBoard',
