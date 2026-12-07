@@ -9,7 +9,7 @@ import { ActionButton, messageOf, toast } from './actions.ts';
 import { BOXES_ON_SCREEN } from './boxes.ts';
 import { called } from './people.ts';
 import { showScreen } from './screen.ts';
-import { isAdmin, me, refreshBoards, session } from '../session.ts';
+import { isAdmin, isOperator, me, refreshBoards, session } from '../session.ts';
 import type { ButtonOptions } from '../ui/atoms/button.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
 import type { Child } from '../ui/dom.ts';
@@ -21,13 +21,14 @@ import { AppShell } from '../ui/organisms/app-shell.ts';
 import { Page } from '../ui/organisms/page.ts';
 
 /** `label` is a translation key. */
-const CONFIGURATION: { path: string; label: string; icon: IconName; admin?: boolean }[] = [
+const CONFIGURATION: { path: string; label: string; icon: IconName; admin?: boolean; operator?: boolean }[] = [
   { path: 'mailboxes', label: 'nav.mailboxes', icon: 'plug' },
   // Attributes first: sorting comes before writing, and which prompt is suggested depends on it.
   { path: 'attributes', label: 'nav.attributes', icon: 'list', admin: true },
   { path: 'prompts', label: 'nav.prompts', icon: 'file-text', admin: true },
   { path: 'members', label: 'nav.members', icon: 'users', admin: true },
   { path: 'settings', label: 'nav.settings', icon: 'settings' },
+  { path: 'admin', label: 'nav.administration', icon: 'shield-check', operator: true },
 ];
 
 /**
@@ -53,7 +54,7 @@ function boardEntries(): Child[] {
   return [Sortable(boards, (ids) => void arrange(ids)), NavItem({ href: '#/boards/new', label: t('nav.newBoard'), icon: 'plus', current: page === 'boards' && part === 'new' })];
 }
 
-const pagesOfUser = () => CONFIGURATION.filter((p) => !p.admin || isAdmin());
+const pagesOfUser = () => CONFIGURATION.filter((p) => (!p.admin || isAdmin()) && (!p.operator || isOperator()));
 const signOutButton = (options: ButtonOptions): HTMLButtonElement => ActionButton(t('nav.signOut'), '…', async () => {
   await signOut();
   location.hash = '';

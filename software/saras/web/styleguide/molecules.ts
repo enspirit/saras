@@ -25,6 +25,7 @@ import { RecipientField } from '../ui/molecules/recipient-field.ts';
 import { Remark } from '../ui/molecules/remark.ts';
 import { RichEditor } from '../ui/molecules/rich-editor.ts';
 import { Sortable } from '../ui/molecules/sortable.ts';
+import { Stats } from '../ui/molecules/stat.ts';
 import { Steps } from '../ui/molecules/steps.ts';
 import { Table } from '../ui/molecules/table.ts';
 import { Tabs } from '../ui/molecules/tabs.ts';
@@ -77,6 +78,11 @@ const tablesCard = (): HTMLDivElement =>
     Remark({ text: t('composer.reasonPlaceholder'), by: 'Claire Martin', meta: 'Claire Martin · 08:13' }),
   );
 
+const statsCard = (): HTMLDivElement =>
+  Card({ title: t('styleguide.stats') },
+    Stats([{ label: t('administration.kpis.organizations'), value: 12, detail: t('administration.kpis.organizationsNew', { count: 2 }) }, { label: t('administration.kpis.repliesSent'), value: 348 }]),
+  );
+
 const featuresCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.features') },
     Features([{ icon: 'lock', title: t('settings.guarantee.zdr'), text: t('settings.privacyZdr') }, { icon: 'key', title: t('settings.guarantee.encryption'), text: t('settings.privacyEncryption') }, { icon: 'check', title: t('settings.guarantee.validation'), text: t('settings.privacyValidation') }]),
@@ -123,6 +129,7 @@ export const moleculesSection = (): Child[] => [
   pagePartsCard(),
   choicesCard(),
   tablesCard(),
+  statsCard(),
   featuresCard(),
   recipientsCard(),
   navigationCard(),

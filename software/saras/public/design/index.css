@@ -81,6 +81,7 @@
 @import url("molecules/caution.css") layer(molecules);
 @import url("molecules/swatch.css") layer(molecules);
 @import url("molecules/rich-editor.css") layer(molecules);
+@import url("molecules/stat.css") layer(molecules);
 
 /*
  * ORGANISMS — the large regions of a screen, made of molecules: application shell, sign-in

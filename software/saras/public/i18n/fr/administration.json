@@ -1,0 +1,41 @@
+{
+  "title": "Administration",
+  "intro": "Toute l’installation, pour ses opérateurs. Les administrateurs de chaque organisation sont montrés avec l’adresse avec laquelle ils se connectent ; aucune autre adresse de membre, et rien d’un courriel.",
+  "asOf": "Chiffres au {when}.",
+  "kpis": {
+    "organizations": "Organisations",
+    "organizationsNew": "{count} nouvelles en 30 jours",
+    "organizationsActive": "Organisations actives",
+    "organizationsActiveDetail": "quelqu’un y a choisi d’agir en 30 jours",
+    "accounts": "Comptes",
+    "accountsNew": "{count} créés en 30 jours",
+    "membersActive": "Membres actifs",
+    "membersActiveDetail": "ont choisi d’agir dans leur organisation en 7 jours",
+    "mailboxes": "Boîtes connectées",
+    "repliesSent": "Réponses envoyées"
+  },
+  "organizations": "Organisations",
+  "administrators": "Administrateurs",
+  "organization": "Organisation",
+  "created": "Créée le",
+  "lastActed": "Dernier choix",
+  "never": "Jamais",
+  "writing": "Rédaction",
+  "writings": {
+    "none": "À la demande",
+    "draft": "À la récupération",
+    "mailbox": "À la récupération, classée dans les brouillons"
+  },
+  "hasKey": "Clé IA propre",
+  "memberCount": "Membres",
+  "administratorCount": "Administrateurs",
+  "replies": "Réponses",
+  "name": "Nom",
+  "email": "Adresse courriel",
+  "joined": "Arrivé le",
+  "noName": "Nom non renseigné",
+  "yes": "Oui",
+  "no": "Non",
+  "sharedMailboxCount": "Boîtes partagées",
+  "personalMailboxCount": "Boîtes personnelles"
+}

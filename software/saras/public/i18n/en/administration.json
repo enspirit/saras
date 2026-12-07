@@ -1,0 +1,41 @@
+{
+  "title": "Administration",
+  "intro": "The whole installation, for its operators. Each organisation's administrators are shown with the address they sign in with; no other member's address, and nothing of a mail.",
+  "asOf": "Figures as of {when}.",
+  "kpis": {
+    "organizations": "Organisations",
+    "organizationsNew": "{count} new in the last 30 days",
+    "organizationsActive": "Active organisations",
+    "organizationsActiveDetail": "someone chose to act in them in the last 30 days",
+    "accounts": "Accounts",
+    "accountsNew": "{count} created in the last 30 days",
+    "membersActive": "Active members",
+    "membersActiveDetail": "chose to act in their organisation in the last 7 days",
+    "mailboxes": "Mailboxes connected",
+    "repliesSent": "Replies sent"
+  },
+  "organizations": "Organisations",
+  "administrators": "Administrators",
+  "organization": "Organisation",
+  "created": "Created",
+  "lastActed": "Last chosen",
+  "never": "Never",
+  "writing": "Writing",
+  "writings": {
+    "none": "On demand",
+    "draft": "At fetch",
+    "mailbox": "At fetch, filed in drafts"
+  },
+  "hasKey": "Own AI key",
+  "memberCount": "Members",
+  "administratorCount": "Administrators",
+  "replies": "Replies",
+  "name": "Name",
+  "email": "Email address",
+  "joined": "Joined",
+  "noName": "No name given",
+  "yes": "Yes",
+  "no": "No",
+  "sharedMailboxCount": "Shared mailboxes",
+  "personalMailboxCount": "Personal mailboxes"
+}
