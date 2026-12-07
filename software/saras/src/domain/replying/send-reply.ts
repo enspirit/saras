@@ -10,8 +10,13 @@
 //   ReqPost  the reply quotes the original and is attached to its thread (the mailbox's doing)
 //            whether the proposal was edited is recorded, with who replied
 //            the reason for the change is kept only if the proposal was edited
-import type { Actor, World } from '../world.ts';
+import { operation } from '../operation.ts';
+import type { Actor } from '../world.ts';
 import { handOver } from './hand-over.ts';
 import type { ReplyRequest } from './hand-over.ts';
 
-export const sendReply = (world: World, actor: Actor, request: ReplyRequest): Promise<{ wasEdited: boolean }> => handOver(world, actor, request, 'sent');
+export const sendReply = operation({
+  name: 'SendReply',
+  transactionPolicy: 'within_call',
+  call: (world, actor: Actor, request: ReplyRequest): Promise<{ wasEdited: boolean }> => handOver(world, actor, request, 'sent'),
+});

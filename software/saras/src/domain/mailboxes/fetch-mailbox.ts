@@ -20,26 +20,22 @@
 //
 // On the server's clock, for every mailbox that watches a folder, it is FetchEveryMailbox; asked
 // by a member, FetchMailboxNow (fetch-mailbox-now.ts); asked by the software, with its token,
-// `fetchMailboxAsked` here.
+// FetchMailbox, both here. What they have in common is the fetching (`Sync`), which the world holds.
 import type { FetchResult } from '../../../shared/mailbox.ts';
-import type { Config } from '../../tooling/config.ts';
-import type { Vault } from '../../tooling/crypto.ts';
-import type { Db } from '../../tooling/db.ts';
 import { errorKind, errorMessage } from '../../tooling/errors.ts';
 import { about, log } from '../../tooling/log.ts';
-import type { MailService } from '../../tooling/mail/mail-service.ts';
 import { problem } from '../../tooling/messages.ts';
 import type { ServerProblem } from '../../tooling/messages.ts';
 import { daysFetched } from '../computations/mailboxes.ts';
-import type { Llm } from '../model/llm.ts';
 import type { AccountRow } from '../model/mailbox.ts';
-import { prepareProposals } from '../replying/prepare-proposals.ts';
+import { operation } from '../operation.ts';
+import { asOwnerOf, prepareAs } from '../replying/prepare-proposals.ts';
 import { ruled, sortByRules } from '../sorting/sort-by-rules.ts';
 import { attributesOf } from '../state/attributes.ts';
 import { keepFetched, knownIn } from '../state/emails.ts';
 import { mailboxKept, recordFetch, watchedMailboxes } from '../state/mailboxes.ts';
-import { memberById, organizationById } from '../state/members.ts';
-import type { World } from '../world.ts';
+import { organizationById } from '../state/members.ts';
+import type { UntransactedReach } from '../world.ts';
 
 /** What a fetch brought in, and what went wrong if anything did. */
 export type SyncResult = FetchResult;
@@ -56,24 +52,20 @@ export interface Sync {
   syncAll(): Promise<void>;
 }
 
-interface Dependencies {
-  db: Db;
-  mail: MailService;
-  config: Config;
-  llm: Llm;
-  vault: Vault;
-}
+/** What the fetching is made with. It takes its transactions itself: none is held while a mailbox or the LLM is asked. */
+type Dependencies = UntransactedReach;
 
 /** What a fetch brought in, and how many more emails it left in the folder for later ones. */
 type Brought = Pick<FetchResult, 'fetched' | 'toCome'>;
 
 /** Brings in what arrived in the folder and keeps it, sorted at once by the rules of the organisation's attributes (SortByRules). */
 async function bringIn({ db, mail, config }: Dependencies, account: AccountRow, folder: string): Promise<Brought> {
-  const known = await knownIn(db, account.id, folder);
+  const known = await db.transaction((tx) => knownIn(tx, account.id, folder));
   const since = new Date(Date.now() - daysFetched(account.fetch_days, config) * 86_400_000);
   const { emails, toCome } = await mail.providerFor(account).listNew({ folder, since, unreadOnly: account.unread_only, limit: config.syncMaxEmails, known });
-  const rules = ruled(await attributesOf(db, await organizationById(db, account.org_id)));
+  // Kept all or none, by the rules as they are when they are kept.
   await db.transaction(async (tx) => {
+    const rules = ruled(await attributesOf(tx, await organizationById(tx, account.org_id)));
     for (const email of emails) await keepFetched(tx, account.id, folder, email, sortByRules(rules, email, account.email));
   });
   return { fetched: emails.length, toCome };
@@ -92,19 +84,18 @@ async function broughtIn(deps: Dependencies, account: AccountRow, folder: string
 
 /** Proposals are prepared last, as the mailbox's owner, when the organisation writes them at fetch: the trigger of PrepareProposals. */
 const prepared = async (deps: Dependencies, account: AccountRow): Promise<ServerProblem | null> => {
-  const organization = await organizationById(deps.db, account.org_id);
-  if (organization.automation === 'none') return null;
-  return prepareProposals(deps, account, organization, await memberById(deps.db, account.user_id));
+  const as = await deps.db.transaction((tx) => asOwnerOf(tx, account));
+  return as.organization.automation === 'none' ? null : prepareAs(deps, account, as);
 };
 
-async function fetchMailbox(deps: Dependencies, account: AccountRow): Promise<SyncResult> {
+async function fetchOf(deps: Dependencies, account: AccountRow): Promise<SyncResult> {
   const { folder } = account;
   // Nothing is fetched until the user has said which folder to watch.
   if (!folder) return { fetched: 0, toCome: 0, error: problem('mailboxes.folderRequired') };
   const started = Date.now();
   const brought = await broughtIn(deps, account, folder);
   const error = brought.error ?? (await prepared(deps, account));
-  await recordFetch(deps.db, account.id, error);
+  await deps.db.transaction((tx) => recordFetch(tx, account.id, error));
   log.info('mailbox fetched', { kind: account.kind, fetched: brought.fetched, toCome: brought.toCome, problem: error?.code, ms: Date.now() - started });
   return { fetched: brought.fetched, toCome: brought.toCome, error };
 }
@@ -113,7 +104,7 @@ async function fetchMailbox(deps: Dependencies, account: AccountRow): Promise<Sy
 async function inTurn(deps: Dependencies, account: AccountRow): Promise<SyncResult> {
   const release = await deps.db.hold(`fetch-mailbox:${account.id}`);
   try {
-    return await fetchMailbox(deps, account);
+    return await fetchOf(deps, account);
   } finally {
     await release();
   }
@@ -133,7 +124,7 @@ export function createSync(deps: Dependencies): Sync {
     return inFlight;
   };
   const syncAll = async (): Promise<void> => {
-    for (const account of await watchedMailboxes(deps.db)) await syncAccount(account).catch(logged(account));
+    for (const account of await deps.db.transaction(watchedMailboxes)) await syncAccount(account).catch(logged(account));
   };
   const atOnce = (account: AccountRow): void => {
     if (deps.config.syncIntervalMinutes > 0 && account.folder) void syncAccount(account).catch(logged(account));
@@ -141,5 +132,16 @@ export function createSync(deps: Dependencies): Sync {
   return { syncAccount, syncAll, atOnce };
 }
 
-/** FetchMailbox, asked by the software with its token: the mailbox of this number, of whatever organisation. */
-export const fetchMailboxAsked = async (world: World, mailboxId: unknown): Promise<SyncResult> => world.fetching.syncAccount(await mailboxKept(world.db, mailboxId));
+/** Asked by the software with its token: the mailbox of this number, of whatever organisation. */
+export const fetchMailbox = operation({
+  name: 'FetchMailbox',
+  transactionPolicy: 'within_call',
+  call: async ({ db, fetching }, mailboxId: unknown): Promise<SyncResult> => fetching.syncAccount(await db.transaction((tx) => mailboxKept(tx, mailboxId))),
+});
+
+/** On the server's clock, and asked by the software: every mailbox that watches a folder, one after the other. */
+export const fetchEveryMailbox = operation({
+  name: 'FetchEveryMailbox',
+  transactionPolicy: 'within_call',
+  call: ({ fetching }): Promise<void> => fetching.syncAll(),
+});

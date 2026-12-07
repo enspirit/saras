@@ -27,7 +27,8 @@ import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import { forgetHostSignIn, rememberHostSignIn } from '../state/sessions.ts';
 import type { AccountRow, OAuthKind, OAuthTokens } from '../model/mailbox.ts';
-import type { Actor, World } from '../world.ts';
+import type { Config } from '../../tooling/config.ts';
+import type { Actor, Untransacted } from '../world.ts';
 import { connectMailbox } from './connect-mailbox.ts';
 import { mailboxToRenew, renewWith } from './renew-mailbox-credentials.ts';
 
@@ -38,7 +39,7 @@ export const beginHostSignIn = operation({
   name: 'BeginHostSignIn',
   call: async ({ db, config }, actor: Actor, sessionId: string, kind: string, sharedAsked: boolean, renewsAsked: unknown = null): Promise<string> => {
     if (!isOAuthKind(kind) || !isConfigured(config, kind)) throw new Refusal('notFound', 'oauth.notConfigured');
-    const renews = renewsAsked ? (await mailboxToRenew({ db }, actor, renewsAsked)).id : null;
+    const renews = renewsAsked ? (await mailboxToRenew(db, actor, renewsAsked)).id : null;
     const state = randomToken(24);
     // Whether a shared mailbox was asked for is kept with the state, on our side of the round trip.
     await rememberHostSignIn(db, sessionId, rememberedSignIn({ kind, state, shared: connectsAsShared(actor, sharedAsked), renews }));
@@ -56,7 +57,7 @@ export interface HostAnswer {
 }
 
 /** What the host grants and whose mailbox it says it is. ReqPre: lasting access. */
-async function grantedBy({ config }: World, kind: OAuthKind, code: unknown, fetchImpl: Fetch): Promise<{ tokens: OAuthTokens; identity: { email: string; name: string } }> {
+async function grantedBy({ config }: { config: Config }, kind: OAuthKind, code: unknown, fetchImpl: Fetch): Promise<{ tokens: OAuthTokens; identity: { email: string; name: string } }> {
   try {
     const tokens = await exchangeCode(config, kind, String(code || ''), fetchImpl);
     if (!tokens.refreshToken) throw new Error('no refresh token received');
@@ -68,7 +69,7 @@ async function grantedBy({ config }: World, kind: OAuthKind, code: unknown, fetc
 }
 
 /** ReqPre of the answer itself: for a host this server is set up for, not a refusal, and to the sign-in the session remembers. */
-function signInAnswered({ config }: World, answer: HostAnswer): { kind: OAuthKind; remembered: HostSignIn } {
+function signInAnswered({ config }: { config: Config }, answer: HostAnswer): { kind: OAuthKind; remembered: HostSignIn } {
   const { kind } = answer;
   if (!isOAuthKind(kind) || !isConfigured(config, kind)) throw new Refusal('notFound', 'oauth.notConfigured');
   if (answer.error) throw new Refusal('forbidden', 'oauth.denied', { detail: clipped(answer.error, 100) });
@@ -77,16 +78,21 @@ function signInAnswered({ config }: World, answer: HostAnswer): { kind: OAuthKin
   return { kind, remembered };
 }
 
-async function renewByHostSignIn(world: World, actor: Actor, mailboxId: number, kind: OAuthKind, address: string, tokens: OAuthTokens): Promise<AccountRow> {
-  const mailbox = await mailboxToRenew(world, actor, mailboxId);
+async function renewByHostSignIn(world: Untransacted, actor: Actor, mailboxId: number, kind: OAuthKind, address: string, tokens: OAuthTokens): Promise<AccountRow> {
+  const mailbox = await world.db.transaction((tx) => mailboxToRenew(tx, actor, mailboxId));
   accepted(isSameMailbox(mailbox, kind, address));
   return renewWith(world, mailbox, tokens);
 }
 
-export async function connectMailboxByHostSignIn(world: World, actor: Actor, sessionId: string, answer: HostAnswer, fetchImpl: Fetch): Promise<AccountRow> {
-  await forgetHostSignIn(world.db, sessionId);
-  const { kind, remembered } = signInAnswered(world, answer);
-  const { tokens, identity } = await grantedBy(world, kind, answer.code, fetchImpl);
-  if (remembered.renews) return renewByHostSignIn(world, actor, remembered.renews, kind, identity.email, tokens);
-  return connectMailbox(world, actor, { kind, address: identity.email, displayName: identity.name, shared: connectsAsShared(actor, remembered.shared) }, tokens);
-}
+export const connectMailboxByHostSignIn = operation({
+  name: 'ConnectMailboxByHostSignIn',
+  transactionPolicy: 'within_call',
+  call: async (world, actor: Actor, sessionId: string, answer: HostAnswer, fetchImpl: Fetch): Promise<AccountRow> => {
+    // Forgotten first, and for good: an answer that is refused cannot be given again.
+    await world.db.transaction((tx) => forgetHostSignIn(tx, sessionId));
+    const { kind, remembered } = signInAnswered(world, answer);
+    const { tokens, identity } = await grantedBy(world, kind, answer.code, fetchImpl);
+    if (remembered.renews) return renewByHostSignIn(world, actor, remembered.renews, kind, identity.email, tokens);
+    return connectMailbox(world, actor, { kind, address: identity.email, displayName: identity.name, shared: connectsAsShared(actor, remembered.shared) }, tokens);
+  },
+});

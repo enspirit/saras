@@ -5,7 +5,7 @@ import { sanitizeHtml, stripCodeFence } from '../../tooling/html.ts';
 import type { ChatMessage } from '../model/llm.ts';
 import type { AssistAction } from '../model/reply.ts';
 import { keepProposal } from '../state/proposals.ts';
-import type { Reach } from '../world.ts';
+import type { UntransactedReach } from '../world.ts';
 
 /** A proposal as the member receives it. */
 export type { Proposal } from '../../../shared/reply.ts';
@@ -15,12 +15,12 @@ export const writtenSoFar = (html: unknown): string => sanitizeHtml(typeof html 
 
 /** Asks the LLM and keeps its answer as a proposal. `keyAndModel` are those in force for whoever asks. */
 export async function writeProposal(
-  { db, llm }: Reach,
+  { db, llm }: Pick<UntransactedReach, 'db' | 'llm'>,
   ask: { emailId: number; action: AssistAction; promptId: number | null; messages: ChatMessage[]; apiKey: string; model: string },
 ): Promise<Proposal> {
   const answer = await llm.chat({ apiKey: ask.apiKey, model: ask.model, messages: ask.messages, maxTokens: 3000 });
   // Whatever the model returned, only the elements a reply may contain are kept.
   const html = sanitizeHtml(stripCodeFence(answer.text));
-  const id = await keepProposal(db, { emailId: ask.emailId, action: ask.action, promptId: ask.promptId, model: answer.model, html });
+  const id = await db.transaction((tx) => keepProposal(tx, { emailId: ask.emailId, action: ask.action, promptId: ask.promptId, model: answer.model, html }));
   return { id, action: ask.action, promptId: ask.promptId, model: answer.model, provider: answer.provider, html };
 }

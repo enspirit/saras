@@ -15,7 +15,6 @@
 //            only an administrator's mailbox is shared
 //            a mailbox passes at once or not at all, whichever server is asked: only while
 //            it holds the credentials that were tried
-import type { Db } from '../../tooling/db.ts';
 import { errorKind } from '../../tooling/errors.ts';
 import { log } from '../../tooling/log.ts';
 import { isTheMailboxHeld, mayContest, passes, trialOf, uses } from '../computations/contest.ts';
@@ -25,7 +24,7 @@ import { addMailbox, forgetMailboxHolding, mailboxAt } from '../state/mailboxes.
 import type { NewMailbox } from '../state/mailboxes.ts';
 import { organizationById } from '../state/members.ts';
 import type { AccountKind, AccountRow, ImapCredentials, OAuthTokens, ServerCredentials } from '../model/mailbox.ts';
-import type { Actor, World } from '../world.ts';
+import type { Actor, Units, Untransacted } from '../world.ts';
 
 export interface MailboxToConnect {
   kind: AccountKind;
@@ -40,7 +39,7 @@ type Credentials = ImapCredentials | OAuthTokens;
 const incoming = (kind: AccountKind, credentials: Credentials): ServerCredentials | null => (kind === 'imap' ? (credentials as ImapCredentials).imap : null);
 
 /** The credentials held are put to the test those of who connects just passed. What it showed is logged by its kind: no word of a mail server. */
-async function tried({ mail }: World, held: AccountRow): Promise<Trial> {
+async function tried({ mail }: Pick<Untransacted, 'mail'>, held: AccountRow): Promise<Trial> {
   const failure = await (async () => mail.providerFor(held).verify())().then(() => null, errorKind);
   const trial = trialOf(failure);
   log.info('the credentials held for a contested mailbox were tried', { mailbox: held.id, kind: held.kind, trial, ...failure });
@@ -48,24 +47,33 @@ async function tried({ mail }: World, held: AccountRow): Promise<Trial> {
 }
 
 /** DomPre, of an address somebody holds: refused unless the mailbox passes to the member's organisation. */
-async function contested(world: World, actor: Actor, held: AccountRow, kind: AccountKind, credentials: Credentials): Promise<void> {
+async function contested(world: Untransacted, actor: Actor, held: AccountRow, kind: AccountKind, credentials: Credentials): Promise<void> {
   const heldBy = incoming(held.kind, world.vault.open<Credentials>(held.config_enc));
   accepted(mayContest(uses(actor, held), isTheMailboxHeld(kind, incoming(kind, credentials), heldBy)));
-  const holder = await organizationById(world.db, held.org_id);
+  const holder = await world.db.transaction((tx) => organizationById(tx, held.org_id));
   accepted(passes(await tried(world, held), holder.created_at, actor.organization.created_at));
 }
 
 /** The mailbox passes: disconnected where it was and connected anew, in one transaction, while it holds the credentials that were tried. */
-const passed = (db: Db, held: AccountRow, mailbox: NewMailbox): Promise<AccountRow> =>
+const passed = (db: Units, held: AccountRow, mailbox: NewMailbox): Promise<AccountRow> =>
   db.transaction(async (tx) => {
     if (!(await forgetMailboxHolding(tx, held))) throw new Refusal('conflict', 'mailboxes.alreadyConnected');
     return addMailbox(tx, mailbox);
   });
 
-export async function connectMailbox(world: World, actor: Actor, { kind, address, displayName, shared }: MailboxToConnect, credentials: Credentials): Promise<AccountRow> {
+/** The mailbox is connected when nobody holds its address; who holds it is told otherwise, and nothing is connected yet. */
+const connectedUnlessHeld = (db: Units, mailbox: NewMailbox): Promise<{ connected: AccountRow } | { held: AccountRow }> =>
+  db.transaction(async (tx) => {
+    const held = await mailboxAt(tx, mailbox.address);
+    return held ? { held } : { connected: await addMailbox(tx, mailbox) };
+  });
+
+/** What ConnectMailboxByServers and ConnectMailboxByHostSignIn end with. No transaction is held while the credentials held are tried. */
+export async function connectMailbox(world: Untransacted, actor: Actor, { kind, address, displayName, shared }: MailboxToConnect, credentials: Credentials): Promise<AccountRow> {
   const mailbox: NewMailbox = { organizationId: actor.organization.id, ownerId: actor.member.id, shared, kind, address, displayName, sealedCredentials: world.vault.seal(credentials) };
-  const held = await mailboxAt(world.db, address);
-  if (!held) return addMailbox(world.db, mailbox);
+  const first = await connectedUnlessHeld(world.db, mailbox);
+  if ('connected' in first) return first.connected;
+  const { held } = first;
   await contested(world, actor, held, kind, credentials);
   const connected = await passed(world.db, held, mailbox);
   log.info('a mailbox passed to who connected it', { mailbox: connected.id, from: held.id, organization: actor.organization.id, holder: held.org_id });

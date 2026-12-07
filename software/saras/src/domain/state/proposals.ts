@@ -1,5 +1,5 @@
 // State: the proposals the AI wrote, and the replies handed to mailboxes.
-import type { Db, Sql } from '../../tooling/db.ts';
+import type { Sql } from '../../tooling/db.ts';
 import type { AssistAction, DraftRow, ReplyMode } from '../model/reply.ts';
 
 /** The proposal with this number, when it is one of this email's. */
@@ -34,15 +34,13 @@ export interface ReplyRecord {
   cc: string[];
 }
 
-/** Records the reply and marks the email as replied, together. `onlyFrom` restricts it to an email still in that status. */
-export async function recordReply(db: Db, r: ReplyRecord, onlyFrom?: string): Promise<void> {
-  await db.transaction(async (tx) => {
-    await tx.run(
-      `INSERT INTO replies (email_id, user_id, prompt_id, ai_text, final_text, was_edited, change_reason, mode, to_json, cc_json, final_html)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-      [r.emailId, r.memberId, r.promptId, r.proposedText, r.text, r.edited, r.reason, r.mode, JSON.stringify(r.to), JSON.stringify(r.cc), r.html],
-    );
-    if (onlyFrom) await tx.run(`UPDATE emails SET status = 'sent' WHERE id = $1 AND status = $2`, [r.emailId, onlyFrom]);
-    else await tx.run(`UPDATE emails SET status = 'sent' WHERE id = $1`, [r.emailId]);
-  });
+/** Records the reply and marks the email as replied: together, in the transaction it is given. `onlyFrom` restricts it to an email still in that status. */
+export async function recordReply(tx: Sql, r: ReplyRecord, onlyFrom?: string): Promise<void> {
+  await tx.run(
+    `INSERT INTO replies (email_id, user_id, prompt_id, ai_text, final_text, was_edited, change_reason, mode, to_json, cc_json, final_html)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+    [r.emailId, r.memberId, r.promptId, r.proposedText, r.text, r.edited, r.reason, r.mode, JSON.stringify(r.to), JSON.stringify(r.cc), r.html],
+  );
+  if (onlyFrom) await tx.run(`UPDATE emails SET status = 'sent' WHERE id = $1 AND status = $2`, [r.emailId, onlyFrom]);
+  else await tx.run(`UPDATE emails SET status = 'sent' WHERE id = $1`, [r.emailId]);
 }

@@ -13,35 +13,41 @@
 // By password, here, for a mailbox reached by its servers. By sign-in at the host, for the
 // others: that one starts and ends in connect-mailbox-by-host-sign-in.ts, which the member
 // goes through the same way, and comes back here.
+import type { Sql } from '../../tooling/db.ts';
 import { errorMessage } from '../../tooling/errors.ts';
 import { isRenewedByPassword, mayManage, notLetIn, withNewPassword } from '../computations/mailboxes.ts';
+import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { mailboxFor, renewCredentials } from '../state/mailboxes.ts';
 import type { AccountRow, ImapCredentials, OAuthTokens } from '../model/mailbox.ts';
-import type { Actor, Transacted, World } from '../world.ts';
+import type { Actor, Untransacted } from '../world.ts';
 
 /** The mailbox, if the member may renew its access. */
-export async function mailboxToRenew({ db }: Pick<Transacted, 'db'>, actor: Actor, mailboxId: unknown): Promise<AccountRow> {
+export async function mailboxToRenew(db: Sql, actor: Actor, mailboxId: unknown): Promise<AccountRow> {
   const mailbox = await mailboxFor(db, actor, mailboxId);
   accepted(mayManage(actor, mailbox));
   return mailbox;
 }
 
-/** The common end of both ways: the mailbox has the new credentials, and is fetched again. */
-export async function renewWith(world: World, mailbox: AccountRow, credentials: ImapCredentials | OAuthTokens): Promise<AccountRow> {
-  const renewed = await renewCredentials(world.db, mailbox.id, world.vault.seal(credentials), mailbox.display_name);
-  world.fetching.atOnce(renewed);
+/** The common end of both ways: the mailbox has the new credentials, and once it has, is fetched again. */
+export async function renewWith({ db, vault, fetching }: Pick<Untransacted, 'db' | 'vault' | 'fetching'>, mailbox: AccountRow, credentials: ImapCredentials | OAuthTokens): Promise<AccountRow> {
+  const renewed = await db.transaction((tx) => renewCredentials(tx, mailbox.id, vault.seal(credentials), mailbox.display_name));
+  fetching.atOnce(renewed);
   return renewed;
 }
 
-export async function renewMailboxPassword(world: World, actor: Actor, mailboxId: unknown, password: unknown): Promise<AccountRow> {
-  const mailbox = await mailboxToRenew(world, actor, mailboxId);
-  accepted(isRenewedByPassword(mailbox));
-  const credentials = accepted(withNewPassword(world.vault.open<ImapCredentials>(mailbox.config_enc), password));
-  try {
-    await world.mail.imapProvider(mailbox, credentials).verify();
-  } catch (e) {
-    throw notLetIn(errorMessage(e));
-  }
-  return renewWith(world, mailbox, credentials);
-}
+export const renewMailboxPassword = operation({
+  name: 'RenewMailboxCredentials',
+  transactionPolicy: 'within_call',
+  call: async (world, actor: Actor, mailboxId: unknown, password: unknown): Promise<AccountRow> => {
+    const mailbox = await world.db.transaction((tx) => mailboxToRenew(tx, actor, mailboxId));
+    accepted(isRenewedByPassword(mailbox));
+    const credentials = accepted(withNewPassword(world.vault.open<ImapCredentials>(mailbox.config_enc), password));
+    try {
+      await world.mail.imapProvider(mailbox, credentials).verify();
+    } catch (e) {
+      throw notLetIn(errorMessage(e));
+    }
+    return renewWith(world, mailbox, credentials);
+  },
+});

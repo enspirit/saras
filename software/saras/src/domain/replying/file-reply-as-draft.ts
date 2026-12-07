@@ -10,8 +10,13 @@
 //   ReqPost  nothing is sent
 //            whether the proposal was edited is recorded, with who filed it
 //            the reason for the change is kept only if the proposal was edited
-import type { Actor, World } from '../world.ts';
+import { operation } from '../operation.ts';
+import type { Actor } from '../world.ts';
 import { handOver } from './hand-over.ts';
 import type { ReplyRequest } from './hand-over.ts';
 
-export const fileReplyAsDraft = (world: World, actor: Actor, request: ReplyRequest): Promise<{ wasEdited: boolean }> => handOver(world, actor, request, 'draft');
+export const fileReplyAsDraft = operation({
+  name: 'FileReplyAsDraft',
+  transactionPolicy: 'within_call',
+  call: (world, actor: Actor, request: ReplyRequest): Promise<{ wasEdited: boolean }> => handOver(world, actor, request, 'draft'),
+});

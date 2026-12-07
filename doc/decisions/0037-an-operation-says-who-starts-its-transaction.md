@@ -17,6 +17,10 @@ Nothing but reading each operation said which was which, and nothing kept an ope
 
 **The policy decides what the operation is given**, and the types hold it (`src/domain/world.ts`). A `before_call` operation is called in `Transacted`: the state through the transaction (statements only: it cannot open another), sealing, the configuration, the count of wrong guesses; no mailbox, no LLM, no outgoing mail. A `within_call` operation is called in `Untransacted`: the whole world, and of the database only what opens a transaction or holds a key, so that it runs no statement outside one.
 
+**A `within_call` operation shows its units.** What it reads and writes together is one `db.transaction(…)`; what it asks of a third party is asked between two, with none held. SendReply reads the email and the mailbox, hands the reply to the mailbox, then records it; ChooseWatchedFolder has the mailbox watch the folder, and only then has it fetched; the sign-in at a host is forgotten before its answer is judged, so a refused answer cannot be given again. The fetching of mailboxes, which the world holds and several operations share, is made the same way.
+
+**The state opens no transaction** (`state/`, `observations/`): its functions run statements on what they are given, a transaction or the database, and who calls them decides which.
+
 **The transaction is passed, not ambient**: `call` receives it as `db` and hands it to the functions of `state/`. What several operations have in common (`admit`, `changeRole`, `correctSorting`, `openAccount`…) stays a function, called by each within its own run: an operation does not run another.
 
 ## Alternatives
@@ -35,8 +39,8 @@ Nothing but reading each operation said which was which, and nothing kept an ope
 - A transaction does not order two operations that check and then act: where it matters, a row is locked (`lockedMember`), a key is held, or the database refuses (a unique index). That is still each operation's to say.
 - A route that applies several operations (the settings) runs each in its own transaction.
 - `test/integration/running-an-operation.test.ts` holds what the runner does of each policy.
-
-> **In flight:** the operations that reach nothing outside saras are objects, fifty-one of them. The sixteen that reach a mailbox, the LLM or a mail host are still functions given the whole world, opening their transactions as they did; they become `within_call` operations next, family by family. What members read (`observations/`) stays functions.
+- Every operation of the specification is an object of its name: fifty-one are `before_call`, sixteen `within_call`. `test/unit/operations.test.ts` holds the two lists together, names the two specified operations another's object performs and the four objects the specification does not hold, and holds that nothing calls an operation but the runner.
+- What members read (`observations/`) stays functions, given the database: an observation changes nothing, and a transaction around one would only hold a connection.
 
 ## What would reverse it
 

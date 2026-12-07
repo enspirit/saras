@@ -50,7 +50,7 @@ const secondFactor: Handle = async (http, req, res) => {
 };
 
 const askPasswordReset: Handle = async ({ world }, req, res) => {
-  await requestPasswordReset(world, req.body.email);
+  await run(world, requestPasswordReset, req.body.email);
   done(res);
 };
 

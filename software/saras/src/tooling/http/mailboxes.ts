@@ -21,7 +21,7 @@ import type { Handle, Route } from './route.ts';
 
 const list: Handle = async ({ world }, req, res) => void res.json(await mailboxesOf(world.db, actorOf(req), world.config));
 
-const connectByServers: Handle = async ({ world }, req, res) => void res.status(201).json({ id: (await connectMailboxByServers(world, actorOf(req), req.body)).id });
+const connectByServers: Handle = async ({ world }, req, res) => void res.status(201).json({ id: (await run(world, connectMailboxByServers, actorOf(req), req.body)).id });
 
 /** Who hosts the mail of an address, from its domain's MX records: the connection page uses it to propose the right way in. */
 const mailHost: Handle = async (_http, req, res) => void res.json(await lookupMailHost(clipped(req.query.email, 320)));
@@ -29,19 +29,19 @@ const mailHost: Handle = async (_http, req, res) => void res.json(await lookupMa
 const folders: Handle = async ({ world }, req, res) => void res.json(await listFolders(world, actorOf(req), req.params.id));
 
 const watchFolder: Handle = async ({ world }, req, res) => {
-  const folder = await chooseWatchedFolder(world, actorOf(req), req.params.id, req.body);
+  const folder = await run(world, chooseWatchedFolder, actorOf(req), req.params.id, req.body);
   res.json({ ok: true, folder: folder.id, folderName: folder.name });
 };
 
 const renewByPassword: Handle = async ({ world }, req, res) => {
-  await renewMailboxPassword(world, actorOf(req), req.params.id, req.body.password);
+  await run(world, renewMailboxPassword, actorOf(req), req.params.id, req.body.password);
   done(res);
 };
 
 const servers: Handle = async ({ world }, req, res) => void res.json(await mailboxServers(world, actorOf(req), req.params.id));
 
 const changeServers: Handle = async ({ world }, req, res) => {
-  await changeMailboxServers(world, actorOf(req), req.params.id, req.body);
+  await run(world, changeMailboxServers, actorOf(req), req.params.id, req.body);
   done(res);
 };
 
@@ -60,7 +60,7 @@ const disconnect: Handle = async ({ world }, req, res) => {
   done(res);
 };
 
-const fetchNow: Handle = async ({ world }, req, res) => void res.json(await fetchMailboxNow(world, actorOf(req), req.params.id));
+const fetchNow: Handle = async ({ world }, req, res) => void res.json(await run(world, fetchMailboxNow, actorOf(req), req.params.id));
 
 const signInAtHost: Handle = async ({ world }, req, res) =>
   res.redirect(await run(world, beginHostSignIn, actorOf(req), req.user.sid, String(req.params.kind), req.query.shared === '1', req.query.renew));
@@ -71,7 +71,7 @@ const backToMailboxes = (code?: MessageCode, detail = ''): string => `/#/mailbox
 const backFromHost: Handle = async ({ world, fetchImpl }, req, res) => {
   const { state, code, error } = req.query;
   try {
-    await connectMailboxByHostSignIn(world, actorOf(req), req.user.sid, { kind: String(req.params.kind), remembered: req.user.oauth_state, state, code, error }, fetchImpl);
+    await run(world, connectMailboxByHostSignIn, actorOf(req), req.user.sid, { kind: String(req.params.kind), remembered: req.user.oauth_state, state, code, error }, fetchImpl);
     res.redirect(backToMailboxes());
   } catch (e) {
     if (e instanceof Refusal) res.redirect(backToMailboxes(e.problem.code, String(e.problem.params.detail ?? '')));

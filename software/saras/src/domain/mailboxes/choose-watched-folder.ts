@@ -11,16 +11,22 @@
 //   Then     FetchMailbox, by the software: that it watches a folder and has no last fetch triggers it
 import { clipped } from '../computations/given.ts';
 import { folderAmong, mayManage, whatIsFetchedGiven } from '../computations/mailboxes.ts';
+import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { mailboxFor, watchFolder } from '../state/mailboxes.ts';
 import type { MailFolder } from '../model/mailbox.ts';
-import type { Actor, World } from '../world.ts';
+import type { Actor } from '../world.ts';
 import { foldersOf } from './list-folders.ts';
 
-export async function chooseWatchedFolder(world: World, actor: Actor, mailboxId: unknown, given: { folder?: unknown; days?: unknown; unreadOnly?: unknown }): Promise<MailFolder> {
-  const mailbox = await mailboxFor(world.db, actor, mailboxId);
-  accepted(mayManage(actor, mailbox));
-  const folder = accepted(folderAmong(await foldersOf(world, mailbox), clipped(given.folder, 1000)));
-  world.fetching.atOnce(await watchFolder(world.db, mailbox.id, folder, whatIsFetchedGiven(given)));
-  return folder;
-}
+export const chooseWatchedFolder = operation({
+  name: 'ChooseWatchedFolder',
+  transactionPolicy: 'within_call',
+  call: async (world, actor: Actor, mailboxId: unknown, given: { folder?: unknown; days?: unknown; unreadOnly?: unknown }): Promise<MailFolder> => {
+    const mailbox = await world.db.transaction((tx) => mailboxFor(tx, actor, mailboxId));
+    accepted(mayManage(actor, mailbox));
+    const folder = accepted(folderAmong(await foldersOf(world, mailbox), clipped(given.folder, 1000)));
+    // Fetched at once only once it watches the folder: the fetch reads the mailbox as it then is.
+    world.fetching.atOnce(await world.db.transaction((tx) => watchFolder(tx, mailbox.id, folder, whatIsFetchedGiven(given))));
+    return folder;
+  },
+});

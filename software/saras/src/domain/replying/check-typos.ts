@@ -10,16 +10,21 @@
 import { buildTyposMessages } from '../computations/llm-prompts.ts';
 import { llmSettings } from '../computations/key-in-force.ts';
 import { hasSomethingWritten } from '../computations/replying.ts';
+import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { emailFor } from '../state/emails.ts';
-import type { Actor, World } from '../world.ts';
+import type { Actor } from '../world.ts';
 import { writeProposal, writtenSoFar } from './proposal.ts';
 import type { Proposal } from './proposal.ts';
 
-export async function checkTypos(world: World, actor: Actor, request: { emailId: unknown; html: unknown }): Promise<Proposal> {
-  const email = await emailFor(world.db, actor, request.emailId);
-  const html = writtenSoFar(request.html);
-  const settings = llmSettings(actor.organization, world);
-  accepted(hasSomethingWritten(html));
-  return writeProposal(world, { emailId: email.id, action: 'typos', promptId: null, messages: buildTyposMessages({ html }), ...settings });
-}
+export const checkTypos = operation({
+  name: 'CheckTypos',
+  transactionPolicy: 'within_call',
+  call: async (world, actor: Actor, request: { emailId: unknown; html: unknown }): Promise<Proposal> => {
+    const email = await world.db.transaction((tx) => emailFor(tx, actor, request.emailId));
+    const html = writtenSoFar(request.html);
+    const settings = llmSettings(actor.organization, world);
+    accepted(hasSomethingWritten(html));
+    return writeProposal(world, { emailId: email.id, action: 'typos', promptId: null, messages: buildTyposMessages({ html }), ...settings });
+  },
+});

@@ -41,11 +41,18 @@ export interface Transacted {
   attempts: Map<string, Attempts>;
 }
 
+/** Of the database, what opens a transaction or holds a key: no statement is run on it but in a transaction. */
+export type Units = Pick<Db, 'transaction' | 'hold' | 'holdIfFree'>;
+
 /**
  * The world as an operation that takes its transactions itself reaches it: all of it, and of the
- * database what opens a transaction or holds a key. It runs no statement outside one.
+ * database its units only. What it reads and writes together, it does in one transaction; what it
+ * asks of a mailbox, the LLM or a mail host, it asks between two.
  */
-export type Untransacted = Omit<World, 'db'> & { db: Pick<Db, 'transaction' | 'hold' | 'holdIfFree'> };
+export type Untransacted = Omit<World, 'db'> & { db: Units };
+
+/** The same, of what the fetching of mailboxes is made with: the world holds it, so it is made before. */
+export type UntransactedReach = Omit<Reach, 'db'> & { db: Units };
 
 export const createWorld = (reach: Reach, fetching: Sync, postman: Postman): World => ({ ...reach, attempts: new Map(), fetching, postman });
 

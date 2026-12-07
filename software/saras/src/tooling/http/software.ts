@@ -3,10 +3,10 @@
 // under /api/software is answered at all.
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { RequestHandler } from 'express';
-import { fetchMailboxAsked } from '../../domain/mailboxes/fetch-mailbox.ts';
-import { prepareProposalsOf } from '../../domain/replying/prepare-proposals.ts';
+import { fetchMailbox } from '../../domain/mailboxes/fetch-mailbox.ts';
+import { run } from '../../domain/operation.ts';
+import { prepareProposals } from '../../domain/replying/prepare-proposals.ts';
 import { Refusal } from '../../domain/refusal.ts';
-import { mailboxKept } from '../../domain/state/mailboxes.ts';
 import { runNow } from '../clock.ts';
 import { taskNamed } from '../tasks.ts';
 import type { TaskName } from '../tasks.ts';
@@ -43,10 +43,10 @@ const job = ({ operation, task }: { operation: string; task: TaskName }): Route 
 const proposals: Route = {
   operation: 'PrepareProposals',
   for: 'software',
-  handle: async ({ world }, req, res) => void res.json({ error: await prepareProposalsOf(world, await mailboxKept(world.db, req.params.id)) }),
+  handle: async ({ world }, req, res) => void res.json({ error: await run(world, prepareProposals, req.params.id) }),
 };
 
 /** FetchMailbox: what the software does of one mailbox that is to be fetched, asked for here as it is of every mailbox on the clock. */
-const fetchOne: Route = { operation: 'FetchMailbox', for: 'software', handle: async ({ world }, req, res) => void res.json(await fetchMailboxAsked(world, req.params.id)) };
+const fetchOne: Route = { operation: 'FetchMailbox', for: 'software', handle: async ({ world }, req, res) => void res.json(await run(world, fetchMailbox, req.params.id)) };
 
 export const SOFTWARE: Route[] = [...JOBS.map(job), fetchOne, proposals];

@@ -12,13 +12,14 @@ import type { Email } from '../model/email.ts';
 import type { AccountRow } from '../model/mailbox.ts';
 import type { UserRow } from '../model/member.ts';
 import { recordReply } from '../state/proposals.ts';
-import type { Reach } from '../world.ts';
+import type { UntransactedReach } from '../world.ts';
 import type { Proposal } from './proposal.ts';
 
-export async function fileProposalAsDraft({ db, mail }: Reach, mailbox: AccountRow, owner: UserRow, email: Email, proposal: Proposal): Promise<void> {
+export async function fileProposalAsDraft({ db, mail }: Pick<UntransactedReach, 'db' | 'mail'>, mailbox: AccountRow, owner: UserRow, email: Email, proposal: Proposal): Promise<void> {
   const { to, cc } = replyRecipients(email, mailbox.email, false);
   if (!to.length) return;
   await mail.providerFor(mailbox).saveDraft({ email, to, cc, html: proposal.html, language: owner.language });
   const text = htmlToText(proposal.html);
-  await recordReply(db, { emailId: email.id, memberId: owner.id, promptId: proposal.promptId, proposedText: text, text, html: proposal.html, edited: false, reason: '', mode: 'draft', to, cc }, 'needs_reply');
+  const record = { emailId: email.id, memberId: owner.id, promptId: proposal.promptId, proposedText: text, text, html: proposal.html, edited: false, reason: '', mode: 'draft' as const, to, cc };
+  await db.transaction((tx) => recordReply(tx, record, 'needs_reply'));
 }
