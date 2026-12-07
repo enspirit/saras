@@ -1,0 +1,40 @@
+# Held by administration.
+- name: figures
+  description: >-
+    The figures of the whole installation, as an operator is told them: its
+    organisations, the administrators of each, and the headline figures. Nothing
+    is kept for them: they are read from what the other areas keep, at the moment
+    asked.
+  web: GET /api/administration -> Administration
+
+# Held by administration. Set by hand in the database, and by no route: an operator is marked there.
+- name: operators
+  description: >-
+    Who operates the installation: marked in the database, and by no interface.
+    Each is told so about themselves, in what they are told of themselves.
+  item: operator(id)
+  db:
+    table: users
+    attributes: [operator]
+
+# Held by administration, which reads it: what the database shows of who is a member of what, the
+# one place that says it.
+- name: memberships
+  description: >-
+    Who is a member of what, and with which role, as the database keeps it. What
+    a person chose last is kept there too.
+  item: membership(user_id, org_id)
+  db:
+    table: memberships
+    attributes: [user_id, org_id, role, acted_at]
+
+# Held by administration, which reads it: which organisation holds each mailbox connected, and
+# whether it is shared with the organisation or belongs to one member.
+- name: holders
+  description: >-
+    The organisation that holds each mailbox connected, and whether it is shared.
+    The database alone keeps it: no route tells it.
+  item: holder(id)
+  db:
+    table: accounts
+    attributes: [org_id, shared]

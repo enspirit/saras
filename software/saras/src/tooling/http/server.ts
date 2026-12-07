@@ -13,6 +13,7 @@ import type { Postman } from '../postman.ts';
 import type { Fetch } from '../fetch.ts';
 import { ACCESS } from './access.ts';
 import { accessLog } from './access-log.ts';
+import { ADMINISTRATION } from './administration.ts';
 import { ATTRIBUTES } from './attributes.ts';
 import { BOARDS } from './boards.ts';
 import { EMAILS } from './emails.ts';
@@ -25,14 +26,14 @@ import type { Check } from './inputs.ts';
 import { HttpError, tellRefusal, unknownRoute } from './refusals.ts';
 import { REPLYING } from './replying.ts';
 import type { Http, Route } from './route.ts';
-import { administratorsOnly, membersOnly } from './session.ts';
+import { administratorsOnly, membersOnly, operatorsOnly } from './session.ts';
 import { SETTINGS } from './settings.ts';
 import { SOFTWARE, softwareOnly } from './software.ts';
 import { readSpecification } from '../specification.ts';
 import type { Specification, Specified } from '../specification.ts';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../../../public', import.meta.url));
-export const ROUTES: Route[] = [...ACCESS, ...SETTINGS, ...MAILBOXES, ...PROMPTS, ...MEMBERS, ...EMAILS, ...REPLYING, ...BOARDS, ...ATTRIBUTES, ...SOFTWARE];
+export const ROUTES: Route[] = [...ACCESS, ...SETTINGS, ...MAILBOXES, ...PROMPTS, ...MEMBERS, ...EMAILS, ...REPLYING, ...BOARDS, ...ATTRIBUTES, ...ADMINISTRATION, ...SOFTWARE];
 
 /** A route where it is mounted: its method and path, and the check of what it is given, for an operation of the specification. */
 type Mounted = Route & Pick<Specified, 'method' | 'path'> & { check?: Check };
@@ -68,7 +69,8 @@ function guardsOf(route: Route, http: Http): RequestHandler[] {
   if (route.for === 'visitors') return [];
   if (route.for === 'software') return [softwareOnly(http.world.config.softwareToken)];
   const members = membersOnly(http.world);
-  return route.for === 'administrators' ? [members, administratorsOnly] : [members];
+  if (route.for === 'administrators') return [members, administratorsOnly];
+  return route.for === 'operators' ? [members, operatorsOnly] : [members];
 }
 
 function serveApi(app: Express, http: Http): void {

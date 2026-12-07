@@ -53,6 +53,8 @@ export interface Profile {
   name: string;
   organization: Organization;
   role: Role;
+  /** Operates the installation: the administration page is theirs. */
+  operator: boolean;
   /** The organisations they are a member of, the one they were a member of first before the others. */
   organizations: OrganizationOfMine[];
   /** The language the server last knew this member to use. */

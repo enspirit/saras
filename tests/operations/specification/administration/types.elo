@@ -1,0 +1,55 @@
+# What the administration page tells its operators: the figures of the whole installation, of each
+# organisation, and its administrators with the address they sign in with. No other member's
+# address, and nothing of a mail, is told.
+
+# The headline figures. "New" is made within thirty days; "active" is an organisation in which
+# someone chose to act within thirty days, and a member one who chose it within seven. A figure
+# counts what the database holds at the moment it is read.
+Kpis = {
+  organizations: Int,
+  organizationsNew: Int,
+  organizationsActive: Int,
+  accounts: Int,
+  accountsNew: Int,
+  membersActive: Int,
+  mailboxes: Int,
+  repliesSent: Int
+}
+
+# An organisation, as an operator is told it: its number and name, when it was made, when someone
+# last chose to act in it (nothing when nobody did), how it writes, whether it has a key of its own,
+# how many members and administrators it has, how many mailboxes it shares and how many are personal,
+# and how many replies sent it has.
+OrganizationFigures = {
+  id: Int,
+  name: String,
+  createdAt: String,
+  lastActedAt :? String,
+  writing: Writing,
+  hasKey: Bool,
+  members: Int,
+  administrators: Int,
+  sharedMailboxes: Int,
+  personalMailboxes: Int,
+  repliesSent: Int
+}
+
+# An administrator of an organisation: the organisation, the person's number and name, the address
+# they sign in with, when they joined, and when they last chose to act there (nothing when they did not).
+AdministratorFigures = {
+  organizationId: Int,
+  organization: String,
+  id: Int,
+  name: String,
+  email: String,
+  joinedAt: String,
+  lastActedAt :? String
+}
+
+# The figures of the installation, as read at one moment.
+Administration = {
+  generatedAt: String,
+  kpis: Kpis,
+  organizations: [OrganizationFigures],
+  administrators: [AdministratorFigures]
+}
