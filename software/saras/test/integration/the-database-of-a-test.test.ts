@@ -2,7 +2,6 @@
 // migrations leave, table for table, index for index, row for row.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { openDb } from '../../src/tooling/db.ts';
 import type { Db } from '../../src/tooling/db.ts';
 import { standing } from '../../src/tooling/db/migrate.ts';
 import { testDatabase } from '../support/database.ts';
@@ -26,7 +25,7 @@ async function described(db: Db): Promise<{ schema: string[]; rows: Record<strin
 
 test('the database a test starts from is what the migrations leave', async () => {
   const given = await testDatabase();
-  const migrated = await testDatabase(openDb);
+  const migrated = await testDatabase('migrated from nothing');
   try {
     assert.deepEqual(await standing(given.db), { pending: [], unknown: [] });
     const expected = await described(migrated.db);

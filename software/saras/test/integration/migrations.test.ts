@@ -6,7 +6,6 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { connectDb } from '../../src/tooling/db.ts';
 import type { Db } from '../../src/tooling/db.ts';
 import { migrate, standing, statementsOf } from '../../src/tooling/db/migrate.ts';
 import { MIGRATIONS } from '../../src/tooling/db/migrations.ts';
@@ -17,7 +16,7 @@ const ids = MIGRATIONS.map((migration) => migration.id);
 
 /** A database nothing was applied to yet, dropped once the test is over. */
 async function onANewDatabase(body: (db: Db) => Promise<void>): Promise<void> {
-  const { db, drop } = await testDatabase(connectDb);
+  const { db, drop } = await testDatabase('new');
   try {
     await body(db);
   } finally {
