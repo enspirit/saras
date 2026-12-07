@@ -18,7 +18,7 @@ import type { Vault } from '../../tooling/crypto.ts';
 import { tokenHash } from '../../tooling/crypto.ts';
 import type { Sql } from '../../tooling/db.ts';
 import type { UserRow } from '../model/member.ts';
-import { codeGiven, stepMatching, withoutRecoveryCode } from '../computations/second-factor.ts';
+import { codeGiven, stepMatching, withoutRecoveryCode } from './computations/second-factor.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';
 import { endSignIn, keepRecoveryCodes, keepSecondFactor, lockedMember, memberSigningIn, recordStepUsed } from './state/second-factor.ts';

@@ -1,7 +1,7 @@
 // GetAdministration — observation: the figures of the whole installation, for its operators: its
 // organisations, the administrators of each, and the headline figures, as of `now`.
 import type { Administration } from '../../../shared/administration.ts';
-import { administrationOf } from '../computations/dashboard.ts';
+import { administrationOf } from './computations/dashboard.ts';
 import { operation } from '../operation.ts';
 import { accountsMadeAt, membershipsRead, organizationsRead } from './state/administration.ts';
 

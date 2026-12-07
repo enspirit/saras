@@ -4,7 +4,7 @@
 //   ReqPre   the member may use the mailbox, and manages it
 //            it is reached by its servers
 import type { MailboxServers } from '../../../shared/mailbox.ts';
-import { isRenewedByPassword, serversTold } from '../computations/mailboxes.ts';
+import { isRenewedByPassword, serversTold } from './computations/mailboxes.ts';
 import type { ImapCredentials } from '../model/mailbox.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';

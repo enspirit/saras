@@ -8,7 +8,7 @@
 //            the new one has ten characters or more
 //   ReqPost  a wrong current password counts as a wrong guess
 import { hashPassword, verifyPassword } from '../../tooling/crypto.ts';
-import { isLongEnough } from '../computations/access.ts';
+import { isLongEnough } from './computations/access.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import { setPassword } from './state/members.ts';

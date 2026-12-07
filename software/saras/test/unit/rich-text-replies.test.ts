@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isBlankHtml, sanitizeHtml, stripCodeFence, textToHtml } from '../../src/tooling/html.ts';
-import { composeReplyHtml, wasEdited } from '../../src/domain/computations/reply.ts';
+import { composeReplyHtml, wasEdited } from '../../src/domain/replying/computations/reply.ts';
 import { htmlToText } from '../../src/tooling/text.ts';
 
 test('what an email needs is kept as it is', () => {

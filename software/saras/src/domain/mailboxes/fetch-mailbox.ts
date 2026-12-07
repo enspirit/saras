@@ -27,7 +27,7 @@ import { errorKind, errorMessage } from '../../tooling/errors.ts';
 import { about, log } from '../../tooling/log.ts';
 import { problem } from '../../tooling/messages.ts';
 import type { ServerProblem } from '../../tooling/messages.ts';
-import { daysFetched } from '../computations/mailboxes.ts';
+import { daysFetched } from './computations/mailboxes.ts';
 import type { AccountRow } from '../model/mailbox.ts';
 import { operation } from '../operation.ts';
 import { asOwnerOf, prepareAs } from '../replying/prepare-proposals.ts';

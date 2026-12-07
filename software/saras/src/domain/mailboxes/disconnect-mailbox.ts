@@ -5,7 +5,7 @@
 //            their replies are gone with it
 //   ReqPre   the member may use the mailbox, and manages it
 //   ReqPost  nothing changes in the mailbox itself
-import { mayManage } from '../computations/mailboxes.ts';
+import { mayManage } from './computations/mailboxes.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { forgetMailbox, mailboxFor } from './state/mailboxes.ts';

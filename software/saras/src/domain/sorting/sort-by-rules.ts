@@ -12,9 +12,9 @@ import type { Attribute, ValueOfEmail } from '../../../shared/attribute.ts';
 import type { EmailStatus } from '../../../shared/email.ts';
 import { EloError, compileRule } from '../../tooling/elo.ts';
 import type { Rule } from '../../tooling/elo.ts';
-import { decidedByRule, decidedFrom, emailForRules, ruleValue } from '../computations/attributes.ts';
-import type { Decided } from '../computations/attributes.ts';
-import type { Standing } from '../computations/emails.ts';
+import { decidedByRule, decidedFrom, emailForRules, ruleValue } from '../attributes/computations/attributes.ts';
+import type { Decided } from '../attributes/computations/attributes.ts';
+import type { Standing } from '../emails/computations/emails.ts';
 import type { IncomingEmail } from '../model/email.ts';
 
 /** An attribute with its rule, ready to run. */

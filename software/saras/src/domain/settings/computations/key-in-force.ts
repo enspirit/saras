@@ -1,6 +1,6 @@
-import type { Config } from '../../tooling/config.ts';
-import type { Vault } from '../../tooling/crypto.ts';
-import type { OrganizationRow } from '../model/organization.ts';
+import type { Config } from '../../../tooling/config.ts';
+import type { Vault } from '../../../tooling/crypto.ts';
+import type { OrganizationRow } from '../../model/organization.ts';
 
 /**
  * Which key and model does the LLM traffic of an organisation use? Its own, else the server's:

@@ -5,7 +5,7 @@
 //   decide   may it still be sorted                (pure: mayBeSortedAgain)
 //   execute  it stands where the member says, and the verdict is theirs
 import type { EmailStatus } from '../model/email.ts';
-import { mayBeSortedAgain } from '../computations/sorting.ts';
+import { mayBeSortedAgain } from './computations/sorting.ts';
 import { accepted } from '../refusal.ts';
 import { emailFor, sortByMember } from '../emails/state/emails.ts';
 import type { Actor, Transacted } from '../world.ts';

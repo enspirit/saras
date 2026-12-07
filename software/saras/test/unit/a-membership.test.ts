@@ -1,7 +1,7 @@
 // What is decided of a person by their memberships, by its cases (decisions 0033, 0035).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { hasAnotherOrganization, isInvited, isNotAMemberYet, isOneOfTheirs, mayLeaveEach, mayResetAccessOf } from '../../src/domain/computations/access.ts';
+import { hasAnotherOrganization, isInvited, isNotAMemberYet, isOneOfTheirs, mayLeaveEach, mayResetAccessOf } from '../../src/domain/access/computations/access.ts';
 import type { Verdict } from '../../src/domain/refusal.ts';
 
 const outcome = (verdict: Verdict<unknown>): string => (verdict.ok ? 'ok' : `${verdict.refusal.kind}: ${verdict.refusal.problem.code}`);

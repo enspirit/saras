@@ -1,22 +1,14 @@
 // Pure: boards — the attributes a filter keeps, the conditions it puts on emails, who manages a board.
-import { STATUS } from '../../../shared/attribute.ts';
-import type { BoardFilter, BoardGiven, ReversibleConditions } from '../../../shared/board.ts';
-import { BOXES } from '../../../shared/email.ts';
-import type { Box, EmailStatus } from '../../../shared/email.ts';
-import { accept, refuse } from '../refusal.ts';
-import type { Verdict } from '../refusal.ts';
-import type { Actor } from '../world.ts';
-import { clipped } from './given.ts';
-
-/** The key of an attribute as a filter may name it: where an email stands, or the number of one of the organisation's own. */
-const isAttributeKey = (key: string): boolean => key === STATUS || /^[0-9]+$/.test(key);
-
-/** Values by attribute, as they are kept: only attributes we know how to name, only those with a value. */
-export function attributeValuesGiven(named: Record<string, unknown>): Record<string, string[]> {
-  const texts = (value: unknown): string[] => (Array.isArray(value) ? [...new Set(value.map((v) => clipped(v, 60)).filter(Boolean))] : []);
-  const kept = Object.entries(named).filter(([key, values]) => isAttributeKey(key) && texts(values).length);
-  return Object.fromEntries(kept.map(([key, values]) => [key, texts(values)]));
-}
+import { STATUS } from '../../../../shared/attribute.ts';
+import type { BoardFilter, BoardGiven, ReversibleConditions } from '../../../../shared/board.ts';
+import { BOXES } from '../../../../shared/email.ts';
+import type { Box, EmailStatus } from '../../../../shared/email.ts';
+import { accept, refuse } from '../../refusal.ts';
+import type { Verdict } from '../../refusal.ts';
+import type { Actor } from '../../world.ts';
+import { isAttributeKey } from '../../attributes/computations/attributes.ts';
+import { containing } from '../../emails/computations/conditions.ts';
+import type { Conditions } from '../../emails/computations/conditions.ts';
 
 /** The conditions on attributes a filter keeps: those of attributes we know how to name. */
 function reduced<C extends ReversibleConditions>(conditions: C): C {
@@ -49,15 +41,6 @@ export function boardsArranged(seen: number[], given: number[]): number[] {
   const named = given.filter((id) => seen.includes(id));
   return [...new Set([...named, ...seen])];
 }
-
-/** Conditions on the emails table (aliased `e`), with their parameters. */
-export interface Conditions {
-  sql: string[];
-  params: unknown[];
-}
-
-/** A text to find anywhere in a column: `%`, `_` and the escape character itself are taken literally. */
-export const containing = (text: string): string => '%' + text.replace(/[\\%_]/g, (special) => '\\' + special) + '%';
 
 /** The statuses the values of "Stands in" stand for. */
 const statusesOf = (values: string[]): EmailStatus[] => values.flatMap((value) => [...(BOXES[value as Box] ?? [])]);

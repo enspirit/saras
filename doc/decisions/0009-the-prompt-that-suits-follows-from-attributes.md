@@ -16,7 +16,7 @@ incoming email ─► sorting (sets its attributes) ─► the prompt that suits
 
 Each prompt says which emails it suits: for some attributes, the values that suit it. An email suits a prompt when it has one of those values for every attribute named. The best prompt is, among those an email suits, the one that names the most attributes; the first of the list when several do. A prompt that names none is never the best. When no prompt is, who writes is offered the first of the list, and a proposal written at fetch uses it.
 
-Nothing is kept of the choice: it is computed from the email's attributes and the prompts as they are, each time it is needed (`src/domain/computations/prompt-affinity.ts`).
+Nothing is kept of the choice: it is computed from the email's attributes and the prompts as they are, each time it is needed (`src/domain/prompts/computations/prompt-affinity.ts`).
 
 ## Alternatives
 

@@ -11,10 +11,10 @@
 //   ReqPost  written as the mailbox's address, ending with the member's signature
 //            the member's past corrections on this prompt are taken into account
 //            only what a reply may contain is kept of the answer
-import { buildPromptMessages } from '../computations/llm-prompts.ts';
-import { llmSettings } from '../computations/key-in-force.ts';
-import { rowToEmail } from '../computations/emails.ts';
-import { contentIsKept } from '../computations/replying.ts';
+import { buildPromptMessages } from './computations/llm-prompts.ts';
+import { llmSettings } from '../settings/computations/key-in-force.ts';
+import { rowToEmail } from '../emails/computations/emails.ts';
+import { contentIsKept } from './computations/replying.ts';
 import type { Sql } from '../../tooling/db.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';

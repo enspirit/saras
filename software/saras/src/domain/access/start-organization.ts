@@ -7,8 +7,8 @@
 //   ReqPost  named as asked, or after the domain of the person's address when no name is given
 //            it starts with one prompt and one attribute of its own, as any organisation does
 //            their session acts in it
-import { maySignUp, organizationNameFor, signUpIsOpen } from '../computations/access.ts';
-import { clipped } from '../computations/given.ts';
+import { maySignUp, organizationNameFor, signUpIsOpen } from './computations/access.ts';
+import { clipped } from '../given.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { addMembership, addOrganization } from './state/members.ts';

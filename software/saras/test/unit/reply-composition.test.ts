@@ -2,7 +2,7 @@
 // references, the quoted original; and what counts as an edit of a proposal.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { composeReplyBody, replyRecipients, replyReferences, replySubject, wasEdited } from '../../src/domain/computations/reply.ts';
+import { composeReplyBody, replyRecipients, replyReferences, replySubject, wasEdited } from '../../src/domain/replying/computations/reply.ts';
 import { email } from '../support/email-from-claire.ts';
 
 test('reply shaping', () => {

@@ -1,8 +1,8 @@
 // State: the emails saras keeps, and where each stands.
 import type { Sql } from '../../../tooling/db.ts';
-import { htmlToKeep, textToKeep } from '../../computations/emails.ts';
-import type { Standing } from '../../computations/emails.ts';
-import type { StatusAgain, ValueAgain } from '../../computations/sorting-again.ts';
+import { htmlToKeep, textToKeep } from '../computations/emails.ts';
+import type { Standing } from '../computations/emails.ts';
+import type { StatusAgain, ValueAgain } from '../../sorting/computations/sorting-again.ts';
 import type { EmailRow, IncomingEmail } from '../../model/email.ts';
 import { Refusal } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';

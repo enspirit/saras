@@ -2,7 +2,7 @@
 // of one.
 import type { Board, BoardFilter } from '../../../shared/board.ts';
 import type { Sql } from '../../tooling/db.ts';
-import { conditionsOf, managesBoard } from '../computations/boards.ts';
+import { conditionsOf, managesBoard } from './computations/boards.ts';
 import type { BoardRow } from './state/boards.ts';
 import { countMeeting } from '../emails/state/email-summaries.ts';
 import type { Actor } from '../world.ts';

@@ -1,5 +1,5 @@
 // Pure: the link that lets a member choose a new password, and the letter that carries it.
-import type { Letter } from '../../tooling/postman.ts';
+import type { Letter } from '../../../tooling/postman.ts';
 
 /** Where the link leads: the page of the interface that asks for the new password. */
 export const resetLink = (baseUrl: string, token: string): string => `${baseUrl}/#/reset-password/${token}`;

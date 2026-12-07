@@ -2,8 +2,8 @@
 // their cases (decision 0032). No server is asked anything here.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isTheMailboxHeld, mayContest, passes, trialOf, uses } from '../../src/domain/computations/contest.ts';
-import type { Trial } from '../../src/domain/computations/contest.ts';
+import { isTheMailboxHeld, mayContest, passes, trialOf, uses } from '../../src/domain/mailboxes/computations/contest.ts';
+import type { Trial } from '../../src/domain/mailboxes/computations/contest.ts';
 import type { Verdict } from '../../src/domain/refusal.ts';
 import type { Actor } from '../../src/domain/world.ts';
 import { errorKind } from '../../src/tooling/errors.ts';

@@ -6,7 +6,7 @@
 //   ReqPre   the member is an administrator
 //            not the pre-configured attribute, "Stands in"
 //   ReqPost  boards that filtered on it no longer do
-import { isAdministrator } from '../computations/access.ts';
+import { isAdministrator } from '../access/computations/access.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import { attributeOf, forgetAttribute } from './state/attributes.ts';

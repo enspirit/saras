@@ -1,12 +1,12 @@
 // The small decisions of the domain, as pure functions: data in, verdict out.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LOCK_OUT_MS, addressIsFree, isAdministrator, isAnAddress, isLockedOut, mayDeleteMember, mayLeave, mayOpenAccount, namesTheOrganization, mayRemoveAdministratorRole, maySignUp, opensNewWindow, organizationNameFor, roleInvitedAs, signUpIsOpen } from '../../src/domain/computations/access.ts';
-import { addressGiven, addressesGiven, clipped, languageGiven } from '../../src/domain/computations/given.ts';
-import { answersSignIn, connectsAsShared, mayShareMailbox, notLetIn, isRenewedByPassword, isSameMailbox, withNewPassword, folderAmong, manages, mayManage, portGiven, rememberedSignIn, serversGiven, signInRemembered } from '../../src/domain/computations/mailboxes.ts';
-import { promptContent } from '../../src/domain/computations/prompts.ts';
-import { modelGiven, writingGiven } from '../../src/domain/computations/settings.ts';
-import { mayBeSortedAgain } from '../../src/domain/computations/sorting.ts';
+import { LOCK_OUT_MS, addressIsFree, isAdministrator, isAnAddress, isLockedOut, mayDeleteMember, mayLeave, mayOpenAccount, namesTheOrganization, mayRemoveAdministratorRole, maySignUp, opensNewWindow, organizationNameFor, roleInvitedAs, signUpIsOpen } from '../../src/domain/access/computations/access.ts';
+import { addressGiven, addressesGiven, clipped, languageGiven } from '../../src/domain/given.ts';
+import { answersSignIn, connectsAsShared, mayShareMailbox, notLetIn, isRenewedByPassword, isSameMailbox, withNewPassword, folderAmong, manages, mayManage, portGiven, rememberedSignIn, serversGiven, signInRemembered } from '../../src/domain/mailboxes/computations/mailboxes.ts';
+import { promptContent } from '../../src/domain/prompts/computations/prompts.ts';
+import { modelGiven, writingGiven } from '../../src/domain/settings/computations/settings.ts';
+import { mayBeSortedAgain } from '../../src/domain/sorting/computations/sorting.ts';
 import type { Verdict } from '../../src/domain/refusal.ts';
 import type { Actor } from '../../src/domain/world.ts';
 import type { EmailStatus } from '../../src/domain/model/email.ts';

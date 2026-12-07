@@ -20,9 +20,9 @@
 //            to renew: the member signed in to that very mailbox
 import { randomToken } from '../../tooling/crypto.ts';
 import { PartialGrant, authorizationUrl, exchangeCode, fetchIdentity, isConfigured, isOAuthKind } from '../../tooling/mail/oauth.ts';
-import { answersSignIn, connectsAsShared, isSameMailbox, rememberedSignIn, signInRemembered } from '../computations/mailboxes.ts';
-import type { HostSignIn } from '../computations/mailboxes.ts';
-import { clipped } from '../computations/given.ts';
+import { answersSignIn, connectsAsShared, isSameMailbox, rememberedSignIn, signInRemembered } from './computations/mailboxes.ts';
+import type { HostSignIn } from './computations/mailboxes.ts';
+import { clipped } from '../given.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import { forgetHostSignIn, rememberHostSignIn } from '../access/state/sessions.ts';

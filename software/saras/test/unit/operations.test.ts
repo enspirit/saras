@@ -1,7 +1,7 @@
 // The operations and the observations of the specification, and the operation objects of the
 // domain, are the same by their names; each is in the area of its module, in a file named after it,
-// and so is the state: the domain is cut as the specification is. An operation is run, never
-// called. Run alone with
+// and so are the state and the computations: the domain is cut as the specification is. An
+// operation is run, never called. Run alone with
 //   node --test test/unit/operations.test.ts
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
@@ -21,8 +21,11 @@ const specified = located.map(({ name }) => name).sort();
 /** The modules of the specification: those that say an operation, an observation or a state. */
 const modules = [...new Set(globSync(join(root, 'specification/*/{operations,observations,state.yml}')).map((path) => basename(join(path, '..'))))].sort();
 
-/** What is shared by the areas, and is none: the pure decisions, and the rows as they are kept. */
-const SHARED = ['computations', 'model'];
+/** What is shared by the areas, and is none: the rows as they are kept. */
+const SHARED = ['model'];
+
+/** What an area holds besides its operations and observations: what its module keeps, and its pure decisions. */
+const WITHIN = ['computations', 'state'];
 
 /** Specified, and performed by the object of another: the same operation, given something else. */
 const PERFORMED_BY: Record<string, string> = { AddReadyMadePrompt: 'CreatePrompt', RemoveOrganizationKey: 'SetOrganizationKey' };
@@ -71,6 +74,18 @@ test('an operation and an observation are in the area of their module, in a file
 test('the areas of the domain are the modules of the specification, and what they share', () => {
   const areas = globSync(join(domain, '*/')).map((path) => basename(path)).sort();
   assert.deepEqual(areas, [...modules, ...SHARED].sort());
+});
+
+test('an area holds its operations, its state and its computations, and no other folder', () => {
+  const folders = globSync(join(domain, '*/*/')).map((path) => relative(domain, path));
+  assert.deepEqual(folders.filter((path) => !WITHIN.includes(basename(path)) || SHARED.includes(path.split('/')[0]!)), []);
+});
+
+test('a computation decides and does nothing: it reads no state, runs no operation, reaches nothing and waits for nothing', () => {
+  const computations = globSync(join(domain, '*/computations/*.ts'));
+  const impure = computations.filter((path) => /\/state\/|operation\.ts|tooling\/(db|mail|llm)|\basync\b|\bawait\b/.test(readFileSync(path, 'utf8')));
+  assert.deepEqual(impure.map((path) => relative(root, path)), []);
+  assert.ok(computations.length > 20, 'the computations were read');
 });
 
 test('a state is kept by the module that declares it: no area holds a state whose module declares none', () => {

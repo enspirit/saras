@@ -2,7 +2,7 @@
 // organisation; whether strangers may do so is the operator's choice, and an empty installation
 // always accepts its first account. How long content is kept is public: the sign-in screen says so.
 import type { WhatVisitorsAreTold } from '../../../shared/member.ts';
-import { signUpIsOpen } from '../computations/access.ts';
+import { signUpIsOpen } from './computations/access.ts';
 import { operation } from '../operation.ts';
 import { installationIsEmpty } from './state/members.ts';
 

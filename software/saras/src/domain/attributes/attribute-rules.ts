@@ -2,7 +2,7 @@
 import { EMAIL_FOR_RULES } from '../../../shared/attribute.ts';
 import type { AttributeGiven } from '../../../shared/attribute.ts';
 import { EloError, compileRule } from '../../tooling/elo.ts';
-import { decidedByRule, hasItsRule } from '../computations/attributes.ts';
+import { decidedByRule, hasItsRule } from './computations/attributes.ts';
 import { Refusal, accepted } from '../refusal.ts';
 
 /** ReqPre: a rule that Elo can read. */

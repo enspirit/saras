@@ -1,7 +1,7 @@
 // The decisions of replying, as pure functions: data in, verdict out. No database, no mailbox.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { contentIsKept, handOverRecord, hasSomethingWritten, mayHandOver, promptToPrepareWith, proposalHtml } from '../../src/domain/computations/replying.ts';
+import { contentIsKept, handOverRecord, hasSomethingWritten, mayHandOver, promptToPrepareWith, proposalHtml } from '../../src/domain/replying/computations/replying.ts';
 import type { Verdict } from '../../src/domain/refusal.ts';
 import type { EmailStatus } from '../../src/domain/model/email.ts';
 

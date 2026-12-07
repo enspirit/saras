@@ -1,7 +1,7 @@
 // State: the proposals the AI wrote, and the replies handed to mailboxes.
 import type { Proposal, Reply } from '../../../../shared/reply.ts';
 import type { Sql } from '../../../tooling/db.ts';
-import { proposalHtml } from '../../computations/replying.ts';
+import { proposalHtml } from '../../replying/computations/replying.ts';
 import type { AssistAction, DraftRow, ReplyMode } from '../../model/reply.ts';
 
 /** The proposal with this number, when it is one of this email's. */

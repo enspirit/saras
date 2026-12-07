@@ -6,9 +6,9 @@
 //   execute  the mailbox takes it; what is recorded is worked out   (pure: handOverRecord)
 //            and kept, and the email is replied
 import { errorMessage } from '../../tooling/errors.ts';
-import { rowToEmail } from '../computations/emails.ts';
+import { rowToEmail } from '../emails/computations/emails.ts';
 import type { ReplyMode } from '../model/reply.ts';
-import { handOverRecord, mayHandOver } from '../computations/replying.ts';
+import { handOverRecord, mayHandOver } from './computations/replying.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import type { Email } from '../model/email.ts';
 import type { MailProvider } from '../model/mailbox.ts';

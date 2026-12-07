@@ -13,7 +13,7 @@
 //            the other members are not told (they find themselves signed out)
 //            a person it spares keeps their password, their second factor and what is theirs elsewhere
 import { verifyPassword } from '../../tooling/crypto.ts';
-import { isAdministrator, namesTheOrganization } from '../computations/access.ts';
+import { isAdministrator, namesTheOrganization } from './computations/access.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import { forgetOrganization } from './state/members.ts';

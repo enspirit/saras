@@ -2,8 +2,8 @@
 // board as searched, named by the view and never one by one.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { boxConditions, searchConditions, searchGiven } from '../../src/domain/computations/search.ts';
-import { TICKED_MAX, selectionGiven, viewGiven } from '../../src/domain/computations/selection.ts';
+import { boxConditions, searchConditions, searchGiven } from '../../src/domain/emails/computations/search.ts';
+import { TICKED_MAX, selectionGiven, viewGiven } from '../../src/domain/emails/computations/selection.ts';
 import { createClient, join } from '../support/client.ts';
 import { connectInbox } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';

@@ -6,7 +6,7 @@
 //            the mailbox is of a kind that hands files over, and answers
 //            it still has the message, and the message that file
 import { errorMessage } from '../../tooling/errors.ts';
-import { isPastRetention } from '../computations/emails.ts';
+import { isPastRetention } from './computations/emails.ts';
 import type { AttachedFile } from '../model/mailbox.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';

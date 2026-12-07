@@ -4,9 +4,10 @@
 import type { BoardFilter } from '../../../../shared/board.ts';
 import type { EmailSummary, Selection, View } from '../../../../shared/email.ts';
 import type { Sql } from '../../../tooling/db.ts';
-import { conditionsOf } from '../../computations/boards.ts';
-import type { Conditions } from '../../computations/boards.ts';
-import { both, boxConditions, searchConditions, wordsOf } from '../../computations/search.ts';
+import { conditionsOf } from '../computations/boards.ts';
+import { both } from '../../emails/computations/conditions.ts';
+import type { Conditions } from '../../emails/computations/conditions.ts';
+import { boxConditions, searchConditions, wordsOf } from '../../emails/computations/search.ts';
 import { emailSummaries } from '../../emails/state/email-summaries.ts';
 import type { Actor } from '../../world.ts';
 import { boardFor } from './boards.ts';

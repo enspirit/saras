@@ -10,8 +10,8 @@
 //            the address, the folder watched, the emails kept and who owns the mailbox do not change
 //   ReqTrig  a mailbox that watches a folder is fetched at once
 import { errorMessage } from '../../tooling/errors.ts';
-import { isRenewedByPassword, notLetIn, withServers } from '../computations/mailboxes.ts';
-import type { ServersGiven } from '../computations/mailboxes.ts';
+import { isRenewedByPassword, notLetIn, withServers } from './computations/mailboxes.ts';
+import type { ServersGiven } from './computations/mailboxes.ts';
 import type { ImapCredentials } from '../model/mailbox.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';

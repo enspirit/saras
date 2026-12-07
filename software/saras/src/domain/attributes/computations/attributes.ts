@@ -1,14 +1,14 @@
 // Pure: attributes of emails — what an attribute given is reduced to, what a rule sees of an
 // email, and what its answer is taken as.
-import { ATTRIBUTE_KINDS, DECIDERS, STATUS, VALUE_COLORS } from '../../../shared/attribute.ts';
-import type { Attribute, AttributeGiven, AttributeKind, AttributeValue, Decider, ValueGiven, ValueOfEmail } from '../../../shared/attribute.ts';
-import { MESSAGES, reasonCode } from '../../tooling/messages.ts';
-import type { MessageCode } from '../../tooling/messages.ts';
-import type { EmailRow, IncomingEmail } from '../model/email.ts';
-import { accept, refuse } from '../refusal.ts';
-import type { Verdict } from '../refusal.ts';
-import { rowToEmail } from './emails.ts';
-import { clipped } from './given.ts';
+import { ATTRIBUTE_KINDS, DECIDERS, STATUS, VALUE_COLORS } from '../../../../shared/attribute.ts';
+import type { Attribute, AttributeGiven, AttributeKind, AttributeValue, Decider, ValueGiven, ValueOfEmail } from '../../../../shared/attribute.ts';
+import { MESSAGES, reasonCode } from '../../../tooling/messages.ts';
+import type { MessageCode } from '../../../tooling/messages.ts';
+import type { EmailRow, IncomingEmail } from '../../model/email.ts';
+import { accept, refuse } from '../../refusal.ts';
+import type { Verdict } from '../../refusal.ts';
+import { rowToEmail } from '../../emails/computations/emails.ts';
+import { clipped } from '../../given.ts';
 
 const oneOf = <T extends string>(known: readonly T[], value: unknown, otherwise: T): T => known.find((item) => item === value) ?? otherwise;
 
@@ -134,3 +134,13 @@ export const attributeTold = (kept: AttributeKept): Attribute => ({
   elo: kept.elo,
   system: isSystem(kept.key),
 });
+
+/** The key of an attribute as a filter or a prompt may name it: where an email stands, or the number of one of the organisation's own. */
+export const isAttributeKey = (key: string): boolean => key === STATUS || /^[0-9]+$/.test(key);
+
+/** Values by attribute, as they are kept: only attributes we know how to name, only those with a value. */
+export function attributeValuesGiven(named: Record<string, unknown>): Record<string, string[]> {
+  const texts = (value: unknown): string[] => (Array.isArray(value) ? [...new Set(value.map((v) => clipped(v, 60)).filter(Boolean))] : []);
+  const kept = Object.entries(named).filter(([key, values]) => isAttributeKey(key) && texts(values).length);
+  return Object.fromEntries(kept.map(([key, values]) => [key, texts(values)]));
+}

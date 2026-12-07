@@ -10,8 +10,8 @@
 //            it starts with one prompt and one attribute of its own, a priority, in the person's language,
 //            and sets automated mail aside or not as the installation says
 //            a refused sign-up leaves no organisation behind
-import { addressGiven, clipped, languageGiven } from '../computations/given.ts';
-import { isAnAddress, maySignUp, organizationNameFor, signUpIsOpen } from '../computations/access.ts';
+import { addressGiven, clipped, languageGiven } from '../given.ts';
+import { isAnAddress, maySignUp, organizationNameFor, signUpIsOpen } from './computations/access.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { addOrganization, installationIsEmpty } from './state/members.ts';

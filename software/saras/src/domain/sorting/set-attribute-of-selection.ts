@@ -8,7 +8,7 @@
 //            at most TICKED_MAX emails ticked
 //   ReqPost  one statement for all of them, whatever their number; their other values are kept
 import type { SelectionDone } from '../../../shared/email.ts';
-import { selectionGiven } from '../computations/selection.ts';
+import { selectionGiven } from '../emails/computations/selection.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { attributeOf } from '../attributes/state/attributes.ts';

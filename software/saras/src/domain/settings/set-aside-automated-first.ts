@@ -4,7 +4,7 @@
 //   DomPre   (none)
 //   DomPost  it is, or it is not
 //   ReqPre   the member is an administrator
-import { isAdministrator } from '../computations/access.ts';
+import { isAdministrator } from '../access/computations/access.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { keepOfOrganization } from '../access/state/settings.ts';

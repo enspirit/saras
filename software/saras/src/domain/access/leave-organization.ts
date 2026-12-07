@@ -15,7 +15,7 @@
 //            the session they leave from acts in the oldest of their other organisations
 import { verifyPassword } from '../../tooling/crypto.ts';
 import type { Sql } from '../../tooling/db.ts';
-import { hasAnotherOrganization, mayLeave } from '../computations/access.ts';
+import { hasAnotherOrganization, mayLeave } from './computations/access.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import { administratorsOf, endMembership, handOverWhatTheyMade, longestStandingAdministrator, membershipsOf } from './state/members.ts';

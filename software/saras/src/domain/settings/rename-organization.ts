@@ -4,8 +4,8 @@
 //   DomPost  the organisation has this name
 //   ReqPre   the member is an administrator
 //   ReqPost  an empty name changes nothing
-import { isAdministrator } from '../computations/access.ts';
-import { clipped } from '../computations/given.ts';
+import { isAdministrator } from '../access/computations/access.ts';
+import { clipped } from '../given.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { keepOfOrganization } from '../access/state/settings.ts';

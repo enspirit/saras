@@ -1,7 +1,7 @@
 // TryBoardFilter — observation: what a filter would show this member, before any board keeps it:
 // how many emails, and the most recent ones. Nothing is kept.
 import type { BoardFilter, FilterTried } from '../../../shared/board.ts';
-import { conditionsOf, filterKept } from '../computations/boards.ts';
+import { conditionsOf, filterKept } from './computations/boards.ts';
 import { operation } from '../operation.ts';
 import { countMeeting, emailSummaries } from '../emails/state/email-summaries.ts';
 import type { Actor } from '../world.ts';

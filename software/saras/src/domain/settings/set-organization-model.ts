@@ -5,8 +5,8 @@
 //   DomPost  the organisation's model is this one, or none: the server's then applies
 //   ReqPre   the member is an administrator
 //            it is named "provider/model"
-import { isAdministrator } from '../computations/access.ts';
-import { modelGiven } from '../computations/settings.ts';
+import { isAdministrator } from '../access/computations/access.ts';
+import { modelGiven } from './computations/settings.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { keepOfOrganization } from '../access/state/settings.ts';

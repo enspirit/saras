@@ -9,7 +9,7 @@
 //   ReqPost  a link that opens nothing counts as a wrong guess
 //            nobody is signed in by it: the member signs in, second factor included where required
 import { hashPassword } from '../../tooling/crypto.ts';
-import { isLongEnough } from '../computations/access.ts';
+import { isLongEnough } from './computations/access.ts';
 import type { UserRow } from '../model/member.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';

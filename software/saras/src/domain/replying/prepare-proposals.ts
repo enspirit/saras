@@ -13,22 +13,22 @@
 //   ReqTrig  after the sorting of a fetch, when the organisation writes at fetch; and when a member asks
 import { errorMessage } from '../../tooling/errors.ts';
 import { LlmError } from '../../tooling/llm/openrouter.ts';
-import { buildPromptMessages } from '../computations/llm-prompts.ts';
-import { llmSettings } from '../computations/key-in-force.ts';
+import { buildPromptMessages } from './computations/llm-prompts.ts';
+import { llmSettings } from '../settings/computations/key-in-force.ts';
 import { problem } from '../../tooling/messages.ts';
 import type { ServerProblem } from '../../tooling/messages.ts';
-import { rowToEmail } from '../computations/emails.ts';
+import { rowToEmail } from '../emails/computations/emails.ts';
 import type { EmailRow } from '../model/email.ts';
 import type { AccountRow } from '../model/mailbox.ts';
 import type { UserRow } from '../model/member.ts';
 import type { OrganizationRow } from '../model/organization.ts';
-import { promptToPrepareWith } from '../computations/replying.ts';
+import { promptToPrepareWith } from './computations/replying.ts';
 import { operation } from '../operation.ts';
 import type { Sql } from '../../tooling/db.ts';
 import { emailsAwaitingProposal } from '../emails/state/emails.ts';
 import { mailboxKept } from '../mailboxes/state/mailboxes.ts';
 import { memberById, organizationById } from '../access/state/members.ts';
-import { valuesOf } from '../computations/prompt-affinity.ts';
+import { valuesOf } from '../prompts/computations/prompt-affinity.ts';
 import { lessonsFor, promptsWithAffinity } from '../prompts/state/prompts.ts';
 import type { UntransactedReach } from '../world.ts';
 import { fileProposalAsDraft } from './file-proposal-as-draft.ts';

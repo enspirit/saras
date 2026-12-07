@@ -5,8 +5,8 @@
 //   DomPost  the organisation has this key; with an empty one, none: the server's then applies
 //   ReqPre   the member is an administrator
 //   ReqPost  the key is kept sealed
-import { isAdministrator } from '../computations/access.ts';
-import { clipped } from '../computations/given.ts';
+import { isAdministrator } from '../access/computations/access.ts';
+import { clipped } from '../given.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { keepOfOrganization } from '../access/state/settings.ts';

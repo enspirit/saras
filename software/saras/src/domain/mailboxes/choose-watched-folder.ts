@@ -9,8 +9,8 @@
 //   ReqPost  what was fetched before, from another folder or further back, is kept
 //            it is to be fetched anew: it has no last fetch
 //   Then     FetchMailbox, by the software: that it watches a folder and has no last fetch triggers it
-import { clipped } from '../computations/given.ts';
-import { folderAmong, mayManage, whatIsFetchedGiven } from '../computations/mailboxes.ts';
+import { clipped } from '../given.ts';
+import { folderAmong, mayManage, whatIsFetchedGiven } from './computations/mailboxes.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { mailboxFor, watchFolder } from './state/mailboxes.ts';

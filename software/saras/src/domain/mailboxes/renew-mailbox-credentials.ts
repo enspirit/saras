@@ -15,7 +15,7 @@
 // goes through the same way, and comes back here.
 import type { Sql } from '../../tooling/db.ts';
 import { errorMessage } from '../../tooling/errors.ts';
-import { isRenewedByPassword, mayManage, notLetIn, withNewPassword } from '../computations/mailboxes.ts';
+import { isRenewedByPassword, mayManage, notLetIn, withNewPassword } from './computations/mailboxes.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { mailboxFor, renewCredentials } from './state/mailboxes.ts';

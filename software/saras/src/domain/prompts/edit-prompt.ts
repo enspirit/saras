@@ -6,8 +6,8 @@
 //   ReqPre   the member is an administrator
 //            the prompt has a name and instructions
 //            the prompt is one of the organisation's
-import { isAdministrator } from '../computations/access.ts';
-import { promptContent } from '../computations/prompts.ts';
+import { isAdministrator } from '../access/computations/access.ts';
+import { promptContent } from './computations/prompts.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { changePrompt, promptOf } from './state/prompts.ts';

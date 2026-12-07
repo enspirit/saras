@@ -1,12 +1,12 @@
 // Pure decisions about mailboxes.
-import { FETCH_DAYS } from '../../../shared/mailbox.ts';
-import type { MailboxServers } from '../../../shared/mailbox.ts';
-import { isEmailAddress } from '../../tooling/text.ts';
-import type { AccountRow, ImapCredentials, MailFolder, ServerCredentials } from '../model/mailbox.ts';
-import { Refusal, accept, refuse } from '../refusal.ts';
-import type { Verdict } from '../refusal.ts';
-import type { Actor } from '../world.ts';
-import { clipped } from './given.ts';
+import { FETCH_DAYS } from '../../../../shared/mailbox.ts';
+import type { MailboxServers } from '../../../../shared/mailbox.ts';
+import { isEmailAddress } from '../../../tooling/text.ts';
+import type { AccountRow, ImapCredentials, MailFolder, ServerCredentials } from '../../model/mailbox.ts';
+import { Refusal, accept, refuse } from '../../refusal.ts';
+import type { Verdict } from '../../refusal.ts';
+import type { Actor } from '../../world.ts';
+import { clipped } from '../../given.ts';
 
 /** Derived notion "manages a mailbox": its owner; for a shared one, the administrators. */
 export const manages = ({ member, membership }: Actor, mailbox: Pick<AccountRow, 'shared' | 'user_id'>): boolean =>

@@ -1,7 +1,7 @@
 // Pure: what is wrong in a rule, told to who writes it — where it is, in plain words, and
 // the field that was probably meant when the rule names one an email does not have.
-import type { RuleProblem } from '../../../shared/attribute.ts';
-import type { Found } from '../../tooling/elo.ts';
+import type { RuleProblem } from '../../../../shared/attribute.ts';
+import type { Found } from '../../../tooling/elo.ts';
 
 /** How many single-letter changes turn one word into the other. */
 export function distance(a: string, b: string): number {

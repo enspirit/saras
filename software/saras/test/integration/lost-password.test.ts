@@ -2,7 +2,7 @@
 // handed over by an administrator otherwise.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { resetLetter, resetLink } from '../../src/domain/computations/password-reset.ts';
+import { resetLetter, resetLink } from '../../src/domain/access/computations/password-reset.ts';
 import { createClient, join } from '../support/client.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';

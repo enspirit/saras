@@ -1,7 +1,7 @@
 // What AppointAdministrator and RemoveAdministratorRole have in common: an administrator
 // changes the role of a member of the organisation: the role they have in it, and in no other.
 import type { Role } from '../model/member.ts';
-import { isAdministrator, mayRemoveAdministratorRole } from '../computations/access.ts';
+import { isAdministrator, mayRemoveAdministratorRole } from './computations/access.ts';
 import { accepted } from '../refusal.ts';
 import { administratorsOf, memberOf, setRole } from './state/members.ts';
 import type { Actor, Transacted } from '../world.ts';

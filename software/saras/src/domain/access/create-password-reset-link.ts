@@ -8,8 +8,8 @@
 //   ReqPost  the link is told once, good once, for an hour; only its hash is kept
 import type { PasswordResetLink } from '../../../shared/access.ts';
 import { randomToken } from '../../tooling/crypto.ts';
-import { isAdministrator, mayResetAccessOf } from '../computations/access.ts';
-import { resetLink } from '../computations/password-reset.ts';
+import { isAdministrator, mayResetAccessOf } from './computations/access.ts';
+import { resetLink } from './computations/password-reset.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { memberOf, membershipsOf } from './state/members.ts';

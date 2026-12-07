@@ -2,7 +2,7 @@
 //
 //   DomPre   (none)
 //   DomPost  the member's signature is this one
-import { clipped } from '../computations/given.ts';
+import { clipped } from '../given.ts';
 import { operation } from '../operation.ts';
 import { keepOfMember } from '../access/state/settings.ts';
 import type { Actor } from '../world.ts';

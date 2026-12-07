@@ -7,7 +7,7 @@
 //            a member who has none yet is proposed a secret to put in their authenticator app
 import { randomBytes } from 'node:crypto';
 import type { SecondFactorAsked } from '../../../shared/access.ts';
-import { authenticatorUri, base32 } from '../computations/second-factor.ts';
+import { authenticatorUri, base32 } from './computations/second-factor.ts';
 import type { UserRow } from '../model/member.ts';
 import { memberById } from './state/members.ts';
 import { beginSignIn } from './state/second-factor.ts';

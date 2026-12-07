@@ -10,7 +10,7 @@ import { checkRule } from '../../domain/attributes/check-rule.ts';
 import { listAttributes } from '../../domain/attributes/list-attributes.ts';
 import { readRuleWritingSkill } from '../../domain/attributes/read-rule-writing-skill.ts';
 import { tryRule } from '../../domain/attributes/try-rule.ts';
-import { SKILL_NAME } from '../../domain/computations/rule-writing-skill.ts';
+import { SKILL_NAME } from '../../domain/attributes/computations/rule-writing-skill.ts';
 import { sortAgainByRule } from '../../domain/sorting/sort-again-by-rule.ts';
 import { zip } from '../zip.ts';
 import { actorOf, done } from './route.ts';

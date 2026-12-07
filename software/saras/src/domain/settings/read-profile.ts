@@ -5,7 +5,7 @@ import type { Profile } from '../../../shared/member.ts';
 import type { Organization } from '../../../shared/organization.ts';
 import { PRIVACY } from '../../tooling/llm/openrouter.ts';
 import { isConfigured } from '../../tooling/mail/oauth.ts';
-import { llmSettings } from '../computations/key-in-force.ts';
+import { llmSettings } from './computations/key-in-force.ts';
 import { operation } from '../operation.ts';
 import { organizationsOf } from '../access/state/members.ts';
 import type { Actor, Transacted } from '../world.ts';

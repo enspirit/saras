@@ -7,7 +7,7 @@ import type { Postman } from '../tooling/postman.ts';
 import type { Llm } from './model/llm.ts';
 import type { MembershipRow, UserRow } from './model/member.ts';
 import type { OrganizationRow } from './model/organization.ts';
-import type { Attempts } from './computations/access.ts';
+import type { Attempts } from './access/computations/access.ts';
 import type { Sync } from './mailboxes/fetch-mailbox.ts';
 
 /** The other agents and the stores an operation may reach: the database, the mailboxes, the LLM. */

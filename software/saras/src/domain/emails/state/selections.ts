@@ -1,7 +1,7 @@
 // State: what is changed of several emails at once: those that meet the conditions of a selection,
 // among those the member may see (email-summaries.ts).
 import type { Sql } from '../../../tooling/db.ts';
-import type { Conditions } from '../../computations/boards.ts';
+import type { Conditions } from '../computations/conditions.ts';
 import type { Actor } from '../../world.ts';
 import { idsMeeting } from './email-summaries.ts';
 

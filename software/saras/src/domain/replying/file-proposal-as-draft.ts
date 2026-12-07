@@ -6,7 +6,7 @@
 //   ReqPre   the email has someone to reply to
 //   ReqPost  nothing is sent
 //            recorded as not edited: the draft is the proposal
-import { replyRecipients } from '../computations/reply.ts';
+import { replyRecipients } from './computations/reply.ts';
 import { htmlToText } from '../../tooling/text.ts';
 import type { Email } from '../model/email.ts';
 import type { AccountRow } from '../model/mailbox.ts';

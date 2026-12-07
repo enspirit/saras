@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { firstAttributes } from '../../src/domain/attributes/first-attributes.ts';
-import { STATUS_VALUES, attributeGiven, decidedFrom, inColorsKept, recolored } from '../../src/domain/computations/attributes.ts';
+import { STATUS_VALUES, attributeGiven, decidedFrom, inColorsKept, recolored } from '../../src/domain/attributes/computations/attributes.ts';
 import type { Verdict } from '../../src/domain/refusal.ts';
 import { EloError, compileRule } from '../../src/tooling/elo.ts';
 import { createClient, join } from '../support/client.ts';

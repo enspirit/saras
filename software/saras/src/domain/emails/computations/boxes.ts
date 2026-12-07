@@ -1,6 +1,6 @@
 // Pure: the boxes a member sees their emails in, and where each email stands in them.
-import { BOXES } from '../../../shared/email.ts';
-import type { Box, EmailStatus } from '../../../shared/email.ts';
+import { BOXES } from '../../../../shared/email.ts';
+import type { Box, EmailStatus } from '../../../../shared/email.ts';
 
 const NAMES = Object.keys(BOXES) as Box[];
 const isBox = (box: unknown): box is Box => NAMES.includes(box as Box);

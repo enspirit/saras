@@ -1,9 +1,9 @@
 // Pure: which emails an action on several is for. Ticked ones are named, at most a few hundred;
 // "all" is named by the view it is of, whatever the number of its emails.
-import { BOXES } from '../../../shared/email.ts';
-import type { Box, Selection, View } from '../../../shared/email.ts';
-import { accept, refuse } from '../refusal.ts';
-import type { Verdict } from '../refusal.ts';
+import { BOXES } from '../../../../shared/email.ts';
+import type { Box, Selection, View } from '../../../../shared/email.ts';
+import { accept, refuse } from '../../refusal.ts';
+import type { Verdict } from '../../refusal.ts';
 import { searchGiven } from './search.ts';
 
 /** More ticked emails than a list shows are not ticked by hand: "all" is for them. */

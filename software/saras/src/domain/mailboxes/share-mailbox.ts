@@ -6,7 +6,7 @@
 //   ReqPre   the member may use the mailbox, manages it, and is an administrator
 //   ReqPost  its owner, its credentials, the folder it watches and what was kept from it are
 //            unchanged; a mailbox already shared stays as it is
-import { mayManage, mayShareMailbox } from '../computations/mailboxes.ts';
+import { mayManage, mayShareMailbox } from './computations/mailboxes.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { mailboxFor, shareMailbox as keepShared } from './state/mailboxes.ts';

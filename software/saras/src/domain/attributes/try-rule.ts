@@ -5,7 +5,7 @@ import { STATUS } from '../../../shared/attribute.ts';
 import type { AttributeValue, RuleTried, ValueOfEmail } from '../../../shared/attribute.ts';
 import type { Sql } from '../../tooling/db.ts';
 import { EloError, compileRule } from '../../tooling/elo.ts';
-import { decidedFrom, keptEmailForRules, valuesGiven } from '../computations/attributes.ts';
+import { decidedFrom, keptEmailForRules, valuesGiven } from './computations/attributes.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';
 import { attributesOf } from './state/attributes.ts';

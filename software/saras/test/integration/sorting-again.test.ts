@@ -1,8 +1,8 @@
 // Sorting again: the rule of an attribute applied to the emails already kept.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { standsAgain, valueAgain } from '../../src/domain/computations/sorting-again.ts';
-import type { KeptSorting } from '../../src/domain/computations/sorting-again.ts';
+import { standsAgain, valueAgain } from '../../src/domain/sorting/computations/sorting-again.ts';
+import type { KeptSorting } from '../../src/domain/sorting/computations/sorting-again.ts';
 import { createClient, join } from '../support/client.ts';
 import { connectInbox } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';

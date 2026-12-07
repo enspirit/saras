@@ -14,7 +14,7 @@
 //            their personal mailboxes go with them, with what was stored from them (the database's doing)
 import { verifyPassword } from '../../tooling/crypto.ts';
 import type { Sql } from '../../tooling/db.ts';
-import { mayLeaveEach } from '../computations/access.ts';
+import { mayLeaveEach } from './computations/access.ts';
 import type { MembershipRow } from '../model/member.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';

@@ -1,8 +1,8 @@
 // Which prompt suits an email, from the email's attributes: a table of cases.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { affinityGiven, bestPrompt, valuesOf } from '../../src/domain/computations/prompt-affinity.ts';
-import { promptContent } from '../../src/domain/computations/prompts.ts';
+import { affinityGiven, bestPrompt, valuesOf } from '../../src/domain/prompts/computations/prompt-affinity.ts';
+import { promptContent } from '../../src/domain/prompts/computations/prompts.ts';
 
 const standard = { id: 1, affinity: {} };
 const quotes = { id: 2, affinity: { 7: ['sales'] } };

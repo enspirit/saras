@@ -1,9 +1,9 @@
 // Pure: what applying a rule again changes for an email already kept. A rule never undoes
 // what a member decided, nor what it cannot judge.
-import type { ValueOfEmail } from '../../../shared/attribute.ts';
-import type { EmailStatus } from '../../../shared/email.ts';
-import { ruleValue } from './attributes.ts';
-import type { Decided } from './attributes.ts';
+import type { ValueOfEmail } from '../../../../shared/attribute.ts';
+import type { EmailStatus } from '../../../../shared/email.ts';
+import { ruleValue } from '../../attributes/computations/attributes.ts';
+import type { Decided } from '../../attributes/computations/attributes.ts';
 
 /** What is kept of an email that sorting again looks at. */
 export interface KeptSorting {

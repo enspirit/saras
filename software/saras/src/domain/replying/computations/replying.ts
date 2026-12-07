@@ -1,16 +1,15 @@
 // Pure decisions about replying: what a proposal is, whether a reply may be handed over and
 // what is recorded of it, which prompt writes a proposal nobody asked for. No state is read
 // or written here; every function is a table of inputs and outputs.
-import type { PromptAffinity } from '../../../shared/prompt.ts';
-import { bestPrompt } from './prompt-affinity.ts';
-import { isBlankHtml, textToHtml } from '../../tooling/html.ts';
+import type { PromptAffinity } from '../../../../shared/prompt.ts';
+import { bestPrompt } from '../../prompts/computations/prompt-affinity.ts';
+import { isBlankHtml, textToHtml } from '../../../tooling/html.ts';
 import { wasEdited } from './reply.ts';
-import { htmlToText, isEmailAddress } from '../../tooling/text.ts';
-import type { EmailStatus } from '../model/email.ts';
-import type { PromptRow } from '../model/prompt.ts';
-import type { DraftRow } from '../model/reply.ts';
-import { accept, refuse } from '../refusal.ts';
-import type { Verdict } from '../refusal.ts';
+import { htmlToText, isEmailAddress } from '../../../tooling/text.ts';
+import type { EmailStatus } from '../../model/email.ts';
+import type { DraftRow } from '../../model/reply.ts';
+import { accept, refuse } from '../../refusal.ts';
+import type { Verdict } from '../../refusal.ts';
 
 /** A stored proposal as HTML. One made before proposals were rich text is plain text. */
 export const proposalHtml = (proposal: Pick<DraftRow, 'action' | 'ai_text'>): string => (proposal.action ? proposal.ai_text : textToHtml(proposal.ai_text));

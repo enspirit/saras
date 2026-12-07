@@ -1,9 +1,9 @@
 // Pure decisions about a mailbox that somebody holds and somebody else connects: who gets it.
 // An address is connected once on the installation (decision 0030); the contest is decision 0032.
-import type { AccountKind, AccountRow, ServerCredentials } from '../model/mailbox.ts';
-import { accept, refuse } from '../refusal.ts';
-import type { Verdict } from '../refusal.ts';
-import type { Actor } from '../world.ts';
+import type { AccountKind, AccountRow, ServerCredentials } from '../../model/mailbox.ts';
+import { accept, refuse } from '../../refusal.ts';
+import type { Verdict } from '../../refusal.ts';
+import type { Actor } from '../../world.ts';
 
 const stays = (): Verdict<never> => refuse('conflict', 'mailboxes.alreadyConnected');
 

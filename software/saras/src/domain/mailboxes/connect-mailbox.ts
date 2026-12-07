@@ -17,8 +17,8 @@
 //            it holds the credentials that were tried
 import { errorKind } from '../../tooling/errors.ts';
 import { log } from '../../tooling/log.ts';
-import { isTheMailboxHeld, mayContest, passes, trialOf, uses } from '../computations/contest.ts';
-import type { Trial } from '../computations/contest.ts';
+import { isTheMailboxHeld, mayContest, passes, trialOf, uses } from './computations/contest.ts';
+import type { Trial } from './computations/contest.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import { addMailbox, forgetMailboxHolding, mailboxAt } from './state/mailboxes.ts';
 import type { NewMailbox } from './state/mailboxes.ts';

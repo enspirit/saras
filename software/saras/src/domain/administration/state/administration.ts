@@ -2,7 +2,7 @@
 // administrator is read with the address they sign in with; no other member's address is read,
 // and nothing of a mail.
 import type { Sql } from '../../../tooling/db.ts';
-import type { MembershipRead, OrganizationRead } from '../../computations/dashboard.ts';
+import type { MembershipRead, OrganizationRead } from '../computations/dashboard.ts';
 
 export const organizationsRead = (db: Sql): Promise<OrganizationRead[]> =>
   db.query<OrganizationRead>(

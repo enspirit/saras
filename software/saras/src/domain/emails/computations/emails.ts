@@ -1,6 +1,6 @@
 // Pure: an email, from how it is kept to how operations see it.
-import type { ValueOfEmail } from '../../../shared/attribute.ts';
-import type { Email, EmailRow, EmailStatus } from '../model/email.ts';
+import type { ValueOfEmail } from '../../../../shared/attribute.ts';
+import type { Email, EmailRow, EmailStatus } from '../../model/email.ts';
 
 /** What saras keeps of a message, and how it is sorted, from its row. */
 const sortingOf = (row: EmailRow) => ({

@@ -1,9 +1,9 @@
 // Pure decisions about who may come in and who may do what.
-import { isEmailAddress } from '../../tooling/text.ts';
-import type { Role } from '../model/member.ts';
-import { accept, refuse } from '../refusal.ts';
-import type { Verdict } from '../refusal.ts';
-import type { Actor } from '../world.ts';
+import { isEmailAddress } from '../../../tooling/text.ts';
+import type { Role } from '../../model/member.ts';
+import { accept, refuse } from '../../refusal.ts';
+import type { Verdict } from '../../refusal.ts';
+import type { Actor } from '../../world.ts';
 
 /** ReqPre of everything that maintains the organisation: the member is one of its administrators. */
 export const isAdministrator = ({ membership }: Actor): Verdict<true> => (membership.role === 'admin' ? accept(true) : refuse('forbidden', 'auth.adminOnly'));

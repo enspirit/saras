@@ -3,7 +3,7 @@
 import { EMAIL_FOR_RULES } from '../../../shared/attribute.ts';
 import type { RuleProblem } from '../../../shared/attribute.ts';
 import { foundIn } from '../../tooling/elo.ts';
-import { problemTold } from '../computations/rule-problems.ts';
+import { problemTold } from './computations/rule-problems.ts';
 import { operation } from '../operation.ts';
 
 /** Nothing of the state is read: within_call, so that no transaction is started for it at each word typed. */

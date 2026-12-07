@@ -5,8 +5,8 @@
 //   DomPost  the organisation has one more prompt, with this name, description and instructions
 //   ReqPre   the member is an administrator
 //            the prompt has a name and instructions
-import { isAdministrator } from '../computations/access.ts';
-import { promptContent } from '../computations/prompts.ts';
+import { isAdministrator } from '../access/computations/access.ts';
+import { promptContent } from './computations/prompts.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { addPrompt } from './state/prompts.ts';

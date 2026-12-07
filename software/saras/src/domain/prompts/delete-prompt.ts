@@ -6,7 +6,7 @@
 //            the prompt is one of the organisation's
 //   ReqPost  the emails it was suggested for, and the proposals and replies written with it,
 //            remain, without it (the database's doing)
-import { isAdministrator } from '../computations/access.ts';
+import { isAdministrator } from '../access/computations/access.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { forgetPrompt, promptOf } from './state/prompts.ts';

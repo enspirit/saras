@@ -6,7 +6,7 @@
 //   ReqPre   the person is a member of the organisation chosen
 //   ReqPost  a sign-in under way at a mail host is forgotten
 //            where they next sign in, it is there
-import { isOneOfTheirs } from '../computations/access.ts';
+import { isOneOfTheirs } from './computations/access.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { membershipsOf } from './state/members.ts';

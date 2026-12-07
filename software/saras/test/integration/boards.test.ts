@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { BoardFilter } from '../../shared/board.ts';
-import { boardsArranged, conditionsOf, conditionsOfEach, filterKept, managesBoard, mayShare } from '../../src/domain/computations/boards.ts';
+import { boardsArranged, conditionsOf, conditionsOfEach, filterKept, managesBoard, mayShare } from '../../src/domain/boards/computations/boards.ts';
 import type { Verdict } from '../../src/domain/refusal.ts';
 import type { Actor } from '../../src/domain/world.ts';
 import { createClient, join } from '../support/client.ts';

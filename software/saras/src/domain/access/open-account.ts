@@ -7,7 +7,7 @@
 import { hashPassword } from '../../tooling/crypto.ts';
 import type { Sql } from '../../tooling/db.ts';
 import type { Role } from '../model/member.ts';
-import { addressIsFree, mayOpenAccount } from '../computations/access.ts';
+import { addressIsFree, mayOpenAccount } from './computations/access.ts';
 import { accepted } from '../refusal.ts';
 import { addMember, addressIsTaken } from './state/members.ts';
 

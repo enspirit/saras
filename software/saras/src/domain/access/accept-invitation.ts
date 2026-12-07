@@ -7,7 +7,7 @@
 //            the link opens a pending invitation
 //            the password has ten characters or more
 //            nobody took the address meanwhile
-import { clipped, languageGiven } from '../computations/given.ts';
+import { clipped, languageGiven } from '../given.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';
 import { forgetInvitation, pendingInvitation } from './state/invitations.ts';

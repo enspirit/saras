@@ -1,5 +1,5 @@
 import MailComposer from 'nodemailer/lib/mail-composer/index.js';
-import { composeReplyBody, composeReplyHtml, replyReferences, replySubject } from '../../domain/computations/reply.ts';
+import { composeReplyBody, composeReplyHtml, replyReferences, replySubject } from '../../domain/replying/computations/reply.ts';
 import { formatAddress, htmlToText } from '../text.ts';
 import type { Sender } from '../../domain/model/mailbox.ts';
 import type { OutgoingReply } from '../../domain/model/reply.ts';

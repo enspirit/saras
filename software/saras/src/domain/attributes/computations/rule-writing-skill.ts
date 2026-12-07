@@ -1,7 +1,7 @@
 // Pure: the skill an AI agent is handed to write the rule of an attribute — what saras asks
 // of a rule, what a rule is given, and enough of Elo to write one. Written for the agent.
-import { EMAIL_FOR_RULES, saidInRule, valuesForRules } from '../../../shared/attribute.ts';
-import type { Attribute } from '../../../shared/attribute.ts';
+import { EMAIL_FOR_RULES, saidInRule, valuesForRules } from '../../../../shared/attribute.ts';
+import type { Attribute } from '../../../../shared/attribute.ts';
 
 export const SKILL_NAME = 'saras-elo-rule';
 

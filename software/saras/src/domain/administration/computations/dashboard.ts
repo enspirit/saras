@@ -1,9 +1,9 @@
 // The figures of the administration page, computed from what is read of the installation: the
 // rows of each organisation and membership, and the moment each account was made. Pure: no
 // database, and no clock of its own, `now` is given.
-import type { AdministratorFigures, Administration, Kpis, OrganizationFigures } from '../../../shared/administration.ts';
-import type { Role } from '../../../shared/member.ts';
-import type { Writing } from '../../../shared/organization.ts';
+import type { AdministratorFigures, Administration, Kpis, OrganizationFigures } from '../../../../shared/administration.ts';
+import type { Role } from '../../../../shared/member.ts';
+import type { Writing } from '../../../../shared/organization.ts';
 
 /** "New": made within this many days. */
 export const NEW_DAYS = 30;

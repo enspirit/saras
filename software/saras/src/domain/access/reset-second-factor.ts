@@ -6,7 +6,7 @@
 //   ReqPre   the member who asks is an administrator
 //            the member is one of no other organisation: a second factor is the person's, wherever they use it
 //   ReqPost  where a second factor is required, the member sets a new one up at their next sign-in
-import { isAdministrator, mayResetAccessOf } from '../computations/access.ts';
+import { isAdministrator, mayResetAccessOf } from './computations/access.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { memberOf, membershipsOf } from './state/members.ts';

@@ -2,8 +2,8 @@
 import { STATUS } from '../../../../shared/attribute.ts';
 import type { Attribute, AttributeGiven, AttributeValue, Decider, ValueGiven } from '../../../../shared/attribute.ts';
 import type { Sql } from '../../../tooling/db.ts';
-import { STATUS_VALUES, attributeTold, inColorsKept } from '../../computations/attributes.ts';
-import { DEFAULT_STATUS_RULE } from '../../computations/default-rules.ts';
+import { STATUS_VALUES, attributeTold, inColorsKept } from '../computations/attributes.ts';
+import { DEFAULT_STATUS_RULE } from '../computations/default-rules.ts';
 import type { OrganizationRow } from '../../model/organization.ts';
 import { Refusal } from '../../refusal.ts';
 

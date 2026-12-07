@@ -7,7 +7,7 @@
 //   ReqPost  one statement for all of them, whatever their number; a replied email is left as it is
 //            (as MarkNoReplyNeeded, IgnoreEmail and MoveBackToHandle refuse it one by one)
 import type { SelectionDone } from '../../../shared/email.ts';
-import { selectionGiven } from '../computations/selection.ts';
+import { selectionGiven } from '../emails/computations/selection.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import { sortSelectionByMember } from '../emails/state/selections.ts';

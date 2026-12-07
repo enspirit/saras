@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { after, before, test } from 'node:test';
-import { authenticatorUri, base32, codeAt, codeGiven, fromBase32, stepAt, stepMatching, withoutRecoveryCode } from '../../src/domain/computations/second-factor.ts';
+import { authenticatorUri, base32, codeAt, codeGiven, fromBase32, stepAt, stepMatching, withoutRecoveryCode } from '../../src/domain/access/computations/second-factor.ts';
 import { createClient } from '../support/client.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';

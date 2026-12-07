@@ -2,7 +2,7 @@
 // rebuilt from it may hold.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { htmlToKeep, isPastRetention } from '../../src/domain/computations/emails.ts';
+import { htmlToKeep, isPastRetention } from '../../src/domain/emails/computations/emails.ts';
 import { holdsHostedImages, receivedDocument } from '../../src/tooling/received-html.ts';
 
 /** What the document shows: its body. */

@@ -11,7 +11,7 @@
 //            was kept from them, their own boards, the sessions that act there
 //            a person who is a member of another organisation stays who they are there: their
 //            password, their second factor, and what is theirs in it
-import { isAdministrator, mayDeleteMember } from '../computations/access.ts';
+import { isAdministrator, mayDeleteMember } from './computations/access.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { endMembership, handOverWhatTheyMade, memberOf } from './state/members.ts';

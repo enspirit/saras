@@ -2,7 +2,7 @@
 // what has not been read yet.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { daysFetched, whatIsFetchedGiven } from '../../src/domain/computations/mailboxes.ts';
+import { daysFetched, whatIsFetchedGiven } from '../../src/domain/mailboxes/computations/mailboxes.ts';
 import { createClient, signUp } from '../support/client.ts';
 import { connectMailbox } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';

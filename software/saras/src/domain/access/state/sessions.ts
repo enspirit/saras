@@ -5,8 +5,8 @@
 import { randomToken, tokenHash } from '../../../tooling/crypto.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import type { MembershipRow, UserRow } from '../../model/member.ts';
-import { LOCK_OUT_MS, opensNewWindow } from '../../computations/access.ts';
-import type { Attempts } from '../../computations/access.ts';
+import { LOCK_OUT_MS, opensNewWindow } from '../computations/access.ts';
+import type { Attempts } from '../computations/access.ts';
 
 export const SESSION_DAYS = 30;
 

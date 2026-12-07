@@ -1,8 +1,8 @@
 // Pure decisions about prompts.
-import type { PromptAffinity } from '../../../shared/prompt.ts';
-import { accept, refuse } from '../refusal.ts';
+import type { PromptAffinity } from '../../../../shared/prompt.ts';
+import { accept, refuse } from '../../refusal.ts';
 import { affinityGiven } from './prompt-affinity.ts';
-import type { Verdict } from '../refusal.ts';
+import type { Verdict } from '../../refusal.ts';
 
 export interface PromptContent {
   name: string;

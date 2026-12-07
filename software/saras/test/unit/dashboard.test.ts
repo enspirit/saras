@@ -1,8 +1,8 @@
 // The administration page's figures, from the rows read: a table of cases per function, no mock.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { administrationOf, administratorFigures, countWithin, kpisOf, organizationFigures, withinDays } from '../../src/domain/computations/dashboard.ts';
-import type { MembershipRead, OrganizationRead } from '../../src/domain/computations/dashboard.ts';
+import { administrationOf, administratorFigures, countWithin, kpisOf, organizationFigures, withinDays } from '../../src/domain/administration/computations/dashboard.ts';
+import type { MembershipRead, OrganizationRead } from '../../src/domain/administration/computations/dashboard.ts';
 
 const DAY = 86_400_000;
 const NOW = new Date('2026-12-07T12:00:00Z');

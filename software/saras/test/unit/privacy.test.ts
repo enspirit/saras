@@ -2,7 +2,7 @@
 // help asked for needs reaches it.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildPromptMessages, buildStyleMessages, buildTyposMessages } from '../../src/domain/computations/llm-prompts.ts';
+import { buildPromptMessages, buildStyleMessages, buildTyposMessages } from '../../src/domain/replying/computations/llm-prompts.ts';
 import { buildChatRequest, explainError, PRIVACY } from '../../src/tooling/llm/openrouter.ts';
 import { email } from '../support/email-from-claire.ts';
 

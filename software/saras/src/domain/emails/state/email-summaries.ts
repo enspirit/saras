@@ -1,8 +1,8 @@
 // State: the emails a member may see, as a list shows them and as it counts them.
 import type { EmailStatus, EmailSummary, View } from '../../../../shared/email.ts';
 import type { Sql } from '../../../tooling/db.ts';
-import type { Conditions } from '../../computations/boards.ts';
-import { boxConditions, wordsOf } from '../../computations/search.ts';
+import type { Conditions } from '../computations/conditions.ts';
+import { boxConditions, wordsOf } from '../computations/search.ts';
 import { mayUse } from '../../mailboxes/state/mailboxes.ts';
 import type { Actor } from '../../world.ts';
 

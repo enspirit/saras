@@ -1,12 +1,12 @@
 // Pure: which prompt suits an email, from the email's attributes. Sorting gives an email its
 // attributes; each prompt says which values it has an affinity with; the prompt that suits
 // best is the one offered first to who writes, and the one that writes when nobody chooses.
-import { STATUS } from '../../../shared/attribute.ts';
-import type { ValueOfEmail } from '../../../shared/attribute.ts';
-import { BOXES } from '../../../shared/email.ts';
-import type { Box, EmailStatus } from '../../../shared/email.ts';
-import type { PromptAffinity } from '../../../shared/prompt.ts';
-import { attributeValuesGiven } from './boards.ts';
+import { STATUS } from '../../../../shared/attribute.ts';
+import type { ValueOfEmail } from '../../../../shared/attribute.ts';
+import { BOXES } from '../../../../shared/email.ts';
+import type { Box, EmailStatus } from '../../../../shared/email.ts';
+import type { PromptAffinity } from '../../../../shared/prompt.ts';
+import { attributeValuesGiven } from '../../attributes/computations/attributes.ts';
 
 /** An affinity as it is kept: only attributes we know how to name, only those with a value. */
 export const affinityGiven = (value: unknown): PromptAffinity => attributeValuesGiven(value && typeof value === 'object' ? (value as Record<string, unknown>) : {});

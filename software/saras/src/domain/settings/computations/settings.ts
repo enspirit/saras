@@ -1,9 +1,9 @@
 // Pure decisions about settings.
-import { WRITING } from '../../../shared/organization.ts';
-import type { Writing } from '../../../shared/organization.ts';
-import { accept, refuse } from '../refusal.ts';
-import type { Verdict } from '../refusal.ts';
-import { clipped } from './given.ts';
+import { WRITING } from '../../../../shared/organization.ts';
+import type { Writing } from '../../../../shared/organization.ts';
+import { accept, refuse } from '../../refusal.ts';
+import type { Verdict } from '../../refusal.ts';
+import { clipped } from '../../given.ts';
 
 /** ReqPre of choosing a model: it is named "provider/model", or not at all (then the one above applies). */
 export function modelGiven(value: unknown): Verdict<string | null> {

@@ -9,8 +9,8 @@
 //            decided by a rule, it has one, which Elo can read
 //   ReqPost  emails fetched from now on get its value from its rule; those already kept have none
 import type { Attribute } from '../../../shared/attribute.ts';
-import { isAdministrator } from '../computations/access.ts';
-import { attributeGiven } from '../computations/attributes.ts';
+import { isAdministrator } from '../access/computations/access.ts';
+import { attributeGiven } from './computations/attributes.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { addAttribute, attributeOf } from './state/attributes.ts';

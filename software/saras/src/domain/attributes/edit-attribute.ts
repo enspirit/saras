@@ -14,9 +14,9 @@
 //            emails already kept stay as they were sorted
 import { STATUS } from '../../../shared/attribute.ts';
 import type { Attribute } from '../../../shared/attribute.ts';
-import { isAdministrator } from '../computations/access.ts';
-import { attributeGiven, decidedByRule, deciderGiven, recolored } from '../computations/attributes.ts';
-import { clipped } from '../computations/given.ts';
+import { isAdministrator } from '../access/computations/access.ts';
+import { attributeGiven, decidedByRule, deciderGiven, recolored } from './computations/attributes.ts';
+import { clipped } from '../given.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { attributeOf, changeAttribute, keepSystemAttribute } from './state/attributes.ts';

@@ -10,7 +10,7 @@
 //   ReqPost  their session acts in the organisation joined
 //            who they are in their other organisations, they still are
 //            a link that opens nothing counts as a wrong guess
-import { isInvited } from '../computations/access.ts';
+import { isInvited } from './computations/access.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import { forgetInvitation, pendingInvitation } from './state/invitations.ts';

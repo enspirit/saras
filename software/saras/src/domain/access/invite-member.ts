@@ -11,8 +11,8 @@
 //            whether the address has an account elsewhere is not told: the answer is the same
 import type { NewInvitation } from '../../../shared/member.ts';
 import { randomToken } from '../../tooling/crypto.ts';
-import { isAdministrator, isAnAddress, isNotAMemberYet, roleInvitedAs } from '../computations/access.ts';
-import { addressGiven } from '../computations/given.ts';
+import { isAdministrator, isAnAddress, isNotAMemberYet, roleInvitedAs } from './computations/access.ts';
+import { addressGiven } from '../given.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { keepInvitation } from './state/invitations.ts';
