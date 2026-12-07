@@ -1,12 +1,13 @@
-// Observation: the attributes of an organisation, and what a rule would say of recent emails.
+// TryRule — observation: what a rule would say of the member's recent emails, without changing
+// any: so that a rule is seen at work before it is kept.
 import { EMAIL_FOR_RULES } from '../../../shared/attribute.ts';
 import { STATUS } from '../../../shared/attribute.ts';
-import type { AttributeValue, RuleProblem, RuleTried, ValueOfEmail } from '../../../shared/attribute.ts';
+import type { AttributeValue, RuleTried, ValueOfEmail } from '../../../shared/attribute.ts';
 import type { Sql } from '../../tooling/db.ts';
-import { EloError, compileRule, foundIn } from '../../tooling/elo.ts';
+import { EloError, compileRule } from '../../tooling/elo.ts';
 import { decidedFrom, keptEmailForRules, valuesGiven } from '../computations/attributes.ts';
-import { problemTold } from '../computations/rule-problems.ts';
 import type { EmailRow } from '../model/email.ts';
+import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';
 import { attributesOf } from '../state/attributes.ts';
 import { mayUse } from '../state/mailboxes.ts';
@@ -35,23 +36,19 @@ function valueNow(row: Recent, key: string): ValueOfEmail | null {
   return (JSON.parse(row.attributes_json) as Record<string, ValueOfEmail>)[key] ?? null;
 }
 
-/** What a rule would say of the member's recent emails, without changing any: so that a rule is seen at work before it is kept. */
-export async function tryRule(db: Sql, actor: Actor, given: { elo?: unknown; key?: unknown; values?: unknown }): Promise<RuleTried[]> {
-  const values = await valuesFor(db, actor, given);
-  try {
-    const rule = compileRule(String(given.elo ?? ''), EMAIL_FOR_RULES);
-    return (await recentEmails(db, actor)).map((row) => {
-      const decided = decidedFrom(rule.run(keptEmailForRules(row, row.mailbox)), values);
-      return { subject: row.subject, from: row.from_name || row.from_addr, value: decided?.value ?? null, now: valueNow(row, String(given.key ?? '')) };
-    });
-  } catch (e) {
-    if (!(e instanceof EloError)) throw e;
-    throw new Refusal('invalid', 'attributes.ruleInvalid', { detail: e.message });
-  }
-}
-
-/** What is wrong in a rule as it is being written, each problem with its place; nothing when it fits the email. An empty rule has nothing wrong yet. */
-export const checkRule = (given: { elo?: unknown }): RuleProblem[] => {
-  const elo = String(given.elo ?? '').slice(0, 4000);
-  return elo.trim() ? foundIn(elo, EMAIL_FOR_RULES).slice(0, 5).map(problemTold) : [];
-};
+export const tryRule = operation({
+  name: 'TryRule',
+  call: async ({ db }, actor: Actor, given: { elo?: unknown; key?: unknown; values?: unknown }): Promise<RuleTried[]> => {
+    const values = await valuesFor(db, actor, given);
+    try {
+      const rule = compileRule(String(given.elo ?? ''), EMAIL_FOR_RULES);
+      return (await recentEmails(db, actor)).map((row) => {
+        const decided = decidedFrom(rule.run(keptEmailForRules(row, row.mailbox)), values);
+        return { subject: row.subject, from: row.from_name || row.from_addr, value: decided?.value ?? null, now: valueNow(row, String(given.key ?? '')) };
+      });
+    } catch (e) {
+      if (!(e instanceof EloError)) throw e;
+      throw new Refusal('invalid', 'attributes.ruleInvalid', { detail: e.message });
+    }
+  },
+});

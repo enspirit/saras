@@ -6,15 +6,17 @@ import { editAttribute } from '../../domain/attributes/edit-attribute.ts';
 import { run } from '../../domain/operation.ts';
 import { setEmailAttribute } from '../../domain/sorting/set-email-attribute.ts';
 import { setAttributeOfSelection } from '../../domain/sorting/set-attribute-of-selection.ts';
-import { SKILL_NAME, ruleWritingSkill } from '../../domain/computations/rule-writing-skill.ts';
-import { checkRule, tryRule } from '../../domain/observations/attributes.ts';
+import { checkRule } from '../../domain/attributes/check-rule.ts';
+import { listAttributes } from '../../domain/attributes/list-attributes.ts';
+import { readRuleWritingSkill } from '../../domain/attributes/read-rule-writing-skill.ts';
+import { tryRule } from '../../domain/attributes/try-rule.ts';
+import { SKILL_NAME } from '../../domain/computations/rule-writing-skill.ts';
 import { sortAgainByRule } from '../../domain/sorting/sort-again-by-rule.ts';
-import { attributeOf, attributesOf } from '../../domain/state/attributes.ts';
 import { zip } from '../zip.ts';
 import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
 
-const list: Handle = async ({ world }, req, res) => void res.json(await attributesOf(world.db, req.org));
+const list: Handle = async ({ world }, req, res) => void res.json(await run(world, listAttributes, actorOf(req)));
 
 const create: Handle = async ({ world }, req, res) => void res.status(201).json(await run(world, createAttribute, actorOf(req), req.body));
 
@@ -25,16 +27,15 @@ const remove: Handle = async ({ world }, req, res) => {
   done(res);
 };
 
-const tryIt: Handle = async ({ world }, req, res) => void res.json(await tryRule(world.db, actorOf(req), req.body));
+const tryIt: Handle = async ({ world }, req, res) => void res.json(await run(world, tryRule, actorOf(req), req.body));
 
-const check: Handle = async (_, req, res) => void res.json(checkRule(req.body));
+const check: Handle = async ({ world }, req, res) => void res.json(await run(world, checkRule, req.body));
 
 const sortAgain: Handle = async ({ world }, req, res) => void res.json(await run(world, sortAgainByRule, actorOf(req), req.params.key));
 
 /** The skill an AI agent is handed to write a rule: a folder with its one file, as an archive to download. For one attribute, it names it and its values. */
 const skill: Handle = async ({ world }, req, res) => {
-  const attribute = req.params.key ? await attributeOf(world.db, req.org, req.params.key) : null;
-  const archive = zip([{ path: `${SKILL_NAME}/SKILL.md`, content: ruleWritingSkill(attribute) }]);
+  const archive = zip([{ path: `${SKILL_NAME}/SKILL.md`, content: await run(world, readRuleWritingSkill, actorOf(req), req.params.key) }]);
   res.set({ 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${SKILL_NAME}.zip"` }).send(archive);
 };
 

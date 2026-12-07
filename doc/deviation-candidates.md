@@ -91,7 +91,6 @@ The inventory's deviation 8 (a ready-made prompt can be added twice) is confirme
 
 ## In the sources only
 
-- The comment on `boardsFor` in `observations/boards.ts` still says "the shared boards, then the member's own", which [decision 0016](decisions/0016-the-order-of-boards-is-each-member-s.md) replaced.
 - The header of `create-prompt.ts` leaves the emails it suits out of its DomPost.
 
 ## What the coming change should know

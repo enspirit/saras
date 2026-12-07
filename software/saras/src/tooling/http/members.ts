@@ -7,16 +7,17 @@ import { inviteMember } from '../../domain/access/invite-member.ts';
 import { removeAdministratorRole } from '../../domain/access/remove-administrator-role.ts';
 import { resetSecondFactor } from '../../domain/access/reset-second-factor.ts';
 import { revokeInvitation } from '../../domain/access/revoke-invitation.ts';
-import { invitationsOf, membersOf } from '../../domain/observations/members.ts';
+import { listInvitations } from '../../domain/access/list-invitations.ts';
+import { listMembers } from '../../domain/access/list-members.ts';
 import { run } from '../../domain/operation.ts';
 import { Refusal } from '../../domain/refusal.ts';
 import { memberOf } from '../../domain/state/members.ts';
 import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
 
-const list: Handle = async ({ world }, req, res) => void res.json(await membersOf(world.db, req.org.id));
+const list: Handle = async ({ world }, req, res) => void res.json(await run(world, listMembers, actorOf(req)));
 
-const invitations: Handle = async ({ world }, req, res) => void res.json(await invitationsOf(world.db, req.org.id));
+const invitations: Handle = async ({ world }, req, res) => void res.json(await run(world, listInvitations, actorOf(req)));
 
 const invite: Handle = async ({ world }, req, res) => void res.status(201).json(await run(world, inviteMember, actorOf(req), req.body));
 

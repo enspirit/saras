@@ -1,7 +1,6 @@
 // Routes: a member's own settings and their organisation's. The operations are in
 // domain/settings: each field sent is one of them, applied in the order written here; a field
 // that is refused stops there, and those before it stay applied.
-import { profileOf } from '../../domain/observations/profile.ts';
 import { run } from '../../domain/operation.ts';
 import { chooseLanguage } from '../../domain/settings/choose-language.ts';
 import { chooseWriting } from '../../domain/settings/choose-writing.ts';
@@ -10,12 +9,12 @@ import { setAsideAutomatedFirst } from '../../domain/settings/set-aside-automate
 import { setOrganizationKey } from '../../domain/settings/set-organization-key.ts';
 import { setOrganizationModel } from '../../domain/settings/set-organization-model.ts';
 import { setOwnName } from '../../domain/settings/set-own-name.ts';
+import { readProfile } from '../../domain/settings/read-profile.ts';
 import { setSignature } from '../../domain/settings/set-signature.ts';
-import { organizationsOf } from '../../domain/state/members.ts';
 import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
 
-const profile: Handle = async ({ world }, req, res) => void res.json(profileOf(world, actorOf(req), await organizationsOf(world.db, req.user.id)));
+const profile: Handle = async ({ world }, req, res) => void res.json(await run(world, readProfile, actorOf(req)));
 
 const ownSettings: Handle = async ({ world }, req, res) => {
   const { signature, language, name } = req.body;

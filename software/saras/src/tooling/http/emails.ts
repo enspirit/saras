@@ -1,7 +1,9 @@
 // Routes: the emails of the boxes, one email as it was written and its files, and the
 // corrections of how they were sorted. The operations are in domain/sorting.
-import { attachedFile } from '../../domain/observations/attached-file.ts';
-import { emailAsDocument, emailWithItsReply, emailsOfBox } from '../../domain/observations/emails.ts';
+import { listEmails } from '../../domain/emails/list-emails.ts';
+import { readAttachedFile } from '../../domain/emails/read-attached-file.ts';
+import { readEmailAsWritten } from '../../domain/emails/read-email-as-written.ts';
+import { readEmail } from '../../domain/emails/read-email.ts';
 import { run } from '../../domain/operation.ts';
 import { Refusal } from '../../domain/refusal.ts';
 import { ignoreEmail } from '../../domain/sorting/ignore-email.ts';
@@ -12,9 +14,9 @@ import { emailFor } from '../../domain/state/emails.ts';
 import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
 
-const box: Handle = async ({ world }, req, res) => void res.json(await emailsOfBox(world.db, actorOf(req), req.query.box, req.query.search));
+const box: Handle = async ({ world }, req, res) => void res.json(await run(world, listEmails, actorOf(req), req.query.box, req.query.search));
 
-const read: Handle = async ({ world }, req, res) => void res.json(await emailWithItsReply(world.db, actorOf(req), req.params.id, world.config));
+const read: Handle = async ({ world }, req, res) => void res.json(await run(world, readEmail, actorOf(req), req.params.id));
 
 /**
  * What an email shown as it was written may do, whatever its HTML says once rebuilt: run
@@ -27,7 +29,7 @@ const AS_WRITTEN = {
   'x-frame-options': 'SAMEORIGIN',
 };
 
-const asWritten: Handle = async ({ world }, req, res) => void res.set(AS_WRITTEN).type('html').send(await emailAsDocument(world.db, actorOf(req), req.params.id));
+const asWritten: Handle = async ({ world }, req, res) => void res.set(AS_WRITTEN).type('html').send(await run(world, readEmailAsWritten, actorOf(req), req.params.id));
 
 /** The files a browser shows without running anything of them. Every other is saved, never opened: an HTML or SVG file would be a page of ours. */
 const SHOWN = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'application/pdf', 'text/plain']);
@@ -36,7 +38,7 @@ const SHOWN = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'ap
 const named = (name: string): string => `filename*=UTF-8''${encodeURIComponent(name || 'file').replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}`;
 
 const file: Handle = async ({ world }, req, res) => {
-  const { name, type, content } = await attachedFile(world, actorOf(req), req.params.id, req.params.index);
+  const { name, type, content } = await run(world, readAttachedFile, actorOf(req), req.params.id, req.params.index);
   const kind = type.split(';')[0]?.trim().toLowerCase() ?? '';
   const shown = SHOWN.has(kind);
   res.set('content-disposition', `${shown ? 'inline' : 'attachment'}; ${named(name)}`).type(shown ? kind : 'application/octet-stream').send(content);

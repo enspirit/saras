@@ -6,6 +6,7 @@ import { acceptInvitation } from '../../domain/access/accept-invitation.ts';
 import type { Admission } from '../../domain/access/admit.ts';
 import { changePassword } from '../../domain/access/change-password.ts';
 import { checkInvitation } from '../../domain/access/check-invitation.ts';
+import { checkPasswordReset } from '../../domain/access/check-password-reset.ts';
 import { createOrganization } from '../../domain/access/create-organization.ts';
 import { deleteOrganization } from '../../domain/access/delete-organization.ts';
 import { deleteOwnAccount } from '../../domain/access/delete-own-account.ts';
@@ -14,17 +15,17 @@ import { requestPasswordReset } from '../../domain/access/request-password-reset
 import { chooseOrganization } from '../../domain/access/choose-organization.ts';
 import { joinOrganization } from '../../domain/access/join-organization.ts';
 import { leaveOrganization } from '../../domain/access/leave-organization.ts';
-import { checkPasswordReset, resetPassword } from '../../domain/access/reset-password.ts';
+import { resetPassword } from '../../domain/access/reset-password.ts';
 import { signIn } from '../../domain/access/sign-in.ts';
 import { signOut } from '../../domain/access/sign-out.ts';
 import { startOrganization } from '../../domain/access/start-organization.ts';
-import { whatVisitorsAreTold } from '../../domain/observations/profile.ts';
+import { tellVisitors } from '../../domain/access/tell-visitors.ts';
 import { run } from '../../domain/operation.ts';
 import { actorOf, done, originOf } from './route.ts';
 import type { Handle, Http, Route } from './route.ts';
 import { endSession, forgetSignIn, keepSignIn, readCookie, startSession } from './session.ts';
 
-const tellVisitors: Handle = async ({ world }, _req, res) => void res.json(await whatVisitorsAreTold(world));
+const visitors: Handle = async ({ world }, _req, res) => void res.json(await run(world, tellVisitors));
 
 /** Tells how far the person got: signed in, with their session, or asked for their second factor, with the sign-in that waits. */
 function admitted(http: Http, res: Response, admission: Admission, status = 200): void {
@@ -36,7 +37,7 @@ function admitted(http: Http, res: Response, admission: Admission, status = 200)
 
 const signUp: Handle = async (http, req, res) => admitted(http, res, await run(http.world, createOrganization, originOf(req), req.body), 201);
 
-const checkInvitationLink: Handle = async ({ world }, req, res) => void res.json(await checkInvitation(world, originOf(req), req.body.token));
+const checkInvitationLink: Handle = async ({ world }, req, res) => void res.json(await run(world, checkInvitation, originOf(req), req.body.token));
 
 const join: Handle = async (http, req, res) => admitted(http, res, await run(http.world, acceptInvitation, originOf(req), req.body), 201);
 
@@ -54,7 +55,7 @@ const askPasswordReset: Handle = async ({ world }, req, res) => {
   done(res);
 };
 
-const checkResetLink: Handle = async ({ world }, req, res) => void res.json(await checkPasswordReset(world, originOf(req), req.body.token));
+const checkResetLink: Handle = async ({ world }, req, res) => void res.json(await run(world, checkPasswordReset, originOf(req), req.body.token));
 
 const chooseNewPassword: Handle = async ({ world }, req, res) => {
   await run(world, resetPassword, originOf(req), req.body);
@@ -106,7 +107,7 @@ const leaveOne: Handle<{ password?: string }> = async ({ world }, req, res, give
 };
 
 export const ACCESS: Route[] = [
-  { method: 'get', path: '/public', handle: tellVisitors, for: 'visitors' },
+  { method: 'get', path: '/public', handle: visitors, for: 'visitors' },
   { method: 'post', path: '/auth/signup', handle: signUp, for: 'visitors' },
   { method: 'post', path: '/invitations/check', handle: checkInvitationLink, for: 'visitors' },
   { method: 'post', path: '/invitations/accept', handle: join, for: 'visitors' },

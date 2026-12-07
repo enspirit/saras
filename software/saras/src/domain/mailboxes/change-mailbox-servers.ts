@@ -9,22 +9,14 @@
 //   ReqPost  the credentials are kept sealed
 //            the address, the folder watched, the emails kept and who owns the mailbox do not change
 //   ReqTrig  a mailbox that watches a folder is fetched at once
-import type { MailboxServers } from '../../../shared/mailbox.ts';
 import { errorMessage } from '../../tooling/errors.ts';
-import { isRenewedByPassword, notLetIn, serversTold, withServers } from '../computations/mailboxes.ts';
+import { isRenewedByPassword, notLetIn, withServers } from '../computations/mailboxes.ts';
 import type { ServersGiven } from '../computations/mailboxes.ts';
 import type { ImapCredentials } from '../model/mailbox.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import type { Actor, World } from '../world.ts';
+import type { Actor } from '../world.ts';
 import { mailboxToRenew, renewWith } from './renew-mailbox-credentials.ts';
-
-/** Observation: the servers a mailbox is reached by, for who manages it. The password is never told. */
-export async function mailboxServers({ db, vault }: Pick<World, 'db' | 'vault'>, actor: Actor, mailboxId: unknown): Promise<MailboxServers> {
-  const mailbox = await mailboxToRenew(db, actor, mailboxId);
-  accepted(isRenewedByPassword(mailbox));
-  return serversTold(vault.open<ImapCredentials>(mailbox.config_enc));
-}
 
 export const changeMailboxServers = operation({
   name: 'ChangeMailboxServers',

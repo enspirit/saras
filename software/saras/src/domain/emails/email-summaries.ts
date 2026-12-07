@@ -1,0 +1,33 @@
+// The emails a member may see, as a list shows them: what ListEmails, ReadEmailsOfBoard and
+// TryBoardFilter have in common.
+import type { EmailSummary, View } from '../../../shared/email.ts';
+import type { Sql } from '../../tooling/db.ts';
+import type { Conditions } from '../computations/boards.ts';
+import { wordsOf } from '../computations/search.ts';
+import { mayUse } from '../state/mailboxes.ts';
+import { viewConditions } from '../state/views.ts';
+import type { Actor } from '../world.ts';
+
+/** The emails a member may see, among those of their organisation's mailboxes they may use: parameters $1 and $2. */
+export const SEEN_BY_MEMBER = `FROM emails e JOIN accounts a ON a.id = e.account_id WHERE ${mayUse('$1', '$2')}`;
+
+/** The start of an email's text; or, with a word searched, its text from a little before where that word first is. */
+const snippetOf = (n: number | null): string =>
+  n === null ? 'substr(e.body_text, 1, 160)' : `substr(e.body_text, greatest(1, strpos(lower(e.body_text), lower($${n})) - 40), 160)`;
+
+/** The 200 most recent emails a member may see that meet these conditions, whose parameters are numbered from $3; their snippet around `around`, when said. */
+export async function emailSummaries(db: Sql, { member, organization }: Actor, { sql, params }: Conditions, around = ''): Promise<EmailSummary[]> {
+  const emails = await db.query<Omit<EmailSummary, 'date' | 'attributes'> & { date: Date; attributesJson: string }>(
+    `SELECT e.id, e.from_name AS "fromName", e.from_addr AS "fromAddr", e.subject, e.date, e.status,
+            e.triage_source AS "triageSource", ${snippetOf(around ? 3 + params.length : null)} AS snippet, a.email AS mailbox, a.shared, e.attributes_json AS "attributesJson",
+            (SELECT r.mode FROM replies r WHERE r.email_id = e.id ORDER BY r.id DESC LIMIT 1) AS "replyMode"
+     ${[SEEN_BY_MEMBER, ...sql].join(' AND ')}
+     ORDER BY e.date DESC LIMIT 200`,
+    [organization.id, member.id, ...params, ...(around ? [around] : [])],
+  );
+  return emails.map(({ attributesJson, ...email }) => ({ ...email, date: email.date.toISOString(), attributes: JSON.parse(attributesJson) }));
+}
+
+/** The 200 most recent emails of a view, their snippets around the first word searched. */
+export const emailsOfView = async (db: Sql, actor: Actor, view: View): Promise<EmailSummary[]> =>
+  emailSummaries(db, actor, await viewConditions(db, actor, view), wordsOf(view.search ?? '')[0]);

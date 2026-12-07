@@ -16,7 +16,7 @@ import { accepted } from '../refusal.ts';
 import { mailboxFor, watchFolder } from '../state/mailboxes.ts';
 import type { MailFolder } from '../model/mailbox.ts';
 import type { Actor } from '../world.ts';
-import { foldersOf } from './list-folders.ts';
+import { foldersOf } from './list-mail-folders.ts';
 
 export const chooseWatchedFolder = operation({
   name: 'ChooseWatchedFolder',

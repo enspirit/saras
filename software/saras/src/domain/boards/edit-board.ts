@@ -8,7 +8,7 @@
 //   ReqPost  a shared board made personal again stays with who made it
 import type { Board, BoardGiven } from '../../../shared/board.ts';
 import { boardKept, mayManageBoard, mayShare } from '../computations/boards.ts';
-import { boardSeenBy } from '../observations/boards.ts';
+import { boardSeenBy } from './board-seen-by.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { boardFor, changeBoard } from '../state/boards.ts';

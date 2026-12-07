@@ -19,14 +19,12 @@ import { closeSessionsOf } from '../state/sessions.ts';
 import type { Transacted } from '../world.ts';
 import { withGuessingBrake } from './guessing-brake.ts';
 
-async function memberOfLink({ db }: Transacted, token: unknown): Promise<UserRow> {
+/** The member a link to a new password is for: what CheckPasswordReset tells of, and ResetPassword changes the password of. */
+export async function memberOfLink({ db }: Pick<Transacted, 'db'>, token: unknown): Promise<UserRow> {
   const member = await memberResetting(db, token);
   if (!member) throw new Refusal('notFound', 'auth.resetInvalid');
   return member;
 }
-
-export const checkPasswordReset = (world: Transacted, origin: string, token: unknown): Promise<{ email: string }> =>
-  withGuessingBrake(world, origin, async () => ({ email: (await memberOfLink(world, token)).email }));
 
 export const resetPassword = operation({
   name: 'ResetPassword',

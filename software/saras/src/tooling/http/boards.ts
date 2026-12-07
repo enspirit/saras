@@ -5,18 +5,20 @@ import { arrangeBoards } from '../../domain/boards/arrange-boards.ts';
 import { createBoard } from '../../domain/boards/create-board.ts';
 import { deleteBoard } from '../../domain/boards/delete-board.ts';
 import { editBoard } from '../../domain/boards/edit-board.ts';
-import { boardsFor, emailsOfBoard, tryFilter } from '../../domain/observations/boards.ts';
+import { listBoards } from '../../domain/boards/list-boards.ts';
+import { readEmailsOfBoard } from '../../domain/boards/read-emails-of-board.ts';
+import { tryBoardFilter } from '../../domain/boards/try-board-filter.ts';
 import { run } from '../../domain/operation.ts';
 import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
 
 type Named = { id: number };
 
-const list: Handle = async ({ world }, req, res) => void res.json(await boardsFor(world.db, actorOf(req)));
+const list: Handle = async ({ world }, req, res) => void res.json(await run(world, listBoards, actorOf(req)));
 
-const emails: Handle<Named & { search?: string }> = async ({ world }, req, res, { id, search }) => void res.json(await emailsOfBoard(world.db, actorOf(req), id, search));
+const emails: Handle<Named & { search?: string }> = async ({ world }, req, res, { id, search }) => void res.json(await run(world, readEmailsOfBoard, actorOf(req), id, search));
 
-const tryIt: Handle<{ filter: BoardFilter }> = async ({ world }, req, res, { filter }) => void res.json(await tryFilter(world.db, actorOf(req), filter));
+const tryIt: Handle<{ filter: BoardFilter }> = async ({ world }, req, res, { filter }) => void res.json(await run(world, tryBoardFilter, actorOf(req), filter));
 
 const create: Handle<BoardGiven> = async ({ world }, req, res, board) => void res.status(201).json(await run(world, createBoard, actorOf(req), board));
 

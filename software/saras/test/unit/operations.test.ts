@@ -1,5 +1,6 @@
-// The operations of the specification and the operation objects of the domain are the same, by
-// their names; and an operation is run, never called. Run alone with
+// The operations and the observations of the specification, and the operation objects of the
+// domain, are the same by their names; an observation is in the area of its module, in a file named
+// after it; and an operation is run, never called. Run alone with
 //   node --test test/unit/operations.test.ts
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
@@ -10,14 +11,20 @@ import type { TransactionPolicy } from '../../src/domain/operation.ts';
 const root = join(import.meta.dirname, '../..');
 const domain = join(root, 'src/domain');
 
-/** What the specification names an operation: its file, in the module's `operations/`. */
-const specified = globSync(join(root, 'specification/*/operations/*.yml')).map((path) => basename(path, '.yml')).sort();
+/** What the specification names: a file, in the `operations/` or the `observations/` of its module. */
+const namedIn = (kind: string): { name: string; module: string }[] =>
+  globSync(join(root, `specification/*/${kind}/*.yml`)).map((path) => ({ name: basename(path, '.yml'), module: basename(join(path, '../..')) }));
+const observations = namedIn('observations');
+const specified = [...namedIn('operations'), ...observations].map(({ name }) => name).sort();
 
 /** Specified, and performed by the object of another: the same operation, given something else. */
 const PERFORMED_BY: Record<string, string> = { AddReadyMadePrompt: 'CreatePrompt', RemoveOrganizationKey: 'SetOrganizationKey' };
 
-/** Objects the specification does not hold yet: it leaves the second factor and the sign-in at a host to the integration tests. */
-const NOT_SPECIFIED = ['BeginHostSignIn', 'ConnectMailboxByHostSignIn', 'GiveSecondFactor', 'ResetSecondFactor'];
+/** Objects the specification does not hold yet: it leaves the second factor, the sign-in at a host and the files attached to the integration tests. */
+const NOT_SPECIFIED = ['BeginHostSignIn', 'ConnectMailboxByHostSignIn', 'GiveSecondFactor', 'ReadAttachedFile', 'ResetSecondFactor'];
+
+/** The file an operation named so is in, when it is named after it: `ReadEmailsOfBoard` in `read-emails-of-board.ts`. */
+const fileNamedAfter = (name: string): string => `${name.replace(/(?!^)[A-Z]/g, (capital) => `-${capital}`).toLowerCase()}.ts`;
 
 interface Declared {
   name: string;
@@ -37,15 +44,20 @@ async function declaredIn(path: string): Promise<Declared[]> {
 const declared = (await Promise.all(globSync(join(domain, '*/*.ts')).map(declaredIn))).flat();
 const names = declared.map((operation) => operation.name).sort();
 
-test('every operation of the specification is an operation object of the domain, of that name', () => {
+test('every operation and every observation of the specification is an operation object of the domain, of that name', () => {
   const missing = specified.filter((name) => !names.includes(PERFORMED_BY[name] ?? name));
   assert.deepEqual(missing, []);
-  assert.ok(specified.length > 60, 'the specification was read');
+  assert.ok(specified.length > 80, 'the specification was read');
 });
 
-test('every operation object bears the name of an operation of the specification, and no two the same', () => {
+test('every operation object bears the name of an operation or an observation of the specification, and no two the same', () => {
   assert.deepEqual(names.filter((name) => !specified.includes(name)), NOT_SPECIFIED);
   assert.deepEqual(names.filter((name, i) => names[i - 1] === name), []);
+});
+
+test('an observation is in the area of its module, in a file named after it', () => {
+  const elsewhere = observations.filter(({ name, module }) => declared.find((operation) => operation.name === name)?.file !== join('src/domain', module, fileNamedAfter(name)));
+  assert.deepEqual(elsewhere, []);
 });
 
 test('an operation says before_call or within_call, and nothing else', () => {
@@ -58,7 +70,7 @@ test('nothing calls an operation but the runner', () => {
   assert.deepEqual(callers.map((path) => relative(root, path)), []);
 });
 
-test('the state and what members read run statements on what they are given: neither opens a transaction', () => {
-  const opening = globSync(join(domain, '{state,observations}/*.ts')).filter((path) => /\.transaction\(|import type \{[^}]*\bDb\b/.test(readFileSync(path, 'utf8')));
+test('the state runs statements on what it is given: it opens no transaction', () => {
+  const opening = globSync(join(domain, 'state/*.ts')).filter((path) => /\.transaction\(|import type \{[^}]*\bDb\b/.test(readFileSync(path, 'utf8')));
   assert.deepEqual(opening.map((path) => relative(root, path)), []);
 });

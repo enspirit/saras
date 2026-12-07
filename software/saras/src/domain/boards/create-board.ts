@@ -9,7 +9,7 @@
 //            a board shows each member only the emails of mailboxes they may use
 import type { Board, BoardGiven } from '../../../shared/board.ts';
 import { boardKept, mayShare } from '../computations/boards.ts';
-import { boardSeenBy } from '../observations/boards.ts';
+import { boardSeenBy } from './board-seen-by.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { addBoard } from '../state/boards.ts';

@@ -3,14 +3,15 @@ import { clipped } from '../../domain/computations/given.ts';
 import { chooseWatchedFolder } from '../../domain/mailboxes/choose-watched-folder.ts';
 import { beginHostSignIn, connectMailboxByHostSignIn } from '../../domain/mailboxes/connect-mailbox-by-host-sign-in.ts';
 import { connectMailboxByServers } from '../../domain/mailboxes/connect-mailbox-by-servers.ts';
-import { changeMailboxServers, mailboxServers } from '../../domain/mailboxes/change-mailbox-servers.ts';
+import { changeMailboxServers } from '../../domain/mailboxes/change-mailbox-servers.ts';
 import { disconnectMailbox } from '../../domain/mailboxes/disconnect-mailbox.ts';
 import { fetchMailboxNow } from '../../domain/mailboxes/fetch-mailbox-now.ts';
 import { nameMailbox } from '../../domain/mailboxes/name-mailbox.ts';
-import { listFolders } from '../../domain/mailboxes/list-folders.ts';
+import { listMailFolders } from '../../domain/mailboxes/list-mail-folders.ts';
 import { renewMailboxPassword } from '../../domain/mailboxes/renew-mailbox-credentials.ts';
 import { shareMailbox } from '../../domain/mailboxes/share-mailbox.ts';
-import { mailboxesOf } from '../../domain/observations/mailboxes.ts';
+import { listMailboxes } from '../../domain/mailboxes/list-mailboxes.ts';
+import { readMailboxServers } from '../../domain/mailboxes/read-mailbox-servers.ts';
 import { run } from '../../domain/operation.ts';
 import { Refusal } from '../../domain/refusal.ts';
 import { errorMessage } from '../errors.ts';
@@ -19,14 +20,14 @@ import type { MessageCode } from '../messages.ts';
 import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
 
-const list: Handle = async ({ world }, req, res) => void res.json(await mailboxesOf(world.db, actorOf(req), world.config));
+const list: Handle = async ({ world }, req, res) => void res.json(await run(world, listMailboxes, actorOf(req)));
 
 const connectByServers: Handle = async ({ world }, req, res) => void res.status(201).json({ id: (await run(world, connectMailboxByServers, actorOf(req), req.body)).id });
 
 /** Who hosts the mail of an address, from its domain's MX records: the connection page uses it to propose the right way in. */
 const mailHost: Handle = async (_http, req, res) => void res.json(await lookupMailHost(clipped(req.query.email, 320)));
 
-const folders: Handle = async ({ world }, req, res) => void res.json(await listFolders(world, actorOf(req), req.params.id));
+const folders: Handle = async ({ world }, req, res) => void res.json(await run(world, listMailFolders, actorOf(req), req.params.id));
 
 const watchFolder: Handle = async ({ world }, req, res) => {
   const folder = await run(world, chooseWatchedFolder, actorOf(req), req.params.id, req.body);
@@ -38,7 +39,7 @@ const renewByPassword: Handle = async ({ world }, req, res) => {
   done(res);
 };
 
-const servers: Handle = async ({ world }, req, res) => void res.json(await mailboxServers(world, actorOf(req), req.params.id));
+const servers: Handle = async ({ world }, req, res) => void res.json(await run(world, readMailboxServers, actorOf(req), req.params.id));
 
 const changeServers: Handle = async ({ world }, req, res) => {
   await run(world, changeMailboxServers, actorOf(req), req.params.id, req.body);
