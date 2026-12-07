@@ -21,6 +21,8 @@ Nothing is sent without explicit validation. The interface is in English and in 
 
 Each of these is told in full in the [user stories](doc/1-user-stories.md).
 
+How to run saras safely, and what is known not to be protected yet, is in [`doc/5-security.md`](doc/5-security.md).
+
 ## Privacy
 
 This is the main design constraint.
