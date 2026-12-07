@@ -65,17 +65,28 @@ export const keepFetched = async (db: Db, mailboxId: number, folder: string, ema
     [mailboxId, folder, ...whoAndWhat(email), standing.status, standing.source, standing.reason, JSON.stringify(standing.attributes), JSON.stringify(email.headers ?? {})],
   ));
 
-/** An email the organisation keeps, with the address of the mailbox it arrived in. */
+/** An email the member may use, with the address of the mailbox it arrived in: one query, whatever the number of emails. */
 export type KeptEmail = EmailRow & { mailbox: string };
 
-/** Every email an organisation keeps, oldest first. */
-export const emailsKeptBy = (db: Db, organizationId: number): Promise<KeptEmail[]> =>
-  db.query<KeptEmail>('SELECT e.*, a.email AS mailbox FROM emails e JOIN accounts a ON a.id = e.account_id WHERE a.org_id = $1 ORDER BY e.id', [organizationId]);
+/** The emails a member may use: those of the mailboxes they may use, the organisation's shared ones and their own. Oldest first. */
+export const emailsMayUse = (db: Db, organizationId: number, memberId: number): Promise<KeptEmail[]> =>
+  db.query<KeptEmail>(`SELECT e.*, a.email AS mailbox FROM emails e JOIN accounts a ON a.id = e.account_id WHERE ${mayUse('$1', '$2')} ORDER BY e.id`, [organizationId, memberId]);
 
-/** Where an email stands from now on, who decided it and why. */
-export const keepStanding = async (db: Db, emailId: number, { status, source, reason }: StatusAgain): Promise<void> =>
-  void (await db.run('UPDATE emails SET status = $1, triage_source = $2, triage_reason = $3 WHERE id = $4', [status, source, reason, emailId]));
+/** Where emails stand from now on, who decided it and why: one statement for all of them. */
+export const keepStandings = async (db: Db, changes: (StatusAgain & { id: number })[]): Promise<void> => {
+  if (changes.length === 0) return;
+  void (await db.run(
+    `UPDATE emails e SET status = v.status, triage_source = v.source, triage_reason = v.reason
+     FROM unnest($1::int[], $2::text[], $3::text[], $4::text[]) AS v(id, status, source, reason) WHERE e.id = v.id`,
+    [changes.map((c) => c.id), changes.map((c) => c.status), changes.map((c) => c.source), changes.map((c) => c.reason)],
+  ));
+};
 
-/** The values an email has from now on for the organisation's own attributes. */
-export const keepValues = async (db: Db, emailId: number, { attributes }: ValueAgain): Promise<void> =>
-  void (await db.run('UPDATE emails SET attributes_json = $1 WHERE id = $2', [JSON.stringify(attributes), emailId]));
+/** The values emails have from now on for the organisation's own attributes: one statement for all of them. */
+export const keepValues = async (db: Db, changes: (ValueAgain & { id: number })[]): Promise<void> => {
+  if (changes.length === 0) return;
+  void (await db.run(
+    `UPDATE emails e SET attributes_json = v.attributes FROM unnest($1::int[], $2::text[]) AS v(id, attributes) WHERE e.id = v.id`,
+    [changes.map((c) => c.id), changes.map((c) => JSON.stringify(c.attributes))],
+  ));
+};

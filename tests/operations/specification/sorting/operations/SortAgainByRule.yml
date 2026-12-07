@@ -19,9 +19,13 @@ ReqPre:
   - ( ) its rule is one Elo can read
 # On test/base no rule changed since the emails were fetched and no value was set by hand: what
 # sorting again changes is told, and shown by software/saras/test/integration/sorting-again.test.ts.
+# test/base has no personal mailbox of a colleague's: that an administrator's rule does not reach
+# one is shown by the same file, with a mailbox of Milo's own.
 ReqPost:
-  - (x) it tells how many emails the organisation keeps, and how many of them changed: >-
+  - (x) it tells how many emails the requester may use, and how many of them changed: >-
       output.examined == count(old.emailsTold) && output.changed <= output.examined
+  - (+) an email the requester may not use is neither changed nor told of: >-
+      all(old.db.emails, b ~> seesEmail(b.id) || withId(db.emails, b.id) == b)
   - (x) a value a member set by hand is left as it is: >-
       all(old.emails, b ~>
         let a = email(b.id) in

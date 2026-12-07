@@ -88,3 +88,19 @@ test('an email a member placed stays where they put it; only administrators sort
   await join(alice, bruno, 'bruno@acme.example');
   assert.equal((await bruno('POST', `/attributes/${topic}/sort-again`)).status, 403);
 });
+
+test("a rule applied again reaches the emails the administrator may use, not a colleague's own mailbox", async () => {
+  const dan = client();
+  await join(alice, dan, 'dan@acme.example');
+  await connectInbox(dan, { ...stack.imapAccount, email: 'dan@acme.example' });
+  const theirs = async () => (await dan('GET', '/emails?box=all')).body.emails.map((e: { subject: string; attributes: Record<string, unknown> }) => [e.subject, e.attributes[topic]]).sort();
+  const before = await theirs();
+  const rule = `if contains(lower(_.subject), 'devis') then 'Other' else null`;
+  assert.equal((await alice('PUT', `/attributes/${topic}`, { name: 'Topic', values: ['Sales', 'Other'], decidedBy: 'elo', elo: rule })).status, 200);
+  const again = (await alice('POST', `/attributes/${topic}/sort-again`)).body;
+  const seen = (await alice('GET', '/emails?box=all')).body.emails.length;
+  assert.equal(again.examined, seen, 'it examines the emails the administrator sees, and no others');
+  assert.ok(again.changed >= 1, 'its own emails do change');
+  assert.deepEqual(await theirs(), before, "a colleague's own mailbox is neither read nor changed");
+  assert.equal((await dan('GET', '/emails?box=all')).body.emails.find((e: { subject: string }) => /devis/.test(e.subject)).attributes[topic], undefined);
+});
