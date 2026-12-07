@@ -1,0 +1,8 @@
+# The actions of the workflows are pinned to a commit (see .github/workflows/test.yml): this
+# proposes each new version, as a pull request, for the review that moves the pin.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
