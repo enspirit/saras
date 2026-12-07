@@ -7,8 +7,10 @@ import type { BoardRow } from '../state/boards.ts';
 import { countMeeting } from '../state/email-summaries.ts';
 import type { Actor } from '../world.ts';
 
-/** A board as this member sees it: whether they manage it, and how many emails it shows them now. */
-export async function boardSeenBy(db: Sql, actor: Actor, row: BoardRow): Promise<Board> {
-  const filter: BoardFilter = JSON.parse(row.filter_json);
-  return { id: row.id, name: row.name, shared: row.shared, canManage: managesBoard(actor, row), filter, count: await countMeeting(db, actor, conditionsOf(filter, 3)) };
-}
+export const filterOf = (row: BoardRow): BoardFilter => JSON.parse(row.filter_json);
+
+/** A board as this member sees it: whether they manage it, and the `count` emails it shows them now. */
+export const boardShowing = (actor: Actor, row: BoardRow, count: number): Board => ({ id: row.id, name: row.name, shared: row.shared, canManage: managesBoard(actor, row), filter: filterOf(row), count });
+
+/** One board as this member sees it, its emails counted. */
+export const boardSeenBy = async (db: Sql, actor: Actor, row: BoardRow): Promise<Board> => boardShowing(actor, row, await countMeeting(db, actor, conditionsOf(filterOf(row), 3)));

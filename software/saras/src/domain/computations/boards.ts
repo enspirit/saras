@@ -97,3 +97,13 @@ export function conditionsOf(filter: BoardFilter, first: number): Conditions {
   if (filter.attachment !== undefined) sql.push(filter.attachment ? "e.attachments_json <> '[]'" : "e.attachments_json = '[]'");
   return { sql, params: parts.map(([, param]) => param) };
 }
+
+/** The conditions of several filters, to be met in one statement: the parameters of each are numbered after those of the one before, from `first`. */
+export function conditionsOfEach(filters: BoardFilter[], first: number): Conditions[] {
+  let next = first;
+  return filters.map((filter) => {
+    const conditions = conditionsOf(filter, next);
+    next += conditions.params.length;
+    return conditions;
+  });
+}

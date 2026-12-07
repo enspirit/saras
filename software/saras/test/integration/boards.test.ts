@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { BoardFilter } from '../../shared/board.ts';
-import { boardsArranged, conditionsOf, filterKept, managesBoard, mayShare } from '../../src/domain/computations/boards.ts';
+import { boardsArranged, conditionsOf, conditionsOfEach, filterKept, managesBoard, mayShare } from '../../src/domain/computations/boards.ts';
 import type { Verdict } from '../../src/domain/refusal.ts';
 import type { Actor } from '../../src/domain/world.ts';
 import { createClient, join } from '../support/client.ts';
@@ -56,6 +56,16 @@ test('what an email must not be is the same condition, not true: after the other
     `e.attachments_json <> '[]'`,
   ]);
   assert.deepEqual(conditionsOf({ except: {} }, 3), { sql: [], params: [] });
+});
+
+test('the conditions of several filters are numbered one after the other, to be met in one statement', () => {
+  const each = conditionsOfEach([{ from: 'a', keywords: 'b c' }, {}, { attachment: true }, { mailbox: [3], except: { from: 'd' } }], 3);
+  assert.deepEqual(each.map(({ params }) => params), [['%a%', '%b%', '%c%'], [], [], [[3], '%d%']]);
+  assert.match(each[0]!.sql[2]!, /ILIKE \$5 /);
+  assert.deepEqual(each[1], { sql: [], params: [] });
+  assert.deepEqual(each[2]!.sql, [`e.attachments_json <> '[]'`]);
+  assert.deepEqual(each[3]!.sql, ['e.account_id = ANY($6)', '((e.from_name ILIKE $7 OR e.from_addr ILIKE $7)) IS NOT TRUE'], 'after the three of the first: the others have none');
+  assert.deepEqual(conditionsOfEach([], 3), []);
 });
 
 test('boards come in the order given; those not named after, as they were; what one does not see has no place', () => {
@@ -113,6 +123,12 @@ test('a condition is said the other way round: the sender is not, the keywords d
   assert.deepEqual([await board({ attributes: { [topic]: ['1'] } }), await board({ except: { attributes: { [topic]: ['1'] } } })], [0, 4], 'an email without a value for an attribute is not that value');
   const kept = (await alice('GET', '/boards')).body.at(-1);
   assert.deepEqual(kept.filter, { except: { attributes: { [topic]: ['1'] } } }, 'a board keeps what it leaves out');
+});
+
+test('the list counts the emails of each board as the board itself does, however many boards and conditions', async () => {
+  const listed: { id: number; count: number }[] = (await alice('GET', '/boards')).body;
+  assert.ok(listed.length > 15 && new Set(listed.map((board) => board.count)).size > 3, 'boards of every kind, showing different numbers');
+  for (const { id, count } of listed) assert.equal(count, (await alice('GET', `/boards/${id}/emails`)).body.board.count, `board ${id}`);
 });
 
 test('a personal board is its owner\'s alone; an administrator shares one with every member', async () => {
