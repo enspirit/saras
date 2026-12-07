@@ -23,6 +23,9 @@ export const me = (): Profile => session.me as Profile;
 
 export const isAdmin = (): boolean => session.me?.role === 'admin';
 
+/** Whether the person operates the installation: the administration page is theirs. The server decides again on every call. */
+export const isOperator = (): boolean => session.me?.operator === true;
+
 /** Whether the path still has to ask for the AI's key: no key is available, and this person may give the organisation's. */
 export const needsKey = (): boolean => isAdmin() && !me().hasKey;
 

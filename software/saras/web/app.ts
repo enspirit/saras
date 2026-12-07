@@ -29,7 +29,8 @@ import { screenIsBlank, showScreen } from './pages/screen.ts';
 import { settingsPage } from './pages/settings.ts';
 import { morePage } from './pages/shell.ts';
 import { signingInPage } from './pages/signing-in.ts';
-import { isAdmin, needsKey, refreshAttributes, refreshBoards, refreshMe, session } from './session.ts';
+import { administrationPage } from './pages/administration.ts';
+import { isAdmin, isOperator, needsKey, refreshAttributes, refreshBoards, refreshMe, session } from './session.ts';
 import { loadBrand } from './ui/brand.ts';
 import { Loading } from './ui/molecules/loading.ts';
 
@@ -85,6 +86,7 @@ function showPageOfAddress(): void {
   if (box) void emailsPage(box, r.id, r.query.get('search') ?? '');
   else if (r.page === 'prompts' && isAdmin()) void promptsPage(r.part === 'new' ? 'new' : r.id);
   else if (r.page === 'members' && isAdmin()) void membersPage();
+  else if (r.page === 'admin' && isOperator()) void administrationPage();
   else if (r.page === 'mailboxes') void mailboxesPage(r.part, r.id, r.query.get('error'), r.query.get('detail') ?? '');
   else if (r.page === 'settings') void settingsPage(r.part);
   else if (r.page === 'boards') showBoards(r.part, r.id, r.query);

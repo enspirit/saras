@@ -1,0 +1,14 @@
+/* ---- Stat: key figures, a row of tiles ---- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.stat__label { font-size: var(--text-sm); color: var(--color-text-muted); }
+.stat__value { font-size: var(--text-2xl); font-weight: 600; line-height: 1.1; }
+.stat__detail { font-size: var(--text-xs); color: var(--color-text-muted); }
