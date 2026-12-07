@@ -94,6 +94,12 @@ backgrounds:
       user of the same server, whom it does not know: what Bureau Sud holds under
       the address is not the mailbox the stack opens to `testuser`.
 
+  - name: test/operated
+    description: >-
+      The same as `test/base`, and otto, Bureau Sud's only member, is an
+      operator of the installation: marked so in the database, which no route
+      tells. The figures of the administration page are told to him alone.
+
   - name: test/in-several
     description: >-
       The same as `test/base`, with people who are of both organisations: milo

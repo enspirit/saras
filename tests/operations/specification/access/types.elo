@@ -133,6 +133,7 @@ Profile = {
   signature: String,
   model: String,
   hasKey: Bool,
+  operator: Bool,
   oauth: { google: Bool, microsoft: Bool },
   privacy: .,
   retentionDays: Int

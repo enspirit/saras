@@ -11,6 +11,7 @@
   "auth": {
     "signedOut": "Non connecté.",
     "adminOnly": "Réservé aux administrateurs.",
+    "operatorOnly": "Réservé aux opérateurs de cette installation.",
     "softwareOnly": "Réservé au logiciel de ce serveur.",
     "invalidCredentials": "Email ou mot de passe incorrect.",
     "invalidEmail": "Adresse email invalide.",

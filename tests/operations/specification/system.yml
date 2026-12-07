@@ -130,3 +130,9 @@ modules:
   - name: settings
     description: >-
       A member's own settings and their organisation's, as each is chosen.
+
+  - name: administration
+    description: >-
+      The figures of the whole installation, for its operators: each
+      organisation and each membership, and the headline figures, none of an
+      address nor of a mail.

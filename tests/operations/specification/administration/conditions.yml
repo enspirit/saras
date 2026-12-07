@@ -1,0 +1,5 @@
+# What the administration page says in the same words.
+
+- description: the requester is an operator
+  formaldef: isOperator
+  violated: as member -> 403 auth.operatorOnly

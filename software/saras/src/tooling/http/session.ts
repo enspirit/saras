@@ -41,3 +41,6 @@ export const membersOnly = ({ db }: World): RequestHandler => async (req, _res, 
 };
 
 export const administratorsOnly: RequestHandler = (req, _res, next) => next(req.membership.role === 'admin' ? undefined : new Refusal('forbidden', 'auth.adminOnly'));
+
+/** Lets through the operators of the installation only: a person marked so in the database, whatever their role in their organisation. */
+export const operatorsOnly: RequestHandler = (req, _res, next) => next(req.user.operator ? undefined : new Refusal('forbidden', 'auth.operatorOnly'));

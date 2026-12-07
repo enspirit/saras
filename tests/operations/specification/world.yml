@@ -39,6 +39,13 @@ actors:
     is: Administrator
     with: { email: otto@bureau.example, password: a-password-for-the-tests, session: the-session-of-otto }
 
+  # Marked in the database as an operator of the installation (`test/operated`): Otto, who is
+  # nothing else but Bureau Sud's administrator. Where a Background does not mark him, he is refused.
+  - name: operator
+    description: Otto again, an operator of the installation, where a Background marks him.
+    is: Operator
+    with: { email: otto@bureau.example, password: a-password-for-the-tests, session: the-session-of-otto }
+
   # The same people on another browser, where each signed in with their password: a session of
   # its own, which an operation of the first browser closes or leaves open.
   - name: adminElsewhere
