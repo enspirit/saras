@@ -1,5 +1,6 @@
 // The second factor: where the installation requires one, nobody gets a session on a password alone.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { authenticatorUri, base32, codeAt, codeGiven, fromBase32, stepAt, stepMatching, withoutRecoveryCode } from '../../src/domain/computations/second-factor.ts';
 import { createClient } from '../support/client.ts';
@@ -122,4 +123,12 @@ test('two requests at once with the same recovery code: one is let in, the other
   await alice('POST', '/auth/logout');
   await alice('POST', '/auth/login', { email: 'alice@acme.example', password });
   assert.equal((await alice('POST', '/auth/second-factor', { code: recoveryCodes[3] })).status, 200, 'the others are left');
+});
+
+test('the recovery codes are kept as hashes keyed with APP_SECRET, not as plain hashes a database read could test', async () => {
+  const stored = await stack.db.one<{ recovery_codes_json: string }>(`SELECT recovery_codes_json FROM users WHERE email = 'alice@acme.example'`);
+  const hashes: string[] = JSON.parse(stored!.recovery_codes_json);
+  assert.equal(hashes.length, 8 - 4, 'the recovery codes spent so far are gone');
+  const plain = createHash('sha256').update(recoveryCodes[5]!.replace(/-/g, '')).digest('hex');
+  assert.ok(!hashes.includes(plain), 'no plain hash of a code is kept');
 });

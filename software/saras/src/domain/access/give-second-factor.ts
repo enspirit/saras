@@ -9,7 +9,8 @@
 //            the code is the one of the moment for the member's secret, and was not used before
 //            — or it is one of their recovery codes, which is then spent
 //   ReqPost  a wrong code counts as a wrong guess
-//            the recovery codes are told once; only their hashes are kept
+//            the recovery codes are told once; only their keyed hashes are kept (HMAC with APP_SECRET):
+//            the codes given before that were kept as plain hashes, and stay matched until spent
 //            the member's row is locked for the whole of it: two requests at once cannot both
 //            spend a code, nor a recovery code, nor both set the second factor up
 import { randomBytes } from 'node:crypto';
@@ -36,7 +37,7 @@ async function setUp(db: Db, vault: Vault, member: MemberSigningIn, code: string
   const step = stepMatching(vault.open<string>(member.proposed_secret_enc ?? ''), code, Date.now(), 0);
   if (step === null) throw wrongCode();
   const recoveryCodes = newRecoveryCodes();
-  await keepSecondFactor(db, member.id, member.proposed_secret_enc!, recoveryCodes.map((recovery) => tokenHash(codeGiven(recovery))), step);
+  await keepSecondFactor(db, member.id, member.proposed_secret_enc!, recoveryCodes.map((recovery) => vault.mac(codeGiven(recovery))), step);
   return recoveryCodes;
 }
 
@@ -44,7 +45,9 @@ async function setUp(db: Db, vault: Vault, member: MemberSigningIn, code: string
 async function verify(db: Db, vault: Vault, member: UserRow, code: string): Promise<void> {
   const step = stepMatching(vault.open<string>(member.totp_secret_enc!), code, Date.now(), member.totp_last_step);
   if (step !== null) return recordStepUsed(db, member.id, step);
-  const left = withoutRecoveryCode(JSON.parse(member.recovery_codes_json), tokenHash(code));
+  // Codes given before this version are kept as plain hashes until they are spent: both are matched.
+  const hashes: string[] = JSON.parse(member.recovery_codes_json);
+  const left = withoutRecoveryCode(hashes, vault.mac(code)) ?? withoutRecoveryCode(hashes, tokenHash(code));
   if (!left) throw wrongCode();
   await keepRecoveryCodes(db, member.id, left);
 }

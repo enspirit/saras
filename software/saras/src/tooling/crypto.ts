@@ -1,12 +1,16 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
 /** Secret box bound to APP_SECRET: AES-256-GCM, used for every credential stored in the database. */
 export type Vault = ReturnType<typeof createVault>;
+
+/** A keyed fingerprint of a low-entropy secret (a recovery code): it cannot be tested offline without APP_SECRET. */
+const macWith = (macKey: Buffer) => (value: string): string => createHmac('sha256', macKey).update(value).digest('hex');
 
 export function createVault(appSecret: string) {
   // Changing this salt makes every secret already stored unreadable.
   const key = scryptSync(appSecret, 'saras/vault/v1', 32);
   return {
+    mac: macWith(scryptSync(appSecret, 'saras/recovery/v1', 32)),
     seal(value: unknown): string {
       const iv = randomBytes(12);
       const cipher = createCipheriv('aes-256-gcm', key, iv);
