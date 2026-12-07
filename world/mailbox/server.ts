@@ -50,6 +50,10 @@ const smtp = new SMTPServer({
   },
 });
 
+// What the IMAP server writes leaves at once. It answers a command in several small writes, and each would otherwise
+// wait some forty milliseconds for the one before to be acknowledged: a third of a second per conversation with saras.
+imap.server.on('connection', (socket: { setNoDelay(on: boolean): unknown }) => socket.setNoDelay(true));
+
 imap.listen(IMAP_PORT, HOST, () => console.log(`IMAP on ${HOST}:${IMAP_PORT}, ${CLIENTS.length + AUTOMATED.length} sample emails in the inbox`));
 smtp.listen(SMTP_PORT, HOST, () => console.log(`SMTP on ${HOST}:${SMTP_PORT}`));
 
