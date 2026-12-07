@@ -19,6 +19,7 @@ import { signIn } from '../../domain/access/sign-in.ts';
 import { signOut } from '../../domain/access/sign-out.ts';
 import { startOrganization } from '../../domain/access/start-organization.ts';
 import { whatVisitorsAreTold } from '../../domain/observations/profile.ts';
+import { run } from '../../domain/operation.ts';
 import { actorOf, done, originOf } from './route.ts';
 import type { Handle, Http, Route } from './route.ts';
 import { endSession, forgetSignIn, keepSignIn, readCookie, startSession } from './session.ts';
@@ -33,16 +34,16 @@ function admitted(http: Http, res: Response, admission: Admission, status = 200)
   res.status(status).json(told);
 }
 
-const signUp: Handle = async (http, req, res) => admitted(http, res, await createOrganization(http.world, originOf(req), req.body), 201);
+const signUp: Handle = async (http, req, res) => admitted(http, res, await run(http.world, createOrganization, originOf(req), req.body), 201);
 
 const checkInvitationLink: Handle = async ({ world }, req, res) => void res.json(await checkInvitation(world, originOf(req), req.body.token));
 
-const join: Handle = async (http, req, res) => admitted(http, res, await acceptInvitation(http.world, originOf(req), req.body), 201);
+const join: Handle = async (http, req, res) => admitted(http, res, await run(http.world, acceptInvitation, originOf(req), req.body), 201);
 
-const logIn: Handle = async (http, req, res) => admitted(http, res, await signIn(http.world, originOf(req), req.body));
+const logIn: Handle = async (http, req, res) => admitted(http, res, await run(http.world, signIn, originOf(req), req.body));
 
 const secondFactor: Handle = async (http, req, res) => {
-  const { session, recoveryCodes } = await giveSecondFactor(http.world, originOf(req), readCookie(req, 'signin'), req.body.code);
+  const { session, recoveryCodes } = await run(http.world, giveSecondFactor, originOf(req), readCookie(req, 'signin'), req.body.code);
   forgetSignIn(http, res);
   startSession(http, res, session);
   res.json({ ok: true, recoveryCodes } satisfies Admitted);
@@ -56,51 +57,51 @@ const askPasswordReset: Handle = async ({ world }, req, res) => {
 const checkResetLink: Handle = async ({ world }, req, res) => void res.json(await checkPasswordReset(world, originOf(req), req.body.token));
 
 const chooseNewPassword: Handle = async ({ world }, req, res) => {
-  await resetPassword(world, originOf(req), req.body);
+  await run(world, resetPassword, originOf(req), req.body);
   done(res);
 };
 
 const logOut: Handle = async (http, req, res) => {
-  await signOut(http.world, req.user.sid);
+  await run(http.world, signOut, req.user.sid);
   endSession(http, res);
   done(res);
 };
 
 const newPassword: Handle = async ({ world }, req, res) => {
-  await changePassword(world, originOf(req), actorOf(req), req.user.sid, req.body);
+  await run(world, changePassword, originOf(req), actorOf(req), req.user.sid, req.body);
   done(res);
 };
 
 const leave: Handle = async (http, req, res) => {
-  await deleteOwnAccount(http.world, originOf(req), actorOf(req), req.body);
+  await run(http.world, deleteOwnAccount, originOf(req), actorOf(req), req.body);
   endSession(http, res);
   done(res);
 };
 
 const dissolve: Handle = async (http, req, res) => {
-  await deleteOrganization(http.world, originOf(req), actorOf(req), req.body);
+  await run(http.world, deleteOrganization, originOf(req), actorOf(req), req.body);
   endSession(http, res);
   done(res);
 };
 
 // What a person does of their memberships: each is given as the specification says, and acts on the session that asks.
 const joinWithAccount: Handle<{ token: string }> = async ({ world }, req, res, { token }) => {
-  await joinOrganization(world, originOf(req), actorOf(req), req.user.sid, token);
+  await run(world, joinOrganization, originOf(req), actorOf(req), req.user.sid, token);
   res.status(201).json({ ok: true });
 };
 
 const start: Handle<{ name?: string }> = async ({ world }, req, res, { name }) => {
-  await startOrganization(world, actorOf(req), req.user.sid, name);
+  await run(world, startOrganization, actorOf(req), req.user.sid, name);
   res.status(201).json({ ok: true });
 };
 
 const choose: Handle<{ id: number }> = async ({ world }, req, res, { id }) => {
-  await chooseOrganization(world, actorOf(req), req.user.sid, id);
+  await run(world, chooseOrganization, actorOf(req), req.user.sid, id);
   done(res);
 };
 
 const leaveOne: Handle<{ password?: string }> = async ({ world }, req, res, given) => {
-  await leaveOrganization(world, originOf(req), actorOf(req), req.user.sid, given);
+  await run(world, leaveOrganization, originOf(req), actorOf(req), req.user.sid, given);
   done(res);
 };
 

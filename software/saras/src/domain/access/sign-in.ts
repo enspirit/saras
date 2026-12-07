@@ -7,17 +7,19 @@
 //   ReqPost  a refusal does not say which of the two was wrong, and counts as a wrong guess
 import { verifyPassword } from '../../tooling/crypto.ts';
 import { addressGiven } from '../computations/given.ts';
+import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';
 import { memberByAddress } from '../state/members.ts';
-import type { World } from '../world.ts';
 import { admit } from './admit.ts';
 import type { Admission } from './admit.ts';
 import { withGuessingBrake } from './guessing-brake.ts';
 
-export function signIn(world: World, origin: string, given: { email?: unknown; password?: unknown }): Promise<Admission> {
-  return withGuessingBrake(world, origin, async () => {
-    const member = await memberByAddress(world.db, addressGiven(given.email));
-    if (!member || !verifyPassword(String(given.password || ''), member.password_hash)) throw new Refusal('unauthenticated', 'auth.invalidCredentials');
-    return admit(world, member.id);
-  });
-}
+export const signIn = operation({
+  name: 'SignIn',
+  call: (world, origin: string, given: { email?: unknown; password?: unknown }): Promise<Admission> =>
+    withGuessingBrake(world, origin, async () => {
+      const member = await memberByAddress(world.db, addressGiven(given.email));
+      if (!member || !verifyPassword(String(given.password || ''), member.password_hash)) throw new Refusal('unauthenticated', 'auth.invalidCredentials');
+      return admit(world, member.id);
+    }),
+});

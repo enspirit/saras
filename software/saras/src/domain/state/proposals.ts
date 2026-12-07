@@ -1,13 +1,13 @@
 // State: the proposals the AI wrote, and the replies handed to mailboxes.
-import type { Db } from '../../tooling/db.ts';
+import type { Db, Sql } from '../../tooling/db.ts';
 import type { AssistAction, DraftRow, ReplyMode } from '../model/reply.ts';
 
 /** The proposal with this number, when it is one of this email's. */
-export const proposalOf = (db: Db, emailId: number, id: number): Promise<DraftRow | undefined> =>
+export const proposalOf = (db: Sql, emailId: number, id: number): Promise<DraftRow | undefined> =>
   db.one<DraftRow>('SELECT * FROM drafts WHERE id = $1 AND email_id = $2', [id, emailId]);
 
 /** Keeps a proposal; returns its number. */
-export async function keepProposal(db: Db, proposal: { emailId: number; action: AssistAction; promptId: number | null; model: string; html: string }): Promise<number> {
+export async function keepProposal(db: Sql, proposal: { emailId: number; action: AssistAction; promptId: number | null; model: string; html: string }): Promise<number> {
   const created = await db.one<{ id: number }>('INSERT INTO drafts (email_id, action, prompt_id, model, ai_text) VALUES ($1, $2, $3, $4, $5) RETURNING id', [
     proposal.emailId,
     proposal.action,

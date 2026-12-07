@@ -10,7 +10,9 @@ import { errorMessage } from './tooling/errors.ts';
 import { log, startLogging } from './tooling/log.ts';
 import { createOpenRouter } from './tooling/llm/openrouter.ts';
 import { createMailService } from './tooling/mail/mail-service.ts';
+import { createPostman } from './tooling/postman.ts';
 import { createSync } from './domain/mailboxes/fetch-mailbox.ts';
+import { createWorld } from './domain/world.ts';
 
 loadDotEnv();
 startLogging();
@@ -62,18 +64,20 @@ const vault = createVault(config.appSecret);
 const mail = createMailService({ db, vault, config });
 const llm = createOpenRouter({ baseUrl: config.openrouter.baseUrl });
 const sync = createSync({ db, mail, config, llm, vault });
+/** What the operations act in: the routes run them there, and the clock its jobs. */
+const world = createWorld({ db, mail, llm, vault, config }, sync, createPostman(config));
 /** What a server says of itself when it starts. */
 const running = { database, roles: Object.keys(roles).filter((role) => roles[role as keyof typeof roles]), logLevel: config.logLevel, node: process.version };
 
 if (roles.web) {
-  createApp({ config, db, vault, mail, llm, sync }).listen(config.port, () => {
+  createApp(world).listen(config.port, () => {
     log.info('saras listening', { ...running, port: config.port, baseUrl: config.baseUrl, llm: 'OpenRouter in ZDR mode', model: config.openrouter.model });
   });
 }
 
 /** What the backend owes on its own, the ReqTrig of each operation: run by one server at a time, however many keep the clock. */
 if (roles.clock) {
-  startClock(db, tasksOf({ db, config, fetching: sync }).filter((task) => task.everySeconds > 0));
+  startClock(db, tasksOf(world).filter((task) => task.everySeconds > 0));
   if (!roles.web) log.info('saras keeping the clock, and answering nothing', running);
 }
 

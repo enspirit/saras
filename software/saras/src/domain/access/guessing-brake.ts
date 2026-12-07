@@ -6,9 +6,9 @@
 import { isLockedOut } from '../computations/access.ts';
 import { Refusal } from '../refusal.ts';
 import { countWrongGuess } from '../state/sessions.ts';
-import type { World } from '../world.ts';
+import type { Transacted } from '../world.ts';
 
-export async function withGuessingBrake<T>({ attempts }: World, origin: string, operation: () => Promise<T>): Promise<T> {
+export async function withGuessingBrake<T>({ attempts }: Pick<Transacted, 'attempts'>, origin: string, operation: () => Promise<T>): Promise<T> {
   const now = Date.now();
   const seen = attempts.get(origin);
   if (isLockedOut(seen, now)) throw new Refusal('tooMany', 'request.tooManyAttempts');

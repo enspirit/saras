@@ -3,6 +3,7 @@
 import { createAttribute } from '../../domain/attributes/create-attribute.ts';
 import { deleteAttribute } from '../../domain/attributes/delete-attribute.ts';
 import { editAttribute } from '../../domain/attributes/edit-attribute.ts';
+import { run } from '../../domain/operation.ts';
 import { setEmailAttribute } from '../../domain/sorting/set-email-attribute.ts';
 import { setAttributeOfSelection } from '../../domain/sorting/set-attribute-of-selection.ts';
 import { SKILL_NAME, ruleWritingSkill } from '../../domain/computations/rule-writing-skill.ts';
@@ -15,12 +16,12 @@ import type { Handle, Route } from './route.ts';
 
 const list: Handle = async ({ world }, req, res) => void res.json(await attributesOf(world.db, req.org));
 
-const create: Handle = async ({ world }, req, res) => void res.status(201).json(await createAttribute(world, actorOf(req), req.body));
+const create: Handle = async ({ world }, req, res) => void res.status(201).json(await run(world, createAttribute, actorOf(req), req.body));
 
-const edit: Handle = async ({ world }, req, res) => void res.json(await editAttribute(world, actorOf(req), req.params.key, req.body));
+const edit: Handle = async ({ world }, req, res) => void res.json(await run(world, editAttribute, actorOf(req), req.params.key, req.body));
 
 const remove: Handle = async ({ world }, req, res) => {
-  await deleteAttribute(world, actorOf(req), req.params.key);
+  await run(world, deleteAttribute, actorOf(req), req.params.key);
   done(res);
 };
 
@@ -28,7 +29,7 @@ const tryIt: Handle = async ({ world }, req, res) => void res.json(await tryRule
 
 const check: Handle = async (_, req, res) => void res.json(checkRule(req.body));
 
-const sortAgain: Handle = async ({ world }, req, res) => void res.json(await sortAgainByRule(world, actorOf(req), req.params.key));
+const sortAgain: Handle = async ({ world }, req, res) => void res.json(await run(world, sortAgainByRule, actorOf(req), req.params.key));
 
 /** The skill an AI agent is handed to write a rule: a folder with its one file, as an archive to download. For one attribute, it names it and its values. */
 const skill: Handle = async ({ world }, req, res) => {
@@ -38,10 +39,10 @@ const skill: Handle = async ({ world }, req, res) => {
 };
 
 const setOnSelection: Handle = async ({ world }, req, res) =>
-  void res.json(await setAttributeOfSelection(world, actorOf(req), req.body.selection, req.params.key, req.body.value));
+  void res.json(await run(world, setAttributeOfSelection, actorOf(req), req.body.selection, req.params.key, req.body.value));
 
 const setOnEmail: Handle = async ({ world }, req, res) => {
-  await setEmailAttribute(world, actorOf(req), req.params.id, req.params.key, req.body.value);
+  await run(world, setEmailAttribute, actorOf(req), req.params.id, req.params.key, req.body.value);
   done(res);
 };
 

@@ -9,13 +9,17 @@
 import type { Board, BoardGiven } from '../../../shared/board.ts';
 import { boardKept, mayManageBoard, mayShare } from '../computations/boards.ts';
 import { boardSeenBy } from '../observations/boards.ts';
+import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { boardFor, changeBoard } from '../state/boards.ts';
-import type { Actor, World } from '../world.ts';
+import type { Actor } from '../world.ts';
 
-export async function editBoard({ db }: World, actor: Actor, boardId: number, given: BoardGiven): Promise<Board> {
-  const kept = await boardFor(db, actor, boardId);
-  accepted(mayManageBoard(actor, kept));
-  accepted(mayShare(actor, given.shared));
-  return boardSeenBy(db, actor, await changeBoard(db, kept.id, boardKept(given)));
-}
+export const editBoard = operation({
+  name: 'EditBoard',
+  call: async ({ db }, actor: Actor, boardId: number, given: BoardGiven): Promise<Board> => {
+    const kept = await boardFor(db, actor, boardId);
+    accepted(mayManageBoard(actor, kept));
+    accepted(mayShare(actor, given.shared));
+    return boardSeenBy(db, actor, await changeBoard(db, kept.id, boardKept(given)));
+  },
+});

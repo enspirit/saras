@@ -1,6 +1,6 @@
 // Observation: the prompts of an organisation, as each kind of member sees them.
 import type { Correction, Prompt, ReadyMadePrompt } from '../../../shared/prompt.ts';
-import type { Db } from '../../tooling/db.ts';
+import type { Sql } from '../../tooling/db.ts';
 import { defaultPrompts } from '../prompts/ready-made-prompts.ts';
 import { promptOf } from '../state/prompts.ts';
 import type { Actor } from '../world.ts';
@@ -9,10 +9,10 @@ import type { Actor } from '../world.ts';
 type Kept = Omit<Prompt, 'affinity'> & { affinity_json: string };
 
 /** Members pick a prompt by name and purpose; its instructions stay with the administrators. */
-const asMembersSeeThem = (db: Db, organizationId: number): Promise<Kept[]> => db.query<Kept>('SELECT id, name, description, affinity_json FROM prompts WHERE org_id = $1 ORDER BY id', [organizationId]);
+const asMembersSeeThem = (db: Sql, organizationId: number): Promise<Kept[]> => db.query<Kept>('SELECT id, name, description, affinity_json FROM prompts WHERE org_id = $1 ORDER BY id', [organizationId]);
 
 /** Administrators also see the instructions, and how often each prompt was used and its proposal edited. */
-const asAdministratorsSeeThem = (db: Db, organizationId: number): Promise<Kept[]> =>
+const asAdministratorsSeeThem = (db: Sql, organizationId: number): Promise<Kept[]> =>
   db.query<Kept>(
     `SELECT p.id, p.name, p.description, p.affinity_json, p.system_prompt AS "systemPrompt",
             (SELECT count(*)::int FROM replies r WHERE r.prompt_id = p.id) AS used,
@@ -21,19 +21,19 @@ const asAdministratorsSeeThem = (db: Db, organizationId: number): Promise<Kept[]
     [organizationId],
   );
 
-export async function promptsFor(db: Db, { membership, organization }: Actor): Promise<Prompt[]> {
+export async function promptsFor(db: Sql, { membership, organization }: Actor): Promise<Prompt[]> {
   const kept = await (membership.role === 'admin' ? asAdministratorsSeeThem(db, organization.id) : asMembersSeeThem(db, organization.id));
   return kept.map(({ affinity_json, ...prompt }) => ({ ...prompt, affinity: JSON.parse(affinity_json) }));
 }
 
 /** Ready-made prompts the organisation does not have yet, in the administrator's language. */
-export async function readyMadePromptsLeft(db: Db, { member, organization }: Actor): Promise<ReadyMadePrompt[]> {
+export async function readyMadePromptsLeft(db: Sql, { member, organization }: Actor): Promise<ReadyMadePrompt[]> {
   const taken = new Set((await db.query<{ name: string }>('SELECT name FROM prompts WHERE org_id = $1', [organization.id])).map((p) => p.name));
   return defaultPrompts(member.language).filter((p) => !taken.has(p.name));
 }
 
 /** Every member's corrections on a prompt, the raw material to improve it: the last fifty. */
-export async function correctionsOn(db: Db, { organization }: Actor, promptId: unknown): Promise<Correction[]> {
+export async function correctionsOn(db: Sql, { organization }: Actor, promptId: unknown): Promise<Correction[]> {
   const prompt = await promptOf(db, organization.id, promptId);
   const corrections = await db.query<Omit<Correction, 'at'> & { at: Date }>(
     `SELECT r.change_reason AS reason, u.email AS "user", u.name AS "userName", r.sent_at AS at

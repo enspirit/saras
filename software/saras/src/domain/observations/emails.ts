@@ -3,7 +3,7 @@ import type { ValueOfEmail } from '../../../shared/attribute.ts';
 import { bestPrompt, valuesOf } from '../computations/prompt-affinity.ts';
 import { promptsWithAffinity } from '../state/prompts.ts';
 import type { Config } from '../../tooling/config.ts';
-import type { Db } from '../../tooling/db.ts';
+import type { Sql } from '../../tooling/db.ts';
 import { holdsHostedImages, receivedDocument } from '../../tooling/received-html.ts';
 import { readReason } from '../../tooling/messages.ts';
 import type { EmailStatus, EmailSummary, EmailWithItsReply, EmailsOfBox, View } from '../../../shared/email.ts';
@@ -32,7 +32,7 @@ const snippetOf = (n: number | null): string =>
   n === null ? 'substr(e.body_text, 1, 160)' : `substr(e.body_text, greatest(1, strpos(lower(e.body_text), lower($${n})) - 40), 160)`;
 
 /** The 200 most recent emails a member may see that meet these conditions, whose parameters are numbered from $3; their snippet around `around`, when said. */
-export async function emailSummaries(db: Db, { member, organization }: Actor, { sql, params }: Conditions, around = ''): Promise<EmailSummary[]> {
+export async function emailSummaries(db: Sql, { member, organization }: Actor, { sql, params }: Conditions, around = ''): Promise<EmailSummary[]> {
   const emails = await db.query<Omit<EmailSummary, 'date' | 'attributes'> & { date: Date; attributesJson: string }>(
     `SELECT e.id, e.from_name AS "fromName", e.from_addr AS "fromAddr", e.subject, e.date, e.status,
             e.triage_source AS "triageSource", ${snippetOf(around ? 3 + params.length : null)} AS snippet, a.email AS mailbox, a.shared, e.attributes_json AS "attributesJson",
@@ -44,15 +44,15 @@ export async function emailSummaries(db: Db, { member, organization }: Actor, { 
   return emails.map(({ attributesJson, ...email }) => ({ ...email, date: email.date.toISOString(), attributes: JSON.parse(attributesJson) }));
 }
 
-const perStatus = (db: Db, { member, organization }: Actor): Promise<{ status: EmailStatus; n: number }[]> =>
+const perStatus = (db: Sql, { member, organization }: Actor): Promise<{ status: EmailStatus; n: number }[]> =>
   db.query(`SELECT e.status, count(*)::int AS n FROM emails e JOIN accounts a ON a.id = e.account_id WHERE ${mayUse('$1', '$2')} GROUP BY e.status`, [organization.id, member.id]);
 
 /** The 200 most recent emails of a view, their snippets around the first word searched. */
-export const emailsOfView = async (db: Db, actor: Actor, view: View): Promise<EmailSummary[]> =>
+export const emailsOfView = async (db: Sql, actor: Actor, view: View): Promise<EmailSummary[]> =>
   emailSummaries(db, actor, await viewConditions(db, actor, view), wordsOf(view.search ?? '')[0]);
 
 /** The 200 most recent emails of a box (or of every box), as searched, with how many each box holds. */
-export const emailsOfBox = async (db: Db, actor: Actor, box: unknown, search: unknown): Promise<EmailsOfBox> => ({
+export const emailsOfBox = async (db: Sql, actor: Actor, box: unknown, search: unknown): Promise<EmailsOfBox> => ({
   emails: await emailsOfView(db, actor, viewGiven({ box, search })),
   counts: countsPerBox(await perStatus(db, actor)),
 });
@@ -61,13 +61,13 @@ export const emailsOfBox = async (db: Db, actor: Actor, box: unknown, search: un
 type ReplyKept = Omit<Reply, 'to' | 'cc' | 'sentAt'> & { toJson: string; ccJson: string; sentAt: Date };
 
 /** The latest proposal, to resume where the member left off. */
-async function latestProposal(db: Db, emailId: number): Promise<Proposal | null> {
+async function latestProposal(db: Sql, emailId: number): Promise<Proposal | null> {
   const draft = await db.one<DraftRow>('SELECT * FROM drafts WHERE email_id = $1 ORDER BY id DESC LIMIT 1', [emailId]);
   return draft ? { id: draft.id, action: draft.action ?? 'prompt', promptId: draft.prompt_id, model: draft.model, html: proposalHtml(draft) } : null;
 }
 
 /** What was last handed to the mailbox for this email, and by whom. */
-async function latestReply(db: Db, emailId: number): Promise<Reply | null> {
+async function latestReply(db: Sql, emailId: number): Promise<Reply | null> {
   const reply = await db.one<ReplyKept>(
     `SELECT r.final_text AS "finalText", r.final_html AS "finalHtml", r.was_edited AS "wasEdited", r.change_reason AS "changeReason", r.mode, r.to_json AS "toJson", r.cc_json AS "ccJson",
             r.sent_at AS "sentAt", u.email AS by, u.name AS "byName"
@@ -89,14 +89,14 @@ const shownAs = (row: OwnedEmailRow, { retentionDays }: Pick<Config, 'retentionD
 });
 
 /** The HTML of an email, rebuilt as a document to show in a frame. Not found for an email that has none. */
-export async function emailAsDocument(db: Db, actor: Actor, id: unknown): Promise<string> {
+export async function emailAsDocument(db: Sql, actor: Actor, id: unknown): Promise<string> {
   const row = await emailFor(db, actor, id);
   if (!row.body_html) throw new Refusal('notFound', 'emails.notFound');
   return receivedDocument(row.body_html);
 }
 
 /** One email as its reader sees it: its content, why it was sorted so, who a reply would go to, its proposal and its reply. */
-export async function emailWithItsReply(db: Db, actor: Actor, id: unknown, config: Pick<Config, 'retentionDays'>): Promise<EmailWithItsReply> {
+export async function emailWithItsReply(db: Sql, actor: Actor, id: unknown, config: Pick<Config, 'retentionDays'>): Promise<EmailWithItsReply> {
   const row = await emailFor(db, actor, id);
   // The HTML is not part of the answer: it is a document of its own.
   const { bodyHtml: _html, ...email } = rowToEmail(row);

@@ -8,11 +8,12 @@
 //   ReqPost  a value set by hand is not overwritten by later sorting
 import { STATUS } from '../../../shared/attribute.ts';
 import type { Attribute } from '../../../shared/attribute.ts';
-import type { Db } from '../../tooling/db.ts';
+import type { Sql } from '../../tooling/db.ts';
+import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';
 import { attributeOf } from '../state/attributes.ts';
 import { emailFor } from '../state/emails.ts';
-import type { Actor, World } from '../world.ts';
+import type { Actor } from '../world.ts';
 
 /** ReqPre: null to take the value away, or one of the attribute's values, by its key. */
 export function valueOf(attribute: Attribute, given: unknown): string | null {
@@ -22,15 +23,18 @@ export function valueOf(attribute: Attribute, given: unknown): string | null {
   return value.key;
 }
 
-const keep = async (db: Db, emailId: number, key: string, value: string): Promise<void> =>
+const keep = async (db: Sql, emailId: number, key: string, value: string): Promise<void> =>
   void (await db.run(`UPDATE emails SET attributes_json = (attributes_json::jsonb || $1::jsonb)::text WHERE id = $2`, [JSON.stringify({ [key]: { value, source: 'user' } }), emailId]));
 
-const forget = async (db: Db, emailId: number, key: string): Promise<void> =>
+const forget = async (db: Sql, emailId: number, key: string): Promise<void> =>
   void (await db.run(`UPDATE emails SET attributes_json = (attributes_json::jsonb - $1)::text WHERE id = $2`, [key, emailId]));
 
-export async function setEmailAttribute({ db }: World, actor: Actor, emailId: unknown, key: unknown, given: unknown): Promise<void> {
-  const email = await emailFor(db, actor, emailId);
-  const attribute = await attributeOf(db, actor.organization, key);
-  const value = valueOf(attribute, given);
-  await (value === null ? forget(db, email.id, attribute.key) : keep(db, email.id, attribute.key, value));
-}
+export const setEmailAttribute = operation({
+  name: 'SetEmailAttribute',
+  call: async ({ db }, actor: Actor, emailId: unknown, key: unknown, given: unknown): Promise<void> => {
+    const email = await emailFor(db, actor, emailId);
+    const attribute = await attributeOf(db, actor.organization, key);
+    const value = valueOf(attribute, given);
+    await (value === null ? forget(db, email.id, attribute.key) : keep(db, email.id, attribute.key, value));
+  },
+});

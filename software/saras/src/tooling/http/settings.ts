@@ -2,6 +2,7 @@
 // domain/settings: each field sent is one of them, applied in the order written here; a field
 // that is refused stops there, and those before it stay applied.
 import { profileOf } from '../../domain/observations/profile.ts';
+import { run } from '../../domain/operation.ts';
 import { chooseLanguage } from '../../domain/settings/choose-language.ts';
 import { chooseWriting } from '../../domain/settings/choose-writing.ts';
 import { renameOrganization } from '../../domain/settings/rename-organization.ts';
@@ -19,20 +20,20 @@ const profile: Handle = async ({ world }, req, res) => void res.json(profileOf(w
 const ownSettings: Handle = async ({ world }, req, res) => {
   const { signature, language, name } = req.body;
   const actor = actorOf(req);
-  if (typeof name === 'string') await setOwnName(world, actor, name);
-  if (typeof language === 'string') await chooseLanguage(world, actor, language);
-  if (typeof signature === 'string') await setSignature(world, actor, signature);
+  if (typeof name === 'string') await run(world, setOwnName, actor, name);
+  if (typeof language === 'string') await run(world, chooseLanguage, actor, language);
+  if (typeof signature === 'string') await run(world, setSignature, actor, signature);
   done(res);
 };
 
 const organizationSettings: Handle = async ({ world }, req, res) => {
   const { name, writing, skipAutomated, model, openrouterKey } = req.body;
   const actor = actorOf(req);
-  if (typeof name === 'string') await renameOrganization(world, actor, name);
-  if (writing !== undefined) await chooseWriting(world, actor, writing);
-  if (typeof skipAutomated === 'boolean') await setAsideAutomatedFirst(world, actor, skipAutomated);
-  if (typeof model === 'string') await setOrganizationModel(world, actor, model);
-  if (typeof openrouterKey === 'string') await setOrganizationKey(world, actor, openrouterKey);
+  if (typeof name === 'string') await run(world, renameOrganization, actor, name);
+  if (writing !== undefined) await run(world, chooseWriting, actor, writing);
+  if (typeof skipAutomated === 'boolean') await run(world, setAsideAutomatedFirst, actor, skipAutomated);
+  if (typeof model === 'string') await run(world, setOrganizationModel, actor, model);
+  if (typeof openrouterKey === 'string') await run(world, setOrganizationKey, actor, openrouterKey);
   done(res);
 };
 

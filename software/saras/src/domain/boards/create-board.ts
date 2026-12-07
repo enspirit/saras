@@ -10,11 +10,15 @@
 import type { Board, BoardGiven } from '../../../shared/board.ts';
 import { boardKept, mayShare } from '../computations/boards.ts';
 import { boardSeenBy } from '../observations/boards.ts';
+import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { addBoard } from '../state/boards.ts';
-import type { Actor, World } from '../world.ts';
+import type { Actor } from '../world.ts';
 
-export async function createBoard({ db }: World, actor: Actor, given: BoardGiven): Promise<Board> {
-  accepted(mayShare(actor, given.shared));
-  return boardSeenBy(db, actor, await addBoard(db, actor, boardKept(given)));
-}
+export const createBoard = operation({
+  name: 'CreateBoard',
+  call: async ({ db }, actor: Actor, given: BoardGiven): Promise<Board> => {
+    accepted(mayShare(actor, given.shared));
+    return boardSeenBy(db, actor, await addBoard(db, actor, boardKept(given)));
+  },
+});

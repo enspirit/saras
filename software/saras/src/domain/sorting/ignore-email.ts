@@ -4,7 +4,11 @@
 //   DomPost  the email is ignored
 //   ReqPre   the member may use the email's mailbox
 //   ReqPost  the verdict is recorded as the member's
-import type { Actor, World } from '../world.ts';
+import { operation } from '../operation.ts';
+import type { Actor } from '../world.ts';
 import { correctSorting } from './correct-sorting.ts';
 
-export const ignoreEmail = (world: World, actor: Actor, emailId: unknown): Promise<void> => correctSorting(world, actor, emailId, 'ignored');
+export const ignoreEmail = operation({
+  name: 'IgnoreEmail',
+  call: (world, actor: Actor, emailId: unknown): Promise<void> => correctSorting(world, actor, emailId, 'ignored'),
+});

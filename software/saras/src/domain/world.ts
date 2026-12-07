@@ -1,7 +1,7 @@
 // What operations act in and on behalf of.
 import type { Config } from '../tooling/config.ts';
 import type { Vault } from '../tooling/crypto.ts';
-import type { Db } from '../tooling/db.ts';
+import type { Db, Sql } from '../tooling/db.ts';
 import type { MailService } from '../tooling/mail/mail-service.ts';
 import type { Postman } from '../tooling/postman.ts';
 import type { Llm } from './model/llm.ts';
@@ -28,6 +28,24 @@ export interface World extends Reach {
   /** The server's own outgoing mail, when it was given one. */
   postman: Postman;
 }
+
+/**
+ * The world as an operation the runner runs in a transaction reaches it (domain/operation.ts):
+ * the state, through that transaction, and nothing outside saras: no mailbox, no LLM, no mail of
+ * the server's own, no fetching.
+ */
+export interface Transacted {
+  db: Sql;
+  vault: Vault;
+  config: Config;
+  attempts: Map<string, Attempts>;
+}
+
+/**
+ * The world as an operation that takes its transactions itself reaches it: all of it, and of the
+ * database what opens a transaction or holds a key. It runs no statement outside one.
+ */
+export type Untransacted = Omit<World, 'db'> & { db: Pick<Db, 'transaction' | 'hold' | 'holdIfFree'> };
 
 export const createWorld = (reach: Reach, fetching: Sync, postman: Postman): World => ({ ...reach, attempts: new Map(), fetching, postman });
 

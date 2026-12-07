@@ -4,11 +4,15 @@
 //   DomPost  the invitation is gone
 //   ReqPre   the member is an administrator
 import { isAdministrator } from '../computations/access.ts';
+import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { forgetInvitationOf } from '../state/invitations.ts';
-import type { Actor, World } from '../world.ts';
+import type { Actor } from '../world.ts';
 
-export async function revokeInvitation({ db }: World, actor: Actor, invitationId: unknown): Promise<void> {
-  accepted(isAdministrator(actor));
-  await forgetInvitationOf(db, actor.organization.id, invitationId);
-}
+export const revokeInvitation = operation({
+  name: 'RevokeInvitation',
+  call: async ({ db }, actor: Actor, invitationId: unknown): Promise<void> => {
+    accepted(isAdministrator(actor));
+    await forgetInvitationOf(db, actor.organization.id, invitationId);
+  },
+});

@@ -13,13 +13,17 @@ import { serverDb } from './db/server.ts';
  *
  * Both speak the same SQL, so there is a single set of migrations and a single set of queries.
  */
-export interface Db {
+/** What a statement is run on: the database, or one transaction of it. */
+export interface Sql {
   /** Rows of a query. Parameters are positional: $1, $2… */
   query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<T[]>;
   /** The first row of a query, if any. */
   one<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<T | undefined>;
   /** Runs a statement and returns the number of rows it affected. */
   run(sql: string, params?: unknown[]): Promise<number>;
+}
+
+export interface Db extends Sql {
   /** Runs `fn` in a transaction: committed when it resolves, rolled back when it throws. */
   transaction<T>(fn: (tx: Db) => Promise<T>): Promise<T>;
   /**

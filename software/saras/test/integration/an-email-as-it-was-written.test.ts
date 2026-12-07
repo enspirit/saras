@@ -2,6 +2,7 @@
 // any host; and its files are opened from the mailbox, where they stay.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
+import { run } from '../../src/domain/operation.ts';
 import { erasePastRetention } from '../../src/domain/retention/erase-past-retention.ts';
 import type { Config } from '../../src/tooling/config.ts';
 import { createClient, join, signUp } from '../support/client.ts';
@@ -104,7 +105,7 @@ test('past its retention, the HTML is erased with the text, and its files are no
   assert.equal((await me('GET', `/emails/${quote}`)).body.attachmentsOpen, false);
   const file = await me('GET', `/emails/${quote}/attachments/0`);
   assert.deepEqual([file.status, file.body.code], [410, 'emails.contentErased']);
-  await erasePastRetention({ db: stack.db, config: { retentionDays: 30 } as Config });
+  await run({ db: stack.db, vault: stack.vault, attempts: new Map(), config: { retentionDays: 30 } as Config }, erasePastRetention);
   const { body } = await me('GET', `/emails/${quote}`);
   assert.deepEqual([body.hasHtml, body.bodyText], [false, '']);
   assert.equal((await me('GET', `/emails/${quote}/html`)).status, 404);

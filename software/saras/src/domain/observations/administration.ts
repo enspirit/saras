@@ -2,12 +2,12 @@
 // administrators of each, and the headline figures. An administrator is read with the address
 // they sign in with; no other member's address is read, and nothing of a mail.
 import type { Administration } from '../../../shared/administration.ts';
-import type { Db } from '../../tooling/db.ts';
+import type { Sql } from '../../tooling/db.ts';
 import { administrationOf } from '../computations/dashboard.ts';
 import type { MembershipRead, OrganizationRead } from '../computations/dashboard.ts';
 
 /** The administration page's figures, as of `now`. */
-export async function administrationFigures(db: Db, now: Date): Promise<Administration> {
+export async function administrationFigures(db: Sql, now: Date): Promise<Administration> {
   const [organizations, memberships, accounts] = await Promise.all([
     db.query<OrganizationRead>(
       `SELECT o.id, o.name, o.created_at AS "createdAt", o.automation AS writing, o.openrouter_key_enc IS NOT NULL AS "hasKey",

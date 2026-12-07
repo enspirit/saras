@@ -13,30 +13,38 @@
 //            longest-standing other administrator
 //            their personal mailboxes go with them, with what was stored from them (the database's doing)
 import { verifyPassword } from '../../tooling/crypto.ts';
-import type { Db } from '../../tooling/db.ts';
+import type { Sql } from '../../tooling/db.ts';
 import { mayLeaveEach } from '../computations/access.ts';
 import type { MembershipRow } from '../model/member.ts';
+import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import { administratorsOf, forgetMember, handOverWhatTheyMade, longestStandingAdministrator, membershipsOf } from '../state/members.ts';
-import type { Actor, World } from '../world.ts';
+import type { Actor } from '../world.ts';
 import { withGuessingBrake } from './guessing-brake.ts';
 
 /** In each of their organisations, what a person made for it passes on; then the person goes. */
-async function leave(tx: Db, memberId: number, memberships: MembershipRow[]): Promise<void> {
+async function leave(db: Sql, memberId: number, memberships: MembershipRow[]): Promise<void> {
   for (const { org_id } of memberships) {
-    const heir = await longestStandingAdministrator(tx, org_id, memberId);
-    if (heir) await handOverWhatTheyMade(tx, org_id, memberId, heir);
+    const heir = await longestStandingAdministrator(db, org_id, memberId);
+    if (heir) await handOverWhatTheyMade(db, org_id, memberId, heir);
   }
-  await forgetMember(tx, memberId);
+  await forgetMember(db, memberId);
 }
 
-export function deleteOwnAccount(world: World, origin: string, { member }: Actor, given: { password?: unknown }): Promise<void> {
-  const { db } = world;
-  return withGuessingBrake(world, origin, async () => {
-    if (!verifyPassword(String(given.password || ''), member.password_hash)) throw new Refusal('unauthenticated', 'auth.wrongPassword');
-    const memberships = await membershipsOf(db, member.id);
-    const theirs = await Promise.all(memberships.map(async ({ role, org_id }) => ({ role, administrators: await administratorsOf(db, org_id) })));
-    accepted(mayLeaveEach(theirs));
-    await db.transaction((tx) => leave(tx, member.id, memberships));
-  });
+/** What a person is in each of their organisations, with how many administrators it has: one after the other, on the one transaction. */
+async function standingIn(db: Sql, memberships: MembershipRow[]): Promise<{ role: MembershipRow['role']; administrators: number }[]> {
+  const theirs = [];
+  for (const { role, org_id } of memberships) theirs.push({ role, administrators: await administratorsOf(db, org_id) });
+  return theirs;
 }
+
+export const deleteOwnAccount = operation({
+  name: 'DeleteOwnAccount',
+  call: (world, origin: string, { member }: Actor, given: { password?: unknown }): Promise<void> =>
+    withGuessingBrake(world, origin, async () => {
+      if (!verifyPassword(String(given.password || ''), member.password_hash)) throw new Refusal('unauthenticated', 'auth.wrongPassword');
+      const memberships = await membershipsOf(world.db, member.id);
+      accepted(mayLeaveEach(await standingIn(world.db, memberships)));
+      await leave(world.db, member.id, memberships);
+    }),
+});

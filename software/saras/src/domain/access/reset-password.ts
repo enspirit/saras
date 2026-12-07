@@ -11,30 +11,31 @@
 import { hashPassword } from '../../tooling/crypto.ts';
 import { isLongEnough } from '../computations/access.ts';
 import type { UserRow } from '../model/member.ts';
+import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import { setPassword } from '../state/members.ts';
 import { forgetPasswordResetsOf, memberResetting } from '../state/password-resets.ts';
 import { closeSessionsOf } from '../state/sessions.ts';
-import type { World } from '../world.ts';
+import type { Transacted } from '../world.ts';
 import { withGuessingBrake } from './guessing-brake.ts';
 
-async function memberOfLink({ db }: World, token: unknown): Promise<UserRow> {
+async function memberOfLink({ db }: Transacted, token: unknown): Promise<UserRow> {
   const member = await memberResetting(db, token);
   if (!member) throw new Refusal('notFound', 'auth.resetInvalid');
   return member;
 }
 
-export const checkPasswordReset = (world: World, origin: string, token: unknown): Promise<{ email: string }> =>
+export const checkPasswordReset = (world: Transacted, origin: string, token: unknown): Promise<{ email: string }> =>
   withGuessingBrake(world, origin, async () => ({ email: (await memberOfLink(world, token)).email }));
 
-export function resetPassword(world: World, origin: string, given: { token?: unknown; password?: unknown }): Promise<void> {
-  return withGuessingBrake(world, origin, async () => {
-    const member = await memberOfLink(world, given.token);
-    const password = accepted(isLongEnough(given.password));
-    await world.db.transaction(async (tx) => {
-      await setPassword(tx, member.id, hashPassword(password));
-      await forgetPasswordResetsOf(tx, member.id);
-      await closeSessionsOf(tx, member.id);
-    });
-  });
-}
+export const resetPassword = operation({
+  name: 'ResetPassword',
+  call: (world, origin: string, given: { token?: unknown; password?: unknown }): Promise<void> =>
+    withGuessingBrake(world, origin, async () => {
+      const member = await memberOfLink(world, given.token);
+      const password = accepted(isLongEnough(given.password));
+      await setPassword(world.db, member.id, hashPassword(password));
+      await forgetPasswordResetsOf(world.db, member.id);
+      await closeSessionsOf(world.db, member.id);
+    }),
+});

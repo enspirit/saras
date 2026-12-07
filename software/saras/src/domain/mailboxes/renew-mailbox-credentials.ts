@@ -18,10 +18,10 @@ import { isRenewedByPassword, mayManage, notLetIn, withNewPassword } from '../co
 import { accepted } from '../refusal.ts';
 import { mailboxFor, renewCredentials } from '../state/mailboxes.ts';
 import type { AccountRow, ImapCredentials, OAuthTokens } from '../model/mailbox.ts';
-import type { Actor, World } from '../world.ts';
+import type { Actor, Transacted, World } from '../world.ts';
 
 /** The mailbox, if the member may renew its access. */
-export async function mailboxToRenew({ db }: World, actor: Actor, mailboxId: unknown): Promise<AccountRow> {
+export async function mailboxToRenew({ db }: Pick<Transacted, 'db'>, actor: Actor, mailboxId: unknown): Promise<AccountRow> {
   const mailbox = await mailboxFor(db, actor, mailboxId);
   accepted(mayManage(actor, mailbox));
   return mailbox;

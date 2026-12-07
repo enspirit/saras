@@ -4,55 +4,55 @@
 // and a person may have several: a person says no organisation (migration 0011).
 import { defaultPrompts } from '../prompts/ready-made-prompts.ts';
 import type { OrganizationOfMine } from '../../../shared/member.ts';
-import type { Db } from '../../tooling/db.ts';
+import type { Sql } from '../../tooling/db.ts';
 import type { MemberRow, MembershipRow, Role, UserRow } from '../model/member.ts';
 import type { OrganizationRow } from '../model/organization.ts';
 import { Refusal } from '../refusal.ts';
 
-export const installationIsEmpty = async (db: Db): Promise<boolean> => !(await db.one('SELECT 1 FROM users LIMIT 1'));
+export const installationIsEmpty = async (db: Sql): Promise<boolean> => !(await db.one('SELECT 1 FROM users LIMIT 1'));
 
-export const addressIsTaken = async (db: Db, address: string): Promise<boolean> => Boolean(await db.one('SELECT 1 FROM users WHERE email = $1', [address]));
+export const addressIsTaken = async (db: Sql, address: string): Promise<boolean> => Boolean(await db.one('SELECT 1 FROM users WHERE email = $1', [address]));
 
-export const memberByAddress = (db: Db, address: string): Promise<UserRow | undefined> => db.one<UserRow>('SELECT * FROM users WHERE email = $1', [address]);
+export const memberByAddress = (db: Sql, address: string): Promise<UserRow | undefined> => db.one<UserRow>('SELECT * FROM users WHERE email = $1', [address]);
 
 /** The member of this organisation with this number, with their role in it; refused as not found otherwise. */
-export async function memberOf(db: Db, organizationId: number, id: unknown): Promise<MemberRow> {
+export async function memberOf(db: Sql, organizationId: number, id: unknown): Promise<MemberRow> {
   const member = await db.one<MemberRow>('SELECT u.*, m.role FROM users u JOIN memberships m ON m.user_id = u.id WHERE u.id = $1 AND m.org_id = $2', [Number(id) || 0, organizationId]);
   if (!member) throw new Refusal('notFound', 'members.notFound');
   return member;
 }
 
-export const organizationById = async (db: Db, id: number): Promise<OrganizationRow> => (await db.one<OrganizationRow>('SELECT * FROM organizations WHERE id = $1', [id]))!;
+export const organizationById = async (db: Sql, id: number): Promise<OrganizationRow> => (await db.one<OrganizationRow>('SELECT * FROM organizations WHERE id = $1', [id]))!;
 
-export const memberById = async (db: Db, id: number): Promise<UserRow> => (await db.one<UserRow>('SELECT * FROM users WHERE id = $1', [id]))!;
+export const memberById = async (db: Sql, id: number): Promise<UserRow> => (await db.one<UserRow>('SELECT * FROM users WHERE id = $1', [id]))!;
 
-export async function administratorsOf(db: Db, organizationId: number): Promise<number> {
+export async function administratorsOf(db: Sql, organizationId: number): Promise<number> {
   const counted = await db.one<{ n: number }>(`SELECT count(*)::int AS n FROM memberships WHERE role = 'admin' AND org_id = $1`, [organizationId]);
   return counted!.n;
 }
 
-export async function addOrganization(db: Db, organization: { name: string; skipAutomated: boolean }): Promise<number> {
+export async function addOrganization(db: Sql, organization: { name: string; skipAutomated: boolean }): Promise<number> {
   const created = await db.one<{ id: number }>('INSERT INTO organizations (name, skip_automated) VALUES ($1, $2) RETURNING id', [organization.name, organization.skipAutomated]);
   return created!.id;
 }
 
 /** That a person is a member of an organisation, with a role; who is one already stays what they are. */
-export const addMembership = async (db: Db, memberId: number, organizationId: number, role: Role): Promise<void> =>
+export const addMembership = async (db: Sql, memberId: number, organizationId: number, role: Role): Promise<void> =>
   void (await db.run('INSERT INTO memberships (user_id, org_id, role) VALUES ($1, $2, $3) ON CONFLICT (user_id, org_id) DO NOTHING', [memberId, organizationId, role]));
 
 /** Whether the person who has this address is a member of this organisation. */
-export const isAMember = async (db: Db, organizationId: number, address: string): Promise<boolean> =>
+export const isAMember = async (db: Sql, organizationId: number, address: string): Promise<boolean> =>
   Boolean(await db.one('SELECT 1 FROM users u JOIN memberships m ON m.user_id = u.id WHERE u.email = $1 AND m.org_id = $2', [address, organizationId]));
 
 /** A person, and their membership of the organisation they are made in: within one transaction, a person being a member of one at least. */
-export async function addMember(db: Db, member: { organizationId: number; address: string; passwordHash: string; role: Role; language: string; name: string }): Promise<number> {
+export async function addMember(db: Sql, member: { organizationId: number; address: string; passwordHash: string; role: Role; language: string; name: string }): Promise<number> {
   const created = await db.one<{ id: number }>('INSERT INTO users (email, password_hash, language, name) VALUES ($1, $2, $3, $4) RETURNING id', [member.address, member.passwordHash, member.language, member.name]);
   await addMembership(db, created!.id, member.organizationId, member.role);
   return created!.id;
 }
 
 /** The prompt an organisation starts with, in its creator's language. */
-export async function addFirstPrompt(db: Db, organizationId: number, memberId: number, language: string): Promise<void> {
+export async function addFirstPrompt(db: Sql, organizationId: number, memberId: number, language: string): Promise<void> {
   // prompts.user_id records who created a prompt. One only, the general case: the others
   // are ready-made prompts the administrators add when they want them.
   for (const p of defaultPrompts(language).slice(0, 1)) {
@@ -61,42 +61,42 @@ export async function addFirstPrompt(db: Db, organizationId: number, memberId: n
 }
 
 /** The organisations a person is a member of, the oldest of their memberships first, each with what they are there. */
-export const organizationsOf = (db: Db, memberId: number): Promise<OrganizationOfMine[]> =>
+export const organizationsOf = (db: Sql, memberId: number): Promise<OrganizationOfMine[]> =>
   db.query<OrganizationOfMine>('SELECT o.id, o.name, m.role FROM memberships m JOIN organizations o ON o.id = m.org_id WHERE m.user_id = $1 ORDER BY m.created_at, m.org_id', [memberId]);
 
 /** The memberships of a person, the oldest first. */
-export const membershipsOf = (db: Db, memberId: number): Promise<MembershipRow[]> =>
+export const membershipsOf = (db: Sql, memberId: number): Promise<MembershipRow[]> =>
   db.query<MembershipRow>('SELECT * FROM memberships WHERE user_id = $1 ORDER BY created_at, org_id', [memberId]);
 
 /** The role of a member in an organisation. */
-export const setRole = async (db: Db, memberId: number, organizationId: number, role: Role): Promise<void> =>
+export const setRole = async (db: Sql, memberId: number, organizationId: number, role: Role): Promise<void> =>
   void (await db.run('UPDATE memberships SET role = $1 WHERE user_id = $2 AND org_id = $3', [role, memberId, organizationId]));
 
-export const setPassword = async (db: Db, memberId: number, passwordHash: string): Promise<void> =>
+export const setPassword = async (db: Sql, memberId: number, passwordHash: string): Promise<void> =>
   void (await db.run('UPDATE users SET password_hash = $1 WHERE id = $2', [passwordHash, memberId]));
 
 /** The administrator who has been one of the organisation's members the longest, this member aside. */
-export async function longestStandingAdministrator(db: Db, organizationId: number, exceptId: number): Promise<number | undefined> {
+export async function longestStandingAdministrator(db: Sql, organizationId: number, exceptId: number): Promise<number | undefined> {
   const found = await db.one<{ id: number }>(`SELECT user_id AS id FROM memberships WHERE org_id = $1 AND role = 'admin' AND user_id <> $2 ORDER BY user_id LIMIT 1`, [organizationId, exceptId]);
   return found?.id;
 }
 
 /** In an organisation, the prompts a member created, the shared mailboxes they connected and the boards they shared pass to another member. */
-export async function handOverWhatTheyMade(db: Db, organizationId: number, fromId: number, toId: number): Promise<void> {
+export async function handOverWhatTheyMade(db: Sql, organizationId: number, fromId: number, toId: number): Promise<void> {
   await db.run('UPDATE prompts SET user_id = $1 WHERE user_id = $2 AND org_id = $3', [toId, fromId, organizationId]);
   await db.run('UPDATE accounts SET user_id = $1 WHERE user_id = $2 AND org_id = $3 AND shared', [toId, fromId, organizationId]);
   await db.run('UPDATE boards SET user_id = $1 WHERE user_id = $2 AND org_id = $3 AND shared', [toId, fromId, organizationId]);
 }
 
 /** Forgets a person; what is theirs alone (memberships, sessions, personal mailboxes and what was kept from them) goes with them. */
-export const forgetMember = async (db: Db, memberId: number): Promise<void> => void (await db.run('DELETE FROM users WHERE id = $1', [memberId]));
+export const forgetMember = async (db: Sql, memberId: number): Promise<void> => void (await db.run('DELETE FROM users WHERE id = $1', [memberId]));
 
 /**
  * Ends a person's membership of an organisation. What was theirs alone there goes with it:
  * their own mailboxes with what was kept from them, their own boards, the sessions that act
  * there. The person goes too when it was their last, and is otherwise the person they were.
  */
-export async function endMembership(db: Db, memberId: number, organizationId: number): Promise<void> {
+export async function endMembership(db: Sql, memberId: number, organizationId: number): Promise<void> {
   for (const theirs of ['accounts', 'boards', 'sessions', 'memberships']) await db.run(`DELETE FROM ${theirs} WHERE user_id = $1 AND org_id = $2`, [memberId, organizationId]);
   if ((await membershipsOf(db, memberId)).length === 0) await forgetMember(db, memberId);
 }
@@ -109,7 +109,7 @@ const ITS_OWN = `SELECT m.user_id FROM memberships m WHERE m.org_id = $1 AND NOT
  * those who are members of nothing else, who go first. `on` is a transaction: nobody is left
  * a member of nothing.
  */
-export async function forgetOrganization(on: Db, organizationId: number): Promise<void> {
+export async function forgetOrganization(on: Sql, organizationId: number): Promise<void> {
   await on.run(`DELETE FROM users WHERE id IN (${ITS_OWN})`, [organizationId]);
   await on.run('DELETE FROM organizations WHERE id = $1', [organizationId]);
 }

@@ -23,6 +23,7 @@ import { PartialGrant, authorizationUrl, exchangeCode, fetchIdentity, isConfigur
 import { answersSignIn, connectsAsShared, isSameMailbox, rememberedSignIn, signInRemembered } from '../computations/mailboxes.ts';
 import type { HostSignIn } from '../computations/mailboxes.ts';
 import { clipped } from '../computations/given.ts';
+import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import { forgetHostSignIn, rememberHostSignIn } from '../state/sessions.ts';
 import type { AccountRow, OAuthKind, OAuthTokens } from '../model/mailbox.ts';
@@ -33,15 +34,17 @@ import { mailboxToRenew, renewWith } from './renew-mailbox-credentials.ts';
 type Fetch = typeof fetch;
 
 /** The address at the host where the member signs in. */
-export async function beginHostSignIn(world: World, actor: Actor, sessionId: string, kind: string, sharedAsked: boolean, renewsAsked: unknown = null): Promise<string> {
-  const { db, config } = world;
-  if (!isOAuthKind(kind) || !isConfigured(config, kind)) throw new Refusal('notFound', 'oauth.notConfigured');
-  const renews = renewsAsked ? (await mailboxToRenew(world, actor, renewsAsked)).id : null;
-  const state = randomToken(24);
-  // Whether a shared mailbox was asked for is kept with the state, on our side of the round trip.
-  await rememberHostSignIn(db, sessionId, rememberedSignIn({ kind, state, shared: connectsAsShared(actor, sharedAsked), renews }));
-  return authorizationUrl(config, kind, state);
-}
+export const beginHostSignIn = operation({
+  name: 'BeginHostSignIn',
+  call: async ({ db, config }, actor: Actor, sessionId: string, kind: string, sharedAsked: boolean, renewsAsked: unknown = null): Promise<string> => {
+    if (!isOAuthKind(kind) || !isConfigured(config, kind)) throw new Refusal('notFound', 'oauth.notConfigured');
+    const renews = renewsAsked ? (await mailboxToRenew({ db }, actor, renewsAsked)).id : null;
+    const state = randomToken(24);
+    // Whether a shared mailbox was asked for is kept with the state, on our side of the round trip.
+    await rememberHostSignIn(db, sessionId, rememberedSignIn({ kind, state, shared: connectsAsShared(actor, sharedAsked), renews }));
+    return authorizationUrl(config, kind, state);
+  },
+});
 
 export interface HostAnswer {
   kind: string;

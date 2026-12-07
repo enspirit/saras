@@ -4,12 +4,8 @@ import type { Express, RequestHandler } from 'express';
 import helmet from 'helmet';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Sync } from '../../domain/mailboxes/fetch-mailbox.ts';
-import { createWorld } from '../../domain/world.ts';
-import type { Reach } from '../../domain/world.ts';
+import type { World } from '../../domain/world.ts';
 import type { Config } from '../config.ts';
-import { createPostman } from '../postman.ts';
-import type { Postman } from '../postman.ts';
 import type { Fetch } from '../fetch.ts';
 import { ACCESS } from './access.ts';
 import { accessLog } from './access-log.ts';
@@ -82,21 +78,15 @@ function serveApi(app: Express, http: Http): void {
   app.use('/api', unknownRoute);
 }
 
-export interface Dependencies extends Reach {
-  sync: Sync;
-  /** The server's own outgoing mail; none is configured from the configuration when it is not given. */
-  postman?: Postman;
-  fetchImpl?: Fetch;
-}
-
-export function createApp({ sync, fetchImpl = fetch, postman, ...reach }: Dependencies): Express {
+/** The application, in the world its operations act in: the one the clock of the same server runs its jobs in. */
+export function createApp(world: World, fetchImpl: Fetch = fetch): Express {
   const app = express();
   app.use(accessLog);
   app.use(nonced);
   app.use(helmet(HEADERS));
   app.set('trust proxy', 1);
-  serveInterface(app, reach.config);
-  serveApi(app, { world: createWorld(reach, sync, postman ?? createPostman(reach.config)), fetchImpl });
+  serveInterface(app, world.config);
+  serveApi(app, { world, fetchImpl });
   app.use(tellRefusal);
   return app;
 }

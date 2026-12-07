@@ -3,7 +3,7 @@
 // member (SEEN_BY_MEMBER); a view's own are numbered from $3.
 import { BOXES } from '../../../shared/email.ts';
 import type { EmailStatus, Selection, View } from '../../../shared/email.ts';
-import type { Db } from '../../tooling/db.ts';
+import type { Sql } from '../../tooling/db.ts';
 import type { BoardFilter } from '../../../shared/board.ts';
 import { conditionsOf } from '../computations/boards.ts';
 import type { Conditions } from '../computations/boards.ts';
@@ -20,13 +20,13 @@ const EVERY_STATUS = Object.values(BOXES).flat() as EmailStatus[];
 const ofBox = (box: View['box']): Conditions => ({ sql: ['e.status = ANY($3)'], params: [box === 'all' ? EVERY_STATUS : statusesOf(box)] });
 
 /** The conditions of a view: of its board, which must be one the member sees, or of its box; then of what is searched. */
-export async function viewConditions(db: Db, actor: Actor, view: View): Promise<Conditions> {
+export async function viewConditions(db: Sql, actor: Actor, view: View): Promise<Conditions> {
   const own = view.board ? conditionsOf(JSON.parse((await boardFor(db, actor, view.board)).filter_json) as BoardFilter, 3) : ofBox(view.box);
   return both(own, searchConditions(view.search ?? '', 3 + own.params.length));
 }
 
 /** The conditions of a selection: the emails ticked, or all of a view. */
-export const selectionConditions = async (db: Db, actor: Actor, selection: Selection): Promise<Conditions> =>
+export const selectionConditions = async (db: Sql, actor: Actor, selection: Selection): Promise<Conditions> =>
   'ids' in selection ? { sql: ['e.id = ANY($3)'], params: [selection.ids] } : viewConditions(db, actor, selection.all);
 
 /** A query naming the emails that meet these conditions among those the member may see: its $1 and $2 are the organisation and the member. */

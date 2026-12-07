@@ -8,6 +8,7 @@ import { removeAdministratorRole } from '../../domain/access/remove-administrato
 import { resetSecondFactor } from '../../domain/access/reset-second-factor.ts';
 import { revokeInvitation } from '../../domain/access/revoke-invitation.ts';
 import { invitationsOf, membersOf } from '../../domain/observations/members.ts';
+import { run } from '../../domain/operation.ts';
 import { Refusal } from '../../domain/refusal.ts';
 import { memberOf } from '../../domain/state/members.ts';
 import { actorOf, done } from './route.ts';
@@ -17,22 +18,22 @@ const list: Handle = async ({ world }, req, res) => void res.json(await membersO
 
 const invitations: Handle = async ({ world }, req, res) => void res.json(await invitationsOf(world.db, req.org.id));
 
-const invite: Handle = async ({ world }, req, res) => void res.status(201).json(await inviteMember(world, actorOf(req), req.body));
+const invite: Handle = async ({ world }, req, res) => void res.status(201).json(await run(world, inviteMember, actorOf(req), req.body));
 
 const revoke: Handle = async ({ world }, req, res) => {
-  await revokeInvitation(world, actorOf(req), req.params.id);
+  await run(world, revokeInvitation, actorOf(req), req.params.id);
   done(res);
 };
 
 const remove: Handle = async ({ world }, req, res) => {
-  await deleteMember(world, actorOf(req), req.params.id);
+  await run(world, deleteMember, actorOf(req), req.params.id);
   done(res);
 };
 
-const resetLink: Handle = async ({ world }, req, res) => void res.status(201).json(await createPasswordResetLink(world, actorOf(req), req.params.id));
+const resetLink: Handle = async ({ world }, req, res) => void res.status(201).json(await run(world, createPasswordResetLink, actorOf(req), req.params.id));
 
 const resetFactor: Handle = async ({ world }, req, res) => {
-  await resetSecondFactor(world, actorOf(req), req.params.id);
+  await run(world, resetSecondFactor, actorOf(req), req.params.id);
   done(res);
 };
 
@@ -46,7 +47,7 @@ const changeRole: Handle = async ({ world }, req, res) => {
     await memberOf(world.db, req.org.id, req.params.id);
     throw new Refusal('invalid', 'members.invalidRole');
   }
-  await change(world, actorOf(req), req.params.id);
+  await run(world, change, actorOf(req), req.params.id);
   done(res);
 };
 

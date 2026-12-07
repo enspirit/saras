@@ -3,6 +3,7 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { createSync } from '../../src/domain/mailboxes/fetch-mailbox.ts';
+import { createWorld } from '../../src/domain/world.ts';
 import { loadConfig } from '../../src/tooling/config.ts';
 import type { Config } from '../../src/tooling/config.ts';
 import { createVault } from '../../src/tooling/crypto.ts';
@@ -50,7 +51,7 @@ async function startApplication(config: Config, db: Db, postman: Postman): Promi
   const mail = createMailService({ db, vault, config });
   const llm = createOpenRouter({ baseUrl: config.openrouter.baseUrl });
   const sync = createSync({ db, mail, config, llm, vault });
-  const http = createApp({ config, db, vault, mail, llm, sync, postman }).listen(0, '127.0.0.1');
+  const http = createApp(createWorld({ config, db, vault, mail, llm }, sync, postman)).listen(0, '127.0.0.1');
   await new Promise<void>((resolve) => http.once('listening', () => resolve()));
   return http;
 }

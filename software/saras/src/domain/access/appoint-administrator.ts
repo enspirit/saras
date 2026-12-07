@@ -3,7 +3,11 @@
 //   DomPre   a member of the organisation
 //   DomPost  the member is an administrator
 //   ReqPre   the member who asks is an administrator
-import type { Actor, World } from '../world.ts';
+import { operation } from '../operation.ts';
+import type { Actor } from '../world.ts';
 import { changeRole } from './change-role.ts';
 
-export const appointAdministrator = (world: World, actor: Actor, memberId: unknown): Promise<void> => changeRole(world, actor, memberId, 'admin');
+export const appointAdministrator = operation({
+  name: 'AppointAdministrator',
+  call: (world, actor: Actor, memberId: unknown): Promise<void> => changeRole(world, actor, memberId, 'admin'),
+});

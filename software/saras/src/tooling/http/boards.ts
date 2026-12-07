@@ -6,6 +6,7 @@ import { createBoard } from '../../domain/boards/create-board.ts';
 import { deleteBoard } from '../../domain/boards/delete-board.ts';
 import { editBoard } from '../../domain/boards/edit-board.ts';
 import { boardsFor, emailsOfBoard, tryFilter } from '../../domain/observations/boards.ts';
+import { run } from '../../domain/operation.ts';
 import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
 
@@ -17,17 +18,17 @@ const emails: Handle<Named & { search?: string }> = async ({ world }, req, res, 
 
 const tryIt: Handle<{ filter: BoardFilter }> = async ({ world }, req, res, { filter }) => void res.json(await tryFilter(world.db, actorOf(req), filter));
 
-const create: Handle<BoardGiven> = async ({ world }, req, res, board) => void res.status(201).json(await createBoard(world, actorOf(req), board));
+const create: Handle<BoardGiven> = async ({ world }, req, res, board) => void res.status(201).json(await run(world, createBoard, actorOf(req), board));
 
-const edit: Handle<Named & BoardGiven> = async ({ world }, req, res, { id, ...board }) => void res.json(await editBoard(world, actorOf(req), id, board));
+const edit: Handle<Named & BoardGiven> = async ({ world }, req, res, { id, ...board }) => void res.json(await run(world, editBoard, actorOf(req), id, board));
 
 const arrange: Handle<{ boards: number[] }> = async ({ world }, req, res, { boards }) => {
-  await arrangeBoards(world, actorOf(req), boards);
+  await run(world, arrangeBoards, actorOf(req), boards);
   done(res);
 };
 
 const remove: Handle<Named> = async ({ world }, req, res, { id }) => {
-  await deleteBoard(world, actorOf(req), id);
+  await run(world, deleteBoard, actorOf(req), id);
   done(res);
 };
 

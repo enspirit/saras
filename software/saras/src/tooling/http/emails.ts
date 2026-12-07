@@ -2,6 +2,7 @@
 // corrections of how they were sorted. The operations are in domain/sorting.
 import { attachedFile } from '../../domain/observations/attached-file.ts';
 import { emailAsDocument, emailWithItsReply, emailsOfBox } from '../../domain/observations/emails.ts';
+import { run } from '../../domain/operation.ts';
 import { Refusal } from '../../domain/refusal.ts';
 import { ignoreEmail } from '../../domain/sorting/ignore-email.ts';
 import { markNoReplyNeeded } from '../../domain/sorting/mark-no-reply-needed.ts';
@@ -51,12 +52,12 @@ const correctSorting: Handle = async ({ world }, req, res) => {
     await emailFor(world.db, actorOf(req), req.params.id);
     throw new Refusal('invalid', 'emails.invalidStatus');
   }
-  await correct(world, actorOf(req), req.params.id);
+  await run(world, correct, actorOf(req), req.params.id);
   done(res);
 };
 
 /** Several emails at once: which, in the body (ticked, or all of a view), never in the address. */
-const correctSelection: Handle = async ({ world }, req, res) => void res.json(await correctSortingOfSelection(world, actorOf(req), req.body.selection, req.body.status));
+const correctSelection: Handle = async ({ world }, req, res) => void res.json(await run(world, correctSortingOfSelection, actorOf(req), req.body.selection, req.body.status));
 
 export const EMAILS: Route[] = [
   { method: 'get', path: '/emails', handle: box },

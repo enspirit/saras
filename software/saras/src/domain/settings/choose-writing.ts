@@ -7,11 +7,15 @@
 //            it is one of those three: nothing sends by itself
 import { isAdministrator } from '../computations/access.ts';
 import { writingGiven } from '../computations/settings.ts';
+import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import type { Actor, World } from '../world.ts';
+import type { Actor } from '../world.ts';
 
-export async function chooseWriting({ db }: World, actor: Actor, value: unknown): Promise<void> {
-  accepted(isAdministrator(actor));
-  const writing = accepted(writingGiven(value));
-  await db.run('UPDATE organizations SET automation = $1 WHERE id = $2', [writing, actor.organization.id]);
-}
+export const chooseWriting = operation({
+  name: 'ChooseWriting',
+  call: async ({ db }, actor: Actor, value: unknown): Promise<void> => {
+    accepted(isAdministrator(actor));
+    const writing = accepted(writingGiven(value));
+    await db.run('UPDATE organizations SET automation = $1 WHERE id = $2', [writing, actor.organization.id]);
+  },
+});

@@ -12,9 +12,9 @@
 //            a refused sign-up leaves no organisation behind
 import { addressGiven, clipped, languageGiven } from '../computations/given.ts';
 import { isAnAddress, maySignUp, organizationNameFor, signUpIsOpen } from '../computations/access.ts';
+import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { addOrganization, installationIsEmpty } from '../state/members.ts';
-import type { World } from '../world.ts';
 import { admit } from './admit.ts';
 import type { Admission } from './admit.ts';
 import { furnishOrganization } from './furnish-organization.ts';
@@ -29,20 +29,18 @@ export interface SignUp {
   language?: unknown;
 }
 
-export function createOrganization(world: World, origin: string, given: SignUp): Promise<Admission> {
-  const { db, config } = world;
-  return withGuessingBrake(world, origin, async () => {
-    accepted(maySignUp(signUpIsOpen(config.allowSignup, await installationIsEmpty(db))));
-    const address = addressGiven(given.email);
-    const language = languageGiven(given.language);
-    const memberId = await db.transaction(async (tx) => {
-      // Checked first, so that a refused account leaves no organisation behind even outside a transaction.
+export const createOrganization = operation({
+  name: 'CreateOrganization',
+  call: (world, origin: string, given: SignUp): Promise<Admission> =>
+    withGuessingBrake(world, origin, async () => {
+      const { db, config } = world;
+      accepted(maySignUp(signUpIsOpen(config.allowSignup, await installationIsEmpty(db))));
+      const address = addressGiven(given.email);
+      const language = languageGiven(given.language);
       accepted(isAnAddress(address));
-      const organizationId = await addOrganization(tx, { name: organizationNameFor(clipped(given.organization, 120), address), skipAutomated: config.skipAutomated });
-      const id = await openAccount(tx, { organizationId, address, password: given.password, role: 'admin', language, name: clipped(given.name, 120) });
-      await furnishOrganization(tx, organizationId, id, language);
-      return id;
-    });
-    return admit(world, memberId);
-  });
-}
+      const organizationId = await addOrganization(db, { name: organizationNameFor(clipped(given.organization, 120), address), skipAutomated: config.skipAutomated });
+      const memberId = await openAccount(db, { organizationId, address, password: given.password, role: 'admin', language, name: clipped(given.name, 120) });
+      await furnishOrganization(db, organizationId, memberId, language);
+      return admit(world, memberId);
+    }),
+});

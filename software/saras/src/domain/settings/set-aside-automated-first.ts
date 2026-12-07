@@ -5,10 +5,14 @@
 //   DomPost  it is, or it is not
 //   ReqPre   the member is an administrator
 import { isAdministrator } from '../computations/access.ts';
+import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import type { Actor, World } from '../world.ts';
+import type { Actor } from '../world.ts';
 
-export async function setAsideAutomatedFirst({ db }: World, actor: Actor, value: boolean): Promise<void> {
-  accepted(isAdministrator(actor));
-  await db.run('UPDATE organizations SET skip_automated = $1 WHERE id = $2', [value, actor.organization.id]);
-}
+export const setAsideAutomatedFirst = operation({
+  name: 'SetAsideAutomatedFirst',
+  call: async ({ db }, actor: Actor, value: boolean): Promise<void> => {
+    accepted(isAdministrator(actor));
+    await db.run('UPDATE organizations SET skip_automated = $1 WHERE id = $2', [value, actor.organization.id]);
+  },
+});

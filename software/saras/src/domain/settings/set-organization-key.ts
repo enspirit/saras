@@ -7,11 +7,15 @@
 //   ReqPost  the key is kept sealed
 import { isAdministrator } from '../computations/access.ts';
 import { clipped } from '../computations/given.ts';
+import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import type { Actor, World } from '../world.ts';
+import type { Actor } from '../world.ts';
 
-export async function setOrganizationKey({ db, vault }: World, actor: Actor, value: unknown): Promise<void> {
-  accepted(isAdministrator(actor));
-  const key = clipped(value, 500);
-  await db.run('UPDATE organizations SET openrouter_key_enc = $1 WHERE id = $2', [key ? vault.seal(key) : null, actor.organization.id]);
-}
+export const setOrganizationKey = operation({
+  name: 'SetOrganizationKey',
+  call: async ({ db, vault }, actor: Actor, value: unknown): Promise<void> => {
+    accepted(isAdministrator(actor));
+    const key = clipped(value, 500);
+    await db.run('UPDATE organizations SET openrouter_key_enc = $1 WHERE id = $2', [key ? vault.seal(key) : null, actor.organization.id]);
+  },
+});

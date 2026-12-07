@@ -12,16 +12,18 @@
 //            a person who is a member of another organisation stays who they are there: their
 //            password, their second factor, and what is theirs in it
 import { isAdministrator, mayDeleteMember } from '../computations/access.ts';
+import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { endMembership, handOverWhatTheyMade, memberOf } from '../state/members.ts';
-import type { Actor, World } from '../world.ts';
+import type { Actor } from '../world.ts';
 
-export async function deleteMember({ db }: World, actor: Actor, memberId: unknown): Promise<void> {
-  accepted(isAdministrator(actor));
-  const target = await memberOf(db, actor.organization.id, memberId);
-  accepted(mayDeleteMember(target.id, actor.member.id));
-  await db.transaction(async (tx) => {
-    await handOverWhatTheyMade(tx, actor.organization.id, target.id, actor.member.id);
-    await endMembership(tx, target.id, actor.organization.id);
-  });
-}
+export const deleteMember = operation({
+  name: 'DeleteMember',
+  call: async ({ db }, actor: Actor, memberId: unknown): Promise<void> => {
+    accepted(isAdministrator(actor));
+    const target = await memberOf(db, actor.organization.id, memberId);
+    accepted(mayDeleteMember(target.id, actor.member.id));
+    await handOverWhatTheyMade(db, actor.organization.id, target.id, actor.member.id);
+    await endMembership(db, target.id, actor.organization.id);
+  },
+});

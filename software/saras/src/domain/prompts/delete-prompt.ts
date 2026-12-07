@@ -7,12 +7,16 @@
 //   ReqPost  the emails it was suggested for, and the proposals and replies written with it,
 //            remain, without it (the database's doing)
 import { isAdministrator } from '../computations/access.ts';
+import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { promptOf } from '../state/prompts.ts';
-import type { Actor, World } from '../world.ts';
+import type { Actor } from '../world.ts';
 
-export async function deletePrompt({ db }: World, actor: Actor, promptId: unknown): Promise<void> {
-  accepted(isAdministrator(actor));
-  const prompt = await promptOf(db, actor.organization.id, promptId);
-  await db.run('DELETE FROM prompts WHERE id = $1', [prompt.id]);
-}
+export const deletePrompt = operation({
+  name: 'DeletePrompt',
+  call: async ({ db }, actor: Actor, promptId: unknown): Promise<void> => {
+    accepted(isAdministrator(actor));
+    const prompt = await promptOf(db, actor.organization.id, promptId);
+    await db.run('DELETE FROM prompts WHERE id = $1', [prompt.id]);
+  },
+});

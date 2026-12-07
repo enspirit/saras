@@ -9,19 +9,21 @@
 //            their session acts in it
 import { maySignUp, organizationNameFor, signUpIsOpen } from '../computations/access.ts';
 import { clipped } from '../computations/given.ts';
+import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { addMembership, addOrganization } from '../state/members.ts';
 import { actIn } from '../state/sessions.ts';
-import type { Actor, World } from '../world.ts';
+import type { Actor } from '../world.ts';
 import { furnishOrganization } from './furnish-organization.ts';
 
-export async function startOrganization({ db, config }: World, { member }: Actor, sessionId: string, name: unknown): Promise<void> {
-  // Somebody asks, so the installation is not empty: the operator alone says whether sign-up is open.
-  accepted(maySignUp(signUpIsOpen(config.allowSignup, false)));
-  await db.transaction(async (tx) => {
-    const organizationId = await addOrganization(tx, { name: organizationNameFor(clipped(name, 120), member.email), skipAutomated: config.skipAutomated });
-    await addMembership(tx, member.id, organizationId, 'admin');
-    await furnishOrganization(tx, organizationId, member.id, member.language);
-    await actIn(tx, sessionId, member.id, organizationId);
-  });
-}
+export const startOrganization = operation({
+  name: 'StartOrganization',
+  call: async ({ db, config }, { member }: Actor, sessionId: string, name: unknown): Promise<void> => {
+    // Somebody asks, so the installation is not empty: the operator alone says whether sign-up is open.
+    accepted(maySignUp(signUpIsOpen(config.allowSignup, false)));
+    const organizationId = await addOrganization(db, { name: organizationNameFor(clipped(name, 120), member.email), skipAutomated: config.skipAutomated });
+    await addMembership(db, member.id, organizationId, 'admin');
+    await furnishOrganization(db, organizationId, member.id, member.language);
+    await actIn(db, sessionId, member.id, organizationId);
+  },
+});

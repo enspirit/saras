@@ -1,5 +1,5 @@
 // State: the emails saras keeps, and where each stands.
-import type { Db } from '../../tooling/db.ts';
+import type { Sql } from '../../tooling/db.ts';
 import { htmlToKeep, textToKeep } from '../computations/emails.ts';
 import type { Standing } from '../computations/emails.ts';
 import type { StatusAgain, ValueAgain } from '../computations/sorting-again.ts';
@@ -12,7 +12,7 @@ import { mayUse } from './mailboxes.ts';
 export type OwnedEmailRow = EmailRow & { account_email: string; account_shared: boolean; account_kind: string };
 
 /** The email with this number, if the member may use its mailbox. Refused as not found otherwise: what one may not see does not exist. */
-export async function emailFor(db: Db, { member, organization }: Actor, id: unknown): Promise<OwnedEmailRow> {
+export async function emailFor(db: Sql, { member, organization }: Actor, id: unknown): Promise<OwnedEmailRow> {
   const row = await db.one<OwnedEmailRow>(
     `SELECT e.*, a.email AS account_email, a.shared AS account_shared, a.kind AS account_kind FROM emails e JOIN accounts a ON a.id = e.account_id WHERE e.id = $1 AND ${mayUse('$2', '$3')}`,
     [Number(id) || 0, organization.id, member.id],
@@ -22,7 +22,7 @@ export async function emailFor(db: Db, { member, organization }: Actor, id: unkn
 }
 
 /** Emails to handle that have content and no proposal yet, most recent first. */
-export const emailsAwaitingProposal = (db: Db, mailboxId: number, limit: number): Promise<EmailRow[]> =>
+export const emailsAwaitingProposal = (db: Sql, mailboxId: number, limit: number): Promise<EmailRow[]> =>
   db.query<EmailRow>(
     `SELECT e.* FROM emails e
      WHERE e.account_id = $1 AND e.status = 'needs_reply' AND e.body_text != ''
@@ -32,7 +32,7 @@ export const emailsAwaitingProposal = (db: Db, mailboxId: number, limit: number)
   );
 
 /** What saras already keeps of a mailbox's folder, by the mailbox's own identifiers. */
-export async function knownIn(db: Db, mailboxId: number, folder: string): Promise<Set<string>> {
+export async function knownIn(db: Sql, mailboxId: number, folder: string): Promise<Set<string>> {
   const stored = await db.query<Pick<EmailRow, 'provider_id'>>('SELECT provider_id FROM emails WHERE account_id = $1 AND folder = $2', [mailboxId, folder]);
   return new Set(stored.map((row) => row.provider_id));
 }
@@ -55,7 +55,7 @@ const whoAndWhat = (email: IncomingEmail): unknown[] => [
 ];
 
 /** Keeps a fetched email where it first stands. One already kept (same mailbox, folder and identifier) is left as it is. */
-export const keepFetched = async (db: Db, mailboxId: number, folder: string, email: IncomingEmail, standing: Standing): Promise<void> =>
+export const keepFetched = async (db: Sql, mailboxId: number, folder: string, email: IncomingEmail, standing: Standing): Promise<void> =>
   void (await db.run(
     `INSERT INTO emails
        (account_id, folder, provider_id, message_id, thread_id, refs, from_name, from_addr, reply_to, to_json, cc_json,
@@ -69,11 +69,11 @@ export const keepFetched = async (db: Db, mailboxId: number, folder: string, ema
 export type KeptEmail = EmailRow & { mailbox: string };
 
 /** The emails a member may use: those of the mailboxes they may use, the organisation's shared ones and their own. Oldest first. */
-export const emailsMayUse = (db: Db, organizationId: number, memberId: number): Promise<KeptEmail[]> =>
+export const emailsMayUse = (db: Sql, organizationId: number, memberId: number): Promise<KeptEmail[]> =>
   db.query<KeptEmail>(`SELECT e.*, a.email AS mailbox FROM emails e JOIN accounts a ON a.id = e.account_id WHERE ${mayUse('$1', '$2')} ORDER BY e.id`, [organizationId, memberId]);
 
 /** Where emails stand from now on, who decided it and why: one statement for all of them. */
-export const keepStandings = async (db: Db, changes: (StatusAgain & { id: number })[]): Promise<void> => {
+export const keepStandings = async (db: Sql, changes: (StatusAgain & { id: number })[]): Promise<void> => {
   if (changes.length === 0) return;
   void (await db.run(
     `UPDATE emails e SET status = v.status, triage_source = v.source, triage_reason = v.reason
@@ -83,7 +83,7 @@ export const keepStandings = async (db: Db, changes: (StatusAgain & { id: number
 };
 
 /** The values emails have from now on for the organisation's own attributes: one statement for all of them. */
-export const keepValues = async (db: Db, changes: (ValueAgain & { id: number })[]): Promise<void> => {
+export const keepValues = async (db: Sql, changes: (ValueAgain & { id: number })[]): Promise<void> => {
   if (changes.length === 0) return;
   void (await db.run(
     `UPDATE emails e SET attributes_json = v.attributes FROM unnest($1::int[], $2::text[]) AS v(id, attributes) WHERE e.id = v.id`,

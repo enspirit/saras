@@ -11,6 +11,7 @@ import { listFolders } from '../../domain/mailboxes/list-folders.ts';
 import { renewMailboxPassword } from '../../domain/mailboxes/renew-mailbox-credentials.ts';
 import { shareMailbox } from '../../domain/mailboxes/share-mailbox.ts';
 import { mailboxesOf } from '../../domain/observations/mailboxes.ts';
+import { run } from '../../domain/operation.ts';
 import { Refusal } from '../../domain/refusal.ts';
 import { errorMessage } from '../errors.ts';
 import { lookupMailHost } from '../mail/lookup.ts';
@@ -45,24 +46,24 @@ const changeServers: Handle = async ({ world }, req, res) => {
 };
 
 const name: Handle = async ({ world }, req, res) => {
-  await nameMailbox(world, actorOf(req), req.params.id, req.body.displayName);
+  await run(world, nameMailbox, actorOf(req), req.params.id, req.body.displayName);
   done(res);
 };
 
 const share: Handle = async ({ world }, req, res) => {
-  await shareMailbox(world, actorOf(req), req.params.id);
+  await run(world, shareMailbox, actorOf(req), req.params.id);
   done(res);
 };
 
 const disconnect: Handle = async ({ world }, req, res) => {
-  await disconnectMailbox(world, actorOf(req), req.params.id);
+  await run(world, disconnectMailbox, actorOf(req), req.params.id);
   done(res);
 };
 
 const fetchNow: Handle = async ({ world }, req, res) => void res.json(await fetchMailboxNow(world, actorOf(req), req.params.id));
 
 const signInAtHost: Handle = async ({ world }, req, res) =>
-  res.redirect(await beginHostSignIn(world, actorOf(req), req.user.sid, String(req.params.kind), req.query.shared === '1', req.query.renew));
+  res.redirect(await run(world, beginHostSignIn, actorOf(req), req.user.sid, String(req.params.kind), req.query.shared === '1', req.query.renew));
 
 /** Where the member lands after the host: the outcome travels in the URL, as a message code and its technical detail when there is one. */
 const backToMailboxes = (code?: MessageCode, detail = ''): string => `/#/mailboxes${code ? `?error=${encodeURIComponent(code)}&detail=${encodeURIComponent(detail)}` : ''}`;

@@ -2,7 +2,10 @@
 //
 //   DomPre   a session
 //   DomPost  the session is gone
+import { operation } from '../operation.ts';
 import { closeSession } from '../state/sessions.ts';
-import type { World } from '../world.ts';
 
-export const signOut = async ({ db }: World, sessionId: string): Promise<void> => void (await closeSession(db, sessionId));
+export const signOut = operation({
+  name: 'SignOut',
+  call: async ({ db }, sessionId: string): Promise<void> => void (await closeSession(db, sessionId)),
+});

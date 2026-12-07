@@ -1,6 +1,7 @@
 // Routes: the prompts of an organisation, shared by its members and maintained by its
 // administrators. The operations are in domain/prompts; each checks for itself who asks.
 import { correctionsOn, promptsFor, readyMadePromptsLeft } from '../../domain/observations/prompts.ts';
+import { run } from '../../domain/operation.ts';
 import { createPrompt } from '../../domain/prompts/create-prompt.ts';
 import { deletePrompt } from '../../domain/prompts/delete-prompt.ts';
 import { editPrompt } from '../../domain/prompts/edit-prompt.ts';
@@ -11,15 +12,15 @@ const list: Handle = async ({ world }, req, res) => void res.json(await promptsF
 
 const readyMade: Handle = async ({ world }, req, res) => void res.json(await readyMadePromptsLeft(world.db, actorOf(req)));
 
-const create: Handle = async ({ world }, req, res) => void res.status(201).json(await createPrompt(world, actorOf(req), req.body));
+const create: Handle = async ({ world }, req, res) => void res.status(201).json(await run(world, createPrompt, actorOf(req), req.body));
 
 const edit: Handle = async ({ world }, req, res) => {
-  await editPrompt(world, actorOf(req), req.params.id, req.body);
+  await run(world, editPrompt, actorOf(req), req.params.id, req.body);
   done(res);
 };
 
 const remove: Handle = async ({ world }, req, res) => {
-  await deletePrompt(world, actorOf(req), req.params.id);
+  await run(world, deletePrompt, actorOf(req), req.params.id);
   done(res);
 };
 

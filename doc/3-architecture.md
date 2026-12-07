@@ -63,6 +63,7 @@ web/ ──/api──► src/tooling/http ──► src/domain ──► src/too
 - The browser is a client of the API with no privileged path: `web/` imports nothing of `src/`.
 - `shared/` declares the domain objects once, for both, and imports nothing.
 - The domain knows nothing of HTTP: an operation refuses with a kind, and the tooling turns the kind into a status.
+- An operation is run, not called: `run(world, operation, …)` starts the transaction it changes the state in, unless the operation says it starts its own ([decision 0037](decisions/0037-an-operation-says-who-starts-its-transaction.md)).
 - One place wires everything together: `src/main.ts`.
 - One adapter per third party: the table of `software/saras/README.md`, "Depends on", names the one module that reaches each.
 
