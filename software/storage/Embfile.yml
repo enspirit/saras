@@ -100,3 +100,20 @@ tasks:
       - container
     interactive: true
     script: bundle exec rake db:ping db:repl
+
+  db.pfw:
+    description: Port-forward the PostgreSQL server of a saras release on Kubernetes to localhost:5432 — the one the chart runs, not the stack's
+    # On the host: kubectl reaches the cluster, the container reaches none. Names
+    # of the cluster come from the environment and nowhere here: the chart
+    # describes no installation.
+    #
+    # The Service is the chart's `<fullname>-postgresql` (`saras-postgresql` for
+    # a release named saras). The password is NOT printed: read it with
+    # `kubectl get secret -n $K8S_NAMESPACE <secret> -o jsonpath=...` when psql asks.
+    executors:
+      - local
+    interactive: true
+    vars:
+      K8S_NAMESPACE: ${env:K8S_NAMESPACE}
+      SERVICE: ${env:SARAS_POSTGRES_SERVICE:-saras-postgresql}
+    script: kubectl port-forward -n ${K8S_NAMESPACE} svc/${SERVICE} 5432:5432
