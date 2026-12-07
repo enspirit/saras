@@ -63,7 +63,8 @@ async function giveIt(db: Db, vault: Vault, signInId: string, code: string): Pro
     const signingIn = await memberSigningIn(tx, signInId);
     if (!signingIn) throw new Refusal('gone', 'auth.signInExpired');
     const member = await lockedMember(tx, signingIn.id);
-    if (!member) throw new Refusal('gone', 'auth.signInExpired');
+    // Read again once locked: a request that waited on the same sign-in finds it ended, whatever the order of the two.
+    if (!member || !(await memberSigningIn(tx, signInId))) throw new Refusal('gone', 'auth.signInExpired');
     let recoveryCodes: string[] | undefined;
     if (member.totp_secret_enc) await verify(tx, vault, member, codeGiven(code));
     else recoveryCodes = await setUp(tx, vault, { ...member, proposed_secret_enc: signingIn.proposed_secret_enc }, codeGiven(code));
