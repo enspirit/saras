@@ -28,6 +28,7 @@ emb run demo                   # the demo: this seed, then the mailbox of the st
 emb run storage:demo.rebuild   # rebuild data/demo by setting the organisation up through the API
 emb run storage:test.rebuild   # rebuild data/test/base by arriving at the suite's Background through the API
 emb run storage:db.repl        # psql on the stack's database
+K8S_NAMESPACE=<ns> emb run storage:db.pfw   # the PostgreSQL of a saras release on Kubernetes, on localhost:5432: SARAS_POSTGRES_SERVICE names its Service (saras-postgresql by default). Prints no password
 emb run storage:db.tables      # the tables, fewest dependencies first
 emb run storage:db.spy         # the schema as pages: open software/storage/schema/spy/index.html
 S=<seed> emb run storage:db.apply   # add a seed as a slice: nothing else is emptied
