@@ -91,3 +91,14 @@ FolderWatched = { ok: Bool, folder: String, folderName: String }
 
 # What a fetch brought in, how many it left for later ones, and what went wrong.
 FetchResult = { fetched: Int, toCome: Int, error: MailboxProblem|Null }
+
+# What a member asks to sign in at a mail host with: the host, whether the mailbox is to be
+# shared (`1`), and the mailbox to renew the access of, when it is for that.
+HostSignInAsked = { kind: String, shared :? String, renew :? Int }
+
+# What a mail host answers a sign-in with, through the member's browser: the secret it was
+# given, and a code to exchange for access, or the refusal it reports.
+HostAnswered = { kind: String, state :? String, code :? String, error :? String }
+
+# Where a member is sent on: a redirection, told as a text that names the address.
+SentOn = String

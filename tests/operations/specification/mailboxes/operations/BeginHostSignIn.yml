@@ -1,0 +1,55 @@
+name: BeginHostSignIn
+agent: Member
+entry: GET /api/oauth/:kind/start
+description: >-
+  A member starts connecting a mailbox by signing in at its host, Google or
+  Microsoft: they are sent there, and their session remembers the sign-in, for
+  ConnectMailboxByHostSignIn to recognise the answer. The same begins renewing
+  the access to a mailbox already connected.
+input: HostSignInAsked
+output: SentOn
+# The stack is set up for no host (software/saras/env/test.env), and no stack may talk to a real
+# one: nothing here shows a member sent to a host. What is shown is the refusal. The address a
+# member is sent to is held by software/saras/test/unit/mail-host.test.ts; that the session
+# remembers the sign-in is told, and nothing runs it yet: the stack has no stand-in of a host.
+
+DomPre:
+  - ( ) the session of the member remembers no sign-in under way, or an older one
+DomPost:
+  - ( ) it remembers this one - the host, a secret of ours, whether a shared mailbox was asked for, the mailbox to renew if any
+ReqPre:
+  - (x) the requester is signed in
+  # Said of who is signed in, who alone is told what this server is set up for.
+  - (x) this server is set up for that host: >-
+      !signedIn || (input.kind == 'google' && me.oauth.google) || (input.kind == 'microsoft' && me.oauth.microsoft)
+  - ( ) to renew - the requester manages the mailbox
+ReqPost:
+  - ( ) the member is sent to the host, to sign in there and grant reading, drafts and sending, for good
+  - ( ) the address they are sent to names the application of this server, where the host is to answer, and the secret the session remembers
+  - ( ) whether a shared mailbox was asked for is kept on our side of the round trip - only an administrator's is shared
+  - ( ) nothing is connected yet
+
+counterexamples:
+  - when: nobody is signed in
+    for: the requester is signed in
+    given: test/base, as visitor
+    input: { kind: google }
+    then: 401 auth.signedOut
+
+  - when: an administrator asks to sign in at Google, which this stack is not set up for
+    for: this server is set up for that host
+    given: test/base, as admin
+    input: { kind: google }
+    then: 404 oauth.notConfigured
+
+  - when: a member asks to sign in at Microsoft, for a shared mailbox
+    for: this server is set up for that host
+    given: test/base, as member
+    input: { kind: microsoft, shared: "1" }
+    then: 404 oauth.notConfigured
+
+  - when: the host is one saras knows nothing of
+    for: this server is set up for that host
+    given: test/base, as admin
+    input: { kind: yahoo }
+    then: 404 oauth.notConfigured

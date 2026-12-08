@@ -1,0 +1,89 @@
+name: GiveSecondFactor
+agent: Visitor
+entry: POST /api/auth/second-factor
+description: >-
+  Somebody whose password was accepted gives the code of their authenticator
+  app, or one of their recovery codes, and is signed in. The first time, the
+  code also makes the secret they were proposed theirs.
+input: SecondFactorGiven
+output: Admitted
+# The stack requires no second factor, so that no sign-in of a case waits for one: those of
+# test/second-factor are planted, as SignIn leaves one where the installation requires it. A
+# code of the moment is an authenticator app's to make, of the secret and the time: no case can
+# give one. What is shown is a recovery code accepted, and what is refused; a code of the moment,
+# and the first one, which sets the factor up, are told, and held by
+# software/saras/test/integration/second-factor.test.ts.
+
+DomPre:
+  - (+) a sign-in of theirs waits for a second factor: signInWaiting != null
+DomPost:
+  - (x) they are signed in: signedIn
+  - (+) as the member whose sign-in waited: >-
+      me.email == find(db.members, u ~> u.id == old.signInWaiting.user_id).email
+  - (+) that sign-in is over: signInWaiting == null
+ReqPre:
+  - ( ) the origin is not locked out
+  - ( ) the sign-in has not run out - ten minutes
+  - ( ) the code is the one of the moment for the member's secret, not used before - or one of their recovery codes
+  - ( ) the first time, the code is one of the moment for the secret they were proposed
+ReqPost:
+  - (+) one session is opened, and no more: count(db.sessions) == count(old.db.sessions) + 1
+  - (+) no session of anybody is closed, on any browser: among(old.db.sessions, db.sessions)
+  - (+) a recovery code given is spent - one fewer is kept: >-
+      let theirs = old.signInWaiting.user_id
+      in length(db.member(theirs).recovery_codes_json) < length(old.db.member(theirs).recovery_codes_json)
+  - (+) their secret is as it was, and nothing of another member changes: >-
+      let theirs = old.signInWaiting.user_id
+      in db.member(theirs).totp_secret_enc == old.db.member(theirs).totp_secret_enc
+         && filter(db.members, u ~> u.id != theirs) == filter(old.db.members, u ~> u.id != theirs)
+  - (+) a sign-in of somebody else still waits: >-
+      filter(db.sign_ins_in_progress, s ~> s.id != world.requester.signIn)
+      == filter(old.db.sign_ins_in_progress, s ~> s.id != world.requester.signIn)
+  - ( ) a code of the moment is good once - none at or before it is accepted again
+  - ( ) the first time, the member has a second factor from then on, and is told their recovery codes, once
+  - ( ) of a recovery code only a keyed hash is kept
+  - ( ) a wrong code counts as a wrong guess
+
+examples:
+  - when: milo, whose sign-in waits, gives one of his recovery codes
+    given: test/second-factor, as signingIn
+    input: { code: abcde-12345 }
+    then: 200
+    and:
+      - he was not signed in on that browser: old.me == null
+      - he is told no recovery code, having his own: output.ok && output.recoveryCodes == null
+      - he is who he was in his organisation: me.email == 'milo@atelier.example' && me.role == 'user' && me.organization.name == 'Atelier Nord'
+      - (+) his sign-in that ran out is not this one, and is left for the software to forget: >-
+          any(db.sign_ins_in_progress, s ~> s.id == world.actors.signingInLate.signIn)
+
+  - when: he types the other one in capitals, with a space for its dash
+    given: test/second-factor, as signingIn
+    input: { code: "FGHIJ 67890" }
+    then: 200
+    and:
+      - it is the code the world tells, typed otherwise: lower(replace(input.code, ' ', '-')) == at(world.recoveryCodes, 1)
+
+counterexamples:
+  - when: nothing waits on the browser of who gives a code
+    for: a sign-in of theirs waits for a second factor
+    given: test/second-factor, as visitor
+    input: { code: abcde-12345 }
+    then: 410 auth.signInExpired
+
+  - when: the sign-in waited more than ten minutes
+    for: the sign-in has not run out - ten minutes
+    given: test/second-factor, as signingInLate
+    input: { code: abcde-12345 }
+    then: 410 auth.signInExpired
+
+  - when: the code is neither one of the moment nor one of his recovery codes
+    for: the code is the one of the moment for the member's secret, not used before - or one of their recovery codes
+    given: test/second-factor, as signingIn
+    input: { code: nope-00000 }
+    then: 401 auth.wrongCode
+
+  - when: ines, who has no second factor yet, gives a recovery code of somebody else
+    for: the first time, the code is one of the moment for the secret they were proposed
+    given: test/second-factor, as settingUp
+    input: { code: abcde-12345 }
+    then: 401 auth.wrongCode

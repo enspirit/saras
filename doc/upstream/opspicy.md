@@ -93,3 +93,13 @@
 **What is asked.** A `ReqTrig` may say its formaldef, of the state before the operation is performed: read as a precondition is, monitored, and told. And, later, a trigger that is checked: a case of the first operation showing that the state it leaves is one the second is triggered by.
 
 **What saras changes once it is there.** Done: FetchMailbox says `mailbox(input.id).folder != null && mailbox(input.id).lastSyncAt == null`. `config.ts` says no `atRest` any more.
+
+## O10 — A value only code can make, given to a case
+
+**Status**: idea.
+
+**What saras needs.** A second factor is the code of the moment of an authenticator app: six digits made of a secret and the time (RFC 6238), good for half a minute. The suite knows the secret, which a Background plants, and cannot say the code: the `input` of a case is data, or an expression in Elo over the world and the state, and neither computes an HMAC nor reads a clock. So GiveSecondFactor is specified by a recovery code, which is a text the world tells, and what only a code of the moment shows is told and left to the integration tests ([`tests/operations`](../../tests/operations/README.md)): that it is accepted, once; that the first one makes the proposed secret the member's and tells their recovery codes.
+
+**What is asked.** A way for the configuration to give the world a value it makes when the case runs, as it gives a browser its cookie: a function of `config.ts` by a name (`world.codeOfTheMoment(secret)`, or a member of `world` computed at each case), which a formaldef and the `input` of a case call. What it is made of is the suite's own; opspicy only calls it.
+
+**What saras changes once it is there.** `config.ts` computes the code of the secret of `test/second-factor`; GiveSecondFactor gains the examples of a code of the moment and of the first one, and the clauses they check.

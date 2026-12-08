@@ -30,9 +30,6 @@ const WITHIN = ['computations', 'state'];
 /** Specified, and performed by the object of another: the same operation, given something else. */
 const PERFORMED_BY: Record<string, string> = { AddReadyMadePrompt: 'CreatePrompt', RemoveOrganizationKey: 'SetOrganizationKey' };
 
-/** Objects the specification does not hold yet: it leaves the second factor, the sign-in at a host and the files attached to the integration tests. */
-const NOT_SPECIFIED = ['BeginHostSignIn', 'ConnectMailboxByHostSignIn', 'GiveSecondFactor', 'ReadAttachedFile', 'ResetSecondFactor'];
-
 /** The file an operation named so is in, when it is named after it: `ReadEmailsOfBoard` in `read-emails-of-board.ts`. */
 const fileNamedAfter = (name: string): string => `${name.replace(/(?!^)[A-Z]/g, (capital) => `-${capital}`).toLowerCase()}.ts`;
 
@@ -61,7 +58,7 @@ test('every operation and every observation of the specification is an operation
 });
 
 test('every operation object bears the name of an operation or an observation of the specification, and no two the same', () => {
-  assert.deepEqual(names.filter((name) => !specified.includes(name)), NOT_SPECIFIED);
+  assert.deepEqual(names.filter((name) => !specified.includes(name)), []);
   assert.deepEqual(names.filter((name, i) => names[i - 1] === name), []);
 });
 
@@ -71,10 +68,9 @@ test('an operation and an observation are in the area of their module, in a file
   assert.deepEqual(elsewhere, []);
 });
 
-test('the clauses of an operation are said once, by its specification: a file heads them only for one the specification does not hold yet', () => {
-  const unspecified = declared.filter(({ name }) => NOT_SPECIFIED.includes(name)).map(({ file }) => file);
+test('the clauses of an operation are said once, by its specification: no file of the domain heads them', () => {
   const heading = globSync(join(domain, '*/*.ts')).filter((path) => /^\/\/\s{2,}(DomPre|DomPost|ReqPre|ReqPost|ReqTrig)\b/m.test(readFileSync(path, 'utf8')));
-  assert.deepEqual(heading.map((path) => relative(root, path)).sort(), [...new Set(unspecified)].sort());
+  assert.deepEqual(heading.map((path) => relative(root, path)), []);
 });
 
 test('the areas of the domain are the modules of the specification, and what they share', () => {

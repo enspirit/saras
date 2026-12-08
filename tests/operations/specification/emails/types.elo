@@ -104,3 +104,6 @@ EmailWithItsReply = {
 
 # An email as it was written: a document, told as a text.
 EmailAsWritten = String
+
+# A file attached to an email, named by the number of the email and its place among the files, from 0.
+AttachedFileNamed = { id: Int, index: Int }

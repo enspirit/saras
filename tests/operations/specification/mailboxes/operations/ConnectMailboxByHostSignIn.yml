@@ -1,0 +1,67 @@
+name: ConnectMailboxByHostSignIn
+agent: Member
+entry: GET /api/oauth/:kind/callback
+description: >-
+  A member comes back from the host they signed in at (BeginHostSignIn), with
+  its answer: the host says whose mailbox it is, and that mailbox is connected
+  to their organisation, as by its servers. When the sign-in was begun to renew
+  a mailbox, its access is renewed instead. The member's browser is sent back
+  to the page of the mailboxes either way: the answer is a redirection, a text
+  that names where, with what went wrong if anything.
+input: HostAnswered
+output: SentOn
+# The stack is set up for no host (software/saras/env/test.env), and no stack may talk to a real
+# one: nothing here shows a mailbox connected. What is shown is that an answer is refused, said
+# in the address the member is sent back to and not as a Refusal: so these are examples answered
+# 302, where they would be counterexamples, and the preconditions they violate are told only.
+# What is asked of a host and read of its answer is held by software/saras/test/unit/mail-host.test.ts,
+# and which answer is recognised by test/unit/computations.test.ts; a mailbox connected or renewed
+# this way is told, and nothing runs it yet: the stack has no stand-in of a host.
+
+DomPre:
+  - ( ) the requester may use no mailbox at the address the host names - and nobody else holds it who keeps it
+DomPost:
+  - ( ) their organisation has a mailbox at that address, of the kind of the host
+ReqPre:
+  - (x) the requester is signed in
+  - ( ) this server is set up for that host
+  - ( ) the host did not report a refusal
+  - ( ) the answer is to the sign-in the session remembers, for the same host
+  - ( ) the host gives lasting access, and all of what was asked - reading, drafts and sending
+  - ( ) to renew - the member signed in to that very mailbox
+ReqPost:
+  - (x) the member is sent back to the page of the mailboxes: contains(output, '/#/mailboxes')
+  - ( ) the session remembers no sign-in any more, whatever the answer - one that is refused cannot be given again
+  - ( ) as by its servers - the mailbox is owned by the member, watches no folder yet, is shared only when an administrator asked, and its access is kept sealed
+  - ( ) to renew - the mailbox keeps its folder, its emails and its owner, and is to be fetched anew
+
+examples:
+  - when: an answer comes for Google, which this stack is not set up for
+    given: test/base, as admin
+    input: { kind: google, state: nothing-we-gave, code: a-code }
+    then: 302
+    and:
+      - they are told so where they are sent back: contains(output, 'error=oauth.notConfigured')
+      - nothing is connected: mailboxes == old.mailboxes
+      - (+) for anybody: mailboxesKept == old.mailboxesKept
+
+  - when: it answers the very sign-in the session of ada remembers
+    given: test/signing-in-at-a-host, as admin
+    input: "{ kind: world.hostSignIn.kind, state: world.hostSignIn.state, code: 'a-code' }"
+    then: 302
+    and:
+      - it is refused all the same, the stack being set up for no host: contains(output, 'error=oauth.notConfigured')
+      - nothing is connected: mailboxes == old.mailboxes
+      - (+) her session remembered that sign-in, and no longer does: >-
+          any(old.hostSignInsRemembered, r ~> contains(r, world.hostSignIn.state))
+          && !any(hostSignInsRemembered, r ~> contains(r, world.hostSignIn.state))
+      - (+) the session of ines still remembers hers: count(hostSignInsRemembered) == count(old.hostSignInsRemembered) - 1
+
+  - when: a member comes back from Microsoft with a refusal
+    given: test/signing-in-at-a-host, as member
+    input: { kind: microsoft, state: nothing-we-gave, error: access_denied }
+    then: 302
+    and:
+      - they are sent back with what went wrong: contains(output, 'error=oauth.')
+      - (+) nothing is connected, and no session that remembered a sign-in forgets it: >-
+          mailboxesKept == old.mailboxesKept && hostSignInsRemembered == old.hostSignInsRemembered

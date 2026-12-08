@@ -106,6 +106,18 @@ test('an invited member sets theirs up too; an administrator can take it away, a
   assert.notEqual(again.body.secondFactor.secret, first);
 });
 
+test('a sign-in that waited for a code when the second factor was taken away is over: the member starts again with their password', async () => {
+  const bruno = client();
+  const proposed = (await bruno('POST', '/auth/login', { email: 'bruno@acme.example', password })).body.secondFactor.secret;
+  assert.equal((await bruno('POST', '/auth/second-factor', { code: codeAt(proposed, stepAt(Date.now())) })).status, 200);
+  const waiting = client();
+  assert.equal((await waiting('POST', '/auth/login', { email: 'bruno@acme.example', password })).body.secondFactor.step, 'code');
+  const [, listed] = (await alice('GET', '/members')).body;
+  assert.equal((await alice('DELETE', `/members/${listed.id}/second-factor`)).status, 200);
+  const late = await waiting('POST', '/auth/second-factor', { code: codeAt(proposed, stepAt(Date.now())) });
+  assert.equal(`${late.status} ${late.body.code}`, '410 auth.signInExpired', 'and not a failure of the server: nothing could be given to it');
+});
+
 test('two requests at once with the same code: one is let in, the other is refused', async () => {
   await alice('POST', '/auth/logout');
   await alice('POST', '/auth/login', { email: 'alice@acme.example', password });

@@ -39,10 +39,17 @@ const configure: Configure = ({ env, dbagent }) => {
     // Somebody is signed in by the session the seed holds for them (the token world.yml names),
     // which costs no call; by their address and their password where they have no such session,
     // on another browser say; or, the software, by its token as a header of every call (the
-    // scheme world.yml names). No second factor in this stack.
+    // scheme world.yml names). The stack requires no second factor: a sign-in that waits for one
+    // is a Background's, and the browser of who it is for is given its cookie.
     signIn: async (browser, actor, name) => {
       if (actor.scheme === 'bearer') {
         browser.header('authorization', `Bearer ${env('SOFTWARE_TOKEN')}`);
+        return;
+      }
+      // One step short of signed in: the browser holds the sign-in that waits for a second factor,
+      // which the server gives it as a cookie once a password is accepted.
+      if (typeof actor.signIn === 'string') {
+        browser.cookie('signin', actor.signIn);
         return;
       }
       // Where the Background holds no session of that token, they are simply not signed in.

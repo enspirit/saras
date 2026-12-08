@@ -14,6 +14,9 @@ SignUp = { email: String, password: String, organization :? String, name :? Stri
 # Signed in, or one step short of it: a second factor is asked for.
 Admitted = { ok: Bool, secondFactor :? ., recoveryCodes :? [String] }
 
+# The code somebody gives as their second factor: that of their authenticator app, or a recovery code.
+SecondFactorGiven = { code: String }
+
 # Who signs in says who they are.
 Credentials = { email: String, password: String }
 

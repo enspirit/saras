@@ -5,8 +5,9 @@
 // when it watches a folder.
 //
 // By password, here, for a mailbox reached by its servers. By sign-in at the host, for the
-// others: that one starts and ends in connect-mailbox-by-host-sign-in.ts, which the member
-// goes through the same way, and comes back here.
+// others: that one starts in begin-host-sign-in.ts and ends in
+// connect-mailbox-by-host-sign-in.ts, which the member goes through the same way, and comes
+// back here.
 import type { Sql } from '../../tooling/db.ts';
 import { errorMessage } from '../../tooling/errors.ts';
 import { isRenewedByPassword, mayManage, notLetIn, withNewPassword } from './computations/mailboxes.ts';

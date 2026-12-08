@@ -1,7 +1,8 @@
 // Routes: the mailboxes of an organisation. The operations are in domain/mailboxes.
 import { clipped } from '../../domain/given.ts';
 import { chooseWatchedFolder } from '../../domain/mailboxes/choose-watched-folder.ts';
-import { beginHostSignIn, connectMailboxByHostSignIn } from '../../domain/mailboxes/connect-mailbox-by-host-sign-in.ts';
+import { beginHostSignIn } from '../../domain/mailboxes/begin-host-sign-in.ts';
+import { connectMailboxByHostSignIn } from '../../domain/mailboxes/connect-mailbox-by-host-sign-in.ts';
 import { connectMailboxByServers } from '../../domain/mailboxes/connect-mailbox-by-servers.ts';
 import { changeMailboxServers } from '../../domain/mailboxes/change-mailbox-servers.ts';
 import { disconnectMailbox } from '../../domain/mailboxes/disconnect-mailbox.ts';

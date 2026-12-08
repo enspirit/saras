@@ -1,10 +1,5 @@
 // ReadAttachedFile — observation: a file attached to an email, read again from the mailbox it is in: saras keeps
 // its description only, and nothing of what it reads here.
-//
-//   ReqPre   the member may use the mailbox the email arrived in
-//            the email is not past its retention: what is erased here is not read there either
-//            the mailbox is of a kind that hands files over, and answers
-//            it still has the message, and the message that file
 import { errorMessage } from '../../tooling/errors.ts';
 import { isPastRetention } from './computations/emails.ts';
 import type { AttachedFile } from '../model/mailbox.ts';

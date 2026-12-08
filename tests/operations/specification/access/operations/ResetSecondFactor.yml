@@ -1,0 +1,75 @@
+name: ResetSecondFactor
+agent: Administrator
+entry: DELETE /api/members/:id/second-factor
+description: >-
+  An administrator takes a member's second factor away, for one who lost their
+  authenticator app and their recovery codes: where a second factor is
+  required, the member sets a new one up the next time they sign in.
+input: MemberNamed
+output: Done
+# The stack requires no second factor: on test/second-factor milo was given one, which is what
+# is taken away. Somebody who has none is signed out all the same.
+
+DomPre:
+  - (x) the member named is a member of the requester's organisation
+DomPost:
+  - (x) the member has no second factor: >-
+      !any(members | [], m ~> m.id == input.id && m.secondFactor)
+      && !any(seenBy.coadmin.members | [], m ~> m.id == input.id && m.secondFactor)
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester is an administrator
+  - ( ) the member is a member of no other organisation - a second factor is theirs wherever they use it
+ReqPost:
+  - (+) neither their secret nor a recovery code is kept: >-
+      db.member(input.id).totp_secret_enc == null && db.member(input.id).recovery_codes_json == '[]'
+  - (+) their sessions are closed, on every browser: count(sessionsOf(input.id)) == 0
+  - (+) no session of anybody else is closed: >-
+      filter(db.sessions, s ~> s.user_id != input.id) == filter(old.db.sessions, s ~> s.user_id != input.id)
+  - (+) a sign-in of theirs that waited for the code is over - they start again, with their password: >-
+      count(signInsOf(input.id)) == 0
+  - (+) a sign-in of somebody else still waits: >-
+      filter(db.sign_ins_in_progress, s ~> s.user_id != input.id) == filter(old.db.sign_ins_in_progress, s ~> s.user_id != input.id)
+  - (+) their password is as it was, and nothing of another member changes: >-
+      db.member(input.id).password_hash == old.db.member(input.id).password_hash
+      && filter(db.members, u ~> u.id != input.id) == filter(old.db.members, u ~> u.id != input.id)
+  - ( ) where a second factor is required, the member sets a new one up at their next sign-in
+
+examples:
+  - when: an administrator takes away the second factor of milo, who has one
+    given: test/second-factor, as admin
+    input: { id: 1003 }
+    then: 200
+    and:
+      - he had one, which the administrators were told: old.member(1003).secondFactor
+      - he is signed out: old.seenBy.member.me != null && seenBy.member.me == null
+      - (+) two sign-ins of his waited, and that of ines still does: >-
+          count(old.signInsOf(1003)) == 2 && count(signInsOf(1002)) == 1
+
+  - when: an administrator takes away that of ines, who has none
+    given: test/base, as admin
+    input: { id: 1002 }
+    then: 200
+    and:
+      - she had none: "!old.member(1002).secondFactor"
+      - she is signed out all the same: old.seenBy.coadmin.me != null && seenBy.coadmin.me == null
+
+  - when: an administrator takes away their own
+    given: test/base, as coadmin
+    input: { id: 1002 }
+    then: 200
+    and:
+      - they are signed out, and the other administrator is not: me == null && seenBy.admin.me != null
+
+counterexamples:
+  - when: the member is another organisation's
+    for: the member named is a member of the requester's organisation
+    given: test/base, as admin
+    input: { id: 1004 }
+    then: 404 members.notFound
+
+  - when: the member is also a member of another organisation
+    for: the member is a member of no other organisation - a second factor is theirs wherever they use it
+    given: test/in-several, as admin
+    input: { id: 1003 }
+    then: 403 members.memberElsewhere

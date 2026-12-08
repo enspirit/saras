@@ -71,6 +71,29 @@ actors:
     description: Nobody is signed in.
     is: Visitor
 
+  # Not signed in yet, but one step short of it: their password was accepted, and their browser
+  # holds the sign-in that waits for their second factor, under the number said here, which a
+  # Background plants (`test/second-factor`). Everywhere else nothing waits under it, and they
+  # are a visitor like any other.
+  - name: signingIn
+    description: >-
+      Milo, whose password was accepted and whose second factor is awaited,
+      where a Background holds that sign-in.
+    is: Visitor
+    with: { signIn: the-sign-in-of-milo }
+
+  - name: signingInLate
+    description: Milo again, whose sign-in waited more than ten minutes.
+    is: Visitor
+    with: { signIn: the-sign-in-that-ran-out }
+
+  - name: settingUp
+    description: >-
+      Ines, whose password was accepted and who has no second factor yet: she
+      was proposed a secret, and her sign-in waits for a code made with it.
+    is: Visitor
+    with: { signIn: the-sign-in-of-ines }
+
   # Not a person: the software of the server, which signs in with its token, the scheme named
   # here; the token itself is the stack's, given to the suite by its environment.
   - name: software
@@ -83,3 +106,9 @@ actors:
 password: a-password-for-the-tests
 invitation: { token: the-invitation-of-nora, email: nora@atelier.example, organization: Atelier Nord }
 passwordReset: { token: the-link-of-milo, email: milo@atelier.example }
+# The recovery codes milo has where a Background gives him a second factor (`test/second-factor`):
+# told once to who sets one up, and kept as hashes.
+recoveryCodes: [abcde-12345, fghij-67890]
+# The secret the session of ada remembers where a Background has her away at a mail host
+# (`test/signing-in-at-a-host`): what the host gives back with its answer.
+hostSignIn: { kind: google, state: the-sign-in-at-google-of-ada }

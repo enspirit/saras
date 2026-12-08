@@ -26,6 +26,9 @@ export const memberSigningIn = (db: Sql, id: string): Promise<MemberSigningIn | 
 
 export const endSignIn = async (db: Sql, id: string): Promise<void> => void (await db.run('DELETE FROM sign_ins_in_progress WHERE id = $1', [id]));
 
+/** No sign-in of the member waits any more: one that waited for a second factor they no longer have starts again, with their password. */
+export const endSignInsOf = async (db: Sql, memberId: number): Promise<void> => void (await db.run('DELETE FROM sign_ins_in_progress WHERE user_id = $1', [memberId]));
+
 export const forgetExpiredSignIns = (db: Sql): Promise<number> => db.run('DELETE FROM sign_ins_in_progress WHERE expires_at <= now()');
 
 /** The member has a second factor from now on: this secret, and these recovery codes. */

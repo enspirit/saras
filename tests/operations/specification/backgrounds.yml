@@ -113,5 +113,21 @@ backgrounds:
       The same as `test/in-several`, and milo last acted in Bureau Sud, on a
       browser he has since signed out of.
 
+  - name: test/second-factor
+    description: >-
+      The same as `test/base`, with a second factor, which the stack does not
+      require: milo has one, and two recovery codes the world tells
+      (`world.recoveryCodes`); three sign-ins wait for a second factor, a
+      password having been accepted: milo's (`signingIn`), another of his that
+      ran out (`signingInLate`), and that of ines, who has none yet and was
+      proposed a secret (`settingUp`).
+
+  - name: test/signing-in-at-a-host
+    description: >-
+      The same as `test/base`, with ada away at a mail host: her session
+      remembers a sign-in begun at Google for a personal mailbox, under the
+      secret the world tells (`world.hostSignIn`); that of ines remembers one
+      of her own.
+
   - name: empty
     description: Nobody. No case starts from it yet.

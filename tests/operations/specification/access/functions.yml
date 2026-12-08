@@ -13,6 +13,22 @@
   description: The sessions open for the member of this number.
   formaldef: filter(db.sessions, s ~> s.user_id == id)
 
+- name: signInWaiting
+  description: >-
+    The sign-in the browser of who calls holds, which waits for a second
+    factor; none when nothing waits under its number.
+  formaldef: find(db.sign_ins_in_progress, s ~> s.id == world.requester.signIn)
+
+- name: signInsOf(id)
+  description: The sign-ins that wait for the second factor of the member of this number.
+  formaldef: filter(db.sign_ins_in_progress, s ~> s.user_id == id)
+
+- name: hostSignInsRemembered
+  description: >-
+    What the sessions remember of a sign-in at a mail host, of those that
+    remember one: the host, a secret, whether a shared mailbox was asked for.
+  formaldef: map(filter(db.sessions, s ~> s.oauth_state != null), s ~> s.oauth_state)
+
 - name: resetLinksOf(id)
   description: The links to choose a new password of the member of this number.
   formaldef: filter(db.password_resets, r ~> r.user_id == id)

@@ -27,11 +27,22 @@
 - name: sessions
   description: >-
     The sessions open, by whose they are: that one is opened or closed, and no
-    other.
+    other; and the sign-in at a mail host each remembers, while its member is
+    away there.
   item: session(id)
   db:
     table: sessions
-    attributes: [user_id, expires_at]
+    attributes: [user_id, expires_at, oauth_state]
+
+# Held by access.
+- name: sign_ins_in_progress
+  description: >-
+    The sign-ins that wait for a second factor, a password having been accepted:
+    that one is over, and that those of the others still wait.
+  item: sign_in_in_progress(id)
+  db:
+    table: sign_ins_in_progress
+    attributes: [user_id]
 
 # What the database alone shows: `db.organizations`, `db.session(…)`.
 # Held by access.
@@ -57,10 +68,10 @@
 - name: members
   description: >-
     The members of the organisation, as its administrators are told them. In the
-    database, the accounts of every organisation: that an address is free, and
-    that of a password only its hash is kept.
+    database, the accounts of every organisation: that an address is free, that
+    of a password only its hash is kept, and what is kept of a second factor.
   item: member(id)
   web: GET /api/members -> Members
   db:
     table: users
-    attributes: [email, name, language, signature, password_hash]
+    attributes: [email, name, language, signature, password_hash, totp_secret_enc, recovery_codes_json]

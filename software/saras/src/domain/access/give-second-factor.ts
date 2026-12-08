@@ -1,18 +1,10 @@
 // GiveSecondFactor — someone whose password was accepted gives the code of their authenticator
 // app, and is signed in. The first time, that code also makes the proposed secret theirs.
 //
-//   DomPre   a sign-in in progress for a member
-//   DomPost  a session is open for the member; the sign-in in progress is over
-//            the first time: the member has a second factor, and recovery codes
-//   ReqPre   the origin is not locked out
-//            the sign-in in progress has not run out (ten minutes)
-//            the code is the one of the moment for the member's secret, and was not used before
-//            — or it is one of their recovery codes, which is then spent
-//   ReqPost  a wrong code counts as a wrong guess
-//            the recovery codes are told once; only their keyed hashes are kept (HMAC with APP_SECRET):
-//            the codes given before that were kept as plain hashes, and stay matched until spent
-//            the member's row is locked for the whole of it: two requests at once cannot both
-//            spend a code, nor a recovery code, nor both set the second factor up
+// Of the recovery codes only keyed hashes are kept (HMAC with APP_SECRET): the codes given before
+// that were kept as plain hashes, and stay matched until spent. The member's row is locked for
+// the whole of it: two requests at once cannot both spend a code, nor a recovery code, nor both
+// set the second factor up.
 import { randomBytes } from 'node:crypto';
 import type { Vault } from '../../tooling/crypto.ts';
 import { tokenHash } from '../../tooling/crypto.ts';
