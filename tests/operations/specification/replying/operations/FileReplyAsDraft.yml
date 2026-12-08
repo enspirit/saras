@@ -11,7 +11,7 @@ output: HandedOver
 
 DomPre:
   - (x) the email does not stand where a reply cannot be written, which the workflow says: >-
-      !stands(input.id, 'none') && !stands(input.id, 'ignored') && !stands(input.id, 'sent')
+      !stands(input.id, 'none') && !stands(input.id, 'ignored')
 DomPost:
   - (x) the email is replied, as a draft: stands(input.id, 'sent') && repliedAs(input.id, 'draft')
 ReqPre:
@@ -38,6 +38,15 @@ ReqPost:
   - (x) another organisation is told nothing of it
 
 examples:
+  - when: a member files a further reply, as a draft, to an email already replied
+    given: test/base, as member
+    input: { id: 1017, html: "<p>Once more, as a draft.</p>", to: [idris@lakeside.example], cc: [] }
+    then: 200
+    and:
+      - it was replied: old.stands(1017, 'sent')
+      - it is replied still, as a draft: stands(1017, 'sent') && repliedAs(1017, 'draft')
+      - the boxes count what they counted: boxes == old.boxes
+
   - when: a member files a reply to an email to sort
     given: test/base, as member
     input: { id: 1003, html: "<p>Bien reçu, nous regardons vos deux remarques.</p>", to: [olivier@renard-avocats.example], cc: [] }
@@ -62,18 +71,6 @@ examples:
           any(repliesKept, r ~> r.email_id == 1007 && !r.was_edited && r.change_reason == '')
 
 counterexamples:
-  - when: the email was replied
-    for: the email does not stand where a reply cannot be written, which the workflow says
-    given: test/base, as member
-    input: { id: 1017, html: "<p>Once more.</p>", to: [idris@lakeside.example], cc: [] }
-    then: 409 emails.notReplyable
-
-  - when: a reply to the email was already filed as a draft
-    for: the email does not stand where a reply cannot be written, which the workflow says
-    given: test/base, as member
-    input: { id: 1016, html: "<p>Voici le devis.</p>", to: [tomas@atelier-vidal.example], cc: [] }
-    then: 409 emails.notReplyable
-
   - when: no email has this number
     for: the requester may use its mailbox
     given: test/base, as member

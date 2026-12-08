@@ -80,7 +80,7 @@ test('a member replies from the shared mailbox; everyone sees it done, and by wh
   assert.equal((await subjects(chloe)).length, 2, 'it left everyone\'s list');
   const seenByChloe = (await chloe('GET', `/emails/${quote.id}`)).body;
   assert.deepEqual([seenByChloe.status, seenByChloe.reply.by, seenByChloe.shared], ['sent', 'bruno@acme.example', true]);
-  assert.equal((await chloe('POST', `/emails/${quote.id}/send`, { html: '<p>bis</p>', to: ['claire@client.example'] })).status, 409, 'nobody answers it twice');
+  assert.equal((await chloe('POST', `/emails/${quote.id}/send`, { html: '<p>bis</p>', to: ['claire@client.example'] })).status, 200, 'a colleague may answer it again: a replied email takes further replies');
 });
 
 test('a correction steers its author only; the administrators see them all', async () => {

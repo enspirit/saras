@@ -20,7 +20,7 @@ test('a reply may be handed over when it has a text, a recipient, valid addresse
     ['ReqPre: a recipient', { to: [] }, 'invalid: reply.noRecipient'],
     ['ReqPre: every address valid (to)', { to: ['claire'] }, 'invalid: reply.invalidAddress'],
     ['ReqPre: every address valid (cc)', { cc: ['paul@'] }, 'invalid: reply.invalidAddress'],
-    ['replied: no reply can be written from it, the thread is moved back first', { status: 'sent' }, 'conflict: emails.notReplyable'],
+    ['replied: a further reply can be written', { status: 'sent' }, 'ok'],
     ['DomPre: none on its way', { inFlight: true }, 'conflict: emails.alreadyHandled'],
     ['the request is judged before the state: an empty reply to a replied email is empty', { status: 'sent', html: '' }, 'invalid: reply.empty'],
   ];

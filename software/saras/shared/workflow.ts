@@ -21,7 +21,7 @@ export interface Move {
 export const STEPS: Step[] = [
   { key: 'sort', label: 'To sort', color: 'blue', replyable: true },
   { key: 'todo', label: 'To reply', color: 'purple', replyable: true },
-  { key: 'sent', label: 'Replied', color: 'green', replyable: false },
+  { key: 'sent', label: 'Replied', color: 'green', replyable: true },
   { key: 'none', label: 'Solved', color: 'grey', replyable: false },
   { key: 'ignored', label: 'Ignored', color: 'grey', replyable: false },
 ];

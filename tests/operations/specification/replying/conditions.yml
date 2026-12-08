@@ -34,8 +34,10 @@
   formaldef: >-
     let was = replied(old.emails),
         now = replied(emails)
-    in old.email(input.id).replyMode == null && email(input.id).replyMode != null
-       && count(now) == count(was) + 1 && among(was, now)
+    in email(input.id).replyMode != null
+       && (old.email(input.id).replyMode == null && count(now) == count(was) + 1
+           || old.email(input.id).replyMode != null && count(now) == count(was))
+       && among(filter(was, e ~> e.id != input.id), now)
 
 - description: it is recorded once, the way the email tells, and every reply recorded before is as it was
   formaldef: >-

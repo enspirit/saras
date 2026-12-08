@@ -101,11 +101,6 @@ test('a sent reply is filed in the Sent folder and kept with the email, edit and
   assert.equal(after.reply.changeReason, 'Toujours donner le prix hors taxes');
 });
 
-test('an email is replied once', async () => {
-  const again = await me('POST', `/emails/${todo[0]!.id}/send`, { html: '<p>bis</p>', to: ['claire@client.example'] });
-  assert.equal(again.status, 409);
-  assert.equal(stack.outbox.length, 1);
-});
 
 test('the reason of a correction is given to the next draft made with the same prompt', async () => {
   const support = promptNamed('Customer support');
@@ -165,4 +160,12 @@ test('the draft filed answers the email, to be finished in the mail client', () 
   assert.match(draft!.raw, new RegExp(`^In-Reply-To: ${filed.messageId}`, 'm'));
   assert.match(draft!.raw, /PS : =C3=A0 finir dans ma/);
   assert.doesNotMatch(draft!.raw, /[^\r]\n/, 'CRLF line endings throughout');
+});
+
+test('a replied email takes a further reply, and each reply is recorded', async () => {
+  const before = stack.outbox.length;
+  const again = await me('POST', `/emails/${todo[0]!.id}/send`, { html: '<p>bis</p>', to: ['claire@client.example'] });
+  assert.equal(again.status, 200);
+  assert.equal(stack.outbox.length, before + 1);
+  assert.equal((await me('GET', `/emails/${todo[0]!.id}`)).body.status, 'sent');
 });
