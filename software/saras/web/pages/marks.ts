@@ -2,6 +2,7 @@
 // moves a member makes from each (decision 0041, shared/workflow.ts). The interface adapts to it: it does not know the steps itself.
 import { STATUS } from '../../shared/attribute.ts';
 import type { Attribute, AttributeValue } from '../../shared/attribute.ts';
+import type { IconName } from '../ui/atoms/icon.ts';
 import { t } from '../i18n.ts';
 import { session } from '../session.ts';
 import { valueLabel } from './attribute-names.ts';
@@ -21,5 +22,8 @@ export const nameOf = (value: AttributeValue): string => (standsIn() ? valueLabe
 /** Whether a reply can be written while a thread stands in this step. */
 export const replyableAt = (key: string): boolean => stepOf(key)?.replyable ?? false;
 
-/** The moves a step offers, as buttons: where each leads, and what the button says in the reader's language. */
-export const movesOf = (key: string): { to: string; label: string }[] => (stepOf(key)?.moves ?? []).map(({ to, label }) => ({ to, label: t(label) }));
+/** The glyph of a step, as the workflow declares it: the interface's own icon names. */
+export const iconOf = (key: string): IconName | undefined => stepOf(key)?.icon as IconName | undefined;
+
+/** The moves a step offers, as buttons: where each leads, what the button says in the reader's language, and the glyph of the step it leads to. */
+export const movesOf = (key: string): { to: string; label: string; icon?: IconName }[] => (stepOf(key)?.moves ?? []).map(({ to, label }) => ({ to, label: t(label), icon: iconOf(to) }));

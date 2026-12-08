@@ -27,6 +27,8 @@ export interface AttributeValue {
   color?: ValueColor;
   /** Whether a reply can be written while a thread stands here: "Stands in" only (the workflow of decision 0041). */
   replyable?: boolean;
+  /** The glyph of the step, shown with it. */
+  icon?: string;
   /** The moves a member makes from here, as buttons: where each leads, and the translation key of what the button says. */
   moves?: { to: string; label: string }[];
 }

@@ -3,12 +3,13 @@
 // every other step is in a menu. A step's `replyable` says whether a reply can be written from it.
 // The labels are translation keys (public/i18n/*/workflow.json); the server gives them to the interface with the values of "Stands in".
 
-/** A step of a thread: its key, the name the server gives it, its colour, and whether a reply can be written from it. */
+/** A step of a thread: its key, the name the server gives it, its colour, whether a reply can be written from it, and its icon (a glyph of the interface's icon font). */
 export interface Step {
   key: string;
   label: string;
   color: 'purple' | 'green' | 'grey' | 'blue';
   replyable: boolean;
+  icon: string;
 }
 
 /** A move a member makes from one step to another, as its button says it (a translation key). */
@@ -19,11 +20,11 @@ export interface Move {
 }
 
 export const STEPS: Step[] = [
-  { key: 'sort', label: 'To sort', color: 'blue', replyable: true },
-  { key: 'todo', label: 'To reply', color: 'purple', replyable: true },
-  { key: 'sent', label: 'Replied', color: 'green', replyable: true },
-  { key: 'none', label: 'Solved', color: 'grey', replyable: false },
-  { key: 'ignored', label: 'Ignored', color: 'grey', replyable: false },
+  { key: 'sort', label: 'To sort', color: 'blue', replyable: true, icon: 'tag' },
+  { key: 'todo', label: 'To reply', color: 'purple', replyable: true, icon: 'pen-line' },
+  { key: 'sent', label: 'Replied', color: 'green', replyable: true, icon: 'reply' },
+  { key: 'none', label: 'Solved', color: 'grey', replyable: false, icon: 'mail-check' },
+  { key: 'ignored', label: 'Ignored', color: 'grey', replyable: false, icon: 'archive' },
 ];
 
 export const MOVES: Move[] = [

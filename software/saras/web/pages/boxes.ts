@@ -1,6 +1,7 @@
 // The boxes an email stands in: to handle, no reply needed, replied, ignored.
 
 import type { Box } from '../../shared/email.ts';
+import { STEPS } from '../../shared/workflow.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
 
 /** A box of the mailbox: its API id, its URL path and its wording. */
@@ -18,12 +19,15 @@ export interface BoxOnScreen {
 /** A box, or every box at once. */
 export type ListOnScreen = Omit<BoxOnScreen, 'id'> & { id: Box | 'all' };
 
+/** The glyph a step is shown with, as the workflow declares it (shared/workflow.ts). */
+const iconOfStep = (key: string): IconName => STEPS.find((step) => step.key === key)!.icon as IconName;
+
 export const BOXES_ON_SCREEN: BoxOnScreen[] = [
-  { id: 'sort', path: 'to-sort', label: 'box.sort.label', empty: 'box.sort.empty', about: 'box.sort.about', icon: 'inbox' },
-  { id: 'todo', path: 'inbox', label: 'box.todo.label', empty: 'box.todo.empty', about: 'box.todo.about', icon: 'mail' },
-  { id: 'sent', path: 'replied', label: 'box.sent.label', empty: 'box.sent.empty', about: 'box.sent.about', icon: 'reply' },
-  { id: 'none', path: 'no-reply', label: 'box.none.label', empty: 'box.none.empty', about: 'box.none.about', icon: 'mail-check' },
-  { id: 'ignored', path: 'ignored', label: 'box.ignored.label', empty: 'box.ignored.empty', about: 'box.ignored.about', icon: 'archive' },
+  { id: 'sort', path: 'to-sort', label: 'box.sort.label', empty: 'box.sort.empty', about: 'box.sort.about', icon: iconOfStep('sort') },
+  { id: 'todo', path: 'inbox', label: 'box.todo.label', empty: 'box.todo.empty', about: 'box.todo.about', icon: iconOfStep('todo') },
+  { id: 'sent', path: 'replied', label: 'box.sent.label', empty: 'box.sent.empty', about: 'box.sent.about', icon: iconOfStep('sent') },
+  { id: 'none', path: 'no-reply', label: 'box.none.label', empty: 'box.none.empty', about: 'box.none.about', icon: iconOfStep('none') },
+  { id: 'ignored', path: 'ignored', label: 'box.ignored.label', empty: 'box.ignored.empty', about: 'box.ignored.about', icon: iconOfStep('ignored') },
 ];
 
 /** Every box at once: where a search goes beyond the box it was made in. In no menu. */

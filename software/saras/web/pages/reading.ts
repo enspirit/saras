@@ -10,7 +10,7 @@ import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
 import { fmtFull, fmtWhen } from '../i18n/dates.ts';
 import { ActionButton, toast } from './actions.ts';
-import { markableValues, movesOf, nameOf, replyableAt, stepOf } from './marks.ts';
+import { iconOf, markableValues, movesOf, nameOf, replyableAt, stepOf } from './marks.ts';
 import { called } from './people.ts';
 import { replyArea } from './replying.ts';
 import { me, session } from '../session.ts';
@@ -57,8 +57,8 @@ function decisions(email: EmailWithItsReply, done: Done): Child {
   const moveTo = (to: string, label: string) => deciding((id: number) => markEmail(id, to), email, t('composer.marked', { label }), done);
   const named = (key: string): string => nameOf(stepOf(key) ?? { key, label: key });
   return [
-    moves.map(({ to, label }) => ActionButton(label, '…', moveTo(to, named(to)), { variant: 'ghost', size: 'small' })),
-    others.length > 0 && GroupedMenu('…', [{ title: t('workflow.otherSteps'), choices: others.map((value) => ({ label: nameOf(value), onPick: moveTo(value.key, nameOf(value)) })) }]),
+    moves.map(({ to, label, icon }) => ActionButton(label, '…', moveTo(to, named(to)), { variant: 'ghost', size: 'small', icon })),
+    others.length > 0 && GroupedMenu('…', [{ title: t('workflow.otherSteps'), choices: others.map((value) => ({ label: nameOf(value), icon: iconOf(value.key), onPick: moveTo(value.key, nameOf(value)) })) }]),
   ];
 }
 

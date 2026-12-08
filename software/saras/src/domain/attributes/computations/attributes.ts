@@ -96,11 +96,12 @@ export function decidedFrom(answer: unknown, values: AttributeValue[]): Decided 
 }
 
 /** The values of the pre-configured attribute: fixed, because the application relies on them. Their colours are what they start with. */
-export const STATUS_VALUES: AttributeValue[] = STEPS.map(({ key, label, color, replyable }) => ({
+export const STATUS_VALUES: AttributeValue[] = STEPS.map(({ key, label, color, replyable, icon }) => ({
   key,
   label,
   color,
   replyable,
+  icon,
   moves: movesFrom(key).map(({ to, label: name }) => ({ to, label: name })),
 }));
 
