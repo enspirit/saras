@@ -41,14 +41,6 @@ test('an administrator creates a one-time link; only its hash is stored', async 
   assert.ok(!JSON.stringify(listed).includes('token'));
 });
 
-test('inviting the same address again invalidates the earlier link', async () => {
-  const old = tokenOf(invitation.link);
-  invitation = (await admin('POST', '/invitations', { email: 'lea@corp.example' })).body;
-  assert.equal((await client()('POST', '/invitations/check', { token: old })).status, 404);
-  assert.equal((await client()('POST', '/invitations/accept', { token: old, password: 'un-bon-mot-de-passe' })).status, 404);
-  assert.equal((await admin('GET', '/invitations')).body.length, 1);
-});
-
 test('the invited person sets a password and is in; the link then stops working', async () => {
   const lea = client();
   const token = tokenOf(invitation.link);

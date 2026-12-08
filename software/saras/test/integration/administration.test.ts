@@ -35,19 +35,6 @@ test('nobody becomes an operator through the interface: the database says who is
   assert.equal((await alice('GET', '/me')).body.operator, false);
 });
 
-test('an operator is given the figures of the installation, by organisation and by membership', async () => {
-  const answer = await operator('GET', '/administration');
-  assert.equal(answer.status, 200);
-  const figures = answer.body;
-  assert.equal(figures.kpis.organizations, 2);
-  assert.equal(figures.kpis.accounts, 3);
-  assert.equal(figures.kpis.accountsNew, 3);
-  const acme = figures.organizations.find((o: { name: string }) => o.name === 'Acme');
-  assert.deepEqual([acme.members, acme.administrators, acme.writing, acme.hasKey], [2, 1, 'none', false]);
-  const administrators = figures.administrators.filter((a: { organization: string }) => a.organization === 'Acme');
-  assert.deepEqual(administrators.map((a: { email: string }) => a.email), ['alice@acme.example']);
-});
-
 test('an administrator is told with their address, and no other member is', async () => {
   const raw = (await operator('GET', '/administration')).raw.toString('utf8');
   for (const address of ['alice@acme.example', 'ops@platform.example']) assert.equal(raw.includes(address), true, `${address} is an administrator's`);

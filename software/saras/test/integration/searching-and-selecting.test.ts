@@ -75,33 +75,6 @@ test('a board is searched among what it shows', async () => {
   assert.deepEqual(await subjects(`/boards/${board}/emails?search=actus`), []);
 });
 
-test('emails ticked are said to need no reply at once, and put back all together by the view they now stand in', async () => {
-  const claire = (await box('todo')).filter((e) => /client/.test(e.subject) || /devis|rendez-vous/.test(e.subject)).map((e) => e.id);
-  const done = await alice('POST', '/emails/selection/status', { selection: { ids: claire }, status: 'no_reply' });
-  assert.deepEqual([done.status, done.body], [200, { changed: 2 }]);
-  assert.deepEqual((await box('none')).map((e) => e.subject).sort(), ['Demande de devis pour 20 licences', 'Les 10 actus de la semaine', 'Report de notre rendez-vous']);
-  const back = await alice('POST', '/emails/selection/status', { selection: { all: { box: 'none', search: 'client.example' } }, status: 'needs_reply' });
-  assert.deepEqual(back.body, { changed: 2 }, 'all of a search: the newsletter is left where it is');
-  assert.equal((await box('todo')).length, 3);
-  assert.equal((await alice('POST', '/emails/selection/status', { selection: { all: { box: 'todo' } }, status: 'sent' })).body.code, 'emails.invalidStatus');
-  assert.equal((await alice('POST', '/emails/selection/status', { selection: { ids: [] }, status: 'ignored' })).body.code, 'emails.selectionInvalid');
-});
-
-test('a value is given to all the emails of a box at once, by hand, and taken away the same way; their other values stay', async () => {
-  const topic = (await alice('POST', '/attributes', { name: 'Topic', values: ['Sales', 'Planning'] })).body.key;
-  assert.deepEqual((await alice('POST', `/emails/selection/attributes/${topic}`, { selection: { all: { box: 'todo' } }, value: '1' })).body, { changed: 3 });
-  assert.ok((await box('todo')).every((e) => e.attributes[topic]?.value === '1' && e.attributes[topic]?.source === 'user'));
-  const [first] = await box('todo');
-  const priority = (await alice('GET', '/attributes')).body.find((a: { name: string }) => a.name === 'Priority').key;
-  assert.deepEqual((await alice('POST', `/emails/selection/attributes/${priority}`, { selection: { ids: [first!.id] }, value: '1' })).body, { changed: 1 });
-  const high = (await box('todo')).find((e) => e.id === first!.id)!;
-  assert.deepEqual([high.attributes[priority], high.attributes[topic]?.value], [{ value: '1', source: 'user' }, '1'], 'the priority is given like any attribute; the topic stays');
-  assert.deepEqual((await alice('POST', `/emails/selection/attributes/${topic}`, { selection: { all: { box: 'todo', search: 'devis' } }, value: null })).body, { changed: 1 });
-  assert.equal((await box('todo')).filter((e) => e.attributes[topic]).length, 2);
-  assert.equal((await alice('POST', '/emails/selection/attributes/status', { selection: { all: { box: 'todo' } }, value: 'none' })).body.code, 'attributes.valueUnknown', 'where an email stands is changed by acting on it');
-  assert.equal((await alice('POST', `/emails/selection/attributes/${topic}`, { selection: { all: { box: 'todo' } }, value: '9' })).body.code, 'attributes.valueUnknown');
-});
-
 test('what a member may not see is not acted on, whether ticked or in a board that is not theirs', async () => {
   await join(alice, bruno, 'bruno@acme.example');
   const ids = (await box('todo')).map((e) => e.id);

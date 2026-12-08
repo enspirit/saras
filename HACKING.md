@@ -105,7 +105,7 @@ Several servers on one database: `ROLES` says what a process takes on (`migrate`
 | Level | Holds | Where | Runs with |
 | --- | --- | --- | --- |
 | unit | The computations, as pure functions; and the checks that read the sources (sizes, shared types, design system, translations, configuration) | `software/saras/test/unit/` | `emb run test` |
-| integration | The operations over HTTP, in an application each test starts itself, against a real local IMAP server, a real local SMTP server and a stand-in for OpenRouter that records what it is sent | `software/saras/test/integration/` | `emb run test`; `emb run test:postgres` on a PostgreSQL server |
+| integration | What the operations suite does not see, over HTTP, in an application each test starts itself, against a real local IMAP server, a real local SMTP server and a stand-in for OpenRouter that records what it is sent: what a mailbox or the LLM was handed, several servers, the same moment, the clock, the log, a server set up another way, and what several operations make together | `software/saras/test/integration/` | `emb run test`; `emb run test:postgres` on a PostgreSQL server |
 | operations | An operation as its clauses say it, black box: every precondition violated alone, every postcondition observed | `tests/operations/specification/<area>/operations/` | `emb run test:operations`, on the stack under the suites; `emb run test:operations:local`, on [a stack of processes](world/local/) |
 | repository | Links, import boundaries | `tests/harness/` | `emb run lint` |
 | chart | What the Helm chart renders and refuses, and that it knows every variable of `env/base.env` | `world/chart/` | `emb run lint`, `emb run test` |

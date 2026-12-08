@@ -43,14 +43,6 @@ test('a role is of the membership: appointed in one organisation, a person is wh
   assert.equal(await actsIn(bruno), 'Acme as admin');
 });
 
-test('an administrator does not reset the access of a person who is a member elsewhere too', async () => {
-  const [both, one] = [await idOf('bruno@acme.example'), await idOf('carol@acme.example')];
-  refused(await alice('POST', `/members/${both}/password-reset`), 403, 'members.memberElsewhere');
-  refused(await alice('DELETE', `/members/${both}/second-factor`), 403, 'members.memberElsewhere');
-  assert.equal(await actsIn(bruno), 'Acme as admin', 'their sessions are left open');
-  assert.equal((await alice('POST', `/members/${one}/password-reset`)).status, 201);
-});
-
 test('removed from an organisation, a person who is a member of another stays who they are there', async () => {
   const own = await bruno('POST', '/mailboxes/imap', { ...stack.imapAccount, email: 'bruno@acme.example' });
   const shared = await bruno('POST', '/boards', { name: 'Shared by Bruno', shared: true, filter: {} });
@@ -63,12 +55,6 @@ test('removed from an organisation, a person who is a member of another stays wh
   assert.equal((await bruno('GET', '/me')).status, 401, 'the session that acted there is closed');
   assert.equal((await signsIn(bruno, 'bruno@acme.example')).status, 200, 'with the password they had');
   assert.equal(await actsIn(bruno), 'Other as user');
-});
-
-test('the last membership ended, the person is gone', async () => {
-  assert.equal((await zoe('DELETE', `/members/${await idOf('bruno@acme.example')}`)).status, 200);
-  assert.deepEqual(await said(`SELECT email AS said FROM users WHERE email = 'bruno@acme.example'`), []);
-  assert.equal((await signsIn(bruno, 'bruno@acme.example')).status, 401);
 });
 
 test('an organisation that is deleted spares who is a member of another, and takes the others', async () => {

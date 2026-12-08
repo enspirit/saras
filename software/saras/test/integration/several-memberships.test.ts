@@ -40,12 +40,6 @@ test('invited where they have an account, a person is told so, chooses no passwo
   assert.equal((await client()('POST', '/auth/login', { email: 'bruno@acme.example', password: 'another-long-password' })).status, 401, 'their password is the one they had');
 });
 
-test('somebody who is a member already is not invited again, and an address nobody has is told as unknown', async () => {
-  refused(await zoe('POST', '/invitations', { email: 'bruno@acme.example' }), 409, 'members.alreadyMember');
-  const token = await invited(zoe, 'new@other.example');
-  assert.equal((await client()('POST', '/invitations/check', { token })).body.known, false);
-});
-
 test('a browser acts in one organisation at a time: what it is told and what it may do are those of the one chosen', async () => {
   assert.equal((await bruno('GET', '/members')).body.length, 2, 'an administrator of Other is told its members');
   refused(await bruno('PUT', '/me/organization', { id: 424242 }), 404, 'organization.notFound');
@@ -95,11 +89,4 @@ test('a person leaves an organisation, with what was theirs alone there, and sta
   assert.equal((await elsewhere('GET', '/me')).status, 401, 'the other browser, which acted there, is signed out');
   assert.deepEqual((await zoe('GET', '/boards')).body.map((b: { name: string }) => b.name), ['Shared by Bruno'], 'what they shared is the organisation\'s');
   assert.deepEqual((await zoe('GET', '/members')).body.map((m: { email: string }) => m.email), ['zoe@other.example']);
-});
-
-test('who has one organisation does not leave it: they delete their account', async () => {
-  const dan = client();
-  await join(alice, dan, 'dan@acme.example');
-  refused(await dan('DELETE', '/me/membership', { password: PASSWORD }), 409, 'members.onlyOrganization');
-  assert.equal((await dan('DELETE', '/me', { password: PASSWORD })).status, 200);
 });

@@ -47,12 +47,6 @@ test('by default nothing is written at fetch: proposals are on demand', async ()
   assert.equal((await alice('GET', `/emails/${todo[0]!.id}`)).body.proposal, null);
 });
 
-test('an unknown way of preparing replies is refused: nothing sends by itself', async () => {
-  const refused = await alice('PUT', '/organization', { writing: 'send' });
-  assert.equal(refused.status, 400);
-  assert.equal(refused.body.code, 'organization.invalidWriting');
-});
-
 test('"draft" prepares a proposal for each email to handle, to review in the application', async () => {
   // Chosen after the first fetch: what that one brought in is prepared at the next.
   assert.equal((await alice('PUT', '/organization', { writing: 'draft' })).status, 200);

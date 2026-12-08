@@ -25,16 +25,9 @@ before(async () => {
   await signUp(alice, 'alice@acme.example', 'Acme');
   topic = (await alice('POST', '/attributes', { name: 'Topic', values: ['Sales', 'Planning'], decidedBy: 'elo', elo: topicRule })).body.key;
   first = (await alice('GET', '/prompts')).body[0].id;
+  quotes = (await alice('POST', '/prompts', { name: 'Quotes', systemPrompt: 'You answer requests for quotes.', affinity: { [topic]: ['1'] } })).body.id;
 });
 after(() => stack.stop());
-
-test('a prompt says which emails it suits, by their attributes; what is not an attribute is not kept', async () => {
-  const made = await alice('POST', '/prompts', { name: 'Quotes', systemPrompt: 'You answer requests for quotes.', affinity: { [topic]: ['1'], nonsense: ['x'] } });
-  assert.equal(made.status, 201);
-  quotes = made.body.id;
-  const prompts = (await alice('GET', '/prompts')).body as { id: number; affinity: unknown }[];
-  assert.deepEqual(prompts.map((p) => [p.id, p.affinity]), [[first, {}], [quotes, { [topic]: ['1'] }]]);
-});
 
 test('once sorted by its rule, an email is offered the prompt that suits its attributes; the others none', async () => {
   await connectInbox(alice, stack.imapAccount);

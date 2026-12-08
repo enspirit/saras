@@ -1,17 +1,13 @@
 // A rule checked as it is written: what is wrong, where, and what was probably meant.
 // And the colour of a value, and the reason a rule gives for one.
 import assert from 'node:assert/strict';
-import { after, before, test } from 'node:test';
+import { test } from 'node:test';
 import { EMAIL_FIELDS, EMAIL_FOR_RULES } from '../../shared/attribute.ts';
 import { RECIPES } from '../../shared/rule-recipes.ts';
 import { ruleValue, valuesGiven } from '../../src/domain/attributes/computations/attributes.ts';
 import { distance, meant, problemTold } from '../../src/domain/attributes/computations/rule-problems.ts';
 import { valueAgain } from '../../src/domain/sorting/computations/sorting-again.ts';
 import { compileRule, foundIn, problemsOf } from '../../src/tooling/elo.ts';
-import { createClient, signUp } from '../support/client.ts';
-import type { ApiClient } from '../support/client.ts';
-import { startStack } from '../support/stack.ts';
-import type { Stack } from '../support/stack.ts';
 
 test('the field probably meant is the closest declared one, when it is close', () => {
   assert.deepEqual([distance('subjet', 'subject'), distance('abc', 'abc'), distance('', 'ab')], [1, 0, 2]);
@@ -59,30 +55,4 @@ test('the reason a rule gives is kept with the value', () => {
   assert.deepEqual(ruleValue({ value: '1', reason: '' }), { value: '1', source: 'rule' });
   const again = valueAgain('7', { status: 'needs_reply', source: null, hasHeaders: true, attributes: {} }, { value: '2', reason: 'because' });
   assert.deepEqual(again?.attributes, { 7: { value: '2', source: 'rule', reason: 'because' } });
-});
-
-let stack: Stack;
-let alice: ApiClient;
-before(async () => {
-  stack = await startStack();
-  alice = createClient(() => stack.url);
-  await signUp(alice, 'alice@acme.example', 'Acme');
-});
-after(() => stack.stop());
-
-test('an administrator has a rule checked while writing it; nothing is kept', async () => {
-  const wrong = await alice('POST', '/attributes/check', { elo: `if contains(_.subjet, 'x') then 'a' else null` });
-  assert.equal(wrong.status, 200);
-  assert.deepEqual(wrong.body.map((p: { line: number; column: number; suggestion: string }) => [p.line, p.column, p.suggestion]), [[1, 15, 'subject']]);
-  assert.deepEqual((await alice('POST', '/attributes/check', { elo: `if contains(_.subject, 'x') then 'a' else null` })).body, []);
-  assert.deepEqual((await alice('POST', '/attributes/check', { elo: '  ' })).body, [], 'nothing written yet is not a problem');
-  assert.equal((await alice('GET', '/attributes')).body.length, 2);
-});
-
-test('the values of an attribute keep their colours; the attributes an organisation starts with have theirs', async () => {
-  const made = await alice('POST', '/attributes', { name: 'Topic', values: [{ label: 'Billing', color: 'orange' }, 'Support'] });
-  assert.deepEqual(made.body.values, [{ key: '1', label: 'Billing', color: 'orange' }, { key: '2', label: 'Support', color: 'grey' }]);
-  const [status, priority] = (await alice('GET', '/attributes')).body;
-  assert.deepEqual(priority.values.map((v: { color: string }) => v.color), ['red', 'grey', 'blue']);
-  assert.equal(status.values[0].color, 'purple');
 });

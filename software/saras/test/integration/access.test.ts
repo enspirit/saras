@@ -67,8 +67,3 @@ test('a member changes their own password, knowing the current one; their other 
   assert.equal((await elsewhere('POST', '/auth/login', { email: 'bruno@acme.example', password: 'un-bon-mot-de-passe' })).status, 401);
   assert.equal((await elsewhere('POST', '/auth/login', { email: 'bruno@acme.example', password: 'un-autre-mot-de-passe' })).status, 200);
 });
-
-test('logout ends the session', async () => {
-  assert.equal((await bob('POST', '/auth/logout')).status, 200);
-  assert.equal((await bob('GET', '/me')).status, 401);
-});

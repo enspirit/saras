@@ -106,11 +106,3 @@ test('its servers are changed only once the mailbox was seen to answer there; an
   const fetched = await me('POST', `/mailboxes/${id}/fetch`);
   assert.equal(fetched.body.error ?? null, null);
 });
-
-test('a member who does not manage the mailbox neither reads nor changes any of it', async () => {
-  const other = createClient(() => stack.url);
-  await signUp(other, 'eve@other.example');
-  assert.equal((await other('GET', `/mailboxes/${id}/servers`)).status, 404);
-  assert.equal((await other('PUT', `/mailboxes/${id}/name`, { displayName: 'Eve' })).status, 404);
-  assert.equal((await other('PUT', `/mailboxes/${id}/servers`, {})).status, 404);
-});

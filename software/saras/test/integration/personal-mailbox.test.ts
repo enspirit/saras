@@ -63,12 +63,6 @@ test('a colleague does not reach a personal mailbox', async () => {
   assert.equal(takeover.body.code, 'mailboxes.alreadyConnected');
 });
 
-test('a mailbox is connected once', async () => {
-  const again = await me('POST', '/mailboxes/imap', stack.imapAccount);
-  assert.equal(again.status, 409, 'not even by its owner: renewing is another operation');
-  assert.equal(again.body.code, 'mailboxes.alreadyConnected');
-});
-
 test('a refused renewal of its access leaves the access as it was', async () => {
   assert.equal((await eve('PUT', `/mailboxes/${account.id}/password`, { password: stack.imapAccount.password })).status, 404);
   assert.equal((await me('PUT', `/mailboxes/${account.id}/password`, { password: '' })).body.code, 'mailboxes.passwordRequired');

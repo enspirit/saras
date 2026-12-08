@@ -29,6 +29,7 @@ dbagent is a Ruby program, and not one to install beside a checkout: its gem, as
 - A seed is read by two programs. They are held together by the suite, which CI runs on both stacks on `main`: every seed under `test/` is installed by each, and the same cases follow.
 - What only the stack of containers shows, and no file of the list above announces, is seen after a pull request is merged, not before: a seed that dbagent installs differently, a source file the image leaves out. A red `main` publishes nothing; who expects such a difference has the `specification` job run on the branch by hand.
 - [`world/llm`](../../world/llm/) says its port and its address by `LLM_PORT` and `LLM_HOST`, which only this stack sets.
+- The suite now runs wherever the integration tests do, on every pull request. An integration test that said again what a case says, one operation answering or refusing from a state a seed can say, went: the integration tests hold what the suite does not see ([the levels](../3-architecture.md#tests)).
 - A case that passes here says nothing of the image: its Dockerfile, its user, its network. The stack of containers says that.
 - What a narrowed run costs is now opspicy reading the suite ([O11](../upstream/opspicy.md)).
 

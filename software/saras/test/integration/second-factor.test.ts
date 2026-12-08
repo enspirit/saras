@@ -84,11 +84,6 @@ test('signing in then asks for a code; the one just used is not good twice, a re
   assert.equal((await alice('POST', '/auth/second-factor', { code: recoveryCodes[1] })).status, 200);
 });
 
-test('a code without a sign-in in progress opens nothing', async () => {
-  const nobody = await client()('POST', '/auth/second-factor', { code: '123456' });
-  assert.deepEqual([nobody.status, nobody.body.code], [410, 'auth.signInExpired']);
-});
-
 test('an invited member sets theirs up too; an administrator can take it away, and they set a new one up', async () => {
   const bruno = client();
   const invitation = await alice('POST', '/invitations', { email: 'bruno@acme.example', role: 'user' });

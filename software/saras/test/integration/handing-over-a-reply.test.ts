@@ -166,11 +166,3 @@ test('the draft filed answers the email, to be finished in the mail client', () 
   assert.match(draft!.raw, /PS : =C3=A0 finir dans ma/);
   assert.doesNotMatch(draft!.raw, /[^\r]\n/, 'CRLF line endings throughout');
 });
-
-test('an email whose reply was filed as a draft is replied: it is listed so and cannot be sent', async () => {
-  const after = (await me('GET', `/emails/${filed.id}`)).body;
-  assert.equal(after.reply.mode, 'draft');
-  const listed = (await me('GET', '/emails?box=sent')).body.emails;
-  assert.deepEqual(listed.map((e: { replyMode: string | null }) => e.replyMode).sort(), ['draft', 'sent', 'sent']);
-  assert.equal((await me('POST', `/emails/${filed.id}/send`, { html: '<p>bis</p>', to: filed.recipients.to })).status, 409);
-});

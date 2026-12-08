@@ -99,28 +99,6 @@ test('emails fetched afterwards get its value from the rule; a board filters on 
   assert.equal(board.body.count, 1);
 });
 
-test('a rule is tried on recent emails before it is kept', async () => {
-  const tried = (await alice('POST', '/attributes/try', { elo: topicRule, values: ['Sales', 'Planning'] })).body;
-  assert.equal(tried.length, 4);
-  assert.deepEqual(tried.map((t: { value: string | null }) => t.value).filter(Boolean).sort(), ['1', '2'], 'each value by its key');
-  assert.ok(tried.every((t: { now: unknown }) => t.now === null), 'an attribute being made has no value yet on any email');
-  assert.equal((await alice('POST', '/attributes/try', { elo: 'nope(', values: [] })).body.code, 'attributes.ruleInvalid');
-});
-
-test('a member sets a value by hand, or takes it away; "Stands in" is not set this way', async () => {
-  const [email] = (await alice('GET', '/emails?box=todo')).body.emails.filter((e: { subject: string }) => /Merci/.test(e.subject));
-  assert.equal((await alice('PUT', `/emails/${email.id}/attributes/${topic}`, { value: '9' })).body.code, 'attributes.valueUnknown');
-  assert.equal((await alice('PUT', `/emails/${email.id}/attributes/${topic}`, { value: '2' })).status, 200);
-  assert.deepEqual((await alice('GET', `/emails/${email.id}`)).body.attributes[topic], { value: '2', source: 'user' });
-  assert.equal((await alice('GET', `/emails/${email.id}`)).body.attributes[priority], undefined, 'an email starts with no priority: nobody decided one');
-  assert.equal((await alice('PUT', `/emails/${email.id}/attributes/${priority}`, { value: 'high' })).body.code, 'attributes.valueUnknown', 'a value is given by its key');
-  assert.equal((await alice('PUT', `/emails/${email.id}/attributes/${priority}`, { value: '1' })).status, 200);
-  assert.deepEqual((await alice('GET', `/emails/${email.id}`)).body.attributes[priority], { value: '1', source: 'user' });
-  assert.equal((await alice('PUT', `/emails/${email.id}/attributes/${topic}`, { value: null })).status, 200);
-  assert.equal((await alice('GET', `/emails/${email.id}`)).body.attributes[topic], undefined);
-  assert.equal((await alice('PUT', `/emails/${email.id}/attributes/status`, { value: 'none' })).body.code, 'attributes.valueUnknown');
-});
-
 test('whether its rule decides "Stands in" is the organisation\'s setting; its values cannot be changed, nor it deleted', async () => {
   const skipsAutomated = async () => (await alice('GET', '/me')).body.organization.skipAutomated;
   assert.equal((await alice('PUT', '/attributes/status', { decidedBy: 'nobody' })).body.decidedBy, 'nobody');

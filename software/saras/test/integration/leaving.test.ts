@@ -31,15 +31,6 @@ test('the last administrator does not delete their own account', async () => {
   assert.deepEqual([last.status, last.body.code], [409, 'members.lastAdmin']);
 });
 
-test('a member deletes their own account, with their password', async () => {
-  // A user leaves freely: the right password ends their account and their session.
-  const dora = client();
-  await join(bruno, dora, 'dora@acme.example');
-  assert.equal((await dora('DELETE', '/me', { password: 'un-bon-mot-de-passe' })).status, 200);
-  assert.equal((await dora('GET', '/me')).status, 401);
-  assert.ok(!(await bruno('GET', '/members')).body.some((u: { email: string }) => u.email === 'dora@acme.example'));
-});
-
 test('an administrator leaves once there is another; what they made stays', async () => {
   // With a second administrator, Bruno can leave; the shared mailbox and the prompts pass to that one.
   await join(bruno, carl, 'carl@acme.example', 'admin');

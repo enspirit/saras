@@ -44,21 +44,3 @@ test('the software is refused without its token, with another one, and with a me
     assert.deepEqual([answer.status, answer.body.code], [401, 'auth.softwareOnly']);
   }
 });
-
-test('with its token the software runs the job it asks for: the sessions past their date are gone, and the others stay', async () => {
-  const as = createClient(() => stack.url);
-  assert.equal((await signUp(as, 'bea@software.example')).status, 201);
-  const member = await stack.db.one<{ id: number; in: number }>('SELECT user_id AS id, org_id AS in FROM memberships ORDER BY user_id DESC LIMIT 1');
-  await stack.db.run(`INSERT INTO sessions (id, user_id, org_id, expires_at) VALUES ('expired-one', $1, $2, now() - interval '1 hour'), ('live-one', $1, $2, now() + interval '1 day')`, [member?.id, member?.in]);
-  const answer = await withToken(TOKEN)('/software/expire-sessions');
-  assert.deepEqual([answer.status, answer.body], [200, { ok: true }]);
-  const left = await stack.db.query<{ id: string }>('SELECT id FROM sessions WHERE id IN (\'expired-one\', \'live-one\') ORDER BY id');
-  assert.deepEqual(left.map((row) => row.id), ['live-one']);
-});
-
-test('each job the software may ask for is answered by the token', async () => {
-  for (const path of ['/software/erase-past-retention', '/software/fetch-mailboxes']) {
-    const answer = await withToken(TOKEN)(path);
-    assert.deepEqual([answer.status, answer.body], [200, { ok: true }], path);
-  }
-});
