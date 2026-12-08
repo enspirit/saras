@@ -37,7 +37,10 @@ test('the server reaches the mail hosts at the stand-in, and the member is sent 
   const through = reaching(STAND_IN, async (input) => (asked.push(String(input)), new Response('{}')));
   await through('https://oauth2.googleapis.com/token', { method: 'POST' });
   await through('https://openrouter.ai/api/v1/chat/completions');
-  assert.deepEqual(asked, [`${STAND_IN}/oauth2.googleapis.com/token`, 'https://openrouter.ai/api/v1/chat/completions']);
+  await through(new URL('https://graph.microsoft.com/v1.0/me'));
+  assert.deepEqual(asked, [`${STAND_IN}/oauth2.googleapis.com/token`, 'https://openrouter.ai/api/v1/chat/completions', `${STAND_IN}/graph.microsoft.com/v1.0/me`]);
+  assert.throws(() => through(new Request('https://gmail.googleapis.com/gmail/v1/users/me/profile')), /would have left for the host itself/, 'what cannot be sent on whole is refused, not let through');
+  assert.equal(asked.length, 3);
   const config = { ...loadConfig({ ...SECRET, MAIL_HOSTS_STAND_IN_URL: STAND_IN, GOOGLE_CLIENT_ID: 'gid', GOOGLE_CLIENT_SECRET: 's' }) };
   assert.ok(authorizationUrl(config, 'google', 'st').startsWith(`${STAND_IN}/accounts.google.com/o/oauth2/v2/auth?client_id=gid`));
 });

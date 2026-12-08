@@ -14,6 +14,15 @@ export function atStandIn(standIn: string, address: string): string {
   return HOSTS.has(host) ? `${standIn}/${host}${pathname}${search}` : address;
 }
 
-/** What this server reaches other hosts with: fetch, or fetch that finds the mail hosts at their stand-in. */
+/**
+ * What this server reaches other hosts with: fetch, or fetch that finds the mail hosts at their
+ * stand-in. With a stand-in no request leaves for a mail host itself: one that is not an address,
+ * which could not be sent on whole, is refused.
+ */
 export const reaching = (standIn: string, fetchImpl: Fetch = fetch): Fetch =>
-  standIn ? (input, init) => fetchImpl(typeof input === 'string' ? atStandIn(standIn, input) : input, init) : fetchImpl;
+  standIn ? (input, init) => (input instanceof Request ? fetchImpl(notToAMailHost(standIn, input), init) : fetchImpl(atStandIn(standIn, String(input)), init)) : fetchImpl;
+
+function notToAMailHost(standIn: string, request: Request): Request {
+  if (atStandIn(standIn, request.url) !== request.url) throw new Error('a mail host is reached by its address: a stand-in is set, and this request would have left for the host itself');
+  return request;
+}
