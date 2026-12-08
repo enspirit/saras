@@ -12,6 +12,7 @@ The directory says what a thing is for; [`doc/3-architecture.md`](doc/3-architec
 | [`software/storage/`](software/storage/) | The seeds: the datasets the stack's database is put into, loaded by `dbagent`. |
 | [`world/mailbox/`](world/mailbox/) | A member's mailbox, as the stack meets it: sample emails, and replies that go nowhere. |
 | [`world/fakesmtp/`](world/fakesmtp/) | The outgoing mail server of the stack: it delivers nothing, and shows what it was given. |
+| [`world/local/`](world/local/) | The stack under the suites as processes of this machine: the operations suite without Docker. |
 | [`world/chart/`](world/chart/) | The Helm chart: saras on Kubernetes, for an operator. Nothing of the stack. |
 | [`tests/operations/`](tests/operations/) | The black-box specification of the operations, clause by clause, run through the front door of a stack. What reads and runs it is [opspicy](https://github.com/enspirit/opspicy), a project of its own, taken as the image [`.env.commons`](.env.commons) names. |
 | [`tests/harness/`](tests/harness/) | The checks on the repository itself: links, and who may import whom. |
@@ -34,6 +35,7 @@ emb up                  # the stack, in Docker
 emb run demo            # the demo organisation and its mailbox, on the stack
 emb run test:postgres   # the integration tests on the stack's PostgreSQL
 emb run test:operations # the operations' specification, on the development stack (its database is disposable) or the stack under the suites
+emb run test:operations:local # the same without Docker: on processes started for the run, and your PostgreSQL server
 emb down
 ```
 
@@ -101,7 +103,7 @@ Several servers on one database: `ROLES` says what a process takes on (`migrate`
 | --- | --- | --- | --- |
 | unit | The computations, as pure functions; and the checks that read the sources (sizes, shared types, design system, translations, configuration) | `software/saras/test/unit/` | `emb run test` |
 | integration | The operations over HTTP, in an application each test starts itself, against a real local IMAP server, a real local SMTP server and a stand-in for OpenRouter that records what it is sent | `software/saras/test/integration/` | `emb run test`; `emb run test:postgres` on a PostgreSQL server |
-| operations | An operation as its clauses say it, black box: every precondition violated alone, every postcondition observed | `tests/operations/specification/<area>/operations/` | `emb run test:operations`, on the stack under the suites |
+| operations | An operation as its clauses say it, black box: every precondition violated alone, every postcondition observed | `tests/operations/specification/<area>/operations/` | `emb run test:operations`, on the stack under the suites; `emb run test:operations:local`, on [a stack of processes](world/local/) |
 | repository | Links, import boundaries | `tests/harness/` | `emb run lint` |
 | chart | What the Helm chart renders and refuses, and that it knows every variable of `env/base.env` | `world/chart/` | `emb run lint`, `emb run test` |
 

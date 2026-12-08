@@ -41,6 +41,8 @@ S=<seed> emb run storage:db.flush   # write the database as a seed
 
 Other components reach it at `http://storage:9292`, on the compose network only: `POST /seeds/apply?id=demo`, `POST /seeds/install?id=empty`.
 
+The stack without containers has no dbagent: [`world/local`](../../world/local/) installs the same seeds with a stand-in of its own, which does `POST /seeds/install` and nothing else. dbagent is the reference of what a seed is, and CI runs the operations suite with both.
+
 ## Depends on
 
 | | |

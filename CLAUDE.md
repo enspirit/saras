@@ -9,6 +9,7 @@ software/saras/     the server and its interface: src/ (domain, tooling), web/, 
 software/storage/   the seeds of the stack's database (dbagent): data/empty, data/demo, data/test
 world/mailbox/      a member's mailbox, as the stack meets it (IMAP + SMTP, sample emails)
 world/fakesmtp/     the outgoing mail server of the stack (delivers nothing)
+world/local/        the stack under the suites as processes: the operations suite without Docker
 world/chart/        the Helm chart, for an operator on Kubernetes
 tests/operations/   the black-box specification of the operations, one file each; opspicy, a project of its own, runs it from its image
 tests/harness/      checks on the repository: links, import boundaries
@@ -28,6 +29,7 @@ emb run test            # unit + integration, on a checkout (no stack)
 emb up                  # the development stack, a mocked world: saras on :7230, the explorer of the operations on :7280, postgres, storage, mailbox, fakesmtp, llm
 emb run test:postgres   # integration tests on the stack's PostgreSQL
 emb run test:operations # the operations' specification — on the development stack (emb up) or the stack under the suites (O=boards narrows it)
+emb run test:operations:local # the same suite without Docker: Node.js and a PostgreSQL server (PGUSER, PGPASSWORD…); only the database saras_suites is touched
 emb run demo            # the demo organisation and its mailbox
 ```
 

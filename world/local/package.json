@@ -1,0 +1,6 @@
+{
+  "name": "local",
+  "private": true,
+  "description": "The stack under the suites as processes of this machine. No dependency: the driver of the database is the server's",
+  "type": "module"
+}

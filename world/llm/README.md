@@ -6,7 +6,7 @@ It is a stand-in written for the stack: a small Node.js server with no dependenc
 
 ## Public interface
 
-- **`POST http://llm:8080/api/v1/chat/completions`**, on the compose network, without a published port. saras is pointed at it by `OPENROUTER_BASE_URL` in [`software/saras/env/test.env`](../../software/saras/env/test.env), and nowhere else.
+- **`POST http://llm:8080/api/v1/chat/completions`**, on the compose network, without a published port. `LLM_PORT` and `LLM_HOST` say another port and address: only the stack without containers sets them ([`world/local`](../local/)), to this machine's own address. saras is pointed at it by `OPENROUTER_BASE_URL` in [`software/saras/env/test.env`](../../software/saras/env/test.env), and nowhere else.
 - **Its answer**: the proposal is an HTML fragment that names the subject of the email it was asked about, `<p>Test proposal for: <subject></p>`, whatever the prompt. It is the same for the same request.
 - **What it refuses**, as OpenRouter does: a request without the privacy clauses of saras (`provider.zdr` true and `provider.data_collection` `deny`) is answered `404` with *No endpoints found matching your data policy*, which saras tells as `llm.noZdrProvider`; so is the model `nozdr/model`, which has no provider that keeps nothing. A request whose bearer is not the test key of the stack is answered `401`.
 - **What it was sent**: `GET http://llm:8080/api/v1/requests`, the oldest first, each with when, whether it was authorised, and the body as saras sent it; `DELETE` forgets it.
@@ -27,7 +27,7 @@ The key of the stack's organisations under the suites is a test value written in
 
 ## Must not
 
-1. **Answer for a real provider, nor reach one.** It is on the compose network and listens on no published port. Its model names are the stack's own.
+1. **Answer for a real provider, nor reach one.** It is on the compose network and listens on no published port, or on this machine's own address. Its model names are the stack's own.
 2. **Be published or deployed**: `publish: false`, and no stack but those of this repository names it.
 3. **Answer differently for the same request**: a suite asserts on what it answers.
 4. **Keep a secret**: the key it accepts is a test value, which opens nothing else.

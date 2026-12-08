@@ -103,3 +103,13 @@
 **What is asked.** A way for the configuration to give the world a value it makes when the case runs, as it gives a browser its cookie: a function of `config.ts` by a name (`world.codeOfTheMoment(secret)`, or a member of `world` computed at each case), which a formaldef and the `input` of a case call. What it is made of is the suite's own; opspicy only calls it.
 
 **What saras changes once it is there.** `config.ts` computes the code of the secret of `test/second-factor`; GiveSecondFactor gains the examples of a code of the moment and of the first one, and the clauses they check.
+
+## O11 — Reading the suite costs the same whatever a run asks for
+
+**Status**: idea.
+
+**What saras needs.** On the stack without containers ([`world/local`](../../world/local/README.md)), a run narrowed to one operation is the loop of who writes its specification: the stack is up in a second or two, the cases of one operation take less than one, and opspicy 0.7.1 takes about thirteen seconds before the first case, reading the 93 specifications. `O` narrows what is run, not what is read, and `opspicy explorer` pays the same again. A profile of `opspicy --check` on this suite puts most of it in Elo's type checker, a third in one function that parses the key of a signature (`parseSignatureKey`).
+
+**What is asked.** That a narrowed run costs what it asks for: the meaning of a clause made when a case needs it, or only for the operations `O` keeps (and what they refer to), or kept from one run to the next while its file has not changed. And, in Elo, the signatures of the standard library parsed once. Either would do.
+
+**What saras changes once it is there.** Nothing but the version `.env.commons` names; the note in the Status of `world/local` goes.

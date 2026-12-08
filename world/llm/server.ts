@@ -8,10 +8,12 @@
 //   DELETE /api/v1/requests           forget it
 //
 // On the compose network only, port 8080: nothing reaches it from a laptop, and nothing leaves it.
+// The stack without containers (world/local) says another port, and this machine's own address.
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-const PORT = 8080;
+const PORT = Number(process.env.LLM_PORT ?? 8080);
+const HOST = process.env.LLM_HOST ?? '0.0.0.0';
 
 /** The key the organisations of the test stack hold: a test value, which opens nothing else. */
 const KEY = 'Bearer test-only-llm-key';
@@ -81,4 +83,4 @@ const server = createServer((req, res) => {
   send(res, 404, { error: { code: 404, message: 'not found' } });
 });
 
-server.listen(PORT, '0.0.0.0', () => console.log(`llm stand-in on ${PORT}`));
+server.listen(PORT, HOST, () => console.log(`llm stand-in on ${HOST}:${PORT}`));

@@ -64,6 +64,15 @@ jobs:
       - run: emb run test
         env:
           TEST_DATABASE_URL: postgres://saras:saras@localhost:5432/saras
+      # The operations, on a stack of processes (world/local): the server of this checkout, the
+      # seeds installed without dbagent, a database of its own on the server of the job. The
+      # specification job runs the same suite on the image that ships, and is the gate.
+      - name: The operations, on a stack without containers
+        run: emb run test:operations:local
+        env:
+          PGHOST: localhost
+          PGUSER: saras
+          PGPASSWORD: saras
 
   # The specification: the operations, run through the front door of the image that ships.
   # The stack is the production flavor, so the suite tests the target `emb resources build

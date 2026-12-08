@@ -62,6 +62,7 @@ tasks:
       - saras:lint
       - operations:lint
       - harness:lint
+      - local:lint
       - chart:lint
 
   build:

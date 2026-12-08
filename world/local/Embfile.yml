@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/enspirit/emb/refs/heads/master/src/config/schema.json#/definitions/ComponentConfig
+description: The stack under the suites as processes of this machine, without Docker — for who has Node.js and a PostgreSQL server
+
+# No image and no compose service: nothing here is a container. Each task starts the stack, and
+# stops it when it is done.
+tasks:
+  lint:
+    description: Type-check it, with the compiler the server has installed
+    executors:
+      - local
+    script: ../../software/saras/node_modules/.bin/tsc -p .
+
+  test:operations:local:
+    description: The specifications, against a stack of processes started for the run and stopped after it — no Docker. PGHOST, PGPORT, PGUSER and PGPASSWORD say where PostgreSQL is; O, METHOD, CASE, ROBUST, FAILFAST, FAST and LOG_LEVEL narrow the run as they do test:operations
+    executors:
+      - local
+    script: node run.ts
+
+  up:
+    description: That stack alone, until Ctrl-C — to call saras by hand as a case would, on a database of the suites' own
+    executors:
+      - local
+    script: node run.ts up

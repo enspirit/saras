@@ -15,6 +15,7 @@ A component with no API of its own. Its tasks, and what it holds.
 | | |
 | --- | --- |
 | `emb run test:operations` | The suite, on the stack this is run in: the development stack (`emb up`), whose database is disposable, or the one under the suites (`docker-compose.test.yml`). The QA stack refuses it. `FAST=yes` runs it as a black box: nothing is read in the database, and a clause marked `(+)` is told and not checked. `O`, `METHOD`, `CASE` and `ROBUST` narrow it, `FAILFAST=yes` stops it at the first failure, and `LOG_LEVEL=DEBUG` shows what each case sent and was answered. Every run also writes `.report/last.json` and `.report/explorer.html`, the explorer of the run: [what a run may be asked](https://github.com/enspirit/opspicy#the-command). |
+| `emb run test:operations:local` | The same suite without Docker, on a stack of processes started for the run: a task of [`world/local`](../../world/local/), which says what it needs. |
 | `emb run operations:lint` | Reads every file and says what cannot be read, and type-checks what of the suite is code. Needs no stack. Part of `emb run lint`. |
 | `emb run report:prepare` | Creates `.report/`, where the runner writes `last.json` (through `docker-compose.test.yml`). Run it once before `emb up`: Docker would otherwise create the folder as root. Ignored by git. |
 | `emb run explorer` | Writes `.report/explorer.html`: the wiki of this suite and its last run, one standalone file, opened offline. Needs no stack. |
