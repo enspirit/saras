@@ -132,5 +132,6 @@
     "systemFixed": "The name and the values of a pre-configured attribute are fixed.",
     "valueUnknown": "This is not a value of the attribute.",
     "deciderUnknown": "Unknown way of deciding an attribute."
-  }
+  },
+  "triage.replied": "Replied by a member."
 }

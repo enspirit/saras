@@ -23,6 +23,8 @@ import { repliesAndProposalsAreFoundByTheirEmail } from './migrations/0015-repli
 import { aPreConfiguredAttributeIsKeptOnce } from './migrations/0016-a-pre-configured-attribute-is-kept-once.ts';
 import { emailsBelongToAThread } from './migrations/0017-emails-belong-to-a-thread.ts';
 import { theThreadHoldsWhereItStands } from './migrations/0018-the-thread-holds-where-it-stands.ts';
+import { theEmailAnsweredIsKept } from './migrations/0019-the-email-answered-is-kept.ts';
+import { aThreadStandsWhereItsKeySays } from './migrations/0020-a-thread-stands-where-its-key-says.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -50,4 +52,6 @@ export const MIGRATIONS: Migration[] = [
   aPreConfiguredAttributeIsKeptOnce,
   emailsBelongToAThread,
   theThreadHoldsWhereItStands,
+  theEmailAnsweredIsKept,
+  aThreadStandsWhereItsKeySays,
 ];

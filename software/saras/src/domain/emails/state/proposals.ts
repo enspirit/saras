@@ -36,15 +36,13 @@ export interface ReplyRecord {
   cc: string[];
 }
 
-/** Records the reply and marks the email as replied: together, in the transaction it is given. `onlyFrom` restricts it to an email still in that status. */
-export async function recordReply(tx: Sql, r: ReplyRecord, onlyFrom?: string): Promise<void> {
+/** Records the reply, in the transaction it is given. Where its thread stands then is the rule's to say (standsAfterReply). */
+export async function recordReply(tx: Sql, r: ReplyRecord): Promise<void> {
   await tx.run(
     `INSERT INTO replies (email_id, user_id, prompt_id, ai_text, final_text, was_edited, change_reason, mode, to_json, cc_json, final_html)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
     [r.emailId, r.memberId, r.promptId, r.proposedText, r.text, r.edited, r.reason, r.mode, JSON.stringify(r.to), JSON.stringify(r.cc), r.html],
   );
-  if (onlyFrom) await tx.run(`UPDATE threads SET status = 'sent' WHERE id = (SELECT thread_ref FROM emails WHERE id = $1) AND status = $2`, [r.emailId, onlyFrom]);
-  else await tx.run(`UPDATE threads SET status = 'sent' WHERE id = (SELECT thread_ref FROM emails WHERE id = $1)`, [r.emailId]);
 }
 
 /** A reply as it is kept: its recipients as JSON, its date as a date. */

@@ -22,7 +22,9 @@ const NEWSLETTER = ['List-Unsubscribe: <mailto:unsubscribe@news.example>', 'List
 export const CLIENTS: SampleEmail[] = [
   { from: 'Claire Fontaine', address: 'claire@northwind.example', subject: 'Signed quote needed before Friday', hoursAgo: 1,
     text: 'Hello,\n\nThank you for the workshop proposal. Our board meets on Friday morning and I would like to bring them the signed quote. Could you send the final version, with the two extra sessions we discussed, by Thursday evening?\n\nKind regards,\nClaire Fontaine' },
-  { from: 'Northwind Accounts', address: 'accounts@northwind.example', subject: 'Invoice 2026-118: a question on line 3', hoursAgo: 3, headers: ['References: <0-payment-sent-for-invoice-2026-097@northwind.example>', 'In-Reply-To: <0-payment-sent-for-invoice-2026-097@northwind.example>'], pdf: 'invoice-2026-118.pdf',
+  // A reply that names the payment by In-Reply-To alone, with no References, as many mail clients send it: it joins the payment's thread.
+  // The payment is the oldest of the sample, so it is fetched first, which is what lets saras find the email it answers.
+  { from: 'Northwind Accounts', address: 'accounts@northwind.example', subject: 'Invoice 2026-118: a question on line 3', hoursAgo: 3, headers: ['In-Reply-To: <0-payment-sent-for-invoice-2026-097@northwind.example>'], pdf: 'invoice-2026-118.pdf',
     text: 'Good morning,\n\nWe received invoice 2026-118. Line 3 bills two days of preparation where the order mentions one and a half. Could you confirm which is right, or send a corrected invoice?\n\nThank you,\nNorthwind Accounts' },
   { from: 'Idris Okafor', address: 'idris@lakeside.example', subject: 'The export shows an error since Monday', hoursAgo: 4,
     text: 'Hi,\n\nSince Monday the monthly export stops with "error 502" after about a minute. Nothing changed on our side. We need the figures for Thursday. Can someone look into it today?\n\nIdris' },

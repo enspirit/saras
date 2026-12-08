@@ -8,12 +8,12 @@ import type { EmailStatus } from '../../src/domain/model/email.ts';
 /** What a verdict comes down to: 'ok', or the kind and code of its refusal. */
 const outcome = (verdict: Verdict<unknown>): string => (verdict.ok ? 'ok' : `${verdict.refusal.kind}: ${verdict.refusal.problem.code}`);
 
-const reply = { status: 'needs_reply' as EmailStatus, inFlight: false, html: '<p>Hello</p>', to: ['claire@client.example'], cc: [] as string[] };
+const reply = { status: 'todo' as EmailStatus, inFlight: false, html: '<p>Hello</p>', to: ['claire@client.example'], cc: [] as string[] };
 
 test('a reply may be handed over when it has a text, a recipient, valid addresses, and the email is not replied', () => {
   const cases: [string, Partial<typeof reply>, string][] = [
     ['all clauses hold', {}, 'ok'],
-    ['set aside', { status: 'no_reply' }, 'ok'],
+    ['set aside', { status: 'none' }, 'ok'],
     ['ignored', { status: 'ignored' }, 'ok'],
     ['ReqPre: not empty', { html: '<p> </p>' }, 'invalid: reply.empty'],
     ['ReqPre: a recipient', { to: [] }, 'invalid: reply.noRecipient'],

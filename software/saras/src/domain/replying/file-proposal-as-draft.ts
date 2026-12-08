@@ -7,6 +7,8 @@ import type { Email } from '../model/email.ts';
 import type { AccountRow } from '../model/mailbox.ts';
 import type { UserRow } from '../model/member.ts';
 import { recordReply } from '../emails/state/proposals.ts';
+import { standsAfterReply } from '../sorting/stands-after-reply.ts';
+import { organizationById } from '../access/state/members.ts';
 import type { UntransactedReach } from '../world.ts';
 import type { Proposal } from './proposal.ts';
 
@@ -16,5 +18,8 @@ export async function fileProposalAsDraft({ db, mail }: Pick<UntransactedReach, 
   await mail.providerFor(mailbox).saveDraft({ email, to, cc, html: proposal.html, language: owner.language });
   const text = htmlToText(proposal.html);
   const record = { emailId: email.id, memberId: owner.id, promptId: proposal.promptId, proposedText: text, text, html: proposal.html, edited: false, reason: '', mode: 'draft' as const, to, cc };
-  await db.transaction((tx) => recordReply(tx, record, 'needs_reply'));
+  await db.transaction(async (tx) => {
+    await recordReply(tx, record);
+    await standsAfterReply(tx, await organizationById(tx, mailbox.org_id), email.id);
+  });
 }

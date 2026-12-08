@@ -138,7 +138,7 @@ test('sending the proposal untouched is recorded as not edited, and the original
 /** Moves an email that was set aside back to handle and has a proposal written for it; returns the email in full. */
 async function anotherEmailWithItsProposal(): Promise<EmailDetail> {
   const [aside] = (await me('GET', '/emails?box=none')).body.emails;
-  assert.equal((await me('POST', `/emails/${aside.id}/status`, { status: 'needs_reply' })).status, 200);
+  assert.equal((await me('POST', `/emails/${aside.id}/status`, { status: 'todo' })).status, 200);
   assert.equal((await me('POST', `/emails/${aside.id}/assist`, { action: 'prompt', promptId: prompts[0]!.id })).status, 201);
   return (await me('GET', `/emails/${aside.id}`)).body;
 }

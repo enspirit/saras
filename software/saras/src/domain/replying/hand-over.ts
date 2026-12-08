@@ -8,11 +8,14 @@
 import { errorMessage } from '../../tooling/errors.ts';
 import { rowToEmail } from '../emails/computations/emails.ts';
 import type { ReplyMode } from '../model/reply.ts';
-import { handOverRecord, mayHandOver } from './computations/replying.ts';
+import { handOverRecord, mayHandOver, mayMarkAs } from './computations/replying.ts';
+import { STATUS } from '../../../shared/attribute.ts';
+import { standsAfterReply } from '../sorting/stands-after-reply.ts';
+import { attributeOf } from '../attributes/state/attributes.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import type { Email } from '../model/email.ts';
 import type { MailProvider } from '../model/mailbox.ts';
-import { emailFor } from '../emails/state/emails.ts';
+import { emailFor, sortByMember } from '../emails/state/emails.ts';
 import type { OwnedEmailRow } from '../emails/state/emails.ts';
 import { mailboxById } from '../mailboxes/state/mailboxes.ts';
 import { proposalOf, recordReply } from '../emails/state/proposals.ts';
@@ -28,6 +31,8 @@ export interface ReplyRequest {
   proposalId: number;
   /** Why the member changed the proposal, in their words. */
   changeReason: string;
+  /** Where the thread is marked as standing once the reply is sent, the member's verdict; nothing when none is. */
+  markAs?: unknown;
 }
 
 type Reply = { email: Email; to: string[]; cc: string[]; html: string; language: string };
@@ -50,13 +55,20 @@ async function handOverAndRecord({ db, mail }: Untransacted, actor: Actor, row: 
   }));
   await giveToMailbox(mail.providerFor(mailbox), { email: rowToEmail(row), to, cc, html, language: actor.member.language }, mode);
   const record = handOverRecord(html, proposal, request.changeReason);
-  await db.transaction((tx) => recordReply(tx, { emailId: row.id, memberId: actor.member.id, mode, to, cc, html, ...record }));
+  // The reply is recorded, and the thread marked as the member said, in one transaction: the mark comes after replied.
+  await db.transaction(async (tx) => {
+    await recordReply(tx, { emailId: row.id, memberId: actor.member.id, mode, to, cc, html, ...record });
+    await standsAfterReply(tx, actor.organization, row.id);
+    if (mode === 'sent' && request.markAs) await sortByMember(tx, row.id, String(request.markAs));
+  });
   return { wasEdited: record.edited };
 }
 
 /** What SendReply and FileReplyAsDraft have in common: all but what the mailbox is asked to do with the reply. */
 export async function handOver(world: Untransacted, actor: Actor, request: ReplyRequest, mode: ReplyMode): Promise<{ wasEdited: boolean }> {
   const html = writtenSoFar(request.html);
+  const kept = await world.db.transaction(async (tx) => (await attributeOf(tx, actor.organization, STATUS)).values.map((value) => value.key));
+  accepted(mayMarkAs(request.markAs, kept));
   const email = (id: unknown): Promise<OwnedEmailRow> => world.db.transaction((tx) => emailFor(tx, actor, id));
   const asked = await email(request.emailId);
   // One hand-over at a time per email, whichever server is asked, so that a double click cannot send twice.

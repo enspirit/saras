@@ -1,7 +1,7 @@
 # Emails: the boxes, and one email with its proposal and its reply.
 
 # Where an email stands: to handle, needing no reply, ignored, replied.
-EmailStatus = String(s | s == 'needs_reply' || s == 'no_reply' || s == 'ignored' || s == 'sent')
+EmailStatus = String(s | s == 'todo' || s == 'none' || s == 'ignored' || s == 'sent')
 
 # How a reply was handed to the mailbox: sent, or left in its drafts.
 ReplyMode = String(m | m == 'sent' || m == 'draft')

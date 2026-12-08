@@ -65,7 +65,7 @@ test('without AI, every mail of the watched folder is to be handled, automated m
     ['Demande de devis pour 20 licences', 'Merci pour hier', 'Report de notre rendez-vous'],
     'the plain thanks is kept: nobody judged it',
   );
-  assert.ok(inbox.emails.every((e: { triageSource: string; status: string }) => e.triageSource === 'none' && e.status === 'needs_reply'));
+  assert.ok(inbox.emails.every((e: { triageSource: string; status: string }) => e.triageSource === 'none' && e.status === 'todo'));
   const aside = (await me('GET', '/emails?box=none')).body.emails;
   assert.deepEqual(aside.map((e: { subject: string; triageSource: string }) => [e.subject, e.triageSource]), [['Les 10 actus de la semaine', 'rule']]);
 

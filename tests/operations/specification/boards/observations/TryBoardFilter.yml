@@ -52,7 +52,7 @@ examples:
     and:
       - the emails to handle: >-
           output.count == old.boxesTold.todo && output.count == 8
-          && notStanding(output.emails, 'needs_reply') == []
+          && notStanding(output.emails, 'todo') == []
 
   - when: two boxes are asked for
     given: test/base, as admin
@@ -61,7 +61,7 @@ examples:
     and:
       - the emails of either: output.count == 4 && ids(output.emails) == [1020, 1017, 1016, 1014]
 
-  - when: a status is named where a box is
+  - when: a name that no value of "Stands in" has is named where a box is
     given: test/base, as admin
     input: { filter: { attributes: { status: [needs_reply] } } }
     then: 200

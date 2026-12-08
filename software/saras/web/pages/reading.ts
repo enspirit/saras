@@ -6,10 +6,11 @@ import type { EmailWithItsReply } from '../../shared/email.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import type { Reply } from '../../shared/reply.ts';
 import { problemText } from '../api.ts';
-import { ignoreEmail, markNoReplyNeeded, moveBackToHandle } from '../api/sorting.ts';
+import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
 import { fmtFull, fmtWhen } from '../i18n/dates.ts';
 import { ActionButton, toast } from './actions.ts';
+import { markableValues, nameOf } from './marks.ts';
 import { called } from './people.ts';
 import { replyArea } from './replying.ts';
 import { me, session } from '../session.ts';
@@ -19,6 +20,7 @@ import { Notice } from '../ui/atoms/notice.ts';
 import { Prose, RichText, Text } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
 import { Block } from '../ui/molecules/field.ts';
+import { GroupedMenu } from '../ui/molecules/selection-bar.ts';
 import { Message, MessageAsWritten, MessageViews } from '../ui/molecules/message.ts';
 import type { MessageView } from '../ui/molecules/message.ts';
 import { MessageText } from '../ui/molecules/message-text.ts';
@@ -37,7 +39,7 @@ function triageSourceLabel(source: EmailWithItsReply['triageSource']): string {
   return t('reading.triage.unknown');
 }
 
-const isWaiting = (email: EmailWithItsReply): boolean => email.status === 'needs_reply';
+const isWaiting = (email: EmailWithItsReply): boolean => email.status === 'todo';
 /** The reply this email got, once it has one. */
 const replyOf = (email: EmailWithItsReply): Reply | null => (email.status === 'sent' ? email.reply : null);
 
@@ -46,15 +48,14 @@ const deciding = (decide: (emailId: number) => Promise<unknown>, email: EmailWit
   done(message);
 };
 
-/** Decisions about the email itself: they sit with the email, not with the reply. */
+/** Decisions about the email itself: they sit with the email, not with the reply. Mark as: any value the thread does not stand in already. */
 function decisions(email: EmailWithItsReply, done: Done): Child {
-  if (isWaiting(email)) {
-    return [
-      ActionButton(t('composer.noReplyNeeded'), '…', deciding(markNoReplyNeeded, email, t('composer.markedNoReply'), done), { variant: 'ghost', size: 'small', icon: 'mail-check' }),
-      ActionButton(t('composer.ignore'), '…', deciding(ignoreEmail, email, t('composer.ignored'), done), { variant: 'ghost', size: 'small', icon: 'archive' }),
-    ];
-  }
-  return !replyOf(email) && ActionButton(t('composer.restore'), '…', deciding(moveBackToHandle, email, t('composer.restored'), done), { size: 'small', icon: 'undo' });
+  if (replyOf(email)) return false;
+  const choices = markableValues().filter((value) => value.key !== email.status).map((value) => ({
+    label: nameOf(value),
+    onPick: deciding((id: number) => markEmail(id, value.key), email, t('composer.marked', { label: nameOf(value) }), done),
+  }));
+  return GroupedMenu(t('composer.markAs'), [{ title: t('composer.markAs'), choices }]);
 }
 
 /** The verdict line: who sorted the email, and why. */

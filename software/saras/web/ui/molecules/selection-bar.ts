@@ -1,4 +1,5 @@
 import { Button } from '../atoms/button.ts';
+import type { ButtonOptions } from '../atoms/button.ts';
 import { Icon } from '../atoms/icon.ts';
 import { h } from '../dom.ts';
 import type { Child } from '../dom.ts';
@@ -38,8 +39,8 @@ export interface MenuChoice {
 }
 
 /** A button that opens a menu of choices in groups, e.g. the values of each attribute. */
-export function GroupedMenu(label: string, groups: { title: string; choices: MenuChoice[] }[]): HTMLSpanElement {
-  const button = Button(label, { size: 'small' });
+export function GroupedMenu(label: string, groups: { title: string; choices: MenuChoice[] }[], { variant = 'default', size = 'small' }: { variant?: ButtonOptions['variant']; size?: ButtonOptions['size'] } = {}): HTMLSpanElement {
+  const button = Button(label, { variant, size });
   button.append(Icon('chevron-down', { size: 'small' }));
   button.setAttribute('aria-haspopup', 'menu');
   button.setAttribute('aria-expanded', 'false');

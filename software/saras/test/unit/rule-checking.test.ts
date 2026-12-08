@@ -53,6 +53,6 @@ test('a value is given with its colour, or alone and then grey; the same label c
 test('the reason a rule gives is kept with the value', () => {
   assert.deepEqual(ruleValue({ value: '1', reason: 'a quote is asked' }), { value: '1', source: 'rule', reason: 'a quote is asked' });
   assert.deepEqual(ruleValue({ value: '1', reason: '' }), { value: '1', source: 'rule' });
-  const again = valueAgain('7', { status: 'needs_reply', source: null, hasHeaders: true, attributes: {} }, { value: '2', reason: 'because' });
+  const again = valueAgain('7', { status: 'todo', source: null, hasHeaders: true, attributes: {} }, { value: '2', reason: 'because' });
   assert.deepEqual(again?.attributes, { 7: { value: '2', source: 'rule', reason: 'because' } });
 });

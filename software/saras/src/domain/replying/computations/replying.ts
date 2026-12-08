@@ -24,6 +24,15 @@ export const contentIsKept = (bodyText: string): Verdict<true> => (bodyText ? ac
  * Whether a reply may be handed to the mailbox (SendReply, FileReplyAsDraft): each clause in
  * the order it is checked.
  */
+/**
+ * What a reply may mark its thread as, besides where a reply puts it (replied): one of the values the organisation keeps. Nothing
+ * when the member marks nothing. A value it does not keep is refused, as is replied, which the reply itself says.
+ */
+export function mayMarkAs(markAs: unknown, kept: string[]): Verdict<true> {
+  if (markAs === undefined || markAs === null || markAs === '') return accept(true);
+  return kept.includes(String(markAs)) && markAs !== 'sent' ? accept(true) : refuse('invalid', 'emails.invalidStatus');
+}
+
 export function mayHandOver({ status, inFlight, html, to, cc }: { status: EmailStatus; inFlight: boolean; html: string; to: string[]; cc: string[] }): Verdict<true> {
   // ReqPre: the reply is not empty.
   if (isBlankHtml(html)) return refuse('invalid', 'reply.empty');

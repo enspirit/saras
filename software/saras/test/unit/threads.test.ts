@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { threadKeyOf } from '../../src/domain/emails/computations/threads.ts';
 
-interface Given { providerId: string; messageId: string | null; threadId: string | null; refs: string }
+interface Given { providerId: string; messageId: string | null; threadId: string | null; refs: string; inReplyTo: string }
 
-const email: Given = { providerId: 'INBOX:7', messageId: null, threadId: null, refs: '' };
+const email: Given = { providerId: 'INBOX:7', messageId: null, threadId: null, refs: '', inReplyTo: '' };
 
 const cases: [string, Partial<Given>, string][] = [
   ['the provider gives a thread, which wins over the headers', { threadId: 'gm-1', messageId: '<a@x>', refs: '<root@x> <b@x>' }, 'p:gm-1'],

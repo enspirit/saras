@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { threadKeyOf } from '../../src/domain/emails/computations/threads.ts';
+import { keepFetched } from '../../src/domain/emails/state/emails.ts';
 import type { Db } from '../../src/tooling/db.ts';
 import { migrate } from '../../src/tooling/db/migrate.ts';
 import { MIGRATIONS } from '../../src/tooling/db/migrations.ts';
@@ -13,6 +14,7 @@ interface Headed {
   messageId: string | null;
   threadId: string | null;
   refs: string;
+  inReplyTo: string;
 }
 
 interface Kept extends Headed {
@@ -22,7 +24,7 @@ interface Kept extends Headed {
 
 const BEFORE_THREADS = MIGRATIONS.findIndex((migration) => migration.id === '0017-emails-belong-to-a-thread');
 
-const EMAILS: Headed[] = [
+const EMAILS: Omit<Headed, 'inReplyTo'>[] = [
   { providerId: 'INBOX:1', messageId: '<a@x>', threadId: 'gm-1', refs: '' },
   { providerId: 'INBOX:2', messageId: '<b@x>', threadId: 'gm-1', refs: '' },
   { providerId: 'INBOX:3', messageId: '<root@x>', threadId: null, refs: '' },
@@ -52,7 +54,7 @@ async function keptNow(db: Db): Promise<Kept[]> {
   const rows = await db.query<{ provider_id: string; message_id: string | null; thread_id: string | null; refs: string; key: string; thread: number | null }>(
     `SELECT e.provider_id, e.message_id, e.thread_id, e.refs, t.key, e.thread_ref AS thread FROM emails e JOIN threads t ON t.id = e.thread_ref ORDER BY e.provider_id`,
   );
-  return rows.map((row) => ({ providerId: row.provider_id, messageId: row.message_id, threadId: row.thread_id, refs: row.refs, key: row.key, thread: row.thread }));
+  return rows.map((row) => ({ providerId: row.provider_id, messageId: row.message_id, threadId: row.thread_id, refs: row.refs, inReplyTo: '', key: row.key, thread: row.thread }));
 }
 
 test('the emails kept before are given their threads, as a fetched email is', async () => {
@@ -69,6 +71,57 @@ test('the emails kept before are given their threads, as a fetched email is', as
     assert.equal(threadOf('INBOX:4'), threadOf('INBOX:5'), 'a reply to a reply is in the same thread');
     assert.notEqual(threadOf('INBOX:1'), threadOf('INBOX:3'));
     assert.notEqual(threadOf('INBOX:6'), threadOf('INBOX:3'), 'an email with no headers is its own thread');
+  } finally {
+    await drop();
+  }
+});
+
+/** An email as a provider hands it over, with only the headers the thread is found by. */
+const fetched = (providerId: string, messageId: string, inReplyTo: string) => ({
+  providerId,
+  messageId,
+  threadId: null,
+  refs: '',
+  inReplyTo,
+  fromName: 'Sam',
+  fromAddr: 'sam@whitfield.example',
+  replyTo: '',
+  to: [],
+  cc: [],
+  subject: 'Question',
+  date: '2026-12-08T10:00:00.000Z',
+  bodyText: 'Hi',
+  bodyHtml: '',
+  attachments: [],
+  headers: {},
+  answered: false,
+});
+
+/** A mailbox of an organisation, as the migrations leave a database: its id. */
+async function aMailbox(db: Db): Promise<number> {
+  const org = await db.one<{ id: number }>(`INSERT INTO organizations (name) VALUES ('Acme') RETURNING id`);
+  const user = await db.one<{ id: number }>(`INSERT INTO users (email, password_hash) VALUES ('a@acme.example', 'x') RETURNING id`);
+  const account = await db.one<{ id: number }>(
+    `INSERT INTO accounts (org_id, user_id, kind, email, config_enc) VALUES ($1, $2, 'imap', 'me@acme.example', '') RETURNING id`,
+    [org!.id, user!.id],
+  );
+  return account!.id;
+}
+
+test('a reply that names only the email it answers, by In-Reply-To, is in its thread', async () => {
+  const { db, drop } = await testDatabase('new');
+  try {
+    await migrate(db);
+    const mailbox = await aMailbox(db);
+    const standing = { status: 'todo' as const, source: 'none', reason: '', attributes: {} };
+    const root = fetched('INBOX:1', '<r@x>', '');
+    const reply = fetched('INBOX:2', '<c@x>', '<r@x>');
+    const replyToReply = fetched('INBOX:3', '<d@x>', '<c@x>');
+    for (const email of [root, reply, replyToReply]) await keepFetched(db, mailbox, 'INBOX', email, standing);
+    const threads = await db.query<{ thread_ref: number }>(`SELECT thread_ref FROM emails ORDER BY provider_id`);
+    assert.equal(threads.length, 3);
+    assert.equal(new Set(threads.map((row) => row.thread_ref)).size, 1, 'the root, its reply and the reply to the reply are one thread');
+    assert.equal((await db.one<{ in_reply_to: string }>(`SELECT in_reply_to FROM emails WHERE provider_id = 'INBOX:2'`))?.in_reply_to, '<r@x>');
   } finally {
     await drop();
   }

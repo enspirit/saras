@@ -47,7 +47,7 @@ examples:
     and:
       - its text is told: startsWith(output.bodyText, 'Good afternoon,') && endsWith(output.bodyText, 'Northwind Accounts')
       - who it was sent to is told: "output.to == [{name: '', address: 'me@corp.example'}] && output.cc == []"
-      - a member set its thread aside, and no reason is told: output.triageSource == 'user' && output.status == 'no_reply' && output.triageReason == '' && output.triageReasonCode == null
+      - a member set its thread aside, and no reason is told: output.triageSource == 'user' && output.status == 'none' && output.triageReason == '' && output.triageReasonCode == null
       - a rule gave it a topic, and said why: >-
           fetch(output.attributes, '1002') == {value: '1', source: 'rule', reason: 'it speaks of an invoice'}
       - no prompt names that topic, so none is suggested: output.suggestedPromptId == null
@@ -75,7 +75,7 @@ examples:
     then: 200
     and:
       - the rule's reason is told, with its code: >-
-          output.status == 'no_reply' && output.triageSource == 'rule'
+          output.status == 'none' && output.triageSource == 'rule'
           && output.triageReason == 'Automated message (Auto-Submitted).' && output.triageReasonCode == 'triage.autoSubmitted'
 
   - when: an administrator reads an email that has a file

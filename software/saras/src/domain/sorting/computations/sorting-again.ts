@@ -16,7 +16,7 @@ export interface KeptSorting {
 }
 
 /** Where a rule may put an email: it cannot mark it as replied. */
-const STATUS_OF: Record<string, EmailStatus> = { todo: 'needs_reply', none: 'no_reply', ignored: 'ignored' };
+const STATUS_OF: Record<string, EmailStatus> = { todo: 'todo', none: 'none', ignored: 'ignored' };
 
 export interface StatusAgain {
   status: EmailStatus;
@@ -32,7 +32,7 @@ export interface StatusAgain {
 export function standsAgain(kept: KeptSorting, decided: Decided | null): StatusAgain | null {
   if (kept.status === 'sent' || kept.source === 'user' || !kept.hasHeaders) return null;
   const status = STATUS_OF[decided?.value ?? ''];
-  if (!status) return kept.source === 'rule' ? { status: 'needs_reply', source: 'none', reason: '' } : null;
+  if (!status) return kept.source === 'rule' ? { status: 'todo', source: 'none', reason: '' } : null;
   return kept.status === status && kept.source === 'rule' ? null : { status, source: 'rule', reason: decided!.reason };
 }
 

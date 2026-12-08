@@ -4,7 +4,7 @@ import { ATTRIBUTE_KINDS, DECIDERS, STATUS, VALUE_COLORS } from '../../../../sha
 import type { Attribute, AttributeGiven, AttributeKind, AttributeValue, Decider, ValueGiven, ValueOfEmail } from '../../../../shared/attribute.ts';
 import { MESSAGES, reasonCode } from '../../../tooling/messages.ts';
 import type { MessageCode } from '../../../tooling/messages.ts';
-import type { EmailRow, IncomingEmail } from '../../model/email.ts';
+import type { EmailRow, IncomingEmail, ThreadSeen } from '../../model/email.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
 import { rowToEmail } from '../../emails/computations/emails.ts';
@@ -55,7 +55,7 @@ export const hasItsRule = ({ decidedBy, elo }: Pick<AttributeGiven, 'decidedBy' 
 export const decidedByRule = (decidedBy: Decider): boolean => decidedBy === 'elo';
 
 /** The email as a rule sees it: `_` in Elo. */
-export const emailForRules = (email: IncomingEmail, mailboxAddress: string) => ({
+export const emailForRules = (email: IncomingEmail, mailboxAddress: string, thread: ThreadSeen) => ({
   from: { name: email.fromName, address: email.fromAddr },
   to: email.to,
   cc: email.cc,
@@ -65,13 +65,14 @@ export const emailForRules = (email: IncomingEmail, mailboxAddress: string) => (
   date: email.date,
   mailbox: mailboxAddress,
   answered: Boolean(email.answered),
+  thread: { status: thread.status, replied: thread.replied, messages: thread.messages },
   headers: { listUnsubscribe: '', listId: '', autoSubmitted: '', precedence: '', ...email.headers },
 });
 export type EmailForRules = ReturnType<typeof emailForRules>;
 
 /** A kept email as a rule sees it: as when it was fetched, but for whether it was already answered, which is not kept. */
 export const keptEmailForRules = (row: EmailRow, mailboxAddress: string): EmailForRules =>
-  emailForRules({ ...rowToEmail(row), headers: JSON.parse(row.headers_json), answered: false }, mailboxAddress);
+  emailForRules({ ...rowToEmail(row), inReplyTo: row.in_reply_to, headers: JSON.parse(row.headers_json), answered: false }, mailboxAddress, { status: row.status, replied: row.thread_replied, messages: row.thread_messages });
 
 /** What a rule decided: a value of the attribute, and why when it said. */
 export interface Decided {

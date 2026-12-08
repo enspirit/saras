@@ -120,7 +120,8 @@ export const EMAIL_FOR_RULES = `{
   date: String,
   mailbox: String,
   answered: Bool,
-  headers: { listUnsubscribe: String, listId: String, autoSubmitted: String, precedence: String }
+  headers: { listUnsubscribe: String, listId: String, autoSubmitted: String, precedence: String },
+  thread: { status: String, replied: Bool, messages: Int }
 }`;
 
 /** The same, field by field, for who writes a rule: what there is to read, and its type. */
@@ -135,9 +136,13 @@ export const EMAIL_FIELDS = [
   { path: '_.date', type: 'String' },
   { path: '_.mailbox', type: 'String' },
   { path: '_.answered', type: 'Bool' },
+  { path: '_.thread.status', type: 'String' },
+  { path: '_.thread.replied', type: 'Bool' },
+  { path: '_.thread.messages', type: 'Int' },
   { path: '_.headers.listUnsubscribe', type: 'String' },
   { path: '_.headers.listId', type: 'String' },
   { path: '_.headers.autoSubmitted', type: 'String' },
   { path: '_.headers.precedence', type: 'String' },
 ] as const;
 export type EmailFieldPath = (typeof EMAIL_FIELDS)[number]['path'];
+

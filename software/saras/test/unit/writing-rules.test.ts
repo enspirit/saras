@@ -9,6 +9,7 @@ import { DEFAULT_STATUS_RULE } from '../../src/domain/attributes/computations/de
 import { SKILL_NAME, ruleWritingSkill } from '../../src/domain/attributes/computations/rule-writing-skill.ts';
 import { EloError, compileRule, problemsOf } from '../../src/tooling/elo.ts';
 import { zip } from '../../src/tooling/zip.ts';
+import { NEW_THREAD } from '../../src/domain/model/email.ts';
 import { email } from '../support/email-from-claire.ts';
 
 const topic: Attribute = { key: '7', name: 'Topic', kind: 'choice', values: [{ key: '1', label: 'Billing' }, { key: '2', label: 'Support' }], decidedBy: 'elo', elo: '', system: false };
@@ -24,7 +25,7 @@ test('a rule is checked against the type of the email it is given: what an email
 });
 
 test('the type the checker reads is the shape rules are really given, and the rule "Stands in" starts with fits it', () => {
-  const given = emailForRules({ providerId: '1', threadId: null, attachments: [], bodyHtml: '', ...email, headers: {}, answered: false }, 'me@corp.example');
+  const given = emailForRules({ providerId: '1', threadId: null, attachments: [], bodyHtml: '', ...email, headers: {}, answered: false }, 'me@corp.example', NEW_THREAD);
   const declared = [...EMAIL_FOR_RULES.matchAll(/^  (\w+):/gm)].map((m) => m[1]);
   assert.deepEqual(declared.sort(), Object.keys(given).sort());
   assert.deepEqual(problemsOf(DEFAULT_STATUS_RULE, EMAIL_FOR_RULES), []);

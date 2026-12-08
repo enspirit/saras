@@ -25,7 +25,7 @@ test('a model without ZDR provider fails loudly instead of being routed elsewher
   assert.equal((await me('PUT', '/organization', { model: 'nozdr/model' })).status, 200);
   assert.equal((await me('GET', '/me')).body.model, 'nozdr/model');
   const none = (await me('GET', '/emails?box=none')).body.emails;
-  await me('POST', `/emails/${none[0].id}/status`, { status: 'needs_reply' });
+  await me('POST', `/emails/${none[0].id}/status`, { status: 'todo' });
   const draft = await me('POST', `/emails/${none[0].id}/assist`, { action: 'prompt', promptId });
   assert.equal(draft.status, 502);
   assert.match(draft.body.error, /ZDR/);

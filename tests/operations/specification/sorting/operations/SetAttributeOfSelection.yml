@@ -68,7 +68,7 @@ examples:
     and:
       - the eight of them are ines's, and no other: >-
           output.changed == 8
-          && valuedAs(emailsTold, '1003', {value: '1002', source: 'user'}) == standing(emailsTold, 'no_reply')
+          && valuedAs(emailsTold, '1003', {value: '1002', source: 'user'}) == standing(emailsTold, 'none')
 
   - when: no box is said
     given: test/base, as member
@@ -77,7 +77,7 @@ examples:
     and:
       - they are the eight emails to handle: >-
           output.changed == 8
-          && valuedAs(emailsTold, '1001', {value: '3', source: 'user'}) == standing(emailsTold, 'needs_reply')
+          && valuedAs(emailsTold, '1001', {value: '3', source: 'user'}) == standing(emailsTold, 'todo')
 
   - when: a member gives a priority to all the emails of a shared board
     given: test/base, as member

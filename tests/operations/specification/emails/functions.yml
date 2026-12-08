@@ -27,7 +27,7 @@
     Where the emails of a box stand: `todo`, `none`, `sent` or `ignored`, and
     those to handle for a box that is none of these.
   formaldef: >-
-    if box == 'none' then 'no_reply' else if box == 'sent' then 'sent' else if box == 'ignored' then 'ignored' else 'needs_reply'
+    if box == 'none' then 'none' else if box == 'sent' then 'sent' else if box == 'ignored' then 'ignored' else 'todo'
 
 - name: ofBox(these, box)
   description: >-
@@ -48,7 +48,7 @@
     `none`, `sent` or `ignored`, and who put it there, a `rule`, the `user` or
     `nobody`.
   formaldef: >-
-    {value: if e.status == 'needs_reply' then 'todo' else if e.status == 'no_reply' then 'none' else e.status,
+    {value: if e.status == 'todo' then 'todo' else if e.status == 'none' then 'none' else e.status,
      source: if e.triageSource == 'rule' || e.triageSource == 'user' then e.triageSource else 'nobody'}
 
 - name: valueFor(e, key)

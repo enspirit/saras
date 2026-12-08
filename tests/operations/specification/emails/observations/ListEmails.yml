@@ -23,8 +23,8 @@ ReqPost:
   - (x) each box counts the emails that stand in it: >-
       let kept = old.emails
       in output.counts == {
-        todo: count(standing(kept, 'needs_reply')),
-        none: count(standing(kept, 'no_reply')),
+        todo: count(standing(kept, 'todo')),
+        none: count(standing(kept, 'none')),
         sent: count(standing(kept, 'sent')),
         ignored: count(standing(kept, 'ignored'))
       }
@@ -82,7 +82,7 @@ examples:
     input: { box: archive }
     then: 200
     and:
-      - the emails to handle are told: count(output.emails) == 8 && notStanding(output.emails, 'needs_reply') == []
+      - the emails to handle are told: count(output.emails) == 8 && notStanding(output.emails, 'todo') == []
 
   - when: a member searches two words in every box, in another case
     given: test/base, as member

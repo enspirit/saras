@@ -8,7 +8,7 @@ import { sortSelectionByMember } from '../emails/state/selections.ts';
 import { selectionConditions } from '../boards/state/views.ts';
 import type { Actor } from '../world.ts';
 
-const CORRECTIONS = ['needs_reply', 'no_reply', 'ignored'];
+const CORRECTIONS = ['todo', 'none', 'ignored'];
 
 export const correctSortingOfSelection = operation({
   name: 'CorrectSortingOfSelection',

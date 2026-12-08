@@ -35,6 +35,7 @@ export const parsedToEmail = (parsed: ParsedMail, { providerId, answered }: { pr
   messageId: parsed.messageId || null,
   threadId: null,
   refs: [parsed.references].flat().filter(Boolean).join(' '),
+  inReplyTo: String(parsed.inReplyTo || ''),
   ...correspondents(parsed),
   subject: parsed.subject || '',
   date: (parsed.date || new Date()).toISOString(),

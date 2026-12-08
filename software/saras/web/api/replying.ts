@@ -10,6 +10,8 @@ export interface ReplyToHandOver {
   to: string[];
   cc: string[];
   changeReason: string;
+  /** The value the thread is marked as, once the reply is sent: one of "Stands in", other than replied. */
+  markAs?: string;
 }
 
 export const checkTypos = (emailId: number, html: string): Promise<Proposal> => api<Proposal>('POST', `/emails/${emailId}/assist`, { action: 'typos', html });

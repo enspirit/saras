@@ -10,7 +10,7 @@ import { accepted } from '../refusal.ts';
 import { emailFor, sortByMember } from '../emails/state/emails.ts';
 import type { Actor, Transacted } from '../world.ts';
 
-export async function correctSorting({ db }: Transacted, actor: Actor, emailId: unknown, status: Extract<EmailStatus, 'needs_reply' | 'no_reply' | 'ignored'>): Promise<void> {
+export async function correctSorting({ db }: Transacted, actor: Actor, emailId: unknown, status: Extract<EmailStatus, 'todo' | 'none' | 'ignored'>): Promise<void> {
   const email = await emailFor(db, actor, emailId);
   accepted(mayBeSortedAgain(email.status));
   await sortByMember(db, email.id, status);

@@ -30,7 +30,7 @@ test('only administrators share a board; its owner manages it, administrators wh
 
 test('each condition of a filter is one condition on emails, with its own parameter', () => {
   const { sql, params } = conditionsOf({ attributes: { status: ['todo', 'sent'], 12: ['2'] }, mailbox: [3], received: 7, from: '50%_off', keywords: 'devis  licences', attachment: false }, 3);
-  assert.deepEqual(params, [['2'], ['needs_reply', 'sent'], [3], 7, '%50\\%\\_off%', '%devis%', '%licences%']);
+  assert.deepEqual(params, [['2'], ['todo', 'sent'], [3], 7, '%50\\%\\_off%', '%devis%', '%licences%']);
   assert.equal(sql.length, 8);
   assert.equal(sql[0], `(e.attributes_json::jsonb -> '12' ->> 'value') = ANY($3)`);
   assert.equal(sql[1], 't.status = ANY($4)');
@@ -45,7 +45,7 @@ test('each condition of a filter is one condition on emails, with its own parame
 
 test('what an email must not be is the same condition, not true: after the others, each word on its own', () => {
   const { sql, params } = conditionsOf({ attributes: { status: ['todo'] }, attachment: true, except: { attributes: { 12: ['2'] }, mailbox: [3], from: 'no_reply', keywords: 'promo soldes' } }, 3);
-  assert.deepEqual(params, [['needs_reply'], ['2'], [3], '%no\\_reply%', '%promo%', '%soldes%']);
+  assert.deepEqual(params, [['todo'], ['2'], [3], '%no\\_reply%', '%promo%', '%soldes%']);
   assert.deepEqual(sql, [
     't.status = ANY($3)',
     `((e.attributes_json::jsonb -> '12' ->> 'value') = ANY($4)) IS NOT TRUE`,

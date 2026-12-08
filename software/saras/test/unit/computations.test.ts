@@ -21,8 +21,8 @@ test('maintaining the organisation is for its administrators', () => {
 
 test('an email can be sorted again by a member until it is replied', () => {
   const cases: [EmailStatus, string][] = [
-    ['needs_reply', 'ok'],
-    ['no_reply', 'ok'],
+    ['todo', 'ok'],
+    ['none', 'ok'],
     ['ignored', 'ok'],
     ['sent', 'conflict: emails.alreadySent'],
   ];

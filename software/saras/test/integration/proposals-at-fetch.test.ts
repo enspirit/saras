@@ -58,7 +58,7 @@ test('"draft" prepares a proposal for each email to handle, to review in the app
     const { proposal: draft, status } = (await alice('GET', `/emails/${email.id}`)).body;
     assert.equal(draft.action, 'prompt');
     assert.match(draft.html, /Voici notre proposition/);
-    assert.equal(status, 'needs_reply', 'it still waits for its reader');
+    assert.equal(status, 'todo', 'it still waits for its reader');
   }
   // A later fetch does not write them again.
   await alice('POST', `/mailboxes/${mailbox}/fetch`);

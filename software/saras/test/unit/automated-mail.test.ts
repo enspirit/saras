@@ -6,6 +6,7 @@ import { STATUS } from '../../shared/attribute.ts';
 import type { Attribute } from '../../shared/attribute.ts';
 import { STATUS_VALUES } from '../../src/domain/attributes/computations/attributes.ts';
 import { DEFAULT_STATUS_RULE } from '../../src/domain/attributes/computations/default-rules.ts';
+import { NEW_THREAD } from '../../src/domain/model/email.ts';
 import type { IncomingEmail } from '../../src/domain/model/email.ts';
 import { ruled, sortByRules } from '../../src/domain/sorting/sort-by-rules.ts';
 import { email } from '../support/email-from-claire.ts';
@@ -14,23 +15,23 @@ const standsIn: Attribute = { key: STATUS, name: 'Stands in', kind: 'choice', va
 const rules = ruled([standsIn]);
 const own = 'me@corp.example';
 const incoming = (over: Partial<IncomingEmail>): IncomingEmail => ({ providerId: '1', threadId: null, attachments: [], bodyHtml: '', ...email, headers: {}, answered: false, ...over });
-const standing = (over: Partial<IncomingEmail> = {}) => sortByRules(rules, incoming(over), own);
+const standing = (over: Partial<IncomingEmail> = {}) => sortByRules(rules, incoming(over), own, NEW_THREAD);
 
 test('the rule "Stands in" starts with sets automated mail aside; the rest is to handle', () => {
-  assert.equal(standing().status, 'needs_reply', 'a person writing: the rule says nothing');
-  assert.equal(standing({ fromAddr: 'no-reply@shop.example' }).status, 'no_reply');
-  assert.equal(standing({ fromAddr: 'notifications@github.example' }).status, 'no_reply');
-  assert.equal(standing({ headers: { listUnsubscribe: '<mailto:x>' } }).status, 'no_reply');
-  assert.equal(standing({ headers: { autoSubmitted: 'auto-replied' } }).status, 'no_reply');
-  assert.equal(standing({ headers: { autoSubmitted: 'no' } }).status, 'needs_reply');
-  assert.equal(standing({ fromAddr: 'ME@corp.example' }).status, 'no_reply');
-  assert.equal(standing({ answered: true }).status, 'no_reply');
+  assert.equal(standing().status, 'todo', 'a person writing: the rule says nothing');
+  assert.equal(standing({ fromAddr: 'no-reply@shop.example' }).status, 'none');
+  assert.equal(standing({ fromAddr: 'notifications@github.example' }).status, 'none');
+  assert.equal(standing({ headers: { listUnsubscribe: '<mailto:x>' } }).status, 'none');
+  assert.equal(standing({ headers: { autoSubmitted: 'auto-replied' } }).status, 'none');
+  assert.equal(standing({ headers: { autoSubmitted: 'no' } }).status, 'todo');
+  assert.equal(standing({ fromAddr: 'ME@corp.example' }).status, 'none');
+  assert.equal(standing({ answered: true }).status, 'none');
   // "reply" inside a normal name must not match
-  assert.equal(standing({ fromAddr: 'replyman@corp.example' }).status, 'needs_reply');
+  assert.equal(standing({ fromAddr: 'replyman@corp.example' }).status, 'todo');
 });
 
 test('what the rule decides is recorded as the rule\'s, with its reason as a code the interface translates', () => {
   const newsletter = standing({ headers: { listId: 'news.example' } });
-  assert.deepEqual([newsletter.status, newsletter.source, newsletter.reason], ['no_reply', 'rule', 'code:triage.newsletter']);
+  assert.deepEqual([newsletter.status, newsletter.source, newsletter.reason], ['none', 'rule', 'code:triage.newsletter']);
   assert.deepEqual([standing().source, standing().reason, standing().attributes], ['none', '', {}], 'to handle, and nobody decided so; no rule spoke of any attribute');
 });

@@ -21,12 +21,11 @@ async function valuesFor(db: Sql, actor: Actor, given: { key?: unknown; values?:
 }
 
 /** Where an email stands, as a value of "Stands in". */
-const STANDS: Record<string, string> = { needs_reply: 'todo', no_reply: 'none', sent: 'sent', ignored: 'ignored' };
 const sorter = (source: string | null): ValueOfEmail['source'] => (source === 'rule' || source === 'user' ? source : 'nobody');
 
 /** The value an email has now for an attribute, and who decided it. */
 function valueNow(row: EmailForRules, key: string): ValueOfEmail | null {
-  if (key === STATUS) return { value: STANDS[row.status] ?? 'todo', source: sorter(row.triage_source) };
+  if (key === STATUS) return { value: row.status, source: sorter(row.triage_source) };
   return (JSON.parse(row.attributes_json) as Record<string, ValueOfEmail>)[key] ?? null;
 }
 

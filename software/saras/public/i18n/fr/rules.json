@@ -21,7 +21,10 @@
     "listUnsubscribe": "Renseigné par les lettres d’information",
     "listId": "Renseigné par les listes de diffusion",
     "autoSubmitted": "Renseigné par les expéditeurs automatiques",
-    "precedence": "bulk, junk ou list pour les envois en masse"
+    "precedence": "bulk, junk ou list pour les envois en masse",
+    "threadStatus": "L’étape où en est le fil de l’email, par sa clé (vide quand le fil est nouveau)",
+    "threadReplied": "Si un membre a répondu dans le fil depuis son dernier email",
+    "threadMessages": "Combien d’emails compte le fil, celui-ci compris"
   },
   "answersTitle": "Ce qu’elle peut répondre",
   "answersPick": "Une valeur de l’attribut, écrite comme elle l’est ici. Cliquez sur l’une d’elles pour l’écrire dans la règle.",

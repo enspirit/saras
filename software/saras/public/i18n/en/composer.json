@@ -17,11 +17,7 @@
   "saveDraftTitle": "Files the reply in the Drafts folder of your mailbox, without sending it",
   "draftSaved": "Draft filed in the mailbox {account}.",
   "noReplyNeeded": "Mark solved",
-  "markedNoReply": "Marked as solved.",
   "ignore": "Archive",
-  "ignored": "Email archived.",
-  "restore": "Move back to “To reply”",
-  "restored": "Moved back to To reply.",
   "noAiTitle": "AI isn't set up yet.",
   "noAiText": "Once activated, it can check typos, improve your style, and write replies with your team's prompts.",
   "noAiAsk": "Ask your administrator.",
@@ -52,5 +48,8 @@
   "toComplete": "{count, plural, one {# passage in square brackets is still to complete.} other {# passages in square brackets are still to complete.}}",
   "closedNone": "No reply is expected: the reply area stays closed until you ask for it.",
   "closedIgnored": "This email is archived: the reply area stays closed until you ask for it.",
-  "replyAnyway": "Reply anyway"
+  "replyAnyway": "Reply anyway",
+  "sendAndMark": "Send and mark as…",
+  "markAs": "Mark as…",
+  "marked": "Marked as “{label}”."
 }

@@ -19,6 +19,8 @@ export interface IncomingEmail {
   threadId: string | null;
   /** Space-separated Message-IDs of the References header. */
   refs: string;
+  /** The Message-ID of the email it answers, from In-Reply-To; empty when none. */
+  inReplyTo: string;
   fromName: string;
   fromAddr: string;
   replyTo: string;
@@ -40,7 +42,7 @@ export interface IncomingEmail {
 export type TriageSource = string;
 
 /** An email once stored. */
-export interface Email extends Omit<IncomingEmail, 'headers' | 'answered'> {
+export interface Email extends Omit<IncomingEmail, 'headers' | 'answered' | 'inReplyTo'> {
   id: number;
   accountId: number;
   /** The folder it was fetched from. */
@@ -50,6 +52,19 @@ export interface Email extends Omit<IncomingEmail, 'headers' | 'answered'> {
   triageReason: string;
 }
 
+/**
+ * The thread an email is in, as a rule sees it: the key of the step it stands in ('' when it is new), whether a member replied since
+ * its newest email, and how many emails it holds, the one judged included.
+ */
+export interface ThreadSeen {
+  status: string;
+  replied: boolean;
+  messages: number;
+}
+
+/** A thread not kept yet: where an email that starts one stands before any rule says. */
+export const NEW_THREAD: ThreadSeen = { status: '', replied: false, messages: 1 };
+
 export interface EmailRow {
   id: number;
   account_id: number;
@@ -58,6 +73,7 @@ export interface EmailRow {
   message_id: string | null;
   thread_id: string | null;
   refs: string;
+  in_reply_to: string;
   from_name: string;
   from_addr: string;
   reply_to: string;
@@ -70,6 +86,9 @@ export interface EmailRow {
   attachments_json: string;
   /** The thread the email belongs to: where it stands is the thread's (`threads`). */
   thread_ref: number;
+  /** The thread's state, as the standing of the email shows it: how many emails it holds, and whether a member replied since its newest. */
+  thread_messages: number;
+  thread_replied: boolean;
   status: EmailStatus;
   triage_source: TriageSource | null;
   triage_reason: string;

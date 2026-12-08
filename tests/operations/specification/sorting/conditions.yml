@@ -3,7 +3,7 @@
 # Where an email stands
 
 - description: the status asked for is one of the three corrections
-  formaldef: contains(['needs_reply', 'no_reply', 'ignored'], input.status)
+  formaldef: contains(['todo', 'none', 'ignored'], input.status)
 
 - description: the verdict is recorded as the member's
   formaldef: email(input.id).triageSource == 'user'

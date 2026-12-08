@@ -21,7 +21,10 @@
     "listUnsubscribe": "Set by newsletters",
     "listId": "Set by mailing lists",
     "autoSubmitted": "Set by automatic senders",
-    "precedence": "bulk, junk or list for mass mail"
+    "precedence": "bulk, junk or list for mass mail",
+    "threadStatus": "The step the thread of the email stands in, by its key (empty when the thread is new)",
+    "threadReplied": "Whether a member replied in the thread since its newest email",
+    "threadMessages": "How many emails the thread holds, this one included"
   },
   "answersTitle": "What it can answer",
   "answersPick": "A value of the attribute, written as it is here. Click one to write it in the rule.",

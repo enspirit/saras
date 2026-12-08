@@ -8,18 +8,18 @@ import { connectInbox } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
 
-const kept = (over: Partial<KeptSorting> = {}): KeptSorting => ({ status: 'needs_reply', source: 'none', hasHeaders: true, attributes: {}, ...over });
+const kept = (over: Partial<KeptSorting> = {}): KeptSorting => ({ status: 'todo', source: 'none', hasHeaders: true, attributes: {}, ...over });
 const none = { value: 'none', reason: 'why' };
 
 test('where an email stands follows its rule again, unless a member placed it, it was replied, or it cannot be judged', () => {
-  assert.deepEqual(standsAgain(kept(), none), { status: 'no_reply', source: 'rule', reason: 'why' });
-  assert.equal(standsAgain(kept({ status: 'no_reply', source: 'rule' }), none), null, 'already there, by the rule');
+  assert.deepEqual(standsAgain(kept(), none), { status: 'none', source: 'rule', reason: 'why' });
+  assert.equal(standsAgain(kept({ status: 'none', source: 'rule' }), none), null, 'already there, by the rule');
   assert.equal(standsAgain(kept({ source: 'user' }), none), null, 'a member placed it');
   assert.equal(standsAgain(kept({ status: 'sent' }), none), null, 'replied');
   assert.equal(standsAgain(kept({ hasHeaders: false }), none), null, 'fetched before its headers were kept');
   assert.equal(standsAgain(kept(), { value: 'sent', reason: '' }), null, 'a rule cannot mark an email as replied');
   assert.equal(standsAgain(kept(), null), null, 'the rule says nothing of an email it had not placed');
-  assert.deepEqual(standsAgain(kept({ status: 'no_reply', source: 'rule' }), null), { status: 'needs_reply', source: 'none', reason: '' }, 'the rule no longer places it: it is to handle, as nobody\'s decision');
+  assert.deepEqual(standsAgain(kept({ status: 'none', source: 'rule' }), null), { status: 'todo', source: 'none', reason: '' }, 'the rule no longer places it: it is to handle, as nobody\'s decision');
 });
 
 test('a value follows its rule again; one set by hand stays, one the rule had given goes when the rule is silent', () => {

@@ -6,7 +6,8 @@ export const DEFAULT_STATUS_RULE = `let
   local = sender |> split('@') |> fetch(.0),
   automated = ['no-reply', 'noreply', 'do-not-reply', 'donotreply', 'ne-pas-repondre', 'mailer-daemon', 'postmaster', 'bounce', 'notification', 'newsletter']
 in
-  if sender == '' then {value: 'none', reason: 'triage.unknownSender'}
+  if _.thread.replied then {value: 'sent', reason: 'triage.replied'}
+  else if sender == '' then {value: 'none', reason: 'triage.unknownSender'}
   else if sender == lower(_.mailbox) then {value: 'none', reason: 'triage.ownMessage'}
   else if _.answered then {value: 'none', reason: 'triage.alreadyAnswered'}
   else if any(automated, w ~> contains(local, w)) then {value: 'none', reason: 'triage.automatedAddress'}

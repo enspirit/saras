@@ -29,7 +29,7 @@ examples:
       - the emails whose Topic is Billing, wherever they stand: >-
           ids(output.emails) == [1018, 1010, 1001]
           && all(output.emails, e ~> fetch(e.attributes, '1002').value == '1')
-          && map(output.emails, e ~> e.status) == ['no_reply', 'needs_reply', 'no_reply']
+          && map(output.emails, e ~> e.status) == ['none', 'todo', 'none']
 
   - when: a member reads the same board
     given: test/base, as member
@@ -83,7 +83,7 @@ examples:
     and:
       - the emails to handle are told, and no other: >-
           output.board.count == 8 && count(output.emails) == 8
-          && notStanding(output.emails, 'needs_reply') == []
+          && notStanding(output.emails, 'todo') == []
 
   - when: nothing was fetched yet
     given: test/unfetched, as member

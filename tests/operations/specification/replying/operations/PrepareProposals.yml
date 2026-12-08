@@ -70,7 +70,7 @@ examples:
       - the emails filed are replied, as drafts: >-
           count(replied(seenBy.admin.emails)) == count(replied(old.seenBy.admin.emails)) + 8
           && all(replied(seenBy.admin.emails), e ~> e.replyMode == 'draft' || any(replied(old.seenBy.admin.emails), o ~> o.id == e.id))
-      - none is left to handle: count(standing(seenBy.admin.emailsTold, 'needs_reply')) == 0
+      - none is left to handle: count(standing(seenBy.admin.emailsTold, 'todo')) == 0
 
   - when: the software asks, and the model the organisation chose is refused by the stand-in
     given: test/refused-waiting, as software

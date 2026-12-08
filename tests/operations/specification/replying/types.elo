@@ -6,7 +6,7 @@ HelpAsked = { id: Int, action :? String, html :? String, promptId :? Int }
 
 # A reply as a member hands it over: what they wrote, to whom, the proposal
 # it started from and why they changed it.
-ReplyGiven = { id: Int, html :? String, to :? [String], cc :? [String], proposalId :? Int, changeReason :? String }
+ReplyGiven = { id: Int, html :? String, to :? [String], cc :? [String], proposalId :? Int, changeReason :? String, markAs :? String }
 
 # What handing a reply over tells back.
 HandedOver = { ok: Bool, wasEdited: Bool }

@@ -52,6 +52,7 @@ export function graphToEmail(msg: GraphMessage): IncomingEmail {
     messageId: msg.internetMessageId || null,
     threadId: msg.conversationId || null,
     refs: header('references'),
+    inReplyTo: header('in-reply-to'),
     ...correspondents(msg),
     subject: msg.subject || '',
     date: new Date(msg.receivedDateTime).toISOString(),

@@ -45,7 +45,7 @@ const file: Handle = async ({ world }, req, res) => {
 };
 
 /** The status asked for says which of the three corrections it is. */
-const CORRECTIONS = { no_reply: markNoReplyNeeded, ignored: ignoreEmail, needs_reply: moveBackToHandle };
+const CORRECTIONS = { none: markNoReplyNeeded, ignored: ignoreEmail, todo: moveBackToHandle };
 
 const correctSorting: Handle = async ({ world }, req, res) => {
   const correct = CORRECTIONS[String(req.body.status) as keyof typeof CORRECTIONS];

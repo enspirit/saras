@@ -26,7 +26,7 @@ examples:
     input: { id: 1002, status: ignored }
     then: 200
     and:
-      - it was to handle, as nobody's verdict: old.sorted(1002, 'needs_reply', 'none')
+      - it was to handle, as nobody's verdict: old.sorted(1002, 'todo', 'none')
       - the boxes count it where it stands: >-
           boxes == merge(old.boxes, {todo: old.boxes.todo - 1, ignored: old.boxes.ignored + 1})
       - a colleague sees it so: seenBy.admin.emailsTold == emailsTold
@@ -36,7 +36,7 @@ examples:
     input: { id: 1019, status: ignored }
     then: 200
     and:
-      - it needed no reply, by a rule: old.sorted(1019, 'no_reply', 'rule')
+      - it needed no reply, by a rule: old.sorted(1019, 'none', 'rule')
       - (+) the rule had said why: "!isBlank(withId(emailsKept, 1019).triage_reason)"
       - the boxes count it where it stands: boxesTold.none == 7 && boxesTold.ignored == 2
 

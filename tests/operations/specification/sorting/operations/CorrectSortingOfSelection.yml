@@ -42,7 +42,7 @@ ReqPost:
 examples:
   - when: a member ticks three emails to handle and says they need no reply
     given: test/base, as member
-    input: { selection: { ids: [1001, 1002, 1003] }, status: no_reply }
+    input: { selection: { ids: [1001, 1002, 1003] }, status: none }
     then: 200
     and:
       - three emails changed, the payment among them, which was no reply needed already: output.changed == 3
@@ -62,11 +62,11 @@ examples:
   # As deviation 5 of doc/2-deviations.md: where an email stands is not checked.
   - when: a member ticks an email twice, with a number no email has, and puts them back to handle
     given: test/base, as member
-    input: { selection: { ids: [1001, 1001, 9999] }, status: needs_reply }
+    input: { selection: { ids: [1001, 1001, 9999] }, status: todo }
     then: 200
     and:
       - the payment is changed with its thread, the question, though it was no reply needed as the member's verdict: >-
-          output.changed == 1 && among(corrected(only(old.emails, [1001, 1018]), 'needs_reply'), emails)
+          output.changed == 1 && among(corrected(only(old.emails, [1001, 1018]), 'todo'), emails)
 
   - when: an administrator ignores an email ticked that a member had already ignored
     given: test/base, as admin
@@ -88,13 +88,13 @@ examples:
 
   - when: a member puts back to handle all the emails that need no reply
     given: test/base, as member
-    input: { selection: { all: { box: none } }, status: needs_reply }
+    input: { selection: { all: { box: none } }, status: todo }
     then: 200
     and:
       - eight emails changed, the payment's thread among them: output.changed == 8
       - each that needed no reply is to handle, as the member's verdict: >-
-          among(corrected(standing(old.emails, 'no_reply'), 'needs_reply'), emails)
-      - no other email changed: among(notStanding(old.emails, 'no_reply'), emails)
+          among(corrected(standing(old.emails, 'none'), 'todo'), emails)
+      - no other email changed: among(notStanding(old.emails, 'none'), emails)
 
   - when: an administrator ignores all the emails of every box
     given: test/base, as admin
@@ -107,12 +107,12 @@ examples:
 
   - when: a member says that all the emails found by a search in every box need no reply
     given: test/base, as member
-    input: { selection: { all: { box: all, search: northwind } }, status: no_reply }
+    input: { selection: { all: { box: all, search: northwind } }, status: none }
     then: 200
     and:
       - three emails changed: output.changed == 3
       - each of the three found needs no reply, as the member's verdict: >-
-          among(corrected(only(old.emails, [1001, 1018, 1020]), 'no_reply'), emails)
+          among(corrected(only(old.emails, [1001, 1018, 1020]), 'none'), emails)
       - no other email changed: among(except(old.emails, [1001, 1018, 1020]), emails)
 
   - when: a member ignores all that a search finds, naming no box, which is the emails to handle

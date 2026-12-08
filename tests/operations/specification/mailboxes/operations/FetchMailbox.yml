@@ -31,8 +31,8 @@ ReqPost:
   - (+) no other email is kept, for anybody: count(db.emails) == count(old.db.emails) + output.fetched
   - (x) each where the rules put it - to handle, unless one sets it aside, or its proposal was filed as a draft: >-
       all(seenBy.admin.emailsTold, e ~> old.seenBy.admin.seesEmail(e.id)
-        || (e.status == 'needs_reply' && e.triageSource == 'none')
-        || (e.status != 'needs_reply' && e.status != 'sent' && e.triageSource == 'rule')
+        || (e.status == 'todo' && e.triageSource == 'none')
+        || (e.status != 'todo' && e.status != 'sent' && e.triageSource == 'rule')
         || e.replyMode == 'draft')
   - (x) an email already kept is left as it is: among(old.seenBy.admin.emails, seenBy.admin.emails)
   - (x) how many that leaves for later fetches is told: output.toCome >= 0

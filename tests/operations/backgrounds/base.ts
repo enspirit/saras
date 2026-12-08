@@ -75,7 +75,7 @@ async function moved(ada: Call, milo: Call): Promise<void> {
   const [first, second, third, fourth] = emails as { id: number; fromAddr: string }[];
   if (!fourth) throw new Error(`the mailbox gave ${emails.length} emails to handle, where four at least are moved`);
   await milo('POST', `/emails/${first!.id}/status`, { status: 'ignored' });
-  await ada('POST', `/emails/${second!.id}/status`, { status: 'no_reply' });
+  await ada('POST', `/emails/${second!.id}/status`, { status: 'none' });
   await ada('POST', `/emails/${third!.id}/send`, { html: '<p>Thank you, we will come back to you this week.</p>', to: [third!.fromAddr], cc: [] });
   await milo('POST', `/emails/${fourth!.id}/file-as-draft`, { html: '<p>A reply still to finish.</p>', to: [fourth!.fromAddr], cc: [] });
 }

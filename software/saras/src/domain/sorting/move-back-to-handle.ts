@@ -5,5 +5,5 @@ import { correctSorting } from './correct-sorting.ts';
 
 export const moveBackToHandle = operation({
   name: 'MoveBackToHandle',
-  call: (world, actor: Actor, emailId: unknown): Promise<void> => correctSorting(world, actor, emailId, 'needs_reply'),
+  call: (world, actor: Actor, emailId: unknown): Promise<void> => correctSorting(world, actor, emailId, 'todo'),
 });

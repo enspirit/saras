@@ -31,7 +31,9 @@ ReqPost:
   - (x) a reply that started from no proposal is not edited
   - (+) nor is one that started from a proposal the email does not have
   - (+) the reason for the change is kept only if the proposal was edited
-  - (x) of the email, only where it stands and how it was replied change
+  - (+) an email outside the thread of the reply is as it was; those of the thread change only where they stand, who decided it, and how they were replied: >-
+      let mine = map(filter(old.db.emails, t ~> t.id == input.id), t ~> t.thread_ref)
+      in among(filter(old.db.emails, e ~> !contains(mine, e.thread_ref)), db.emails)
   - (x) another organisation is told nothing of it
 
 examples:
@@ -40,20 +42,23 @@ examples:
     input: { id: 1003, html: "<p>Bien reçu, nous regardons vos deux remarques.</p>", to: [olivier@renard-avocats.example], cc: [] }
     then: 200
     and:
-      - it was to handle: old.stands(1003, 'needs_reply')
+      - it was to handle: old.stands(1003, 'todo')
       - it is told handed over, and not edited: output.ok && !output.wasEdited
       - the boxes count it among the replied: >-
           boxes == merge(old.boxes, {todo: old.boxes.todo - 1, sent: old.boxes.sent + 1})
       - a colleague sees it replied as a draft: seenBy.admin.emailsTold == emailsTold
 
-  - when: an administrator files a reply, with somebody in copy, to an email a member said needs no reply
+  # Why the question and the payment are one thread: the question answers the payment by In-Reply-To alone, with no References, as many
+  # mail clients send a reply. Replying to the question therefore replies to the thread, and the payment is replied with it.
+  - when: an administrator files a reply, with somebody in copy, to an email a member said needs no reply, which answers the payment by In-Reply-To alone
     given: test/base, as coadmin
     input: { id: 1018, html: "<p>Line 3 bills the two extra days.</p>", to: [accounts@northwind.example], cc: [claire@northwind.example] }
     then: 200
     and:
-      - it needed no reply, as a member's verdict: old.sorted(1018, 'no_reply', 'user')
+      - it needed no reply, as a member's verdict: old.sorted(1018, 'none', 'user')
       - the boxes count it among the replied, and the payment of its thread with it: >-
           boxes == merge(old.boxes, {none: old.boxes.none - 2, sent: old.boxes.sent + 2})
+      - the payment stands replied, though no reply was sent to it: stands(1001, 'sent') && old.stands(1001, 'none')
 
   - when: a member gives a reason for a change, and a proposal the email does not have
     given: test/base, as member

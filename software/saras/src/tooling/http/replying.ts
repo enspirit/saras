@@ -37,6 +37,7 @@ const replyGiven = (req: Request) => ({
   cc: addressesGiven(req.body.cc),
   proposalId: Number(req.body.proposalId) || 0,
   changeReason: clipped(req.body.changeReason, 1000),
+  markAs: req.body.markAs,
 });
 
 const send: Handle = async ({ world }, req, res) => void res.json({ ok: true, ...(await run(world, sendReply, actorOf(req), replyGiven(req))) });

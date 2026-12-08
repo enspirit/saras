@@ -7,7 +7,7 @@
 
 - name: stands(id, status)
   description: >-
-    The email of this number stands there: `needs_reply`, `no_reply`, `ignored` or
+    The email of this number stands there: `todo`, `none`, `ignored` or
     `sent`.
   formaldef: email(id).status == status
 

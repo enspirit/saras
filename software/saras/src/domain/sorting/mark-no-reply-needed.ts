@@ -5,5 +5,5 @@ import { correctSorting } from './correct-sorting.ts';
 
 export const markNoReplyNeeded = operation({
   name: 'MarkNoReplyNeeded',
-  call: (world, actor: Actor, emailId: unknown): Promise<void> => correctSorting(world, actor, emailId, 'no_reply'),
+  call: (world, actor: Actor, emailId: unknown): Promise<void> => correctSorting(world, actor, emailId, 'none'),
 });

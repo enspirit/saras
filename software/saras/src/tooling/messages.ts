@@ -113,6 +113,7 @@ export const MESSAGES = {
   'triage.autoSubmitted': 'Automated message (Auto-Submitted).',
   'triage.newsletter': 'Mailing list or newsletter.',
   'triage.bulk': 'Bulk mail.',
+  'triage.replied': 'Replied by a member.',
 } as const;
 
 export type MessageCode = keyof typeof MESSAGES;

@@ -16,7 +16,7 @@ import { operation } from '../operation.ts';
 import { asOwnerOf, prepareAs } from '../replying/prepare-proposals.ts';
 import { ruled, sortByRules } from '../sorting/sort-by-rules.ts';
 import { attributesOf } from '../attributes/state/attributes.ts';
-import { keepFetched, knownIn } from '../emails/state/emails.ts';
+import { keepFetched, knownIn, threadSeenFetched } from '../emails/state/emails.ts';
 import { mailboxKept, recordFetch, watchedMailboxes } from './state/mailboxes.ts';
 import { organizationById } from '../access/state/members.ts';
 import type { UntransactedReach } from '../world.ts';
@@ -50,7 +50,10 @@ async function bringIn({ db, mail, config }: Dependencies, account: AccountRow, 
   // Kept all or none, by the rules as they are when they are kept.
   await db.transaction(async (tx) => {
     const rules = ruled(await attributesOf(tx, await organizationById(tx, account.org_id)));
-    for (const email of emails) await keepFetched(tx, account.id, folder, email, sortByRules(rules, email, account.email));
+    for (const email of emails) {
+      const thread = await threadSeenFetched(tx, account.id, email);
+      await keepFetched(tx, account.id, folder, email, sortByRules(rules, email, account.email, thread));
+    }
   });
   return { fetched: emails.length, toCome };
 }

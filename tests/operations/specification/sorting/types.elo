@@ -3,13 +3,13 @@
 
 # A member says an email needs no reply. Of the three corrections, the status
 # sent says which it is.
-NoReplyNeeded = { id: Int, status: String(s | s == 'no_reply') }
+NoReplyNeeded = { id: Int, status: String(s | s == 'none') }
 
 # A member ignores an email.
 Ignored = { id: Int, status: String(s | s == 'ignored') }
 
 # A member moves an email back to handle.
-BackToHandle = { id: Int, status: String(s | s == 'needs_reply') }
+BackToHandle = { id: Int, status: String(s | s == 'todo') }
 
 # A view of emails, named: a box or a board, as searched.
 ViewNamed = { box :? String, board :? Int, search :? String }
