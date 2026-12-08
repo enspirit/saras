@@ -27,6 +27,12 @@ SELECT 'the-session-row-of-' || split_part(u.email, '@', 1), encode(sha256(('the
 UPDATE emails
    SET date = date + (now() - (SELECT max(date) FROM emails));
 
+-- The organisations are told apart by age, which the Background makes in the same second: Atelier
+-- Nord was made a day before Bureau Sud, as the contest of a mailbox between them assumes.
+UPDATE organizations
+   SET created_at = now() - interval '1 day'
+ WHERE id = 1001;
+
 -- Everything made by a case is numbered from 5001 on, in every table: a case
 -- starts from the same numbers whatever ran before it.
 SELECT setval(format('%I.%I', schemaname, sequencename)::regclass, 5000)

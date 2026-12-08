@@ -30,5 +30,6 @@
   item: email(id)
   web: GET /api/emails?box=all -> EmailsOfBox.emails
   db:
-    table: emails
-    attributes: [status, {triage_source: triageSource}, triage_reason, {attributes_json: attributes}]
+    # A view: where an email stands is its thread's, kept on `threads` (decision 0041).
+    table: emails_standing
+    attributes: [status, {triage_source: triageSource}, triage_reason, {attributes_json: attributes}, {thread_ref: thread}]

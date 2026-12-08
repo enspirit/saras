@@ -47,7 +47,7 @@ examples:
     input: { id: 1003, name: To handle, shared: false, filter: { attributes: { status: [todo] }, except: { from: northwind } } }
     then: 200
     and:
-      - it shows the emails to handle that this sender did not write: output.count == 9 && output.canManage
+      - it shows the emails to handle that this sender did not write: output.count == 8 && output.canManage
       - it is still theirs alone: "!seenBy.admin.seesBoard(1003)"
 
   - when: an administrator shares a board of their own

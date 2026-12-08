@@ -53,10 +53,10 @@ examples:
     then: 200
     and:
       - the model answered for each, and nothing went wrong: output.error == null
-      - (+) the ten emails to handle get a proposal, and no other: count(proposalsKept) == 10
+      - (+) the eight emails to handle get a proposal, and no other: count(proposalsKept) == 8
       - (+) the most recent one's proposal is the model's answer for its subject: >-
-          any(proposalsKept, d ~> d.email_id == find(seenBy.admin.emailsTold, e ~> e.subject == 'Dates for the January workshop').id
-            && d.ai_text == '<p>Test proposal for: Dates for the January workshop</p>')
+          any(proposalsKept, d ~> d.email_id == find(seenBy.admin.emailsTold, e ~> e.subject == 'Report de notre rendez-vous de jeudi').id
+            && d.ai_text == '<p>Test proposal for: Report de notre rendez-vous de jeudi</p>')
       - (+) an email that is not to handle gets none - the one milo ignored: >-
           !any(proposalsKept, d ~> d.email_id == find(seenBy.admin.emailsTold, e ~> e.subject == 'Signed quote needed before Friday').id)
       - (+) nothing is filed, as the organisation does not file them: db.replies == old.db.replies
@@ -66,9 +66,9 @@ examples:
     input: { id: 1001 }
     then: 200
     and:
-      - (+) the ten proposals are filed, one reply each, and no other is recorded: count(db.replies) == count(old.db.replies) + 10
+      - (+) the eight proposals are filed, one reply each, and no other is recorded: count(db.replies) == count(old.db.replies) + 8
       - the emails filed are replied, as drafts: >-
-          count(replied(seenBy.admin.emails)) == count(replied(old.seenBy.admin.emails)) + 10
+          count(replied(seenBy.admin.emails)) == count(replied(old.seenBy.admin.emails)) + 8
           && all(replied(seenBy.admin.emails), e ~> e.replyMode == 'draft' || any(replied(old.seenBy.admin.emails), o ~> o.id == e.id))
       - none is left to handle: count(standing(seenBy.admin.emailsTold, 'needs_reply')) == 0
 

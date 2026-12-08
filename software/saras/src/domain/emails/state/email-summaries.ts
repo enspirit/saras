@@ -7,7 +7,7 @@ import { mayUse } from '../../mailboxes/state/mailboxes.ts';
 import type { Actor } from '../../world.ts';
 
 /** The emails a member may see, among those of their organisation's mailboxes they may use: parameters $1 and $2. */
-const SEEN_BY_MEMBER = `FROM emails e JOIN accounts a ON a.id = e.account_id WHERE ${mayUse('$1', '$2')}`;
+const SEEN_BY_MEMBER = `FROM emails e JOIN threads t ON t.id = e.thread_ref JOIN accounts a ON a.id = e.account_id WHERE ${mayUse('$1', '$2')}`;
 
 /** The start of an email's text; or, with a word searched, its text from a little before where that word first is. */
 const snippetOf = (n: number | null): string =>
@@ -16,8 +16,8 @@ const snippetOf = (n: number | null): string =>
 /** The 200 most recent emails a member may see that meet these conditions, whose parameters are numbered from $3; their snippet around `around`, when said. */
 export async function emailSummaries(db: Sql, { member, organization }: Actor, { sql, params }: Conditions, around = ''): Promise<EmailSummary[]> {
   const emails = await db.query<Omit<EmailSummary, 'date' | 'attributes'> & { date: Date; attributesJson: string }>(
-    `SELECT e.id, e.from_name AS "fromName", e.from_addr AS "fromAddr", e.subject, e.date, e.status,
-            e.triage_source AS "triageSource", ${snippetOf(around ? 3 + params.length : null)} AS snippet, a.email AS mailbox, a.shared, e.attributes_json AS "attributesJson",
+    `SELECT e.id, e.from_name AS "fromName", e.from_addr AS "fromAddr", e.subject, e.date, t.status,
+            t.triage_source AS "triageSource", ${snippetOf(around ? 3 + params.length : null)} AS snippet, a.email AS mailbox, a.shared, e.attributes_json AS "attributesJson",
             (SELECT r.mode FROM replies r WHERE r.email_id = e.id ORDER BY r.id DESC LIMIT 1) AS "replyMode"
      ${[SEEN_BY_MEMBER, ...sql].join(' AND ')}
      ORDER BY e.date DESC LIMIT 200`,
@@ -49,4 +49,4 @@ export async function countsMeeting(db: Sql, { member, organization }: Actor, ea
 
 /** How many of the emails a member may see stand in each status. */
 export const countsPerStatus = (db: Sql, { member, organization }: Actor): Promise<{ status: EmailStatus; n: number }[]> =>
-  db.query(`SELECT e.status, count(*)::int AS n ${SEEN_BY_MEMBER} GROUP BY e.status`, [organization.id, member.id]);
+  db.query(`SELECT t.status, count(*)::int AS n ${SEEN_BY_MEMBER} GROUP BY t.status`, [organization.id, member.id]);

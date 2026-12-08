@@ -28,6 +28,7 @@ ReqPost:
       all(emailsTold, e ~> old.seesEmail(e.id)
         || (e.status == 'needs_reply' && e.triageSource == 'none')
         || (e.status != 'needs_reply' && e.status != 'sent' && e.triageSource == 'rule')
+        || (e.status == 'sent' && e.replyMode == null)
         || e.replyMode == 'draft')
   - (x) an email already kept is left as it is: among(old.emails, emails)
   - ( ) no further back than the days chosen for the mailbox, and only what is unread when the mailbox says so
@@ -86,7 +87,7 @@ examples:
     input: { id: 1001 }
     then: 200
     and:
-      - (+) the ten proposals are filed, one reply each: count(repliesKept) == 10
+      - (+) the ten proposals are filed, one reply each, and the other email of the thread of the payment is replied with its thread: count(repliesKept) == 10
 
   - when: a member has a mailbox fetched, and the model the organisation chose is refused by the stand-in
     given: test/refused-at-fetch, as member

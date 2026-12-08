@@ -68,6 +68,8 @@ export interface EmailRow {
   body_text: string;
   body_html: string;
   attachments_json: string;
+  /** The thread the email belongs to: where it stands is the thread's (`threads`). */
+  thread_ref: number;
   status: EmailStatus;
   triage_source: TriageSource | null;
   triage_reason: string;

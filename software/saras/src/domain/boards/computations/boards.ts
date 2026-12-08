@@ -51,7 +51,7 @@ const part = (sql: string, param: unknown): Part => [(n) => sql.replaceAll('?', 
 
 /** The condition one attribute puts: where the email stands has its own column, the others are kept together. */
 function onAttribute(key: string, values: string[]): Part {
-  if (key === STATUS) return part('e.status = ANY(?)', statusesOf(values));
+  if (key === STATUS) return part('t.status = ANY(?)', statusesOf(values));
   return part("(e.attributes_json::jsonb -> '" + Number(key) + "' ->> 'value') = ANY(?)", values);
 }
 

@@ -37,30 +37,30 @@ examples:
     input: {}
     then: 200
     and:
-      - the ten emails to handle are told: ids(output.emails) == [1014, 1013, 1011, 1010, 1008, 1007, 1005, 1003, 1002, 1001]
-      - every box is counted: "output.counts == {todo: 10, none: 7, sent: 2, ignored: 1}"
+      - the eight emails to handle are told: ids(output.emails) == [1013, 1011, 1010, 1008, 1007, 1005, 1003, 1002]
+      - every box is counted: "output.counts == {todo: 8, none: 8, sent: 3, ignored: 1}"
       - each arrived in the shared mailbox: all(output.emails, e ~> e.mailbox == 'me@corp.example' && e.shared)
-      - a rule gave a topic to three of them: >-
+      - a rule gave a topic to two of them: >-
           map(filter(output.emails, e ~> fetch(e.attributes, '1002') != null), e ~> [e.id, fetch(e.attributes, '1002').value, fetch(e.attributes, '1002').source])
-          == [[1010, '1', 'rule'], [1008, '2', 'rule'], [1001, '1', 'rule']]
-      - the snippet is the start of the text: startsWith(first(output.emails).snippet, 'Hello,') && all(output.emails, e ~> length(e.snippet) <= 160)
+          == [[1010, '1', 'rule'], [1008, '2', 'rule']]
+      - the snippet is the start of the text: startsWith(first(output.emails).snippet, 'Bonjour,') && all(output.emails, e ~> length(e.snippet) <= 160)
 
   - when: an administrator asks for the emails that need no reply
     given: test/base, as admin
     input: { box: none }
     then: 200
     and:
-      - seven are told: ids(output.emails) == [1019, 1018, 1015, 1012, 1009, 1006, 1004]
-      - one by a member's verdict, the others by a rule's: >-
-          all(output.emails, e ~> e.triageSource == (if e.id == 1018 then 'user' else 'rule'))
+      - eight are told, the payment's thread among them: ids(output.emails) == [1019, 1018, 1015, 1012, 1009, 1006, 1004, 1001]
+      - two by a member's verdict, the thread of the payment with the question, the others by a rule's: >-
+          all(output.emails, e ~> e.triageSource == (if e.id == 1018 || e.id == 1001 then 'user' else 'rule'))
 
   - when: a member asks for the emails replied
     given: test/base, as member
     input: { box: sent }
     then: 200
     and:
-      - the one sent and the one filed as a draft are told, each saying how: >-
-          ids(output.emails) == [1017, 1016] && first(output.emails).replyMode == 'sent' && last(output.emails).replyMode == 'draft'
+      - the one sent and the one filed as a draft are told, each saying how, and the dates of the same thread with them: >-
+          map(output.emails, e ~> [e.id, e.replyMode]) == [[1017, 'sent'], [1016, 'draft'], [1014, null]]
 
   - when: an administrator asks for the emails ignored
     given: test/base, as coadmin
@@ -75,14 +75,14 @@ examples:
     then: 200
     and:
       - the twenty emails are told: count(output.emails) == 20 && first(output.emails).id == 1020
-      - how an email was replied is said of the replied ones only: all(output.emails, e ~> (e.replyMode != null) == (e.status == 'sent'))
+      - how an email was replied is said of the replied ones only, and no reply of its own is told for an email its thread replied to: all(output.emails, e ~> e.replyMode == null || e.status == 'sent')
 
   - when: a member asks for a box that does not exist
     given: test/base, as member
     input: { box: archive }
     then: 200
     and:
-      - the emails to handle are told: count(output.emails) == 10 && notStanding(output.emails, 'needs_reply') == []
+      - the emails to handle are told: count(output.emails) == 8 && notStanding(output.emails, 'needs_reply') == []
 
   - when: a member searches two words in every box, in another case
     given: test/base, as member
@@ -97,7 +97,7 @@ examples:
     input: { search: invoice }
     then: 200
     and:
-      - the one found among the emails to handle is told: ids(output.emails) == [1001]
+      - none is found among the emails to handle, since the payment's thread stands as no reply needed: ids(output.emails) == []
 
   - when: a member searches the name of who sent an email
     given: test/base, as member
@@ -153,7 +153,7 @@ examples:
     input: { box: all, search: nothing-says-this }
     then: 200
     and:
-      - no email is told, and every box is counted all the same: "count(output.emails) == 0 && output.counts == {todo: 10, none: 7, sent: 2, ignored: 1}"
+      - no email is told, and every box is counted all the same: "count(output.emails) == 0 && output.counts == {todo: 8, none: 8, sent: 3, ignored: 1}"
 
   - when: a member searches blanks
     given: test/base, as member

@@ -40,14 +40,14 @@ ReqPost:
   - ( ) whether it can be shown as it was written, and whether its files can be opened, are told
 
 examples:
-  - when: a member reads an email to handle
+  - when: a member reads an email whose thread a member set aside, with its question
     given: test/base, as member
     input: { id: 1001 }
     then: 200
     and:
       - its text is told: startsWith(output.bodyText, 'Good afternoon,') && endsWith(output.bodyText, 'Northwind Accounts')
       - who it was sent to is told: "output.to == [{name: '', address: 'me@corp.example'}] && output.cc == []"
-      - nobody sorted it, and no reason is told: output.triageSource == 'none' && output.triageReason == '' && output.triageReasonCode == null
+      - a member set its thread aside, and no reason is told: output.triageSource == 'user' && output.status == 'no_reply' && output.triageReason == '' && output.triageReasonCode == null
       - a rule gave it a topic, and said why: >-
           fetch(output.attributes, '1002') == {value: '1', source: 'rule', reason: 'it speaks of an invoice'}
       - no prompt names that topic, so none is suggested: output.suggestedPromptId == null

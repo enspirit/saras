@@ -52,8 +52,8 @@ examples:
     then: 200
     and:
       - it needed no reply, as a member's verdict: old.sorted(1018, 'no_reply', 'user')
-      - the boxes count it among the replied: >-
-          boxes == merge(old.boxes, {none: old.boxes.none - 1, sent: old.boxes.sent + 1})
+      - the boxes count it among the replied, and the payment of its thread with it: >-
+          boxes == merge(old.boxes, {none: old.boxes.none - 2, sent: old.boxes.sent + 2})
 
   - when: a member gives a reason for a change, and a proposal the email does not have
     given: test/base, as member

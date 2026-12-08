@@ -43,8 +43,8 @@ export async function recordReply(tx: Sql, r: ReplyRecord, onlyFrom?: string): P
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
     [r.emailId, r.memberId, r.promptId, r.proposedText, r.text, r.edited, r.reason, r.mode, JSON.stringify(r.to), JSON.stringify(r.cc), r.html],
   );
-  if (onlyFrom) await tx.run(`UPDATE emails SET status = 'sent' WHERE id = $1 AND status = $2`, [r.emailId, onlyFrom]);
-  else await tx.run(`UPDATE emails SET status = 'sent' WHERE id = $1`, [r.emailId]);
+  if (onlyFrom) await tx.run(`UPDATE threads SET status = 'sent' WHERE id = (SELECT thread_ref FROM emails WHERE id = $1) AND status = $2`, [r.emailId, onlyFrom]);
+  else await tx.run(`UPDATE threads SET status = 'sent' WHERE id = (SELECT thread_ref FROM emails WHERE id = $1)`, [r.emailId]);
 }
 
 /** A reply as it is kept: its recipients as JSON, its date as a date. */

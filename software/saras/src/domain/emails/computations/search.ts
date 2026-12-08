@@ -32,6 +32,6 @@ const EVERY_STATUS = Object.values(BOXES).flat() as EmailStatus[];
 
 /** The conditions of a box, or of every box, then of what is searched in it: their parameters numbered from $3. */
 export function boxConditions({ box, search }: Pick<View, 'box' | 'search'>): Conditions {
-  const own: Conditions = { sql: ['e.status = ANY($3)'], params: [box === 'all' ? EVERY_STATUS : statusesOf(box)] };
+  const own: Conditions = { sql: ['t.status = ANY($3)'], params: [box === 'all' ? EVERY_STATUS : statusesOf(box)] };
   return both(own, searchConditions(search ?? '', 3 + own.params.length));
 }

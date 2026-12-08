@@ -33,7 +33,7 @@ test('each condition of a filter is one condition on emails, with its own parame
   assert.deepEqual(params, [['2'], ['needs_reply', 'sent'], [3], 7, '%50\\%\\_off%', '%devis%', '%licences%']);
   assert.equal(sql.length, 8);
   assert.equal(sql[0], `(e.attributes_json::jsonb -> '12' ->> 'value') = ANY($3)`);
-  assert.equal(sql[1], 'e.status = ANY($4)');
+  assert.equal(sql[1], 't.status = ANY($4)');
   assert.match(sql[6]!, /subject ILIKE \$9 OR e\.body_text ILIKE \$9/);
   assert.equal(sql[7], `e.attachments_json = '[]'`);
   assert.deepEqual(conditionsOf({}, 3), { sql: [], params: [] }, 'an empty filter shows every email');
@@ -47,7 +47,7 @@ test('what an email must not be is the same condition, not true: after the other
   const { sql, params } = conditionsOf({ attributes: { status: ['todo'] }, attachment: true, except: { attributes: { 12: ['2'] }, mailbox: [3], from: 'no_reply', keywords: 'promo soldes' } }, 3);
   assert.deepEqual(params, [['needs_reply'], ['2'], [3], '%no\\_reply%', '%promo%', '%soldes%']);
   assert.deepEqual(sql, [
-    'e.status = ANY($3)',
+    't.status = ANY($3)',
     `((e.attributes_json::jsonb -> '12' ->> 'value') = ANY($4)) IS NOT TRUE`,
     '(e.account_id = ANY($5)) IS NOT TRUE',
     '((e.from_name ILIKE $6 OR e.from_addr ILIKE $6)) IS NOT TRUE',

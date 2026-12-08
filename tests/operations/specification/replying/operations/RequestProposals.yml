@@ -30,7 +30,7 @@ examples:
     then: 200
     and:
       - the model answered for each, and nothing went wrong: output.error == null
-      - (+) the ten most recent emails to handle get a proposal: count(proposalsKept) == 10
+      - (+) the eight most recent emails to handle get a proposal: count(proposalsKept) == 8
       - (+) nothing is filed, as the organisation does not file them: db.replies == old.db.replies
 
   - when: a member asks, and the organisation files its proposals in the Drafts folder
@@ -38,7 +38,7 @@ examples:
     input: { id: 1001 }
     then: 200
     and:
-      - (+) the ten proposals are filed, one reply each: count(db.replies) == count(old.db.replies) + 10
+      - (+) the eight proposals are filed, one reply each: count(db.replies) == count(old.db.replies) + 8
 
   - when: a member asks, and the model the organisation chose is refused by the stand-in
     given: test/refused-waiting, as member

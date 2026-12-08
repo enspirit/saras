@@ -32,13 +32,17 @@ type Decision = { email: KeptEmail; decided: Decided | null };
 
 const sortingOf = (email: KeptEmail) => ({ status: email.status, source: email.triage_source, hasHeaders: email.headers_json !== '{}', attributes: JSON.parse(email.attributes_json) });
 
-/** The status of each email once the rule is applied again, written in one statement. */
+/**
+ * The standing of each thread once the rule is applied again, written in one statement. The
+ * standing is the thread's: where several of its emails say otherwise, the last of them (in
+ * order of their numbers) decides.
+ */
 async function standAgain(world: Transacted, decisions: Decision[]): Promise<number> {
   const stands = decisions.flatMap(({ email, decided }) => {
     const again = standsAgain(sortingOf(email), decided);
-    return again ? [{ id: email.id, ...again }] : [];
+    return again ? [{ thread: email.thread_ref, ...again }] : [];
   });
-  await keepStandings(world.db, stands);
+  await keepStandings(world.db, [...new Map(stands.map((stand) => [stand.thread, stand])).values()]);
   return stands.length;
 }
 

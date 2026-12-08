@@ -27,7 +27,7 @@ examples:
           && first(output).folder == 'INBOX' && first(output).folderName == 'Inbox'
           && first(output).fetchDays == 14 && !first(output).unreadOnly
       - it says how its last fetch went: first(output).lastSyncAt != null && first(output).lastError == null
-      - ten of its emails are to handle: first(output).todo == 10
+      - eight of its emails are to handle: first(output).todo == 8
 
   - when: a member who is not an administrator asks
     given: test/base, as member

@@ -66,8 +66,8 @@ examples:
     input: { key: "1003", selection: { all: { box: none } }, value: "1002" }
     then: 200
     and:
-      - the seven of them are ines's, and no other: >-
-          output.changed == 7
+      - the eight of them are ines's, and no other: >-
+          output.changed == 8
           && valuedAs(emailsTold, '1003', {value: '1002', source: 'user'}) == standing(emailsTold, 'no_reply')
 
   - when: no box is said
@@ -75,8 +75,8 @@ examples:
     input: { key: "1001", selection: { all: {} }, value: "3" }
     then: 200
     and:
-      - they are the ten emails to handle: >-
-          output.changed == 10
+      - they are the eight emails to handle: >-
+          output.changed == 8
           && valuedAs(emailsTold, '1001', {value: '3', source: 'user'}) == standing(emailsTold, 'needs_reply')
 
   - when: a member gives a priority to all the emails of a shared board

@@ -38,7 +38,7 @@ examples:
     and:
       - it needed no reply, by a rule: old.sorted(1019, 'no_reply', 'rule')
       - (+) the rule had said why: "!isBlank(withId(emailsKept, 1019).triage_reason)"
-      - the boxes count it where it stands: boxesTold.none == 6 && boxesTold.ignored == 2
+      - the boxes count it where it stands: boxesTold.none == 7 && boxesTold.ignored == 2
 
   # Deviation 5 of doc/2-deviations.md: where the email stands is not checked.
   - when: an administrator ignores an email a member had already ignored

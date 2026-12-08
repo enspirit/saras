@@ -20,7 +20,7 @@ test('a search is trimmed and cut; each of its words is a condition on four colu
 });
 
 test('a box is the statuses it holds, every box all of them; what is searched in it follows', () => {
-  assert.deepEqual(boxConditions({ box: 'todo' }), { sql: ['e.status = ANY($3)'], params: [['needs_reply']] });
+  assert.deepEqual(boxConditions({ box: 'todo' }), { sql: ['t.status = ANY($3)'], params: [['needs_reply']] });
   assert.deepEqual((boxConditions({ box: 'all' }).params[0] as string[]).sort(), ['ignored', 'needs_reply', 'no_reply', 'sent']);
   const searched = boxConditions({ box: 'sent', search: 'devis' });
   assert.deepEqual(searched.params, [['sent'], '%devis%']);

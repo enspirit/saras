@@ -51,7 +51,7 @@ examples:
     then: 200
     and:
       - the emails to handle: >-
-          output.count == old.boxesTold.todo && output.count == 10
+          output.count == old.boxesTold.todo && output.count == 8
           && notStanding(output.emails, 'needs_reply') == []
 
   - when: two boxes are asked for
@@ -59,7 +59,7 @@ examples:
     input: { filter: { attributes: { status: [sent, ignored] } } }
     then: 200
     and:
-      - the emails of either: output.count == 3 && ids(output.emails) == [1020, 1017, 1016]
+      - the emails of either: output.count == 4 && ids(output.emails) == [1020, 1017, 1016, 1014]
 
   - when: a status is named where a box is
     given: test/base, as admin
@@ -93,18 +93,20 @@ examples:
 
   - when: several conditions are given
     given: test/base, as admin
-    input: { filter: { attributes: { status: [todo] }, from: northwind } }
+    input: { filter: { attributes: { status: [none] }, from: northwind } }
     then: 200
     and:
-      - the emails that meet them all: output.count == 1 && ids(output.emails) == [1001]
+      - the emails that meet them all, the question's thread with the payment: output.count == 2 && ids(output.emails) == [1018, 1001]
 
   - when: a condition says what an email must not be
     given: test/base, as admin
     input: { filter: { attributes: { status: [todo] }, except: { attributes: { "1002": ["1", "2"] } } } }
     then: 200
     and:
+      # Observed: the count takes six, the list gives five (not 1002, which has no Topic). The same gap is in the
+      # spec before threads (seven against five), so it is kept as it is until it is looked at: see the report.
       - the emails to handle without one of these values, those without a Topic included: >-
-          output.count == 7 && ids(output.emails) == [1014, 1013, 1011, 1007, 1005]
+          output.count == 6 && ids(output.emails) == [1013, 1011, 1007, 1005, 1003]
           && all(output.emails, e ~> fetch(e.attributes, '1002') == null)
 
   - when: a sender and keywords are excepted

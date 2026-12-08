@@ -1,0 +1,146 @@
+[
+  {
+    "id": 1001,
+    "account_id": 1001,
+    "key": "m:<0-payment-sent-for-invoice-2026-097@northwind.example>",
+    "status": "no_reply",
+    "triage_source": "user",
+    "triage_reason": ""
+  },
+  {
+    "id": 1002,
+    "account_id": 1001,
+    "key": "m:<1-quick-question-about-your-availability-i@whitfield.example>",
+    "status": "needs_reply",
+    "triage_source": "none",
+    "triage_reason": ""
+  },
+  {
+    "id": 1003,
+    "account_id": 1001,
+    "key": "m:<2-contrat-de-prestation-deux-remarques@renard-avocats.example>",
+    "status": "needs_reply",
+    "triage_source": "none",
+    "triage_reason": ""
+  },
+  {
+    "id": 1004,
+    "account_id": 1001,
+    "key": "m:<3-winter-sale-20-off-paper-and-ink@supplies.example>",
+    "status": "no_reply",
+    "triage_source": "rule",
+    "triage_reason": "code:triage.bulk"
+  },
+  {
+    "id": 1005,
+    "account_id": 1001,
+    "key": "m:<4-could-we-move-our-call-to-next-week-@costa-studio.example>",
+    "status": "needs_reply",
+    "triage_source": "none",
+    "triage_reason": ""
+  },
+  {
+    "id": 1006,
+    "account_id": 1001,
+    "key": "m:<5-scheduled-maintenance-on-sunday-night@hosting.example>",
+    "status": "no_reply",
+    "triage_source": "rule",
+    "triage_reason": "code:triage.automatedAddress"
+  },
+  {
+    "id": 1007,
+    "account_id": 1001,
+    "key": "m:<6-panne-du-tableau-de-bord-depuis-ce-matin@morel-industrie.example>",
+    "status": "needs_reply",
+    "triage_source": "none",
+    "triage_reason": ""
+  },
+  {
+    "id": 1008,
+    "account_id": 1001,
+    "key": "m:<7-pricing-for-ten-more-seats@brightlane.example>",
+    "status": "needs_reply",
+    "triage_source": "none",
+    "triage_reason": ""
+  },
+  {
+    "id": 1009,
+    "account_id": 1001,
+    "key": "m:<8-les-actus-de-la-semaine@conseil-hebdo.example>",
+    "status": "no_reply",
+    "triage_source": "rule",
+    "triage_reason": "code:triage.newsletter"
+  },
+  {
+    "id": 1010,
+    "account_id": 1001,
+    "key": "m:<9-facture-2026-104-toujours-impay-e-@becker-partner.example>",
+    "status": "needs_reply",
+    "triage_source": "none",
+    "triage_reason": ""
+  },
+  {
+    "id": 1011,
+    "account_id": 1001,
+    "key": "m:<10-merci-pour-hier@dubois-freres.example>",
+    "status": "needs_reply",
+    "triage_source": "none",
+    "triage_reason": ""
+  },
+  {
+    "id": 1012,
+    "account_id": 1001,
+    "key": "m:<11-absent-jusqu-au-6-janvier@girard.example>",
+    "status": "no_reply",
+    "triage_source": "rule",
+    "triage_reason": "code:triage.autoSubmitted"
+  },
+  {
+    "id": 1013,
+    "account_id": 1001,
+    "key": "m:<12-report-de-notre-rendez-vous-de-jeudi@leroy-conseil.example>",
+    "status": "needs_reply",
+    "triage_source": "none",
+    "triage_reason": ""
+  },
+  {
+    "id": 1014,
+    "account_id": 1001,
+    "key": "m:<15-devis-pour-une-formation-de-deux-jours@atelier-vidal.example>",
+    "status": "sent",
+    "triage_source": "none",
+    "triage_reason": ""
+  },
+  {
+    "id": 1015,
+    "account_id": 1001,
+    "key": "m:<14-your-ticket-brussels-paris-14-january@rail.example>",
+    "status": "no_reply",
+    "triage_source": "rule",
+    "triage_reason": "code:triage.automatedAddress"
+  },
+  {
+    "id": 1017,
+    "account_id": 1001,
+    "key": "m:<16-the-export-shows-an-error-since-monday@lakeside.example>",
+    "status": "sent",
+    "triage_source": "none",
+    "triage_reason": ""
+  },
+  {
+    "id": 1019,
+    "account_id": 1001,
+    "key": "m:<18-ten-things-to-read-this-week@news.example>",
+    "status": "no_reply",
+    "triage_source": "rule",
+    "triage_reason": "code:triage.automatedAddress"
+  },
+  {
+    "id": 1020,
+    "account_id": 1001,
+    "key": "m:<19-signed-quote-needed-before-friday@northwind.example>",
+    "status": "ignored",
+    "triage_source": "user",
+    "triage_reason": ""
+  }
+]
