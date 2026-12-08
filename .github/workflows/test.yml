@@ -8,9 +8,9 @@ name: Tests
 #
 # A pull request runs the operations on a stack of processes (world/local), in the test job. The
 # stack of containers, which builds the image that ships and runs the same suite on it, is for
-# main and a tag, where publish waits for it. A pull request gets it too when it changes what
-# only that stack shows (the stack job says which files), and a branch on request
-# (workflow_dispatch). Where it runs, the demo is run too, on the development stack.
+# main and a tag. A pull request gets it too when it changes what only that stack shows (the
+# stack job says which files), and a branch on request (workflow_dispatch). Where it runs, the
+# demo is run too, on the development stack; on main and a tag, publish waits for both.
 
 on:
   push:
@@ -155,8 +155,8 @@ jobs:
   # The demo still stands: its seed fits the schema the server creates, and the mailbox of the
   # stack is connected to its organisation and fetched. On the development stack, as a developer
   # runs it (`emb up`, then `emb run demo`): the script of the demo is in the development image
-  # only. Where the stack of containers is started, and beside it: publish does not wait for the
-  # demo, which is not what ships.
+  # only. Where the stack of containers is started, and beside it. A gate too: publish needs this
+  # job, since an image is not published for a demo that no longer stands.
   demo:
     needs: [test, stack]
     if: needs.stack.outputs.wanted == 'true'
@@ -184,7 +184,7 @@ jobs:
       - if: always()
         run: emb down
 
-  # The image on Docker Hub, once the tests and the specification are green: from main
+  # The image on Docker Hub, once the tests, the specification and the demo are green: from main
   # (enspirit/saras:latest and :sha-<commit>) and from a version tag (v1.2.3 ->
   # :1.2.3 and :1.2). The only job that reads a secret, and no pull request
   # reaches it. The steps before the last one give the runner what a laptop
@@ -194,7 +194,7 @@ jobs:
   # ran, after it: a rebuild, not the tested bytes, and the other architecture is built
   # here only (see bin/publish).
   publish:
-    needs: [test, specification]
+    needs: [test, specification, demo]
     if: >-
       github.event_name == 'push'
       && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
