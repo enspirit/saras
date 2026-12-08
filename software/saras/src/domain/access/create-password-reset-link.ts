@@ -1,11 +1,5 @@
 // CreatePasswordResetLink — an administrator gets, for a member who lost their password, a
 // link to choose a new one, to hand to them.
-//
-//   DomPre   a member of the organisation
-//   DomPost  a link to choose a new password exists for them, replacing any earlier one
-//   ReqPre   the member who asks is an administrator
-//            the member is one of no other organisation: a password is the person's, wherever they use it
-//   ReqPost  the link is told once, good once, for an hour; only its hash is kept
 import type { PasswordResetLink } from '../../../shared/access.ts';
 import { randomToken } from '../../tooling/crypto.ts';
 import { isAdministrator, mayResetAccessOf } from './computations/access.ts';

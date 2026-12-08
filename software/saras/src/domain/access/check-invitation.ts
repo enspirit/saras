@@ -1,12 +1,4 @@
 // CheckInvitation — observation: a visitor opens an invitation link and is told what it is for.
-//
-//   DomPre   (none)
-//   DomPost  the address and the organisation of the invitation are told, and whether the
-//            address has an account: who has one joins with it (JoinOrganization), who has
-//            none chooses a password (AcceptInvitation)
-//   ReqPre   the origin is not locked out
-//            the link opens a pending invitation
-//   ReqPost  a link that opens nothing counts as a wrong guess
 import type { InvitationOpened } from '../../../shared/member.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';

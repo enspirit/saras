@@ -1,13 +1,5 @@
 // ResetPassword — someone holding a link to choose a new password chooses it.
 // CheckPasswordReset tells first whose password the link is for.
-//
-//   DomPre   a live link for a member
-//   DomPost  the member's password is the new one; the link is spent; all their sessions are closed
-//   ReqPre   the origin is not locked out
-//            the link is live: not used, not replaced, less than an hour old
-//            the new password has ten characters or more
-//   ReqPost  a link that opens nothing counts as a wrong guess
-//            nobody is signed in by it: the member signs in, second factor included where required
 import { hashPassword } from '../../tooling/crypto.ts';
 import { isLongEnough } from './computations/access.ts';
 import type { UserRow } from '../model/member.ts';

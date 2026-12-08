@@ -1,8 +1,5 @@
 // ListMailFolders — observation: the folders of a mailbox, asked of the mailbox itself, for the
 // member to choose the one to watch.
-//
-//   ReqPre   the member may use the mailbox
-//            the mailbox answers
 import { errorMessage } from '../../tooling/errors.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';

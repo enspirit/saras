@@ -1,11 +1,5 @@
 // EditPrompt — an administrator changes the name, the description, the instructions of a prompt,
 // or the emails it suits.
-//
-//   DomPre   a prompt of the organisation
-//   DomPost  the prompt has this name, description and instructions, and suits the emails with these values
-//   ReqPre   the member is an administrator
-//            the prompt has a name and instructions
-//            the prompt is one of the organisation's
 import { isAdministrator } from '../access/computations/access.ts';
 import { promptContent } from './computations/prompts.ts';
 import { operation } from '../operation.ts';

@@ -1,12 +1,5 @@
 // StartOrganization — a person who has an account starts another organisation: they
 // administer it, and stay a member of those they were.
-//
-//   DomPre   (none)
-//   DomPost  an organisation exists, with this person as its administrator
-//   ReqPre   sign-up is open: an organisation is made where the operator lets one be
-//   ReqPost  named as asked, or after the domain of the person's address when no name is given
-//            it starts with one prompt and one attribute of its own, as any organisation does
-//            their session acts in it
 import { maySignUp, organizationNameFor, signUpIsOpen } from './computations/access.ts';
 import { clipped } from '../given.ts';
 import { operation } from '../operation.ts';

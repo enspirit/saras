@@ -1,14 +1,6 @@
 // ChooseWatchedFolder — the one who manages a mailbox chooses the one folder saras watches, and
 // what is fetched from it: how far back, and whether only what is unread.
-//
-//   DomPre   (none)
-//   DomPost  the mailbox watches this folder, this far back, unread only or not; its last error is forgotten
-//   ReqPre   the member may use the mailbox, and manages it
-//            the mailbox answers, and the folder is one of its folders
-//            how far back is one of the spans offered; otherwise it is left to what the server is set up for
-//   ReqPost  what was fetched before, from another folder or further back, is kept
-//            it is to be fetched anew: it has no last fetch
-//   Then     FetchMailbox, by the software: that it watches a folder and has no last fetch triggers it
+// The mailbox is left with no last fetch: that is what has the software fetch it (FetchMailbox).
 import { clipped } from '../given.ts';
 import { folderAmong, mayManage, whatIsFetchedGiven } from './computations/mailboxes.ts';
 import { operation } from '../operation.ts';

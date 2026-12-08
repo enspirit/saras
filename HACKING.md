@@ -138,7 +138,7 @@ mailbox ──► fetch the watched folder (IMAP / Gmail API / Graph)
               sent in your name, or filed as a draft (SMTP / IMAP / Gmail API / Graph)
 ```
 
-Every operation is one file under `software/saras/src/domain/<area>/`, named after it and headed by its clauses, and specified in [`tests/operations`](tests/operations/). The paths below are in `software/saras/`.
+Every operation is one file under `software/saras/src/domain/<area>/`, named after it, and specified in [`tests/operations`](tests/operations/), which says its clauses: the file says what it is and what a reader would not guess of how it does it. The paths below are in `software/saras/`.
 
 **Sorting** is done when an email is fetched, by the rules of the organisation's attributes (`src/domain/sorting/sort-by-rules.ts`): each rule is an Elo expression given the email, which answers a value of its attribute or nothing. The rule of "Stands in" says where the email stands; when it says nothing the email is to handle. No LLM sorts ([decision 0011](doc/decisions/0011-the-ai-does-not-sort.md)), so nothing waits to be sorted and sorting cannot fail a fetch. Which prompt suits an email follows from its attributes and from what each prompt says it suits (`src/domain/computations/prompt-affinity.ts`).
 

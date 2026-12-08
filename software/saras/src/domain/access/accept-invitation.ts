@@ -1,12 +1,5 @@
 // AcceptInvitation — an invited person who has no account chooses a password and joins the
 // organisation. Who has one joins with it: JoinOrganization.
-//
-//   DomPre   a pending, unexpired invitation
-//   DomPost  a member with the invitation's address and role, signed in; the invitation is gone
-//   ReqPre   the origin is not locked out
-//            the link opens a pending invitation
-//            the password has ten characters or more
-//            nobody took the address meanwhile
 import { clipped, languageGiven } from '../given.ts';
 import { operation } from '../operation.ts';
 import { Refusal } from '../refusal.ts';

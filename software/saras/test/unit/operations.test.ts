@@ -1,7 +1,7 @@
 // The operations and the observations of the specification, and the operation objects of the
 // domain, are the same by their names; each is in the area of its module, in a file named after it,
 // and so are the state and the computations: the domain is cut as the specification is. An
-// operation is run, never called. Run alone with
+// operation is run, never called, and its clauses are the specification's to say. Run alone with
 //   node --test test/unit/operations.test.ts
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
@@ -69,6 +69,12 @@ test('an operation and an observation are in the area of their module, in a file
   const own = located.filter(({ name }) => !PERFORMED_BY[name]);
   const elsewhere = own.filter(({ name, module }) => declared.find((operation) => operation.name === name)?.file !== join('src/domain', module, fileNamedAfter(name)));
   assert.deepEqual(elsewhere, []);
+});
+
+test('the clauses of an operation are said once, by its specification: a file heads them only for one the specification does not hold yet', () => {
+  const unspecified = declared.filter(({ name }) => NOT_SPECIFIED.includes(name)).map(({ file }) => file);
+  const heading = globSync(join(domain, '*/*.ts')).filter((path) => /^\/\/\s{2,}(DomPre|DomPost|ReqPre|ReqPost|ReqTrig)\b/m.test(readFileSync(path, 'utf8')));
+  assert.deepEqual(heading.map((path) => relative(root, path)).sort(), [...new Set(unspecified)].sort());
 });
 
 test('the areas of the domain are the modules of the specification, and what they share', () => {

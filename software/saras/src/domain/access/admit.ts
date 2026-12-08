@@ -1,10 +1,7 @@
 // Admitting someone whose password was just accepted, or whose account was just opened: a
 // session at once, or, where the installation requires a second factor, a sign-in that waits
-// for it. The end of SignIn, CreateOrganization and AcceptInvitation.
-//
-//   DomPost  a session is open for the member — or a sign-in is in progress for them
-//   ReqPost  where a second factor is required, no session is opened before it is given
-//            a member who has none yet is proposed a secret to put in their authenticator app
+// for it. No session is opened before it is given, and a member who has none yet is proposed a
+// secret to put in their authenticator app. The end of SignIn, CreateOrganization and AcceptInvitation.
 import { randomBytes } from 'node:crypto';
 import type { SecondFactorAsked } from '../../../shared/access.ts';
 import { authenticatorUri, base32 } from './computations/second-factor.ts';

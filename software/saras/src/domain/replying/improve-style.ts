@@ -1,12 +1,4 @@
 // ImproveStyle — a member asks the AI to reword what they wrote, keeping its meaning.
-//
-//   DomPre   a text in the reply area
-//   DomPost  a proposal for the email: the same text, reworded
-//   ReqPre   the member may use the email's mailbox
-//            something is written
-//            a key is in force (the LLM refuses otherwise)
-//   ReqPost  the email received is not sent to the LLM: only the member's text is
-//            only what a reply may contain is kept of the answer
 import { buildStyleMessages } from './computations/llm-prompts.ts';
 import { llmSettings } from '../settings/computations/key-in-force.ts';
 import { hasSomethingWritten } from './computations/replying.ts';

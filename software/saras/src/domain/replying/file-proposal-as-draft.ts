@@ -1,11 +1,6 @@
 // FileProposalAsDraft — the backend files a proposal it just prepared in the Drafts folder
-// of the mailbox, for its owner to finish and send from their mail client.
-//
-//   DomPre   an email to handle, with a proposal just prepared
-//   DomPost  the email is replied, as a draft, by the mailbox's owner
-//   ReqPre   the email has someone to reply to
-//   ReqPost  nothing is sent
-//            recorded as not edited: the draft is the proposal
+// of the mailbox, for its owner to finish and send from their mail client. Nothing is sent.
+// The last step of PrepareProposals, whose specification says it.
 import { replyRecipients } from './computations/reply.ts';
 import { htmlToText } from '../../tooling/text.ts';
 import type { Email } from '../model/email.ts';

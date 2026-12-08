@@ -1,14 +1,5 @@
 // InviteMember — an administrator creates a link that lets one person join the organisation,
 // whether or not they have an account in another.
-//
-//   DomPre   (none: an earlier invitation to the same address is replaced)
-//   DomPost  a pending invitation for this address, with a role and an expiry
-//   ReqPre   the member is an administrator
-//            the address is one
-//            no member of the organisation has this address
-//   ReqPost  the link is told once, here: only the hash of its token is kept
-//            saras has no mailbox of its own, so the administrator passes the link on
-//            whether the address has an account elsewhere is not told: the answer is the same
 import type { NewInvitation } from '../../../shared/member.ts';
 import { randomToken } from '../../tooling/crypto.ts';
 import { isAdministrator, isAnAddress, isNotAMemberYet, roleInvitedAs } from './computations/access.ts';

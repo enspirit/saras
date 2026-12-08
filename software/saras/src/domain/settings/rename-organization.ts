@@ -1,9 +1,4 @@
 // RenameOrganization — an administrator changes the name of the organisation.
-//
-//   DomPre   (none)
-//   DomPost  the organisation has this name
-//   ReqPre   the member is an administrator
-//   ReqPost  an empty name changes nothing
 import { isAdministrator } from '../access/computations/access.ts';
 import { clipped } from '../given.ts';
 import { operation } from '../operation.ts';

@@ -1,10 +1,5 @@
 // SetOrganizationKey, RemoveOrganizationKey — an administrator gives the organisation its own
 // key for the AI, or takes it back.
-//
-//   DomPre   (none)
-//   DomPost  the organisation has this key; with an empty one, none: the server's then applies
-//   ReqPre   the member is an administrator
-//   ReqPost  the key is kept sealed
 import { isAdministrator } from '../access/computations/access.ts';
 import { clipped } from '../given.ts';
 import { operation } from '../operation.ts';

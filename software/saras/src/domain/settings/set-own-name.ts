@@ -1,7 +1,4 @@
 // SetOwnName — a member says how the other members should see them.
-//
-//   DomPre   (none)
-//   DomPost  the member's name is this one
 import { clipped } from '../given.ts';
 import { operation } from '../operation.ts';
 import { keepOfMember } from '../access/state/settings.ts';

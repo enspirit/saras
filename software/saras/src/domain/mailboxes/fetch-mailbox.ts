@@ -1,23 +1,6 @@
 // FetchMailbox — the software brings in what arrived in a mailbox's watched folder, sorted by
 // the organisation's rules, then has proposals prepared where the organisation wants them.
 //
-//   DomPre   a mailbox that watches a folder
-//   DomPost  the emails that arrived in that folder since the last fetch are kept, each where
-//            the rules put it: to handle, unless one sets it aside (SortByRules)
-//   ReqPre   (none: a mailbox that watches no folder is not fetched, and says so as its last error)
-//   ReqPost  an email already kept is left as it is
-//            no further back than the days chosen for the mailbox (those the server is set up for, when none were),
-//            only what is unread when the mailbox says so, and no more at a time than the number the server is set up for,
-//            the most recent first: how many that leaves for later fetches is told
-//            what went wrong, fetching or preparing, is kept as the mailbox's last error
-//            one fetch at a time per mailbox: whoever asks meanwhile shares the one under way,
-//            or waits for its turn when it is under way on another server
-//   ReqTrig  the mailbox watches a folder and has no last fetch: it was never fetched since it
-//            watches what it does, or since saras was given access to it again (ChooseWatchedFolder,
-//            RenewMailboxCredentials and ChangeMailboxServers leave it so). The software then fetches
-//            it at once, where it fetches on its own: not where SYNC_INTERVAL_MINUTES is 0.
-//   Then     PrepareProposals, unless fetching failed
-//
 // On the server's clock, for every mailbox that watches a folder, it is FetchEveryMailbox
 // (fetch-every-mailbox.ts); asked by a member, FetchMailboxNow (fetch-mailbox-now.ts); asked by the
 // software, with its token, FetchMailbox, here. What they have in common is the fetching (`Sync`),

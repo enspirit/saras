@@ -1,13 +1,5 @@
 // RequestPasswordReset — someone who lost their password asks for a link to choose a new one,
 // sent to their address.
-//
-//   DomPre   (none)
-//   DomPost  if the address is a member's: a link to choose a new password exists for them,
-//            replacing any earlier one, and was sent to that address
-//   ReqPre   this server was given a way to send mail (otherwise an administrator gives the link)
-//   ReqPost  the answer is the same whether the address is a member's or not
-//            the link is good once, for an hour; only its hash is kept
-//            asking again within two minutes sends nothing more
 import { randomToken } from '../../tooling/crypto.ts';
 import type { Sql } from '../../tooling/db.ts';
 import { errorMessage } from '../../tooling/errors.ts';

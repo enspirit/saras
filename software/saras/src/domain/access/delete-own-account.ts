@@ -1,17 +1,5 @@
 // DeleteOwnAccount — a person leaves saras: their account is deleted, by themselves, with
 // their membership of every organisation.
-//
-//   DomPre   a member
-//   DomPost  the person is gone, with their memberships and their sessions
-//   ReqPre   the origin is not locked out
-//            the member gives their current password
-//            not the last administrator of any of their organisations: they first appoint
-//            another there, or delete that organisation (DeleteOrganization)
-//   ReqPost  a wrong password counts as a wrong guess
-//            what belongs to an organisation outlives who created it: in each of theirs, their
-//            prompts, their shared mailboxes and the boards they shared pass to its
-//            longest-standing other administrator
-//            their personal mailboxes go with them, with what was stored from them (the database's doing)
 import { verifyPassword } from '../../tooling/crypto.ts';
 import type { Sql } from '../../tooling/db.ts';
 import { mayLeaveEach } from './computations/access.ts';

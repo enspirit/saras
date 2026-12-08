@@ -1,10 +1,4 @@
 // DisconnectMailbox — the one who manages a mailbox takes it away from saras.
-//
-//   DomPre   a mailbox of the organisation
-//   DomPost  the organisation no longer has it; its emails, their proposals and the record of
-//            their replies are gone with it
-//   ReqPre   the member may use the mailbox, and manages it
-//   ReqPost  nothing changes in the mailbox itself
 import { mayManage } from './computations/mailboxes.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';

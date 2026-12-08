@@ -2,19 +2,9 @@
 // were just seen to work. The two ways of getting such credentials are the two operations
 // that end here: ConnectMailboxByServers and ConnectMailboxByHostSignIn.
 //
-//   DomPre   the member may use no mailbox at this address: one they may use is renewed
-//            nor does anybody else hold it who keeps it. Somebody else's is contested when the
-//            member was let in to the very mailbox held: a host said whose it is, or the
-//            incoming server and the user are those held. The credentials held are then tried:
-//            refused, the mailbox passes; working, it passes when the member's organisation is
-//            the older; untried, nothing changes hands (decision 0032)
-//   DomPost  the organisation has a mailbox for it, owned by the member, shared or not, watching no folder yet;
-//            nobody else has one: a mailbox that passed is disconnected where it was, with
-//            all that was kept from it, and who held it is not told by whom
-//   ReqPost  the credentials are kept sealed
-//            only an administrator's mailbox is shared
-//            a mailbox passes at once or not at all, whichever server is asked: only while
-//            it holds the credentials that were tried
+// A mailbox the member may use already is renewed, not connected again. One somebody else holds
+// is contested, and passes or stays where it is as decision 0032 says: at once or not at all,
+// whichever server is asked, and only while it holds the credentials that were tried.
 import { errorKind } from '../../tooling/errors.ts';
 import { log } from '../../tooling/log.ts';
 import { isTheMailboxHeld, mayContest, passes, trialOf, uses } from './computations/contest.ts';

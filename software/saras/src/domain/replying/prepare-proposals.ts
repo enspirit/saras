@@ -1,16 +1,6 @@
 // PrepareProposals — the software writes a proposal for each email to handle that has none. It is
 // performed by the software, never by a person: a fetch triggers it when the organisation writes at
 // fetch, and a member's request asks for it at any time (request-proposals.ts).
-//
-//   DomPre   emails to handle, with content and no proposal
-//   DomPost  each has a proposal
-//   ReqPre   a key is in force for the organisation
-//            the organisation has a prompt
-//   ReqPost  written with the prompt that suits the email best by its attributes, else the organisation's first
-//            with the organisation's key and model; as the mailbox's owner: their signature and past corrections
-//            at most MAX_PREPARED per run, most recent first
-//            when the organisation has them filed in the mailbox, each is then filed: FileProposalAsDraft
-//   ReqTrig  after the sorting of a fetch, when the organisation writes at fetch; and when a member asks
 import { errorMessage } from '../../tooling/errors.ts';
 import { LlmError } from '../../tooling/llm/openrouter.ts';
 import { buildPromptMessages } from './computations/llm-prompts.ts';

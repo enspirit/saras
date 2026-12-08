@@ -1,17 +1,5 @@
 // SortAgainByRule — an administrator has the rule of an attribute applied to the emails
 // already kept, after writing or changing it.
-//
-//   DomPre   an attribute decided by a rule, and the emails the administrator may use
-//   DomPost  each of those emails has, for that attribute, what the rule says of it now
-//   ReqPre   the member is an administrator
-//            the attribute is decided by a rule, which Elo can read
-//   ReqPost  a value a member set by hand is left as it is
-//            a value the rule had given goes where the rule no longer speaks
-//            "Stands in": emails replied, placed by a member, or fetched before their headers
-//            were kept are left where they stand; one the rule no longer places is to handle
-//            an email in another member's own mailbox is neither read nor changed
-//            the writes are batched: one statement for the statuses, one for the values
-//            what a member decides of an email meanwhile is kept: it waits for the rule, and is written after it
 import { EMAIL_FOR_RULES } from '../../../shared/attribute.ts';
 import { STATUS } from '../../../shared/attribute.ts';
 import type { Attribute, SortedAgain } from '../../../shared/attribute.ts';

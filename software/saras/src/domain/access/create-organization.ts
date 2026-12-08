@@ -1,15 +1,4 @@
 // CreateOrganization — a visitor signs up: their team gets its own space, and they administer it.
-//
-//   DomPre   nobody has this address
-//   DomPost  an organisation exists, with this person as its administrator, signed in
-//   ReqPre   the origin is not locked out
-//            sign-up is open: the operator allows it, or nobody has an account yet
-//            the address is one
-//            the password has ten characters or more
-//   ReqPost  named after the domain of the address when no name is given
-//            it starts with one prompt and one attribute of its own, a priority, in the person's language,
-//            and sets automated mail aside or not as the installation says
-//            a refused sign-up leaves no organisation behind
 import { addressGiven, clipped, languageGiven } from '../given.ts';
 import { isAnAddress, maySignUp, organizationNameFor, signUpIsOpen } from './computations/access.ts';
 import { operation } from '../operation.ts';

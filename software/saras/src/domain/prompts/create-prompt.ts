@@ -1,10 +1,5 @@
 // CreatePrompt — an administrator adds a way of replying to the organisation's.
 // AddReadyMadePrompt is this operation, called with the content of a template.
-//
-//   DomPre   (none: a prompt may always be added)
-//   DomPost  the organisation has one more prompt, with this name, description and instructions
-//   ReqPre   the member is an administrator
-//            the prompt has a name and instructions
 import { isAdministrator } from '../access/computations/access.ts';
 import { promptContent } from './computations/prompts.ts';
 import { operation } from '../operation.ts';

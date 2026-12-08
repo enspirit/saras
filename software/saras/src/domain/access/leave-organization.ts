@@ -1,18 +1,5 @@
 // LeaveOrganization — a person leaves the organisation their browser acts in, and stays a
 // member of their others.
-//
-//   DomPre   a member of the organisation
-//   DomPost  they are no longer one
-//   ReqPre   the origin is not locked out
-//            the member gives their current password
-//            not the last administrator of the organisation
-//            a member of another organisation: who leaves their only one leaves saras (DeleteOwnAccount)
-//   ReqPost  a wrong password counts as a wrong guess
-//            what belongs to the organisation outlives who created it: their prompts, their
-//            shared mailboxes and the boards they shared pass to its longest-standing other administrator
-//            what was theirs alone there goes: their personal mailboxes, with what was kept
-//            from them, their own boards, their other sessions that act there
-//            the session they leave from acts in the oldest of their other organisations
 import { verifyPassword } from '../../tooling/crypto.ts';
 import type { Sql } from '../../tooling/db.ts';
 import { hasAnotherOrganization, mayLeave } from './computations/access.ts';

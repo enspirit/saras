@@ -1,8 +1,6 @@
 // The brake on guessing passwords and invitation links, around the operations a visitor may
-// attempt: ten wrong guesses from one origin lock that origin out for fifteen minutes.
-//
-//   ReqPre   the origin is not locked out
-//   ReqPost  a wrong guess (who one is not, or a link that opens nothing) counts; a right one does not
+// attempt: ten wrong guesses from one origin lock that origin out for fifteen minutes. A wrong
+// guess is who one is not, or a link that opens nothing; a right one does not count.
 import { isLockedOut } from './computations/access.ts';
 import { Refusal } from '../refusal.ts';
 import { countWrongGuess } from './state/sessions.ts';

@@ -1,11 +1,4 @@
 // SetEmailAttribute — a member gives an email a value for an attribute by hand, or takes it away.
-//
-//   DomPre   an email, and an attribute of the organisation
-//   DomPost  the email has this value for the attribute, as the member's — or none
-//   ReqPre   the member may use the email's mailbox
-//            the value is one of the attribute's
-//            not "Stands in": where an email stands is changed by acting on it (the sorting corrections, a reply)
-//   ReqPost  a value set by hand is not overwritten by later sorting
 import { STATUS } from '../../../shared/attribute.ts';
 import type { Attribute } from '../../../shared/attribute.ts';
 import { operation } from '../operation.ts';

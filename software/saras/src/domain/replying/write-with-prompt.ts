@@ -1,16 +1,6 @@
 // WriteWithPrompt — a member asks the AI to write the reply the way one of the organisation's
 // prompts describes, from the email received and from what they wrote: notes, instructions,
 // a draft to rework, or nothing.
-//
-//   DomPre   an email whose content is still kept
-//   DomPost  a proposal for the email, written with the prompt
-//   ReqPre   the member may use the email's mailbox
-//            the content of the email was not erased
-//            the prompt is one of the organisation's
-//            a key is in force (the LLM refuses otherwise)
-//   ReqPost  written as the mailbox's address, ending with the member's signature
-//            the member's past corrections on this prompt are taken into account
-//            only what a reply may contain is kept of the answer
 import { buildPromptMessages } from './computations/llm-prompts.ts';
 import { llmSettings } from '../settings/computations/key-in-force.ts';
 import { rowToEmail } from '../emails/computations/emails.ts';

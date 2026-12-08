@@ -1,14 +1,8 @@
 // RenewMailboxCredentials — the one who manages a mailbox gives saras access to it again:
 // after a password change, or when the access granted at the host was withdrawn or ran out.
 //
-//   DomPre   a mailbox of the organisation
-//   DomPost  the same mailbox, with these credentials; its last error is forgotten
-//   ReqPre   the member may use the mailbox, and manages it
-//            the new credentials were just seen to work, for that very mailbox
-//   ReqPost  the credentials are kept sealed
-//            the folder watched, the emails kept and who owns the mailbox do not change
-//            it is to be fetched anew: it has no last fetch
-//   Then     FetchMailbox, by the software, of a mailbox that watches a folder: that it has no last fetch triggers it
+// The mailbox is left with no last fetch: that is what has the software fetch it (FetchMailbox),
+// when it watches a folder.
 //
 // By password, here, for a mailbox reached by its servers. By sign-in at the host, for the
 // others: that one starts and ends in connect-mailbox-by-host-sign-in.ts, which the member

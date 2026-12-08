@@ -1,12 +1,5 @@
 // SetAttributeOfSelection — a member gives several emails, at once, a value for an attribute by
 // hand, or takes it away from them.
-//
-//   DomPre   emails the member may see: those ticked, or all of a box or a board, as searched;
-//            an attribute of the organisation
-//   DomPost  each of them has this value for the attribute, as the member's — or none
-//   ReqPre   the value is one of the attribute's; not "Stands in" (as SetEmailAttribute);
-//            at most TICKED_MAX emails ticked
-//   ReqPost  one statement for all of them, whatever their number; their other values are kept
 import type { SelectionDone } from '../../../shared/email.ts';
 import { selectionGiven } from '../emails/computations/selection.ts';
 import { operation } from '../operation.ts';

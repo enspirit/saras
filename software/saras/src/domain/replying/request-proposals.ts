@@ -1,7 +1,5 @@
 // RequestProposals — a member asks for the proposals of a mailbox now, whatever the organisation chose
 // for fetching. The software writes them (prepare-proposals.ts), as the mailbox's owner.
-//
-//   ReqPre   the member may use the mailbox
 import type { ServerProblem } from '../../tooling/messages.ts';
 import { operation } from '../operation.ts';
 import { mailboxFor } from '../mailboxes/state/mailboxes.ts';

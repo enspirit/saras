@@ -1,10 +1,5 @@
 // ConnectMailboxByServers — a member connects a mailbox by naming its mail servers and giving
 // its password.
-//
-//   DomPre, DomPost  those of ConnectMailbox
-//   ReqPre   an address, the incoming and outgoing servers with their ports, a password
-//            the incoming server lets us in with them
-//   ReqPost  nothing is fetched yet: the member first chooses the folder to watch
 import { errorMessage } from '../../tooling/errors.ts';
 import { connectsAsShared, notLetIn, serversGiven } from './computations/mailboxes.ts';
 import type { ServersGiven } from './computations/mailboxes.ts';

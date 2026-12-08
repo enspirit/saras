@@ -1,15 +1,5 @@
 // JoinOrganization — an invited person who has an account joins the organisation with it:
 // they choose no password, and are a member of one organisation more.
-//
-//   DomPre   a pending, unexpired invitation
-//   DomPost  the person is a member of the organisation, with the invitation's role; the
-//            invitation is gone
-//   ReqPre   the origin is not locked out
-//            the link opens a pending invitation
-//            the invitation is to the address the person signs in with
-//   ReqPost  their session acts in the organisation joined
-//            who they are in their other organisations, they still are
-//            a link that opens nothing counts as a wrong guess
 import { isInvited } from './computations/access.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';

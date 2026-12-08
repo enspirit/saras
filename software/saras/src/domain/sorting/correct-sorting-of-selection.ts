@@ -1,11 +1,5 @@
 // CorrectSortingOfSelection — a member says where several emails stand, at once: no reply
 // needed, ignored, or to handle again.
-//
-//   DomPre   emails the member may see: those ticked, or all of a box or a board, as searched
-//   DomPost  each of them not replied stands where the member says, as the member's verdict
-//   ReqPre   the status is one of the three corrections; at most TICKED_MAX emails ticked
-//   ReqPost  one statement for all of them, whatever their number; a replied email is left as it is
-//            (as MarkNoReplyNeeded, IgnoreEmail and MoveBackToHandle refuse it one by one)
 import type { SelectionDone } from '../../../shared/email.ts';
 import { selectionGiven } from '../emails/computations/selection.ts';
 import { operation } from '../operation.ts';

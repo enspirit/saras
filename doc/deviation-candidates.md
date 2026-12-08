@@ -4,7 +4,7 @@ A report, not a decision. Writing the black-box specifications of [`tests/operat
 
 Each line is a question for the product's owner: is the rule right, and the server to change; or is the server right, and the inventory to follow? None was fixed, and none is in [the list of deviations](2-deviations.md) yet. "File" is the specification that shows it: a file of `tests/operations/specification/`, in the `operations/` or the `observations/` of its area.
 
-Found by reading the source and not shown by a case, when said so: *read, not run*.
+Found by reading the source and not shown by a case, when said so: *read, not run*. "The header" of an operation is the clauses its source file was headed by when this was written; they are gone since, the specification being where they are said.
 
 ## Access
 
@@ -88,10 +88,6 @@ The inventory's deviations 5 (a correction does not check where the email stands
 | P7 | **EditPrompt looks at what is given before whose prompt it is**: a blank name on another organisation's prompt is 400, not 404. | Elsewhere what one may not see is not found, whatever else is wrong. | `prompts/EditPrompt.yml` |
 
 The inventory's deviation 8 (a ready-made prompt can be added twice) is confirmed.
-
-## In the sources only
-
-- The header of `create-prompt.ts` leaves the emails it suits out of its DomPost.
 
 ## What the coming change should know
 

@@ -1,12 +1,4 @@
 // ChangePassword — a member replaces the password they sign in with.
-//
-//   DomPre   (none)
-//   DomPost  the member's password is the new one
-//            the member's other sessions are closed: only the one that made the change stays
-//   ReqPre   the origin is not locked out
-//            the member gives their current password
-//            the new one has ten characters or more
-//   ReqPost  a wrong current password counts as a wrong guess
 import { hashPassword, verifyPassword } from '../../tooling/crypto.ts';
 import { isLongEnough } from './computations/access.ts';
 import { operation } from '../operation.ts';

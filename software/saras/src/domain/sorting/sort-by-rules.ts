@@ -1,11 +1,8 @@
 // SortByRules — when an email is fetched, the rules of the organisation's attributes say what
 // they can of it, at no cost: where it stands, and the attributes of the organisation's own.
-//
-//   DomPre   an email just fetched
-//   DomPost  for each attribute decided by a rule that speaks of this email: the email has that value, as the rule's
-//   ReqPost  a rule that says nothing, fails or takes too long leaves the attribute undecided
-//            "Stands in" undecided, the email is to handle, and nobody decided so
-//            a rule cannot mark an email as replied
+// A rule that says nothing, fails or takes too long leaves its attribute undecided; with
+// "Stands in" undecided, the email is to handle, and nobody decided so. A step of FetchMailbox,
+// whose specification says it.
 import { EMAIL_FOR_RULES } from '../../../shared/attribute.ts';
 import { STATUS } from '../../../shared/attribute.ts';
 import type { Attribute, ValueOfEmail } from '../../../shared/attribute.ts';

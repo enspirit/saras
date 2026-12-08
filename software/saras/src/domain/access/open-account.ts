@@ -1,9 +1,5 @@
 // What CreateOrganization and AcceptInvitation have in common: a person gets an account in an
-// organisation.
-//
-//   ReqPre   the address is one
-//            the password has ten characters or more
-//            nobody has this address yet
+// organisation, at an address nobody has yet, with a password of ten characters or more.
 import { hashPassword } from '../../tooling/crypto.ts';
 import type { Sql } from '../../tooling/db.ts';
 import type { Role } from '../model/member.ts';

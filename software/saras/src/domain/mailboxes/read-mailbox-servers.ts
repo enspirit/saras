@@ -1,8 +1,5 @@
 // ReadMailboxServers — observation: the servers a mailbox is reached by, for who manages it. The
 // password is never told.
-//
-//   ReqPre   the member may use the mailbox, and manages it
-//            it is reached by its servers
 import type { MailboxServers } from '../../../shared/mailbox.ts';
 import { isRenewedByPassword, serversTold } from './computations/mailboxes.ts';
 import type { ImapCredentials } from '../model/mailbox.ts';

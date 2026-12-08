@@ -1,7 +1,4 @@
 // SetSignature — a member gives the signature their proposals end with.
-//
-//   DomPre   (none)
-//   DomPost  the member's signature is this one
 import { clipped } from '../given.ts';
 import { operation } from '../operation.ts';
 import { keepOfMember } from '../access/state/settings.ts';
