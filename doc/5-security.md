@@ -19,7 +19,10 @@ To report a weakness, open an issue on the repository.
 **One reverse proxy in front, and nothing else reaches saras.** The proxy terminates TLS and appends
 the address of each connection to `X-Forwarded-For` (the usual behaviour of an ingress controller,
 `proxy_add_x_forwarded_for`). saras takes the client's address from that header, one hop back
-(`software/saras/src/tooling/http/server.ts`).
+(`software/saras/src/tooling/http/server.ts`). A cloud load balancer in front of the ingress is
+a hop too: it must hand the client's address on with the PROXY protocol, and the ingress must read
+it. Otherwise the ingress sees the load balancer's address, every client shares one origin, and
+the brake locks everyone out together.
 
 *If skipped:* a client that reaches saras directly, or through a proxy that passes its own
 `X-Forwarded-For` on, chooses its address. Each request then gets a new origin, and the limit of ten
@@ -49,7 +52,7 @@ unreadable.
 | `MFA_ENABLED` | `false` | `true` | A password alone opens a session. Switch it on once every member has set up a second factor (see below). |
 | `ALLOW_SIGNUP` | `false` | `false`, unless anyone may create an organisation | Anyone can test which addresses have an account. |
 | `APP_SECRET` | none | 32 characters at least, random, never changed | Nothing starts: the server refuses it. |
-| `SOFTWARE_TOKEN` | empty | Set only where the software's jobs run | Empty: no `/api/software` route answers. Set: its holder can fetch any mailbox and run every job, in every organisation. |
+| `SOFTWARE_TOKEN` | empty | Empty. It exists for the operations suite, on its test stack | Empty: no `/api/software` route answers. Set: its holder can fetch any mailbox and run every job, in every organisation. |
 | `SMTP_URL` | empty | `smtps://`, or a server that offers STARTTLS | Reset letters, which carry a link that changes a password, may travel in clear. Empty: an administrator gives reset links instead. |
 | `LOG_LEVEL` | `info` | Any level | No level logs a password, a key, a cookie, an address or the content of a mail. |
 | `RETENTION_DAYS` | `30` | As your policy requires | Email content is erased past it. |
@@ -79,11 +82,13 @@ Before opening the installation to members:
 2. `MFA_ENABLED=true`, and every administrator has set up a second factor before anyone else is
    invited.
 3. `ALLOW_SIGNUP` is `false`, unless you chose otherwise.
-4. The brake sees the real client. From outside the cluster, send eleven wrong passwords to an
-   existing address, each with a different `X-Forwarded-For`. The eleventh must be refused as too many
-   attempts. If it is not, fix the proxy first.
+4. The brake sees the real client, and per origin, not for everyone. From outside the cluster, send
+   ten wrong passwords to an existing address from one machine. Then, from a second machine, send one
+   wrong password to the same address: it must get the wrong-password answer, not "too many attempts".
+   If the second machine is refused, every client shares one origin, and the proxy is wrong: fix it
+   first. The first check alone (an eleventh refusal) passes in that case too, so it proves nothing.
 5. A reset letter arrives, and its link opens the page to choose a password.
-6. `SOFTWARE_TOKEN` is set only if the jobs run, and appears in no log or manifest.
+6. `SOFTWARE_TOKEN` is empty, and appears in no log or manifest.
 
 ## 2. What remains when the deployment is right
 
@@ -125,8 +130,8 @@ idle timeout, and a shorter maximum for administrators.
 expire any session, in every organisation. The comparison is in constant time, but nothing limits
 what the holder asks for.
 
-*Manage it:* set it only where the software's jobs run, keep it out of logs and manifests, rotate it
-when a person who knew it leaves. *Fix:* a token per job.
+*Manage it:* leave it empty in production; only the operations suite's test stack sets it. Keep it out
+of logs and manifests, and rotate it when a person who knew it leaves. *Fix:* a token per job.
 
 ### R5. Elo rules run inside the server
 
