@@ -49,11 +49,10 @@ const mailboxActions = (a: Mailbox): Child[] => [
 ];
 
 const mailboxesTable = (mailboxes: Mailbox[]): HTMLDivElement =>
-  Table({ columns: [t('mailboxes.mailbox'), t('mailboxes.folderColumn'), t('mailboxes.lastSyncColumn'), t('box.todo.label')], actions: t('common.actions') }, mailboxes.map((a) => [
+  Table({ columns: [t('mailboxes.mailbox'), t('mailboxes.folderColumn'), t('mailboxes.lastSyncColumn')], actions: t('common.actions') }, mailboxes.map((a) => [
     Person({ name: a.email, detail: KIND[a.kind], tags: [a.shared && Badge(t('mailboxes.shared'))], icon: a.shared ? 'users' : 'mail' }),
     a.folder ? [a.folderName, ' ', Muted(t(a.unreadOnly ? 'mailboxes.fetchedUnread' : 'mailboxes.fetchedAll', { days: a.fetchDays }))] : Muted(t('mailboxes.folderPending')),
     a.lastSyncAt ? fmtWhen(a.lastSyncAt) : Muted(t('mailboxes.neverSynced')),
-    a.todo,
     mailboxActions(a),
   ]));
 

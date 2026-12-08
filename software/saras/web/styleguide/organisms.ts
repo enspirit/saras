@@ -21,7 +21,6 @@ import { KanbanColumn, KanbanView } from '../ui/organisms/kanban.ts';
 import { MailboxView } from '../ui/organisms/mailbox.ts';
 import { Columns } from '../ui/organisms/page.ts';
 import { Reading } from '../ui/organisms/reading.ts';
-import { ClosedDock } from '../ui/organisms/reply-dock.ts';
 
 const mailboxCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.mailbox') },
@@ -34,7 +33,6 @@ const mailboxCard = (): HTMLDivElement =>
         Panel({ icon: 'check', title: t('reply.sentTitle'), meta: '08:13', badges: [Badge(t('reply.edited'), 'neutral')], facts: [[t('composer.to'), 'claire@client.example'], [t('reply.why'), t('composer.reasonPlaceholder')]] }, RichText(t('styleguide.sample.rich'))),
       ),
     }),
-    Block(ClosedDock(t('composer.closedNone'), Button(t('composer.replyAnyway'), { size: 'small', icon: 'reply' }))),
   );
 
 /** A board seen as a kanban: a few cards in its columns, one of them empty, one with more to show. */

@@ -7,7 +7,7 @@ import { t } from '../i18n.ts';
 
 const NAMES: Record<string, string> = { [STATUS]: 'attributes.status' };
 const VALUES: Record<string, Record<string, string>> = {
-  [STATUS]: { todo: 'box.todo.label', none: 'box.none.label', sent: 'box.sent.label', ignored: 'box.ignored.label' },
+  [STATUS]: { sort: 'box.sort.label', todo: 'box.todo.label', none: 'box.none.label', sent: 'box.sent.label', ignored: 'box.ignored.label' },
 };
 
 export const attributeName = (attribute: Attribute): string => (NAMES[attribute.key] ? t(NAMES[attribute.key] as string) : attribute.name);

@@ -2,7 +2,6 @@
 // that was sent or the place to write one.
 
 import { attributesOfEmail } from './email-attributes.ts';
-import type { AttributeValue } from '../../shared/attribute.ts';
 import type { EmailWithItsReply } from '../../shared/email.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import type { Reply } from '../../shared/reply.ts';
@@ -11,7 +10,7 @@ import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
 import { fmtFull, fmtWhen } from '../i18n/dates.ts';
 import { ActionButton, toast } from './actions.ts';
-import { markableValues, naturalNextOf, nameOf } from './marks.ts';
+import { markableValues, movesOf, nameOf, replyableAt, stepOf } from './marks.ts';
 import { called } from './people.ts';
 import { replyArea } from './replying.ts';
 import { me, session } from '../session.ts';
@@ -40,7 +39,6 @@ function triageSourceLabel(source: EmailWithItsReply['triageSource']): string {
   return t('reading.triage.unknown');
 }
 
-const isWaiting = (email: EmailWithItsReply): boolean => email.status === 'todo';
 /** The reply this email got, once it has one. */
 const replyOf = (email: EmailWithItsReply): Reply | null => (email.status === 'sent' ? email.reply : null);
 
@@ -50,16 +48,17 @@ const deciding = (decide: (emailId: number) => Promise<unknown>, email: EmailWit
 };
 
 /**
- * Decisions about the email itself, which sit with the email: the natural next steps of its thread as buttons, and every other step
- * in a menu of its own, which a member opens when they need it.
+ * Decisions about the email itself, which sit with the email: the moves its step offers, as buttons, and every other step in a menu
+ * which a member opens when they need it.
  */
 function decisions(email: EmailWithItsReply, done: Done): Child {
-  const natural = naturalNextOf(email.status);
-  const others = markableValues().filter((value) => value.key !== email.status && !natural.includes(value));
-  const moveTo = (value: AttributeValue) => deciding((id: number) => markEmail(id, value.key), email, t('composer.marked', { label: nameOf(value) }), done);
+  const moves = movesOf(email.status);
+  const others = markableValues().filter((value) => value.key !== email.status && !moves.some((move) => move.to === value.key));
+  const moveTo = (to: string, label: string) => deciding((id: number) => markEmail(id, to), email, t('composer.marked', { label }), done);
+  const named = (key: string): string => nameOf(stepOf(key) ?? { key, label: key });
   return [
-    natural.map((value) => ActionButton(nameOf(value), '…', moveTo(value), { variant: 'ghost', size: 'small' })),
-    others.length > 0 && GroupedMenu('…', [{ title: t('composer.markAs'), choices: others.map((value) => ({ label: nameOf(value), onPick: moveTo(value) })) }]),
+    moves.map(({ to, label }) => ActionButton(label, '…', moveTo(to, named(to)), { variant: 'ghost', size: 'small' })),
+    others.length > 0 && GroupedMenu('…', [{ title: t('workflow.otherSteps'), choices: others.map((value) => ({ label: nameOf(value), onPick: moveTo(value.key, nameOf(value)) })) }]),
   ];
 }
 
@@ -105,14 +104,6 @@ function sentReply(r: Reply): Child {
   );
 }
 
-/** Set aside: no reply is expected, so the reply area opens only when asked for. */
-function closedReplyArea(email: EmailWithItsReply, prompts: Prompt[], done: Done): HTMLElement {
-  const closed: HTMLElement = ClosedDock(
-    email.status === 'ignored' ? t('composer.closedIgnored') : t('composer.closedNone'),
-    Button(t('composer.replyAnyway'), { size: 'small', icon: 'reply', onClick: () => closed.replaceWith(replyArea(email, prompts, done)) }),
-  );
-  return closed;
-}
 
 /** The email itself: as it was written when it can be shown so, with its text one click away; its text otherwise. */
 function originalOf(email: EmailWithItsReply): Child {
@@ -132,7 +123,8 @@ export function emailDetail(email: EmailWithItsReply, prompts: Prompt[], backHre
   const original = originalOf(email);
   const sent = replyOf(email);
   const attributes = attributesOfEmail(email, session.attributes);
-  if (sent) return Reading({ header, toolbar: attributes }, original, sentReply(sent));
-  if (isWaiting(email)) return Reading({ header, toolbar: attributes, dock: replyArea(email, prompts, done) }, original);
-  return Reading({ header, toolbar: attributes, dock: closedReplyArea(email, prompts, done) }, original);
+  // The reply area is shown where the workflow says a reply can be written from the step the email stands in, and nowhere else.
+  const dock = replyableAt(email.status) ? replyArea(email, prompts, done) : undefined;
+  if (sent) return Reading({ header, toolbar: attributes, dock }, original, sentReply(sent));
+  return Reading({ header, toolbar: attributes, dock }, original);
 }

@@ -10,7 +10,7 @@ import { readEmail } from '../api/emails.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { readPrompts } from '../api/prompts.ts';
 import { writeWithPrompt } from '../api/replying.ts';
-import { ignoreEmail, markNoReplyNeeded, moveBackToHandle } from '../api/sorting.ts';
+import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
 import { fmtDate, fmtWhen } from '../i18n/dates.ts';
 import { showPage } from '../navigation.ts';
@@ -31,9 +31,7 @@ import { KanbanCard, KanbanNote, KanbanPending } from '../ui/molecules/kanban-ca
 import { KanbanColumn, KanbanView } from '../ui/organisms/kanban.ts';
 
 /** Where a card may be dragged from each column. Answered keeps its cards: a reply cannot be taken back. */
-const MOVES: Record<Box, Box[]> = { todo: ['none', 'ignored', 'sent'], none: ['todo', 'ignored'], ignored: ['todo', 'none'], sent: [] };
-/** The correction that puts an email in a column; Answered is reached by replying. */
-const CORRECTIONS: Partial<Record<Box, (id: number) => Promise<unknown>>> = { todo: moveBackToHandle, none: markNoReplyNeeded, ignored: ignoreEmail };
+const MOVES: Record<Box, Box[]> = { sort: ['todo', 'none', 'ignored'], todo: ['none', 'ignored', 'sent'], none: ['todo', 'ignored'], ignored: ['sort', 'todo', 'none'], sent: [] };
 
 /** How many cards a column shows before the way to show more. */
 const SHOWN_AT_FIRST = 20;
@@ -66,7 +64,7 @@ const cardOf = (e: EmailSummary, from: Box, screen: OnScreen | null): HTMLButton
 /** Puts the email where it was dropped, then shows the board again as it now is. */
 async function move(email: EmailSummary, to: Box): Promise<void> {
   try {
-    await CORRECTIONS[to]?.(email.id);
+    await markEmail(email.id, to);
   } catch (e) {
     toast(messageOf(e), true);
   }

@@ -1,4 +1,9 @@
 {
+  "sort": {
+    "label": "À trier",
+    "empty": "Rien à trier.",
+    "about": "Les nouveaux emails que personne n’a encore classés. Faites-les avancer, ou laissez une règle le faire."
+  },
   "todo": {
     "label": "À répondre",
     "empty": "Rien à répondre. Relevez vos boîtes, ou connectez-en une dans Comptes connectés.",
@@ -15,7 +20,7 @@
     "about": "Les emails auxquels vous avez répondu. Une réponse laissée en brouillon compte aussi."
   },
   "ignored": {
-    "label": "Archivé",
+    "label": "Ignoré",
     "empty": "Aucun email archivé.",
     "about": "Les emails qui ne valent pas la peine d’être traités : spam, newsletters, mails inutiles. Archivez-les vous-même, ou laissez une règle le faire."
   },

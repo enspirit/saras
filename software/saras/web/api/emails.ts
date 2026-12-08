@@ -5,7 +5,7 @@ import { api } from '../api.ts';
 /** A box, or every box, as searched. */
 export const readBox = (box: Box | 'all', search = ''): Promise<EmailsOfBox> => api<EmailsOfBox>('GET', `/emails?box=${box}${search ? `&search=${encodeURIComponent(search)}` : ''}`);
 
-/** CorrectSortingOfSelection: which emails travel in the body, ticked or as a view, never in the address. */
+/** BulkMoveEmail: which emails travel in the body, ticked or as a view, never in the address. */
 export const correctSelection = (selection: Selection, status: EmailStatus): Promise<SelectionDone> => api<SelectionDone>('POST', '/emails/selection/status', { selection, status });
 
 /** SetAttributeOfSelection; `value` null takes the value away. */

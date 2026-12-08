@@ -1,4 +1,9 @@
 {
+  "sort": {
+    "label": "To sort",
+    "empty": "Nothing to sort.",
+    "about": "New emails nobody has decided about yet. Move them on, or let a rule do it."
+  },
   "todo": {
     "label": "To reply",
     "empty": "Nothing to reply to. Fetch your mailboxes, or connect one in Connected accounts.",
@@ -10,12 +15,12 @@
     "about": "Emails that no longer need a reply. Mark them solved yourself, or let a rule do it."
   },
   "sent": {
-    "label": "Answered",
+    "label": "Replied",
     "empty": "No reply sent or saved as a draft yet.",
     "about": "Emails you replied to. A reply saved as a draft counts too."
   },
   "ignored": {
-    "label": "Archive",
+    "label": "Ignored",
     "empty": "No archived email.",
     "about": "Emails not worth handling: spam, newsletters, unwanted mail. Archive them yourself, or let a rule do it."
   },
