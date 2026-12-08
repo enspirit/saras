@@ -2,6 +2,7 @@
 // that was sent or the place to write one.
 
 import { attributesOfEmail } from './email-attributes.ts';
+import type { AttributeValue } from '../../shared/attribute.ts';
 import type { EmailWithItsReply } from '../../shared/email.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import type { Reply } from '../../shared/reply.ts';
@@ -10,7 +11,7 @@ import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
 import { fmtFull, fmtWhen } from '../i18n/dates.ts';
 import { ActionButton, toast } from './actions.ts';
-import { markableValues, nameOf } from './marks.ts';
+import { markableValues, naturalNextOf, nameOf } from './marks.ts';
 import { called } from './people.ts';
 import { replyArea } from './replying.ts';
 import { me, session } from '../session.ts';
@@ -48,14 +49,18 @@ const deciding = (decide: (emailId: number) => Promise<unknown>, email: EmailWit
   done(message);
 };
 
-/** Decisions about the email itself: they sit with the email, not with the reply. Mark as: any value the thread does not stand in already. */
+/**
+ * Decisions about the email itself, which sit with the email: the natural next steps of its thread as buttons, and every other step
+ * in a menu of its own, which a member opens when they need it.
+ */
 function decisions(email: EmailWithItsReply, done: Done): Child {
-  if (replyOf(email)) return false;
-  const choices = markableValues().filter((value) => value.key !== email.status).map((value) => ({
-    label: nameOf(value),
-    onPick: deciding((id: number) => markEmail(id, value.key), email, t('composer.marked', { label: nameOf(value) }), done),
-  }));
-  return GroupedMenu(t('composer.markAs'), [{ title: t('composer.markAs'), choices }]);
+  const natural = naturalNextOf(email.status);
+  const others = markableValues().filter((value) => value.key !== email.status && !natural.includes(value));
+  const moveTo = (value: AttributeValue) => deciding((id: number) => markEmail(id, value.key), email, t('composer.marked', { label: nameOf(value) }), done);
+  return [
+    natural.map((value) => ActionButton(nameOf(value), '…', moveTo(value), { variant: 'ghost', size: 'small' })),
+    others.length > 0 && GroupedMenu('…', [{ title: t('composer.markAs'), choices: others.map((value) => ({ label: nameOf(value), onPick: moveTo(value) })) }]),
+  ];
 }
 
 /** The verdict line: who sorted the email, and why. */

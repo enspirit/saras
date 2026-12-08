@@ -1,6 +1,7 @@
 // Pure: which emails an action on several is for. Ticked ones are named, at most a few hundred;
 // "all" is named by the view it is of, whatever the number of its emails.
 import { BOXES } from '../../../../shared/email.ts';
+import { FIRST_STEP } from '../../../../shared/workflow.ts';
 import type { Box, Selection, View } from '../../../../shared/email.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
@@ -17,7 +18,7 @@ export function viewGiven(value: unknown): View {
   const search = searchGiven(given.search);
   const board = Number(given.board);
   if (Number.isInteger(board) && board > 0) return { board, search };
-  return { box: isBox(given.box) ? given.box : 'todo', search };
+  return { box: isBox(given.box) ? given.box : (FIRST_STEP as Box), search };
 }
 
 const invalid = (): Verdict<never> => refuse('invalid', 'emails.selectionInvalid', { max: TICKED_MAX });

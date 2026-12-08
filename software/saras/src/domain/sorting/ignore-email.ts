@@ -1,9 +1,0 @@
-// IgnoreEmail — a member sets an email aside for good.
-import { operation } from '../operation.ts';
-import type { Actor } from '../world.ts';
-import { correctSorting } from './correct-sorting.ts';
-
-export const ignoreEmail = operation({
-  name: 'IgnoreEmail',
-  call: (world, actor: Actor, emailId: unknown): Promise<void> => correctSorting(world, actor, emailId, 'ignored'),
-});

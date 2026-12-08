@@ -45,7 +45,7 @@ const sendButton = (reply: ReplyInProgress, done: Done): HTMLButtonElement => Ac
 
 /** Send, then mark the thread as the member chooses: one of the values, other than replied. */
 const sendAndMarkMenu = (reply: ReplyInProgress, done: Done): HTMLElement =>
-  GroupedMenu(t('composer.sendAndMark'), [{ title: t('composer.sendAndMark'), choices: markableValues().map((value) => ({ label: nameOf(value), onPick: () => void sendWith(reply, done, value.key) })) }], { size: 'medium' });
+  GroupedMenu('…', [{ title: t('composer.sendAndMark'), choices: markableValues().map((value) => ({ label: nameOf(value), onPick: () => void sendWith(reply, done, value.key) })) }], { size: 'medium' });
 
 /** FileReplyAsDraft: nothing is sent, the reply waits in the mailbox's drafts. */
 const fileAsDraftButton = (reply: ReplyInProgress, done: Done): HTMLButtonElement => ActionButton(t('composer.saveDraft'), t('composer.savingDraft'), async () => {

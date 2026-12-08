@@ -9,6 +9,7 @@ import { htmlToText, isEmailAddress } from '../../../tooling/text.ts';
 import type { EmailStatus } from '../../model/email.ts';
 import type { DraftRow } from '../../model/reply.ts';
 import { accept, refuse } from '../../refusal.ts';
+import { replyableFrom } from '../../../../shared/workflow.ts';
 import type { Verdict } from '../../refusal.ts';
 
 /** A stored proposal as HTML. One made before proposals were rich text is plain text. */
@@ -42,7 +43,9 @@ export function mayHandOver({ status, inFlight, html, to, cc }: { status: EmailS
   const bad = [...to, ...cc].find((address) => !isEmailAddress(address));
   if (bad) return refuse('invalid', 'reply.invalidAddress', { address: bad });
   // DomPre: the email is not replied yet, and no reply to it is on its way.
-  if (status === 'sent' || inFlight) return refuse('conflict', 'emails.alreadyHandled');
+  // A reply is written from a step that allows one: the workflow says which (decision 0041). One being handed over is not handed over again.
+  if (!replyableFrom(status)) return refuse('conflict', 'emails.notReplyable');
+  if (inFlight) return refuse('conflict', 'emails.alreadyHandled');
   return accept(true);
 }
 

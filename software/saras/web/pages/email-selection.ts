@@ -2,13 +2,14 @@
 // what can be done to them all. "All" is said by the view the list is of, never email by email.
 
 import { STATUS } from '../../shared/attribute.ts';
+import type { AttributeValue } from '../../shared/attribute.ts';
 import type { EmailStatus, Selection, SelectionDone, View } from '../../shared/email.ts';
 import { correctSelection, setOnSelection } from '../api/emails.ts';
 import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
 import { session } from '../session.ts';
-import { toast } from './actions.ts';
-import { markableValues, nameOf } from './marks.ts';
+import { ActionButton, toast } from './actions.ts';
+import { markableValues, naturalNextOf, nameOf } from './marks.ts';
 import { attributeName } from './attribute-names.ts';
 import { chipOf, noValueChip } from './attribute-values.ts';
 import { Button } from '../ui/atoms/button.ts';
@@ -86,11 +87,21 @@ const setMenu = (listed: Listed): HTMLElement =>
     ],
   })));
 
-/** What can be done to the emails ticked: marked as any value, but the box they are in already is (on a board, any). Never replied. */
-export const selectionActions = (listed: Listed): Child[] => [
-  GroupedMenu(t('composer.markAs'), [{ title: t('composer.markAs'), choices: markableValues().filter((value) => listed.view.board || value.key !== listed.view.box).map((value) => ({ label: nameOf(value), onPick: () => void apply(listed, (s) => correctSelection(s, value.key as EmailStatus)) })) }]),
-  setMenu(listed),
-];
+/**
+ * What can be done to the emails ticked: the natural next steps of the box they are in, as buttons, when one box is shown; every other
+ * step in a menu, never replied; and the values of the other attributes.
+ */
+export const selectionActions = (listed: Listed): Child[] => {
+  const box = listed.view.board || listed.view.box === 'all' ? undefined : listed.view.box;
+  const moveTo = (value: AttributeValue) => apply(listed, (s) => correctSelection(s, value.key as EmailStatus));
+  const natural = box ? naturalNextOf(box) : [];
+  const others = markableValues().filter((value) => value.key !== box && !natural.includes(value));
+  return [
+    natural.map((value) => ActionButton(nameOf(value), '…', () => moveTo(value), { variant: 'ghost', size: 'small' })),
+    GroupedMenu('…', [{ title: t('composer.markAs'), choices: others.map((value) => ({ label: nameOf(value), onPick: () => void moveTo(value) })) }]),
+    setMenu(listed),
+  ];
+};
 
 /** How many are selected, in words. */
 export function selectedLabel(listed: Listed): string {

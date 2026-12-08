@@ -82,11 +82,11 @@ examples:
       - the three emails of that sender would be ignored: >-
           count(wouldGet(output, 'ignored')) == 3
           && all(output, tried ~> tried.value == (if tried.from == 'Claire Fontaine' || tried.from == 'Northwind Accounts' then 'ignored' else null))
-      - "each is told where it stands now: eight to handle, eight needing no reply, three replied, one ignored": >-
-          count(nowHas(output, 'todo')) == 8 && count(nowHas(output, 'none')) == 8
+      - "each is told where it stands now: eight to sort, eight needing no reply, three replied, one ignored": >-
+          count(nowHas(output, 'sort')) == 8 && count(nowHas(output, 'none')) == 8
           && count(nowHas(output, 'sent')) == 3 && count(nowHas(output, 'ignored')) == 1
-      - "and who put it there: a rule for six, a member for three, nobody for the eleven others": >-
-          count(nowBy(output, 'rule')) == 6 && count(nowBy(output, 'user')) == 3 && count(nowBy(output, 'nobody')) == 11
+      - "and who put it there: a rule for nine, a member for three, nobody for the eight others": >-
+          count(nowBy(output, 'rule')) == 9 && count(nowBy(output, 'user')) == 3 && count(nowBy(output, 'nobody')) == 8
 
   - when: an administrator tries a rule that names a member by their address
     given: test/base, as admin

@@ -5,6 +5,7 @@ import type { Attribute, AttributeGiven, AttributeKind, AttributeValue, Decider,
 import { MESSAGES, reasonCode } from '../../../tooling/messages.ts';
 import type { MessageCode } from '../../../tooling/messages.ts';
 import type { EmailRow, IncomingEmail, ThreadSeen } from '../../model/email.ts';
+import { STEPS, movesFrom } from '../../../../shared/workflow.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
 import { rowToEmail } from '../../emails/computations/emails.ts';
@@ -95,12 +96,13 @@ export function decidedFrom(answer: unknown, values: AttributeValue[]): Decided 
 }
 
 /** The values of the pre-configured attribute: fixed, because the application relies on them. Their colours are what they start with. */
-export const STATUS_VALUES: AttributeValue[] = [
-  { key: 'todo', label: 'To handle', color: 'purple' },
-  { key: 'none', label: 'No reply needed', color: 'grey' },
-  { key: 'sent', label: 'Replied', color: 'green' },
-  { key: 'ignored', label: 'Ignored', color: 'grey' },
-];
+export const STATUS_VALUES: AttributeValue[] = STEPS.map(({ key, label, color, replyable }) => ({
+  key,
+  label,
+  color,
+  replyable,
+  moves: movesFrom(key).map(({ to, label: name }) => ({ to, label: name })),
+}));
 
 export const isSystem = (key: string): boolean => key === STATUS;
 

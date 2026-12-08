@@ -19,7 +19,7 @@ test('where an email stands follows its rule again, unless a member placed it, i
   assert.equal(standsAgain(kept({ hasHeaders: false }), none), null, 'fetched before its headers were kept');
   assert.equal(standsAgain(kept(), { value: 'sent', reason: '' }), null, 'a rule cannot mark an email as replied');
   assert.equal(standsAgain(kept(), null), null, 'the rule says nothing of an email it had not placed');
-  assert.deepEqual(standsAgain(kept({ status: 'none', source: 'rule' }), null), { status: 'todo', source: 'none', reason: '' }, 'the rule no longer places it: it is to handle, as nobody\'s decision');
+  assert.deepEqual(standsAgain(kept({ status: 'none', source: 'rule' }), null), { status: 'sort', source: 'none', reason: '' }, 'the rule no longer places it: it is to handle, as nobody\'s decision');
 });
 
 test('a value follows its rule again; one set by hand stays, one the rule had given goes when the rule is silent', () => {
@@ -39,7 +39,7 @@ after(() => stack.stop());
 const client = () => createClient(() => stack.url);
 const alice = client();
 const subjects = async (box: string): Promise<string[]> => (await alice('GET', `/emails?box=${box}`)).body.emails.map((e: { subject: string }) => e.subject).sort();
-const topicOf = async (subject: RegExp, key: string) => (await alice('GET', '/emails?box=todo')).body.emails.find((e: { subject: string }) => subject.test(e.subject)).attributes[key];
+const topicOf = async (subject: RegExp, key: string) => (await alice('GET', '/emails?box=sort')).body.emails.find((e: { subject: string }) => subject.test(e.subject)).attributes[key];
 let topic: string;
 
 test('an attribute made after the emails were fetched has no value for them, until its rule is applied again', async () => {
@@ -55,7 +55,7 @@ test('an attribute made after the emails were fetched has no value for them, unt
 });
 
 test('a value set by hand survives; a value the rule gave follows the rule when it changes', async () => {
-  const [merci] = (await alice('GET', '/emails?box=todo')).body.emails.filter((e: { subject: string }) => /Merci/.test(e.subject));
+  const [merci] = (await alice('GET', '/emails?box=sort')).body.emails.filter((e: { subject: string }) => /Merci/.test(e.subject));
   assert.equal((await alice('PUT', `/emails/${merci.id}/attributes/${topic}`, { value: '1' })).status, 200);
   const rule = `if contains(lower(_.subject), 'rendez-vous') then 'Other' else null`;
   assert.equal((await alice('PUT', `/attributes/${topic}`, { name: 'Topic', values: ['Sales', 'Other'], decidedBy: 'elo', elo: rule })).status, 200);
@@ -77,7 +77,7 @@ test('"Stands in" is sorted again by its rule: what it now sets aside leaves the
 });
 
 test('an email a member placed stays where they put it; only administrators sort again, and only attributes that have a rule', async () => {
-  const [todo] = (await alice('GET', '/emails?box=todo')).body.emails.filter((e: { subject: string }) => /devis/.test(e.subject));
+  const [todo] = (await alice('GET', '/emails?box=sort')).body.emails.filter((e: { subject: string }) => /devis/.test(e.subject));
   assert.equal((await alice('POST', `/emails/${todo.id}/status`, { status: 'ignored' })).status, 200);
   assert.equal((await alice('PUT', '/attributes/status', { decidedBy: 'elo', elo: `'none'` })).status, 200);
   await alice('POST', '/attributes/status/sort-again');

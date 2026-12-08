@@ -54,14 +54,14 @@ test('a mailbox fetched from two servers at the same moment is fetched by one af
   const fetched = await Promise.all([onFirst('POST', `/mailboxes/${mailbox}/fetch`), onSecond('POST', `/mailboxes/${mailbox}/fetch`)]);
   assert.deepEqual(fetched.map((answer) => answer.status), [200, 200]);
   assert.deepEqual(fetched.map((answer) => answer.body.error), [null, null]);
-  const toHandle = (await onFirst('GET', '/emails?box=todo')).body.emails.length;
+  const toHandle = (await onFirst('GET', '/emails?box=sort')).body.emails.length;
   assert.equal(toHandle, 3);
   assert.equal(await count('drafts'), toHandle, 'one proposal per email to handle');
   assert.equal(stack.llmRequests.length, toHandle, 'and the LLM was asked for no more');
 });
 
 test('a reply sent from two servers at the same moment is sent once', async () => {
-  const [email] = (await onFirst('GET', '/emails?box=todo')).body.emails;
+  const [email] = (await onFirst('GET', '/emails?box=sort')).body.emails;
   const reply = { html: '<p>Bien reçu, merci.</p>', to: ['claire@client.example'] };
   const answers = await Promise.all([onFirst('POST', `/emails/${email.id}/send`, reply), onSecond('POST', `/emails/${email.id}/send`, reply)]);
   assert.deepEqual(answers.map((answer) => answer.status).sort(), [200, 409]);

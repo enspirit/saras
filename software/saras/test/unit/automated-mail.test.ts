@@ -18,16 +18,16 @@ const incoming = (over: Partial<IncomingEmail>): IncomingEmail => ({ providerId:
 const standing = (over: Partial<IncomingEmail> = {}) => sortByRules(rules, incoming(over), own, NEW_THREAD);
 
 test('the rule "Stands in" starts with sets automated mail aside; the rest is to handle', () => {
-  assert.equal(standing().status, 'todo', 'a person writing: the rule says nothing');
+  assert.equal(standing().status, 'sort', 'a person writing: the rule says nothing, so it is to sort'); 
   assert.equal(standing({ fromAddr: 'no-reply@shop.example' }).status, 'none');
   assert.equal(standing({ fromAddr: 'notifications@github.example' }).status, 'none');
   assert.equal(standing({ headers: { listUnsubscribe: '<mailto:x>' } }).status, 'none');
   assert.equal(standing({ headers: { autoSubmitted: 'auto-replied' } }).status, 'none');
-  assert.equal(standing({ headers: { autoSubmitted: 'no' } }).status, 'todo');
+  assert.equal(standing({ headers: { autoSubmitted: 'no' } }).status, 'sort');
   assert.equal(standing({ fromAddr: 'ME@corp.example' }).status, 'none');
   assert.equal(standing({ answered: true }).status, 'none');
   // "reply" inside a normal name must not match
-  assert.equal(standing({ fromAddr: 'replyman@corp.example' }).status, 'todo');
+  assert.equal(standing({ fromAddr: 'replyman@corp.example' }).status, 'sort');
 });
 
 test('what the rule decides is recorded as the rule\'s, with its reason as a code the interface translates', () => {

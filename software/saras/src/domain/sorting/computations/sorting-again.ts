@@ -2,6 +2,7 @@
 // what a member decided, nor what it cannot judge.
 import type { ValueOfEmail } from '../../../../shared/attribute.ts';
 import type { EmailStatus } from '../../../../shared/email.ts';
+import { FIRST_STEP } from '../../../../shared/workflow.ts';
 import { ruleValue } from '../../attributes/computations/attributes.ts';
 import type { Decided } from '../../attributes/computations/attributes.ts';
 
@@ -15,8 +16,8 @@ export interface KeptSorting {
   attributes: Record<string, ValueOfEmail>;
 }
 
-/** Where a rule may put an email: it cannot mark it as replied. */
-const STATUS_OF: Record<string, EmailStatus> = { todo: 'todo', none: 'none', ignored: 'ignored' };
+/** Where a rule may put an email: any step but replied, which a reply says. */
+const STATUS_OF: Record<string, EmailStatus> = { sort: 'sort', todo: 'todo', none: 'none', ignored: 'ignored' };
 
 export interface StatusAgain {
   status: EmailStatus;
@@ -32,7 +33,7 @@ export interface StatusAgain {
 export function standsAgain(kept: KeptSorting, decided: Decided | null): StatusAgain | null {
   if (kept.status === 'sent' || kept.source === 'user' || !kept.hasHeaders) return null;
   const status = STATUS_OF[decided?.value ?? ''];
-  if (!status) return kept.source === 'rule' ? { status: 'todo', source: 'none', reason: '' } : null;
+  if (!status) return kept.source === 'rule' ? { status: FIRST_STEP as EmailStatus, source: 'none', reason: '' } : null;
   return kept.status === status && kept.source === 'rule' ? null : { status, source: 'rule', reason: decided!.reason };
 }
 

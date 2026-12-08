@@ -13,3 +13,9 @@ export const markableValues = (): AttributeValue[] => (standsIn()?.values ?? [])
 
 /** The name a value is shown with, in the reader's language. */
 export const nameOf = (value: AttributeValue): string => (standsIn() ? valueLabel(standsIn()!, value) : value.label);
+
+/** The natural next steps of a value of "Stands in", as the buttons a member is offered first. */
+export const naturalNextOf = (key: string): AttributeValue[] => {
+  const next = standsIn()?.values.find((value) => value.key === key)?.next ?? [];
+  return (standsIn()?.values ?? []).filter((value) => next.includes(value.key));
+};

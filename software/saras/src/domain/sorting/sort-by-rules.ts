@@ -13,6 +13,7 @@ import { decidedByRule, decidedFrom, emailForRules, ruleValue } from '../attribu
 import type { Decided } from '../attributes/computations/attributes.ts';
 import type { Standing } from '../emails/computations/emails.ts';
 import type { IncomingEmail, ThreadSeen } from '../model/email.ts';
+import { FIRST_STEP } from '../../../shared/workflow.ts';
 
 /** An attribute with its rule, ready to run. */
 export interface Ruled {
@@ -40,8 +41,8 @@ function said({ attribute, rule }: Ruled, input: unknown): Decided | null {
   }
 }
 
-/** Where a rule may put an email: it cannot mark it as replied. */
-const STATUS_OF: Record<string, EmailStatus> = { todo: 'todo', none: 'none', ignored: 'ignored' };
+/** Where a rule may put an email: any step but replied, which a reply says. */
+const STATUS_OF: Record<string, EmailStatus> = { sort: 'sort', todo: 'todo', none: 'none', ignored: 'ignored' };
 
 /** Where a fetched email first stands, and its other attributes, as the rules say. */
 export function sortByRules(rules: Ruled[], email: IncomingEmail, mailboxAddress: string, thread: ThreadSeen): Standing {
@@ -51,7 +52,7 @@ export function sortByRules(rules: Ruled[], email: IncomingEmail, mailboxAddress
   const attributes: Record<string, ValueOfEmail> = {};
   for (const [key, said] of decided) if (key !== STATUS) attributes[key] = ruleValue(said);
   return {
-    status: stands ?? 'todo',
+    status: stands ?? FIRST_STEP,
     source: stands ? 'rule' : 'none',
     reason: stands ? decided.get(STATUS)!.reason : '',
     attributes,

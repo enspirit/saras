@@ -44,7 +44,7 @@ test('its owner chooses the folder to watch and finds its emails to handle', asy
   await watchFolder(me, connected.id, 'INBOX');
   [account] = (await me('GET', '/mailboxes')).body;
   assert.equal(account.folder, 'INBOX');
-  todo = (await me('GET', '/emails?box=todo')).body.emails;
+  todo = (await me('GET', '/emails?box=sort')).body.emails;
   assert.equal(todo.length, 3);
 });
 

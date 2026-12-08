@@ -35,7 +35,7 @@ export async function emailFor(db: Sql, { member, organization }: Actor, id: unk
 export const emailsAwaitingProposal = (db: Sql, mailboxId: number, limit: number): Promise<EmailRow[]> =>
   db.query<EmailRow>(
     `SELECT e.*, ${STANDING_OF_THREAD} FROM emails e ${THREAD_OF_EMAIL}
-     WHERE e.account_id = $1 AND t.status = 'todo' AND e.body_text != ''
+     WHERE e.account_id = $1 AND t.status IN ('sort', 'todo') AND e.body_text != ''
        AND NOT EXISTS (SELECT 1 FROM drafts d WHERE d.email_id = e.id)
      ORDER BY e.date DESC LIMIT $2`,
     [mailboxId, limit],

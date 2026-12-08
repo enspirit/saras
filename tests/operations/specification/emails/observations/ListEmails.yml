@@ -10,10 +10,10 @@ output: EmailsOfBox
 ReqPre:
   - (x) the requester is signed in
 ReqPost:
-  - (x) each email told stands in the box asked for, among the emails to handle when none we know is: >-
-      ofBox(output.emails, input.box | 'todo') == output.emails
+  - (x) each email told stands in the box asked for, among the emails to sort when none we know is: >-
+      ofBox(output.emails, input.box | 'sort') == output.emails
   - (x) nothing searched, every email of the box is told, as every box tells it: >-
-      !isBlank(input.search | '') || output.emails == ofBox(old.emails, input.box | 'todo')
+      !isBlank(input.search | '') || output.emails == ofBox(old.emails, input.box | 'sort')
   - ( ) with a search, those that hold every word in who sent them, their subject or their text, in any case
   - (x) the most recent comes first: mostRecentFirst(output.emails)
   - (x) under a search, an email is told as every box tells it, but for its snippet: >-
@@ -23,6 +23,7 @@ ReqPost:
   - (x) each box counts the emails that stand in it: >-
       let kept = old.emails
       in output.counts == {
+        sort: count(standing(kept, 'sort')),
         todo: count(standing(kept, 'todo')),
         none: count(standing(kept, 'none')),
         sent: count(standing(kept, 'sent')),
@@ -37,8 +38,8 @@ examples:
     input: {}
     then: 200
     and:
-      - the eight emails to handle are told: ids(output.emails) == [1013, 1011, 1010, 1008, 1007, 1005, 1003, 1002]
-      - every box is counted: "output.counts == {todo: 8, none: 8, sent: 3, ignored: 1}"
+      - the eight emails to sort are told: ids(output.emails) == [1013, 1011, 1010, 1008, 1007, 1005, 1003, 1002]
+      - every box is counted: "output.counts == {sort: 8, todo: 0, none: 8, sent: 3, ignored: 1}"
       - each arrived in the shared mailbox: all(output.emails, e ~> e.mailbox == 'me@corp.example' && e.shared)
       - a rule gave a topic to two of them: >-
           map(filter(output.emails, e ~> fetch(e.attributes, '1002') != null), e ~> [e.id, fetch(e.attributes, '1002').value, fetch(e.attributes, '1002').source])
@@ -82,7 +83,7 @@ examples:
     input: { box: archive }
     then: 200
     and:
-      - the emails to handle are told: count(output.emails) == 8 && notStanding(output.emails, 'todo') == []
+      - the emails to sort are told: count(output.emails) == 8 && notStanding(output.emails, 'sort') == []
 
   - when: a member searches two words in every box, in another case
     given: test/base, as member
@@ -153,7 +154,7 @@ examples:
     input: { box: all, search: nothing-says-this }
     then: 200
     and:
-      - no email is told, and every box is counted all the same: "count(output.emails) == 0 && output.counts == {todo: 8, none: 8, sent: 3, ignored: 1}"
+      - no email is told, and every box is counted all the same: "count(output.emails) == 0 && output.counts == {sort: 8, todo: 0, none: 8, sent: 3, ignored: 1}"
 
   - when: a member searches blanks
     given: test/base, as member
@@ -168,7 +169,7 @@ examples:
     then: 200
     and:
       - emails are kept, of which none is told or counted: >-
-          count(old.seenBy.admin.emails) == 20 && count(output.emails) == 0 && output.counts == {todo: 0, none: 0, sent: 0, ignored: 0}
+          count(old.seenBy.admin.emails) == 20 && count(output.emails) == 0 && output.counts == {sort: 0, todo: 0, none: 0, sent: 0, ignored: 0}
 
   - when: somebody of another organisation searches a word of an email of this one
     given: test/base, as outsider
@@ -182,4 +183,4 @@ examples:
     input: { box: all }
     then: 200
     and:
-      - no email is told or counted: "count(output.emails) == 0 && output.counts == {todo: 0, none: 0, sent: 0, ignored: 0}"
+      - no email is told or counted: "count(output.emails) == 0 && output.counts == {sort: 0, todo: 0, none: 0, sent: 0, ignored: 0}"

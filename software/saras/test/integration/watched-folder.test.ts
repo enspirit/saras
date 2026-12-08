@@ -44,7 +44,7 @@ test('a connected mailbox watches nothing until its folder is chosen', async () 
   const sync = (await me('POST', `/mailboxes/${accountId}/fetch`)).body;
   assert.equal(sync.fetched, 0);
   assert.equal(sync.error.code, 'mailboxes.folderRequired');
-  assert.deepEqual((await me('GET', '/emails?box=todo')).body.emails, []);
+  assert.deepEqual((await me('GET', '/emails?box=sort')).body.emails, []);
 });
 
 test('the folders of the mailbox are offered, the inbox first', async () => {
@@ -59,13 +59,13 @@ test('without AI, every mail of the watched folder is to be handled, automated m
   assert.deepEqual((await me('PUT', `/mailboxes/${accountId}/folder`, { folder: 'INBOX' })).body, { ok: true, folder: 'INBOX', folderName: 'Inbox' });
   await me('POST', `/mailboxes/${accountId}/fetch`);
 
-  const inbox = (await me('GET', '/emails?box=todo')).body;
+  const inbox = (await me('GET', '/emails?box=sort')).body;
   assert.deepEqual(
     inbox.emails.map((e: { subject: string }) => e.subject),
     ['Demande de devis pour 20 licences', 'Merci pour hier', 'Report de notre rendez-vous'],
     'the plain thanks is kept: nobody judged it',
   );
-  assert.ok(inbox.emails.every((e: { triageSource: string; status: string }) => e.triageSource === 'none' && e.status === 'todo'));
+  assert.ok(inbox.emails.every((e: { triageSource: string; status: string }) => e.triageSource === 'none' && e.status === 'sort'));
   const aside = (await me('GET', '/emails?box=none')).body.emails;
   assert.deepEqual(aside.map((e: { subject: string; triageSource: string }) => [e.subject, e.triageSource]), [['Les 10 actus de la semaine', 'rule']]);
 
@@ -80,7 +80,7 @@ test('another folder can be watched instead; what was fetched before is kept', a
   assert.equal((await me('PUT', `/mailboxes/${accountId}/folder`, { folder: 'Clients' })).status, 200);
   const sync = (await me('POST', `/mailboxes/${accountId}/fetch`)).body;
   assert.equal(sync.error, null);
-  const todo = (await me('GET', '/emails?box=todo')).body.emails;
+  const todo = (await me('GET', '/emails?box=sort')).body.emails;
   assert.equal(todo.length, 4);
   const contract = todo.find((e: { subject: string }) => e.subject === 'Contrat a signer');
   const detail = (await me('GET', `/emails/${contract.id}`)).body;
@@ -90,7 +90,7 @@ test('another folder can be watched instead; what was fetched before is kept', a
 });
 
 test('a reply to a mail of that folder flags it answered there, and tells the LLM of the attachment', async () => {
-  const todo = (await me('GET', '/emails?box=todo')).body.emails;
+  const todo = (await me('GET', '/emails?box=sort')).body.emails;
   const contract = todo.find((e: { subject: string }) => e.subject === 'Contrat a signer');
   const [prompt] = (await me('GET', '/prompts')).body;
   const draft = await me('POST', `/emails/${contract.id}/assist`, { action: 'prompt', promptId: prompt.id });

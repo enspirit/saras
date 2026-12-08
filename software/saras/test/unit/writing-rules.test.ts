@@ -46,9 +46,9 @@ test('the skill handed to an AI agent names the attribute and its values, and ev
 test('a rule names a value by its label, and one of a pre-configured attribute by its key; no rule says an email was replied', () => {
   const standsIn: Attribute = { key: 'status', name: 'Stands in', kind: 'choice', values: STATUS_VALUES, decidedBy: 'elo', elo: '', system: true };
   assert.deepEqual(valuesForRules(topic).map((value) => saidInRule(topic, value)), ['Billing', 'Support']);
-  assert.deepEqual(valuesForRules(standsIn).map((value) => saidInRule(standsIn, value)), ['todo', 'none', 'ignored']);
+  assert.deepEqual(valuesForRules(standsIn).map((value) => saidInRule(standsIn, value)), ['sort', 'todo', 'none', 'ignored']);
   for (const attribute of [topic, standsIn]) for (const value of valuesForRules(attribute)) assert.equal(decidedFrom(saidInRule(attribute, value), attribute.values)?.value, value.key);
-  assert.match(ruleWritingSkill(standsIn), /- `'todo'` \(To handle\)\n- `'none'` \(No reply needed\)\n- `'ignored'` \(Ignored\)\n/);
+  assert.match(ruleWritingSkill(standsIn), /- `'sort'` \(To sort\)\n- `'todo'` \(To reply\)\n- `'none'` \(Solved\)\n- `'ignored'` \(Ignored\)\n/);
 });
 
 test('every Elo function the skill names exists', () => {

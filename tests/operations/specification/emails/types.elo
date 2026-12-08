@@ -1,7 +1,7 @@
 # Emails: the boxes, and one email with its proposal and its reply.
 
 # Where an email stands: to handle, needing no reply, ignored, replied.
-EmailStatus = String(s | s == 'todo' || s == 'none' || s == 'ignored' || s == 'sent')
+EmailStatus = String(s | s == 'sort' || s == 'todo' || s == 'none' || s == 'ignored' || s == 'sent')
 
 # How a reply was handed to the mailbox: sent, or left in its drafts.
 ReplyMode = String(m | m == 'sent' || m == 'draft')
@@ -24,7 +24,7 @@ EmailSummary = {
 }
 
 # How many emails each box holds.
-BoxCounts = { todo: Int, none: Int, sent: Int, ignored: Int }
+BoxCounts = { sort: Int, todo: Int, none: Int, sent: Int, ignored: Int }
 
 # The box asked for, or every box, and what is searched in it.
 EmailsAsked = { box :? String, search :? String }

@@ -90,7 +90,7 @@ test('a member makes a board; it shows the emails its filter keeps, and says how
   await connectInbox(alice, stack.imapAccount);
   assert.equal((await alice('POST', '/boards', { name: ' ', shared: false, filter: {} })).body.code, 'boards.nameRequired');
   assert.deepEqual((await alice('POST', '/boards', { name: 'Devis', filter: {} })).body.params, { at: '.shared' }, 'a board is given whole, as its type says');
-  const made = await alice('POST', '/boards', { name: 'Devis', shared: false, filter: { keywords: 'devis', attributes: { status: ['todo'] } } });
+  const made = await alice('POST', '/boards', { name: 'Devis', shared: false, filter: { keywords: 'devis', attributes: { status: ['sort'] } } });
   assert.equal(made.status, 201);
   assert.deepEqual([made.body.name, made.body.shared, made.body.canManage, made.body.count], ['Devis', false, true, 1]);
   quotes = made.body.id;
@@ -117,7 +117,7 @@ test('a condition is said the other way round: the sender is not, the keywords d
   assert.equal(await board({ from: 'client.example', except: { keywords: 'rendez-vous' } }), 1);
   assert.equal(await board({ except: { keywords: 'devis rendez-vous' } }), 2, 'none of the words may appear');
   assert.equal(await board({ except: { attributes: { status: ['none'] } } }), 3, 'all but the newsletter');
-  assert.equal(await board({ except: { attributes: { status: ['todo', 'none'] } } }), 0);
+  assert.equal(await board({ except: { attributes: { status: ['sort', 'todo', 'none'] } } }), 0);
   assert.equal(await board({ except: { mailbox: [999] } }), 4);
   const topic = (await alice('POST', '/attributes', { name: 'Topic', values: ['Sales', 'Planning'] })).body.key;
   assert.deepEqual([await board({ attributes: { [topic]: ['1'] } }), await board({ except: { attributes: { [topic]: ['1'] } } })], [0, 4], 'an email without a value for an attribute is not that value');
@@ -168,7 +168,7 @@ test('deleting a board leaves its emails where they were', async () => {
   assert.deepEqual((await alice('DELETE', '/boards/first')).body.params, { at: '.id' }, 'a board is named by its number');
   assert.equal((await alice('DELETE', `/boards/${quotes}`)).status, 200);
   assert.equal((await alice('GET', `/boards/${quotes}/emails`)).status, 404);
-  assert.equal((await alice('GET', '/emails?box=todo')).body.emails.length, 3);
+  assert.equal((await alice('GET', '/emails?box=sort')).body.emails.length, 3);
 });
 
 test('a filter is tried before any board keeps it: how many emails it would show, and the most recent', async () => {

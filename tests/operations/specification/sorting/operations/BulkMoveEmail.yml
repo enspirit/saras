@@ -1,4 +1,4 @@
-name: CorrectSortingOfSelection
+name: BulkMoveEmail
 agent: Member
 entry: POST /api/emails/selection/status
 description: >-
@@ -21,7 +21,8 @@ DomPost:
 ReqPre:
   - (x) emails are named, those ticked, each by its number, or all of a view
   - (x) the requester is signed in
-  - (x) the status asked for is one of the three corrections
+  - (x) the status asked for is one of the workflow's steps: >-
+      input.status == 'sort' || input.status == 'todo' || input.status == 'sent' || input.status == 'none' || input.status == 'ignored'
   - (x) at most 500 emails are ticked
   - (x) a board named is one the requester sees
 ReqPost:
@@ -47,7 +48,7 @@ examples:
     and:
       - three emails changed, the payment among them, which was no reply needed already: output.changed == 3
       - the boxes count them where they stand: >-
-          boxes == merge(old.boxes, {todo: old.boxes.todo - 2, none: old.boxes.none + 2})
+          boxes == merge(old.boxes, {sort: old.boxes.sort - 2, none: old.boxes.none + 2})
       - a colleague sees them so: seenBy.admin.emailsTold == emailsTold
 
   - when: an administrator ignores emails ticked in several boxes, one of them replied
@@ -57,7 +58,7 @@ examples:
     and:
       - the replied one aside, three emails changed: output.changed == 3
       - the boxes count them where they stand: >-
-          boxesTold == {todo: 7, none: 7, sent: 3, ignored: 3}
+          boxesTold == {sort: 7, todo: 0, none: 7, sent: 3, ignored: 3}
 
   # As deviation 5 of doc/2-deviations.md: where an email stands is not checked.
   - when: a member ticks an email twice, with a number no email has, and puts them back to handle
@@ -84,7 +85,7 @@ examples:
     and:
       - five hundred were ticked: count(input.selection.ids) == 500
       - every email not replied is ignored: >-
-          output.changed == 17 && boxesTold == {todo: 0, none: 0, sent: 3, ignored: 17}
+          output.changed == 17 && boxesTold == {sort: 0, todo: 0, none: 0, sent: 3, ignored: 17}
 
   - when: a member puts back to handle all the emails that need no reply
     given: test/base, as member
@@ -115,9 +116,9 @@ examples:
           among(corrected(only(old.emails, [1001, 1018, 1020]), 'none'), emails)
       - no other email changed: among(except(old.emails, [1001, 1018, 1020]), emails)
 
-  - when: a member ignores all that a search finds, naming no box, which is the emails to handle
+  - when: a member ignores all that a search finds in To sort, which is the emails to sort
     given: test/base, as member
-    input: { selection: { all: { search: 'facture 2026-104' } }, status: ignored }
+    input: { selection: { all: { box: 'sort', search: 'facture 2026-104' } }, status: ignored }
     then: 200
     and:
       - one email changed: output.changed == 1
@@ -179,10 +180,10 @@ counterexamples:
       in {selection: {ids: slice(flat(map(kept, a ~> flat(map(kept, b ~> ids(kept))))), 0, 501)}, status: 'ignored'}
     then: 400 emails.selectionInvalid
 
-  - when: a member says of the emails ticked that they are replied
-    for: the status asked for is one of the three corrections
+  - when: a member says of the emails ticked that they are of a step the workflow does not have
+    for: the status asked for is one of the workflow's steps
     given: test/base, as member
-    input: { selection: { ids: [1001, 1002] }, status: sent }
+    input: { selection: { ids: [1001, 1002] }, status: archived }
     then: 400 emails.invalidStatus
 
   - when: a member names a board that is an administrator's own

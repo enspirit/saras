@@ -36,13 +36,13 @@ test('a member who is not an administrator does not share their mailbox, and nob
 test('an administrator shares a mailbox they connected as their own: every member uses it, with what it already held', async () => {
   mailbox = await connectInbox(alice, stack.imapAccount);
   assert.deepEqual((await bruno('GET', '/mailboxes')).body, []);
-  assert.equal((await bruno('GET', '/emails?box=todo')).body.emails.length, 0);
+  assert.equal((await bruno('GET', '/emails?box=sort')).body.emails.length, 0);
   assert.equal((await zoe('PUT', `/mailboxes/${mailbox}/shared`)).status, 404, 'not from another organisation');
 
   assert.equal((await alice('PUT', `/mailboxes/${mailbox}/shared`)).status, 200);
   const [seen] = (await bruno('GET', '/mailboxes')).body;
   assert.deepEqual([seen.id, seen.shared, seen.canManage, seen.folder], [mailbox, true, false, 'INBOX'], 'it watches the folder it watched');
-  assert.equal((await bruno('GET', '/emails?box=todo')).body.emails.length, 3, 'the emails fetched before it was shared are there');
+  assert.equal((await bruno('GET', '/emails?box=sort')).body.emails.length, 3, 'the emails fetched before it was shared are there');
 });
 
 test('once shared it is managed by the administrators, and sharing it again changes nothing', async () => {
@@ -50,5 +50,5 @@ test('once shared it is managed by the administrators, and sharing it again chan
   assert.equal((await bruno('PUT', `/mailboxes/${mailbox}/shared`)).body.code, 'mailboxes.adminOnly');
   assert.equal((await chloe('PUT', `/mailboxes/${mailbox}/shared`)).status, 200);
   const [kept] = (await alice('GET', '/mailboxes')).body;
-  assert.deepEqual([kept.shared, kept.canManage, kept.todo], [true, true, 3]);
+  assert.deepEqual([kept.shared, kept.canManage], [true, true]);
 });

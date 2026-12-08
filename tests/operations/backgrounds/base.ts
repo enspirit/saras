@@ -66,12 +66,12 @@ async function mailbox(ada: Call): Promise<void> {
 async function boards(ada: Call, milo: Call, topic: string): Promise<void> {
   await ada('POST', '/boards', { name: 'Billing', shared: true, filter: { attributes: { [topic]: ['1'] } } });
   await ada('POST', '/boards', { name: 'From customers', shared: false, filter: { from: 'example' } });
-  await milo('POST', '/boards', { name: 'To follow', shared: false, filter: { attributes: { status: ['todo'] } } });
+  await milo('POST', '/boards', { name: 'To follow', shared: false, filter: { attributes: { status: ['sort', 'todo'] } } });
 }
 
 /** Four emails are moved by members, so that every box holds something: the others stay where the rules put them. */
 async function moved(ada: Call, milo: Call): Promise<void> {
-  const { emails } = await ada('GET', '/emails?box=todo');
+  const { emails } = await ada('GET', '/emails?box=sort');
   const [first, second, third, fourth] = emails as { id: number; fromAddr: string }[];
   if (!fourth) throw new Error(`the mailbox gave ${emails.length} emails to handle, where four at least are moved`);
   await milo('POST', `/emails/${first!.id}/status`, { status: 'ignored' });

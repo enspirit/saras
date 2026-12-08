@@ -35,7 +35,7 @@ before(async () => {
   await installTemplates(me);
   await connectInbox(me, stack.imapAccount);
   prompts = (await me('GET', '/prompts')).body;
-  const toHandle: { id: number; subject: string }[] = (await me('GET', '/emails?box=todo')).body.emails;
+  const toHandle: { id: number; subject: string }[] = (await me('GET', '/emails?box=sort')).body.emails;
   assert.equal(toHandle.length, 3);
   todo = [/devis/, /rendez-vous/].map((subject) => toHandle.find((email) => subject.test(email.subject))!);
 });

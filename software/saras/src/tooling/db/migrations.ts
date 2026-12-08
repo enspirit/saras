@@ -25,6 +25,7 @@ import { emailsBelongToAThread } from './migrations/0017-emails-belong-to-a-thre
 import { theThreadHoldsWhereItStands } from './migrations/0018-the-thread-holds-where-it-stands.ts';
 import { theEmailAnsweredIsKept } from './migrations/0019-the-email-answered-is-kept.ts';
 import { aThreadStandsWhereItsKeySays } from './migrations/0020-a-thread-stands-where-its-key-says.ts';
+import { aThreadStartsToSort } from './migrations/0021-a-thread-starts-to-sort.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -54,4 +55,5 @@ export const MIGRATIONS: Migration[] = [
   theThreadHoldsWhereItStands,
   theEmailAnsweredIsKept,
   aThreadStandsWhereItsKeySays,
+  aThreadStartsToSort,
 ];

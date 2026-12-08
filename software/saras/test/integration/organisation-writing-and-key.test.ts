@@ -32,7 +32,7 @@ const profile = async (as: ApiClient) => (await as('GET', '/me')).body;
 /** Has a proposal written for the first email to handle, and returns the key the LLM was called with. */
 async function keyUsedBy(as: ApiClient): Promise<string | undefined> {
   const [prompt] = (await as('GET', '/prompts')).body;
-  const [next] = (await as('GET', '/emails?box=todo')).body.emails;
+  const [next] = (await as('GET', '/emails?box=sort')).body.emails;
   await as('POST', `/emails/${next.id}/assist`, { action: 'prompt', promptId: prompt.id });
   return stack.llmRequests.at(-1)!.authorization;
 }

@@ -6,7 +6,7 @@ import { addressGiven, addressesGiven, clipped, languageGiven } from '../../src/
 import { answersSignIn, connectsAsShared, mayShareMailbox, notLetIn, isRenewedByPassword, isSameMailbox, withNewPassword, folderAmong, manages, mayManage, portGiven, rememberedSignIn, serversGiven, signInRemembered } from '../../src/domain/mailboxes/computations/mailboxes.ts';
 import { promptContent } from '../../src/domain/prompts/computations/prompts.ts';
 import { modelGiven, writingGiven } from '../../src/domain/settings/computations/settings.ts';
-import { mayBeSortedAgain } from '../../src/domain/sorting/computations/sorting.ts';
+import { mayMoveTo } from '../../src/domain/sorting/computations/sorting.ts';
 import type { Verdict } from '../../src/domain/refusal.ts';
 import type { Actor } from '../../src/domain/world.ts';
 import type { EmailStatus } from '../../src/domain/model/email.ts';
@@ -19,14 +19,16 @@ test('maintaining the organisation is for its administrators', () => {
   assert.equal(outcome(isAdministrator(as('user'))), 'forbidden: auth.adminOnly');
 });
 
-test('an email can be sorted again by a member until it is replied', () => {
-  const cases: [EmailStatus, string][] = [
+test('a member moves an email to any step of the workflow: nothing forbids a move, only a step that is not one', () => {
+  const cases: [string, string][] = [
+    ['sort', 'ok'],
     ['todo', 'ok'],
+    ['sent', 'ok'],
     ['none', 'ok'],
     ['ignored', 'ok'],
-    ['sent', 'conflict: emails.alreadySent'],
+    ['archived', 'invalid: emails.invalidStatus'],
   ];
-  for (const [status, expected] of cases) assert.equal(outcome(mayBeSortedAgain(status)), expected, status);
+  for (const [status, expected] of cases) assert.equal(outcome(mayMoveTo(status)), expected, status);
 });
 
 test('a prompt has a name and instructions; what is given is trimmed and capped', () => {

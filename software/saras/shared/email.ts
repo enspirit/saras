@@ -3,10 +3,10 @@ import type { ValueOfEmail } from './attribute.ts';
 import type { Proposal, Reply, ReplyMode } from './reply.ts';
 
 /** Where an email stands: to handle, needing no reply, ignored, replied. */
-export type EmailStatus = 'todo' | 'none' | 'ignored' | 'sent';
+export type EmailStatus = 'sort' | 'todo' | 'none' | 'ignored' | 'sent';
 
 /** The boxes, and the statuses each one shows. */
-export const BOXES = { todo: ['todo'], none: ['none'], sent: ['sent'], ignored: ['ignored'] } as const satisfies Record<string, readonly EmailStatus[]>;
+export const BOXES = { sort: ['sort'], todo: ['todo'], none: ['none'], sent: ['sent'], ignored: ['ignored'] } as const satisfies Record<string, readonly EmailStatus[]>;
 export type Box = keyof typeof BOXES;
 
 export interface Address {

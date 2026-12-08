@@ -41,18 +41,19 @@ test('an attribute needs a name, and a choice two values; a rule decides it, or 
 test('the values of the pre-configured attribute take the colours given at their places, and keep theirs where none we know is given', () => {
   const colors = (given: unknown): (string | undefined)[] => recolored(STATUS_VALUES, given).map((value) => value.color);
   const cases: [string, unknown, string[]][] = [
-    ['a colour for each', [{ color: 'red' }, { color: 'blue' }, { color: 'yellow' }, { color: 'orange' }], ['red', 'blue', 'yellow', 'orange']],
-    ['for the first ones only', [{ label: 'x', color: 'red' }], ['red', 'grey', 'green', 'grey']],
-    ['a colour we do not know', [{ color: 'pink' }, { color: 'blue' }], ['purple', 'blue', 'green', 'grey']],
-    ['values as their labels alone', ['x', 'y'], ['purple', 'grey', 'green', 'grey']],
-    ['nothing', undefined, ['purple', 'grey', 'green', 'grey']],
-    ['not a list', { color: 'red' }, ['purple', 'grey', 'green', 'grey']],
+    ['a colour for each', [{ color: 'red' }, { color: 'blue' }, { color: 'yellow' }, { color: 'orange' }, { color: 'teal' }], ['red', 'blue', 'yellow', 'orange', 'teal']],
+    ['for the first ones only', [{ label: 'x', color: 'red' }], ['red', 'purple', 'green', 'grey', 'grey']],
+    ['a colour we do not know', [{ color: 'pink' }, { color: 'blue' }], ['blue', 'blue', 'green', 'grey', 'grey']],
+    ['values as their labels alone', ['x', 'y'], ['blue', 'purple', 'green', 'grey', 'grey']],
+    ['nothing', undefined, ['blue', 'purple', 'green', 'grey', 'grey']],
+    ['not a list', { color: 'red' }, ['blue', 'purple', 'green', 'grey', 'grey']],
   ];
   for (const [what, given, expected] of cases) assert.deepEqual(colors(given), expected, what);
-  assert.deepEqual(recolored(STATUS_VALUES, [{ label: 'Renamed', key: 'x', color: 'red' }])[0], { key: 'todo', label: 'To handle', color: 'red' }, 'a value keeps its key and its label');
+  assert.deepEqual(recolored(STATUS_VALUES, [{ label: 'Renamed', key: 'x', color: 'red' }])[0]?.key, 'sort', 'a value keeps its key');
+  assert.equal(recolored(STATUS_VALUES, [{ label: 'Renamed', key: 'x', color: 'red' }])[0]?.color, 'red', 'and takes the colour given');
   const kept = (json: string | undefined): (string | undefined)[] => inColorsKept(STATUS_VALUES, json).map((value) => value.color);
-  assert.deepEqual([kept(undefined), kept('[]')], [['purple', 'grey', 'green', 'grey'], ['purple', 'grey', 'green', 'grey']], 'kept with no colour, as before colours were kept');
-  assert.deepEqual(kept('[{"key":"sent","color":"blue"},{"key":"gone","color":"red"}]'), ['purple', 'grey', 'blue', 'grey'], 'kept by the key of each value');
+  assert.deepEqual([kept(undefined), kept('[]')], [['blue', 'purple', 'green', 'grey', 'grey'], ['blue', 'purple', 'green', 'grey', 'grey']], 'kept with no colour, as before colours were kept');
+  assert.deepEqual(kept('[{"key":"sent","color":"blue"},{"key":"gone","color":"red"}]'), ['blue', 'purple', 'blue', 'grey', 'grey'], 'kept by the key of each value');
 });
 
 let stack: Stack;
@@ -69,7 +70,7 @@ let priority: string;
 test('an organisation starts with "Stands in", whose logic is there to read, and with a priority of its own, in its creator\'s language', async () => {
   assert.equal((await alice('POST', '/auth/signup', { email: 'alice@acme.example', password: 'un-bon-mot-de-passe', organization: 'Acme', language: 'fr-BE' })).status, 201);
   const [stands, own, ...others] = (await alice('GET', '/attributes')).body;
-  assert.deepEqual([stands.key, stands.system, stands.decidedBy, stands.values.map((v: { key: string }) => v.key)], ['status', true, 'elo', ['todo', 'none', 'sent', 'ignored']]);
+  assert.deepEqual([stands.key, stands.system, stands.decidedBy, stands.values.map((v: { key: string }) => v.key)], ['status', true, 'elo', ['sort', 'todo', 'sent', 'none', 'ignored']]);
   assert.match(stands.elo, /triage\.newsletter/, 'the automated-mail rule, written in Elo');
   assert.deepEqual([own.name, own.system, own.kind, own.decidedBy, own.elo, others.length], ['Priorité', false, 'choice', 'nobody', '', 0]);
   assert.deepEqual(own.values, [{ key: '1', label: 'Haute', color: 'red' }, { key: '2', label: 'Normale', color: 'grey' }, { key: '3', label: 'Basse', color: 'blue' }]);
@@ -90,7 +91,7 @@ test('an administrator makes an attribute with its rule; a rule Elo cannot read 
 
 test('emails fetched afterwards get its value from the rule; a board filters on it', async () => {
   await connectInbox(alice, stack.imapAccount);
-  const emails = (await alice('GET', '/emails?box=todo')).body.emails;
+  const emails = (await alice('GET', '/emails?box=sort')).body.emails;
   const valueOf = (subject: RegExp) => emails.find((e: { subject: string }) => subject.test(e.subject)).attributes[topic];
   assert.deepEqual(valueOf(/devis/), { value: '1', source: 'rule' });
   assert.deepEqual(valueOf(/rendez-vous/), { value: '2', source: 'rule' });
@@ -104,7 +105,7 @@ test('whether its rule decides "Stands in" is the organisation\'s setting; its v
   assert.equal((await alice('PUT', '/attributes/status', { decidedBy: 'nobody' })).body.decidedBy, 'nobody');
   assert.equal(await skipsAutomated(), false);
   const edited = await alice('PUT', '/attributes/status', { name: 'Renamed', values: ['x', 'y'], decidedBy: 'elo', elo: `if _.from.address == '' then 'none' else null` });
-  assert.deepEqual([edited.body.name, edited.body.values.length, edited.body.decidedBy], ['Stands in', 4, 'elo']);
+  assert.deepEqual([edited.body.name, edited.body.values.length, edited.body.decidedBy], ['Stands in', 5, 'elo']);
   assert.equal(await skipsAutomated(), true);
   assert.equal((await alice('PUT', '/attributes/status', { decidedBy: 'eloAi', elo: 'null' })).body.code, 'attributes.deciderUnknown');
   assert.equal(await skipsAutomated(), true, 'a way of deciding that is not known does not switch its rule off');
@@ -113,12 +114,12 @@ test('whether its rule decides "Stands in" is the organisation\'s setting; its v
 
 test('the colours of "Stands in" are the organisation\'s: given with its values, kept until others are given', async () => {
   const colors = async () => (await alice('GET', '/attributes')).body[0].values.map((v: { color: string }) => v.color);
-  assert.deepEqual(await colors(), ['purple', 'grey', 'green', 'grey'], 'what they start with');
+  assert.deepEqual(await colors(), ['blue', 'purple', 'green', 'grey', 'grey'], 'what they start with');
   const { elo } = (await alice('GET', '/attributes')).body[0];
   const edited = await alice('PUT', '/attributes/status', { decidedBy: 'elo', elo, values: [{ label: 'Renamed', color: 'blue' }, { color: 'pink' }, { color: 'yellow' }] });
-  assert.deepEqual(edited.body.values.slice(0, 3), [{ key: 'todo', label: 'To handle', color: 'blue' }, { key: 'none', label: 'No reply needed', color: 'grey' }, { key: 'sent', label: 'Replied', color: 'yellow' }]);
+  assert.deepEqual(edited.body.values.slice(0, 3).map(({ key, label, color }: { key: string; label: string; color: string }) => ({ key, label, color })), [{ key: 'sort', label: 'To sort', color: 'blue' }, { key: 'todo', label: 'To reply', color: 'purple' }, { key: 'sent', label: 'Replied', color: 'yellow' }]);
   assert.equal((await alice('PUT', '/attributes/status', { decidedBy: 'elo', elo })).status, 200, 'changing how it is decided, with no value given');
-  assert.deepEqual(await colors(), ['blue', 'grey', 'yellow', 'grey']);
+  assert.deepEqual(await colors(), ['blue', 'purple', 'yellow', 'grey', 'grey']);
 });
 
 test('members read the attributes; only administrators change them', async () => {
@@ -134,7 +135,7 @@ test('the priority an organisation starts with is its own: it is renamed, given 
   const edited = await alice('PUT', `/attributes/${priority}`, { name: 'Urgence', values: [{ label: 'Aujourd’hui', color: 'red' }, 'Plus tard'], decidedBy: 'elo', elo: `if contains(lower(_.subject), 'devis') then 'aujourd’hui' else null` });
   assert.deepEqual([edited.status, edited.body.name, edited.body.system, edited.body.values], [200, 'Urgence', false, [{ key: '1', label: 'Aujourd’hui', color: 'red' }, { key: '2', label: 'Plus tard', color: 'grey' }]]);
   assert.equal((await alice('POST', `/attributes/${priority}/sort-again`)).body.changed, 1);
-  const [quote] = (await alice('GET', '/emails?box=todo&search=devis')).body.emails;
+  const [quote] = (await alice('GET', '/emails?box=sort&search=devis')).body.emails;
   assert.deepEqual(quote.attributes[priority], { value: '1', source: 'rule' });
   assert.equal((await alice('DELETE', `/attributes/${priority}`)).status, 200);
   assert.deepEqual((await alice('GET', '/attributes')).body.map((a: { key: string }) => a.key), ['status'], 'what is left is where an email stands');

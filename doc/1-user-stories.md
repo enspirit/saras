@@ -243,11 +243,12 @@ How the screens are designed and built is in [the design document](4-design.md).
 - An empty box says so and, for **To handle**, how to get emails.
 
 ### US-24 — Correct the sorting
-**As** a member, **I want** to mark an email as needing no reply, ignore it, or move it back to "To handle", **so that** the final say is mine.
+**As** a member, **I want** to move a thread to the step it is next in, or to any other step, **so that** the final say is mine.
 
-- From **To handle**: *No reply needed* and *Ignore*.
-- From **No reply needed** and **Ignored**: *Move back to "To handle"*. The reply area stays closed there until I ask for it with *Reply anyway*.
-- My decision is recorded as mine and shown as such on the email.
+- The steps are the organisation's values of "Stands in" (decision 0041). Each step offers its natural next steps as buttons: from **To handle**, *No reply needed* and *Ignored*; from **No reply needed**, **Ignored** and **Replied**, *To handle*.
+- Every other step is in a menu behind a "…" button, which a member opens when they need it: a step is rarely moved to from far away, so it is not in the way.
+- The reply area stays closed for an email that needs no reply until I ask for it with *Reply anyway*.
+- My decision is recorded as mine and shown as such on the email. It holds until the rule of the organisation runs again on that thread.
 
 ### US-25 — Read an email
 **As** a member, **I want** to read the email with who sent it, to whom, when, and what came attached, **so that** I can answer without opening my mail client.
@@ -273,9 +274,9 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** a member, **I want** to tick several emails and say at once that they need no reply, or give them a value, **so that** a morning's newsletters or a client's thread take one gesture.
 
 - A box before each email, shown on hover and on every email once one is ticked; Shift ticks every email from the last one ticked.
-- Above the list, while any is ticked: how many, a box that ticks every email shown or none, the moves the box allows (No reply needed, Ignore, Move back to "To handle"), and **Set**, which gives every attribute's values, or none, to all of them. The reading pane says the same while no email is open.
+- Above the list, while any is ticked: how many, a box that ticks every email shown or none, the natural next steps of the box shown as buttons, every other step in a "…" menu, and **Set**, which gives every attribute's values, or none, to all of them. The reading pane says the same while no email is open.
 - When every email shown is ticked and the list holds more, I can select all of them: the server is then told the list (its box or board, and what is searched), never each email.
-- A replied email stays where it is. A value set so is mine, as when set on one email. Only emails I may see are touched.
+- A replied email stays where it is unless a step is chosen for it. A value set so is mine, as when set on one email. Only emails I may see are touched.
 
 ## D. Writing and sending a reply
 
@@ -328,7 +329,8 @@ How the screens are designed and built is in [the design document](4-design.md).
 
 - Send asks for confirmation, naming the mailbox it is sent from and the recipients.
 - The reply goes out as HTML with a plain-text alternative, both quoting the original, attached to the original thread.
-- The email moves to **Replied**; over IMAP it is flagged answered in the mailbox.
+- The thread then stands where the rule of the organisation says once a reply is recorded: by default in **Replied**. Over IMAP the original is flagged answered in the mailbox.
+- Beside Send, a "…" menu sends and marks the thread as I choose, to any step but replied (*Send and mark as…*).
 
 ### US-37 — Save as a draft in my mailbox
 **As** a member, **I want** to file the reply in my mailbox's Drafts folder instead of sending it, **so that** I can finish it in my usual mail client.

@@ -13,7 +13,7 @@ Decider = String(d | d == 'nobody' || d == 'elo')
 ValueColor = String(c | contains(['grey', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'sky', 'teal', 'brown'], c))
 
 # A value of an attribute, by its key. Of a choice, with its colour; a member has none.
-AttributeValue = { key: String, label: String, color :? ValueColor }
+AttributeValue = { key: String, label: String, color :? ValueColor, replyable :? Bool, moves :? [{ to: String, label: String }] }
 
 # An attribute of the organisation, as a member is told it. `system` is the one
 # every organisation starts with and cannot remove.

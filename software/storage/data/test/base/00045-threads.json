@@ -11,7 +11,7 @@
     "id": 1002,
     "account_id": 1001,
     "key": "m:<1-quick-question-about-your-availability-i@whitfield.example>",
-    "status": "todo",
+    "status": "sort",
     "triage_source": "none",
     "triage_reason": ""
   },
@@ -19,7 +19,7 @@
     "id": 1003,
     "account_id": 1001,
     "key": "m:<2-contrat-de-prestation-deux-remarques@renard-avocats.example>",
-    "status": "todo",
+    "status": "sort",
     "triage_source": "none",
     "triage_reason": ""
   },
@@ -35,7 +35,7 @@
     "id": 1005,
     "account_id": 1001,
     "key": "m:<4-could-we-move-our-call-to-next-week-@costa-studio.example>",
-    "status": "todo",
+    "status": "sort",
     "triage_source": "none",
     "triage_reason": ""
   },
@@ -51,7 +51,7 @@
     "id": 1007,
     "account_id": 1001,
     "key": "m:<6-panne-du-tableau-de-bord-depuis-ce-matin@morel-industrie.example>",
-    "status": "todo",
+    "status": "sort",
     "triage_source": "none",
     "triage_reason": ""
   },
@@ -59,7 +59,7 @@
     "id": 1008,
     "account_id": 1001,
     "key": "m:<7-pricing-for-ten-more-seats@brightlane.example>",
-    "status": "todo",
+    "status": "sort",
     "triage_source": "none",
     "triage_reason": ""
   },
@@ -75,7 +75,7 @@
     "id": 1010,
     "account_id": 1001,
     "key": "m:<9-facture-2026-104-toujours-impay-e-@becker-partner.example>",
-    "status": "todo",
+    "status": "sort",
     "triage_source": "none",
     "triage_reason": ""
   },
@@ -83,7 +83,7 @@
     "id": 1011,
     "account_id": 1001,
     "key": "m:<10-merci-pour-hier@dubois-freres.example>",
-    "status": "todo",
+    "status": "sort",
     "triage_source": "none",
     "triage_reason": ""
   },
@@ -99,7 +99,7 @@
     "id": 1013,
     "account_id": 1001,
     "key": "m:<12-report-de-notre-rendez-vous-de-jeudi@leroy-conseil.example>",
-    "status": "todo",
+    "status": "sort",
     "triage_source": "none",
     "triage_reason": ""
   },
@@ -108,8 +108,8 @@
     "account_id": 1001,
     "key": "m:<15-devis-pour-une-formation-de-deux-jours@atelier-vidal.example>",
     "status": "sent",
-    "triage_source": "none",
-    "triage_reason": ""
+    "triage_source": "rule",
+    "triage_reason": "code:triage.replied"
   },
   {
     "id": 1015,
@@ -120,15 +120,15 @@
     "triage_reason": "code:triage.automatedAddress"
   },
   {
-    "id": 1017,
+    "id": 1016,
     "account_id": 1001,
     "key": "m:<16-the-export-shows-an-error-since-monday@lakeside.example>",
     "status": "sent",
-    "triage_source": "none",
-    "triage_reason": ""
+    "triage_source": "rule",
+    "triage_reason": "code:triage.replied"
   },
   {
-    "id": 1018,
+    "id": 1017,
     "account_id": 1001,
     "key": "m:<18-ten-things-to-read-this-week@news.example>",
     "status": "none",
@@ -136,7 +136,7 @@
     "triage_reason": "code:triage.automatedAddress"
   },
   {
-    "id": 1019,
+    "id": 1018,
     "account_id": 1001,
     "key": "m:<19-signed-quote-needed-before-friday@northwind.example>",
     "status": "ignored",

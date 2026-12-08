@@ -125,8 +125,8 @@ examples:
     then: 200
     and:
       - it is decided by this rule: output.decidedBy == 'elo' && output.elo == input.elo && myOrganization.skipAutomated
-      - "To handle is red and Ignored blue; No reply needed, given pink, and Replied, given none, keep theirs": >-
-          map(output.values, v ~> v.color) == ['red', 'grey', 'green', 'blue']
+      - "To sort is red, Solved is blue; To reply keeps its purple, since pink is no colour we know; Replied and Ignored keep theirs": >-
+          map(output.values, v ~> v.color) == ['red', 'purple', 'green', 'blue', 'grey']
 
   - when: an administrator gives "Stands in" another name, another kind and other values
     given: test/base, as admin
@@ -134,11 +134,7 @@ examples:
     then: 200
     and:
       - only the colours given at the first two places are taken: >-
-          output.name == 'Stands in' && output.kind == 'choice'
-          && output.values == [
-            {key: 'todo', label: 'To handle', color: 'yellow'}, {key: 'none', label: 'No reply needed', color: 'yellow'},
-            {key: 'sent', label: 'Replied', color: 'green'}, {key: 'ignored', label: 'Ignored', color: 'grey'}
-          ]
+          map(output.values, v ~> v.color) == ['yellow', 'yellow', 'green', 'grey', 'grey']
 
   - when: the administrator of Bureau Sud leaves its own "Stands in" to nobody
     given: test/base, as outsider

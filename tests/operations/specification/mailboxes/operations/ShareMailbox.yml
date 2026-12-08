@@ -26,7 +26,7 @@ ReqPost:
       let b = old.mailbox(input.id), a = mailbox(input.id)
       in a.kind == b.kind && a.email == b.email && a.displayName == b.displayName
         && sameWatch(a, b)
-        && a.lastSyncAt == b.lastSyncAt && a.lastError == b.lastError && a.todo == b.todo
+        && a.lastSyncAt == b.lastSyncAt && a.lastError == b.lastError
         && boxes == old.boxes
         && map(emails, e ~> merge(e, {shared: true})) == map(old.emails, e ~> merge(e, {shared: true}))
   - (+) its credentials are unchanged, and nothing kept of an email changes, for anybody: >-

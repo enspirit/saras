@@ -54,6 +54,14 @@ Organisations work differently. Some sort first and reply later; some work a thr
 - **The labels of the starting workflows** are translated in each reader's language; the values an organisation adds or renames are its own text.
 - **Who may change the workflow**: an administrator, as for every attribute.
 
+## As built
+
+- **The steps are the keys** of the values of "Stands in": `todo`, `none`, `sent`, `ignored`. The server keeps the key of the step a thread stands in (migration 0020); nothing translates it any more.
+- **The rule sees the thread**: its step, whether a member replied since its newest email, and its message count. A fetched email is judged as an arrival, so it is never a reply.
+- **A reply goes through the rule**: once a reply is recorded (sent, or filed as a draft), the rule of "Stands in" is applied to its thread, and the thread stands where the rule says. The default rule has a first branch for it. A rule that says nothing, or fails, leaves the thread where it stood.
+- **Each step names its natural next steps** (`next`): they are the buttons of the reading pane and, for one box, of the selection bar. Every other step is in a "…" menu. *Send and mark as…* is one of those menus, beside Send.
+- **Not yet:** the steps and their next steps are the default ones for every organisation. An organisation cannot define its own steps yet, nor edit their next steps, and the correction routes still take the keys of the default steps. This is the next part of step 3, with the presets of step 6.
+
 ## What would reverse it
 
 - Members who need the same thread to be solved for them and open for someone else: then the state is per member for a personal mailbox, which the thread model allows; for a shared one it stays one value.

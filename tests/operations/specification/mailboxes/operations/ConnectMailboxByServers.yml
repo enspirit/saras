@@ -58,7 +58,7 @@ ReqPost:
   - (x) nothing is fetched yet: >-
       let made = mailbox(output.id)
       in emails == old.emails
-        && made != null && made.lastSyncAt == null && made.lastError == null && made.todo == 0
+        && made != null && made.lastSyncAt == null && made.lastError == null
   - (+) the address is connected once on the installation - whoever held it no longer does: >-
       !connectedOutOfSight(lower(trim(input.email)))
 

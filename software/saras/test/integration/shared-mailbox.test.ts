@@ -23,7 +23,7 @@ before(async () => {
 });
 after(() => stack.stop());
 
-const subjects = async (as: ApiClient, box = 'todo'): Promise<string[]> => (await as('GET', `/emails?box=${box}`)).body.emails.map((e: { subject: string }) => e.subject);
+const subjects = async (as: ApiClient, box = 'sort'): Promise<string[]> => (await as('GET', `/emails?box=${box}`)).body.emails.map((e: { subject: string }) => e.subject);
 
 let sharedId: number;
 let quote: { id: number };
@@ -59,12 +59,12 @@ test('a shared mailbox is there for every member, and managed by administrators 
   assert.deepEqual(await subjects(alice), expected);
   assert.deepEqual(await subjects(bruno), expected);
   assert.deepEqual(await subjects(chloe), expected, 'including someone who joined before it was connected');
-  const listed = (await bruno('GET', '/emails?box=todo')).body;
-  assert.deepEqual([listed.emails[0].mailbox, listed.emails[0].shared, listed.counts.todo], ['me@corp.example', true, 3]);
+  const listed = (await bruno('GET', '/emails?box=sort')).body;
+  assert.deepEqual([listed.emails[0].mailbox, listed.emails[0].shared, listed.counts.sort], ['me@corp.example', true, 3]);
 });
 
 test('a member replies from the shared mailbox; everyone sees it done, and by whom', async () => {
-  const todo = (await bruno('GET', '/emails?box=todo')).body.emails;
+  const todo = (await bruno('GET', '/emails?box=sort')).body.emails;
   quote = todo.find((e: { subject: string }) => e.subject.startsWith('Demande de devis'));
   const [prompt] = (await bruno('GET', '/prompts')).body;
   const draft = (await bruno('POST', `/emails/${quote.id}/assist`, { action: 'prompt', promptId: prompt.id })).body;
@@ -85,7 +85,7 @@ test('a member replies from the shared mailbox; everyone sees it done, and by wh
 
 test('a correction steers its author only; the administrators see them all', async () => {
   const [prompt] = (await alice('GET', '/prompts')).body;
-  const [next] = (await chloe('GET', '/emails?box=todo')).body.emails;
+  const [next] = (await chloe('GET', '/emails?box=sort')).body.emails;
   const system = async (as: ApiClient): Promise<string> => {
     await as('POST', `/emails/${next.id}/assist`, { action: 'prompt', promptId: prompt.id });
     return stack.llmRequests.at(-1)!.body.messages[0]!.content;

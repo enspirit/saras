@@ -75,9 +75,9 @@ examples:
     input: { key: "1001", selection: { all: {} }, value: "3" }
     then: 200
     and:
-      - they are the eight emails to handle: >-
+      - they are the eight emails to sort: >-
           output.changed == 8
-          && valuedAs(emailsTold, '1001', {value: '3', source: 'user'}) == standing(emailsTold, 'todo')
+          && valuedAs(emailsTold, '1001', {value: '3', source: 'user'}) == standing(emailsTold, 'sort')
 
   - when: a member gives a priority to all the emails of a shared board
     given: test/base, as member

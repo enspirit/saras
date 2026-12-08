@@ -26,7 +26,7 @@ ReqPost:
   - (+) no other email is kept, for anybody: count(db.emails) == count(old.db.emails) + output.fetched
   - (x) each where the rules put it - to handle, unless one sets it aside, or its proposal was filed as a draft: >-
       all(emailsTold, e ~> old.seesEmail(e.id)
-        || (e.status == 'todo' && e.triageSource == 'none')
+        || (e.status == 'sort' && e.triageSource == 'none')
         || (e.status != 'todo' && e.status != 'sent' && e.triageSource == 'rule')
         || (e.status == 'sent' && e.replyMode == null)
         || e.replyMode == 'draft')
@@ -39,8 +39,6 @@ ReqPost:
   - (x) when it was fetched is kept: >-
       mailbox(input.id).lastSyncAt != null
       && mailbox(input.id).lastSyncAt != old.mailbox(input.id).lastSyncAt
-  - (x) the mailbox says how many of its emails are to handle: >-
-      mailbox(input.id).todo == count(standing(emailsOf(mailbox(input.id).email), 'todo'))
   - (x) nothing else of the mailbox changes: >-
       let b = old.mailbox(input.id), a = mailbox(input.id)
       in a.kind == b.kind && a.email == b.email && a.displayName == b.displayName && a.shared == b.shared && a.canManage == b.canManage

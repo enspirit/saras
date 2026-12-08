@@ -14,7 +14,7 @@ let topic: string;
 let first: number;
 let quotes: number;
 const suggestedFor = async (): Promise<Record<string, number | null>> => {
-  const emails = (await alice('GET', '/emails?box=todo')).body.emails as { id: number; subject: string }[];
+  const emails = (await alice('GET', '/emails?box=sort')).body.emails as { id: number; subject: string }[];
   const suggested: Record<string, number | null> = {};
   for (const email of emails) suggested[email.subject] = (await alice('GET', `/emails/${email.id}`)).body.suggestedPromptId;
   return suggested;
@@ -36,7 +36,7 @@ test('once sorted by its rule, an email is offered the prompt that suits its att
 });
 
 test('changing what a prompt suits changes what is offered, at once', async () => {
-  assert.equal((await alice('PUT', `/prompts/${quotes}`, { name: 'Quotes', systemPrompt: 'You answer requests for quotes.', affinity: { [topic]: ['2'], status: ['todo'] } })).status, 200);
+  assert.equal((await alice('PUT', `/prompts/${quotes}`, { name: 'Quotes', systemPrompt: 'You answer requests for quotes.', affinity: { [topic]: ['2'], status: ['sort'] } })).status, 200);
   assert.deepEqual(await suggestedFor(), { 'Demande de devis pour 20 licences': null, 'Merci pour hier': null, 'Report de notre rendez-vous': quotes });
 });
 
@@ -44,7 +44,7 @@ test('proposals written at fetch use the prompt that suits each email, else the 
   assert.equal((await alice('PUT', '/organization', { writing: 'draft' })).status, 200);
   const [mailbox] = (await alice('GET', '/mailboxes')).body;
   await alice('POST', `/mailboxes/${mailbox.id}/fetch`);
-  const emails = (await alice('GET', '/emails?box=todo')).body.emails as { id: number; subject: string }[];
+  const emails = (await alice('GET', '/emails?box=sort')).body.emails as { id: number; subject: string }[];
   const used: Record<string, number> = {};
   for (const email of emails) used[email.subject] = (await alice('GET', `/emails/${email.id}`)).body.proposal.promptId;
   assert.deepEqual(used, { 'Demande de devis pour 20 licences': first, 'Merci pour hier': first, 'Report de notre rendez-vous': quotes });

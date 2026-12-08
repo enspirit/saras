@@ -25,6 +25,10 @@ export interface AttributeValue {
   label: string;
   /** The colour it is shown in; a member has none. */
   color?: ValueColor;
+  /** Whether a reply can be written while a thread stands here: "Stands in" only (the workflow of decision 0041). */
+  replyable?: boolean;
+  /** The moves a member makes from here, as buttons: where each leads, and the translation key of what the button says. */
+  moves?: { to: string; label: string }[];
 }
 
 /** A value of a choice as an administrator gives it. */

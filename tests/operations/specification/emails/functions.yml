@@ -24,10 +24,10 @@
 
 - name: statusOfBox(box)
   description: >-
-    Where the emails of a box stand: `todo`, `none`, `sent` or `ignored`, and
-    those to handle for a box that is none of these.
+    Where the emails of a box stand: `sort`, `todo`, `none`, `sent` or `ignored`,
+    those to sort for a box that is none of these.
   formaldef: >-
-    if box == 'none' then 'none' else if box == 'sent' then 'sent' else if box == 'ignored' then 'ignored' else 'todo'
+    if box == 'todo' then 'todo' else if box == 'none' then 'none' else if box == 'sent' then 'sent' else if box == 'ignored' then 'ignored' else 'sort'
 
 - name: ofBox(these, box)
   description: >-

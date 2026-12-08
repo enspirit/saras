@@ -36,7 +36,7 @@ test('the key of the organisation replaces the server key and is stored encrypte
   await me('PUT', '/organization', { openrouterKey: 'sk-or-personal' });
   const key = (await stack.db.one<{ k: string }>('SELECT openrouter_key_enc AS k FROM organizations WHERE openrouter_key_enc IS NOT NULL'))?.k ?? '';
   assert.ok(key.length > 20 && !key.includes('sk-or-personal'));
-  const none = (await me('GET', '/emails?box=todo')).body.emails;
+  const none = (await me('GET', '/emails?box=sort')).body.emails;
   await me('POST', `/emails/${none[0].id}/assist`, { action: 'prompt', promptId });
   assert.equal(lastOf(stack.llmRequests).authorization, 'Bearer sk-or-personal');
 });

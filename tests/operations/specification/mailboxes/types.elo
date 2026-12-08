@@ -19,8 +19,7 @@ Mailbox = {
   fetchDays: Int,
   unreadOnly: Bool,
   lastSyncAt: String|Null,
-  lastError: MailboxProblem|Null,
-  todo: Int
+  lastError: MailboxProblem|Null
 }
 
 # The mailboxes a member may use.

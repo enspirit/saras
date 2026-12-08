@@ -47,12 +47,12 @@ examples:
 
   - when: a box is asked for, as where an email stands
     given: test/base, as member
-    input: { filter: { attributes: { status: [todo] } } }
+    input: { filter: { attributes: { status: [sort] } } }
     then: 200
     and:
-      - the emails to handle: >-
-          output.count == old.boxesTold.todo && output.count == 8
-          && notStanding(output.emails, 'todo') == []
+      - the emails to sort and to reply: >-
+          output.count == old.boxesTold.sort && output.count == 8
+          && all(output.emails, e ~> e.status == 'sort' || e.status == 'todo')
 
   - when: two boxes are asked for
     given: test/base, as admin
@@ -100,7 +100,7 @@ examples:
 
   - when: a condition says what an email must not be
     given: test/base, as admin
-    input: { filter: { attributes: { status: [todo] }, except: { attributes: { "1002": ["1", "2"] } } } }
+    input: { filter: { attributes: { status: [sort, todo] }, except: { attributes: { "1002": ["1", "2"] } } } }
     then: 200
     and:
       - the six emails to handle without one of these values, those without a Topic included, of which the five most recent are told: >-

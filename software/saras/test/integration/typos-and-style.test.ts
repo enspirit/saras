@@ -16,7 +16,7 @@ before(async () => {
   stack = await startStack();
   assert.equal((await signUp(me, 'bob@corp.example')).status, 201);
   await connectInbox(me, stack.imapAccount);
-  [email] = (await me('GET', '/emails?box=todo')).body.emails;
+  [email] = (await me('GET', '/emails?box=sort')).body.emails;
 });
 after(() => stack.stop());
 

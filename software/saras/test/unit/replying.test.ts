@@ -13,13 +13,14 @@ const reply = { status: 'todo' as EmailStatus, inFlight: false, html: '<p>Hello<
 test('a reply may be handed over when it has a text, a recipient, valid addresses, and the email is not replied', () => {
   const cases: [string, Partial<typeof reply>, string][] = [
     ['all clauses hold', {}, 'ok'],
-    ['set aside', { status: 'none' }, 'ok'],
-    ['ignored', { status: 'ignored' }, 'ok'],
+    ['to sort', { status: 'sort' }, 'ok'],
+    ['set aside: no reply can be written from it', { status: 'none' }, 'conflict: emails.notReplyable'],
+    ['ignored: no reply can be written from it', { status: 'ignored' }, 'conflict: emails.notReplyable'],
     ['ReqPre: not empty', { html: '<p> </p>' }, 'invalid: reply.empty'],
     ['ReqPre: a recipient', { to: [] }, 'invalid: reply.noRecipient'],
     ['ReqPre: every address valid (to)', { to: ['claire'] }, 'invalid: reply.invalidAddress'],
     ['ReqPre: every address valid (cc)', { cc: ['paul@'] }, 'invalid: reply.invalidAddress'],
-    ['DomPre: not replied', { status: 'sent' }, 'conflict: emails.alreadyHandled'],
+    ['replied: no reply can be written from it, the thread is moved back first', { status: 'sent' }, 'conflict: emails.notReplyable'],
     ['DomPre: none on its way', { inFlight: true }, 'conflict: emails.alreadyHandled'],
     ['the request is judged before the state: an empty reply to a replied email is empty', { status: 'sent', html: '' }, 'invalid: reply.empty'],
   ];

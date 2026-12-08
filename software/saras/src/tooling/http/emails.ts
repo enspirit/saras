@@ -6,10 +6,9 @@ import { readEmailAsWritten } from '../../domain/emails/read-email-as-written.ts
 import { readEmail } from '../../domain/emails/read-email.ts';
 import { run } from '../../domain/operation.ts';
 import { Refusal } from '../../domain/refusal.ts';
-import { ignoreEmail } from '../../domain/sorting/ignore-email.ts';
-import { markNoReplyNeeded } from '../../domain/sorting/mark-no-reply-needed.ts';
-import { moveBackToHandle } from '../../domain/sorting/move-back-to-handle.ts';
-import { correctSortingOfSelection } from '../../domain/sorting/correct-sorting-of-selection.ts';
+import { moveEmail } from '../../domain/sorting/move-email.ts';
+import { isStep } from '../../../shared/workflow.ts';
+import { bulkMoveEmail } from '../../domain/sorting/bulk-move-email.ts';
 import { emailFor } from '../../domain/emails/state/emails.ts';
 import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
@@ -44,22 +43,19 @@ const file: Handle = async ({ world }, req, res) => {
   res.set('content-disposition', `${shown ? 'inline' : 'attachment'}; ${named(name)}`).type(shown ? kind : 'application/octet-stream').send(content);
 };
 
-/** The status asked for says which of the three corrections it is. */
-const CORRECTIONS = { none: markNoReplyNeeded, ignored: ignoreEmail, todo: moveBackToHandle };
-
 const correctSorting: Handle = async ({ world }, req, res) => {
-  const correct = CORRECTIONS[String(req.body.status) as keyof typeof CORRECTIONS];
-  if (!correct) {
+  const status = String(req.body.status);
+  if (!isStep(status)) {
     // An email one may not see is not found, whatever else is wrong with the request.
     await emailFor(world.db, actorOf(req), req.params.id);
     throw new Refusal('invalid', 'emails.invalidStatus');
   }
-  await run(world, correct, actorOf(req), req.params.id);
+  await run(world, moveEmail, actorOf(req), req.params.id, status);
   done(res);
 };
 
 /** Several emails at once: which, in the body (ticked, or all of a view), never in the address. */
-const correctSelection: Handle = async ({ world }, req, res) => void res.json(await run(world, correctSortingOfSelection, actorOf(req), req.body.selection, req.body.status));
+const correctSelection: Handle = async ({ world }, req, res) => void res.json(await run(world, bulkMoveEmail, actorOf(req), req.body.selection, req.body.status));
 
 export const EMAILS: Route[] = [
   { method: 'get', path: '/emails', handle: box },

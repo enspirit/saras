@@ -13,9 +13,9 @@ ReqPost:
       first(output).key == 'status'
       && count(filter(output, a ~> a.system)) == 1
       && all(output, a ~> a.system == (a.key == 'status'))
-  - '(x) "Stands in" has its fixed name and its four values': >-
+  - '(x) "Stands in" has its fixed name and its five values': >-
       first(output).name == 'Stands in' && first(output).kind == 'choice'
-      && keys(first(output).values) == ['todo', 'none', 'sent', 'ignored']
+      && keys(first(output).values) == ['sort', 'todo', 'sent', 'none', 'ignored']
   - (x) whether its rule decides "Stands in" is the organisation's setting: >-
       (first(output).decidedBy == 'elo') == old.myOrganization.skipAutomated
   - '(x) "Stands in" always tells a rule: the one kept for it, the automated-mail rule by default': "!isBlank(first(output).elo)"
@@ -32,6 +32,8 @@ examples:
     then: 200
     and:
       - they are Stands in, Priority, Topic and Who: keys(output) == ['status', '1001', '1002', '1003']
+      - each step of Stands in names the steps a member most often moves it to, which are offered as buttons: >-
+          map(withKey(output, 'status').values, v ~> map(v.moves, m ~> m.to)) == [['todo', 'none', 'ignored'], ['none'], ['todo', 'none'], ['todo', 'sent'], ['sort']]
       - the priority is a choice set by hand, each value with its colour: >-
           withKey(output, '1001') == {
             key: '1001', name: 'Priority', kind: 'choice', decidedBy: 'nobody', elo: '', system: false,
@@ -45,8 +47,8 @@ examples:
           withKey(output, '1003').values == [
             {key: '1001', label: 'ada@atelier.example'}, {key: '1002', label: 'ines@atelier.example'}, {key: '1003', label: 'milo@atelier.example'}
           ]
-      - the values of "Stands in" are in the colours they start with: >-
-          map(first(output).values, v ~> v.color) == ['purple', 'grey', 'green', 'grey']
+      - the values of "Stands in" are in the colours they start with, the step to sort first: >-
+          map(first(output).values, v ~> v.color) == ['blue', 'purple', 'green', 'grey', 'grey']
 
   - when: an administrator of Atelier Nord asks
     given: test/base, as admin

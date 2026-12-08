@@ -41,7 +41,7 @@ let mailbox: number;
 test('by default nothing is written at fetch: proposals are on demand', async () => {
   mailbox = await start(alice, 'alice@acme.example');
   assert.equal((await alice('GET', '/me')).body.organization.writing, 'none');
-  const todo = await box(alice, 'todo');
+  const todo = await box(alice, 'sort');
   assert.equal(todo.length, 3);
   assert.equal(proposals().length, 0);
   assert.equal((await alice('GET', `/emails/${todo[0]!.id}`)).body.proposal, null);
@@ -51,14 +51,14 @@ test('"draft" prepares a proposal for each email to handle, to review in the app
   // Chosen after the first fetch: what that one brought in is prepared at the next.
   assert.equal((await alice('PUT', '/organization', { writing: 'draft' })).status, 200);
   await alice('POST', `/mailboxes/${mailbox}/fetch`);
-  const todo = await box(alice, 'todo');
+  const todo = await box(alice, 'sort');
   assert.deepEqual(todo.map((e) => e.subject).sort(), ['Demande de devis pour 20 licences', 'Merci pour hier', 'Report de notre rendez-vous'], 'the newsletter, set aside by rule, gets none');
   assert.equal(proposals().length, 3);
   for (const email of todo) {
     const { proposal: draft, status } = (await alice('GET', `/emails/${email.id}`)).body;
     assert.equal(draft.action, 'prompt');
     assert.match(draft.html, /Voici notre proposition/);
-    assert.equal(status, 'todo', 'it still waits for its reader');
+    assert.equal(status, 'sort', 'it still waits for its reader');
   }
   // A later fetch does not write them again.
   await alice('POST', `/mailboxes/${mailbox}/fetch`);
@@ -77,7 +77,7 @@ test('what a rule set aside never reaches the LLM, and what does is sent under t
 
 test('"mailbox" also files each proposal in the drafts of the mailbox; nothing is sent', async () => {
   await start(zoe, 'zoe@other.example', { writing: 'mailbox' }, 'drafts@other.example');
-  assert.deepEqual(await box(zoe, 'todo'), []);
+  assert.deepEqual(await box(zoe, 'sort'), []);
   const replied = await box(zoe, 'sent');
   assert.equal(replied.length, 3, 'every email the rules leave to handle gets its proposal');
   assert.ok(replied.every((e) => e.replyMode === 'draft'));

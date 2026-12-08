@@ -4,9 +4,9 @@
     "org_id": 1001,
     "email": "nora@atelier.example",
     "role": "user",
-    "token_hash": "681a34055334f80d140448240c7c02f7b143eb6ac6ad3f4e062f9e9edf7b3ea3",
+    "token_hash": "13e10810a130e04e871bb24f75453f52343ecb9247ac070cc9a93a5e19718f24",
     "created_by": 1001,
-    "expires_at": "2026-12-15 18:36:46 +0000",
-    "created_at": "2026-12-08 18:36:46 +0000"
+    "expires_at": "2026-12-15 20:11:05 +0000",
+    "created_at": "2026-12-08 20:11:05 +0000"
   }
 ]

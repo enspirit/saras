@@ -10,7 +10,8 @@ output: HandedOver
 # board counts of the emails changes with them.
 
 DomPre:
-  - (x) the email is not replied
+  - (x) the email does not stand where a reply cannot be written, which the workflow says: >-
+      !stands(input.id, 'none') && !stands(input.id, 'ignored') && !stands(input.id, 'sent')
 DomPost:
   - (x) the email is replied, as a draft: stands(input.id, 'sent') && repliedAs(input.id, 'draft')
 ReqPre:
@@ -37,29 +38,19 @@ ReqPost:
   - (x) another organisation is told nothing of it
 
 examples:
-  - when: a member files a reply to an email to handle
+  - when: a member files a reply to an email to sort
     given: test/base, as member
     input: { id: 1003, html: "<p>Bien reçu, nous regardons vos deux remarques.</p>", to: [olivier@renard-avocats.example], cc: [] }
     then: 200
     and:
-      - it was to handle: old.stands(1003, 'todo')
+      - it was to sort: old.stands(1003, 'sort')
       - it is told handed over, and not edited: output.ok && !output.wasEdited
       - the boxes count it among the replied: >-
-          boxes == merge(old.boxes, {todo: old.boxes.todo - 1, sent: old.boxes.sent + 1})
+          boxes == merge(old.boxes, {sort: old.boxes.sort - 1, sent: old.boxes.sent + 1})
       - a colleague sees it replied as a draft: seenBy.admin.emailsTold == emailsTold
 
   # Why the question and the payment are one thread: the question answers the payment by In-Reply-To alone, with no References, as many
   # mail clients send a reply. Replying to the question therefore replies to the thread, and the payment is replied with it.
-  - when: an administrator files a reply, with somebody in copy, to an email a member said needs no reply, which answers the payment by In-Reply-To alone
-    given: test/base, as coadmin
-    input: { id: 1018, html: "<p>Line 3 bills the two extra days.</p>", to: [accounts@northwind.example], cc: [claire@northwind.example] }
-    then: 200
-    and:
-      - it needed no reply, as a member's verdict: old.sorted(1018, 'none', 'user')
-      - the boxes count it among the replied, and the payment of its thread with it: >-
-          boxes == merge(old.boxes, {none: old.boxes.none - 2, sent: old.boxes.sent + 2})
-      - the payment stands replied, though no reply was sent to it: stands(1001, 'sent') && old.stands(1001, 'none')
-
   - when: a member gives a reason for a change, and a proposal the email does not have
     given: test/base, as member
     input: { id: 1007, html: "<p>Nous regardons cela ce matin.</p>", to: [julien@morel-industrie.example], proposalId: 4242, changeReason: Plus court }
@@ -72,16 +63,16 @@ examples:
 
 counterexamples:
   - when: the email was replied
-    for: the email is not replied
+    for: the email does not stand where a reply cannot be written, which the workflow says
     given: test/base, as member
     input: { id: 1017, html: "<p>Once more.</p>", to: [idris@lakeside.example], cc: [] }
-    then: 409 emails.alreadyHandled
+    then: 409 emails.notReplyable
 
   - when: a reply to the email was already filed as a draft
-    for: the email is not replied
+    for: the email does not stand where a reply cannot be written, which the workflow says
     given: test/base, as member
     input: { id: 1016, html: "<p>Voici le devis.</p>", to: [tomas@atelier-vidal.example], cc: [] }
-    then: 409 emails.alreadyHandled
+    then: 409 emails.notReplyable
 
   - when: no email has this number
     for: the requester may use its mailbox
@@ -106,3 +97,9 @@ counterexamples:
     given: test/base, as member
     input: { id: 1003, html: "<p>Bien reçu.</p>", to: [olivier@renard-avocats.example, "olivier renard"], cc: [] }
     then: 400 reply.invalidAddress
+
+  - when: an administrator files a reply to an email a member said needs no reply, which answers the payment by In-Reply-To alone, the thread being Solved so no reply is written
+    for: the email does not stand where a reply cannot be written, which the workflow says
+    given: test/base, as coadmin
+    input: { id: 1018, html: "<p>Line 3 bills the two extra days.</p>", to: [accounts@northwind.example], cc: [claire@northwind.example] }
+    then: 409 emails.notReplyable

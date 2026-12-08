@@ -58,7 +58,7 @@ test('a mailbox that does not let us in: the request, the server asked and its a
 test('a mailbox connected, fetched and replied from: each server signed in at, each step timed', async () => {
   const logged = await during(async () => {
     const id = await connectInbox(me, stack.imapAccount);
-    const [email] = (await me('GET', '/emails?box=todo')).body.emails;
+    const [email] = (await me('GET', '/emails?box=sort')).body.emails;
     assert.equal((await me('POST', `/emails/${email.id}/send`, { html: '<p>REPONSE-SECRETE</p>', to: ['claire@client.example'] })).status, 200);
     assert.equal(stack.outbox.length, 1);
     return id;
