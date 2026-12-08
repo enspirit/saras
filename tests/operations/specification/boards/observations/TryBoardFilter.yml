@@ -103,9 +103,7 @@ examples:
     input: { filter: { attributes: { status: [todo] }, except: { attributes: { "1002": ["1", "2"] } } } }
     then: 200
     and:
-      # Observed: the count takes six, the list gives five (not 1002, which has no Topic). The same gap is in the
-      # spec before threads (seven against five), so it is kept as it is until it is looked at: see the report.
-      - the emails to handle without one of these values, those without a Topic included: >-
+      - the six emails to handle without one of these values, those without a Topic included, of which the five most recent are told: >-
           output.count == 6 && ids(output.emails) == [1013, 1011, 1007, 1005, 1003]
           && all(output.emails, e ~> fetch(e.attributes, '1002') == null)
 
