@@ -12,6 +12,8 @@ The directory says what a thing is for; [`doc/3-architecture.md`](doc/3-architec
 | [`software/storage/`](software/storage/) | The seeds: the datasets the stack's database is put into, loaded by `dbagent`. |
 | [`world/mailbox/`](world/mailbox/) | A member's mailbox, as the stack meets it: sample emails, and replies that go nowhere. |
 | [`world/fakesmtp/`](world/fakesmtp/) | The outgoing mail server of the stack: it delivers nothing, and shows what it was given. |
+| [`world/llm/`](world/llm/) | The language model of the stack: a stand-in for OpenRouter, which answers deterministically. |
+| [`world/mailhost/`](world/mailhost/) | A mail host of the stack: a stand-in for Google, where a member signs in to connect a mailbox. |
 | [`world/local/`](world/local/) | The stack under the suites as processes of this machine: the operations suite without Docker. |
 | [`world/chart/`](world/chart/) | The Helm chart: saras on Kubernetes, for an operator. Nothing of the stack. |
 | [`tests/operations/`](tests/operations/) | The black-box specification of the operations, clause by clause, run through the front door of a stack. What reads and runs it is [opspicy](https://github.com/enspirit/opspicy), a project of its own, taken as the image [`.env.commons`](.env.commons) names. |
@@ -51,12 +53,13 @@ In `software/saras`, each task is the npm script of the same name (`npm test`, `
 | `postgres` | The database | `localhost:7254`, user and database `saras` |
 | `storage` | `dbagent`, for the seeds and the pages of the schema | — |
 | `mailbox` | The mailbox of sample emails, in the network of `saras` | — (`emb logs mailbox` shows what it was given to send) |
+| `mailhost` | The stand-in of Google, in the network of `saras`: a mailbox is connected by a sign-in there without anybody signing in ([`world/mailhost`](world/mailhost/)) | — |
 | `fakesmtp` | Where saras's own mail goes (the link of a lost password) | http://localhost:7210 |
 | `operations` | The black-box specification, its explorer, and the suite: the database is disposable here, so every case may empty it | http://localhost:7280 (the explorer, with its runs; `emb run test:operations` runs the suite from the terminal) |
 
 The ports are saras's own, so that the stack starts beside another project's: **72, then the two digits the usual port starts with** (3000 is 7230, 5432 is 7254, 1080 is 7210). They are numbered in [`.env.commons`](.env.commons), and `SARAS_PORT=3000 emb up` takes another for once ([decision 0018](doc/decisions/0018-the-stack-takes-the-ports-72xx-of-a-laptop.md)).
 
-It is a **mocked world**, and needs no `.env`: the server is given what [`software/saras/env/devel.env`](software/saras/env/devel.env) says, development values only: a stand-in LLM ([`world/llm`](world/llm/)), a fake mail server, a disposable database. The real secrets, the real LLM and the real mail are the QA stack's, below ([decision 0028](doc/decisions/0028-the-development-stack-is-a-mocked-world-and-qa-is-the-real-one.md)).
+It is a **mocked world**, and needs no `.env`: the server is given what [`software/saras/env/devel.env`](software/saras/env/devel.env) says, development values only: a stand-in LLM ([`world/llm`](world/llm/)), a stand-in of Google ([`world/mailhost`](world/mailhost/)), a fake mail server, a disposable database. The real secrets, the real LLM and the real mail are the QA stack's, below ([decision 0028](doc/decisions/0028-the-development-stack-is-a-mocked-world-and-qa-is-the-real-one.md)).
 
 Four compose files, three stacks: `docker-compose.base.yml` says what each service is; `devel` is the mocked world, with ports and mounts, and the operations suite; `qa` is the real world, with `.env` and a database of its own, and no suite; `test` is what CI runs, with no published port and no secret. To run the operations suite on a stack that is not the development one, and to try something without touching the development database, run the test stack beside the first:
 
@@ -107,7 +110,7 @@ Several servers on one database: `ROLES` says what a process takes on (`migrate`
 | repository | Links, import boundaries | `tests/harness/` | `emb run lint` |
 | chart | What the Helm chart renders and refuses, and that it knows every variable of `env/base.env` | `world/chart/` | `emb run lint`, `emb run test` |
 
-Green means `emb run lint` clean and `emb run test` passing; and, for what touches the stack, the suites that need it. GitHub Actions runs all of it on every push, without any secret (`.github/workflows/test.yml`). Once it is green on `main` or on a version tag, a last job publishes the image with `emb run publish`: the only one that reads a secret, the Docker Hub login ([decision 0006](doc/decisions/0006-the-image-is-published-on-docker-hub.md)).
+Green means `emb run lint` clean and `emb run test` passing; and, for what touches the stack, the suites that need it. GitHub Actions runs it without any secret (`.github/workflows/test.yml`): on a pull request, lint, the tests and the operations on [a stack of processes](world/local/); on `main` and on a version tag, the operations again on the stack of containers, which builds the image that ships. A pull request gets that last run too when it changes what makes the containers (a Dockerfile, a compose file, an Embfile, an env file, the workflow); a branch gets it when asked from the Actions page, for a seed dbagent might install differently, say. Once it is green on `main` or on a version tag, a last job publishes the image with `emb run publish`: the only one that reads a secret, the Docker Hub login ([decision 0006](doc/decisions/0006-the-image-is-published-on-docker-hub.md)).
 
 ## Environment
 

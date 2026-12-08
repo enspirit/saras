@@ -109,6 +109,29 @@ services:
       retries: 10
 
   # -------------------------------------------------------------------------
+  # mailhost — a mail host, as the stack meets it: a stand-in for Google, where
+  # a member signs in to connect a mailbox, and which says whose it is
+  # (world/mailhost). The development stack and the one under the suites point
+  # saras at it (MAIL_HOSTS_STAND_IN_URL in env/devel.env and env/test.env).
+  #
+  # In the network of saras, as the mailbox is: saras takes a stand-in of the
+  # mail hosts on its own machine only, and this one listens on 127.0.0.1
+  # there (doc/decisions/0040). Never published and never deployed.
+  # -------------------------------------------------------------------------
+  mailhost:
+    image: saras/mailhost:${DOCKER_TAG:-latest}
+    network_mode: service:saras
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - require('node:net').connect(1190,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # -------------------------------------------------------------------------
   # storage — dbagent, long-running: `emb run storage:…` execs here. It owns
   # the seeds (software/storage/data), the datasets the database is put into.
   #

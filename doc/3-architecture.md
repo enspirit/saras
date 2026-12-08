@@ -34,6 +34,7 @@ A component is a directory under one of the three, with a `README.md` that is it
 | [`world/mailbox`](../world/mailbox/) | A member's mailbox, as the stack meets it: an IMAP server holding sample emails, an SMTP server that sends nothing. | The service `mailbox`, image `saras/mailbox`, in the network of `saras`; never published |
 | [`world/fakesmtp`](../world/fakesmtp/) | The outgoing mail server, as the stack meets it: it delivers nothing and shows what it was given. | The service `fakesmtp`, image `saras/fakesmtp`, never published |
 | [`world/llm`](../world/llm/) | The language model, as the stack meets it: a stand-in for OpenRouter that answers deterministically and keeps what it was sent. | The service `llm`, image `saras/llm`, never published |
+| [`world/mailhost`](../world/mailhost/) | A mail host, as the stack meets it: a stand-in for Google, where a member signs in to connect a mailbox, and which says whose it is. | The service `mailhost`, image `saras/mailhost`, in the network of `saras`; never published |
 | [`world/local`](../world/local/) | The stack under the suites as processes of this machine, for the operations suite without Docker ([decision 0039](decisions/0039-the-operations-also-run-on-a-stack-of-processes.md)). | Processes started for a run and stopped after it, on a PostgreSQL server of the machine; no image |
 | [`world/chart`](../world/chart/) | The Helm chart: how an operator runs the published image on Kubernetes. | Nowhere here: no stack names it, and no suite installs it |
 | [`tests/operations`](../tests/operations/) | The black-box specification of the operations: what each is and what the rules demand of it, knowing nothing of what performs it. | The service `operations`, image `saras/operations`, never published: it sleeps, and the suite is run inside it, on a stack whose database is the suites' own |
@@ -79,10 +80,10 @@ A new arrow is a decision, not an edit.
 | PostgreSQL | A server | The same image in the stack; the embedded PostgreSQL in the tests that need only a checkout |
 | The server's own outgoing mail server | A real one, when `SMTP_URL` names it | `world/fakesmtp` in the stack; an SMTP server started by the tests that need only a checkout |
 | Mail providers | The real ones | `world/mailbox` in the stack, for the demo; a real IMAP server and a real SMTP server started by the tests, in their own process |
-| Identity providers | The real ones | None: the tests stand in for their answers |
+| Identity providers (Google, Microsoft) | The real ones | `world/mailhost` in the stack, for Google: the server reaches a stand-in on its own machine only; the tests stand in for the answers of both |
 | The LLM (OpenRouter) | The real one, zero retention enforced | `world/llm` in the stack, which answers deterministically and refuses a request without the privacy clauses; a stand-in started by the tests, recording what it is sent |
 
-No suite talks to a real one. Why the tests keep stand-ins of their own for the mailboxes is [decision 0003](decisions/0003-third-parties-stood-in-inside-the-tests.md), and why the stack has one for the LLM is [decision 0023](decisions/0023-the-stack-has-a-stand-in-for-the-llm.md); why the mailbox of the stack runs in the network of saras is [decision 0005](decisions/0005-the-mailbox-of-the-stack-is-local-to-saras.md).
+No suite talks to a real one. Why the tests keep stand-ins of their own for the mailboxes is [decision 0003](decisions/0003-third-parties-stood-in-inside-the-tests.md), and why the stack has one for the LLM is [decision 0023](decisions/0023-the-stack-has-a-stand-in-for-the-llm.md); why the mailbox of the stack runs in the network of saras is [decision 0005](decisions/0005-the-mailbox-of-the-stack-is-local-to-saras.md), and how the stack came to have a mail host is [decision 0040](decisions/0040-the-stack-has-a-mail-host-of-its-own.md).
 
 ## State
 
@@ -107,7 +108,7 @@ Environment, by who reads it: `.env.commons` (the stack's vocabulary: shared, no
 | --- | --- | --- | --- |
 | unit | A computation: one pure function, a table of cases, no mock. And the checks that read the component's own sources. | `software/saras/test/unit/` | `emb run test` |
 | integration | An operation over HTTP, in an application the test starts itself, against local mail servers and a stand-in for the LLM | `software/saras/test/integration/` | `emb run test`; `emb run test:postgres` on the stack's PostgreSQL |
-| operations | One operation as its clauses say it: from a seed, every precondition violated alone and refused with nothing changed, every postcondition observed in the state reached. The assembled product over HTTP, black box | `tests/operations/specification/<area>/operations/` | `emb run test:operations`, on the stack under the suites |
+| operations | One operation as its clauses say it: from a seed, every precondition violated alone and refused with nothing changed, every postcondition observed in the state reached. The assembled product over HTTP, black box | `tests/operations/specification/<area>/operations/` | `emb run test:operations`, on the stack under the suites; `emb run test:operations:local`, on [a stack of processes](../world/local/) |
 | repository | Links, import boundaries | `tests/harness/` | `emb run lint` |
 | chart | What the Helm chart renders and what it refuses, without a cluster | `world/chart/` | `emb run lint`, `emb run test` |
 

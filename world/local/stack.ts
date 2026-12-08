@@ -30,11 +30,13 @@ const SARAS = {
 };
 const MAILBOX = { folder: 'world/mailbox', args: ['server.ts'], env: { MAILBOX_PUT_BACK_PORT: `${PORT.mailboxPutBack}` } };
 const LLM = { folder: 'world/llm', args: ['server.ts'], env: { LLM_PORT: `${PORT.llm}`, LLM_HOST: '127.0.0.1' } };
+/** Where the env files of the stack say it is, as the mailbox: on this machine in every stack. */
+const MAILHOST = { folder: 'world/mailhost', args: ['server.ts'], env: {}, at: 'http://127.0.0.1:1190' };
 
 const running: ChildProcess[] = [];
 const closing: (() => unknown)[] = [];
 
-function started(name: string, { folder, args, env }: typeof SARAS | typeof MAILBOX | typeof LLM): ChildProcess {
+function started(name: string, { folder, args, env }: { folder: string; args: string[]; env: Record<string, string> }): ChildProcess {
   const log = openSync(`${report}/${name}.log`, 'w');
   const child = spawn(process.execPath, args, { cwd: root + folder, env: { PATH: process.env.PATH, HOME: process.env.HOME, ...env }, stdio: ['ignore', log, log] });
   running.push(child);
@@ -72,6 +74,7 @@ export async function up(): Promise<void> {
   await Promise.all([
     answers('llm', `${here(PORT.llm)}/api/v1/requests`, started('llm', LLM)),
     answers('mailbox', addresses.MAILBOX_API, started('mailbox', MAILBOX)),
+    answers('mailhost', MAILHOST.at, started('mailhost', MAILHOST)),
   ]);
   await answers('saras', `${addresses.SARAS_API}/api/public`, started('saras', SARAS));
 }

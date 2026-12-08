@@ -5,12 +5,19 @@ name: Tests
 #
 # Pull requests and main are tested once each: a push to a branch with a pull request is
 # tested by the pull request. A tag is tested as main is, and published the same way.
+#
+# A pull request runs the operations on a stack of processes (world/local), in the test job. The
+# stack of containers, which builds the image that ships and runs the same suite on it, is for
+# main and a tag, where publish waits for it. A pull request gets it too when it changes what
+# only that stack shows (the stack job says which files), and a branch on request
+# (workflow_dispatch).
 
 on:
   push:
     branches: [main]
     tags: ['v*']
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -65,8 +72,9 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://saras:saras@localhost:5432/saras
       # The operations, on a stack of processes (world/local): the server of this checkout, the
-      # seeds installed without dbagent, a database of its own on the server of the job. The
-      # specification job runs the same suite on the image that ships, and is the gate.
+      # seeds installed without dbagent, a database of its own on the server of the job. What a
+      # pull request is judged by; the specification job runs the same suite on the image that
+      # ships, on main, and is the gate of publish.
       - name: The operations, on a stack without containers
         run: emb run test:operations:local
         env:
@@ -74,12 +82,42 @@ jobs:
           PGUSER: saras
           PGPASSWORD: saras
 
+  # Whether the stack of containers is to be started: always, but on a pull request that changes
+  # nothing of it. What only that stack shows is what makes its containers: a Dockerfile and what
+  # it leaves out, a compose file, an Embfile, the env files a container is given, the versions
+  # .env.commons pins, and this workflow.
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      wanted: ${{ steps.wanted.outputs.wanted }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          # A pull request is checked out as its merge into the base: one commit back is the base.
+          fetch-depth: 2
+      - id: wanted
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          wanted=true
+          if [ "$EVENT" = pull_request ]; then
+            git diff --name-only HEAD^1 HEAD > changed
+            grep -E '(^|/)(Dockerfile|\.dockerignore|Embfile\.yml)$|^docker-compose\..*\.yml$|^\.emb\.yml$|^\.env\.commons$|/env/[^/]+\.env$|^\.github/workflows/' changed || wanted=false
+          fi
+          echo "wanted=$wanted" >> "$GITHUB_OUTPUT"
+
   # The specification: the operations, run through the front door of the image that ships.
   # The stack is the production flavor, so the suite tests the target `emb resources build
   # --flavor production` publishes (software/saras/Dockerfile), not the development one with its
   # watcher. Needs docker and emb: every suite runs in a container of the stack.
+  #
+  # Not on a pull request that changes nothing of the stack: its operations were run by the test
+  # job, on a stack of processes.
   specification:
-    needs: [test]
+    needs: [test, stack]
+    if: needs.stack.outputs.wanted == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

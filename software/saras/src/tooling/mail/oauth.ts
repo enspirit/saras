@@ -2,10 +2,11 @@ import type { Config } from '../config.ts';
 import type { OAuthKind, OAuthTokens } from '../../domain/model/mailbox.ts';
 import { failure } from '../errors.ts';
 import type { Fetch } from '../fetch.ts';
+import { atStandIn } from './hosts.ts';
 
 /** OAuth 2 authorization-code flow for Google and Microsoft mailboxes. */
 
-type OAuthConfig = Pick<Config, 'baseUrl' | 'google' | 'microsoft'>;
+type OAuthConfig = Pick<Config, 'baseUrl' | 'google' | 'microsoft'> & Partial<Pick<Config, 'mailHostsStandIn'>>;
 
 interface ProviderSpec {
   authUrl: (config: OAuthConfig) => string;
@@ -34,7 +35,7 @@ export const isOAuthKind = (kind: unknown): kind is OAuthKind => typeof kind ===
 export const isConfigured = (config: OAuthConfig, kind: OAuthKind): boolean => Boolean(config[kind].clientId && config[kind].clientSecret);
 export const redirectUri = (config: OAuthConfig, kind: OAuthKind): string => `${config.baseUrl}/api/oauth/${kind}/callback`;
 
-/** Pure. */
+/** Pure. Where the member's browser is sent: the host itself, or its stand-in where this server is told of one. */
 export function authorizationUrl(config: OAuthConfig, kind: OAuthKind, state: string): string {
   const p = PROVIDERS[kind];
   const params = new URLSearchParams({
@@ -45,7 +46,7 @@ export function authorizationUrl(config: OAuthConfig, kind: OAuthKind, state: st
     state,
     ...p.extra,
   });
-  return `${p.authUrl(config)}?${params}`;
+  return `${atStandIn(config.mailHostsStandIn ?? '', p.authUrl(config))}?${params}`;
 }
 
 /** The fields of a token endpoint response we read. */

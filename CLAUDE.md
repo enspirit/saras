@@ -9,6 +9,8 @@ software/saras/     the server and its interface: src/ (domain, tooling), web/, 
 software/storage/   the seeds of the stack's database (dbagent): data/empty, data/demo, data/test
 world/mailbox/      a member's mailbox, as the stack meets it (IMAP + SMTP, sample emails)
 world/fakesmtp/     the outgoing mail server of the stack (delivers nothing)
+world/llm/          the language model of the stack (a stand-in for OpenRouter)
+world/mailhost/     a mail host of the stack (a stand-in for Google's sign-in; saras reaches one on its own machine only)
 world/local/        the stack under the suites as processes: the operations suite without Docker
 world/chart/        the Helm chart, for an operator on Kubernetes
 tests/operations/   the black-box specification of the operations, one file each; opspicy, a project of its own, runs it from its image
@@ -26,7 +28,7 @@ Each component's `README.md` is its contract. Read it before changing the compon
 ```sh
 emb run lint            # type-check, links, import boundaries, helm lint — seconds
 emb run test            # unit + integration, on a checkout (no stack)
-emb up                  # the development stack, a mocked world: saras on :7230, the explorer of the operations on :7280, postgres, storage, mailbox, fakesmtp, llm
+emb up                  # the development stack, a mocked world: saras on :7230, the explorer of the operations on :7280, postgres, storage, mailbox, mailhost, fakesmtp, llm
 emb run test:postgres   # integration tests on the stack's PostgreSQL
 emb run test:operations # the operations' specification — on the development stack (emb up) or the stack under the suites (O=boards narrows it)
 emb run test:operations:local # the same suite without Docker: Node.js and a PostgreSQL server (PGUSER, PGPASSWORD…); only the database saras_suites is touched
@@ -44,7 +46,7 @@ In `software/saras`: `npm test`, `npm run test:unit`, `npm run typecheck`, one f
 - **Env files.** `software/saras/env/base.env` describes every variable the server reads; `devel.env` is the mocked world, with development values only; `qa.env` names what it takes from `.env` as `${NAME:-default}`; `test.env` pins every one of those for the suites. No compose file lists `.env`. A new variable goes in `src/tooling/config.ts` and `base.env`; `test/unit/configuration.test.ts` holds them together. These files hold no secret, yet a tool may refuse to touch `**/env/*.env`: ask, do not work around it.
 - **Guarantees that are not settings.** Every LLM request carries the zero-retention clause; a mail server gets a password over TLS only, unless it is local (which is why `world/mailbox` runs in the network of the saras container: decision 0005); nothing of an organisation is reachable from another; credentials are sealed with `APP_SECRET`; no log holds a secret or anything of a mail, whatever `LOG_LEVEL`. A change that makes one of these configurable is the wrong change.
 - **`kubectl` may point at a real cluster.** The chart is held by `helm lint` and `helm template`, which reach none. Never `helm install` or `kubectl apply` to see whether it works: ask.
-- **The mailbox container follows saras.** Recreating `saras` alone leaves `mailbox` in the old network; `emb up` or `emb run demo` puts it right.
+- **The mailbox and mailhost containers follow saras.** Recreating `saras` alone leaves `mailbox` and `mailhost` in the old network; `emb up` puts it right (`emb run demo`, the mailbox).
 - **A migration is applied when it is saved.** The development stack watches the sources: a file added to `software/saras/src/tooling/db/migrations/` and listed is applied to the development database at once, and not again once edited. Write it right first (`npm test`, or a stack of its own), and never edit one that was released: add another.
 - **A seed is flushed, not written.** Change the demo by changing `software/saras/scripts/demo/setup.ts`, then `emb run storage:demo.rebuild`, and review the diff; the Background of the operations suite by changing `tests/operations/backgrounds/base.ts`, then `emb run storage:test.rebuild`. A mailbox's access is sealed with the server's secret: the demo seed carries none, and a seed under `data/test/` carries one that only the secret of `env/test.env` opens.
 

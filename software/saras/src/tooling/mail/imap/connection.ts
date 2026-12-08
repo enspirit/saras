@@ -7,12 +7,13 @@ import { logs } from '../../log.ts';
 import { attempted } from '../log/attempt.ts';
 import { imapLogger } from '../log/imap.ts';
 import { smtpLogger } from '../log/smtp.ts';
+import { isThisMachine } from '../../this-machine.ts';
 
 /**
  * Without direct TLS the connection must be upgraded with STARTTLS, or we refuse to log in:
  * a password or a mail never travels in clear. Loopback servers are exempt.
  */
-const mustUpgrade = ({ host, secure }: ServerCredentials): boolean => !secure && !/^(localhost|127\.\d+\.\d+\.\d+|::1)$/i.test(host);
+const mustUpgrade = ({ host, secure }: ServerCredentials): boolean => !secure && !isThisMachine(host);
 
 /**
  * How long a server is given to accept the connection, then to greet. Left to themselves the

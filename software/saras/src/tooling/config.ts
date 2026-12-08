@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { LEVELS, isLevel } from './log.ts';
+import { isThisMachine } from './this-machine.ts';
 
 const int = (v: string | undefined, d: number): number => (v === undefined || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
 
@@ -42,6 +43,19 @@ const fetching = (env: Env) => ({
   retentionDays: int(env.RETENTION_DAYS, 30),
 });
 
+/**
+ * A stand-in of the mail hosts, for a stack that must reach no real one. On this machine only:
+ * what a member's sign-in gives, and the secret of this server at the host, are sent where this
+ * says, and so never to another machine.
+ */
+function mailHostsStandIn(env: Env): string {
+  const standIn = (env.MAIL_HOSTS_STAND_IN_URL || '').replace(/\/+$/, '');
+  if (!standIn) return '';
+  const at = URL.parse(standIn);
+  if (!at || !isThisMachine(at.hostname) || at.pathname !== '/') throw new Error('MAIL_HOSTS_STAND_IN_URL names a stand-in of Google and Microsoft, for tests: an address of this machine (http://127.0.0.1:1190), and nothing else. Leave it empty to reach the hosts themselves');
+  return standIn;
+}
+
 /** The other hosts this server talks to: the LLM, and the mail hosts members sign in at. */
 const otherHosts = (env: Env) => ({
   // Outgoing mail of the server itself, for lost passwords: smtp(s)://user:password@host:port, and who it writes as.
@@ -54,6 +68,7 @@ const otherHosts = (env: Env) => ({
   },
   google: { clientId: env.GOOGLE_CLIENT_ID || '', clientSecret: env.GOOGLE_CLIENT_SECRET || '' },
   microsoft: { clientId: env.MICROSOFT_CLIENT_ID || '', clientSecret: env.MICROSOFT_CLIENT_SECRET || '', tenant: env.MICROSOFT_TENANT || 'common' },
+  mailHostsStandIn: mailHostsStandIn(env),
 });
 
 /** How much the server says of what it does, on its standard output: from this level up (tooling/log.ts). */

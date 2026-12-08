@@ -1,0 +1,19 @@
+// The mail hosts members sign in at, Google and Microsoft, and where this server reaches them:
+// at their own addresses, which are written where they are used, or, in a stack that must reach
+// no real host, at a stand-in on this machine that answers for them (MAIL_HOSTS_STAND_IN_URL,
+// world/mailhost, decision 0040).
+import type { Fetch } from '../fetch.ts';
+
+/** Where a sign-in is begun and answered, and where a mailbox of theirs is read. */
+const HOSTS = new Set(['accounts.google.com', 'oauth2.googleapis.com', 'gmail.googleapis.com', 'login.microsoftonline.com', 'graph.microsoft.com']);
+
+/** Pure. An address of a mail host as it is, or the same at the stand-in, under the name of the host. Any other address is left alone. */
+export function atStandIn(standIn: string, address: string): string {
+  if (!standIn) return address;
+  const { host, pathname, search } = new URL(address);
+  return HOSTS.has(host) ? `${standIn}/${host}${pathname}${search}` : address;
+}
+
+/** What this server reaches other hosts with: fetch, or fetch that finds the mail hosts at their stand-in. */
+export const reaching = (standIn: string, fetchImpl: Fetch = fetch): Fetch =>
+  standIn ? (input, init) => fetchImpl(typeof input === 'string' ? atStandIn(standIn, input) : input, init) : fetchImpl;

@@ -124,10 +124,19 @@ backgrounds:
 
   - name: test/signing-in-at-a-host
     description: >-
-      The same as `test/base`, with ada away at a mail host: her session
-      remembers a sign-in begun at Google for a personal mailbox, under the
-      secret the world tells (`world.hostSignIn`); that of ines remembers one
-      of her own.
+      The same as `test/base`, with two administrators away at a mail host:
+      the session of ada remembers a sign-in begun at Google for a personal
+      mailbox, under the secret the world tells (`world.hostSignIn`); that of
+      ines remembers one of her own, begun for a mailbox shared with every
+      member (`world.hostSignInShared`).
+
+  - name: test/renewing-at-a-host
+    description: >-
+      The same as `test/base`, with a mailbox at Google: ada connected one of
+      her own by signing in there (`world.hostRenewal`), which watches its
+      inbox and holds no mail. The access kept to it ran out, as an access
+      does within the hour, and her session remembers a sign-in begun to
+      give access to it again.
 
   - name: empty
     description: Nobody. No case starts from it yet.

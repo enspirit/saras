@@ -10,13 +10,15 @@ description: >-
   that names where, with what went wrong if anything.
 input: HostAnswered
 output: SentOn
-# The stack is set up for no host (software/saras/env/test.env), and no stack may talk to a real
-# one: nothing here shows a mailbox connected. What is shown is that an answer is refused, said
-# in the address the member is sent back to and not as a Refusal: so these are examples answered
-# 302, where they would be counterexamples, and the preconditions they violate are told only.
-# What is asked of a host and read of its answer is held by software/saras/test/unit/mail-host.test.ts,
-# and which answer is recognised by test/unit/computations.test.ts; a mailbox connected or renewed
-# this way is told, and nothing runs it yet: the stack has no stand-in of a host.
+# No stack may talk to a real host: Google is here the mail host of the stack (world/mailhost),
+# and the stack is set up for no Microsoft. What a member did at the host is said by the code
+# they come back with, as that stand-in reads it: `granted-to:<address>` for the mailbox they
+# signed in to, `partly-granted-to:<address>` when they granted reading alone, and any other is
+# one the host does not know.
+#
+# An answer that is refused is said in the address the member is sent back to, and not as a
+# Refusal: so those are examples answered 302, where they would be counterexamples, and the
+# preconditions they violate are told only, each shown by its example.
 
 DomPre:
   - ( ) the requester may use no mailbox at the address the host names - and nobody else holds it who keeps it
@@ -31,37 +33,119 @@ ReqPre:
   - ( ) to renew - the member signed in to that very mailbox
 ReqPost:
   - (x) the member is sent back to the page of the mailboxes: contains(output, '/#/mailboxes')
+  # Whose session remembers what is not read of the state: the examples show it of ada's, by its secret.
   - ( ) the session remembers no sign-in any more, whatever the answer - one that is refused cannot be given again
   - ( ) as by its servers - the mailbox is owned by the member, watches no folder yet, is shared only when an administrator asked, and its access is kept sealed
   - ( ) to renew - the mailbox keeps its folder, its emails and its owner, and is to be fetched anew
 
 examples:
-  - when: an answer comes for Google, which this stack is not set up for
-    given: test/base, as admin
-    input: { kind: google, state: nothing-we-gave, code: a-code }
+  - when: ada comes back from Google, where she signed in to a mailbox of hers and granted everything
+    given: test/signing-in-at-a-host, as admin
+    input: "{ kind: world.hostSignIn.kind, state: world.hostSignIn.state, code: 'granted-to:Ada.Lovelace@gmail.example' }"
+    then: 302
+    and:
+      - nothing went wrong: >-
+          !contains(output, 'error=')
+      - her organisation has one mailbox more, at the address Google names, written our way: >-
+          count(mailboxes) == count(old.mailboxes) + 1
+          && any(mailboxes, m ~> m.email == 'ada.lovelace@gmail.example' && m.kind == 'google')
+      - it is hers, watches no folder yet and is not shared - she did not ask: >-
+          let made = first(filter(mailboxes, m ~> m.kind == 'google'))
+          in made.canManage && !made.shared && made.folder == null && made.lastSyncAt == null
+      - no other member uses it: >-
+          seenBy.member.mailboxes == old.seenBy.member.mailboxes
+      - nothing is fetched yet: emails == old.emails
+      - (+) the access the host gave is kept sealed: >-
+          any(mailboxesKept, a ~> a.kind == 'google' && !isBlank(a.config_enc | '') && !contains(a.config_enc, 'access-to'))
+      - (+) her session remembered that sign-in; the session of ines still remembers hers: >-
+          any(old.hostSignInsRemembered, r ~> contains(r, world.hostSignIn.state))
+          && count(hostSignInsRemembered) == count(old.hostSignInsRemembered) - 1
+
+  - when: ines, who asked for a mailbox shared with every member, comes back from Google
+    given: test/signing-in-at-a-host, as coadmin
+    input: "{ kind: 'google', state: world.hostSignInShared.state, code: 'granted-to:contact@atelier-nord.example' }"
+    then: 302
+    and:
+      - nothing went wrong: >-
+          !contains(output, 'error=')
+      - the mailbox is shared, and every member uses it: >-
+          any(mailboxes, m ~> m.email == 'contact@atelier-nord.example' && m.shared && m.canManage)
+          && any(seenBy.member.mailboxes, m ~> m.email == 'contact@atelier-nord.example' && m.shared && !m.canManage)
+
+  - when: ada comes back having signed in to the very mailbox she is renewing
+    given: test/renewing-at-a-host, as admin
+    input: "{ kind: 'google', state: world.hostRenewal.state, code: 'granted-to:' + world.hostRenewal.address }"
+    then: 302
+    and:
+      - nothing went wrong: >-
+          !contains(output, 'error=')
+      - it is the same mailbox, with its folder and its owner, and no other: >-
+          count(mailboxes) == count(old.mailboxes)
+          && mailbox(world.hostRenewal.mailbox).folder == old.mailbox(world.hostRenewal.mailbox).folder
+          && mailbox(world.hostRenewal.mailbox).canManage
+      - it is to be fetched anew: mailbox(world.hostRenewal.mailbox).lastSyncAt == null
+      - (+) the access kept is the one the host just gave: >-
+          let kept = a ~> a.id == world.hostRenewal.mailbox
+          in first(filter(mailboxesKept, kept)).config_enc != first(filter(old.mailboxesKept, kept)).config_enc
+
+  - when: she signed in to another mailbox than the one she is renewing
+    given: test/renewing-at-a-host, as admin
+    input: "{ kind: 'google', state: world.hostRenewal.state, code: 'granted-to:somebody.else@gmail.example' }"
+    then: 302
+    and:
+      - she is told so where she is sent back: contains(output, 'error=mailboxes.otherMailbox')
+      - (+) nothing is renewed nor connected: mailboxesKept == old.mailboxesKept
+
+  - when: the mailbox she signed in to is one she may use already
+    given: test/signing-in-at-a-host, as admin
+    input: "{ kind: 'google', state: world.hostSignIn.state, code: 'granted-to:' + first(mailboxes).email }"
+    then: 302
+    and:
+      - she is told it is connected: contains(output, 'error=mailboxes.alreadyConnected')
+      - (+) nothing is connected: mailboxesKept == old.mailboxesKept
+
+  - when: the answer is not to the sign-in her session remembers
+    given: test/signing-in-at-a-host, as admin
+    input: "{ kind: 'google', state: world.hostSignInShared.state, code: 'granted-to:ada.lovelace@gmail.example' }"
+    then: 302
+    and:
+      - it is refused, as one that ran out: contains(output, 'error=oauth.expired')
+      - (+) nothing is connected: mailboxesKept == old.mailboxesKept
+      - (+) and her own sign-in is forgotten with it - the next answer is refused too: >-
+          !any(hostSignInsRemembered, r ~> contains(r, world.hostSignIn.state))
+          && any(hostSignInsRemembered, r ~> contains(r, world.hostSignInShared.state))
+
+  - when: the code is one Google does not know
+    given: test/signing-in-at-a-host, as admin
+    input: "{ kind: 'google', state: world.hostSignIn.state, code: 'a-code-of-nobody' }"
+    then: 302
+    and:
+      - she is told the host granted nothing: contains(output, 'error=oauth.failed')
+      - (+) nothing is connected: mailboxesKept == old.mailboxesKept
+      - (+) her session forgot the sign-in - the same answer cannot be given again: >-
+          !any(hostSignInsRemembered, r ~> contains(r, world.hostSignIn.state))
+
+  - when: she granted reading alone, and not what lets a reply be filed
+    given: test/signing-in-at-a-host, as admin
+    input: "{ kind: 'google', state: world.hostSignIn.state, code: 'partly-granted-to:ada.lovelace@gmail.example' }"
+    then: 302
+    and:
+      - she is told all of it is needed: contains(output, 'error=oauth.partialGrant')
+      - (+) nothing is connected: mailboxesKept == old.mailboxesKept
+
+  - when: she comes back with a refusal of the host - she changed her mind there
+    given: test/signing-in-at-a-host, as admin
+    input: "{ kind: 'google', state: world.hostSignIn.state, error: 'access_denied' }"
+    then: 302
+    and:
+      - she is told so: contains(output, 'error=oauth.denied')
+      - (+) nothing is connected: mailboxesKept == old.mailboxesKept
+
+  - when: an answer comes for Microsoft, which this stack is not set up for
+    given: test/signing-in-at-a-host, as member
+    input: { kind: microsoft, state: nothing-we-gave, code: a-code }
     then: 302
     and:
       - they are told so where they are sent back: contains(output, 'error=oauth.notConfigured')
-      - nothing is connected: mailboxes == old.mailboxes
-      - (+) for anybody: mailboxesKept == old.mailboxesKept
-
-  - when: it answers the very sign-in the session of ada remembers
-    given: test/signing-in-at-a-host, as admin
-    input: "{ kind: world.hostSignIn.kind, state: world.hostSignIn.state, code: 'a-code' }"
-    then: 302
-    and:
-      - it is refused all the same, the stack being set up for no host: contains(output, 'error=oauth.notConfigured')
-      - nothing is connected: mailboxes == old.mailboxes
-      - (+) her session remembered that sign-in, and no longer does: >-
-          any(old.hostSignInsRemembered, r ~> contains(r, world.hostSignIn.state))
-          && !any(hostSignInsRemembered, r ~> contains(r, world.hostSignIn.state))
-      - (+) the session of ines still remembers hers: count(hostSignInsRemembered) == count(old.hostSignInsRemembered) - 1
-
-  - when: a member comes back from Microsoft with a refusal
-    given: test/signing-in-at-a-host, as member
-    input: { kind: microsoft, state: nothing-we-gave, error: access_denied }
-    then: 302
-    and:
-      - they are sent back with what went wrong: contains(output, 'error=oauth.')
       - (+) nothing is connected, and no session that remembered a sign-in forgets it: >-
           mailboxesKept == old.mailboxesKept && hostSignInsRemembered == old.hostSignInsRemembered

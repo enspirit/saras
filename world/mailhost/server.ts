@@ -1,0 +1,84 @@
+// A mail host of the stack: a stand-in for Google, where a member signs in to connect a Gmail
+// mailbox, as saras calls it. It answers what the server asks of Google, deterministically, under
+// the name of each host of Google (saras reaches `https://<host>/<path>` at `/<host>/<path>`
+// here: software/saras/src/tooling/mail/hosts.ts):
+//
+//   POST /oauth2.googleapis.com/token                        a code, or a lasting access, exchanged
+//   GET  /gmail.googleapis.com/gmail/v1/users/me/profile     whose mailbox an access is to
+//   GET  /gmail.googleapis.com/gmail/v1/users/me/labels      its folders: an inbox
+//   GET  /gmail.googleapis.com/gmail/v1/users/me/messages    its mail: none
+//
+// A code says what the member did at the host, which no stack shows: `granted-to:<address>`
+// when they signed in to that mailbox and granted everything, `partly-granted-to:<address>` when
+// they unticked what lets a reply be filed. Any other code is one Google does not know.
+//
+// On 127.0.0.1 only, port 1190: it runs in the network of the saras container, as the mailbox
+// of the stack does, since saras takes a stand-in on its own machine only.
+import { createServer } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+
+const HOST = '127.0.0.1';
+const PORT = Number(process.env.MAILHOST_PORT ?? 1190);
+
+/** The application of saras this host knows: test values of the stacks' env files, which open nothing else. */
+const APPLICATION = { client_id: 'test-only-google-client-id', client_secret: 'test-only-google-client-secret' };
+
+/** What saras asks for (src/tooling/mail/oauth.ts): reading the mailbox, and filing or sending a reply. */
+const READING = 'https://www.googleapis.com/auth/gmail.readonly';
+const REPLYING = 'https://www.googleapis.com/auth/gmail.compose';
+
+type Answer = { status: number; json: unknown };
+
+const NOT_GRANTED: Answer = { status: 400, json: { error: 'invalid_grant', error_description: 'Bad Request' } };
+const NOT_SIGNED_IN: Answer = { status: 401, json: { error: { code: 401, message: 'Invalid Credentials' } } };
+const NOT_FOUND: Answer = { status: 404, json: { error: { code: 404, message: 'Not Found' } } };
+
+const granted = (address: string, scope: string): Answer => ({
+  status: 200,
+  json: { access_token: `access-to:${address}`, refresh_token: `lasting-access-to:${address}`, expires_in: 3600, scope, token_type: 'Bearer' },
+});
+
+/** What Google answers to a code, or to a lasting access to renew: an access, or that it grants nothing. */
+function exchanged(asked: URLSearchParams): Answer {
+  if (asked.get('client_id') !== APPLICATION.client_id || asked.get('client_secret') !== APPLICATION.client_secret) {
+    return { status: 401, json: { error: 'invalid_client', error_description: 'The OAuth client was not found.' } };
+  }
+  const given = asked.get('grant_type') === 'refresh_token' ? asked.get('refresh_token') : asked.get('code');
+  const [what, address] = (given ?? '').split(/:(.*)/);
+  if (!address) return NOT_GRANTED;
+  if (what === 'granted-to' || what === 'lasting-access-to') return granted(address, `${READING} ${REPLYING}`);
+  if (what === 'partly-granted-to') return granted(address, READING);
+  return NOT_GRANTED;
+}
+
+/** The mailbox an access is to: none without an access this host gave. */
+const mailboxOf = (req: IncomingMessage): string | null => /^Bearer access-to:(.+)$/.exec(req.headers.authorization ?? '')?.[1] ?? null;
+
+/** What Gmail answers of a mailbox: whose it is, an inbox, and no mail. */
+function mailbox(req: IncomingMessage, what: string): Answer {
+  const address = mailboxOf(req);
+  if (!address) return NOT_SIGNED_IN;
+  if (what === 'profile') return { status: 200, json: { emailAddress: address, messagesTotal: 0, threadsTotal: 0 } };
+  if (what === 'labels') return { status: 200, json: { labels: [{ id: 'INBOX', name: 'INBOX', type: 'system' }, { id: 'SENT', name: 'SENT', type: 'system' }] } };
+  if (what === 'messages') return { status: 200, json: { resultSizeEstimate: 0 } };
+  return NOT_FOUND;
+}
+
+const body = (req: IncomingMessage): Promise<string> =>
+  new Promise((resolve) => {
+    let data = '';
+    req.on('data', (chunk) => (data += chunk));
+    req.on('end', () => resolve(data));
+  });
+
+async function answerTo(req: IncomingMessage): Promise<Answer> {
+  const { pathname } = new URL(req.url ?? '/', `http://${HOST}`);
+  if (req.method === 'POST' && pathname === '/oauth2.googleapis.com/token') return exchanged(new URLSearchParams(await body(req)));
+  const ofMailbox = /^\/gmail\.googleapis\.com\/gmail\/v1\/users\/me\/(\w+)$/.exec(pathname)?.[1];
+  if (req.method === 'GET' && ofMailbox) return mailbox(req, ofMailbox);
+  return NOT_FOUND;
+}
+
+const send = (res: ServerResponse, { status, json }: Answer): void => void res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(json));
+
+createServer((req, res) => void answerTo(req).then((answer) => send(res, answer), () => send(res, NOT_FOUND))).listen(PORT, HOST, () => console.log(`mail host stand-in on ${HOST}:${PORT}`));

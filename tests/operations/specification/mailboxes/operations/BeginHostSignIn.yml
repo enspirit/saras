@@ -8,26 +8,73 @@ description: >-
   the access to a mailbox already connected.
 input: HostSignInAsked
 output: SentOn
-# The stack is set up for no host (software/saras/env/test.env), and no stack may talk to a real
-# one: nothing here shows a member sent to a host. What is shown is the refusal. The address a
-# member is sent to is held by software/saras/test/unit/mail-host.test.ts; that the session
-# remembers the sign-in is told, and nothing runs it yet: the stack has no stand-in of a host.
+# No stack may talk to a real host. This one is set up for Google, which is the mail host of the
+# stack (world/mailhost), and for no Microsoft: a member is sent to the first, at the address the
+# stack says it is, and refused the second. The answer is a redirection, a text that names where.
+# What the session remembers is read in the database: nobody is told it.
 
 DomPre:
   - ( ) the session of the member remembers no sign-in under way, or an older one
 DomPost:
-  - ( ) it remembers this one - the host, a secret of ours, whether a shared mailbox was asked for, the mailbox to renew if any
+  - (+) it remembers this one - the host, a secret of ours, whether a shared mailbox was asked for, the mailbox to renew if any: >-
+      any(hostSignInsRemembered, r ~> startsWith(r, input.kind + ':') && !any(old.hostSignInsRemembered, o ~> o == r))
+      && count(hostSignInsRemembered) <= count(old.hostSignInsRemembered) + 1
 ReqPre:
   - (x) the requester is signed in
   # Said of who is signed in, who alone is told what this server is set up for.
   - (x) this server is set up for that host: >-
       !signedIn || (input.kind == 'google' && me.oauth.google) || (input.kind == 'microsoft' && me.oauth.microsoft)
-  - ( ) to renew - the requester manages the mailbox
+  - (x) to renew - the requester manages the mailbox: >-
+      !signedIn || (input.renew | null) == null || any(mailboxes, m ~> m.id == input.renew && m.canManage)
 ReqPost:
-  - ( ) the member is sent to the host, to sign in there and grant reading, drafts and sending, for good
-  - ( ) the address they are sent to names the application of this server, where the host is to answer, and the secret the session remembers
-  - ( ) whether a shared mailbox was asked for is kept on our side of the round trip - only an administrator's is shared
-  - ( ) nothing is connected yet
+  - (x) the member is sent to the host, to sign in there and grant reading, drafts and sending, for good: >-
+      contains(output, '/accounts.google.com/o/oauth2/v2/auth?')
+      && contains(output, 'gmail.readonly') && contains(output, 'gmail.compose') && contains(output, 'access_type=offline')
+  - (x) the address they are sent to names the application of this server, and where the host is to answer: >-
+      contains(output, 'client_id=') && contains(output, 'response_type=code')
+      && contains(output, 'api%2Foauth%2F' + input.kind + '%2Fcallback')
+  - (+) and the secret the session remembers: >-
+      any(hostSignInsRemembered, r ~> contains(output, 'state=' + fetch(split(r, ':'), .1)))
+  - (+) whether a shared mailbox was asked for is kept on our side of the round trip - only an administrator's is shared: >-
+      let asked = old.administrator && (input.shared | '') == '1'
+      in any(hostSignInsRemembered, r ~> !any(old.hostSignInsRemembered, o ~> o == r) && fetch(split(r, ':'), .2) == if asked then 'shared' else 'personal')
+  - (x) nothing is connected yet: mailboxes == old.mailboxes
+  - (+) for anybody: mailboxesKept == old.mailboxesKept
+
+examples:
+  - when: an administrator starts signing in at Google
+    given: test/base, as admin
+    input: { kind: google }
+    then: 302
+
+  - when: she asks for a mailbox shared with every member
+    given: test/base, as admin
+    input: { kind: google, shared: "1" }
+    then: 302
+
+  - when: a member who is not an administrator asks for a shared one, and is sent there for one of their own
+    given: test/base, as member
+    input: { kind: google, shared: "1" }
+    then: 302
+    and:
+      - (+) theirs will be personal: >-
+          any(hostSignInsRemembered, r ~> endsWith(r, ':personal'))
+
+  - when: ada starts again, whose session remembers an older sign-in
+    given: test/signing-in-at-a-host, as admin
+    input: { kind: google }
+    then: 302
+    and:
+      - (+) the older one is forgotten: >-
+          !any(hostSignInsRemembered, r ~> contains(r, world.hostSignIn.state))
+
+  - when: ada starts signing in to give access again to her mailbox at Google
+    given: test/renewing-at-a-host, as admin
+    input: "{ kind: 'google', renew: world.hostRenewal.mailbox }"
+    then: 302
+    and:
+      - (+) her session remembers which mailbox: >-
+          any(hostSignInsRemembered, r ~> endsWith(r, ':personal:2001'))
 
 counterexamples:
   - when: nobody is signed in
@@ -36,10 +83,10 @@ counterexamples:
     input: { kind: google }
     then: 401 auth.signedOut
 
-  - when: an administrator asks to sign in at Google, which this stack is not set up for
+  - when: an administrator asks to sign in at Microsoft, which this stack is not set up for
     for: this server is set up for that host
     given: test/base, as admin
-    input: { kind: google }
+    input: { kind: microsoft }
     then: 404 oauth.notConfigured
 
   - when: a member asks to sign in at Microsoft, for a shared mailbox
@@ -53,3 +100,9 @@ counterexamples:
     given: test/base, as admin
     input: { kind: yahoo }
     then: 404 oauth.notConfigured
+
+  - when: another administrator asks to renew the mailbox that is ada's own
+    for: to renew - the requester manages the mailbox
+    given: test/renewing-at-a-host, as coadmin
+    input: "{ kind: 'google', renew: world.hostRenewal.mailbox }"
+    then: 404 mailboxes.notFound

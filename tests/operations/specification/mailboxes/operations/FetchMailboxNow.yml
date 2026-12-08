@@ -39,14 +39,16 @@ ReqPost:
       mailbox(input.id).lastSyncAt != null
       && mailbox(input.id).lastSyncAt != old.mailbox(input.id).lastSyncAt
   - (x) the mailbox says how many of its emails are to handle: >-
-      mailbox(input.id).todo == count(standing(emailsTold, 'needs_reply'))
+      mailbox(input.id).todo == count(standing(emailsOf(mailbox(input.id).email), 'needs_reply'))
   - (x) nothing else of the mailbox changes: >-
       let b = old.mailbox(input.id), a = mailbox(input.id)
       in a.kind == b.kind && a.email == b.email && a.displayName == b.displayName && a.shared == b.shared && a.canManage == b.canManage
         && sameWatch(a, b)
-  - (+) nothing of its credentials changes, and nothing kept of any other mailbox: >-
+  # A password is the mailbox's until a member changes it; the access a host gives runs out, and
+  # is renewed there when it has: what is kept of it then changes, sealed as before.
+  - (+) nothing of its credentials changes, unless its host gave access anew, and nothing kept of any other mailbox: >-
       without(db.mailboxes, input.id) == without(old.db.mailboxes, input.id)
-      && db.mailbox(input.id).config_enc == old.db.mailbox(input.id).config_enc
+      && (db.mailbox(input.id).kind != 'imap' || db.mailbox(input.id).config_enc == old.db.mailbox(input.id).config_enc)
   - ( ) one fetch at a time per mailbox - whoever asks meanwhile shares the one under way
   - ( ) a mailbox that watches no folder is not fetched, and says so
 examples:
@@ -94,6 +96,18 @@ examples:
       - the emails are kept all the same: output.fetched == 20
       - the fetch tells why no proposal was written, with the code of the refusal: output.error.code == 'llm.noZdrProvider'
       - the mailbox keeps that as its last error: mailbox(input.id).lastError == output.error
+
+  # A mailbox at Google is read through Google, here the mail host of the stack (world/mailhost),
+  # which holds no mail. The access kept to it ran out: it is renewed there before anything is asked.
+  - when: ada has her mailbox at Google fetched, the access kept to it having run out
+    given: test/renewing-at-a-host, as admin
+    input: "{ id: world.hostRenewal.mailbox }"
+    then: 200
+    and:
+      - the host is asked and nothing arrived: output.fetched == 0 && output.error == null
+      - (+) the access kept is the one the host gave anew, sealed: >-
+          let kept = a ~> a.id == world.hostRenewal.mailbox
+          in first(filter(mailboxesKept, kept)).config_enc != first(filter(old.mailboxesKept, kept)).config_enc
 
 counterexamples:
   - when: no mailbox has this number

@@ -15,7 +15,7 @@ dbagent is a Ruby program, and not one to install beside a checkout: its gem, as
 - **The seeds are installed by a stand-in of dbagent**, [`seeds.ts`](../../world/local/seeds.ts), which reads the same folders of [`software/storage`](../../software/storage/) and does what `POST /seeds/install` does. dbagent stays the reference.
 - **The database is `saras_suites`, by name, on the PostgreSQL server the shell names** (`PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`). It is dropped and created at each start. No variable says another name: a suite that empties its database cannot be pointed at one that holds something.
 - **No process of it is given the environment of the shell, nor `.env`.** emb loads `.env` for every task; the server started here gets its path, its home and what the stack writes.
-- **CI runs both.** The `test` job runs the suite on this stack, on the PostgreSQL server it already has; the `specification` job runs it on the stack of containers, with dbagent and the image that ships, and is the one `publish` waits for as before.
+- **A pull request is judged on this stack, a release on the stack of containers.** The `test` job runs the suite here, on the PostgreSQL server it already has, for every pull request and on `main`. The `specification` job runs it on the stack of containers, with dbagent and the image that ships: on `main` and on a version tag, where `publish` waits for it as before; on a pull request that changes what makes the containers (a Dockerfile, a compose file, an Embfile, an env file, the workflow itself); and on a branch when somebody asks for it.
 
 ## Alternatives
 
@@ -26,7 +26,8 @@ dbagent is a Ruby program, and not one to install beside a checkout: its gem, as
 
 ## Consequences
 
-- A seed is read by two programs. They are held together by the suite, which CI runs on both stacks: every seed under `test/` is installed by each, and the same cases follow.
+- A seed is read by two programs. They are held together by the suite, which CI runs on both stacks on `main`: every seed under `test/` is installed by each, and the same cases follow.
+- What only the stack of containers shows, and no file of the list above announces, is seen after a pull request is merged, not before: a seed that dbagent installs differently, a source file the image leaves out. A red `main` publishes nothing; who expects such a difference has the `specification` job run on the branch by hand.
 - [`world/llm`](../../world/llm/) says its port and its address by `LLM_PORT` and `LLM_HOST`, which only this stack sets.
 - A case that passes here says nothing of the image: its Dockerfile, its user, its network. The stack of containers says that.
 - What a narrowed run costs is now opspicy reading the suite ([O11](../upstream/opspicy.md)).

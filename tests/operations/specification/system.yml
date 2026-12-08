@@ -43,8 +43,9 @@ description: |
   - **Connecting a mailbox by Google or Microsoft sign-in**: as by its servers, an address not
     connected yet becomes a mailbox, watching no folder, shared only when an administrator asks.
     A member [is sent to the host](#op-BeginHostSignIn) and
-    [comes back with its answer](#op-ConnectMailboxByHostSignIn): what is specified is what is
-    refused, the stack being set up for no host and having no stand-in of one.
+    [comes back with its answer](#op-ConnectMailboxByHostSignIn). What is specified is Google's,
+    which is here the mail host of the stack; Microsoft's is refused, the stack being set up for
+    none, and nothing shows it.
   - **Putting one's text back**: the interface keeps what a proposal replaced, until the member
     takes it back. The server is not told.
 

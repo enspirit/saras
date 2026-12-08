@@ -9,6 +9,7 @@ import { migrate, migrated, standing } from './tooling/db/migrate.ts';
 import { errorMessage } from './tooling/errors.ts';
 import { log, startLogging } from './tooling/log.ts';
 import { createOpenRouter } from './tooling/llm/openrouter.ts';
+import { reaching } from './tooling/mail/hosts.ts';
 import { createMailService } from './tooling/mail/mail-service.ts';
 import { createPostman } from './tooling/postman.ts';
 import { createSync } from './domain/mailboxes/fetch-mailbox.ts';
@@ -61,7 +62,10 @@ if (!roles.web && !roles.clock) {
 }
 
 const vault = createVault(config.appSecret);
-const mail = createMailService({ db, vault, config });
+/** The mail hosts are reached at their own addresses, unless this server is told of a stand-in. */
+const fetchImpl = reaching(config.mailHostsStandIn);
+if (config.mailHostsStandIn) log.warn('the mail hosts are a stand-in on this machine: nobody signs in at Google or Microsoft from this server');
+const mail = createMailService({ db, vault, config, fetchImpl });
 const llm = createOpenRouter({ baseUrl: config.openrouter.baseUrl });
 const sync = createSync({ db, mail, config, llm, vault });
 /** What the operations act in: the routes run them there, and the clock its jobs. */
@@ -70,7 +74,7 @@ const world = createWorld({ db, mail, llm, vault, config }, sync, createPostman(
 const running = { database, roles: Object.keys(roles).filter((role) => roles[role as keyof typeof roles]), logLevel: config.logLevel, node: process.version };
 
 if (roles.web) {
-  createApp(world).listen(config.port, () => {
+  createApp(world, fetchImpl).listen(config.port, () => {
     log.info('saras listening', { ...running, port: config.port, baseUrl: config.baseUrl, llm: 'OpenRouter in ZDR mode', model: config.openrouter.model });
   });
 }

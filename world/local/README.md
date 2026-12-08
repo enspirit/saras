@@ -2,7 +2,7 @@
 
 **The stack under the suites, as processes of this machine.** The operations suite runs on a stack of containers, which needs Docker and the time to build images. This one is the same stack for who has Node.js and a PostgreSQL server and nothing else: the server from the checkout, the stand-ins of the world it calls, a database of the suites' own. It is started for a run and stopped after it ([decision 0039](../../doc/decisions/0039-the-operations-also-run-on-a-stack-of-processes.md)).
 
-It is a second way to run the suite, not the reference: CI runs it, and then the stack of containers, which is the one that tests the image that ships.
+It is how the suite is run while working and on a pull request, not the reference: on `main`, CI runs it and then the stack of containers, which is the one that tests the image that ships, and the one a release waits for.
 
 ## Public interface
 
@@ -25,11 +25,12 @@ What it is made of:
 | saras | `node src/main.ts` in [`software/saras`](../../software/saras/), on `127.0.0.1:7330`, with the env files of the stack under the suites in their order (`base.env`, `.env.commons`, `devel.env`, `test.env`) | The image `saras/saras` |
 | The mailbox | [`world/mailbox`](../mailbox/) as it is, on `127.0.0.1:1143` and `:1025`, put back on `:7311` | The service `mailbox`, in the network of `saras` |
 | The language model | [`world/llm`](../llm/) as it is, on `127.0.0.1:7380` | The service `llm` |
+| The mail host | [`world/mailhost`](../mailhost/) as it is, on `127.0.0.1:1190`, which the env files name | The service `mailhost`, in the network of `saras` |
 | The server's outgoing mail | [`mail-sink.ts`](mail-sink.ts), on `127.0.0.1:7325`: it accepts everything, delivers nothing and keeps nothing | [`world/fakesmtp`](../fakesmtp/) |
 | The seeds | [`seeds.ts`](seeds.ts), on `127.0.0.1:7392`: the seeds of [`software/storage`](../../software/storage/), installed as dbagent installs them | The service `storage`, which is dbagent |
 | What runs the suite | opspicy from npm, at the version `.env.commons` names | The image of that version |
 
-The ports are 73, then the two digits the usual one starts with: the development stack, which takes 72, may be up beside it ([decision 0018](../../doc/decisions/0018-the-stack-takes-the-ports-72xx-of-a-laptop.md)). The mailbox keeps its own, which the seeds name.
+The ports are 73, then the two digits the usual one starts with: the development stack, which takes 72, may be up beside it ([decision 0018](../../doc/decisions/0018-the-stack-takes-the-ports-72xx-of-a-laptop.md)). The mailbox keeps its own, which the seeds name, and the mail host its own, which the env files name.
 
 ## Depends on
 
@@ -51,7 +52,7 @@ The ports are 73, then the two digits the usual one starts with: the development
 
 ## Harness
 
-`emb run local:lint` type-checks it, inside `emb run lint`. CI runs `emb run test:operations:local` on the PostgreSQL server of its `test` job: the whole suite, which installs every seed under `test/` through `seeds.ts`. The stack of containers then runs the same suite with dbagent: a seed the two install differently shows as a case that passes in one and not in the other.
+`emb run local:lint` type-checks it, inside `emb run lint`. CI runs `emb run test:operations:local` on the PostgreSQL server of its `test` job, on every pull request: the whole suite, which installs every seed under `test/` through `seeds.ts`. On `main` the stack of containers then runs the same suite with dbagent: a seed the two install differently shows as a case that passes in one and not in the other, there and not before.
 
 ## Status
 

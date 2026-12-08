@@ -19,7 +19,7 @@ Its seeds, by id, its tasks, and the pages of the schema. Nothing else.
 | `test/writes-at-fetch`, `test/files-at-fetch`, `test/refused-at-fetch` | `test/unfetched` whose organisation writes its proposals at fetch, with a key of the stand-in of the language model (`world/llm`): kept as drafts, filed in the mailbox, or refused by the model. | The same |
 | `test/password-changed`, `test/held-by-the-younger`, `test/held-out-of-reach`, `test/held-under-another-user` | The mailbox of the stack as somebody else holds it when it is contested: `test/base` with credentials its servers refuse since; `test/unfetched` with the mailbox in the other organisation, the younger, whose credentials work, cannot be tried, or are another user's. Each is a hook and holds no row. | The same |
 | `test/operated` | `test/base` with Otto, Bureau Sud's only member, an operator of the installation: marked so in the database, which no route tells. The administration page is specified on it. | The same |
-| `test/second-factor`, `test/signing-in-at-a-host` | `test/base` with what the stack never leaves by itself: a second factor for one member, his recovery codes and three sign-ins that wait for one, the secrets sealed as a mailbox's access is; two sessions that remember a sign-in begun at a mail host. Each is a hook and holds no row. | The same |
+| `test/second-factor`, `test/signing-in-at-a-host`, `test/renewing-at-a-host` | `test/base` with what no case can leave by a call: a second factor for one member, his recovery codes and three sign-ins that wait for one, the secrets sealed as a mailbox's access is; two sessions that remember a sign-in begun at a mail host; a mailbox at Google, with the access the mail host of the stack gave to it, and its owner's session remembering a sign-in begun to renew it. Each is a hook and holds no row. | The same |
 | `test/in-several`, `test/last-in-the-other` | `test/base` with people of both organisations: two who are members of each, a third who has an account in one and is invited to the other; and the same, where one of them last acted in the organisation they joined. Each is a hook and holds no row. | The same |
 
 Sign in to the demo with `demo@saras.example` and `saras-demo-password`.
@@ -41,7 +41,7 @@ S=<seed> emb run storage:db.flush   # write the database as a seed
 
 Other components reach it at `http://storage:9292`, on the compose network only: `POST /seeds/apply?id=demo`, `POST /seeds/install?id=empty`.
 
-The stack without containers has no dbagent: [`world/local`](../../world/local/) installs the same seeds with a stand-in of its own, which does `POST /seeds/install` and nothing else. dbagent is the reference of what a seed is, and CI runs the operations suite with both.
+The stack without containers has no dbagent: [`world/local`](../../world/local/) installs the same seeds with a stand-in of its own, which does `POST /seeds/install` and nothing else. dbagent is the reference of what a seed is, and CI runs the operations suite with both on `main`.
 
 ## Depends on
 
@@ -63,7 +63,7 @@ The stack without containers has no dbagent: [`world/local`](../../world/local/)
 
 ## Harness
 
-`emb run storage:demo.rebuild` is also its test: in a stack of its own, it installs `empty`, applies `demo` twice, and signs in as the demo account. CI runs `emb run demo` on the stack it started, which fails the day the seed no longer fits the schema. The seeds under `test/` are held by the operations suite, which installs one before every case.
+`emb run storage:demo.rebuild` is also its test: in a stack of its own, it installs `empty`, applies `demo` twice, and signs in as the demo account. `emb run demo` fails the day the seed no longer fits the schema; CI does not run it, since its stack is the image that ships, where the script of the demo is not: that is seen on a development stack. The seeds under `test/` are held by the operations suite, which installs one before every case.
 
 ## Status
 
@@ -76,4 +76,4 @@ The stack without containers has no dbagent: [`world/local`](../../world/local/)
 - **`rake db:spy`, run by hand in the container, prints the password of the database**: dbagent 3.11.0 echoes the command it gives SchemaSpy, `-p` and all. `emb run storage:db.spy` keeps that line from the terminal and from emb's log of the task; use it rather than the rake task.
 - **The pages miss two things**, which SchemaSpy 6.2.4 asks PostgreSQL 16 for in the words of an older one, and says so in two errors each time: the comment of the database, and the routines. The schema has neither.
 - **Under the suites the pages stay in the container**: only the development stack mounts `schema/`.
-- **A seed under `test/` carries the access to a mailbox**, which the demo cannot: it is sealed with the `APP_SECRET` of `software/saras/env/test.env`, so it opens the mailbox of the stack under the suites, and nothing anywhere else. Three hooks carry credentials that open nothing at all, sealed the same way: a password the mailbox no longer has, a port where nothing listens, a user it does not know. A fourth, `test/second-factor`, carries two secrets of a second factor sealed the same way, which are nobody's anywhere.
+- **A seed under `test/` carries the access to a mailbox**, which the demo cannot: it is sealed with the `APP_SECRET` of `software/saras/env/test.env`, so it opens the mailbox of the stack under the suites, and nothing anywhere else. Three hooks carry credentials that open nothing at all, sealed the same way: a password the mailbox no longer has, a port where nothing listens, a user it does not know. A fourth, `test/second-factor`, carries two secrets of a second factor sealed the same way, which are nobody's anywhere. A fifth, `test/renewing-at-a-host`, carries an access to a mailbox at Google as the mail host of the stack gives one ([`world/mailhost`](../../world/mailhost/)): Google knows nothing of it.

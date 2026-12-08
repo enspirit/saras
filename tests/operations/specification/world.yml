@@ -112,3 +112,7 @@ recoveryCodes: [abcde-12345, fghij-67890]
 # The secret the session of ada remembers where a Background has her away at a mail host
 # (`test/signing-in-at-a-host`): what the host gives back with its answer.
 hostSignIn: { kind: google, state: the-sign-in-at-google-of-ada }
+# The same of ines (`test/signing-in-at-a-host`), who asked for a mailbox shared with every member.
+hostSignInShared: { kind: google, state: the-sign-in-at-google-of-ines }
+# A sign-in ada began to give access again to her mailbox at Google (`test/renewing-at-a-host`).
+hostRenewal: { kind: google, state: the-renewal-at-google-of-ada, mailbox: 2001, address: ada.lovelace@gmail.example }
