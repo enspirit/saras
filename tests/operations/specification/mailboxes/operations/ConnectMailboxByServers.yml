@@ -199,6 +199,12 @@ counterexamples:
     input: { email: me@corp.example, username: testuser, password: not-the-password, imapHost: 127.0.0.1, imapPort: 1143, smtpHost: 127.0.0.1, smtpPort: 1025 }
     then: 400 mailboxes.connectionFailed
 
+  - when: another organisation holds it, and the password given is not the mailbox's - who cannot open a mailbox is not told that somebody has it
+    for: the servers let us in with them
+    given: test/base, as outsider
+    input: { email: me@corp.example, username: testuser, password: a-guess, imapHost: 127.0.0.1, imapPort: 1143, smtpHost: 127.0.0.1, smtpPort: 1025 }
+    then: 400 mailboxes.connectionFailed
+
   - when: no user name is given, and the address is not what the server knows the mailbox by
     for: the servers let us in with them
     given: test/unconnected, as admin

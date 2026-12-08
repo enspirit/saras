@@ -148,7 +148,7 @@ It cannot be iso-functional because the rule itself is a new refusal. What stays
 
 - No route changes, and no answer changes shape: the status and the code are the ones the same organisation already gets today.
 - On the data as it is, no member sees a difference: the case does not occur.
-- One existing test says the opposite and is turned around: `test/integration/separate-organisations.test.ts`, "The same mailbox may be connected by another organisation".
+- One existing test says the opposite and is turned around: `test/integration/separate-organisations.test.ts`, "The same mailbox may be connected by another organisation" (a file that is gone since: the cases of ConnectMailboxByServers say it, in the operations suite).
 
 The migration is one statement, the unique index on `accounts (email)`, with the old index dropped. It is its own check: on a database holding a duplicate it fails, the migration is taken back whole, and the server does not start. To verify when it is written: that the address named in PostgreSQL's error detail does not reach a log.
 

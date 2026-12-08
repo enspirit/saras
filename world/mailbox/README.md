@@ -32,7 +32,7 @@ Not Gmail and not Microsoft Graph, which saras reaches through their own APIs.
 
 ## Harness
 
-None of its own. `emb run demo` fails when saras cannot connect it or fetches nothing from it; CI does not run it, whose stack is the image that ships and has no script of the demo. That saras connects it and fetches from it is held by the operations suite, on every run. That it is put back is held by the operations suite, three cases of which fail on a mailbox an earlier case has used.
+None of its own. `emb run demo` fails when saras cannot connect it or fetches nothing from it, and CI runs it on `main`, on a development stack of its own. That saras connects it and fetches from it is also held by the operations suite, on every run. That it is put back is held by the operations suite, three cases of which fail on a mailbox an earlier case has used.
 
 ## Status
 

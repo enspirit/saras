@@ -63,7 +63,7 @@ The stack without containers has no dbagent: [`world/local`](../../world/local/)
 
 ## Harness
 
-`emb run storage:demo.rebuild` is also its test: in a stack of its own, it installs `empty`, applies `demo` twice, and signs in as the demo account. `emb run demo` fails the day the seed no longer fits the schema; CI does not run it, since its stack is the image that ships, where the script of the demo is not: that is seen on a development stack. The seeds under `test/` are held by the operations suite, which installs one before every case.
+`emb run storage:demo.rebuild` is also its test: in a stack of its own, it installs `empty`, applies `demo` twice, and signs in as the demo account. CI runs `emb run demo` on `main`, on a development stack it starts for it (the script of the demo is not in the image that ships): it fails the day the seed no longer fits the schema. The seeds under `test/` are held by the operations suite, which installs one before every case.
 
 ## Status
 

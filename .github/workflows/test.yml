@@ -10,7 +10,7 @@ name: Tests
 # stack of containers, which builds the image that ships and runs the same suite on it, is for
 # main and a tag, where publish waits for it. A pull request gets it too when it changes what
 # only that stack shows (the stack job says which files), and a branch on request
-# (workflow_dispatch).
+# (workflow_dispatch). Where it runs, the demo is run too, on the development stack.
 
 on:
   push:
@@ -152,7 +152,39 @@ jobs:
       - if: always()
         run: emb down
 
-  # The image on Docker Hub, once both jobs above are green: from main
+  # The demo still stands: its seed fits the schema the server creates, and the mailbox of the
+  # stack is connected to its organisation and fetched. On the development stack, as a developer
+  # runs it (`emb up`, then `emb run demo`): the script of the demo is in the development image
+  # only. Where the stack of containers is started, and beside it: publish does not wait for the
+  # demo, which is not what ships.
+  demo:
+    needs: [test, stack]
+    if: needs.stack.outputs.wanted == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - run: npm install -g @enspirit/emb@$EMB_VERSION
+      - run: emb up
+      - run: emb ps
+      - run: emb run demo
+      - if: always()
+        run: emb logs archive
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: logs-demo
+          path: .emb/*/logs/**/*.log
+          if-no-files-found: ignore
+      - if: always()
+        run: emb down
+
+  # The image on Docker Hub, once the tests and the specification are green: from main
   # (enspirit/saras:latest and :sha-<commit>) and from a version tag (v1.2.3 ->
   # :1.2.3 and :1.2). The only job that reads a secret, and no pull request
   # reaches it. The steps before the last one give the runner what a laptop
