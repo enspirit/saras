@@ -44,10 +44,10 @@ examples:
 
   - when: a member changes their own board
     given: test/base, as member
-    input: { id: 1003, name: To handle, shared: false, filter: { attributes: { status: [todo] }, except: { from: northwind } } }
+    input: { id: 1003, name: To do, shared: false, filter: { attributes: { status: [sort, todo] }, except: { from: northwind } } }
     then: 200
     and:
-      - it shows the emails to handle that this sender did not write: output.count == 9 && output.canManage
+      - it shows the emails to sort and to reply that this sender did not write: output.count == 10 && output.canManage
       - it is still theirs alone: "!seenBy.admin.seesBoard(1003)"
 
   - when: an administrator shares a board of their own

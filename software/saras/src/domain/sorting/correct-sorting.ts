@@ -1,17 +1,16 @@
-// What MarkNoReplyNeeded, IgnoreEmail and MoveBackToHandle have in common: a member has the
-// last word on where an email stands.
+// A member says where a thread stands, and nothing else does: the thread of the email moves to the step asked.
 //
 //   fetch    the email
-//   decide   may it still be sorted                (pure: mayBeSortedAgain)
-//   execute  it stands where the member says, and the verdict is theirs
+//   decide   may it move to the step asked           (pure: mayMoveTo)
+//   execute  its thread stands where the member says
 import type { EmailStatus } from '../model/email.ts';
-import { mayBeSortedAgain } from './computations/sorting.ts';
+import { mayMoveTo } from './computations/sorting.ts';
 import { accepted } from '../refusal.ts';
 import { emailFor, sortByMember } from '../emails/state/emails.ts';
 import type { Actor, Transacted } from '../world.ts';
 
-export async function correctSorting({ db }: Transacted, actor: Actor, emailId: unknown, status: Extract<EmailStatus, 'needs_reply' | 'no_reply' | 'ignored'>): Promise<void> {
+export async function correctSorting({ db }: Transacted, actor: Actor, emailId: unknown, status: EmailStatus): Promise<void> {
   const email = await emailFor(db, actor, emailId);
-  accepted(mayBeSortedAgain(email.status));
+  accepted(mayMoveTo(status));
   await sortByMember(db, email.id, status);
 }

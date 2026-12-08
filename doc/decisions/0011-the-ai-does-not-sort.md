@@ -1,5 +1,7 @@
 # 0011 — The AI does not sort
 
+> **Partly superseded by [0043](0043-nothing-sorts-an-email-but-a-member.md)**: the rules of the attributes went too. An email is sorted by members, and by nothing else. The rest stands: the AI writes, and does not sort.
+
 ## Context
 
 A fetched email is sorted: where it stands (to handle, or no reply needed), and how urgent it is. Three could do it: nobody, a rule written in Elo, or the AI, which an organisation chose for itself and an operator for new organisations (`TRIAGE_STRATEGY`).

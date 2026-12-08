@@ -1,4 +1,4 @@
-// The attributes of an email being read: the value each has, who decided it and why, and a way to set it by hand.
+// The attributes of an email being read: the value each has, and a way to set it by hand.
 
 import { STATUS, VALUE_COLORS } from '../../shared/attribute.ts';
 import type { Attribute, ValueColor, ValueOfEmail } from '../../shared/attribute.ts';
@@ -8,7 +8,7 @@ import { t } from '../i18n.ts';
 import { isAdmin } from '../session.ts';
 import { messageOf, toast } from './actions.ts';
 import { attributeName } from './attribute-names.ts';
-import { chipFor, chipOf, whoDecided } from './attribute-values.ts';
+import { chipFor, chipOf } from './attribute-values.ts';
 import type { Child } from '../ui/dom.ts';
 import { AttributeBar } from '../ui/molecules/attribute-bar.ts';
 import type { AttributeEntry } from '../ui/molecules/attribute-bar.ts';
@@ -16,21 +16,11 @@ import type { AttributeEntry } from '../ui/molecules/attribute-bar.ts';
 /** The value an email has for an attribute, if any. */
 const valueOf = (email: EmailWithItsReply, attribute: Attribute): ValueOfEmail | undefined => email.attributes[attribute.key];
 
-/** Why a value is what it is, in the words of the rule that decided it, when it said. */
-const reasonOf = (has: ValueOfEmail): string => (has.source === 'rule' && has.reason && !has.reason.startsWith('code:') ? has.reason : '');
-
-/** Who decided the value it has, and why when the rule said: the tooltip of the attribute. */
-function whyOf(has: ValueOfEmail | undefined): string {
-  if (!has) return '';
-  const reason = reasonOf(has);
-  return reason ? t('attributes.decidedBecause', { who: whoDecided(has.source), reason }) : whoDecided(has.source);
-}
-
-/** SetEmailAttribute: the value chosen is the member's from then on; the email on screen is brought up to date. */
+/** SetEmailAttribute: the email on screen is brought up to date. */
 async function setByHand(email: EmailWithItsReply, attribute: Attribute, value: string, shown: () => void): Promise<void> {
   try {
     await setEmailAttribute(email.id, attribute.key, value || null);
-    if (value) email.attributes[attribute.key] = { value, source: 'user' };
+    if (value) email.attributes[attribute.key] = { value };
     else delete email.attributes[attribute.key];
     shown();
     toast(t('attributes.valueSet', { name: attributeName(attribute) }));
@@ -48,7 +38,7 @@ async function addValue(email: EmailWithItsReply, attribute: Attribute, label: s
   if (known) return setByHand(email, attribute, known.key, shown);
   try {
     const values = [...attribute.values.map((v) => ({ label: v.label, color: v.color ?? 'grey' })), { label, color: nextColor(attribute) }];
-    Object.assign(attribute, await editAttribute(attribute.key, { name: attribute.name, kind: attribute.kind, values, decidedBy: attribute.decidedBy, elo: attribute.elo }));
+    Object.assign(attribute, await editAttribute(attribute.key, { name: attribute.name, kind: attribute.kind, values }));
     // The server keeps so many values and no more: the one typed may not be among those it answers.
     const added = attribute.values.find((v) => v.label === label);
     if (!added) return toast(t('attributes.valueNotAdded', { name: attributeName(attribute) }), true);
@@ -61,14 +51,13 @@ async function addValue(email: EmailWithItsReply, attribute: Attribute, label: s
 /** Only an administrator adds a value, and only to a choice of the organisation's own. */
 const canAddTo = (attribute: Attribute): boolean => isAdmin() && attribute.kind === 'choice' && !attribute.system;
 
-/** One attribute: its value, why it has it, and its values to choose from. Clearing it is a cross in the menu, which then opens again. */
+/** One attribute: its value, and its values to choose from. Clearing it is a cross in the menu, which then opens again. */
 function entryOf(email: EmailWithItsReply, attribute: Attribute, shown: (open?: string) => void, open?: string): AttributeEntry {
   const has = valueOf(email, attribute);
   const name = attributeName(attribute);
   return {
     name,
     value: has ? chipFor(attribute, has.value) : null,
-    why: whyOf(has),
     clearLabel: t('attributes.clearValue', { name }),
     choices: attribute.values.map((v) => ({ key: v.key, label: chipOf(attribute, v), chosen: has?.value === v.key, tone: attribute.kind === 'member' ? undefined : v.color })),
     onPick: (key) => void setByHand(email, attribute, key, shown),

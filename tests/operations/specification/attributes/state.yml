@@ -10,4 +10,4 @@
   db:
     table: attributes
     key: [id]
-    attributes: [key, name, kind, {values_json: values}, {decided_by: decidedBy}, elo]
+    attributes: [key, name, kind, {values_json: values}]

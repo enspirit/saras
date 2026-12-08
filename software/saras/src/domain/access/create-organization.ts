@@ -27,7 +27,7 @@ export const createOrganization = operation({
       const address = addressGiven(given.email);
       const language = languageGiven(given.language);
       accepted(isAnAddress(address));
-      const organizationId = await addOrganization(db, { name: organizationNameFor(clipped(given.organization, 120), address), skipAutomated: config.skipAutomated });
+      const organizationId = await addOrganization(db, { name: organizationNameFor(clipped(given.organization, 120), address) });
       const memberId = await openAccount(db, { organizationId, address, password: given.password, role: 'admin', language, name: clipped(given.name, 120) });
       await furnishOrganization(db, organizationId, memberId, language);
       return admit(world, memberId);

@@ -15,6 +15,7 @@
     "role",
     "nav",
     "box",
+    "workflow",
     "auth",
     "invitation",
     "mailbox",
@@ -34,7 +35,6 @@
     "lostPassword",
     "boards",
     "attributes",
-    "rules",
     "administration"
   ]
 }

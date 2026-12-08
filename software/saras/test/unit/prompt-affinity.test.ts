@@ -12,9 +12,9 @@ const prompts = [standard, quotes, urgentQuotes, support];
 const suited = (values: Record<string, string>): number | undefined => bestPrompt(prompts, values)?.id;
 
 test('an email has a value for where it stands, and for each attribute it was given', () => {
-  assert.deepEqual(valuesOf({ status: 'needs_reply', attributes: { 7: { value: 'sales', source: 'rule' }, 8: { value: 'high', source: 'user' } } }), { 7: 'sales', 8: 'high', status: 'todo' });
-  assert.deepEqual(valuesOf({ status: 'no_reply', attributes: {} }), { status: 'none' }, 'an attribute it was given nothing for has no value: not even a priority');
-  assert.equal(valuesOf({ status: 'sent', attributes: { status: { value: 'todo', source: 'user' } } }).status, 'sent', 'where it stands is where the email is, wherever else it is written');
+  assert.deepEqual(valuesOf({ status: 'todo', attributes: { 7: { value: 'sales' }, 8: { value: 'high' } } }), { 7: 'sales', 8: 'high', status: 'todo' });
+  assert.deepEqual(valuesOf({ status: 'none', attributes: {} }), { status: 'none' }, 'an attribute it was given nothing for has no value: not even a priority');
+  assert.equal(valuesOf({ status: 'sent', attributes: { status: { value: 'todo' } } }).status, 'sent', 'where it stands is where the email is, wherever else it is written');
 });
 
 test('the prompt that suits best names the most attributes, all of which hold', () => {

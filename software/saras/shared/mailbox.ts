@@ -22,8 +22,6 @@ export interface Mailbox {
   unreadOnly: boolean;
   lastSyncAt: string | null;
   lastError: Problem | null;
-  /** Emails of this mailbox that are to handle. */
-  todo: number;
 }
 
 export interface MailFolder {

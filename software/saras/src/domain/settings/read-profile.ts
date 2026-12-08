@@ -17,7 +17,6 @@ function organizationSeenBy({ membership, organization }: Actor): Organization {
     id: organization.id,
     name: organization.name,
     writing: organization.automation,
-    skipAutomated: organization.skip_automated,
     model: admin ? organization.model || '' : undefined,
     hasKey: admin ? Boolean(organization.openrouter_key_enc) : undefined,
   };

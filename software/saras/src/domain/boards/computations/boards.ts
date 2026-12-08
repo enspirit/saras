@@ -1,13 +1,12 @@
 // Pure: boards — the attributes a filter keeps, the conditions it puts on emails, who manages a board.
 import { STATUS } from '../../../../shared/attribute.ts';
 import type { BoardFilter, BoardGiven, ReversibleConditions } from '../../../../shared/board.ts';
-import { BOXES } from '../../../../shared/email.ts';
-import type { Box, EmailStatus } from '../../../../shared/email.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
 import { isAttributeKey } from '../../attributes/computations/attributes.ts';
 import { containing } from '../../emails/computations/conditions.ts';
+import { RECEIVED } from '../../emails/computations/conditions.ts';
 import type { Conditions } from '../../emails/computations/conditions.ts';
 
 /** The conditions on attributes a filter keeps: those of attributes we know how to name. */
@@ -42,16 +41,13 @@ export function boardsArranged(seen: number[], given: number[]): number[] {
   return [...new Set([...named, ...seen])];
 }
 
-/** The statuses the values of "Stands in" stand for. */
-const statusesOf = (values: string[]): EmailStatus[] => values.flatMap((value) => [...(BOXES[value as Box] ?? [])]);
-
 /** One condition: its SQL, given the number of its parameter, and that parameter. */
 type Part = [write: (n: number) => string, param: unknown];
 const part = (sql: string, param: unknown): Part => [(n) => sql.replaceAll('?', '$' + n), param];
 
-/** The condition one attribute puts: where the email stands has its own column, the others are kept together. */
+/** The condition one attribute puts: where the email stands is its thread's step, the others are kept together. */
 function onAttribute(key: string, values: string[]): Part {
-  if (key === STATUS) return part('e.status = ANY(?)', statusesOf(values));
+  if (key === STATUS) return part('t.status = ANY(?)', values);
   return part("(e.attributes_json::jsonb -> '" + Number(key) + "' ->> 'value') = ANY(?)", values);
 }
 
@@ -73,10 +69,13 @@ const partsOf = (filter: BoardFilter): Part[] => [...whatItIs(filter), ...whatIt
 /** A condition said the other way round. What is unknown is not true: an email without a value for an attribute is none of its values. */
 const reversed = ([write, param]: Part): Part => [(n) => `(${write(n)}) IS NOT TRUE`, param];
 
-/** The conditions a filter puts on emails, their parameters numbered from `first`: those an email must meet, then those it must not. */
+/**
+ * The conditions a filter puts on emails, their parameters numbered from `first`: those an email must meet, then those it must not.
+ * A board shows what was received: what the mailbox sent is read in its thread.
+ */
 export function conditionsOf(filter: BoardFilter, first: number): Conditions {
   const parts = [...partsOf(filter), ...partsOf(filter.except ?? {}).map(reversed)];
-  const sql = parts.map(([write], index) => write(first + index));
+  const sql = [RECEIVED, ...parts.map(([write], index) => write(first + index))];
   if (filter.attachment !== undefined) sql.push(filter.attachment ? "e.attachments_json <> '[]'" : "e.attachments_json = '[]'");
   return { sql, params: parts.map(([, param]) => param) };
 }

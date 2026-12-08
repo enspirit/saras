@@ -1,15 +1,5 @@
 # Sorting: what a member says of one email or of several, where it stands and the value it
-# has for an attribute, and what applying a rule again tells.
-
-# A member says an email needs no reply. Of the three corrections, the status
-# sent says which it is.
-NoReplyNeeded = { id: Int, status: String(s | s == 'no_reply') }
-
-# A member ignores an email.
-Ignored = { id: Int, status: String(s | s == 'ignored') }
-
-# A member moves an email back to handle.
-BackToHandle = { id: Int, status: String(s | s == 'needs_reply') }
+# has for an attribute.
 
 # A view of emails, named: a box or a board, as searched.
 ViewNamed = { box :? String, board :? Int, search :? String }
@@ -29,5 +19,5 @@ ValueSet = { id: Int, key: String, value: String|Null }
 # The same for several emails.
 ValueSetOnSelection = { key: String, selection: Selection, value: String|Null }
 
-# What applying a rule again to the emails already kept did.
-SortedAgain = { examined: Int, changed: Int }
+# A member moves an email to a step of the workflow: the one operation of a move (MoveEmail).
+MovedTo = { id: Int, status: String }

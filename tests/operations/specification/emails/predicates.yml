@@ -7,15 +7,9 @@
 
 - name: stands(id, status)
   description: >-
-    The email of this number stands there: `needs_reply`, `no_reply`, `ignored` or
-    `sent`.
+    The email of this number stands there, as its thread does: `sort`, `todo`,
+    `none`, `ignored` or `sent`.
   formaldef: email(id).status == status
-
-- name: sorted(id, status, by)
-  description: >-
-    The email of this number stands there, and that is the verdict of this one:
-    `none`, a `rule`, the `user`.
-  formaldef: email(id).status == status && email(id).triageSource == by
 
 - name: mostRecentFirst(these)
   description: >-
@@ -27,9 +21,3 @@
     The email of this number is replied this way: `sent`, or filed as a
     `draft`.
   formaldef: email(id).replyMode == mode
-
-- name: sortedBy(id, by)
-  description: >-
-    Where the email of this number stands is told as the verdict of this one:
-    `none`, a `rule`, the `user`.
-  formaldef: email(id).triageSource == by

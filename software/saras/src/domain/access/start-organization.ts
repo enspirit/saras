@@ -14,7 +14,7 @@ export const startOrganization = operation({
   call: async ({ db, config }, { member }: Actor, sessionId: string, name: unknown): Promise<void> => {
     // Somebody asks, so the installation is not empty: the operator alone says whether sign-up is open.
     accepted(maySignUp(signUpIsOpen(config.allowSignup, false)));
-    const organizationId = await addOrganization(db, { name: organizationNameFor(clipped(name, 120), member.email), skipAutomated: config.skipAutomated });
+    const organizationId = await addOrganization(db, { name: organizationNameFor(clipped(name, 120), member.email) });
     await addMembership(db, member.id, organizationId, 'admin');
     await furnishOrganization(db, organizationId, member.id, member.language);
     await actIn(db, sessionId, member.id, organizationId);

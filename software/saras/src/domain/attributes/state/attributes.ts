@@ -1,9 +1,8 @@
-// State: the attributes an organisation gives its emails, and how each is decided.
+// State: the attributes an organisation gives its emails.
 import { STATUS } from '../../../../shared/attribute.ts';
-import type { Attribute, AttributeGiven, AttributeValue, Decider, ValueGiven } from '../../../../shared/attribute.ts';
+import type { Attribute, AttributeGiven, AttributeValue, ValueGiven } from '../../../../shared/attribute.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import { STATUS_VALUES, attributeTold, inColorsKept } from '../computations/attributes.ts';
-import { DEFAULT_STATUS_RULE } from '../computations/default-rules.ts';
 import type { OrganizationRow } from '../../model/organization.ts';
 import { Refusal } from '../../refusal.ts';
 
@@ -14,36 +13,23 @@ interface AttributeRow {
   name: string;
   kind: 'choice' | 'member';
   values_json: string;
-  decided_by: Decider;
-  elo: string;
 }
 
 const rowsOf = (db: Sql, organizationId: number): Promise<AttributeRow[]> => db.query<AttributeRow>('SELECT * FROM attributes WHERE org_id = $1 ORDER BY id', [organizationId]);
 
-/** The members of an organisation as the values of a "member" attribute: their number, and their address to name them in a rule. */
+/** The members of an organisation as the values of a "member" attribute: their number, and their address to name them by. */
 const membersAsValues = (db: Sql, organizationId: number): Promise<AttributeValue[]> =>
   db.query<AttributeValue>(`SELECT u.id::text AS key, u.email AS label FROM users u JOIN memberships m ON m.user_id = u.id WHERE m.org_id = $1 ORDER BY u.id`, [organizationId]);
 
-/**
- * "Stands in": its values are fixed, in the colours the organisation gave them. Whether its rule decides it is the organisation's
- * setting (automated mail set aside first); its rule is the one kept for it, the automated-mail rule by default.
- */
-const status = (organization: OrganizationRow, kept: AttributeRow | undefined): Attribute => ({
-  key: STATUS,
-  name: 'Stands in',
-  kind: 'choice',
-  values: inColorsKept(STATUS_VALUES, kept?.values_json),
-  decidedBy: organization.skip_automated ? 'elo' : 'nobody',
-  elo: kept?.elo || DEFAULT_STATUS_RULE,
-  system: true,
-});
+/** "Stands in": the steps of the workflow, in the colours the organisation gave them. */
+const status = (kept: AttributeRow | undefined): Attribute => ({ key: STATUS, name: 'Stands in', kind: 'choice', values: inColorsKept(STATUS_VALUES, kept?.values_json), system: true });
 
 /** Every attribute of an organisation: where an email stands, then its own, in the order they were made. */
 export async function attributesOf(db: Sql, organization: OrganizationRow): Promise<Attribute[]> {
   const rows = await rowsOf(db, organization.id);
   const members = rows.some((row) => row.kind === 'member') ? await membersAsValues(db, organization.id) : [];
   const made = rows.filter((row) => !row.key).map((row) => attributeTold({ ...row, key: String(row.id), values_json: row.kind === 'member' ? JSON.stringify(members) : row.values_json }));
-  return [status(organization, rows.find((row) => row.key === STATUS)), ...made];
+  return [status(rows.find((row) => row.key === STATUS)), ...made];
 }
 
 /** The attribute with this key; refused as not found otherwise. */
@@ -55,21 +41,21 @@ export async function attributeOf(db: Sql, organization: OrganizationRow, key: u
 
 const valuesKept = (values: ValueGiven[]): string => JSON.stringify(values.map(({ label, color }, index) => ({ key: String(index + 1), label, color })));
 
-export async function addAttribute(db: Sql, organizationId: number, { name, kind, values, decidedBy, elo }: AttributeGiven): Promise<string> {
-  const added = await db.one<{ id: number }>('INSERT INTO attributes (org_id, name, kind, values_json, decided_by, elo) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id', [organizationId, name, kind, valuesKept(values), decidedBy, elo]);
+export async function addAttribute(db: Sql, organizationId: number, { name, kind, values }: AttributeGiven): Promise<string> {
+  const added = await db.one<{ id: number }>('INSERT INTO attributes (org_id, name, kind, values_json) VALUES ($1, $2, $3, $4) RETURNING id', [organizationId, name, kind, valuesKept(values)]);
   return String(added!.id);
 }
 
-export const changeAttribute = async (db: Sql, organizationId: number, key: string, { name, kind, values, decidedBy, elo }: AttributeGiven): Promise<void> =>
-  void (await db.run('UPDATE attributes SET name = $1, kind = $2, values_json = $3, decided_by = $4, elo = $5 WHERE org_id = $6 AND id = $7 AND key IS NULL', [name, kind, valuesKept(values), decidedBy, elo, organizationId, Number(key) || 0]));
+export const changeAttribute = async (db: Sql, organizationId: number, key: string, { name, kind, values }: AttributeGiven): Promise<void> =>
+  void (await db.run('UPDATE attributes SET name = $1, kind = $2, values_json = $3 WHERE org_id = $4 AND id = $5 AND key IS NULL', [name, kind, valuesKept(values), organizationId, Number(key) || 0]));
 
-/** What is kept of the pre-configured attribute: how it is decided, and the colour of each of its values. */
-export async function keepSystemAttribute(db: Sql, organizationId: number, { key, decidedBy, elo, values }: Pick<Attribute, 'key' | 'decidedBy' | 'elo' | 'values'>): Promise<void> {
+/** What is kept of the pre-configured attribute: the colour of each of its values. */
+export async function keepSystemAttribute(db: Sql, organizationId: number, { key, values }: Pick<Attribute, 'key' | 'values'>): Promise<void> {
   const colors = JSON.stringify(values.map(({ key, color }) => ({ key, color })));
   await db.run(
-    `INSERT INTO attributes (org_id, key, name, kind, values_json, decided_by, elo) VALUES ($1, $2, $2, 'choice', $3, $4, $5)
-     ON CONFLICT (org_id, key) WHERE key IS NOT NULL DO UPDATE SET values_json = excluded.values_json, decided_by = excluded.decided_by, elo = excluded.elo`,
-    [organizationId, key, colors, decidedBy, elo],
+    `INSERT INTO attributes (org_id, key, name, kind, values_json) VALUES ($1, $2, $2, 'choice', $3)
+     ON CONFLICT (org_id, key) WHERE key IS NOT NULL DO UPDATE SET values_json = excluded.values_json`,
+    [organizationId, key, colors],
   );
 }
 

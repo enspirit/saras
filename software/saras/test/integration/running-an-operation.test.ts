@@ -30,7 +30,7 @@ const refused = (): Refusal => new Refusal('conflict', 'boards.notFound');
 const found = operation({
   name: 'Found',
   call: async ({ db }, name: string, thenRefused = false): Promise<number> => {
-    const id = await addOrganization(db, { name, skipAutomated: false });
+    const id = await addOrganization(db, { name });
     if (thenRefused) throw refused();
     return id;
   },
@@ -41,7 +41,7 @@ const foundInItsOwn = operation({
   name: 'FoundInItsOwn',
   transactionPolicy: 'within_call',
   call: async ({ db }, name: string): Promise<void> => {
-    await db.transaction((tx) => addOrganization(tx, { name, skipAutomated: false }));
+    await db.transaction((tx) => addOrganization(tx, { name }));
     throw refused();
   },
 });
@@ -50,7 +50,7 @@ const foundInItsOwn = operation({
 const foundFor = operation({
   name: 'FoundFor',
   call: async ({ db }, name: string, address: string): Promise<number> => {
-    const organizationId = await addOrganization(db, { name, skipAutomated: false });
+    const organizationId = await addOrganization(db, { name });
     return addMember(db, { organizationId, address, passwordHash: 'x', role: 'admin', language: 'en', name: '' });
   },
 });

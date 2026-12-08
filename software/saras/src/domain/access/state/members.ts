@@ -37,8 +37,8 @@ export async function administratorsOf(db: Sql, organizationId: number): Promise
   return counted!.n;
 }
 
-export async function addOrganization(db: Sql, organization: { name: string; skipAutomated: boolean }): Promise<number> {
-  const created = await db.one<{ id: number }>('INSERT INTO organizations (name, skip_automated) VALUES ($1, $2) RETURNING id', [organization.name, organization.skipAutomated]);
+export async function addOrganization(db: Sql, organization: { name: string }): Promise<number> {
+  const created = await db.one<{ id: number }>('INSERT INTO organizations (name) VALUES ($1) RETURNING id', [organization.name]);
   return created!.id;
 }
 

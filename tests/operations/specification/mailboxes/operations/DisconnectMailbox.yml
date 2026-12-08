@@ -43,7 +43,7 @@ examples:
     and:
       - there were emails, proposals to forget: >-
           count(old.emailsTold) == 20 && any(old.emailsTold, e ~> e.replyMode != null)
-      - (+) there were twenty emails in all, and a record of replies: count(old.emailsKept) == 20 && count(old.repliesKept) > 0
+      - (+) there were twenty-one emails in all, the reply sent among them, and a record of replies: count(old.emailsKept) == 21 && count(old.repliesKept) > 0
 
   - when: another administrator disconnects it
     given: test/base, as coadmin

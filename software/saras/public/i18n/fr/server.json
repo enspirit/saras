@@ -75,7 +75,7 @@
     "notFound": "Email introuvable.",
     "invalidStatus": "Statut invalide.",
     "selectionInvalid": "Choisissez les emails concernés : ceux cochés ({max} au plus), ou tous ceux d’une boîte ou d’un tableau.",
-    "alreadySent": "Réponse déjà envoyée.",
+    "notReplyable": "Aucune réponse ne peut être écrite tant que l’email reste où il est.",
     "alreadyHandled": "Une réponse a déjà été traitée pour cet email.",
     "attachmentNotFound": "Ce fichier n’est plus dans la boîte.",
     "attachmentsNotRead": "Les fichiers de ce type de boîte ne s’ouvrent pas encore d’ici.",
@@ -99,15 +99,6 @@
     "failed": "Erreur OpenRouter ({status}). {detail}",
     "emptyAnswer": "Réponse vide du modèle."
   },
-  "triage": {
-    "unknownSender": "Expéditeur inconnu.",
-    "ownMessage": "Message envoyé par vous-même.",
-    "alreadyAnswered": "Déjà répondu depuis votre messagerie.",
-    "automatedAddress": "Adresse automatique (no-reply, notification…).",
-    "autoSubmitted": "Message automatique (Auto-Submitted).",
-    "newsletter": "Liste de diffusion ou newsletter.",
-    "bulk": "Envoi en masse."
-  },
   "organization": {
     "nameMismatch": "Ce n’est pas le nom de l’organisation.",
     "notFound": "Organisation introuvable.",
@@ -127,10 +118,7 @@
     "notFound": "Attribut introuvable.",
     "nameRequired": "Un attribut a besoin d’un nom.",
     "valuesRequired": "Un choix a besoin d’au moins deux valeurs.",
-    "ruleRequired": "Un attribut décidé par une règle a besoin de sa règle.",
-    "ruleInvalid": "La règle est illisible : {detail}",
     "systemFixed": "Le nom et les valeurs d’un attribut préconfiguré sont fixes.",
-    "valueUnknown": "Ce n’est pas une valeur de cet attribut.",
-    "deciderUnknown": "Façon de décider un attribut inconnue."
+    "valueUnknown": "Ce n’est pas une valeur de cet attribut."
   }
 }

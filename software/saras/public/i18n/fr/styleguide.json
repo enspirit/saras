@@ -81,7 +81,6 @@
     "subject2": "Report de notre rendez-vous",
     "subject3": "Merci pour hier",
     "body": "Bonjour,\n\nCorps d’un message en texte brut, tel qu’il a été reçu.\n\nCordialement",
-    "triage": "Une réponse est attendue.",
     "rich": "<p>Bonjour <strong>Claire</strong>,</p><ul><li>un premier point</li><li>un <em>second</em></li></ul><p>Voir <a href=\"https://example.com\">la documentation</a>.</p><blockquote>Une ligne citée.</blockquote>",
     "board": "Support"
   },

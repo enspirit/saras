@@ -9,6 +9,7 @@ import type { ReplyToHandOver } from '../api/replying.ts';
 import { t } from '../i18n.ts';
 import { route } from '../navigation.ts';
 import { ActionButton } from './actions.ts';
+import { nameOf, steps } from './marks.ts';
 import { replyHelp } from './asking-the-ai.ts';
 import { replyToHandOver, showProposal, startReply, syncReply } from './reply-in-progress.ts';
 import type { ReplyInProgress } from './reply-in-progress.ts';
@@ -19,6 +20,7 @@ import type { Child } from '../ui/dom.ts';
 import { confirmDialog } from '../ui/molecules/dialog.ts';
 import { Facts } from '../ui/molecules/facts.ts';
 import { Block, CheckField } from '../ui/molecules/field.ts';
+import { GroupedMenu } from '../ui/molecules/selection-bar.ts';
 import { ReplyDock } from '../ui/organisms/reply-dock.ts';
 
 /** After the reply left: says so, and goes back to the list. */
@@ -32,12 +34,18 @@ function confirmSending(email: EmailWithItsReply, reply: ReplyToHandOver): Promi
 }
 
 /** SendReply, once the member confirmed to whom. */
-const sendButton = (reply: ReplyInProgress, done: Done): HTMLButtonElement => ActionButton(t('composer.send'), t('composer.sending'), async () => {
-  const written = replyToHandOver(reply);
+async function sendWith(reply: ReplyInProgress, done: Done, markAs?: string): Promise<void> {
+  const written = { ...replyToHandOver(reply), markAs };
   if (!(await confirmSending(reply.email, written))) return;
   await sendReply(reply.email.id, written);
   done(t('composer.sent'));
-}, { variant: 'primary', icon: 'send' });
+}
+
+const sendButton = (reply: ReplyInProgress, done: Done): HTMLButtonElement => ActionButton(t('composer.send'), t('composer.sending'), () => sendWith(reply, done), { variant: 'primary', icon: 'send' });
+
+/** Send, and put the thread in the step the member chooses. Sending alone leaves it where it stands. */
+const sendAndMarkMenu = (reply: ReplyInProgress, done: Done): HTMLElement =>
+  GroupedMenu('…', [{ title: t('composer.sendAndMark'), choices: steps().map((value) => ({ label: nameOf(value), onPick: () => void sendWith(reply, done, value.key) })) }], { size: 'medium' });
 
 /** FileReplyAsDraft: nothing is sent, the reply waits in the mailbox's drafts. */
 const fileAsDraftButton = (reply: ReplyInProgress, done: Done): HTMLButtonElement => ActionButton(t('composer.saveDraft'), t('composer.savingDraft'), async () => {
@@ -67,7 +75,7 @@ export function replyArea(email: EmailWithItsReply, prompts: Prompt[], done: Don
     recipients: recipients(reply),
     write: [reply.editor.element, reply.reasonField],
     help: replyHelp(reply, prompts),
-    actions: [sendButton(reply, done), fileAsDraftButton(reply, done), reply.caution],
+    actions: [sendButton(reply, done), sendAndMarkMenu(reply, done), fileAsDraftButton(reply, done), reply.caution],
   });
   if (email.proposal) showProposal(reply, email.proposal, null);
   else syncReply(reply);

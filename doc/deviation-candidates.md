@@ -32,7 +32,7 @@ Found by reading the source and not shown by a case, when said so: *read, not ru
 | # | What the server does | What says otherwise | File |
 | --- | --- | --- | --- |
 | S1 | **ChooseLanguage checks a shape, not a language.** `zz` is kept as given; only what is not shaped like a tag becomes `en`. | Inventory: "a tag we recognise, else English". | `settings/ChooseLanguage.yml` |
-| S2 | **`PUT /api/organization` treats a wrong type field by field.** `writing: null` is 400; a name, a model or a key that is not a text, and `skipAutomated` that is not a boolean, are ignored with 200. *The second half read, not run.* | Not said. | `settings/ChooseWriting.yml` |
+| S2 | **`PUT /api/organization` treats a wrong type field by field.** `writing: null` is 400; a name, a model or a key that is not a text is ignored with 200. *The second half read, not run.* | Not said. | `settings/ChooseWriting.yml` |
 | S3 | **The limits are in no document**: a name and an organisation's name are cut at 120 characters, a signature at 2000, a board's name at 80, an attribute's at 60; a key made of spaces removes the key. | Not said. | `settings/*.yml` |
 
 ## Mailboxes
@@ -56,10 +56,9 @@ The inventory's deviation 4 (a member asking for a shared mailbox gets a persona
 | --- | --- | --- | --- |
 | E1 | **A refusal of `GET /api/emails/:id/html` is JSON served as `text/html`.** The route sets the type before it looks for the email. A visitor's 401 is proper JSON. | Every other refusal is JSON. The specification shows these as examples answered 404, since what is answered is not a refusal a client can read as one. | `emails/observations/ReadEmailAsWritten.yml` |
 | E2 | **`GET /api/emails/:id` tells more than its type declares**: `accountId`, `folder`, `providerId`, `messageId`, `threadId`, `refs`, `replyTo`. | `shared/email.ts`, `EmailWithItsReply`. | `emails/observations/ReadEmail.yml` |
-| E3 | **A correction keeps the rule's reason.** An email a rule set aside and a member then moved reads as the member's, with the rule's reason. | Header: "the verdict is recorded as the member's". | `sorting/*.yml` |
-| E4 | **`changed` counts the emails named and not replied, not those that changed.** Ignoring an email already ignored answers `changed: 1`. The same in SetAttributeOfSelection: 20 where 6 had a value. | `shared/email.ts`: "how many changed". | `sorting/CorrectSortingOfSelection.yml`, `attributes/SetAttributeOfSelection.yml` |
+| E4 | **`changed` counts the emails named, not those that changed.** Ignoring an email already ignored answers `changed: 1`. The same in SetAttributeOfSelection: 20 where 6 had a value. | `shared/email.ts`: "how many changed". | `sorting/BulkMoveEmail.yml`, `sorting/SetAttributeOfSelection.yml` |
 | E5 | **No key in force is answered 502**, though the client builds that refusal with 400: every refusal of the LLM is turned into 502. | `openrouter.ts` against `refusals.ts`. | `replying/CheckTypos.yml` |
-| E6 | **An ignored email, or one needing no reply, can be replied to**, and who sorted it stays. An unknown `box` is the emails to handle. A search does not look at recipients, and takes `%` as it is. | Not said. | `replying/SendReply.yml`, `emails/observations/ListEmails.yml` |
+| E6 | **An unknown `box` is the emails to sort.** A search does not look at recipients, and takes `%` as it is. | Not said. | `emails/observations/ListEmails.yml` |
 
 The inventory's deviations 5 (a correction does not check where the email stands) and 6 (AI help is not refused on a replied email) are confirmed, each by an example. Deviation 7 (the confirmation before sending is the interface's) shows as a precondition no counterexample violates.
 
@@ -69,8 +68,6 @@ The inventory's deviations 5 (a correction does not check where the email stands
 | --- | --- | --- | --- |
 | T1 | **DeleteAttribute leaves boards, prompts and emails naming the attribute.** After Topic is deleted, the board Billing still filters on it and counts 3 emails, the prompt Quote still suits it, and emails are told with their value for it. | The header of `delete-attribute.ts`: "boards that filtered on it no longer do". | `attributes/DeleteAttribute.yml` |
 | T2 | **Taking away the value of "Stands in" is accepted**: 200, nothing changes, and a selection even answers `changed: 2`. Only a value that is not empty is refused. | Inventory: 'not "Stands in"', for both operations. | `attributes/SetEmailAttribute.yml`, `attributes/SetAttributeOfSelection.yml` |
-| T3 | **TryRule refuses a rule that fails on one of the recent emails**, 400, where SortAgainByRule takes the same failure as the rule saying nothing. An empty rule is refused by TryRule and found faultless by CheckRule. | The inventory names no refusal of TryRule. | `attributes/observations/TryRule.yml` |
-| T4 | **TryRule on a kept choice uses the values typed, not those kept.** Given in another order, Billing emails get the other value; given none, every value is null. | Not said. | `attributes/observations/TryRule.yml` |
 | T5 | **EditAttribute lets one of the organisation's own change kind**: Who, a member, becomes a choice. | The inventory speaks of name and values. | `attributes/EditAttribute.yml` |
 | T6 | **EditAttribute on "Stands in" ignores a name, a kind or labels given**, with 200. | Nothing is refused; `attributes.systemFixed` is only DeleteAttribute's. | `attributes/EditAttribute.yml` |
 | T7 | **`GET /api/attributes/skill`, with no key, is a second route** on the handler of `GET /api/attributes/:key/skill`. | The inventory names one. Not specified. | — |

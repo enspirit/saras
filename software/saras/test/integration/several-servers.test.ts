@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createClient, signUp } from '../support/client.ts';
+import { watchFolder } from '../support/connected-mailbox.ts';
 import { testDatabase } from '../support/database.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
@@ -49,15 +50,16 @@ test('a member signed in at one server is known at the other', async () => {
 test('a mailbox fetched from two servers at the same moment is fetched by one after the other: nothing is prepared twice', async () => {
   assert.equal((await onFirst('PUT', '/organization', { writing: 'draft' })).status, 200);
   const mailbox = (await onFirst('POST', '/mailboxes/imap', stack.imapAccount)).body.id;
-  // Choosing the folder starts a fetch at the first server; both are asked for one meanwhile.
-  assert.equal((await onFirst('PUT', `/mailboxes/${mailbox}/folder`, { folder: 'INBOX' })).status, 200);
+  await watchFolder(onFirst, mailbox, 'INBOX');
+  // A member puts every thread to reply; both servers are asked for a fetch, which writes their proposals.
+  assert.deepEqual((await onSecond('POST', '/emails/selection/status', { selection: { all: { box: 'sort' } }, status: 'todo' })).body, { changed: 4 });
   const fetched = await Promise.all([onFirst('POST', `/mailboxes/${mailbox}/fetch`), onSecond('POST', `/mailboxes/${mailbox}/fetch`)]);
   assert.deepEqual(fetched.map((answer) => answer.status), [200, 200]);
   assert.deepEqual(fetched.map((answer) => answer.body.error), [null, null]);
-  const toHandle = (await onFirst('GET', '/emails?box=todo')).body.emails.length;
-  assert.equal(toHandle, 3);
-  assert.equal(await count('drafts'), toHandle, 'one proposal per email to handle');
-  assert.equal(stack.llmRequests.length, toHandle, 'and the LLM was asked for no more');
+  const toReply = (await onFirst('GET', '/emails?box=todo')).body.emails.length;
+  assert.equal(toReply, 4);
+  assert.equal(await count('drafts'), toReply, 'one proposal per email to reply to');
+  assert.equal(stack.llmRequests.length, toReply, 'and the LLM was asked for no more');
 });
 
 test('a reply sent from two servers at the same moment is sent once', async () => {

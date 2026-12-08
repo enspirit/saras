@@ -8,6 +8,7 @@ import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
 import { session } from '../session.ts';
 import { ActionButton, toast } from './actions.ts';
+import { iconOf, movesOf, nameOf, steps } from './marks.ts';
 import { attributeName } from './attribute-names.ts';
 import { chipOf, noValueChip } from './attribute-values.ts';
 import { Button } from '../ui/atoms/button.ts';
@@ -74,12 +75,6 @@ async function apply(listed: Listed, run: (selection: Selection) => Promise<Sele
   showPage();
 }
 
-/** Where the emails may be moved, from the box they are in: anywhere but there, and never to "Replied". */
-const MOVES: { status: EmailStatus; label: string; from: View['box'][] }[] = [
-  { status: 'no_reply', label: 'composer.noReplyNeeded', from: ['todo', 'ignored', 'all'] },
-  { status: 'ignored', label: 'composer.ignore', from: ['todo', 'none', 'all'] },
-  { status: 'needs_reply', label: 'composer.restore', from: ['none', 'ignored', 'all'] },
-];
 
 /** The values of every attribute but where an email stands, each to set on all, or to take away. */
 const setMenu = (listed: Listed): HTMLElement =>
@@ -91,12 +86,21 @@ const setMenu = (listed: Listed): HTMLElement =>
     ],
   })));
 
-/** What can be done to the emails ticked. On a board, whatever box they are in. */
-export const selectionActions = (listed: Listed): Child[] => [
-  ...MOVES.filter((move) => listed.view.board || move.from.includes(listed.view.box)).map((move) =>
-    ActionButton(t(move.label), '…', () => apply(listed, (s) => correctSelection(s, move.status)), { size: 'small' })),
-  setMenu(listed),
-];
+/**
+ * What can be done to the emails ticked: the moves of the box they are in, as buttons, when one box is shown; every other step in a
+ * menu; and the values of the other attributes.
+ */
+export const selectionActions = (listed: Listed): Child[] => {
+  const box = listed.view.board || listed.view.box === 'all' ? undefined : listed.view.box;
+  const moves = box ? movesOf(box) : [];
+  const moveTo = (to: string) => apply(listed, (s) => correctSelection(s, to as EmailStatus));
+  const others = steps().filter((value) => value.key !== box && !moves.some((move) => move.to === value.key));
+  return [
+    moves.map(({ to, label, icon }) => ActionButton(label, '…', () => moveTo(to), { variant: 'ghost', size: 'small', icon })),
+    GroupedMenu('…', [{ title: t('workflow.otherSteps'), choices: others.map((value) => ({ label: nameOf(value), icon: iconOf(value.key), onPick: () => void moveTo(value.key) })) }]),
+    setMenu(listed),
+  ];
+};
 
 /** How many are selected, in words. */
 export function selectedLabel(listed: Listed): string {

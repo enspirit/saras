@@ -47,21 +47,21 @@ examples:
 
   - when: a box is asked for, as where an email stands
     given: test/base, as member
-    input: { filter: { attributes: { status: [todo] } } }
+    input: { filter: { attributes: { status: [sort] } } }
     then: 200
     and:
-      - the emails to handle: >-
-          output.count == old.boxesTold.todo && output.count == 10
-          && notStanding(output.emails, 'needs_reply') == []
+      - the emails to sort: >-
+          output.count == old.boxesTold.sort && output.count == 5
+          && all(output.emails, e ~> e.status == 'sort')
 
   - when: two boxes are asked for
     given: test/base, as admin
     input: { filter: { attributes: { status: [sent, ignored] } } }
     then: 200
     and:
-      - the emails of either: output.count == 3 && ids(output.emails) == [1020, 1017, 1016]
+      - the emails of either: output.count == 2 && ids(output.emails) == [1020, 1017]
 
-  - when: a status is named where a box is
+  - when: a name that no value of "Stands in" has is named where a box is
     given: test/base, as admin
     input: { filter: { attributes: { status: [needs_reply] } } }
     then: 200
@@ -93,17 +93,17 @@ examples:
 
   - when: several conditions are given
     given: test/base, as admin
-    input: { filter: { attributes: { status: [todo] }, from: northwind } }
+    input: { filter: { attributes: { status: [none] }, from: northwind } }
     then: 200
     and:
-      - the emails that meet them all: output.count == 1 && ids(output.emails) == [1001]
+      - the emails that meet them all, the question's thread with the payment: output.count == 2 && ids(output.emails) == [1018, 1001]
 
   - when: a condition says what an email must not be
     given: test/base, as admin
-    input: { filter: { attributes: { status: [todo] }, except: { attributes: { "1002": ["1", "2"] } } } }
+    input: { filter: { attributes: { status: [sort, todo] }, except: { attributes: { "1002": ["1", "2"] } } } }
     then: 200
     and:
-      - the emails to handle without one of these values, those without a Topic included: >-
+      - the seven emails to sort or to reply without one of these values, those without a Topic included, of which the five most recent are told: >-
           output.count == 7 && ids(output.emails) == [1014, 1013, 1011, 1007, 1005]
           && all(output.emails, e ~> fetch(e.attributes, '1002') == null)
 

@@ -1,13 +1,13 @@
-// An email, where it stands, and the boxes members see their emails in.
+// An email, the thread it belongs to, and the boxes members see their threads in.
 import type { ValueOfEmail } from './attribute.ts';
 import type { Proposal, Reply, ReplyMode } from './reply.ts';
+import type { StepKey } from './workflow.ts';
 
-/** Where an email stands: to handle, needing no reply, ignored, replied. */
-export type EmailStatus = 'needs_reply' | 'no_reply' | 'ignored' | 'sent';
+/** Where an email stands: the step of the workflow its thread stands in (workflow.ts). */
+export type EmailStatus = StepKey;
 
-/** The boxes, and the statuses each one shows. */
-export const BOXES = { todo: ['needs_reply'], none: ['no_reply'], sent: ['sent'], ignored: ['ignored'] } as const satisfies Record<string, readonly EmailStatus[]>;
-export type Box = keyof typeof BOXES;
+/** A box holds the threads that stand in one step. */
+export type Box = StepKey;
 
 export interface Address {
   name: string;
@@ -28,16 +28,17 @@ export interface EmailSummary {
   fromAddr: string;
   subject: string;
   date: string;
+  /** Where its thread stands. */
   status: EmailStatus;
-  /** Who decided where it stands: 'rule', 'user', or 'none' when nobody did ('ai' on an email the AI sorted, when it did). */
-  triageSource: string | null;
+  /** Whether it was sent from the mailbox, by saras or by a mail client, rather than received. */
+  sent: boolean;
   snippet: string;
   /** Address of the mailbox it arrived in, and whether that mailbox is shared. */
   mailbox: string;
   shared: boolean;
-  /** How it was replied to, when it was. */
+  /** How it was replied to from saras, when it was. */
   replyMode: ReplyMode | null;
-  /** Its values for the attributes of the organisation, by the attribute's key, and who decided each. */
+  /** Its values for the attributes of the organisation, by the attribute's key. */
   attributes: Record<string, ValueOfEmail>;
 }
 
@@ -51,7 +52,7 @@ export interface View {
 /** The emails an action on several is for: those ticked in the list, or every email of a view, however many, named by the view rather than one by one. */
 export type Selection = { ids: number[] } | { all: View };
 
-/** What an action on several emails did: how many changed. A replied email is left as it is. */
+/** What an action on several emails did: how many changed. */
 export interface SelectionDone {
   changed: number;
 }
@@ -62,13 +63,29 @@ export interface EmailsOfBox {
   counts: Record<Box, number>;
 }
 
+/**
+ * A thread as a line of a box: its title and who began it (its first email), its date and text (its newest email), the attributes of
+ * the newest email received in it, how many emails it holds, and where it stands. `id` is the thread's, `emailId` that newest email received: the one a reply answers.
+ */
+export interface ThreadSummary extends Omit<EmailSummary, 'id' | 'sent'> {
+  id: number;
+  emailId: number;
+  messages: number;
+}
+
+/** The threads of a box, or of every box, most recent first, with how many threads each box holds. */
+export interface ThreadsOfBox {
+  threads: ThreadSummary[];
+  counts: Record<Box, number>;
+}
+
 /** Who a reply goes to. */
 export interface Recipients {
   to: string[];
   cc: string[];
 }
 
-/** One email as its reader sees it: its content, why it was sorted so, who a reply would go to, its proposal and its reply. */
+/** One email as its reader sees it: its content, where its thread stands, who a reply would go to, its proposal and its reply. */
 export interface EmailWithItsReply {
   id: number;
   /** Address of the mailbox it arrived in, and whether that mailbox is shared. */
@@ -88,14 +105,14 @@ export interface EmailWithItsReply {
   attachments: Attachment[];
   /** Whether its files can be opened: `GET /emails/:id/attachments/:n`, the nth of the list above, from 0. */
   attachmentsOpen: boolean;
+  /** Where its thread stands, and the thread itself. */
   status: EmailStatus;
-  triageSource: string | null;
-  /** Why it was sorted so, and the code of that reason when it is one of the server's own. */
-  triageReason: string;
-  triageReasonCode: string | null;
+  thread: number;
+  /** Whether it was sent from the mailbox rather than received. */
+  sent: boolean;
   /** The prompt that suits it best, by its attributes: the one offered first to who writes. None when no prompt names an attribute it has. */
   suggestedPromptId: number | null;
-  /** Its values for the attributes of the organisation, by the attribute's key, and who decided each. */
+  /** Its values for the attributes of the organisation, by the attribute's key. */
   attributes: Record<string, ValueOfEmail>;
   recipients: Recipients;
   /** Recipients of a reply to all. */

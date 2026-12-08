@@ -30,7 +30,7 @@ after(() => stack.stop());
 const at = (email: string, shared = true) => ({ ...stack.imapAccount, email, shared });
 const connects = (as: ApiClient, email: string, shared = true): Promise<ApiResponse> => as('POST', '/mailboxes/imap', at(email, shared));
 const mailboxesOf = async (as: ApiClient): Promise<number[]> => (await as('GET', '/mailboxes')).body.map((m: { id: number }) => m.id);
-const emailsOf = async (as: ApiClient): Promise<number> => (await as('GET', '/emails?box=todo')).body.emails.length;
+const emailsOf = async (as: ApiClient): Promise<number> => (await as('GET', '/emails?box=sort')).body.emails.length;
 const kept = (answer: ApiResponse): void => assert.deepEqual([answer.status, answer.body.code], [409, 'mailboxes.alreadyConnected']);
 
 /** What an organisation holds for a mailbox is no longer what opens it. */
@@ -56,7 +56,7 @@ test('held by the younger, with credentials that work too: it passes to the olde
   assert.deepEqual([await mailboxesOf(zoe), await emailsOf(zoe)], [[], 0], 'who held it sees it disconnected');
   assert.notEqual(passed.body.id, held);
   const mine = (await alice('GET', '/mailboxes')).body.find((m: { id: number }) => m.id === passed.body.id);
-  assert.deepEqual([mine.folder, mine.todo, mine.lastSyncAt], [null, 0, null], 'connected anew: no folder, nothing fetched');
+  assert.deepEqual([mine.folder, mine.lastSyncAt], [null, null], 'connected anew: no folder, nothing fetched');
   assert.deepEqual(await stack.db.query('SELECT id FROM emails WHERE account_id = $1', [held]), []);
 });
 

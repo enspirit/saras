@@ -3,16 +3,17 @@ agent: Member
 entry: POST /api/emails/:id/file-as-draft
 description: >-
   A member files their reply in the Drafts folder of the mailbox, to finish
-  and send it from their mail client.
+  and send it from their mail client. Nothing moves: the thread stands where
+  it stood, and what the mail client sends joins it at a later fetch.
 input: ReplyGiven
 output: HandedOver
-# Where the email stands, and the record of the reply. What each mailbox, each box and each
-# board counts of the emails changes with them.
+# The record of the reply.
 
 DomPre:
-  - (x) the email is not replied
+  - (x) the email does not stand where no reply is written, which the workflow says - to sort, solved or ignored: >-
+      !stands(input.id, 'sort') && !stands(input.id, 'none') && !stands(input.id, 'ignored')
 DomPost:
-  - (x) the email is replied, as a draft: stands(input.id, 'sent') && repliedAs(input.id, 'draft')
+  - (x) the email is replied, as a draft, and stands where it stood: repliedAs(input.id, 'draft') && stands(input.id, old.email(input.id).status)
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use its mailbox
@@ -31,29 +32,31 @@ ReqPost:
   - (x) a reply that started from no proposal is not edited
   - (+) nor is one that started from a proposal the email does not have
   - (+) the reason for the change is kept only if the proposal was edited
-  - (x) of the email, only where it stands and how it was replied change
+  - (x) of the email, only how it was replied changes
+  - (x) no email moves
+  - (+) no email is kept for a draft, and every other is as it was: >-
+      count(db.emails) == count(old.db.emails) && among(filter(old.db.emails, e ~> e.id != input.id), db.emails)
   - (x) another organisation is told nothing of it
 
 examples:
-  - when: a member files a reply to an email to handle
+  - when: a member files a further reply, as a draft, to an email already replied
     given: test/base, as member
-    input: { id: 1003, html: "<p>Bien reçu, nous regardons vos deux remarques.</p>", to: [olivier@renard-avocats.example], cc: [] }
+    input: { id: 1017, html: "<p>Once more, as a draft.</p>", to: [idris@lakeside.example], cc: [] }
     then: 200
     and:
-      - it was to handle: old.stands(1003, 'needs_reply')
-      - it is told handed over, and not edited: output.ok && !output.wasEdited
-      - the boxes count it among the replied: >-
-          boxes == merge(old.boxes, {todo: old.boxes.todo - 1, sent: old.boxes.sent + 1})
-      - a colleague sees it replied as a draft: seenBy.admin.emailsTold == emailsTold
+      - it was replied: old.stands(1017, 'sent')
+      - it is replied still, as a draft: stands(1017, 'sent') && repliedAs(1017, 'draft')
+      - the boxes count what they counted: boxes == old.boxes
 
-  - when: an administrator files a reply, with somebody in copy, to an email a member said needs no reply
-    given: test/base, as coadmin
-    input: { id: 1018, html: "<p>Line 3 bills the two extra days.</p>", to: [accounts@northwind.example], cc: [claire@northwind.example] }
+  - when: a member files a reply to an email to reply
+    given: test/base, as member
+    input: { id: 1011, html: "<p>Merci à vous, à bientôt.</p>", to: [marc@dubois-freres.example], cc: [] }
     then: 200
     and:
-      - it needed no reply, as a member's verdict: old.sorted(1018, 'no_reply', 'user')
-      - the boxes count it among the replied: >-
-          boxes == merge(old.boxes, {none: old.boxes.none - 1, sent: old.boxes.sent + 1})
+      - it was to reply, and is still: old.stands(1011, 'todo') && stands(1011, 'todo')
+      - it is told handed over, and not edited: output.ok && !output.wasEdited
+      - the boxes count what they counted: boxes == old.boxes && threadBoxes == old.threadBoxes
+      - a colleague sees it replied as a draft: seenBy.admin.emailsTold == emailsTold
 
   - when: a member gives a reason for a change, and a proposal the email does not have
     given: test/base, as member
@@ -66,18 +69,6 @@ examples:
           any(repliesKept, r ~> r.email_id == 1007 && !r.was_edited && r.change_reason == '')
 
 counterexamples:
-  - when: the email was replied
-    for: the email is not replied
-    given: test/base, as member
-    input: { id: 1017, html: "<p>Once more.</p>", to: [idris@lakeside.example], cc: [] }
-    then: 409 emails.alreadyHandled
-
-  - when: a reply to the email was already filed as a draft
-    for: the email is not replied
-    given: test/base, as member
-    input: { id: 1016, html: "<p>Voici le devis.</p>", to: [tomas@atelier-vidal.example], cc: [] }
-    then: 409 emails.alreadyHandled
-
   - when: no email has this number
     for: the requester may use its mailbox
     given: test/base, as member
@@ -87,17 +78,29 @@ counterexamples:
   - when: the reply area was left empty
     for: the reply is not empty
     given: test/base, as member
-    input: { id: 1003, html: "<p> </p>", to: [olivier@renard-avocats.example], cc: [] }
+    input: { id: 1013, html: "<p> </p>", to: [sophie@leroy-conseil.example], cc: [] }
     then: 400 reply.empty
 
   - when: it goes to nobody
     for: it has at least one recipient
     given: test/base, as member
-    input: { id: 1003, html: "<p>Bien reçu.</p>", cc: [] }
+    input: { id: 1013, html: "<p>Bien reçu.</p>", cc: [] }
     then: 400 reply.noRecipient
 
   - when: a recipient is not an address
     for: every recipient is an address
     given: test/base, as member
-    input: { id: 1003, html: "<p>Bien reçu.</p>", to: [olivier@renard-avocats.example, "olivier renard"], cc: [] }
+    input: { id: 1013, html: "<p>Bien reçu.</p>", to: [sophie@leroy-conseil.example, "sophie leroy"], cc: [] }
     then: 400 reply.invalidAddress
+
+  - when: a member files a reply to an email nobody sorted, and no reply is written from To sort
+    for: the email does not stand where no reply is written, which the workflow says - to sort, solved or ignored
+    given: test/base, as member
+    input: { id: 1003, html: "<p>Bien reçu, nous regardons vos deux remarques.</p>", to: [olivier@renard-avocats.example], cc: [] }
+    then: 409 emails.notReplyable
+
+  - when: an administrator files a reply to an email of a thread that was solved, and no reply is written from Solved
+    for: the email does not stand where no reply is written, which the workflow says - to sort, solved or ignored
+    given: test/base, as coadmin
+    input: { id: 1018, html: "<p>Line 3 bills the two extra days.</p>", to: [accounts@northwind.example], cc: [claire@northwind.example] }
+    then: 409 emails.notReplyable

@@ -1,6 +1,6 @@
 // A mailbox: how it is kept, the credentials that reach it, and what every kind of mailbox knows how to do.
 import type { MailFolder, MailboxKind as AccountKind } from '../../../shared/mailbox.ts';
-import type { Email, IncomingEmail } from './email.ts';
+import type { Email, IncomingEmail, ThreadHeaders } from './email.ts';
 import type { OutgoingReply } from './reply.ts';
 
 /** How a mailbox is reached; a folder of one that can be watched, identified as the provider does (IMAP path, Gmail label id, Graph folder id). */
@@ -72,6 +72,31 @@ export interface NewEmails {
   toCome: number;
 }
 
+/** What is asked of the folder a mailbox keeps what it sent in: the messages sent since a date that saras wants, and does not keep yet. */
+export interface SentQuery {
+  /** The folder watched: when it is the one the mailbox keeps what it sent in, nothing is read of it here, its messages arrive as the others do. */
+  watched: string;
+  since: Date;
+  /** No more messages than this are read in full. */
+  limit: number;
+  /** Provider ids of the sent messages already kept. */
+  known: Set<string>;
+  /** Whether saras wants a message, from what says its thread: asked before the message is read in full. */
+  wanted: (headers: ThreadHeaders) => boolean;
+}
+
+/** The sent messages a mailbox hands over, and the folder they were read from. */
+export interface SentEmails {
+  folder: string;
+  emails: IncomingEmail[];
+}
+
+/** What a sent reply carries: its Message-ID, and its identifier at the provider when the provider says it. */
+export interface SentAs {
+  messageId: string;
+  providerId?: string;
+}
+
 /** A file attached to an email, as the mailbox hands it over when asked: read, sent to who asked, and not kept. */
 export interface AttachedFile {
   name: string;
@@ -87,7 +112,10 @@ export interface MailProvider {
   listFolders(): Promise<MailFolder[]>;
   /** Emails of a folder that are not in `known` yet: no more than the limit, and how many it left for later. */
   listNew(query: ListQuery): Promise<NewEmails>;
-  send(reply: OutgoingReply): Promise<void>;
+  /** What the mailbox sent, by saras or by a mail client, among what saras wants: nothing when it has no folder for it. */
+  listSent(query: SentQuery): Promise<SentEmails>;
+  /** Sends the reply, and tells what the sent message carries: the mailbox gives it back with the same, in the folder it keeps what it sent in. */
+  send(reply: OutgoingReply): Promise<SentAs>;
   /**
    * The nth file attached to an email, read again from the mailbox; null when the mailbox no
    * longer has the message, or the message no such file. Absent for a kind of mailbox that

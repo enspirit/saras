@@ -8,8 +8,5 @@
   formaldef: seesEmail(input.id)
   violated: as outsider -> 404 emails.notFound
 
-- description: the email is not replied
-  formaldef: "!stands(input.id, 'sent')"
-
 - description: another organisation is told nothing of it
   formaldef: seenBy.outsider.emails == old.seenBy.outsider.emails

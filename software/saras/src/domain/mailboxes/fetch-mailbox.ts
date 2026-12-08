@@ -1,5 +1,7 @@
-// FetchMailbox — the software brings in what arrived in a mailbox's watched folder, sorted by
-// the organisation's rules, then has proposals prepared where the organisation wants them.
+// FetchMailbox — the software brings in what arrived in a mailbox's watched folder, each email in
+// its thread, and what the mailbox sent in those threads; then has proposals prepared where the
+// organisation wants them. An email that joins a thread leaves it standing where it stood; one
+// that starts a thread starts it to sort.
 //
 // On the server's clock, for every mailbox that watches a folder, it is FetchEveryMailbox
 // (fetch-every-mailbox.ts); asked by a member, FetchMailboxNow (fetch-mailbox-now.ts); asked by the
@@ -11,14 +13,13 @@ import { about, log } from '../../tooling/log.ts';
 import { problem } from '../../tooling/messages.ts';
 import type { ServerProblem } from '../../tooling/messages.ts';
 import { daysFetched } from './computations/mailboxes.ts';
+import type { ThreadHeaders } from '../model/email.ts';
 import type { AccountRow } from '../model/mailbox.ts';
 import { operation } from '../operation.ts';
 import { asOwnerOf, prepareAs } from '../replying/prepare-proposals.ts';
-import { ruled, sortByRules } from '../sorting/sort-by-rules.ts';
-import { attributesOf } from '../attributes/state/attributes.ts';
-import { keepFetched, knownIn } from '../emails/state/emails.ts';
+import { sentIsWanted } from '../emails/computations/threads.ts';
+import { keepFetched, knownIn, sentKnownIn, threadsKeptIn } from '../emails/state/emails.ts';
 import { mailboxKept, recordFetch, watchedMailboxes } from './state/mailboxes.ts';
-import { organizationById } from '../access/state/members.ts';
 import type { UntransactedReach } from '../world.ts';
 
 /** What a fetch brought in, and what went wrong if anything did. */
@@ -42,28 +43,47 @@ type Dependencies = UntransactedReach;
 /** What a fetch brought in, and how many more emails it left in the folder for later ones. */
 type Brought = Pick<FetchResult, 'fetched' | 'toCome'>;
 
-/** Brings in what arrived in the folder and keeps it, sorted at once by the rules of the organisation's attributes (SortByRules). */
+/** How far back a mailbox is fetched, from now. */
+const fetchedSince = (account: AccountRow, config: Dependencies['config']): Date => new Date(Date.now() - daysFetched(account.fetch_days, config) * 86_400_000);
+
+/** Brings in what the mailbox sent in the threads that are kept, by saras or by a mail client: each joins its thread (decision 0042). */
+async function bringInSent({ db, mail, config }: Dependencies, account: AccountRow, watched: string): Promise<void> {
+  const { known, kept } = await db.transaction(async (tx) => ({ known: await sentKnownIn(tx, account.id), kept: await threadsKeptIn(tx, account.id) }));
+  const query = { watched, since: fetchedSince(account, config), limit: config.syncMaxEmails, known, wanted: (headers: ThreadHeaders) => sentIsWanted(kept, headers) };
+  const { folder, emails } = await mail.providerFor(account).listSent(query);
+  await db.transaction(async (tx) => {
+    for (const email of emails) await keepFetched(tx, account.id, folder, email, true);
+  });
+}
+
+/** Brings in what arrived in the folder and keeps it, all or none. */
 async function bringIn({ db, mail, config }: Dependencies, account: AccountRow, folder: string): Promise<Brought> {
   const known = await db.transaction((tx) => knownIn(tx, account.id, folder));
-  const since = new Date(Date.now() - daysFetched(account.fetch_days, config) * 86_400_000);
-  const { emails, toCome } = await mail.providerFor(account).listNew({ folder, since, unreadOnly: account.unread_only, limit: config.syncMaxEmails, known });
-  // Kept all or none, by the rules as they are when they are kept.
+  const { emails, toCome } = await mail.providerFor(account).listNew({ folder, since: fetchedSince(account, config), unreadOnly: account.unread_only, limit: config.syncMaxEmails, known });
   await db.transaction(async (tx) => {
-    const rules = ruled(await attributesOf(tx, await organizationById(tx, account.org_id)));
-    for (const email of emails) await keepFetched(tx, account.id, folder, email, sortByRules(rules, email, account.email));
+    for (const email of emails) await keepFetched(tx, account.id, folder, email);
   });
   return { fetched: emails.length, toCome };
 }
 
-/** The same, a failure being told and not thrown. */
-async function broughtIn(deps: Dependencies, account: AccountRow, folder: string): Promise<Brought & { error: ServerProblem | null }> {
+/** What a fetch did: what it brought in, whether the folder watched was read, and what went wrong if anything did. */
+type Fetched = Brought & { arrived: boolean; error: ServerProblem | null };
+
+/**
+ * What arrived, then what the mailbox sent, a failure being told and not thrown. What arrived is kept and counted
+ * whatever becomes of what was sent: a folder of sent messages that cannot be read hides nothing of the other.
+ */
+async function broughtIn(deps: Dependencies, account: AccountRow, folder: string): Promise<Fetched> {
+  const fetched: Fetched = { fetched: 0, toCome: 0, arrived: false, error: null };
   try {
-    return { ...(await bringIn(deps, account, folder)), error: null };
+    Object.assign(fetched, await bringIn(deps, account, folder), { arrived: true });
+    await bringInSent(deps, account, folder);
   } catch (e) {
     // By its kind only: the words of a mail host may name a folder. They are kept with the mailbox, for its members.
-    log.warn('mailbox not fetched', { kind: account.kind, ...errorKind(e) });
-    return { fetched: 0, toCome: 0, error: problem('sync.fetchFailed', { detail: errorMessage(e) }) };
+    log.warn('mailbox not fetched', { kind: account.kind, arrived: fetched.arrived, ...errorKind(e) });
+    fetched.error = problem('sync.fetchFailed', { detail: errorMessage(e) });
   }
+  return fetched;
 }
 
 /** Proposals are prepared last, as the mailbox's owner, when the organisation writes them at fetch: the trigger of PrepareProposals. */
@@ -78,7 +98,9 @@ async function fetchOf(deps: Dependencies, account: AccountRow): Promise<SyncRes
   if (!folder) return { fetched: 0, toCome: 0, error: problem('mailboxes.folderRequired') };
   const started = Date.now();
   const brought = await broughtIn(deps, account, folder);
-  const error = brought.error ?? (await prepared(deps, account));
+  // Proposals are written for what arrived, whatever became of what was sent; the problem of the fetch is the one told.
+  const unprepared = brought.arrived ? await prepared(deps, account) : null;
+  const error = brought.error ?? unprepared;
   await deps.db.transaction((tx) => recordFetch(tx, account.id, error));
   log.info('mailbox fetched', { kind: account.kind, fetched: brought.fetched, toCome: brought.toCome, problem: error?.code, ms: Date.now() - started });
   return { fetched: brought.fetched, toCome: brought.toCome, error };

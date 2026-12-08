@@ -1,20 +1,13 @@
-// Pure: the boxes a member sees their emails in, and where each email stands in them.
-import { BOXES } from '../../../../shared/email.ts';
+// Pure: the boxes a member sees their emails in, one per step of the workflow.
+import { FIRST_STEP, STEP_KEYS, isStep } from '../../../../shared/workflow.ts';
 import type { Box, EmailStatus } from '../../../../shared/email.ts';
 
-const NAMES = Object.keys(BOXES) as Box[];
-const isBox = (box: unknown): box is Box => NAMES.includes(box as Box);
+/** The box asked for; the first step when it is not one. */
+export const boxOf = (box: unknown): Box => (isStep(box) ? box : FIRST_STEP);
 
-/** The statuses of the box asked for; of the emails to handle when it is not one. */
-export const statusesOf = (box: unknown): readonly EmailStatus[] => BOXES[isBox(box) ? box : 'todo'];
-
-const holds = (box: Box, status: EmailStatus): boolean => (BOXES[box] as readonly EmailStatus[]).includes(status);
-
-/** How many emails each box holds, from how many have each status. */
+/** How many threads each box holds, from how many stand in each step. */
 export function countsPerBox(perStatus: { status: EmailStatus; n: number }[]): Record<Box, number> {
-  const counts = { todo: 0, none: 0, sent: 0, ignored: 0 };
-  for (const { status, n } of perStatus) {
-    for (const box of NAMES) if (holds(box, status)) counts[box] += n;
-  }
+  const counts = Object.fromEntries(STEP_KEYS.map((key) => [key, 0])) as Record<Box, number>;
+  for (const { status, n } of perStatus) counts[status] += n;
   return counts;
 }

@@ -29,21 +29,22 @@ after(() => stack.stop());
 
 const profile = async (as: ApiClient) => (await as('GET', '/me')).body;
 
-/** Has a proposal written for the first email to handle, and returns the key the LLM was called with. */
+/** Has a proposal written for the first email to sort, and returns the key the LLM was called with. */
 async function keyUsedBy(as: ApiClient): Promise<string | undefined> {
   const [prompt] = (await as('GET', '/prompts')).body;
-  const [next] = (await as('GET', '/emails?box=todo')).body.emails;
+  const [next] = (await as('GET', '/emails?box=sort')).body.emails;
   await as('POST', `/emails/${next.id}/assist`, { action: 'prompt', promptId: prompt.id });
   return stack.llmRequests.at(-1)!.authorization;
 }
 
-test('how it works and the LLM key belong to the organisation; having the AI sort is not among its choices', async () => {
-  assert.equal((await bruno('PUT', '/organization', { skipAutomated: false })).status, 403);
-  assert.equal((await alice('PUT', '/organization', { name: 'Acme SA', sorting: 'ai', skipAutomated: false, openrouterKey: 'sk-or-acme' })).status, 200);
+test('how it works and the LLM key belong to the organisation; having its mail sorted for it is not among its choices', async () => {
+  assert.equal((await bruno('PUT', '/organization', { writing: 'draft' })).status, 403);
+  assert.equal((await alice('PUT', '/organization', { name: 'Acme SA', sorting: 'ai', skipAutomated: true, writing: 'draft', openrouterKey: 'sk-or-acme' })).status, 200);
   const a = await profile(alice);
-  assert.deepEqual([a.organization.name, a.organization.writing, a.organization.skipAutomated, a.organization.hasKey], ['Acme SA', 'none', false, true]);
-  assert.equal(a.organization.sorting, undefined, 'a way of sorting sent is not taken');
-  assert.equal((await profile(zoe)).organization.skipAutomated, true, 'another organisation keeps its own');
+  assert.deepEqual([a.organization.name, a.organization.writing, a.organization.hasKey], ['Acme SA', 'draft', true]);
+  assert.deepEqual([a.organization.sorting, a.organization.skipAutomated], [undefined, undefined], 'a way of sorting sent, by the AI or by a rule, is not taken');
+  const other = (await profile(zoe)).organization;
+  assert.deepEqual([other.writing, other.hasKey], ['none', false], 'another organisation keeps its own');
 });
 
 test('the key of the organisation is sealed at rest', async () => {

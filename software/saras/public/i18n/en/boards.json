@@ -41,8 +41,5 @@
   "showKanban": "Show as a kanban",
   "showList": "Show as a list",
   "showMore": "Show {count} more",
-  "columnEmpty": "No email here.",
-  "replyWith": "Reply with “{prompt}”",
-  "writeMyself": "Write it myself",
-  "howToReply": "How do you want to reply?"
+  "columnEmpty": "No email here."
 }

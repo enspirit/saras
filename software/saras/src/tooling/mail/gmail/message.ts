@@ -81,6 +81,7 @@ export function gmailToEmail(msg: GmailMessage): IncomingEmail {
     messageId: header('message-id') || null,
     threadId: msg.threadId || null,
     refs: header('references'),
+    inReplyTo: header('in-reply-to'),
     ...correspondents(header),
     subject: header('subject'),
     date: new Date(Number(msg.internalDate) || Date.now()).toISOString(),
@@ -88,6 +89,5 @@ export function gmailToEmail(msg: GmailMessage): IncomingEmail {
     bodyHtml: htmlOf(msg),
     attachments: attachmentsOf(msg.payload),
     headers: automationHeaders(header),
-    answered: false,
   };
 }

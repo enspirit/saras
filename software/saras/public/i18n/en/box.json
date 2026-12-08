@@ -1,23 +1,28 @@
 {
+  "sort": {
+    "label": "To sort",
+    "empty": "Nothing to sort.",
+    "about": "New conversations nobody has decided about yet. Move each to the step it belongs in."
+  },
   "todo": {
     "label": "To reply",
-    "empty": "Nothing to reply to. Fetch your mailboxes, or connect one in Connected accounts.",
-    "about": "New emails that wait for your answer. Reply, or mark one solved if it needs none."
+    "empty": "Nothing to reply to. Conversations arrive in To sort: mark the ones that need an answer.",
+    "about": "Conversations you marked as needing a reply. Reply, then say where the conversation stands."
   },
   "none": {
     "label": "Solved",
     "empty": "No solved email.",
-    "about": "Emails that no longer need a reply. Mark them solved yourself, or let a rule do it."
+    "about": "Conversations that need nothing more. You mark them solved yourself."
   },
   "sent": {
-    "label": "Answered",
-    "empty": "No reply sent or saved as a draft yet.",
-    "about": "Emails you replied to. A reply saved as a draft counts too."
+    "label": "Replied",
+    "empty": "No conversation marked as replied yet.",
+    "about": "Conversations you marked as replied. A new email in one of them leaves it here until you move it."
   },
   "ignored": {
-    "label": "Archive",
-    "empty": "No archived email.",
-    "about": "Emails not worth handling: spam, newsletters, unwanted mail. Archive them yourself, or let a rule do it."
+    "label": "Ignored",
+    "empty": "No ignored conversation.",
+    "about": "Conversations not worth handling: spam, newsletters, unwanted mail. You ignore them yourself."
   },
   "all": {
     "label": "All",

@@ -10,6 +10,8 @@ declare module 'hoodiecrow-imap' {
   interface ImapServer {
     server: Server;
     getMailbox(path: string): { messages: StoredMessage[] };
+    /** Appends a message to a folder, as a delivery or a mail client would. */
+    appendMessage(path: string, flags: string[], internaldate: Date, raw: string): void;
     close(callback?: () => void): void;
   }
 

@@ -1,8 +1,9 @@
 // The watched folder, without any AI: the member chooses the one folder to watch, and every
-// mail fetched from it is to handle, automated mail apart.
+// mail fetched from it is to sort, automated mail included: nothing sorts on its own.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createClient } from '../support/client.ts';
+import { sayToReply } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
 
@@ -44,7 +45,7 @@ test('a connected mailbox watches nothing until its folder is chosen', async () 
   const sync = (await me('POST', `/mailboxes/${accountId}/fetch`)).body;
   assert.equal(sync.fetched, 0);
   assert.equal(sync.error.code, 'mailboxes.folderRequired');
-  assert.deepEqual((await me('GET', '/emails?box=todo')).body.emails, []);
+  assert.deepEqual((await me('GET', '/emails?box=sort')).body.emails, []);
 });
 
 test('the folders of the mailbox are offered, the inbox first', async () => {
@@ -55,19 +56,18 @@ test('the folders of the mailbox are offered, the inbox first', async () => {
   assert.equal(unknown.body.code, 'mailboxes.unknownFolder');
 });
 
-test('without AI, every mail of the watched folder is to be handled, automated mail apart', async () => {
+test('without AI, every mail of the watched folder is to sort, automated mail included', async () => {
   assert.deepEqual((await me('PUT', `/mailboxes/${accountId}/folder`, { folder: 'INBOX' })).body, { ok: true, folder: 'INBOX', folderName: 'Inbox' });
   await me('POST', `/mailboxes/${accountId}/fetch`);
 
-  const inbox = (await me('GET', '/emails?box=todo')).body;
+  const inbox = (await me('GET', '/emails?box=sort')).body;
   assert.deepEqual(
     inbox.emails.map((e: { subject: string }) => e.subject),
-    ['Demande de devis pour 20 licences', 'Merci pour hier', 'Report de notre rendez-vous'],
-    'the plain thanks is kept: nobody judged it',
+    ['Demande de devis pour 20 licences', 'Les 10 actus de la semaine', 'Merci pour hier', 'Report de notre rendez-vous'],
+    'the newsletter and the plain thanks are kept with the rest: nobody judged them',
   );
-  assert.ok(inbox.emails.every((e: { triageSource: string; status: string }) => e.triageSource === 'none' && e.status === 'needs_reply'));
-  const aside = (await me('GET', '/emails?box=none')).body.emails;
-  assert.deepEqual(aside.map((e: { subject: string; triageSource: string }) => [e.subject, e.triageSource]), [['Les 10 actus de la semaine', 'rule']]);
+  assert.ok(inbox.emails.every((e: { status: string; sent: boolean }) => e.status === 'sort' && e.sent === false));
+  assert.deepEqual((await me('GET', '/emails?box=none')).body.emails, [], 'nothing is set aside on its own');
 
   const detail = (await me('GET', `/emails/${inbox.emails[0].id}`)).body;
   assert.equal(detail.suggestedPromptId, null, 'no prompt says it suits such an email: the user picks');
@@ -80,8 +80,8 @@ test('another folder can be watched instead; what was fetched before is kept', a
   assert.equal((await me('PUT', `/mailboxes/${accountId}/folder`, { folder: 'Clients' })).status, 200);
   const sync = (await me('POST', `/mailboxes/${accountId}/fetch`)).body;
   assert.equal(sync.error, null);
-  const todo = (await me('GET', '/emails?box=todo')).body.emails;
-  assert.equal(todo.length, 4);
+  const todo = (await me('GET', '/emails?box=sort')).body.emails;
+  assert.equal(todo.length, 5);
   const contract = todo.find((e: { subject: string }) => e.subject === 'Contrat a signer');
   const detail = (await me('GET', `/emails/${contract.id}`)).body;
   assert.equal(detail.folder, 'Clients');
@@ -90,8 +90,9 @@ test('another folder can be watched instead; what was fetched before is kept', a
 });
 
 test('a reply to a mail of that folder flags it answered there, and tells the LLM of the attachment', async () => {
-  const todo = (await me('GET', '/emails?box=todo')).body.emails;
+  const todo = (await me('GET', '/emails?box=sort')).body.emails;
   const contract = todo.find((e: { subject: string }) => e.subject === 'Contrat a signer');
+  await sayToReply(me, contract.id);
   const [prompt] = (await me('GET', '/prompts')).body;
   const draft = await me('POST', `/emails/${contract.id}/assist`, { action: 'prompt', promptId: prompt.id });
   assert.equal(draft.status, 201);

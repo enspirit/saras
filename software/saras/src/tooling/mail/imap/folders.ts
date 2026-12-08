@@ -24,10 +24,8 @@ export const listNew = (cfg: ImapCredentials, { folder, since, unreadOnly, limit
     const fresh = unknown.slice(-limit);
     if (!fresh.length) return { emails: [], toCome: 0 };
     const out: IncomingEmail[] = [];
-    for await (const msg of client.fetch(fresh, { uid: true, flags: true, source: true }, { uid: true })) {
-      if (!msg.source) continue;
-      const parsed = await simpleParser(msg.source);
-      out.push(parsedToEmail(parsed, { providerId: `${validity}:${msg.uid}`, answered: Boolean(msg.flags?.has('\\Answered')) }));
+    for await (const msg of client.fetch(fresh, { uid: true, source: true }, { uid: true })) {
+      if (msg.source) out.push(parsedToEmail(await simpleParser(msg.source), `${validity}:${msg.uid}`));
     }
     return { emails: out, toCome: unknown.length - fresh.length };
   });

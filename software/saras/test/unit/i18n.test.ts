@@ -15,9 +15,9 @@ const messages = Object.fromEntries(catalogue.languages.map((l) => [l.tag, messa
 const source = messages[catalogue.default] ?? {};
 
 /** Every TypeScript file of the interface, with its content. */
-const webSources = (readdirSync(new URL('web', root), { recursive: true }) as string[])
-  .filter((file) => file.endsWith('.ts'))
-  .map((file) => ({ file, code: readFileSync(new URL(`web/${file}`, root), 'utf8') }));
+// The interface's sources, and the workflow shared with it, whose labels are translation keys (shared/workflow.ts).
+const webSources = [...(readdirSync(new URL('web', root), { recursive: true }) as string[]).filter((file) => file.endsWith('.ts')).map((file) => `web/${file}`), 'shared/workflow.ts']
+  .map((file) => ({ file, code: readFileSync(new URL(file, root), 'utf8') }));
 
 const tagsOf = (message: string): string[] => [...message.matchAll(/<(\w+)>/g)].map((m) => m[1] ?? '').sort();
 

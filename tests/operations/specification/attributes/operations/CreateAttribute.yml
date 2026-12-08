@@ -17,17 +17,12 @@ ReqPre:
   - (x) it has a name
   - (x) a choice has at least two values: >-
       input.kind == 'member' || count(labelsKept(labelled(input.values))) >= 2
-  - "(x) it is decided in a way we know: by a rule, or by nobody"
-  - (x) decided by a rule, it has one
-  - ( ) its rule is one Elo can read
 ReqPost:
-  - (x) it is one attribute more, with this name, these values and this way of being decided: >-
+  - (x) it is one attribute more, with this name and these values: >-
       count(attributes) == count(old.attributes) + 1
       && output.name == substring(trim(input.name), 0, 60)
       && output.kind == (if input.kind == 'member' then 'member' else 'choice')
       && (output.kind == 'member' || labels(output.values) == labelsKept(input.values))
-      && output.decidedBy == (input.decidedBy | 'nobody')
-      && output.elo == trim(input.elo | '')
   - (x) it is one of the organisation's own, named by its number: "!output.system && output.key != 'status'"
   - (x) the values of a choice are numbered from 1, in the order given: >-
       output.kind == 'member' || keys(output.values) == numbered(output.values)
@@ -36,13 +31,13 @@ ReqPost:
   - (x) nobody of another organisation does: >-
       if world.requester.name == 'outsider' then !seenBy.admin.hasAttribute(output.key)
       else !seenBy.outsider.hasAttribute(output.key)
-  - ( ) emails fetched from now on get its value from its rule
-  - ( ) a name and a label are kept to 60 characters, a rule to 4000, and 30 values at most
+  - (x) no email has a value for it, until a member gives one: count(valued(seenBy.admin.emailsTold, output.key)) == 0
+  - ( ) a name and a label are kept to 60 characters, and 30 values at most
 
 examples:
-  - when: an administrator makes a choice set by hand
+  - when: an administrator makes a choice
     given: test/base, as admin
-    input: { name: Language, kind: choice, values: [{ label: French, color: blue }, { label: English, color: green }], decidedBy: nobody, elo: "" }
+    input: { name: Language, kind: choice, values: [{ label: French, color: blue }, { label: English, color: green }] }
     then: 201
     and:
       - it is the first thing the case makes: output.key == '5001'
@@ -51,23 +46,9 @@ examples:
       - it comes last: keys(attributes) == ['status', '1001', '1002', '1003', '5001']
       - Bureau Sud is told what it was: seenBy.outsider.attributes == old.seenBy.outsider.attributes
 
-  - when: an administrator makes a choice decided by a rule
-    given: test/base, as coadmin
-    input:
-      name: Urgency
-      kind: choice
-      values: [{ label: Urgent, color: red }, { label: Calm, color: grey }]
-      decidedBy: elo
-      elo: |-
-        if contains(lower(_.subject), 'urgent') then {value: 'Urgent', reason: 'the subject says so'} else null
-    then: 201
-    and:
-      - its rule is kept as written: output.elo == input.elo && output.decidedBy == 'elo'
-      - no email already kept has a value for it: count(valued(emailsTold, '5001')) == 0
-
   - when: an administrator makes an attribute whose values are the members
     given: test/base, as admin
-    input: { name: Reviewer, kind: member, decidedBy: nobody }
+    input: { name: Reviewer, kind: member }
     then: 201
     and:
       - its values are ada, ines and milo, by their numbers, with no colour: >-
@@ -82,12 +63,12 @@ examples:
     and:
       - they are not kept: keys(output.values) == ['1001', '1002', '1003']
 
-  - when: an administrator says neither its kind, nor how it is decided, nor a colour we know
+  - when: an administrator says neither its kind nor a colour we know
     given: test/base, as admin
     input: { name: "  Mood  ", values: [{ label: " Happy " }, { label: Sad, color: pink }, { label: Happy, color: red }] }
     then: 201
     and:
-      - it is a choice, decided by nobody: output.kind == 'choice' && output.decidedBy == 'nobody' && output.elo == ''
+      - it is a choice: output.kind == 'choice'
       - its name and its labels are trimmed: output.name == 'Mood'
       - a label counts once, and a value without a colour we know is grey: >-
           output.values == [{key: '1', label: 'Happy', color: 'grey'}, {key: '2', label: 'Sad', color: 'grey'}]
@@ -111,41 +92,17 @@ counterexamples:
   - when: the name is blank
     for: it has a name
     given: test/base, as admin
-    input: { name: "  ", kind: choice, values: [{ label: Yes, color: green }, { label: No, color: red }], decidedBy: nobody }
+    input: { name: "  ", kind: choice, values: [{ label: Yes, color: green }, { label: No, color: red }] }
     then: 400 attributes.nameRequired
 
   - when: a choice is given one value
     for: a choice has at least two values
     given: test/base, as admin
-    input: { name: Language, kind: choice, values: [{ label: French, color: blue }], decidedBy: nobody }
+    input: { name: Language, kind: choice, values: [{ label: French, color: blue }] }
     then: 400 attributes.valuesRequired
 
   - when: a choice is given the same value twice
     for: a choice has at least two values
     given: test/base, as admin
-    input: { name: Language, kind: choice, values: [{ label: French, color: blue }, { label: French, color: red }], decidedBy: nobody }
+    input: { name: Language, kind: choice, values: [{ label: French, color: blue }, { label: French, color: red }] }
     then: 400 attributes.valuesRequired
-
-  - when: it is left to the AI
-    for: "it is decided in a way we know: by a rule, or by nobody"
-    given: test/base, as admin
-    input: { name: Language, kind: choice, values: [{ label: French, color: blue }, { label: English, color: green }], decidedBy: ai }
-    then: 400 attributes.deciderUnknown
-
-  - when: it is decided by a rule, and none is given
-    for: decided by a rule, it has one
-    given: test/base, as admin
-    input: { name: Language, kind: choice, values: [{ label: French, color: blue }, { label: English, color: green }], decidedBy: elo, elo: "  " }
-    then: 400 attributes.ruleRequired
-
-  - when: its rule is not an expression of Elo
-    for: its rule is one Elo can read
-    given: test/base, as admin
-    input: { name: Language, kind: choice, values: [{ label: French, color: blue }, { label: English, color: green }], decidedBy: elo, elo: "if then" }
-    then: 400 attributes.ruleInvalid
-
-  - when: its rule names a field an email does not have
-    for: its rule is one Elo can read
-    given: test/base, as admin
-    input: { name: Language, kind: choice, values: [{ label: French, color: blue }, { label: English, color: green }], decidedBy: elo, elo: "if contains(_.subjet, 'x') then 'French' else null" }
-    then: 400 attributes.ruleInvalid

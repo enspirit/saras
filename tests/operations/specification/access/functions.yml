@@ -59,8 +59,8 @@
 - name: myOrganization
   description: >-
     The organisation of who looks, as they are told it: its name, when it
-    writes proposals, whether automated mail is set aside first, and, for an
-    administrator, its model and whether it has a key.
+    writes proposals, and, for an administrator, its model and whether it has
+    a key.
   formaldef: me.organization
 
 - name: myOrganizations

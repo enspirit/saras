@@ -136,9 +136,9 @@ Three tiers: **brand inputs**, declared by the default brand in `public/brand/th
 
 ### 6.1 Shell (US-23, US-41)
 
-The four boxes come first, each with an icon and its count. Configuration (Mailboxes, Prompts, Users, Settings) is a quieter group under its title. At the bottom: who is signed in (name, organisation) and an icon button to sign out. For a member of several organisations, the organisation's name is a link to Settings › Your organisations (US-0C).
+The five boxes come first, one per step of the workflow, each with an icon and its count. Configuration (Mailboxes, Prompts, Users, Settings) is a quieter group under its title. At the bottom: who is signed in (name, organisation) and an icon button to sign out. For a member of several organisations, the organisation's name is a link to Settings › Your organisations (US-0C).
 
-Below 860 px the boxes are a bar at the bottom of the screen, with a fifth entry, **More**, that leads to a page listing the configuration pages, who is signed in and Sign out.
+Below 860 px the boxes are a bar at the bottom of the screen, with a last entry, **More**, that leads to a page listing the configuration pages, who is signed in and Sign out.
 
 Every page beside the menu starts at the same left edge, the one the reading pane starts at; none is centred. Its header (crumbs, title, what it is for, its main action) is a row across the page, closed by a hairline, or by its tabs. Below, a block takes the width of its kind: a table, a panel in two parts or a rule being written fills the page, up to `--page-width`; a form or a text keeps `--form-width`. A form is a white card with its title; a page of forms (Settings, a mailbox) is a stack of them, one per thing one saves, and the one that deletes something says so in red, by its title and its edge. On a wide screen a page that holds only a short form leaves room on its right, on purpose.
 
@@ -146,7 +146,7 @@ Every page beside the menu starts at the same left edge, the one the reading pan
 
 The reading pane has three parts: a header, the email itself, and the reply area docked at the bottom. The email is one sheet of paper as wide as the pane, as text and as it was written alike (a text keeps a measure of its own, inside), with a bar on top: a small switch between "As written" and "Text only", and, when images hosted elsewhere were held back, a word that says so. One written in HTML is shown as written, its page filling the sheet as tall as the room it has, from the top (an email that centres itself on its height does not float in the middle), on white whatever the theme and in the system's own font where it names none (a frame loads no font of a brand). As text, the sheet is as long as the text: what is quoted is set back and muted, the history at the end folds under "Earlier messages", and a signature or "Sent from my iPhone" steps back; the names of its files, in the header, open them. The email scrolls on its own; when room is short the reply area gives way first and its writing area scrolls, so Send stays in view.
 
-- **Header.** Subject, then the decisions about the email: *Mark solved* and *Archive* while it waits, *Move back to "To reply"* once set aside. Under it the sender (avatar, name, address), "To … · Cc …", attachments as chips, and a short date with the full date as a tooltip. Last, the triage verdict: who sorted it, and why.
+- **Header.** Subject, then the buttons that move the thread: the moves the workflow names from the step it stands in (*To reply*, *Mark solved* and *Ignore* while it is to sort, for instance), and every other step in a menu beside them (`shared/workflow.ts`). Nothing else moves it ([decision 0041](decisions/0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md)). Under it the sender (avatar, name, address), "To … · Cc …", attachments as chips, and a short date with the full date as a tooltip.
 - **Recipients.** To and Cc as removable chips on one line, with *Reply to all* when the email had other recipients.
 - **Editor.** One writing area, with an icon toolbar.
 - **Proposal.** When the AI wrote the text, a note above it says what was done and with which model, and holds *Put my text back*. The text is tinted until the user edits it; the note then adds that it was edited.
@@ -155,11 +155,11 @@ The reading pane has three parts: a header, the email itself, and the reply area
 - **Use AI.** A framed box in the AI colour. One row: *Check typos* and *Improve style* (outline: they work on the user's text only), and *Write with* joined to the list of prompts (filled: it sends the email received). The prompt that suits the email by its attributes is the one selected, and carries a *Suits this email* label. A line with the lock says that typos and style do not send the email received. While the AI isn't set up, the box says so in its place, with what it will do once it is, and who can set it up: *Ask your administrator*, or, for an administrator, a link to Settings › AI & privacy.
 - **Actions.** *Send* and *Save as draft*. Sending opens a dialog that lists From, To and Cc.
 
-An email in **Solved** or **Archive** shows one line in place of the reply area, with *Reply anyway*. An email in **Answered** shows the reply as a panel under the email: sent or filed as a draft, by whom and when, To, Cc, the reason given for an edit, and whether the proposal was edited.
+A thread is read as its emails, each a box of its own that unfolds, the latest open: what was received and what the mailbox sent, marked as such, in the order they were written. A thread in **To sort**, **Solved** or **Ignored** has no reply area: it is put to reply first. A reply sent leaves the thread where it stands, shown again with the reply in it and the reply area empty. An email replied to from saras shows the reply as a panel under it: sent or filed as a draft, by whom and when, To, Cc, the reason given for an edit, and whether the proposal was edited.
 
 ### 6.3 Boxes (US-20 to US-24)
 
-The boxes sit under an **Inbox** heading in the navigation, as the boards and the configuration pages sit under theirs: **To reply**, **Solved**, **Answered**, **Archive**.
+The boxes sit under an **Inbox** heading in the navigation, as the boards and the configuration pages sit under theirs: **To sort**, **To reply**, **Replied**, **Solved**, **Ignored**. A box holds the emails received in the threads that stand in its step.
 
 The list header gives the box's name, how many emails it holds, when mail was last fetched, and a fetch button. A row has three lines: sender with its tags (*Draft*, and a chip for each value it has for the organisation's own attributes) and the time; the subject, with the short name of the shared mailbox when there is one; the first words.
 
@@ -182,7 +182,7 @@ Getting started is a path, shown at the top of each of its screens (US-08). It i
 3. **AI key**, only when no key is available and the person is an administrator: the organisation's OpenRouter key, with a link to where one is created, or *Later*.
 4. **Prompt** (administrators): the organisation's one default prompt, to read and adjust, with the other ready-made prompts beside it to add in one click.
 5. **Writing** (administrators): when the AI writes a proposal of reply, as one choice among three, each saying what the AI is sent. *When I ask*; *At fetch, to review here*; *At fetch, as drafts in the mailbox*. None sends anything. Applying one prepares proposals for what the first fetch brought in, if asked.
-6. **A first email.** The first email to reply to, open, with a line in the reply area saying what to try.
+6. **A first email.** The first email, open, to sort: a line says to put it to reply, and then, in the reply area, what to try.
 
 Once connected, **Connected accounts** is a table: mailbox, folder watched, last fetched, to reply. *Fetch now* is labelled; changing the folder and disconnecting are icon buttons. A connection error shows as a callout above the table.
 

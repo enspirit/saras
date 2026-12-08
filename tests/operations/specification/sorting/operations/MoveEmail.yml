@@ -1,0 +1,140 @@
+name: MoveEmail
+agent: Member
+entry: POST /api/emails/:id/status
+description: >-
+  A member moves the thread of an email to a step of the workflow, any step,
+  from any step: the natural moves are the buttons of the interface, the other
+  steps are in its menu, and nothing is forbidden. It is the one way a thread
+  changes where it stands, with the same move of several
+  ([BulkMoveEmail](#op-BulkMoveEmail)) and a reply sent and marked
+  ([SendReply](#op-SendReply)): nothing moves on its own.
+input: MovedTo
+output: Done
+# Where the thread of that email stands, and so each email of it. What each box and each board
+# counts of the emails changes with them.
+
+DomPre:
+  - (x) the step asked for is one of the workflow's: >-
+      input.status == 'sort' || input.status == 'todo' || input.status == 'sent' || input.status == 'none' || input.status == 'ignored'
+DomPost:
+  - (x) the email stands where the member says: stands(input.id, input.status)
+  - (+) every email of its thread stands there with it: all(threadOf(input.id), e ~> e.status == input.status)
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester may use its mailbox
+ReqPost:
+  - (+) an email of another thread is as it was: >-
+      among(filter(old.emails, e ~> !contains(ids(old.threadOf(input.id)), e.id)), emails)
+  - (+) of the emails of its thread, only where they stand changes: >-
+      moved(old.threadOf(input.id), input.status) == threadOf(input.id)
+  - (x) another organisation is told nothing of it
+
+examples:
+  - when: a member moves an email to sort to To reply
+    given: test/base, as member
+    input: { id: 1002, status: todo }
+    then: 200
+    and:
+      - it was to sort: old.stands(1002, 'sort')
+      - the boxes count it where it stands: >-
+          boxes == merge(old.boxes, {sort: old.boxes.sort - 1, todo: old.boxes.todo + 1})
+      - a colleague sees it so: seenBy.admin.emailsTold == emailsTold
+
+  - when: an administrator moves an email to sort to Solved
+    given: test/base, as admin
+    input: { id: 1003, status: none }
+    then: 200
+    and:
+      - it was to sort: old.stands(1003, 'sort')
+      - the boxes count it where it stands: >-
+          boxes == merge(old.boxes, {sort: old.boxes.sort - 1, none: old.boxes.none + 1})
+
+  - when: a member moves an email to sort to Ignored
+    given: test/base, as member
+    input: { id: 1005, status: ignored }
+    then: 200
+    and:
+      - it was to sort: old.stands(1005, 'sort')
+      - the boxes count it where it stands: >-
+          boxes == merge(old.boxes, {sort: old.boxes.sort - 1, ignored: old.boxes.ignored + 1})
+
+  - when: an administrator moves an email a colleague solved to Ignored
+    given: test/base, as coadmin
+    input: { id: 1019, status: ignored }
+    then: 200
+    and:
+      - it was solved: old.stands(1019, 'none')
+      - the boxes count it where it stands: >-
+          boxes == merge(old.boxes, {none: old.boxes.none - 1, ignored: old.boxes.ignored + 1})
+
+  - when: an administrator moves back to sort an email a colleague ignored
+    given: test/base, as admin
+    input: { id: 1020, status: sort }
+    then: 200
+    and:
+      - it was ignored: old.stands(1020, 'ignored')
+      - the boxes count it where it stands: >-
+          boxes == merge(old.boxes, {ignored: old.boxes.ignored - 1, sort: old.boxes.sort + 1})
+
+  - when: a member moves back to To reply an email an administrator had solved
+    given: test/base, as member
+    input: { id: 1012, status: todo }
+    then: 200
+    and:
+      - it was solved: old.stands(1012, 'none')
+      - the boxes count it where it stands: >-
+          boxes == merge(old.boxes, {none: old.boxes.none - 1, todo: old.boxes.todo + 1})
+
+  - when: a member moves a solved email to Replied, though no reply was sent
+    given: test/base, as member
+    input: { id: 1004, status: sent }
+    then: 200
+    and:
+      - it was solved, and never replied: old.stands(1004, 'none') && !old.repliedAs(1004, 'sent')
+      - the boxes count it where it stands: >-
+          boxes == merge(old.boxes, {none: old.boxes.none - 1, sent: old.boxes.sent + 1})
+
+  - when: a member moves a replied email back to To reply
+    given: test/base, as member
+    input: { id: 1017, status: todo }
+    then: 200
+    and:
+      - it was replied: old.stands(1017, 'sent')
+      - the boxes count it where it stands: >-
+          boxes == merge(old.boxes, {sent: old.boxes.sent - 1, todo: old.boxes.todo + 1})
+
+  - when: a member moves one email of a thread of two
+    given: test/base, as member
+    input: { id: 1018, status: todo }
+    then: 200
+    and:
+      - the question and the payment it answers were solved: old.stands(1018, 'none') && old.stands(1001, 'none')
+      - both are to reply, as their thread is: stands(1018, 'todo') && stands(1001, 'todo')
+      - the boxes count both where they stand: >-
+          boxes == merge(old.boxes, {none: old.boxes.none - 2, todo: old.boxes.todo + 2})
+
+  - when: a member moves an email to the step it stands in
+    given: test/base, as member
+    input: { id: 1002, status: sort }
+    then: 200
+    and:
+      - nothing changed: emails == old.emails && boxes == old.boxes
+
+counterexamples:
+  - when: a step that is not one of the workflow's is asked for
+    for: the step asked for is one of the workflow's
+    given: test/base, as member
+    input: { id: 1002, status: archived }
+    then: 400 emails.invalidStatus
+
+  - when: no email has this number
+    for: the requester may use its mailbox
+    given: test/base, as member
+    input: { id: 9999, status: none }
+    then: 404 emails.notFound
+
+  - when: somebody of another organisation moves an email of this one
+    for: the requester may use its mailbox
+    given: test/base, as outsider
+    input: { id: 1002, status: none }
+    then: 404 emails.notFound

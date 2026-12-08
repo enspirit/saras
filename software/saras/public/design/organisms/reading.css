@@ -14,6 +14,10 @@
 /* So is the email, as wide as the place it is read in (its text keeps a measure of its own, inside): written, its
    page fills that place; with a reply under it, a good part of it. As text, the sheet is as long as the text. */
 .reading__body > .message-views { max-width: none; }
+/* A thread's boxes fill the place they are read in, as the email does. */
+.reading__body > .thread-message { max-width: none; }
+/* Email boxes of a thread stack close together: the column's gap is for sections, not for the boxes of one conversation. */
+.reading__body > .thread-message + .thread-message { margin-top: var(--space-2); }
 .reading__body > .message-views:has(.message-frame) { height: 100%; }
 .reading__body > .message-views:not(:only-child):has(.message-frame) { height: 60vh; }
 
@@ -25,6 +29,7 @@
   background: var(--color-surface);
   border-bottom: var(--border-width) solid var(--color-line);
 }
+.reading-head--thread { padding: var(--space-2) var(--space-5) var(--space-2) var(--space-6); }
 .reading-head__top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
 .reading-head__top > h1 { flex: 1 1 240px; font-size: var(--text-lg); overflow-wrap: anywhere; }
 .reading-head__sender { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
@@ -33,4 +38,3 @@
 .reading-head__address, .reading-head__to, .reading-head__date { font-size: var(--text-sm); color: var(--color-text-muted); overflow-wrap: anywhere; }
 .reading-head__files { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .reading-head__date { white-space: nowrap; }
-.reading-head__triage { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-soft); }

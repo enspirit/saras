@@ -30,11 +30,12 @@ function correspondents(parsed: ParsedMail) {
   return { fromName: from.name, fromAddr: from.address, replyTo: addresses(parsed.replyTo)[0]?.address || '', to: addresses(parsed.to), cc: addresses(parsed.cc) };
 }
 
-export const parsedToEmail = (parsed: ParsedMail, { providerId, answered }: { providerId: string; answered: boolean }): IncomingEmail => ({
+export const parsedToEmail = (parsed: ParsedMail, providerId: string): IncomingEmail => ({
   providerId,
   messageId: parsed.messageId || null,
   threadId: null,
   refs: [parsed.references].flat().filter(Boolean).join(' '),
+  inReplyTo: String(parsed.inReplyTo || ''),
   ...correspondents(parsed),
   subject: parsed.subject || '',
   date: (parsed.date || new Date()).toISOString(),
@@ -42,5 +43,4 @@ export const parsedToEmail = (parsed: ParsedMail, { providerId, answered }: { pr
   bodyHtml: parsed.html || '',
   attachments: attachmentsOf(parsed),
   headers: automationHeaders(parsed),
-  answered,
 });

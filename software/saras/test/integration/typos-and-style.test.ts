@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createClient, signUp } from '../support/client.ts';
-import { connectInbox } from '../support/connected-mailbox.ts';
+import { connectInbox, sayToReply } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
 
@@ -16,7 +16,8 @@ before(async () => {
   stack = await startStack();
   assert.equal((await signUp(me, 'bob@corp.example')).status, 201);
   await connectInbox(me, stack.imapAccount);
-  [email] = (await me('GET', '/emails?box=todo')).body.emails;
+  [email] = (await me('GET', '/emails?box=sort')).body.emails;
+  await sayToReply(me, email.id);
 });
 after(() => stack.stop());
 

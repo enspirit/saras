@@ -25,7 +25,7 @@ test('how far back is one of the spans offered, else left to the server; never f
 let stack: Stack;
 const me = createClient(() => stack.url);
 let id: number;
-const subjects = async (): Promise<string[]> => (await me('GET', '/emails?box=todo')).body.emails.map((e: { subject: string }) => e.subject).sort();
+const subjects = async (): Promise<string[]> => (await me('GET', '/emails?box=sort')).body.emails.map((e: { subject: string }) => e.subject).sort();
 
 before(async () => {
   stack = await startStack({ folders: { Clients: [held('Today unread', 0), held('Today read', 0, true), held('Ten days ago', 10), held('Twenty days ago read', 20, true)] } });
@@ -63,7 +63,7 @@ async function fetchedToTheEnd(as: typeof me, mailbox: number): Promise<Told[]> 
   const told: Told[] = [];
   do {
     const { fetched, toCome } = (await as('POST', `/mailboxes/${mailbox}/fetch`)).body;
-    told.push({ fetched, toCome, kept: (await as('GET', '/emails?box=todo')).body.emails.map((e: { subject: string }) => e.subject) });
+    told.push({ fetched, toCome, kept: (await as('GET', '/emails?box=sort')).body.emails.map((e: { subject: string }) => e.subject) });
   } while (told.at(-1)!.toCome > 0);
   return told;
 }

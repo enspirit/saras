@@ -1,5 +1,7 @@
 import { Button } from '../atoms/button.ts';
+import type { ButtonOptions } from '../atoms/button.ts';
 import { Icon } from '../atoms/icon.ts';
+import type { IconName } from '../atoms/icon.ts';
 import { h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 import { popover } from '../popover.ts';
@@ -34,12 +36,14 @@ export function SelectionBar({ ticked, toggleLabel, onToggle, label, actions, cl
 /** One of the choices of a menu, under its group. */
 export interface MenuChoice {
   label: Child;
+  /** The glyph shown before the label, when the choice has one. */
+  icon?: IconName;
   onPick: () => void;
 }
 
 /** A button that opens a menu of choices in groups, e.g. the values of each attribute. */
-export function GroupedMenu(label: string, groups: { title: string; choices: MenuChoice[] }[]): HTMLSpanElement {
-  const button = Button(label, { size: 'small' });
+export function GroupedMenu(label: string, groups: { title: string; choices: MenuChoice[] }[], { variant = 'default', size = 'small' }: { variant?: ButtonOptions['variant']; size?: ButtonOptions['size'] } = {}): HTMLSpanElement {
+  const button = Button(label, { variant, size });
   button.append(Icon('chevron-down', { size: 'small' }));
   button.setAttribute('aria-haspopup', 'menu');
   button.setAttribute('aria-expanded', 'false');
@@ -47,7 +51,7 @@ export function GroupedMenu(label: string, groups: { title: string; choices: Men
   button.addEventListener('click', popover(anchor, button, (close) =>
     h('div', { class: 'grouped-menu__list', role: 'menu' }, groups.map((group) => [
       h('span', { class: 'grouped-menu__group' }, group.title),
-      group.choices.map((choice) => h('button', { class: 'grouped-menu__item', type: 'button', role: 'menuitem', onclick: () => (close(), choice.onPick()) }, choice.label)),
+      group.choices.map((choice) => h('button', { class: 'grouped-menu__item', type: 'button', role: 'menuitem', onclick: () => (close(), choice.onPick()) }, choice.icon && Icon(choice.icon, { size: 'small' }), choice.label)),
     ]))));
   return anchor;
 }

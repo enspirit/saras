@@ -1,0 +1,74 @@
+name: ListThreads
+agent: Member
+entry: GET /api/threads
+description: >-
+  Tells a member the threads of a box, or of every box, most recent first, as
+  searched: each by its title and who began it, from its first email, its date
+  and text from its newest, received or sent, and the attributes of the newest
+  it received, with how many threads each box holds.
+input: EmailsAsked
+output: ThreadsOfBox
+
+ReqPre:
+  - (x) the requester is signed in
+ReqPost:
+  - (x) each thread told stands in the box asked for, among the threads to sort when none is asked: >-
+      input.box == 'all' || all(output.threads, t ~> t.status == statusOfBox(input.box | 'sort'))
+  - (x) the most recent comes first: mostRecentFirst(output.threads)
+  - (x) at most the 200 most recent are told: count(output.threads) <= 200
+  - (x) the boxes count every thread, each where it stands: >-
+      input.box != 'all' || input.search != null
+      || output.counts == {
+        sort: count(standing(output.threads, 'sort')), todo: count(standing(output.threads, 'todo')), sent: count(standing(output.threads, 'sent')),
+        none: count(standing(output.threads, 'none')), ignored: count(standing(output.threads, 'ignored'))
+      }
+  - (x) each thread names the newest email received in it, one the requester sees, and stands where it does: >-
+      all(output.threads, t ~> old.email(t.emailId).status == t.status)
+  - (+) each thread counts the emails it holds, those the mailbox sent too: >-
+      all(output.threads, t ~> t.messages == count(filter(old.db.emails, e ~> e.thread_ref == t.id)))
+  - ( ) only the threads of mailboxes the requester may use are told and counted
+
+examples:
+  - when: a member asks, naming no box
+    given: test/base, as member
+    input: {}
+    then: 200
+    and:
+      - every thread told is one to sort: all(output.threads, t ~> t.status == 'sort')
+      - each thread holds at least one email: all(output.threads, t ~> t.messages >= 1)
+
+  - when: a member asks for every box
+    given: test/base, as member
+    input: { box: all }
+    then: 200
+    and:
+      - the eighteen threads of the twenty emails received are told: count(output.threads) == 18
+      - each box counts its threads: "output.counts == {sort: 5, todo: 4, sent: 1, none: 7, ignored: 1}"
+      - the thread of the payment holds two emails, and names the question, the newest: >-
+          let payment = withId(output.threads, 1001)
+          in payment.messages == 2 && payment.emailId == 1018 && payment.subject == 'Payment sent for invoice 2026-097'
+      - the thread an administrator replied in holds the email and the reply, is dated from the reply, and names the email: >-
+          let replied = withId(output.threads, 1016)
+          in replied.messages == 2 && replied.emailId == 1017 && replied.date > old.email(1017).date
+             && first(output.threads).id == 1016
+
+  - when: a member asks for the threads to reply
+    given: test/base, as member
+    input: { box: todo }
+    then: 200
+    and:
+      - they are the four an administrator put there: sort(ids(output.threads)) == [1007, 1011, 1013, 1014]
+
+  - when: somebody of another organisation asks for every box
+    given: test/base, as outsider
+    input: { box: all }
+    then: 200
+    and:
+      - no thread is told or counted: "count(output.threads) == 0 && output.counts == {sort: 0, todo: 0, sent: 0, none: 0, ignored: 0}"
+
+  - when: a member asks before anything was fetched
+    given: test/unfetched, as member
+    input: { box: all }
+    then: 200
+    and:
+      - no thread is told: count(output.threads) == 0

@@ -42,7 +42,7 @@ ReqPost:
       !contains(withId(db.mailboxes, input.id).config_enc, input.password | 'testpass')
   - (x) the address, the folder watched and the emails kept do not change: >-
       let b = old.mailbox(input.id), a = mailbox(input.id)
-      in a.email == b.email && sameWatch(a, b) && a.todo == b.todo && emails == old.emails
+      in a.email == b.email && sameWatch(a, b) && emails == old.emails
   - ( ) who owns the mailbox does not change
   - (x) its name, and that it is shared or not, do not change: >-
       let b = old.mailbox(input.id), a = mailbox(input.id)

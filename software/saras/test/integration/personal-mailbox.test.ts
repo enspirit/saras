@@ -39,13 +39,13 @@ test('a wrong IMAP password is refused, a right one connects', async () => {
   assert.ok(!stored.includes('testpass'), 'mailbox password must be encrypted at rest');
 });
 
-test('its owner chooses the folder to watch and finds its emails to handle', async () => {
+test('its owner chooses the folder to watch and finds its emails to sort', async () => {
   const [connected] = (await me('GET', '/mailboxes')).body;
   await watchFolder(me, connected.id, 'INBOX');
   [account] = (await me('GET', '/mailboxes')).body;
   assert.equal(account.folder, 'INBOX');
-  todo = (await me('GET', '/emails?box=todo')).body.emails;
-  assert.equal(todo.length, 3);
+  todo = (await me('GET', '/emails?box=sort')).body.emails;
+  assert.equal(todo.length, 4);
 });
 
 test('a colleague does not reach a personal mailbox', async () => {

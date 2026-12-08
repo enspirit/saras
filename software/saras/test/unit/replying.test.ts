@@ -8,18 +8,19 @@ import type { EmailStatus } from '../../src/domain/model/email.ts';
 /** What a verdict comes down to: 'ok', or the kind and code of its refusal. */
 const outcome = (verdict: Verdict<unknown>): string => (verdict.ok ? 'ok' : `${verdict.refusal.kind}: ${verdict.refusal.problem.code}`);
 
-const reply = { status: 'needs_reply' as EmailStatus, inFlight: false, html: '<p>Hello</p>', to: ['claire@client.example'], cc: [] as string[] };
+const reply = { status: 'todo' as EmailStatus, inFlight: false, html: '<p>Hello</p>', to: ['claire@client.example'], cc: [] as string[] };
 
 test('a reply may be handed over when it has a text, a recipient, valid addresses, and the email is not replied', () => {
   const cases: [string, Partial<typeof reply>, string][] = [
     ['all clauses hold', {}, 'ok'],
-    ['set aside', { status: 'no_reply' }, 'ok'],
-    ['ignored', { status: 'ignored' }, 'ok'],
+    ['to sort: no reply can be written before a member says it is to reply', { status: 'sort' }, 'conflict: emails.notReplyable'],
+    ['solved: no reply can be written from it', { status: 'none' }, 'conflict: emails.notReplyable'],
+    ['ignored: no reply can be written from it', { status: 'ignored' }, 'conflict: emails.notReplyable'],
     ['ReqPre: not empty', { html: '<p> </p>' }, 'invalid: reply.empty'],
     ['ReqPre: a recipient', { to: [] }, 'invalid: reply.noRecipient'],
     ['ReqPre: every address valid (to)', { to: ['claire'] }, 'invalid: reply.invalidAddress'],
     ['ReqPre: every address valid (cc)', { cc: ['paul@'] }, 'invalid: reply.invalidAddress'],
-    ['DomPre: not replied', { status: 'sent' }, 'conflict: emails.alreadyHandled'],
+    ['replied: a further reply can be written', { status: 'sent' }, 'ok'],
     ['DomPre: none on its way', { inFlight: true }, 'conflict: emails.alreadyHandled'],
     ['the request is judged before the state: an empty reply to a replied email is empty', { status: 'sent', html: '' }, 'invalid: reply.empty'],
   ];

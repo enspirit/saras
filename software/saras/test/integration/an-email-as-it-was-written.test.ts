@@ -41,7 +41,7 @@ before(async () => {
   stack = await startStack({ messages: [{ raw: QUOTE }, ...INBOX] });
   assert.equal((await signUp(me, 'bob@corp.example')).status, 201);
   await connectInbox(me, stack.imapAccount);
-  const emails: { id: number; subject: string }[] = (await me('GET', '/emails?box=todo')).body.emails;
+  const emails: { id: number; subject: string }[] = (await me('GET', '/emails?box=sort')).body.emails;
   quote = emails.find((email) => /piece jointe/.test(email.subject))!.id;
   plain = emails.find((email) => /Merci/.test(email.subject))!.id;
 });

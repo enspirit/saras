@@ -1,9 +1,8 @@
-// ReadEmail — observation: one email as its reader sees it: its content, why it was sorted so,
+// ReadEmail — observation: one email as its reader sees it: its content, where its thread stands,
 // who a reply would go to, the prompt that suits it, its latest proposal and its reply.
 import type { ValueOfEmail } from '../../../shared/attribute.ts';
 import type { EmailWithItsReply } from '../../../shared/email.ts';
 import type { Config } from '../../tooling/config.ts';
-import { readReason } from '../../tooling/messages.ts';
 import { holdsHostedImages } from '../../tooling/received-html.ts';
 import { isPastRetention, rowToEmail } from './computations/emails.ts';
 import { handsFilesOver } from '../mailboxes/computations/mailboxes.ts';
@@ -31,15 +30,12 @@ export const readEmail = operation({
     const row = await emailFor(db, actor, id);
     // The HTML is not part of the answer: it is a document of its own (ReadEmailAsWritten).
     const { bodyHtml: _html, ...email } = rowToEmail(row);
-    const reason = readReason(email.triageReason);
     const attributes: Record<string, ValueOfEmail> = JSON.parse(row.attributes_json);
     const suited = bestPrompt(await promptsWithAffinity(db, actor.organization.id), valuesOf({ status: row.status, attributes }));
     return {
       ...email,
       ...shownAs(row, config),
       suggestedPromptId: suited?.id ?? null,
-      triageReason: reason.text,
-      triageReasonCode: reason.code,
       attributes,
       recipients: replyRecipients(email, row.account_email, false),
       recipientsAll: replyRecipients(email, row.account_email, true),

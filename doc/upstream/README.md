@@ -4,7 +4,7 @@ saras is built on open source projects of its own family, each with its reposito
 
 | Project | What saras takes of it | File |
 | --- | --- | --- |
-| [Elo](https://github.com/enspirit/elo) | The expression language of rules, filters and the types of the specification; it checks what an operation is given ([decision 0021](../decisions/0021-an-input-is-refused-when-it-is-not-of-its-type.md)) | [`elo.md`](elo.md) |
+| [Elo](https://github.com/enspirit/elo) | The expression language of the types of the specification; it checks what an operation is given ([decision 0021](../decisions/0021-an-input-is-refused-when-it-is-not-of-its-type.md)) | [`elo.md`](elo.md) |
 | [opspicy](https://github.com/enspirit/opspicy) | What reads and runs the specification of the operations, from its image ([decision 0020](../decisions/0020-opspicy-is-a-project-of-its-own.md)) | [`opspicy.md`](opspicy.md) |
 | [emb](https://github.com/enspirit/emb) | The one entry point of the tasks, which builds the images and runs the stack | [`emb.md`](emb.md) |
 

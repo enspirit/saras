@@ -130,9 +130,11 @@ A new variable is read in `software/saras/src/tooling/config.ts` and described i
 ```
 mailbox ──► fetch the watched folder (IMAP / Gmail API / Graph)
               │
-              ├─ a rule sets it aside ──► "no reply needed"   (automated mail, at first; never sent to the LLM)
+              ├─ it answers an email kept ──► it joins that thread, which stands where it stood
               │
-              └─ no rule does ──► "to handle"                  (with the attributes the other rules gave it)
+              └─ it does not ──► a thread of its own, "to sort"
+                                        │
+              you move the thread: to reply, solved, ignored (nothing else moves it)
                                         │
                      you write in the reply area, as much as you like
                                         │
@@ -141,11 +143,13 @@ mailbox ──► fetch the watched folder (IMAP / Gmail API / Graph)
                        you review, edit, explain (optional)
                                         │
               sent in your name, or filed as a draft (SMTP / IMAP / Gmail API / Graph)
+                                        │
+              what the mailbox sent joins the thread: at once from saras, at a fetch from its Sent folder
 ```
 
 Every operation is one file under `software/saras/src/domain/<area>/`, named after it, and specified in [`tests/operations`](tests/operations/), which says its clauses: the file says what it is and what a reader would not guess of how it does it. The paths below are in `software/saras/`.
 
-**Sorting** is done when an email is fetched, by the rules of the organisation's attributes (`src/domain/sorting/sort-by-rules.ts`): each rule is an Elo expression given the email, which answers a value of its attribute or nothing. The rule of "Stands in" says where the email stands; when it says nothing the email is to handle. No LLM sorts ([decision 0011](doc/decisions/0011-the-ai-does-not-sort.md)), so nothing waits to be sorted and sorting cannot fail a fetch. Which prompt suits an email follows from its attributes and from what each prompt says it suits (`src/domain/computations/prompt-affinity.ts`).
+**Sorting** is a member's: a fetch puts an email in the thread it answers, or in one of its own, to sort (`src/domain/emails/computations/threads.ts`, `src/domain/emails/state/emails.ts`), and a thread moves when a member moves it (`src/domain/sorting/`), to any step of the workflow (`shared/workflow.ts`). No LLM sorts ([decision 0011](doc/decisions/0011-the-ai-does-not-sort.md)), no rule does ([decision 0043](doc/decisions/0043-nothing-sorts-an-email-but-a-member.md)), and a reply moves nothing ([decision 0041](doc/decisions/0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md)): nothing waits to be sorted and sorting cannot fail a fetch. Which prompt suits an email follows from its attributes and from what each prompt says it suits (`src/domain/prompts/computations/prompt-affinity.ts`).
 
 **A reply** is sent as HTML with a plain-text alternative, both quoting the original. Only the elements an email needs are allowed (`src/tooling/html.ts`): whatever the LLM returns, and whatever is stored or sent, is rebuilt from that list on the server, and the interface sanitises again before displaying anything. A draft is filed in the mailbox's Drafts folder: over IMAP the folder flagged `\Drafts`, or named Drafts or Brouillons.
 
@@ -160,7 +164,7 @@ Every word of the interface comes from a translation file; none is written in th
 - **Adding a language:** the folder `public/i18n/<tag>/` with the same files, one line in `index.json`, then `npm run build`.
 - **With Tolgee:** `.tolgeerc.json` maps the files for the [Tolgee CLI](https://docs.tolgee.io/tolgee-cli): with a project id and `TOLGEE_API_KEY`, `npx @tolgee/cli push` and `pull`, each section being a namespace.
 
-The server never sends sentences of its own to the interface: errors, verdicts made by rules and mailbox problems travel as a code with parameters (`src/tooling/messages.ts`, with their English text), which the interface translates under the `server.` keys. It remembers each member's language for what it writes on their behalf: the reason the LLM gives for a verdict, the line introducing the quoted original, the default prompt of a new organisation. The prompts sent to the LLM are in English, and a reply is always drafted in the language of the email received.
+The server never sends sentences of its own to the interface: errors and mailbox problems travel as a code with parameters (`src/tooling/messages.ts`, with their English text), which the interface translates under the `server.` keys. It remembers each member's language for what it writes on their behalf: the reason the LLM gives for a verdict, the line introducing the quoted original, the default prompt of a new organisation. The prompts sent to the LLM are in English, and a reply is always drafted in the language of the email received.
 
 ## Where it is written
 

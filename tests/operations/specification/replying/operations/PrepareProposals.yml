@@ -2,8 +2,9 @@ name: PrepareProposals
 agent: Software
 entry: POST /api/software/mailboxes/:id/proposals
 description: >-
-  The software writes the proposals of a mailbox: for each of the ten most recent
-  emails to handle that have content and none yet, the AI writes one, with the
+  The software writes the proposals of a mailbox: for the newest email received
+  in each of the ten most recent threads a member put to reply, when it has
+  content, no proposal and no reply yet, the AI writes one, with the
   prompt that suits it best by its attributes, as the mailbox's owner; and, when
   the organisation files them, each is filed in the Drafts folder of the mailbox
   as the owner's reply, recorded as not edited. It is performed by the software,
@@ -14,12 +15,13 @@ description: >-
   the organisation's key (world/llm).
 input: MailboxNamed
 output: PreparedProposals
-# A proposal is written for the emails to handle, and a prompt is told how often it was used.
+# A proposal is written for the emails to reply to, and a prompt is told how often it was used.
 # Where the organisation files its proposals in the mailbox, each is a reply handed over: the
-# email is replied, and what each mailbox, each box and each board counts of the emails changes.
+# email is replied as a draft, and stands where it stood. Nothing a member did not put to reply
+# is given to the AI.
 
 DomPre:
-  - ( ) an email to handle has content and no proposal yet
+  - ( ) an email to reply to has content, no proposal and no reply yet
 DomPost:
   - (+) a proposal is kept for each of the ten most recent such emails, and for no other: >-
       count(db.drafts) - count(old.db.drafts) <= 10
@@ -35,6 +37,10 @@ ReqPost:
   - ( ) the proposal is written as the mailbox's owner, with their signature and their past corrections taken into account
   - ( ) only what a reply may contain is kept of the answer
   - ( ) an email that has a proposal gets no other, at a later fetch
+  - (+) only an email of a thread to reply gets one: >-
+      all(db.drafts, d ~> any(old.db.drafts, o ~> o.id == d.id) || old.seenBy.admin.stands(d.email_id, 'todo'))
+  - (x) no email moves, whether its proposal is filed or not: >-
+      all(seenBy.admin.emails, e ~> e.status == old.seenBy.admin.email(e.id).status)
   - (+) what went wrong is told, and the mailbox keeps none of it: >-
       seenBy.admin.mailbox(input.id).lastError == old.seenBy.admin.mailbox(input.id).lastError
   - (+) when the organisation files them, each proposal is filed as a draft, by the mailbox's owner, and recorded as not edited: >-
@@ -43,7 +49,7 @@ ReqPost:
   - ( ) nothing is sent
 
 ReqTrig:
-  - after the sorting of a fetch, when the organisation writes at fetch, by a member's fetch or on the software's clock
+  - after a fetch, when the organisation writes at fetch, by a member's fetch or on the software's clock
   - when a member asks for the proposals of a mailbox (RequestProposals), whatever the organisation chose
 
 examples:
@@ -53,12 +59,13 @@ examples:
     then: 200
     and:
       - the model answered for each, and nothing went wrong: output.error == null
-      - (+) the ten emails to handle get a proposal, and no other: count(proposalsKept) == 10
+      - (+) the three emails to reply to get a proposal, and no other: sort(map(proposalsKept, d ~> d.email_id)) == [1007, 1011, 1013]
       - (+) the most recent one's proposal is the model's answer for its subject: >-
-          any(proposalsKept, d ~> d.email_id == find(seenBy.admin.emailsTold, e ~> e.subject == 'Dates for the January workshop').id
-            && d.ai_text == '<p>Test proposal for: Dates for the January workshop</p>')
-      - (+) an email that is not to handle gets none - the one milo ignored: >-
-          !any(proposalsKept, d ~> d.email_id == find(seenBy.admin.emailsTold, e ~> e.subject == 'Signed quote needed before Friday').id)
+          any(proposalsKept, d ~> d.email_id == find(seenBy.admin.emailsTold, e ~> e.subject == 'Report de notre rendez-vous de jeudi').id
+            && d.ai_text == '<p>Test proposal for: Report de notre rendez-vous de jeudi</p>')
+      - (+) an email nobody sorted yet gets none, nor one a member ignored: >-
+          old.seenBy.admin.stands(1002, 'sort') && old.seenBy.admin.stands(1020, 'ignored')
+          && !any(proposalsKept, d ~> d.email_id == 1002 || d.email_id == 1020)
       - (+) nothing is filed, as the organisation does not file them: db.replies == old.db.replies
 
   - when: the software asks, and the organisation files its proposals in the Drafts folder
@@ -66,11 +73,11 @@ examples:
     input: { id: 1001 }
     then: 200
     and:
-      - (+) the ten proposals are filed, one reply each, and no other is recorded: count(db.replies) == count(old.db.replies) + 10
+      - (+) the three proposals are filed, one reply each, and no other is recorded: count(db.replies) == count(old.db.replies) + 3
       - the emails filed are replied, as drafts: >-
-          count(replied(seenBy.admin.emails)) == count(replied(old.seenBy.admin.emails)) + 10
+          count(replied(seenBy.admin.emails)) == count(replied(old.seenBy.admin.emails)) + 3
           && all(replied(seenBy.admin.emails), e ~> e.replyMode == 'draft' || any(replied(old.seenBy.admin.emails), o ~> o.id == e.id))
-      - none is left to handle: count(standing(seenBy.admin.emailsTold, 'needs_reply')) == 0
+      - they are still to reply, a draft being no reply sent: ids(standing(seenBy.admin.emailsTold, 'todo')) == [1016, 1014, 1013, 1011, 1007]
 
   - when: the software asks, and the model the organisation chose is refused by the stand-in
     given: test/refused-waiting, as software

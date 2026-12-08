@@ -2,15 +2,13 @@ name: ListMailboxes
 agent: Member
 entry: GET /api/mailboxes
 description: >-
-  Tells a member the mailboxes they may use, with what each watches, how its
-  last fetch went and how many of its emails are to handle.
+  Tells a member the mailboxes they may use, with what each watches and how
+  its last fetch went.
 output: Mailboxes
 
 ReqPre:
   - (x) the requester is signed in
 ReqPost:
-  - (x) each says how many of its emails are to handle: >-
-      all(output, m ~> m.todo == count(standing(old.emailsOf(m.email), 'needs_reply')))
   - (x) only the mailboxes the member may use are told - those of their organisation, theirs or shared: all(output, m ~> m.shared || m.canManage)
   - ( ) the shared ones come first
   - ( ) nothing of its credentials is told
@@ -27,7 +25,6 @@ examples:
           && first(output).folder == 'INBOX' && first(output).folderName == 'Inbox'
           && first(output).fetchDays == 14 && !first(output).unreadOnly
       - it says how its last fetch went: first(output).lastSyncAt != null && first(output).lastError == null
-      - ten of its emails are to handle: first(output).todo == 10
 
   - when: a member who is not an administrator asks
     given: test/base, as member
@@ -38,7 +35,6 @@ examples:
       - the rest is what an administrator is told: >-
           first(output).email == first(old.seenBy.admin.mailboxes).email
           && first(output).folder == first(old.seenBy.admin.mailboxes).folder
-          && first(output).todo == first(old.seenBy.admin.mailboxes).todo
 
   - when: a member of another organisation asks
     given: test/base, as outsider
@@ -50,7 +46,7 @@ examples:
     given: test/unfetched, as admin
     then: 200
     and:
-      - the mailbox has no email to handle: count(output) == 1 && first(output).todo == 0
+      - the mailbox is told alone: count(output) == 1
 
   - when: the organisation has no mailbox
     given: test/unconnected, as admin

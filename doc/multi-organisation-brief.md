@@ -63,7 +63,7 @@ Written on 2026-12-04, for whoever takes this up without having followed it. Bri
 | Question | Answer |
 | --- | --- |
 | What identifies a mailbox | Its address alone, across the installation, whatever its kind (IMAP, Google, Microsoft). |
-| Where a mailbox lives | In exactly one organisation: its emails take their attributes, rules, prompts, key and writing setting from it. |
+| Where a mailbox lives | In exactly one organisation: its emails take their attributes, prompts, key and writing setting from it. |
 | May a refusal reveal that an address is connected elsewhere | Yes: it is only given once the credentials were seen to work. Which proves less than was thought when the mailbox is connected by its servers: see [where it stands](#open-for-the-products-owner). |
 | Who gets a contested mailbox | Working credentials win over refused ones. When both work, the older organisation (`organizations.created_at`) wins. When the credentials held cannot be tried (timeout, provider down), nothing changes hands. Built with one condition more: only who was let in to the very mailbox held contests it, since an address typed beside servers proves nothing ([decision 0032](decisions/0032-a-contested-mailbox-passes-to-who-proves-it.md)). |
 | What happens to what the loser kept | Erased, not moved. The loser sees a mailbox disconnected, and is not told by whom. |

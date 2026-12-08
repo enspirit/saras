@@ -81,7 +81,6 @@
     "subject2": "Postponing our meeting",
     "subject3": "Thank you for yesterday",
     "body": "Hello,\n\nBody of a message in plain text, as it was received.\n\nKind regards",
-    "triage": "A reply is expected.",
     "rich": "<p>Hello <strong>Claire</strong>,</p><ul><li>a first point</li><li>a <em>second</em> one</li></ul><p>See <a href=\"https://example.com\">the documentation</a>.</p><blockquote>A quoted line.</blockquote>",
     "board": "Support"
   },

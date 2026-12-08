@@ -65,7 +65,4 @@
 }
 .clear-value:hover { background: var(--color-hover); color: var(--color-danger); }
 
-.decided-by { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-soft); }
-.decided-by > .icon { color: var(--color-text-muted); }
-.decided-by > .icon:last-of-type { margin-right: var(--space-1); }
 .value-list { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }

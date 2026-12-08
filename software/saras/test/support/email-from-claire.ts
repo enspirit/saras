@@ -10,5 +10,6 @@ export const email = {
   bodyText: 'Bonjour,\nPouvez-vous m’envoyer un devis ?\n> ancien message',
   messageId: '<m2@client.example>',
   refs: '<m1@client.example>',
+  inReplyTo: '<m1@client.example>',
   headers: {},
 };
