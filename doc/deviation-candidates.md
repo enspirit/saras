@@ -66,7 +66,7 @@ The inventory's deviations 5 (a correction does not check where the email stands
 
 | # | What the server does | What says otherwise | File |
 | --- | --- | --- | --- |
-| T1 | **DeleteAttribute leaves boards, prompts and emails naming the attribute.** After Topic is deleted, the board Billing still filters on it and counts 3 emails, the prompt Quote still suits it, and emails are told with their value for it. | The header of `delete-attribute.ts`: "boards that filtered on it no longer do". | `attributes/DeleteAttribute.yml` |
+| T1 | **DeleteAttribute leaves boards, prompts and emails naming the attribute.** After Topic is deleted, the board Billing still filters on it and counts 2 threads, the prompt Quote still suits it, and emails are told with their value for it. | The header of `delete-attribute.ts`: "boards that filtered on it no longer do". | `attributes/DeleteAttribute.yml` |
 | T2 | **Taking away the value of "Stands in" is accepted**: 200, nothing changes, and a selection even answers `changed: 2`. Only a value that is not empty is refused. | Inventory: 'not "Stands in"', for both operations. | `attributes/SetEmailAttribute.yml`, `attributes/SetAttributeOfSelection.yml` |
 | T5 | **EditAttribute lets one of the organisation's own change kind**: Who, a member, becomes a choice. | The inventory speaks of name and values. | `attributes/EditAttribute.yml` |
 | T6 | **EditAttribute on "Stands in" ignores a name, a kind or labels given**, with 200. | Nothing is refused; `attributes.systemFixed` is only DeleteAttribute's. | `attributes/EditAttribute.yml` |

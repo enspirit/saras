@@ -45,4 +45,4 @@ A failing key would be told as a `schema` (or `constraint`) failure at `.attribu
 
 **What was asked.** Within one prelude, type definitions that may refer to each other whatever their order (they are definitions, not statements), refusing only a cycle that has no base. Imports between files were the other way out (see [O2](opspicy.md#o2--the-types-of-an-area-may-import-those-of-another)).
 
-**What saras changed without it.** `EmailsOfBoard` and `FilterTried` say `[EmailSummary]`.
+**What saras changed without it.** `ThreadsOfBoard` and `FilterTried` say `[ThreadSummary]`.

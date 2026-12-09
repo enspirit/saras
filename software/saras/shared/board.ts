@@ -1,7 +1,7 @@
-// A board: a named view of emails, defined by a filter on their attributes. The types of
+// A board: a named view of threads, those holding an email its filter keeps. The types of
 // tests/operations/specification/boards/types.elo say what TypeScript cannot: how long a text
 // may be, that a number names something kept. A request that does not fit them is refused.
-import type { EmailSummary } from './email.ts';
+import type { ThreadSummary } from './email.ts';
 
 /** One at least. */
 export type SomeOf<T> = [T, ...T[]];
@@ -52,7 +52,7 @@ export interface Board {
   /** Whether this member may change or delete it: its owner; for a shared one, the administrators. */
   canManage: boolean;
   filter: BoardFilter;
-  /** How many emails it shows this member now. */
+  /** How many threads it shows this member now. */
   count: number;
 }
 
@@ -63,14 +63,14 @@ export interface BoardGiven {
   filter: BoardFilter;
 }
 
-/** A board with the most recent emails it shows. */
-export interface EmailsOfBoard {
+/** A board with the most recent threads it shows. */
+export interface ThreadsOfBoard {
   board: Board;
-  emails: EmailSummary[];
+  threads: ThreadSummary[];
 }
 
-/** What a filter being written would show: how many emails, and the most recent of them. */
+/** What a filter being written would show: how many threads, and the most recent of them. */
 export interface FilterTried {
   count: number;
-  emails: EmailSummary[];
+  threads: ThreadSummary[];
 }

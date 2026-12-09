@@ -268,7 +268,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** a member, **I want** to find an email in a box or a board by a few words, **so that** I need not scroll for it.
 
 - A field above the list searches it as I type; `/` reaches it from anywhere but a field, Escape clears it.
-- Every word must be found in who sent the email (name or address), its subject or its text, whatever the case. The words found are marked, and the first lines shown are taken around the first word.
+- Every word must be found in who sent the email (name or address), its subject or its text, whatever the case: a conversation is found by any of its emails received. The words found are marked.
 - The count says how many of the list match. The search is kept in the address, so a list searched can be shared or come back to; opening an email keeps it.
 - From a box, one click searches every box. A board is searched among what it shows. An email whose text was erased past retention is still found by its sender and subject. Nothing is sent to an AI.
 
@@ -279,7 +279,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - Above the list, while any is ticked: how many, a box that ticks every email shown or none, the natural next steps of the box shown as buttons, every other step in a "…" menu, and **Set**, which gives every attribute's values, or none, to all of them. The reading pane says the same while no email is open.
 - When every email shown is ticked and the list holds more, I can select all of them: the server is then told the list (its box or board, and what is searched), never each email.
 - Each email ticked moves with its thread, a replied one as any other. Only emails I may see are touched.
-- Not yet for threads: a list of threads is not ticked, so these actions are not offered there; they still act on the emails of a board.
+- On a board, a line is a conversation ([decision 0046](decisions/0046-a-board-shows-threads.md)): ticked, it is named by the latest email it received, and these actions change its thread. A box is not ticked yet.
 
 ## D. Writing and sending a reply
 
@@ -560,27 +560,28 @@ These are behaviours of the system rather than screens, but they are what the pr
 ## J. Boards
 
 ### US-90 — Make a board
-**As** a member, **I want** to make a board that shows the emails meeting conditions I choose, **so that** I look at my mail the way my work is organised (a client, a subject, what is urgent).
+**As** a member, **I want** to make a board that shows the conversations with an email meeting conditions I choose, **so that** I look at my mail the way my work is organised (a client, a subject, what is urgent).
 
 - **New board** in the menu, under **Boards**, above Configuration. A board has a name and a filter.
 - The filter is made of the organisation's attributes (US-93: where the email stands, and the organisation's own) and of the facts of an email: the mailboxes it arrived in, how recently it was received, its sender (part of a name, an address or a domain), keywords (every word must appear in the subject or the text), and whether it has attachments.
 - The conditions are a list I add to: a board starts with none, and **Add a condition** offers what it has no condition on yet, my attributes first, then the facts of the email. A condition on an attribute or on the mailboxes holds values I pick one by one, each a chip I can take away; a bin removes the whole condition.
-- An email is shown when it meets every condition there; within a condition made of several values, any of them. A condition with no value keeps every email, as does a board with no condition.
-- A condition on an attribute, on the mailboxes, on the sender or on keywords can be said the other way round, by choosing its linking word: **is not**, **does not contain**. The board then leaves out the emails that have one of the values picked, that arrived in one of the mailboxes, whose sender's name or address holds the text, or that hold any of the words. An email with no value for an attribute is not left out.
-- Beside the conditions, the form says how many emails match now and shows the five most recent, a moment after each change and before anything is saved.
-- A board is a view: it moves nothing, and deleting it leaves its emails where they are.
+- A conversation is shown, once, when an email received in it meets every condition there; within a condition made of several values, any of them. A condition with no value keeps every email, as does a board with no condition ([decision 0046](decisions/0046-a-board-shows-threads.md)).
+- A condition on an attribute, on the mailboxes, on the sender or on keywords can be said the other way round, by choosing its linking word: **is not**, **does not contain**. The board then leaves out the emails that have one of the values picked, that arrived in one of the mailboxes, whose sender's name or address holds the text, or that hold any of the words. An email with no value for an attribute is not left out. A conversation is left out when each email received in it is.
+- Beside the conditions, the form says how many conversations match now and shows the five most recent, a moment after each change and before anything is saved.
+- A board is a view: it moves nothing, and deleting it leaves its conversations where they are.
 
 ### US-91 — Work from a board
 **As** a member, **I want** to read and answer emails from a board, **so that** I stay in my view while I work.
 
-- A board lists its emails like a box does, most recent first, and its entry in the menu says how many it shows.
-- Opening an email shows it beside the list, with the same actions and reply area as in a box; once it is dealt with, I am back on the board.
+- A board lists its conversations as a box does, most recent first, and its entry in the menu says how many it shows.
+- Opening one shows it beside the list as a box shows it: its emails, those unfolded named in the address, with the same buttons and the same reply area. Once I moved it or replied, I am still on the board, with the conversation.
+- A board is also seen as a kanban: its conversations as cards in the columns of the steps, dragged from one to another to say where they stand. A card opens its conversation in a panel over the columns, which closes once I moved it or replied.
 
 ### US-92 — Share a board with the organisation
 **As** an administrator, **I want** to share a board with every member, **so that** the team looks at its mail the same way.
 
 - A board is its owner's alone unless an administrator shares it. A shared board is managed by administrators.
-- Through a shared board, each member sees only the emails of mailboxes they may use.
+- Through a shared board, each member sees only the conversations of mailboxes they may use.
 - When the member who shared a board leaves, the board stays with the organisation.
 
 ### US-97 — Put my boards in order

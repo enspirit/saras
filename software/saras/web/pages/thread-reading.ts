@@ -3,6 +3,7 @@
 // its own: a row (when, who, what it starts with; marked when the mailbox sent it) that unfolds in the same
 // box into the email. The emails unfolded are those the address names, the latest by default, and
 // several may be open at once. The reply area answers the latest email, whatever is unfolded.
+// A box, a board and a kanban show a thread with this, each saying what follows a decision.
 
 import type { EmailSummary, EmailWithItsReply } from '../../shared/email.ts';
 import type { Prompt } from '../../shared/prompt.ts';
@@ -77,18 +78,23 @@ const threadNow = async (threadId: number, emailId: number): Promise<string> => 
   return `#/${box.path}/${threadId}${route().query.has('welcome') ? '?welcome' : ''}`;
 };
 
-/** Shows the thread as it is now. A reply moves no thread, so the address may be the one already shown: the page is then shown again, which an address that does not change would not do. */
-const showThreadNow = async (threadId: number, emailId: number): Promise<void> => {
-  const href = await threadNow(threadId, emailId);
+/** Goes to an address, or shows the page again when it is the one already shown, which an address that does not change would not do. */
+export const showAt = (href: string): void => {
   if (location.hash === href) showPage();
   else location.hash = href;
 };
 
+/** Shows the thread as it is now, in the box of its step: a reply moves no thread, so the address may be the one already shown. */
+const showThreadNow = async (threadId: number, emailId: number): Promise<void> => showAt(await threadNow(threadId, emailId));
+
 /** What a thread to sort says on the getting-started path, where no reply area says what to do first. */
 const firstWords = (status: string): Child => route().query.has('welcome') && !replyableAt(status) && Block(Notice('info', t('welcome.sortIt')));
 
-/** The emails unfolded are those named, else the latest. The reply area answers the latest email received, whatever is unfolded. */
-export async function threadDetail(threadId: number, opened: number[] | null, prompts: Prompt[], hrefOf: (opened: number[]) => string): Promise<Child> {
+/**
+ * The emails unfolded are those named, else the latest. The reply area answers the latest email received, whatever is unfolded.
+ * `after` is what follows a decision or a reply, where the thread is not read in a box: there, the reader follows it to the box of its step.
+ */
+export async function threadDetail(threadId: number, opened: number[] | null, prompts: Prompt[], hrefOf: (opened: number[]) => string, after?: () => void): Promise<Child> {
   const emails = await readThread(threadId);
   const latestSummary = emails[emails.length - 1];
   if (!latestSummary) return null;
@@ -101,7 +107,8 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const answering = full.get(answeringSummary.id)!;
   const done: Done = (message) => {
     toast(message);
-    void showThreadNow(threadId, latestSummary.id);
+    if (after) after();
+    else void showThreadNow(threadId, latestSummary.id);
   };
   return Reading({ ...threadTop(emails[0]!.subject, answering, done), dock: dockOf(answering, prompts, done) }, firstWords(answering.status), boxesOf(emails, open, full, answering.id, hrefOf));
 }

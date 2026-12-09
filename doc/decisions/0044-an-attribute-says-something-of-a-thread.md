@@ -11,7 +11,7 @@ What an organisation wants to know with an attribute is said of the conversation
 - **The values of the attributes are the thread's**, kept beside the step it stands in (`threads.attributes_json`). "Stands in" and the organisation's own attributes are now the same kind of thing.
 - **An email tells the values of its thread**, as it tells where its thread stands. Every email of a thread has the same, and one that joins a thread has them from the moment it arrives.
 - **A member gives a value through an email, and it is given to its thread**: SetEmailAttribute and SetAttributeOfSelection keep their names and their routes, as MoveEmail and BulkMoveEmail move a thread through an email.
-- **A board still shows emails**, those of the threads that meet its filter on attributes, and of them those that meet its filter on the facts of an email (sender, keywords, how recent).
+- **A board still shows emails**, those of the threads that meet its filter on attributes, and of them those that meet its filter on the facts of an email (sender, keywords, how recent). Since [decision 0046](0046-a-board-shows-threads.md), it shows the threads of those emails.
 
 ## Alternatives
 

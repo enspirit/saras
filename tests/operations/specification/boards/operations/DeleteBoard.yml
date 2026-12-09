@@ -3,7 +3,7 @@ agent: Member
 entry: DELETE /api/boards/:id
 description: >-
   The one who manages a board deletes it. A board is only a view: nothing of
-  the emails it showed goes with it.
+  the threads it showed goes with it.
 input: BoardNamed
 output: Done
 
@@ -15,7 +15,7 @@ ReqPre:
   - (x) the requester is signed in
   - (x) the member manages it, as its owner or, for a shared one, as an administrator
 ReqPost:
-  - (x) the emails it showed are untouched: emails == old.emails
+  - (x) the emails of the threads it showed are untouched: emails == old.emails
   - (+) no email is, of anybody: db.emails == old.db.emails
 
 examples:

@@ -91,7 +91,7 @@ To add a specification: the file, in the `operations/` of its module, or in its 
 
 > **In flight:** nothing.
 
-65 operations and 23 observations are specified, in 667 cases: every operation a person asks for through the API, and every route that reads, but those named below. Of their 881 clauses, 646 are checked, 129 of them in the database in the complete run only, and 235 are told; a run says which. The clauses that said that nothing else moved went with `controls`, which opspicy 0.4.0 removed: nothing checks it now ([decision 0024](../../doc/decisions/0024-what-an-operation-controls-says-that-nothing-else-moved.md)). A run takes a minute and a half, the fast one under a minute, and says how long any case took that waited a second or more.
+65 operations and 23 observations are specified, in 667 cases: every operation a person asks for through the API, and every route that reads, but those named below. Of their 886 clauses, 649 are checked, 130 of them in the database in the complete run only, and 237 are told; a run says which. The clauses that said that nothing else moved went with `controls`, which opspicy 0.4.0 removed: nothing checks it now ([decision 0024](../../doc/decisions/0024-what-an-operation-controls-says-that-nothing-else-moved.md)). A run takes a minute and a half, the fast one under a minute, and says how long any case took that waited a second or more.
 
 What a case reads is derived from the clauses of its operation alone; nothing says what an operation changes. No route of saras tells one item as the route that lists them does (an email read alone is told with its reply and its content), so no state says a route for one item, and the fast run asks for a collection whole where a case reads one of it.
 

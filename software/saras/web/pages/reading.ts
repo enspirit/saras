@@ -1,31 +1,26 @@
-// Reading an email: its header, the buttons that move its thread, its text, and under it the
-// reply that was sent and the place to write one, which opens on the draft kept for it.
+// Reading an email of a thread (thread-reading.ts): the buttons that move its thread, its text,
+// the draft kept for it, and the place to write a reply, which opens on that draft.
 
-import { attributesOfEmail } from './email-attributes.ts';
 import type { EmailWithItsReply } from '../../shared/email.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import type { Reply } from '../../shared/reply.ts';
 import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
-import { fmtFull, fmtWhen } from '../i18n/dates.ts';
-import { ActionButton, toast } from './actions.ts';
+import { fmtWhen } from '../i18n/dates.ts';
+import { ActionButton } from './actions.ts';
 import { movesOf, nameOfStep, replyableAt } from './marks.ts';
 import { called } from './people.ts';
 import { replyArea } from './replying.ts';
-import { me, session } from '../session.ts';
+import { me } from '../session.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Prose, RichText, Text } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
 import { Message, MessageAsWritten } from '../ui/molecules/message.ts';
 import { MessageText } from '../ui/molecules/message-text.ts';
 import { Panel } from '../ui/molecules/panel.ts';
-import { Reading, ReadingHeader } from '../ui/organisms/reading.ts';
 
-/** After a decision about the email: says so, and goes back to the list. */
+/** After a decision about the email: says so, and shows what its list says follows. */
 export type Done = (message: string) => void;
-
-/** The reply sent to this email from saras, once one was. */
-const replyOf = (email: EmailWithItsReply): Reply | null => (email.reply?.mode === 'sent' ? email.reply : null);
 
 const deciding = (decide: (emailId: number) => Promise<unknown>, email: EmailWithItsReply, message: string, done: Done) => async (): Promise<void> => {
   await decide(email.id);
@@ -38,21 +33,7 @@ export function decisions(email: EmailWithItsReply, done: Done): Child {
   return movesOf(email.status).map(({ to, label, icon }) => ActionButton(label, '…', moveTo(to), { variant: 'ghost', size: 'small', icon }));
 }
 
-/** The header of an email: its subject, who sent it and to whom, its files, and when; its decisions when `actions` is said. */
-export function emailHeader(email: EmailWithItsReply, done: Done, actions = true): HTMLElement {
-  const names = (list: { name: string; address: string }[]): string => list.map((a) => a.name || a.address).join(', ');
-  return ReadingHeader({
-    subject: email.subject || t('mailbox.noSubject'),
-    actions: actions ? decisions(email, done) : undefined,
-    sender: { name: email.fromName || email.fromAddr, address: email.fromName ? email.fromAddr : undefined },
-    to: email.cc.length ? t('reading.toCc', { to: names(email.to) || email.mailbox, cc: names(email.cc) }) : t('reading.to', { to: names(email.to) || email.mailbox }),
-    attachments: email.attachments.map((a, place) => ({ name: a.name || a.type, href: email.attachmentsOpen ? `/api/emails/${email.id}/attachments/${place}` : undefined })),
-    date: fmtWhen(email.date),
-    dateTitle: fmtFull(email.date),
-  });
-}
-
-/** A reply to an email, sent or kept as a draft: by whom, to whom, and whether the proposal was changed. */
+/** A reply kept as a draft: by whom, to whom, and whether the proposal was changed. */
 function replyPanel(r: Reply): Child {
   const draft = r.mode === 'draft';
   const author = r.by && r.by !== me().email ? called(r.byName, r.by) : null;
@@ -82,22 +63,7 @@ export function originalOf(email: EmailWithItsReply): Child {
 /** The draft kept for an email, where no reply area opens on it: in a step no reply is written from, or under an email that is not the one answered. */
 export const draftUnder = (email: EmailWithItsReply, inReplyArea: boolean): Child => (!inReplyArea && email.reply?.mode === 'draft' ? replyPanel(email.reply) : undefined);
 
-/** What an email shows under its header: the text as it was written, and the reply sent to it. */
-export function bodyOf(email: EmailWithItsReply): Child {
-  const sent = replyOf(email);
-  return [originalOf(email), sent && replyPanel(sent), draftUnder(email, replyableAt(email.status))];
-}
-
 /** The reply area of an email, where the workflow says a reply can be written from the step it stands in, and nowhere else. */
 export function dockOf(email: EmailWithItsReply, prompts: Prompt[], done: Done): Child {
   return replyableAt(email.status) ? replyArea(email, prompts, done) : undefined;
-}
-
-/** `backHref` is the list the email was opened from: where one returns once it is dealt with. */
-export function emailDetail(email: EmailWithItsReply, prompts: Prompt[], backHref: string): Child {
-  const done: Done = (message) => {
-    toast(message);
-    location.hash = backHref;
-  };
-  return Reading({ header: emailHeader(email, done), toolbar: attributesOfEmail(email, session.attributes), dock: dockOf(email, prompts, done) }, bodyOf(email));
 }

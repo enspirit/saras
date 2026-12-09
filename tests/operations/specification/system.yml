@@ -118,7 +118,7 @@ modules:
 
   - name: boards
     description: >-
-      The boards: named views of emails, each defined by a filter, a member's
+      The boards: named views of threads, each defined by a filter, a member's
       own or shared with the organisation.
 
   - name: prompts

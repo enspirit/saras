@@ -66,8 +66,8 @@ function showGettingStarted(part: string): void {
 function showBoards(part: string, id: number | null, query: URLSearchParams): void {
   if (part === 'new' || !id) void editBoardPage(null);
   else if (part === 'edit') void editBoardPage(id);
-  else if (query.get('view') === 'kanban') void boardKanbanPage(id, Number(query.get('email')) || null);
-  else void boardPage(id, Number(query.get('email')) || null, query.get('search') ?? '');
+  else if (query.get('view') === 'kanban') void boardKanbanPage(id, Number(query.get('thread')) || null, openedOf(query.get('open')));
+  else void boardPage(id, Number(query.get('thread')) || null, query.get('search') ?? '', openedOf(query.get('open')));
 }
 
 /** The attributes, the form that changes one (named by the last part of the address), or the form for a new one. */

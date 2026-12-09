@@ -1,14 +1,14 @@
 // State: the emails of a view (a board, a box or every box, as searched) and of a selection, as
-// conditions on the emails a member may see and as a list shows them. Parameters $1 and $2 are the
+// conditions on the emails a member may see, and the threads of a view as a list shows them. Parameters $1 and $2 are the
 // organisation and the member; a view's own are numbered from $3.
 import type { BoardFilter } from '../../../../shared/board.ts';
-import type { EmailSummary, Selection, View } from '../../../../shared/email.ts';
+import type { Selection, ThreadSummary, View } from '../../../../shared/email.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import { conditionsOf } from '../computations/boards.ts';
 import { both, received } from '../../emails/computations/conditions.ts';
 import type { Conditions } from '../../emails/computations/conditions.ts';
-import { boxConditions, searchConditions, wordsOf } from '../../emails/computations/search.ts';
-import { emailSummaries } from '../../emails/state/email-summaries.ts';
+import { boxConditions, searchConditions } from '../../emails/computations/search.ts';
+import { threadSummaries } from '../../emails/state/threads.ts';
 import type { Actor } from '../../world.ts';
 import { boardFor } from './boards.ts';
 
@@ -26,6 +26,6 @@ export const viewConditions = async (db: Sql, actor: Actor, view: View): Promise
 export const selectionConditions = async (db: Sql, actor: Actor, selection: Selection): Promise<Conditions> =>
   'ids' in selection ? { sql: ['e.id = ANY($3)'], params: [selection.ids] } : viewConditions(db, actor, selection.all);
 
-/** The 200 most recent emails of a view, their snippets around the first word searched. */
-export const emailsOfView = async (db: Sql, actor: Actor, view: View): Promise<EmailSummary[]> =>
-  emailSummaries(db, actor, await viewConditions(db, actor, view), wordsOf(view.search ?? '')[0]);
+/** The 200 most recent threads holding an email of a view. */
+export const threadsOfView = async (db: Sql, actor: Actor, view: View): Promise<ThreadSummary[]> =>
+  threadSummaries(db, actor, await viewConditions(db, actor, view));
