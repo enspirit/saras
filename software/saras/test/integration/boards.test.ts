@@ -84,7 +84,7 @@ after(() => stack.stop());
 const client = () => createClient(() => stack.url);
 const alice = client(); // administrator
 const bruno = client(); // member
-const subjectsOf = async (as: typeof alice, boardId: number): Promise<string[]> => (await as('GET', `/boards/${boardId}/emails`)).body.emails.map((e: { subject: string }) => e.subject).sort();
+const subjectsOf = async (as: typeof alice, boardId: number): Promise<string[]> => (await as('GET', `/boards/${boardId}/threads`)).body.threads.map((e: { subject: string }) => e.subject).sort();
 let quotes: number;
 
 test('a member makes a board; it shows the emails its filter keeps, and says how many', async () => {
@@ -132,13 +132,13 @@ test('a condition is said the other way round: the sender is not, the keywords d
 test('the list counts the emails of each board as the board itself does, however many boards and conditions', async () => {
   const listed: { id: number; count: number }[] = (await alice('GET', '/boards')).body;
   assert.ok(listed.length > 15 && new Set(listed.map((board) => board.count)).size > 3, 'boards of every kind, showing different numbers');
-  for (const { id, count } of listed) assert.equal(count, (await alice('GET', `/boards/${id}/emails`)).body.board.count, `board ${id}`);
+  for (const { id, count } of listed) assert.equal(count, (await alice('GET', `/boards/${id}/threads`)).body.board.count, `board ${id}`);
 });
 
 test('a personal board is its owner\'s alone; an administrator shares one with every member', async () => {
   await join(alice, bruno, 'bruno@acme.example');
   assert.deepEqual((await bruno('GET', '/boards')).body, []);
-  assert.equal((await bruno('GET', `/boards/${quotes}/emails`)).status, 404);
+  assert.equal((await bruno('GET', `/boards/${quotes}/threads`)).status, 404);
   assert.equal((await bruno('POST', '/boards', { name: 'À moi', shared: true, filter: {} })).body.code, 'boards.sharedByAdministrators');
   assert.equal((await alice('PUT', `/boards/${quotes}`, { name: 'Devis', shared: true, filter: { keywords: 'devis' } })).status, 200);
   const [seen] = (await bruno('GET', '/boards')).body;
@@ -171,7 +171,7 @@ test('a member puts the boards of their menu in the order they want; it is their
 test('deleting a board leaves its emails where they were', async () => {
   assert.deepEqual((await alice('DELETE', '/boards/first')).body.params, { at: '.id' }, 'a board is named by its number');
   assert.equal((await alice('DELETE', `/boards/${quotes}`)).status, 200);
-  assert.equal((await alice('GET', `/boards/${quotes}/emails`)).status, 404);
+  assert.equal((await alice('GET', `/boards/${quotes}/threads`)).status, 404);
   assert.equal((await alice('GET', '/emails?box=sort')).body.emails.length, 3);
 });
 
@@ -179,7 +179,7 @@ test('a filter is tried before any board keeps it: how many emails it would show
   const before = (await alice('GET', '/boards')).body.length;
   assert.deepEqual((await alice('POST', '/boards/try', { filter: { keywords: 'devis', unknown: 'x' } })).body.params, { at: '.filter.unknown' }, 'a filter says only what one filters on');
   const tried = (await alice('POST', '/boards/try', { filter: { keywords: 'devis', attributes: { colour: ['red'] } } })).body;
-  assert.deepEqual([tried.count, tried.emails.map((e: { subject: string }) => e.subject)], [1, ['Demande de devis pour 20 licences']]);
+  assert.deepEqual([tried.count, tried.threads.map((e: { subject: string }) => e.subject)], [1, ['Demande de devis pour 20 licences']]);
   assert.equal((await alice('POST', '/boards/try', { filter: {} })).body.count, 4, 'no condition keeps every email');
   assert.equal((await bruno('POST', '/boards/try', { filter: {} })).body.count, 0, 'each through the mailboxes they may use');
   assert.equal((await alice('GET', '/boards')).body.length, before, 'nothing is kept');

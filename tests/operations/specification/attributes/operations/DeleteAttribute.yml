@@ -31,8 +31,8 @@ examples:
       - no member sees it any more: "!seenBy.member.hasAttribute('1002')"
       - the seven emails whose thread had a topic are still told with it: >-
           count(valued(emailsTold, '1002')) == 7
-      - the board Billing still filters on it, and shows the same three emails: >-
-          shownBy(1001) == 3 && fetch(filterOf(1001).attributes, '1002') == ['1']
+      - the board Billing still filters on it, and shows the same two threads: >-
+          shownBy(1001) == 2 && fetch(filterOf(1001).attributes, '1002') == ['1']
       - the prompt Quote still says it suits its second value: >-
           fetch(affinityOf(1002), '1002') == ['2']
       - Bureau Sud is told what it was: seenBy.outsider.attributes == old.seenBy.outsider.attributes

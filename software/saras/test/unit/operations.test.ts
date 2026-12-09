@@ -30,7 +30,7 @@ const WITHIN = ['computations', 'state'];
 /** Specified, and performed by the object of another: the same operation, given something else. */
 const PERFORMED_BY: Record<string, string> = { AddReadyMadePrompt: 'CreatePrompt', RemoveOrganizationKey: 'SetOrganizationKey' };
 
-/** The file an operation named so is in, when it is named after it: `ReadEmailsOfBoard` in `read-emails-of-board.ts`. */
+/** The file an operation named so is in, when it is named after it: `ReadThreadsOfBoard` in `read-threads-of-board.ts`. */
 const fileNamedAfter = (name: string): string => `${name.replace(/(?!^)[A-Z]/g, (capital) => `-${capital}`).toLowerCase()}.ts`;
 
 interface Declared {

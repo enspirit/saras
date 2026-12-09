@@ -144,3 +144,20 @@ test('at fetch a proposal is written for the latest email of a thread a member p
     await stack.stop();
   }
 });
+
+test('a board shows a thread once, whichever of its emails its filter keeps, and counts threads', async () => {
+  const { stack, me, fetch, quote } = await begun();
+  try {
+    stack.arrives('INBOX', claireAgain(1));
+    await fetch();
+    const made = (await me('POST', '/boards', { name: 'Claire', shared: false, filter: { from: 'claire@client.example' } })).body;
+    const { board, threads } = (await me('GET', `/boards/${made.id}/threads`)).body;
+    assert.deepEqual([made.count, board.count, threads.length], [1, 1, 1], 'two emails of Claire, one conversation');
+    assert.deepEqual(threads[0], await quote(), 'the thread as its box lists it: its title, its newest email, how many it holds');
+    const licences = (await me('POST', '/boards/try', { filter: { keywords: 'ajouter' } })).body;
+    assert.deepEqual([licences.count, licences.threads[0].id, licences.threads[0].messages], [1, threads[0].id, 2], 'one email of the thread is enough for the whole thread to be shown');
+    assert.equal((await me('GET', '/boards')).body[0].count, 1, 'and the menu counts it once');
+  } finally {
+    await stack.stop();
+  }
+});

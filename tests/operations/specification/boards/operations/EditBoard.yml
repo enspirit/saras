@@ -29,7 +29,7 @@ examples:
     input: { id: 1001, name: Invoices, shared: true, filter: { keywords: invoice } }
     then: 200
     and:
-      - it shows the emails its new filter keeps: output.count == 2
+      - it shows the thread of the two emails its new filter keeps: output.count == 1
       - every member sees it as it is now, and does not manage it: >-
           let theirs = seenBy.member.board(1001)
           in theirs.name == 'Invoices' && theirs.shared && !theirs.canManage && theirs.filter == output.filter
@@ -40,14 +40,14 @@ examples:
     input: { id: 1001, name: Billing and sales, shared: true, filter: { attributes: { "1002": ["1", "2"] } } }
     then: 200
     and:
-      - it shows the emails of the threads with one of these values: output.count == 7 && output.canManage
+      - it shows the threads with one of these values: output.count == 5 && output.canManage
 
   - when: a member changes their own board
     given: test/base, as member
     input: { id: 1003, name: To do, shared: false, filter: { attributes: { status: [sort, todo] }, except: { from: northwind } } }
     then: 200
     and:
-      - it shows the emails to sort and to reply that this sender did not write: output.count == 10 && output.canManage
+      - it shows the threads to sort and to reply that this sender did not write: output.count == 9 && output.canManage
       - it is still theirs alone: "!seenBy.admin.seesBoard(1003)"
 
   - when: an administrator shares a board of their own
@@ -83,7 +83,7 @@ examples:
     input: { id: 1001, name: All of it, shared: false, filter: {} }
     then: 200
     and:
-      - it has no condition any more, and shows every email they may see: output.filter == {} && output.count == 20
+      - it has no condition any more, and shows every thread they may see: output.filter == {} && output.count == 18
       - it is personal again: "!output.shared && !seenBy.member.seesBoard(1001)"
 
   - when: the filter names attributes by a number no attribute of the organisation has

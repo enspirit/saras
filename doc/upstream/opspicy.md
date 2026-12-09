@@ -24,7 +24,7 @@
 
 **What was asked.** Either opspicy hands Elo each `types.elo` with a loader, so that one may `import { EmailSummary } from '../emails/types'`; or Elo reads definitions whatever their order ([E4](elo.md#e4--types-that-refer-to-types-declared-after-them)).
 
-**What saras changed without it.** `EmailsOfBoard` and `FilterTried` say `[EmailSummary]`.
+**What saras changed without it.** `ThreadsOfBoard` and `FilterTried` say `[ThreadSummary]`.
 
 ## O3 — `--check` says when an example's input is not of its type
 

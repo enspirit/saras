@@ -1,11 +1,9 @@
-// A board seen as a kanban: its emails as cards in the columns of the workflow, one per step. A
+// A board seen as a kanban: its threads as cards in the columns of the workflow, one per step. A
 // card is dragged to say where its thread stands, from any column to any other: the same move a
-// member makes with the buttons of the reading pane.
+// member makes with the buttons of the reading pane. A card opened shows its thread over the kanban.
 
-import type { Box, EmailSummary } from '../../shared/email.ts';
-import type { Prompt } from '../../shared/prompt.ts';
+import type { Box, ThreadSummary } from '../../shared/email.ts';
 import { readBoard } from '../api/boards.ts';
-import { readEmail } from '../api/emails.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { readPrompts } from '../api/prompts.ts';
 import { markEmail } from '../api/sorting.ts';
@@ -17,7 +15,7 @@ import { kanbanControls, kanbanHref } from './board.ts';
 import { BOXES_ON_SCREEN } from './boxes.ts';
 import { lastFetchOf } from './email-list-parts.ts';
 import { valuesOf } from './emails.ts';
-import { emailDetail } from './reading.ts';
+import { showAt, threadDetail } from './thread-reading.ts';
 import { shell } from './shell.ts';
 import { refreshBoards } from '../session.ts';
 import { Badge } from '../ui/atoms/badge.ts';
@@ -30,31 +28,35 @@ const SHOWN_AT_FIRST = 20;
 /** The board is read again after a while, while no card waits and none is dragged. */
 const REFRESH_MS = 60_000;
 
-/** The kanban on screen: its board, the card being dragged, and whether an email is open over it. */
+/** The kanban on screen: its board, the card being dragged, and whether a thread is open over it. */
 interface OnScreen {
   boardId: number;
-  dragged: { email: EmailSummary; from: Box } | null;
+  dragged: { thread: ThreadSummary; from: Box } | null;
   waiting: boolean;
 }
 
 let refresh: ReturnType<typeof setTimeout> | undefined;
 
-/** One email as a card: opening it shows it in a panel over the kanban. */
-const cardOf = (e: EmailSummary, from: Box, screen: OnScreen): HTMLButtonElement =>
+/** One thread as a card, as a list shows it: opening it shows it in a panel over the kanban. */
+const cardOf = (e: ThreadSummary, from: Box, screen: OnScreen): HTMLButtonElement =>
   KanbanCard({
     from: e.fromName || e.fromAddr,
     date: fmtDate(e.date),
     subject: e.subject || t('mailbox.noSubject'),
     snippet: e.snippet,
-    tags: [e.replyMode === 'draft' && Badge(t('mailbox.draft'), 'neutral'), valuesOf(e)],
+    tags: [
+      e.replyMode === 'draft' && Badge(t('mailbox.draft'), 'neutral'),
+      e.messages > 1 && Badge(String(e.messages), 'neutral', t('mailbox.thread.count', { count: e.messages })),
+      valuesOf(e),
+    ],
     onClick: () => (location.hash = kanbanHref(screen.boardId, e.id)),
-    drag: { onStart: () => (screen.dragged = { email: e, from }), onEnd: () => (screen.dragged = null) },
+    drag: { onStart: () => (screen.dragged = { thread: e, from }), onEnd: () => (screen.dragged = null) },
   });
 
-/** Puts the email where it was dropped, then shows the board again as it now is. */
-async function move(email: EmailSummary, to: Box): Promise<void> {
+/** Puts the thread where it was dropped, named by the latest email it received, then shows the board again as it now is. */
+async function move(thread: ThreadSummary, to: Box): Promise<void> {
   try {
-    await markEmail(email.id, to);
+    await markEmail(thread.emailId, to);
   } catch (e) {
     toast(messageOf(e), true);
   }
@@ -65,13 +67,13 @@ async function move(email: EmailSummary, to: Box): Promise<void> {
 const dropOn = (to: Box, screen: OnScreen) => ({
   accepts: () => Boolean(screen.dragged && screen.dragged.from !== to),
   onDrop: () => {
-    const { email } = screen.dragged ?? {};
-    if (email) void move(email, to);
+    const { thread } = screen.dragged ?? {};
+    if (thread) void move(thread, to);
   },
 });
 
-/** A column of the kanban: the emails of one box, the first ones as cards, the others a click away. */
-function columnOf(box: Box, label: string, emails: EmailSummary[], screen: OnScreen): HTMLElement {
+/** A column of the kanban: the threads of one box, the first ones as cards, the others a click away. */
+function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnScreen): HTMLElement {
   const column = (shown: number): HTMLElement => {
     const rest = emails.length - shown;
     const more = rest > 0 && Button(t('boards.showMore', { count: Math.min(rest, SHOWN_AT_FIRST) }), { variant: 'ghost', size: 'small', block: true, onClick: () => { const next = column(shown + SHOWN_AT_FIRST); built.replaceWith(next); built = next; } });
@@ -85,25 +87,26 @@ function columnOf(box: Box, label: string, emails: EmailSummary[], screen: OnScr
   return built;
 }
 
-/** A board as a kanban: its emails in the columns of the steps, with the board's controls. */
-export const boardKanbanPage = guard(async (boardId: number, openId: number | null) => {
-  const [{ board, emails }, prompts, mailboxes, open] = await Promise.all([readBoard(boardId), readPrompts(), readMailboxes(), openId ? readEmail(openId) : null, refreshBoards()]);
-  // While an email is open, the board is not read again under it: the reply being written would be lost.
+/** A board as a kanban: its threads in the columns of the steps, with the board's controls. A decision about the thread open closes it: the card is where it now stands. */
+export const boardKanbanPage = guard(async (boardId: number, openId: number | null, opened: number[] | null) => {
+  const [{ board, threads }, prompts, mailboxes] = await Promise.all([readBoard(boardId), readPrompts(), readMailboxes(), refreshBoards()]);
+  const open = openId ? await threadDetail(openId, opened, prompts, (ids) => kanbanHref(board.id, openId, ids), () => showAt(kanbanHref(board.id))) : null;
+  // While a thread is open, the board is not read again under it: the reply being written would be lost.
   const screen: OnScreen = { boardId: board.id, dragged: null, waiting: Boolean(open) };
-  const columns = BOXES_ON_SCREEN.map((box) => columnOf(box.id, t(box.label), emails.filter((e) => e.status === box.id), screen));
+  const columns = BOXES_ON_SCREEN.map((box) => columnOf(box.id, t(box.label), threads.filter((e) => e.status === box.id), screen));
   const lastFetch = lastFetchOf(mailboxes);
   shell(KanbanView({
     title: board.name, count: board.count || null,
     meta: lastFetch ? t('mailbox.fetchedAt', { time: fmtWhen(lastFetch) }) : undefined,
     action: kanbanControls(board, mailboxes),
     columns,
-    detail: open && emailDetail(open, prompts, kanbanHref(board.id)),
+    detail: open,
     onClose: () => (location.hash = kanbanHref(board.id)),
   }));
   refreshLater(screen);
 });
 
-/** Reads the board again in a while, unless another page is shown by then; later still while an email is open or a card is dragged. */
+/** Reads the board again in a while, unless another page is shown by then; later still while a thread is open or a card is dragged. */
 function refreshLater(screen: OnScreen): void {
   const here = location.hash;
   clearTimeout(refresh);

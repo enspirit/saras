@@ -40,7 +40,7 @@ BoardFilter = {
 # The name of a board: something, as it is meant, as short as a menu holds.
 BoardName = String(n | 'boards.nameRequired': !isBlank(n), trim(n) == n && length(n) <= 80)
 
-# A board as a member sees it: whether they manage it, how many emails it shows them.
+# A board as a member sees it: whether they manage it, how many threads it shows them.
 Board = { id: Id, name: BoardName, shared: Bool, canManage: Bool, filter: BoardFilter, count: Int(c | c >= 0) }
 
 # The boards a member sees.
@@ -61,14 +61,14 @@ BoardList = [Id]
 # The order a member gives to their boards: their numbers, first to last, each once.
 BoardsArranged = { boards: BoardList(l | count(unique(l)) == count(l)) }
 
-# A board asked for its emails, as searched.
+# A board asked for its threads, as searched.
 BoardAsked = { id: Id, search :? String(s | length(s) <= 200) }
 
-# The emails a board shows who asks.
-EmailsOfBoard = { board: Board, emails: [EmailSummary] }
+# The threads a board shows who asks.
+ThreadsOfBoard = { board: Board, threads: [ThreadSummary] }
 
 # A filter being written.
 FilterGiven = { filter: BoardFilter }
 
 # What a filter being written would show.
-FilterTried = { count: Int, emails: [EmailSummary] }
+FilterTried = { count: Int, threads: [ThreadSummary] }

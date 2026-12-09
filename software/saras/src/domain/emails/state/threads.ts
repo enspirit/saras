@@ -31,6 +31,14 @@ export async function threadSummaries(db: Sql, { member, organization }: Actor, 
   return rows.map(({ attributesJson, ...thread }) => ({ ...thread, date: thread.date.toISOString(), attributes: JSON.parse(attributesJson) }));
 }
 
+/** How many threads a member may see hold an email meeting each of these sets of conditions, in one read: their parameters are numbered one set after the other, from $3. */
+export async function countThreadsMeeting(db: Sql, { member, organization }: Actor, each: Conditions[]): Promise<number[]> {
+  if (!each.length) return [];
+  const counts = each.map(({ sql }, index) => `(count(DISTINCT e.thread_ref) FILTER (WHERE ${sql.join(' AND ') || 'TRUE'}))::int AS "${index}"`);
+  const counted = await db.one<Record<string, number>>(`SELECT ${counts.join(', ')} ${SEEN_BY_MEMBER}`, [organization.id, member.id, ...each.flatMap(({ params }) => params)]);
+  return each.map((_, index) => counted?.[index] ?? 0);
+}
+
 /** How many threads a member may see stand in each status. */
 export const threadCountsPerStatus = (db: Sql, { member, organization }: Actor): Promise<{ status: EmailStatus; n: number }[]> =>
   db.query(`SELECT t.status, count(*)::int AS n FROM threads t WHERE t.id IN (${threadsMeeting({ sql: [], params: [] })}) GROUP BY t.status`, [organization.id, member.id]);

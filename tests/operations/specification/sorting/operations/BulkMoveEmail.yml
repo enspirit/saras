@@ -131,7 +131,7 @@ examples:
     input: { selection: { all: { board: 1001 } }, status: ignored }
     then: 200
     and:
-      - the board showed three emails: old.shownBy(1001) == 3
+      - the board showed two threads, of three emails: old.shownBy(1001) == 2
       - three emails changed: output.changed == 3
       - each of the three is ignored: >-
           among(moved(only(old.emails, [1001, 1010, 1018]), 'ignored'), emails)

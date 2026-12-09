@@ -3,7 +3,7 @@
 
 import type { Attribute } from '../../shared/attribute.ts';
 import type { Board, BoardFilter, BoardGiven, FilterTried } from '../../shared/board.ts';
-import type { EmailSummary } from '../../shared/email.ts';
+import type { ThreadSummary } from '../../shared/email.ts';
 import { readAttributes } from '../api/attributes.ts';
 import { createBoard, deleteBoard, editBoard, readBoards, tryFilter } from '../api/boards.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
@@ -26,8 +26,8 @@ import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Live, PartTitle, SplitPanel } from '../ui/molecules/split-panel.ts';
 import { Page } from '../ui/organisms/page.ts';
 
-/** One email the conditions keep: who, when, what about, and its values for the organisation's attributes. */
-const match = (email: EmailSummary, attributes: Attribute[]): HTMLElement => EmailListItem({
+/** One thread the conditions keep: who, when, what about, and its values for the organisation's attributes. */
+const match = (email: ThreadSummary, attributes: Attribute[]): HTMLElement => EmailListItem({
   from: email.fromName || email.fromAddr,
   date: fmtDate(email.date),
   subject: email.subject || t('mailbox.noSubject'),
@@ -35,12 +35,12 @@ const match = (email: EmailSummary, attributes: Attribute[]): HTMLElement => Ema
   tags: attributes.filter((a) => !a.system).map((a) => chipFor(a, email.attributes[a.key]?.value, true)),
 });
 
-/** What the conditions show now: how many emails, and the most recent of them. */
-const shown = ({ count, emails }: FilterTried, attributes: Attribute[]): Child => [
+/** What the conditions show now: how many threads, and the most recent of them. */
+const shown = ({ count, threads }: FilterTried, attributes: Attribute[]): Child => [
   PartTitle(t('boards.matches', { count })),
   Text({ muted: true, small: true }, t('boards.matchesHint')),
-  emails.map((email) => match(email, attributes)),
-  count > emails.length && Text({ muted: true, small: true }, t('boards.moreMatches', { count: count - emails.length })),
+  threads.map((thread) => match(thread, attributes)),
+  count > threads.length && Text({ muted: true, small: true }, t('boards.moreMatches', { count: count - threads.length })),
 ];
 
 /** Beside the conditions, what they show: asked again a moment after each change, the latest answer winning. */

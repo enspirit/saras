@@ -51,7 +51,10 @@ after(() => stack.stop());
 
 const alice = createClient(() => stack.url);
 const bruno = createClient(() => stack.url);
-const subjects = async (path: string): Promise<string[]> => (await alice('GET', path)).body.emails.map((e: { subject: string }) => e.subject).sort();
+const subjects = async (path: string): Promise<string[]> => {
+  const { emails, threads } = (await alice('GET', path)).body;
+  return (emails ?? threads).map((e: { subject: string }) => e.subject).sort();
+};
 const box = async (name: string): Promise<{ subject: string; id: number; status: string; attributes: Record<string, { value: string }> }[]> =>
   (await alice('GET', `/emails?box=${name}`)).body.emails;
 
@@ -76,8 +79,8 @@ test('what an email says is shown from a little before the word searched', async
 
 test('a board is searched among what it shows', async () => {
   const board = (await alice('POST', '/boards', { name: 'Clients', shared: false, filter: { from: 'client.example' } })).body.id;
-  assert.deepEqual(await subjects(`/boards/${board}/emails?search=rendez-vous`), ['Report de notre rendez-vous']);
-  assert.deepEqual(await subjects(`/boards/${board}/emails?search=actus`), []);
+  assert.deepEqual(await subjects(`/boards/${board}/threads?search=rendez-vous`), ['Report de notre rendez-vous']);
+  assert.deepEqual(await subjects(`/boards/${board}/threads?search=actus`), []);
 });
 
 test('what a member may not see is not acted on, whether ticked or in a board that is not theirs', async () => {

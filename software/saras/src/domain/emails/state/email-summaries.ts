@@ -1,4 +1,4 @@
-// State: the emails a member may see, as a list shows them and as it counts them.
+// State: the emails a member may see, as a list shows them and as a box counts them.
 import type { EmailStatus, EmailSummary, View } from '../../../../shared/email.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import { RECEIVED, received } from '../computations/conditions.ts';
@@ -33,20 +33,6 @@ export const emailsOfBox = (db: Sql, actor: Actor, view: Pick<View, 'box' | 'sea
 
 /** A query naming the emails that meet these conditions among those the member may see: its $1 and $2 are the organisation and the member. */
 export const idsMeeting = ({ sql }: Conditions): string => `SELECT e.id ${[SEEN_BY_MEMBER, ...sql].join(' AND ')}`;
-
-/** How many of the emails a member may see meet these conditions, whose parameters are numbered from $3. */
-export async function countMeeting(db: Sql, { member, organization }: Actor, { sql, params }: Conditions): Promise<number> {
-  const counted = await db.one<{ n: number }>(`SELECT count(*)::int AS n ${[SEEN_BY_MEMBER, ...sql].join(' AND ')}`, [organization.id, member.id, ...params]);
-  return counted?.n ?? 0;
-}
-
-/** How many of the emails a member may see meet each of these sets of conditions, in one read: their parameters are numbered one set after the other, from $3. */
-export async function countsMeeting(db: Sql, { member, organization }: Actor, each: Conditions[]): Promise<number[]> {
-  if (!each.length) return [];
-  const counts = each.map(({ sql }, index) => `(count(*) FILTER (WHERE ${sql.join(' AND ') || 'TRUE'}))::int AS "${index}"`);
-  const counted = await db.one<Record<string, number>>(`SELECT ${counts.join(', ')} ${SEEN_BY_MEMBER}`, [organization.id, member.id, ...each.flatMap(({ params }) => params)]);
-  return each.map((_, index) => counted?.[index] ?? 0);
-}
 
 /** How many of the emails a member may see, and that were received, stand in each status. */
 export const countsPerStatus = (db: Sql, { member, organization }: Actor): Promise<{ status: EmailStatus; n: number }[]> =>

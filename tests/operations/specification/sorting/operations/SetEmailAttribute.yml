@@ -51,8 +51,8 @@ examples:
     and:
       - it was Billing: "old.valueOf(1001, '1002') == {value: '1'}"
       - it is Sales: "valueOf(1001, '1002') == {value: '2'}"
-      - so is the other email of its thread, and the board Billing shows two emails less: >-
-          valueOf(1018, '1002') == {value: '2'} && old.board(1001).count == 3 && board(1001).count == 1
+      - so is the other email of its thread, and the board Billing shows one thread less: >-
+          valueOf(1018, '1002') == {value: '2'} && old.board(1001).count == 2 && board(1001).count == 1
 
   - when: an administrator takes away the topic of an email
     given: test/base, as admin

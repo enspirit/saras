@@ -15,7 +15,7 @@
   formaldef: boards
 
 - name: shownBy(id)
-  description: How many emails the board of this number shows who looks.
+  description: How many threads the board of this number shows who looks.
   formaldef: board(id).count
 
 - name: filterOf(id)

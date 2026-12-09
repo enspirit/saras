@@ -2,8 +2,8 @@ name: CreateBoard
 agent: Member
 entry: POST /api/boards
 description: >-
-  A member makes a board: a named view of emails, defined by a filter on their
-  attributes and on the facts of an email.
+  A member makes a board: a named view of threads, those holding an email
+  its filter keeps, by the attributes of the thread and the facts of the email.
 input: BoardGiven
 output: Board
 
@@ -19,7 +19,7 @@ ReqPost:
       count(boards) == count(old.boards) + 1
       && board(output.id).name == input.name && board(output.id).filter == input.filter
   - ( ) the filter is kept reduced to the attributes we know
-  - ( ) a board shows each member only the emails of mailboxes they may use
+  - ( ) a board shows each member only the threads of mailboxes they may use
 
 examples:
   - when: a member makes a personal board

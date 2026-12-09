@@ -82,6 +82,10 @@
     The emails received in the mailboxes who looks may use, in every box.
   formaldef: emails
 
+- name: threadsCounted
+  description: How many threads who looks may see, in every box.
+  formaldef: threadBoxes.sort + threadBoxes.todo + threadBoxes.sent + threadBoxes.none + threadBoxes.ignored
+
 - name: boxesTold
   description: How many emails each box holds, for who looks.
   formaldef: boxes
