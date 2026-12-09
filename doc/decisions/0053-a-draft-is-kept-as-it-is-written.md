@@ -1,5 +1,7 @@
 # 0053 — A draft is kept as it is written, and a member drops it
 
+> **Partly superseded by [0055](0055-a-reply-is-a-row-of-its-thread.md)**: a discard closes the reply area; *Draft discarded* and *Undo* are said by a toast, for a few seconds, and *Discard draft* is offered on an empty reply too.
+
 ## Context
 
 A draft was kept when a member pressed *Save as draft* ([0045](0045-a-draft-waits-in-saras.md)). A reply written and left without that button was lost with the page, and nothing said so. A draft, once kept, could not be dropped: it left by being sent.

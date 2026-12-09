@@ -33,7 +33,7 @@
 .thread-message__line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .thread-message__line > strong { font-weight: var(--weight-strong); }
 .thread-message__state { margin-left: var(--space-3); }
-/* A row that stays as it is: the reply being written, which its Close button folds. */
+/* A row that stays as it is: the reply being written, until it is sent or discarded. */
 .thread-message__row--still { cursor: default; }
 .thread-message__head:has(> .thread-message__row--still):hover { background: transparent; }
 .thread-message__second { margin-left: var(--space-3); color: var(--color-text-muted); }

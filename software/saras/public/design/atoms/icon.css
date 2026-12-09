@@ -46,6 +46,7 @@
 .icon--refresh-cw::before { content: "\e145"; }
 .icon--remove-formatting::before { content: "\e3b3"; }
 .icon--reply::before { content: "\e22a"; }
+.icon--reply-all::before { content: "\e22b"; }
 .icon--search::before { content: "\e151"; }
 .icon--send::before { content: "\e152"; }
 .icon--settings::before { content: "\e154"; }

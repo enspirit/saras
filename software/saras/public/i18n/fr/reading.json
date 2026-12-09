@@ -11,15 +11,14 @@
   "received": "Reçu",
   "sent": "Envoyé",
   "reply": "Répondre",
+  "replyAll": "Répondre à tous",
   "draft": "Brouillon",
   "resume": "Reprendre",
   "prepared": "Réponse préparée",
   "byAi": "IA",
   "beingWritten": "En cours d’écriture",
-  "close": "Fermer",
   "replyingTo": "Votre réponse à {name}",
   "replyingToEarlier": "Votre réponse à l’email du {when}",
-  "replyToName": "Répondre à {name}",
   "folded": "autres emails",
   "unfold": "Afficher les {count} emails repliés ici"
 }

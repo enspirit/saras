@@ -1,15 +1,24 @@
 // A thread as its address shows it. After its `?`, the address names the emails unfolded (the latest
-// by default), the email whose reply is being written (none: the reply area is closed), and whether
-// the middle of a long thread shows. Everything the reader does to the view is a change of address:
+// by default), the reply being written (none: the reply area is closed), and whether the middle of
+// a long thread shows. The reply being written is the one that goes on with the thread, at its end
+// (`reply=end`: it answers the latest email received), or the reply to one email, under it (`reply=12`);
+// `to=all` opens it addressed to everyone the email went to. Everything the reader does to the view is a change of address:
 // the way back undoes it, and a link opens the thread as it was sent.
 
 import type { EmailSummary, EmailWithItsReply } from '../../shared/email.ts';
 import { readEmail } from '../api/emails.ts';
 import { route, showPage } from '../navigation.ts';
 
-/** What the address says after its `?`: the email whose reply is being written, and that every email of the thread is a row. */
+/** What the address says after its `?`: the reply being written, and that every email of the thread is a row. */
 export const ANSWERED = 'reply';
 const WHOLE = 'all';
+
+/** The reply that goes on with the thread: written at its end, to the latest email received. */
+export const AT_END = 'end' as const;
+
+/** What the address says of a reply to all: it opens addressed to everyone the email went to. */
+const TO = 'to';
+const ALL = 'all';
 
 /** The address of a thread shown with these emails unfolded (none named: the latest, as a thread opens), and `more` said after its `?`. */
 export type HrefOf = (opened: number[] | null, more?: Record<string, string>) => string;
@@ -18,7 +27,10 @@ export type HrefOf = (opened: number[] | null, more?: Record<string, string>) =>
 export interface Otherwise {
   /** The emails unfolded; `null` names none, and the latest is: the thread as it opens. */
   open?: number[] | null;
-  answered?: number | null;
+  /** The email whose reply is written under it; `end` for the reply written at the end of the thread; `null` closes the reply area. */
+  answered?: number | typeof AT_END | null;
+  /** Whether the reply opens addressed to everyone the email went to. */
+  toAll?: boolean;
   whole?: boolean;
 }
 
@@ -29,8 +41,12 @@ export interface Shown {
   full: Map<number, EmailWithItsReply>;
   /** The latest email received: it gives the thread its attributes and its step, and is the one a reply answers unless another is chosen. */
   latest: EmailWithItsReply;
-  /** The email whose reply is being written, the reply area open under it; none while the reply area is closed. */
+  /** The email whose reply is being written; none while the reply area is closed. */
   answered: EmailWithItsReply | null;
+  /** Whether that reply is written at the end of the thread, rather than under the email it answers. */
+  atEnd: boolean;
+  /** Whether that reply opens addressed to everyone the email went to: Reply all asked for it. */
+  toAll: boolean;
   /** Whether every email is a row, the middle of a long thread too. */
   whole: boolean;
   at: (otherwise: Otherwise) => string;
@@ -42,12 +58,13 @@ export const showAt = (href: string): void => {
   else location.hash = href;
 };
 
-const hrefTo = (hrefOf: HrefOf, { open, answered, whole }: Required<Otherwise>): string =>
-  hrefOf(open, { ...(answered ? { [ANSWERED]: String(answered) } : {}), ...(whole ? { [WHOLE]: '1' } : {}) });
+const hrefTo = (hrefOf: HrefOf, { open, answered, toAll, whole }: Required<Otherwise>): string =>
+  hrefOf(open, { ...(answered ? { [ANSWERED]: String(answered) } : {}), ...(answered && toAll ? { [TO]: ALL } : {}), ...(whole ? { [WHOLE]: '1' } : {}) });
 
 /**
  * A thread as the address shows it. The emails unfolded are those named, else the latest: an empty list is every email folded, and stays so.
- * The email answered is the one the address names, when it is one received: a sent reply is not an answer to itself, unless the thread holds nothing else.
+ * The email answered is the latest received when the reply goes on with the thread, else the one the address names, when it is one received:
+ * a sent reply is not an answer to itself, unless the thread holds nothing else.
  * Read whole: the latest received, the email answered, those unfolded, and those a draft waits for, whose first words their row says.
  */
 export async function shownOf(emails: EmailSummary[], opened: number[] | null, hrefOf: HrefOf): Promise<Shown> {
@@ -56,11 +73,11 @@ export async function shownOf(emails: EmailSummary[], opened: number[] | null, h
   const received = emails.filter((e) => !e.sent);
   const latest = (received[received.length - 1] ?? last).id;
   const { query } = route();
-  const named = Number(query.get(ANSWERED));
-  const answered = emails.find((e) => e.id === named && (!e.sent || e.id === latest))?.id ?? null;
+  const [atEnd, named] = [query.get(ANSWERED) === AT_END, Number(query.get(ANSWERED))];
+  const answered = atEnd ? latest : (emails.find((e) => e.id === named && (!e.sent || e.id === latest))?.id ?? null);
   const drafted = emails.filter((e) => e.replyMode === 'draft').map((e) => e.id);
   const loaded = await Promise.all([...new Set([latest, ...(answered ? [answered] : []), ...drafted, ...open])].map((id) => readEmail(id)));
   const full = new Map(loaded.map((e) => [e.id, e] as const));
-  const now = { open: [...open], answered, whole: query.has(WHOLE) };
-  return { emails, open, full, latest: full.get(latest)!, answered: answered ? full.get(answered)! : null, whole: now.whole, at: (otherwise) => hrefTo(hrefOf, { ...now, ...otherwise }) };
+  const now = { open: [...open], answered: atEnd ? AT_END : answered, toAll: query.get(TO) === ALL, whole: query.has(WHOLE) };
+  return { emails, open, full, latest: full.get(latest)!, answered: answered ? full.get(answered)! : null, atEnd, toAll: now.toAll, whole: now.whole, at: (otherwise) => hrefTo(hrefOf, { ...now, ...otherwise }) };
 }

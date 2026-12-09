@@ -11,7 +11,7 @@ import { t } from '../i18n.ts';
 import { route } from '../navigation.ts';
 import { ActionButton } from './actions.ts';
 import { keepDraft } from './keeping-a-draft.ts';
-import type { DraftKeeper } from './keeping-a-draft.ts';
+import type { DraftKeeper, Dropped } from './keeping-a-draft.ts';
 import { replyHelp } from './asking-the-ai.ts';
 import { draftOf, replyToHandOver, resumeDraft, showProposal, startReply, syncReply } from './reply-in-progress.ts';
 import type { ReplyInProgress } from './reply-in-progress.ts';
@@ -24,10 +24,11 @@ import { Facts } from '../ui/molecules/facts.ts';
 import { Block, CheckField } from '../ui/molecules/field.ts';
 import { ReplyArea } from '../ui/organisms/reply-area.ts';
 
-/** What the surroundings of the thread do about a reply: once it left, and each time who wrote what waits for the email changed. */
+/** What the surroundings of the thread do about a reply: once it left, each time who wrote what waits for the email changed, and once it was discarded. */
 export interface Follows {
   sent: (message: string) => void;
   kept: () => void;
+  dropped: Dropped;
 }
 
 /** The last thing seen before an email leaves: who it goes to, in the interface's own dialog. */
@@ -58,10 +59,11 @@ const sendButton = (reply: ReplyInProgress, keeper: DraftKeeper, sent: Follows['
 /** What to know before writing: what to try at the end of the getting-started path, said once. */
 const replyNotices = (email: EmailWithItsReply): Child => route().query.has('welcome') && Block(Notice('info', email.proposal ? t('welcome.tryPrepared') : t('welcome.tryIt')));
 
-/** The recipients, and replying to all when the email had others in copy. */
+/** The recipients, and replying to all when the email had others in copy: ticked when the reply goes to them all already. */
 function recipients(reply: ReplyInProgress): Child {
   const { recipientsAll } = reply.email;
-  const replyAll = Checkbox({ onchange: () => (reply.cc.setValues(replyAll.checked ? recipientsAll.cc : []), reply.changed()) });
+  const toAll = recipientsAll.cc.every((address) => reply.cc.getValues().includes(address));
+  const replyAll = Checkbox({ checked: toAll, onchange: () => (reply.cc.setValues(replyAll.checked ? recipientsAll.cc : []), reply.changed()) });
   return [reply.to.element, reply.cc.element, recipientsAll.cc.length > 0 && CheckField(t('composer.replyAll'), replyAll)];
 }
 
@@ -73,8 +75,12 @@ function enterEditor(reply: ReplyInProgress): void {
   if (!matchMedia('(pointer: coarse)').matches) requestAnimationFrame(() => reply.editor.focus());
 }
 
-/** Fills the reply as it opens: with the draft kept for the email, else with the proposal prepared for it, when there is one. */
-function fill(reply: ReplyInProgress, draft: Reply | null): void {
+/**
+ * Fills the reply as it opens: with the draft kept for the email, else with the proposal prepared for it, when there is one.
+ * A reply to all goes to everyone the email went to, unless a draft says to whom already.
+ */
+function fill(reply: ReplyInProgress, draft: Reply | null, toAll: boolean): void {
+  if (!draft && toAll) reply.cc.setValues(reply.email.recipientsAll.cc);
   if (draft) resumeDraft(reply, draft);
   else if (reply.email.proposal) showProposal(reply, reply.email.proposal, null);
   else syncReply(reply);
@@ -82,13 +88,14 @@ function fill(reply: ReplyInProgress, draft: Reply | null): void {
 
 /**
  * The reply area of an email, with the member in its editor: the page of the row the thread shows under that email (thread-rows.ts).
- * It opens on the draft kept for the email, else on the proposal prepared for it, and keeps what is written as a draft from then on.
+ * It opens on the draft kept for the email, else on the proposal prepared for it, and keeps what is written as a draft from then on;
+ * `toAll`, it opens addressed to everyone the email went to.
  */
-export function replyArea(email: EmailWithItsReply, prompts: Prompt[], follows: Follows): HTMLElement {
+export function replyArea(email: EmailWithItsReply, prompts: Prompt[], follows: Follows, toAll = false): HTMLElement {
   const reply = startReply(email);
   const draft = draftOf(email);
-  fill(reply, draft);
-  const keeper = keepDraft(reply, draft, follows.kept);
+  fill(reply, draft, toAll);
+  const keeper = keepDraft(reply, draft, follows.kept, follows.dropped);
   const area = ReplyArea({
     label: t('composer.title'),
     notice: replyNotices(email),

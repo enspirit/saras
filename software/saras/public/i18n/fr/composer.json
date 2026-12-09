@@ -15,7 +15,7 @@
   "draftNotSaved": "Brouillon non enregistré : {reason}",
   "draftRetry": "Réessayer",
   "discardDraft": "Supprimer le brouillon",
-  "discardDraftTitle": "Supprime ce qui est écrit ici, et ce que l’IA a proposé pour cet email. Rien n’est parti.",
+  "discardDraftTitle": "Ferme cette réponse : supprime ce qui est écrit ici, et ce que l’IA a proposé pour cet email. Rien n’est parti.",
   "discarding": "Suppression…",
   "draftDiscarded": "Brouillon supprimé.",
   "draftUndo": "Annuler",

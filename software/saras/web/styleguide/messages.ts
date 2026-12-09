@@ -33,7 +33,7 @@ const ignore = (): ThreadMessageAction => ({ icon: 'ban', label: t('styleguide.i
 
 /** The reply being written, under the email it answers: a row that stays as it is, with the reply area as its page. */
 const writing = (): HTMLElement => ThreadMessage(
-  { who: US.name, snippet: '', when: '', sent: true, glyph: 'pencil', way: t('reading.beingWritten'), action: { icon: 'x', label: t('reading.close'), onClick: () => {} } },
+  { who: US.name, snippet: '', when: '', sent: true, glyph: 'pencil', way: t('reading.beingWritten') },
   { address: t('reading.replyingTo', { name: THEM.name }), when: '', body: sampleReplyArea(), flush: true },
 );
 
@@ -55,7 +55,7 @@ export const messagesCard = (): HTMLDivElement =>
       ThreadMessage(row(OURS, true), unfolded(OURS, true)),
       ThreadMessage(row(SECOND, false, reply(false))),
       waiting(),
-      ThreadFoot(Button(t('reading.replyToName', { name: THEM.name }), { icon: 'reply' })),
+      ThreadFoot(Button(t('reading.reply'), { icon: 'reply' }), Button(t('reading.replyAll'), { icon: 'reply-all' })),
     ),
     CardSection(t('styleguide.messagesToSort'), ThreadMessages(
       ThreadMessage(row(FIRST, false, ignore())),

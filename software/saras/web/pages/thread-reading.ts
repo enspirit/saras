@@ -2,7 +2,8 @@
 // and carries the buttons that move it; under it, its attributes. Its emails are the rows of one
 // sheet (thread-rows.ts), each unfolding in place into the email, the middle of a long thread behind
 // its number. The reply area is closed until asked: Reply, at the end of the sheet or on the row of
-// an email received, opens it as a row under the email it answers, and the thread scrolls as one.
+// an email received, opens it as a row of the thread, which scrolls as one; sending the reply or
+// discarding it closes it.
 // Once sent, the reply is the last email of the thread, and the one unfolded.
 // What the address says of all this is in thread-shown.ts.
 // A box, a board and a kanban show a thread with this, each saying what follows a move and what
@@ -13,12 +14,13 @@ import type { Prompt } from '../../shared/prompt.ts';
 import { readEmail } from '../api/emails.ts';
 import { readThread } from '../api/threads.ts';
 import { route } from '../navigation.ts';
-import { toast } from './actions.ts';
+import { messageOf, toast } from './actions.ts';
 import { attributesOfEmail } from './email-attributes.ts';
 import { replyableAt } from './marks.ts';
 import { decisions } from './reading.ts';
 import type { Done } from './reading.ts';
 import { replyArea } from './replying.ts';
+import type { Follows } from './replying.ts';
 import { replyRow, sheetOf } from './thread-rows.ts';
 import { ANSWERED, showAt, shownOf } from './thread-shown.ts';
 import type { HrefOf, Shown } from './thread-shown.ts';
@@ -58,6 +60,17 @@ export interface After {
 /** What a thread to sort says on the getting-started path, where no reply area says what to do first. */
 const firstWords = (status: string): Child => route().query.has('welcome') && !replyableAt(status) && Block(Notice('info', t('welcome.sortIt')));
 
+/**
+ * What follows a draft discarded: the reply area is closed. When something was written, a word takes the discard back for a moment:
+ * the reply is kept again, and shown again where it was being written.
+ */
+const droppedIn = (shown: Shown): Follows['dropped'] => (undo) => {
+  const written = location.hash;
+  const takeBack = (): void => void undo?.().then(() => showAt(written), (e) => toast(messageOf(e), true));
+  if (undo) toast(t('composer.draftDiscarded'), false, { label: t('composer.draftUndo'), onClick: takeBack });
+  showAt(shown.at({ answered: null }));
+};
+
 /** The thread a reply was just sent in: shown next, its last email, which is that reply, is brought into view. */
 let repliedIn: number | null = null;
 
@@ -73,7 +86,7 @@ function writingOf(threadId: number, shown: Shown, prompts: Prompt[], sent: Done
     history.replaceState(null, '', shown.at({ open: null, answered: null }));
     sent(message);
   };
-  return replyRow(shown, answered, replyArea(answered, prompts, { sent: left, kept }));
+  return replyRow(shown, answered, replyArea(answered, prompts, { sent: left, kept, dropped: droppedIn(shown) }, shown.toAll));
 }
 
 /**
