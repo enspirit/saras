@@ -1,18 +1,16 @@
 /* ---- Thread card: one conversation, the same as a line of a list and as a card of a kanban ----
    Who and where it stands; its title; its last email; its values; then, under a line, its dates and its count.
-   In a list, a band of the page's ground stands between two conversations, under a line: the line inside a card is not its end. */
+   In a list, a thick line stands between two conversations, with room on either side: the fine line inside a card is not its end. */
 .thread-card {
   display: grid; gap: 2px; width: 100%;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4);
   border: 0;
-  border-bottom: var(--space-2) solid var(--color-bg);
-  box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--color-border);
+  border-bottom: calc(2 * var(--border-width)) solid var(--color-border);
   background: none;
   color: inherit; font: inherit; text-align: left;
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
 }
-.thread-card:not(.thread-card--raised):last-child, .thread-card-row:last-child { border-bottom-width: 0; }
 .thread-card:hover { background: var(--color-hover); }
 /* The conversation that is open: the accent is its own, which is why no state wears it. */
 .thread-card[aria-current="true"] { background: var(--color-accent-soft); }
@@ -55,15 +53,14 @@
 /* ---- A conversation that can be ticked: its box, shown on hover and once any is ticked ---- */
 .thread-card-row {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start;
-  border-bottom: var(--space-2) solid var(--color-bg);
-  box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--color-border);
+  border-bottom: calc(2 * var(--border-width)) solid var(--color-border);
 }
-.thread-card-row > .thread-card { border-bottom: 0; box-shadow: none; padding-left: var(--space-2); }
+.thread-card-row > .thread-card { border-bottom: 0; padding-left: var(--space-2); }
 /* The row is one thing to the pointer: its box and its conversation turn grey together. */
 .thread-card-row { transition: background-color var(--duration-fast) var(--ease); }
 .thread-card-row:hover { background: var(--color-hover); }
 .thread-card-row > .thread-card:hover, .thread-card-row > .thread-card[aria-current="true"] { background: transparent; }
-.thread-card-row > .thread-card__tick { margin: calc(var(--space-3) + 2px) 0 0 var(--space-4); opacity: 0; }
+.thread-card-row > .thread-card__tick { margin: calc(var(--space-4) + 2px) 0 0 var(--space-4); opacity: 0; }
 .thread-card-row:hover > .thread-card__tick, .thread-card-row > .thread-card__tick:focus-visible,
 .thread-card-row--ticking > .thread-card__tick, .thread-card-row--ticked > .thread-card__tick { opacity: 1; }
 .thread-card-row--ticked { background: color-mix(in srgb, var(--color-accent-soft) 60%, var(--color-surface)); }
