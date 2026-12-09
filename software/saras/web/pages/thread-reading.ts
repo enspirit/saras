@@ -107,10 +107,11 @@ export const showAt = (href: string): void => {
 /** Follows the thread to the box of its step, on the getting-started path. */
 const showThreadNow = async (threadId: number, emailId: number): Promise<void> => showAt(await threadNow(threadId, emailId));
 
-/** What follows what a member does to a thread, which the list it is read from says: once they moved it with a button of its top, and once they replied or kept a draft. */
+/** What follows what a member does to a thread, which the list it is read from says: once they moved it with a button of its top, once they replied, and each time who wrote what waits for it changed (a draft kept, or dropped). */
 export interface After {
   moved: () => void;
   replied: () => void;
+  kept: () => void;
 }
 
 /** What a thread to sort says on the getting-started path, where no reply area says what to do first. */
@@ -147,6 +148,6 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const shown = await shownOf(emails, opened, hrefOf);
   const then = (what: () => void): Done => (message) => (toast(message), what());
   const moved = then(route().query.has('welcome') ? () => void showThreadNow(threadId, last.id) : after.moved);
-  const dock = dockOf(shown.answered, prompts, then(after.replied), answeringEarlier(shown));
+  const dock = dockOf(shown.answered, prompts, { sent: then(after.replied), kept: after.kept }, answeringEarlier(shown));
   return Reading({ ...threadTop(emails[0]!.subject, shown.latest, moved), dock }, firstWords(shown.latest.status), sheetOf(emails, shown));
 }

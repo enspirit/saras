@@ -13,18 +13,20 @@ export interface ReplyDockOptions {
   write: Child;
   /** The AI help. */
   help: Child;
-  /** Send, save, and what must be settled first. */
+  /** Send, what must be settled first, and how the draft stands. */
   actions: Child;
+  /** What takes back rather than sends, at the far end of the actions: dropping the draft. */
+  aside?: Child;
 }
 
 /** The reply area, docked under the email. */
-export function ReplyDock({ label, notice, recipients, write, help, actions }: ReplyDockOptions): HTMLElement {
+export function ReplyDock({ label, notice, recipients, write, help, actions, aside }: ReplyDockOptions): HTMLElement {
   return h('section', { class: 'dock', 'aria-label': label },
     notice && h('div', { class: 'dock__notice' }, notice),
     h('div', { class: 'dock__recipients' }, recipients),
     h('div', { class: 'dock__write' }, write),
     h('div', { class: 'dock__help' }, help),
-    h('div', { class: 'dock__actions' }, actions),
+    h('div', { class: 'dock__actions' }, actions, aside && h('div', { class: 'dock__aside' }, aside)),
   );
 }
 

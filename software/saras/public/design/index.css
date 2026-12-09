@@ -76,6 +76,7 @@
 @import url("molecules/ai-help.css") layer(molecules);
 @import url("molecules/prompt-pick.css") layer(molecules);
 @import url("molecules/caution.css") layer(molecules);
+@import url("molecules/draft-status.css") layer(molecules);
 @import url("molecules/swatch.css") layer(molecules);
 @import url("molecules/rich-editor.css") layer(molecules);
 @import url("molecules/stat.css") layer(molecules);

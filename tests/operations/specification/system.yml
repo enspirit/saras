@@ -25,8 +25,9 @@ description: |
     and [says what a thread is](#op-SetEmailAttribute) for an attribute of the organisation.
   - **Answering**: a member [writes with a prompt](#op-WriteWithPrompt),
     [checks the typos](#op-CheckTypos) or [improves the style](#op-ImproveStyle), as often as
-    they like, then [sends the reply](#op-SendReply) or [saves it as a draft](#op-SaveReplyAsDraft),
-    which waits in saras to be finished and sent.
+    they like, then [sends the reply](#op-SendReply). What they write is
+    [kept as a draft](#op-SaveReplyAsDraft) meanwhile, which waits in saras to be finished and sent,
+    or to be [discarded](#op-DiscardDraft).
   - **The software's own jobs**: the software, an agent like the others, runs on the server's
     clock, or when it is asked with its token: it [expires sessions](#op-ExpireSessions),
     [erases what is past retention](#op-ErasePastRetention),

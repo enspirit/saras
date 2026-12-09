@@ -33,8 +33,11 @@ ReqPost:
       all(output.threads, t ~> t.started <= t.lastDate && t.date <= t.lastDate)
   - (x) the newest email of a thread is the last somebody else wrote in it, unless it is ours: >-
       all(output.threads, t ~> t.lastIsOurs || t.date == t.lastDate)
-  - (+) a thread says the AI wrote a proposal when one is kept for the newest email it received: >-
-      all(output.threads, t ~> t.proposed == any(old.db.proposals, d ~> d.email_id == t.emailId))
+  - (+) a thread says that what waits is as the AI wrote it only when a proposal is kept for the newest email it received: >-
+      all(output.threads, t ~> !t.proposed || any(old.db.proposals, d ~> d.email_id == t.emailId))
+  - ( ) with a draft for that email, it says so when the draft is a proposal written with a prompt that nobody changed
+  - ( ) with no draft, it says so when the latest proposal put forward for that email was written with a prompt
+  - ( ) typos checked and a style improved are a member's text, and a proposal set aside is put forward no more
   - ( ) a thread is dated from the newest of its emails that is not ours, and from its newest when all are
   - ( ) an email is ours when the mailbox sent it, or when it is written from the address of a mailbox connected in the organisation
   - ( ) only the threads of mailboxes the requester may use are told and counted

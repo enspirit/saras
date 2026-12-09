@@ -18,12 +18,21 @@ const ours = (email: string): string => `(${email}.sent OR lower(${email}.from_a
 /** When a thread was last written in by somebody else; by us, when nobody else wrote in it. A list is ordered by it. */
 const LAST_HEARD = 'COALESCE(r.date, n.date)';
 
-/** Each thread as a line of a box: its title, who began it and when, from its first email; its text from its newest, with who wrote that one, when, and whether it is ours; its date, when somebody else last wrote; its reply from the newest it received, and whether the AI wrote a proposal for that one; its standing, its attributes and its count. */
+/**
+ * Whether what waits to be sent for the newest email a thread received (l) is as the AI wrote it with a prompt: its draft, when it has one
+ * and nobody changed the proposal it started from; with no draft, the latest proposal put forward for it. Typos checked and a style improved are a member's text.
+ */
+const AS_THE_AI_WROTE = `COALESCE(
+  (SELECT NOT d.was_edited AND p.id IS NOT NULL AND COALESCE(p.action, 'prompt') = 'prompt' FROM replies d LEFT JOIN proposals p ON p.id = d.proposal_id WHERE d.email_id = l.id AND d.mode = 'draft'),
+  (SELECT COALESCE(p.action, 'prompt') = 'prompt' FROM proposals p WHERE p.email_id = l.id AND p.set_aside_at IS NULL ORDER BY p.id DESC LIMIT 1),
+  FALSE)`;
+
+/** Each thread as a line of a box: its title, who began it and when, from its first email; its text from its newest, with who wrote that one, when, and whether it is ours; its date, when somebody else last wrote; its reply from the newest it received, and whether what waits for that one is as the AI wrote it; its standing, its attributes and its count. */
 const THREAD_LINE = `SELECT t.id, l.id AS "emailId", f.from_name AS "fromName", f.from_addr AS "fromAddr", f.subject, f.date AS started, ${LAST_HEARD} AS date, t.status,
   substr(n.body_text, 1, 160) AS snippet, n.from_name AS "lastFromName", n.from_addr AS "lastFromAddr", n.date AS "lastDate", ${ours('n')} AS "lastIsOurs", a.email AS mailbox, a.shared,
   t.attributes_json AS "attributesJson",
   (SELECT r.mode FROM replies r WHERE r.email_id = l.id ORDER BY r.id DESC LIMIT 1) AS "replyMode",
-  EXISTS (SELECT 1 FROM proposals p WHERE p.email_id = l.id) AS proposed,
+  ${AS_THE_AI_WROTE} AS proposed,
   (SELECT count(*)::int FROM emails x WHERE x.thread_ref = t.id) AS messages
   FROM threads t
   JOIN accounts a ON a.id = t.account_id

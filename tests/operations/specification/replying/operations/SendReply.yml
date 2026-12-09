@@ -36,6 +36,8 @@ ReqPost:
   - (+) it is recorded once, the way the email tells, the draft the email had becoming it, and every other reply recorded before is as it was
   - (x) it is recorded as sent: repliedAs(input.id, 'sent')
   - (+) no draft of the email is left: "!any(db.replies, r ~> r.email_id == input.id && r.mode == 'draft')"
+  - (+) nor is a proposal put forward for it any more, the reply area opening empty for what is written next: >-
+      all(db.proposals, p ~> p.email_id != input.id || p.set_aside_at != null)
   - (+) whether the proposal was edited is recorded
   - ( ) who replied is recorded with it
   - (x) a reply that started from no proposal is not edited

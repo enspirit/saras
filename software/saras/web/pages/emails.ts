@@ -111,15 +111,24 @@ function nextIn(shown: EmailsShown): string {
   return next ? shown.hrefOf(next.id, shown.view.search ?? '') : shown.listHref(shown.view.search ?? '');
 }
 
-/** In a list, a thread moved gives way to the next one, which the reader goes on with; one replied to stays open. */
-const afterIn = (shown: EmailsShown): After => ({ moved: () => showAt(nextIn(shown)), replied: showPage });
+/** The threads of the list read again, for what their cards say, the thread open and its reply area staying as they are. */
+async function relisted(shown: EmailsShown, redrawn: () => void): Promise<void> {
+  const mine = (asked += 1);
+  const emails = await shown.load(shown.view.search ?? '').catch(() => null);
+  if (!emails || mine !== asked) return;
+  shown.emails = emails;
+  redrawn();
+}
+
+/** In a list, a thread moved gives way to the next one, which the reader goes on with; one replied to stays open; a draft kept or dropped is said by its card. */
+const afterIn = (shown: EmailsShown, kept: () => void): After => ({ moved: () => showAt(nextIn(shown)), replied: showPage, kept });
 
 /** Shows a list of threads, with the one selected open beside it. Searching and ticking change the list only: a thread open, a reply being written, stay as they are. */
 export async function showEmails(shown: EmailsShown, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
   const lastFetch = lastFetchOf(mailboxes);
   const here = (): string => shown.listHref(shown.view.search ?? '');
-  const detail = shown.detail ? await shown.detail(prompts, afterIn(shown)) : null;
   const places = slots();
+  const detail = shown.detail ? await shown.detail(prompts, afterIn(shown, () => void relisted(shown, () => redraw(shown, places, mailboxes)))) : null;
   const search = searchField(shown.view.search ?? '', (text) => void searched(shown, text, () => redraw(shown, places, mailboxes)));
   shell(MailboxView({
     place: here,

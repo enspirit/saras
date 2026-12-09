@@ -233,7 +233,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** a member, **I want** a thread to move only when one of us moves it, **so that** no email is read by the AI to be sorted, and I can always tell why a thread is where it is.
 
 - No LLM decides whether an email needs a reply, nor how urgent it is; no rule does either ([decision 0043](decisions/0043-nothing-sorts-an-email-but-a-member.md)).
-- A reply moves nothing: sending one, saving one as a draft, a proposal written at fetch. I say where the thread goes, with its buttons, before or after the reply.
+- A reply moves nothing: sending one, a draft kept or discarded, a proposal written at fetch. I say where the thread goes, with its buttons, before or after the reply.
 
 ### US-23 — Work through five boxes
 **As** a member, **I want** my conversations in five lists — To sort, In our camp, In their camp, Solved, Archived — each with its count, **so that** I always know what is left.
@@ -335,14 +335,17 @@ How the screens are designed and built is in [the design document](4-design.md).
 - The thread stands where it stood: sending moves nothing. Over IMAP the original is flagged answered in the mailbox.
 - The reply is kept as an email of the thread, at once.
 
-### US-37 — Save as a draft
-**As** a member, **I want** to keep the reply I am writing without sending it, **so that** I can finish and send it later, from saras ([decision 0045](decisions/0045-a-draft-waits-in-saras.md)).
+### US-37 — A draft, kept as I write
+**As** a member, **I want** the reply I am writing to be kept without my asking, and to drop it when I do not want it, **so that** I can leave a thread and finish later, from saras ([decision 0045](decisions/0045-a-draft-waits-in-saras.md), [decision 0053](decisions/0053-a-draft-is-kept-as-it-is-written.md)).
 
+- What I write is kept as a draft by itself: a moment after my last change, and when I leave the thread. No button asks for it. Beside **Send**, the reply area says that the draft is saved, and when; when it could not be saved it says so, and why, with a way to try again.
 - The draft is kept in saras: its text, its recipients, and the proposal it started from. Nothing is sent, and nothing is filed in my mailbox.
-- The thread stays where it stands, with a **Draft** badge in the list.
-- The reply area opens on the draft as I left it, and says that it is one, when it was saved and, in a shared mailbox, by whom. I finish it, save it again, or send it: sent, it is the reply, and no draft is left.
-- An email has one draft: in a shared mailbox a colleague who opens the thread finds mine, and saving replaces it.
-- A draft is refused what a reply would be: empty, with no recipient, or from a step no reply is written from.
+- The thread stays where it stands, and its card says who wrote what waits: **The AI wrote a draft** for as long as a proposal written with a prompt stands unchanged, kept as a draft or not; **We are drafting** from the first change a member makes. A text of mine that the AI checked for typos or style is ours.
+- The reply area opens on the draft as I left it, and says when it was saved and, in a shared mailbox, by whom. I finish it and send it: sent, it is the reply, and no draft is left.
+- An email has one draft: in a shared mailbox a colleague who opens the thread finds mine, and whoever writes last replaces it.
+- A draft is kept as it stands while it is written: it may go to nobody yet. An empty one is none, and emptying the text ends the draft. None is kept from a step no reply is written from.
+- **Discard draft** drops what waits for the email: the draft, and what the AI proposed for it. The reply area is empty again, and the card says who wrote last. Nothing asks me to confirm: until my next change, **Undo** takes it back as it was.
+- Once my reply is sent, what the AI proposed for the email is put forward no more: the reply area opens empty for what I write next.
 - A draft is the reply to one email. When a newer one arrives in the conversation, the reply area answers the newer one, and the draft shows under the email it was written for.
 
 ### US-39 — Look back at what was answered

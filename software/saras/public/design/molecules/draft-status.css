@@ -1,0 +1,3 @@
+/* ---- DraftStatus: how the draft of a reply stands, beside the actions of the reply area ---- */
+.draft-status { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); color: var(--color-text-muted); }
+.draft-status--failed { color: var(--color-warn); }

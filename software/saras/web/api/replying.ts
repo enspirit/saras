@@ -1,4 +1,4 @@
-// Replying: the three kinds of AI help, sending, and saving as a draft. One function per
+// Replying: the three kinds of AI help, sending, keeping as a draft and dropping it. One function per
 // operation of tests/operations.
 import type { Proposal } from '../../shared/reply.ts';
 import { api } from '../api.ts';
@@ -17,3 +17,4 @@ export const writeWithPrompt = (emailId: number, html: string, promptId: number)
   api<Proposal>('POST', `/emails/${emailId}/assist`, { action: 'prompt', html, promptId });
 export const sendReply = (emailId: number, reply: ReplyToHandOver): Promise<unknown> => api('POST', `/emails/${emailId}/send`, reply);
 export const saveReplyAsDraft = (emailId: number, reply: ReplyToHandOver): Promise<unknown> => api('POST', `/emails/${emailId}/save-as-draft`, reply);
+export const discardDraft = (emailId: number): Promise<unknown> => api('POST', `/emails/${emailId}/discard-draft`);
