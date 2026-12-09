@@ -21,15 +21,14 @@ import { Prose, RichText, Text } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
 import { Block } from '../ui/molecules/field.ts';
 import { GroupedMenu } from '../ui/molecules/selection-bar.ts';
-import { Message, MessageAsWritten, MessageViews } from '../ui/molecules/message.ts';
-import type { MessageView } from '../ui/molecules/message.ts';
+import { Message, MessageAsWritten } from '../ui/molecules/message.ts';
 import { MessageText } from '../ui/molecules/message-text.ts';
 import { Panel } from '../ui/molecules/panel.ts';
 import { Reading, ReadingHeader } from '../ui/organisms/reading.ts';
 import { ClosedDock } from '../ui/organisms/reply-dock.ts';
 
 /** After a decision about the email: says so, and goes back to the list. */
-type Done = (message: string) => void;
+export type Done = (message: string) => void;
 
 /** Who sorted the email, as a badge label. The AI did, on emails fetched when it could. */
 function triageSourceLabel(source: EmailWithItsReply['triageSource']): string {
@@ -51,7 +50,7 @@ const deciding = (decide: (emailId: number) => Promise<unknown>, email: EmailWit
  * Decisions about the email itself, which sit with the email: the moves its step offers, as buttons, and every other step in a menu
  * which a member opens when they need it.
  */
-function decisions(email: EmailWithItsReply, done: Done): Child {
+export function decisions(email: EmailWithItsReply, done: Done): Child {
   const moves = movesOf(email.status);
   const others = markableValues().filter((value) => value.key !== email.status && !moves.some((move) => move.to === value.key));
   const moveTo = (to: string, label: string) => deciding((id: number) => markEmail(id, to), email, t('composer.marked', { label }), done);
@@ -70,11 +69,12 @@ function verdict(email: EmailWithItsReply): Child {
   ];
 }
 
-function emailHeader(email: EmailWithItsReply, done: Done): HTMLElement {
+/** The header of an email: its subject, who sent it and to whom, its files, when, and the verdict; its decisions when `actions` is said. */
+export function emailHeader(email: EmailWithItsReply, done: Done, actions = true): HTMLElement {
   const names = (list: { name: string; address: string }[]): string => list.map((a) => a.name || a.address).join(', ');
   return ReadingHeader({
     subject: email.subject || t('mailbox.noSubject'),
-    actions: decisions(email, done),
+    actions: actions ? decisions(email, done) : undefined,
     sender: { name: email.fromName || email.fromAddr, address: email.fromName ? email.fromAddr : undefined },
     to: email.cc.length ? t('reading.toCc', { to: names(email.to) || email.mailbox, cc: names(email.cc) }) : t('reading.to', { to: names(email.to) || email.mailbox }),
     attachments: email.attachments.map((a, place) => ({ name: a.name || a.type, href: email.attachmentsOpen ? `/api/emails/${email.id}/attachments/${place}` : undefined })),
@@ -106,11 +106,21 @@ function sentReply(r: Reply): Child {
 
 
 /** The email itself: as it was written when it can be shown so, with its text one click away; its text otherwise. */
-function originalOf(email: EmailWithItsReply): Child {
-  const asText: MessageView = { label: t('reading.asText'), show: () => MessageText(email.bodyText, t('reading.earlier')) };
-  if (!email.hasHtml) return email.bodyText ? MessageViews([asText]) : Text({ muted: true }, t('reading.erased'));
-  const asWritten: MessageView = { label: t('reading.asWritten'), show: () => MessageAsWritten(`/api/emails/${email.id}/html`, t('reading.frameTitle')) };
-  return MessageViews([asWritten, asText], email.hostedImagesHeld ? { label: t('reading.imagesHeldShort'), explanation: t('reading.imagesHeld') } : undefined);
+export function originalOf(email: EmailWithItsReply): Child {
+  // As written whenever the email has HTML, else its text; the held-back images are said under it.
+  if (email.hasHtml) return [MessageAsWritten(`/api/emails/${email.id}/html`, t('reading.frameTitle')), email.hostedImagesHeld && Text({ small: true, muted: true }, t('reading.imagesHeld'))];
+  return email.bodyText ? MessageText(email.bodyText, t('reading.earlier')) : Text({ muted: true }, t('reading.erased'));
+}
+
+/** What an email shows under its header: the text as it was written, and the reply sent or filed for it. */
+export function bodyOf(email: EmailWithItsReply): Child {
+  const sent = replyOf(email);
+  return sent ? [originalOf(email), sentReply(sent)] : originalOf(email);
+}
+
+/** The reply area of an email, where the workflow says a reply can be written from the step it stands in, and nowhere else. */
+export function dockOf(email: EmailWithItsReply, prompts: Prompt[], done: Done): Child {
+  return replyableAt(email.status) ? replyArea(email, prompts, done) : undefined;
 }
 
 /** `backHref` is the list the email was opened from: where one returns once it is dealt with. */
@@ -119,12 +129,5 @@ export function emailDetail(email: EmailWithItsReply, prompts: Prompt[], backHre
     toast(message);
     location.hash = backHref;
   };
-  const header = emailHeader(email, done);
-  const original = originalOf(email);
-  const sent = replyOf(email);
-  const attributes = attributesOfEmail(email, session.attributes);
-  // The reply area is shown where the workflow says a reply can be written from the step the email stands in, and nowhere else.
-  const dock = replyableAt(email.status) ? replyArea(email, prompts, done) : undefined;
-  if (sent) return Reading({ header, toolbar: attributes, dock }, original, sentReply(sent));
-  return Reading({ header, toolbar: attributes, dock }, original);
+  return Reading({ header: emailHeader(email, done), toolbar: attributesOfEmail(email, session.attributes), dock: dockOf(email, prompts, done) }, bodyOf(email));
 }

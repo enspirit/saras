@@ -39,6 +39,7 @@
  */
 @import url("molecules/field.css") layer(molecules);
 @import url("molecules/password-input.css") layer(molecules);
+@import url("molecules/thread-message.css") layer(molecules);
 @import url("molecules/qr-code.css") layer(molecules);
 @import url("molecules/code-list.css") layer(molecules);
 @import url("molecules/check-group.css") layer(molecules);

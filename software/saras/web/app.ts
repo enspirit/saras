@@ -17,7 +17,7 @@ import { newPasswordPage } from './pages/lost-password.ts';
 import { invitationPage } from './pages/accepting-invitation.ts';
 import { messageOf, toast } from './pages/actions.ts';
 import { BOXES_ON_SCREEN, EVERY_BOX } from './pages/boxes.ts';
-import { emailsPage } from './pages/emails.ts';
+import { emailsPage, openedOf } from './pages/emails.ts';
 import { firstPromptPage } from './pages/getting-started/first-prompt.ts';
 import { organisationKeyPage } from './pages/getting-started/organisation-key.ts';
 import { openFirstEmail } from './pages/getting-started/path.ts';
@@ -83,7 +83,7 @@ function showAttributes(part: string): void {
 function showPageOfAddress(): void {
   const r = route();
   const box = [...BOXES_ON_SCREEN, EVERY_BOX].find((b) => b.path === r.page);
-  if (box) void emailsPage(box, r.id, r.query.get('search') ?? '');
+  if (box) void emailsPage(box, r.id, r.query.get('search') ?? '', openedOf(r.query.get('open')));
   else if (r.page === 'prompts' && isAdmin()) void promptsPage(r.part === 'new' ? 'new' : r.id);
   else if (r.page === 'members' && isAdmin()) void membersPage();
   else if (r.page === 'admin' && isOperator()) void administrationPage();

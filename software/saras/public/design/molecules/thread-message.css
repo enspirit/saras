@@ -1,0 +1,55 @@
+/* ---- One email of a thread: a box of its own, its row, and under it the email when unfolded ---- */
+.thread-message {
+  width: 100%;
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+/* Written by a member: tinted, as the reply that went out is. */
+.thread-message--sent { background: var(--color-info-soft); }
+
+.thread-message__row {
+  display: grid;
+  grid-template-columns: 5.5em minmax(7em, max-content) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.thread-message__row:hover { background: var(--color-hover); }
+.thread-message__when { color: var(--color-text-muted); font-size: var(--text-xs); white-space: nowrap; }
+.thread-message__who {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  font-weight: var(--weight-strong);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.thread-message__snippet { min-width: 0; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* The email, under its row, inside the same box: its head, then what it says. */
+.thread-message__body { border-top: var(--border-width) solid var(--color-line); background: var(--color-surface); }
+.thread-message__head {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  border: 0; border-bottom: var(--border-width) dashed var(--color-line);
+  background: transparent; color: inherit; font: inherit; text-align: left;
+  cursor: pointer;
+}
+.thread-message__head:hover { background: var(--color-hover); }
+.thread-message__who-line { display: grid; gap: 2px; min-width: 0; }
+.thread-message__name-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); min-width: 0; }
+.thread-message__address,
+.thread-message__to { color: var(--color-text-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.thread-message__body > :not(.thread-message__head) { margin: var(--space-3); }
+/* The email's own views sit in the box, without a second frame. */
+.thread-message__body .message-views { border: 0; border-radius: 0; box-shadow: none; }
+

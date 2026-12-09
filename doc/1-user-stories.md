@@ -237,8 +237,9 @@ How the screens are designed and built is in [the design document](4-design.md).
 ### US-23 — Work through four boxes
 **As** a member, **I want** my emails in four lists — To reply, Solved, Answered, Archive — each with its count, **so that** I always know what is left.
 
-- The navigation shows the four boxes and how many emails each holds.
-- A list row shows the sender, the date (time today, date otherwise), the subject, the first line, the mark Draft, its values for the organisation's own attributes (US-95), and the shared mailbox it came from.
+- The navigation shows the four boxes and how many threads each holds: a thread is a conversation, and it stands in one box as a whole.
+- A list row is a thread, shown by its newest email: the sender, the date (time today, date otherwise), the subject, the first line, the number of emails in the conversation when there are several, the mark Draft, its values for the organisation's own attributes (US-95), and the shared mailbox it came from.
+- Opening a thread shows the emails exchanged in it, the oldest first, and the one open under them: the newest unless I open another.
 - On a large screen the list and the open email sit side by side; on a small one they alternate, with a Back link.
 - An empty box says so and, for **To handle**, how to get emails.
 
@@ -277,6 +278,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - Above the list, while any is ticked: how many, a box that ticks every email shown or none, the natural next steps of the box shown as buttons, every other step in a "…" menu, and **Set**, which gives every attribute's values, or none, to all of them. The reading pane says the same while no email is open.
 - When every email shown is ticked and the list holds more, I can select all of them: the server is then told the list (its box or board, and what is searched), never each email.
 - A replied email stays where it is unless a step is chosen for it. A value set so is mine, as when set on one email. Only emails I may see are touched.
+- Not yet for threads: a list of threads is not ticked, so these actions are not offered there; they still act on the emails of a board.
 
 ## D. Writing and sending a reply
 
