@@ -28,9 +28,9 @@ examples:
     input: { filter: {} }
     then: 200
     and:
-      - every thread they may see, the five most recent told, the one replied in first: >-
+      - every thread they may see, the five most recent told, the one replied in after those written in since: >-
           output.count == old.threadsCounted && output.count == 18
-          && ids(output.threads) == [1016, 1018, 1017, 1001, 1014]
+          && ids(output.threads) == [1018, 1017, 1001, 1016, 1014]
 
   - when: a value of an attribute is asked for
     given: test/base, as admin
@@ -63,7 +63,7 @@ examples:
     input: { filter: { attributes: { status: [sent, ignored] } } }
     then: 200
     and:
-      - the threads of either, the one replied in dated from its reply: output.count == 2 && ids(output.threads) == [1016, 1018]
+      - the threads of either, the one replied in dated from the email answered: output.count == 2 && ids(output.threads) == [1018, 1016]
 
   - when: a name that no value of "Stands in" has is named where a box is
     given: test/base, as admin
@@ -118,7 +118,7 @@ examples:
     and:
       # The workshop's thread is shown for its first email, though the one that joined it holds one of the words.
       - the threads with an email that is not from it and holds none of the words: >-
-          output.count == 15 && ids(output.threads) == [1016, 1017, 1014, 1015, 1013]
+          output.count == 15 && ids(output.threads) == [1017, 1016, 1014, 1015, 1013]
 
   - when: a mailbox is asked for
     given: test/base, as admin

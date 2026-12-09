@@ -32,6 +32,7 @@
   "searchedIn": "Sender, subject and text, in {list}.",
   "whatIs": "What is “{name}”?",
   "thread": {
-    "count": "{count, plural, one {# email in this conversation} other {# emails in this conversation}}"
+    "count": "{count, plural, one {# email in this conversation} other {# emails in this conversation}}",
+    "ours": "The last email is ours"
   }
 }

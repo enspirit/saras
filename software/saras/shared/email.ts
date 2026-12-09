@@ -64,13 +64,16 @@ export interface EmailsOfBox {
 }
 
 /**
- * A thread as a line of a box: its title and who began it (its first email), its date and text (its newest email), its values for
+ * A thread as a line of a box: its title and who began it (its first email), its text (its newest email), its values for
  * the attributes, how many emails it holds, and where it stands. `id` is the thread's, `emailId` that newest email received: the one a reply answers.
+ * Its `date` is when somebody else last wrote in it, and a list is ordered by it: an answer of ours leaves the thread where it was.
  */
 export interface ThreadSummary extends Omit<EmailSummary, 'id' | 'sent'> {
   id: number;
   emailId: number;
   messages: number;
+  /** Whether its newest email is ours: sent by the mailbox, or written from the address of a mailbox connected in the organisation. */
+  lastIsOurs: boolean;
 }
 
 /** The threads of a box, or of every box, most recent first, with how many threads each box holds. */

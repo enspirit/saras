@@ -64,6 +64,7 @@ const entryOf = (e: EmailsShown['emails'][number], shown: EmailsShown): EmailLis
     date: fmtDate(e.date),
     subject: e.subject || t('mailbox.noSubject'),
     snippet: e.snippet,
+    ours: e.lastIsOurs ? t('mailbox.thread.ours') : undefined,
     current: e.id === shown.selectedId,
     onClick: () => (location.hash = shown.hrefOf(e.id, shown.view.search ?? '')),
     marks: (shown.view.search ?? '').split(/\s+/).filter(Boolean),

@@ -1,5 +1,6 @@
 import { h } from '../dom.ts';
 import type { Child } from '../dom.ts';
+import { OursMark } from './email-list-item.ts';
 
 export interface KanbanCardEntry {
   from: string;
@@ -7,6 +8,8 @@ export interface KanbanCardEntry {
   date: string;
   subject: string;
   snippet: string;
+  /** Said when the snippet is of an email of ours, the last of its conversation: what the arrow before it means. */
+  ours?: string;
   /** Chips under the text: the email's values, a draft. */
   tags?: Child[];
   onClick?: () => void;
@@ -15,12 +18,12 @@ export interface KanbanCardEntry {
 }
 
 /** An email on a board shown as a kanban: who and when, what about, how it starts, what to know. */
-export function KanbanCard({ from, date, subject, snippet, tags = [], onClick, drag }: KanbanCardEntry): HTMLButtonElement {
+export function KanbanCard({ from, date, subject, snippet, ours, tags = [], onClick, drag }: KanbanCardEntry): HTMLButtonElement {
   const shown = tags.flat(Infinity as 1).filter(Boolean);
   const card = h('button', { class: 'kanban-card', type: 'button', onclick: onClick, draggable: drag ? 'true' : null },
     h('span', { class: 'kanban-card__top' }, h('span', { class: 'kanban-card__from' }, from), h('span', { class: 'kanban-card__date' }, date)),
     h('span', { class: 'kanban-card__subject' }, subject),
-    snippet && h('span', { class: 'kanban-card__snippet' }, snippet),
+    snippet && h('span', { class: 'kanban-card__snippet' }, ours && OursMark(ours), snippet),
     shown.length > 0 && h('span', { class: 'kanban-card__tags' }, shown),
   );
   return drag ? draggable(card, subject, drag) : card;
