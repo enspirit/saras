@@ -16,7 +16,7 @@ A first answer was written on this branch and not released: the workflow as the 
 - **A thread starts in *To sort*.** An email that arrives starts a thread there, or joins the thread it answers, which stands where it stood.
 - **Only a member moves a thread**, with a button, and in three ways: a move of one ([MoveEmail](../../tests/operations/specification/sorting/operations/MoveEmail.yml)), of several ([BulkMoveEmail](../../tests/operations/specification/sorting/operations/BulkMoveEmail.yml)), and *Send and mark as…* ([SendReply](../../tests/operations/specification/replying/operations/SendReply.yml)). Any step, from any step: the workflow names the natural moves, which are the buttons, and every other step is in a menu.
 - **A reply moves nothing.** Sent from saras, filed as a draft, written by the AI at fetch or sent from a mail client: the thread stands where it stood. *Send* and *Send and mark as…* are two buttons because they are two decisions.
-- **A reply is written from a step that takes one**: not from *Solved*, nor from *Ignored*. The member moves the thread first, which is one button.
+- **A reply is written from a step that takes one**: from *To reply* and from *Replied*, not from *To sort*, *Solved* nor *Ignored*. The member moves the thread first, which is one button: sorting comes before replying, and a thread to sort shows the email and the moves, with no reply area to distract from them. The server refuses what the interface does not offer.
 - **A proposal is written for the threads a member put *To reply***, at fetch where the organisation chose so, or when a member asks: for the newest email received in each, when it has no proposal and no reply. Nothing a member did not put there is given to the AI.
 
 ## Alternatives

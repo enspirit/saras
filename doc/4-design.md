@@ -155,7 +155,7 @@ The reading pane has three parts: a header, the email itself, and the reply area
 - **Use AI.** A framed box in the AI colour. One row: *Check typos* and *Improve style* (outline: they work on the user's text only), and *Write with* joined to the list of prompts (filled: it sends the email received). The prompt that suits the email by its attributes is the one selected, and carries a *Suits this email* label. A line with the lock says that typos and style do not send the email received. While the AI isn't set up, the box says so in its place, with what it will do once it is, and who can set it up: *Ask your administrator*, or, for an administrator, a link to Settings › AI & privacy.
 - **Actions.** *Send* and *Save as draft*. Sending opens a dialog that lists From, To and Cc.
 
-A thread is read as its emails, each a box of its own that unfolds, the latest open: what was received and what the mailbox sent, marked as such, in the order they were written. A thread in **Solved** or **Ignored** has no reply area: it is moved back first. An email replied to from saras shows the reply as a panel under it: sent or filed as a draft, by whom and when, To, Cc, the reason given for an edit, and whether the proposal was edited.
+A thread is read as its emails, each a box of its own that unfolds, the latest open: what was received and what the mailbox sent, marked as such, in the order they were written. A thread in **To sort**, **Solved** or **Ignored** has no reply area: it is put to reply first. A reply sent leaves the thread where it stands, shown again with the reply in it and the reply area empty. An email replied to from saras shows the reply as a panel under it: sent or filed as a draft, by whom and when, To, Cc, the reason given for an edit, and whether the proposal was edited.
 
 ### 6.3 Boxes (US-20 to US-24)
 
@@ -182,7 +182,7 @@ Getting started is a path, shown at the top of each of its screens (US-08). It i
 3. **AI key**, only when no key is available and the person is an administrator: the organisation's OpenRouter key, with a link to where one is created, or *Later*.
 4. **Prompt** (administrators): the organisation's one default prompt, to read and adjust, with the other ready-made prompts beside it to add in one click.
 5. **Writing** (administrators): when the AI writes a proposal of reply, as one choice among three, each saying what the AI is sent. *When I ask*; *At fetch, to review here*; *At fetch, as drafts in the mailbox*. None sends anything. Applying one prepares proposals for what the first fetch brought in, if asked.
-6. **A first email.** The first email to reply to, open, with a line in the reply area saying what to try.
+6. **A first email.** The first email, open, to sort: a line says to put it to reply, and then, in the reply area, what to try.
 
 Once connected, **Connected accounts** is a table: mailbox, folder watched, last fetched, to reply. *Fetch now* is labelled; changing the folder and disconnecting are icon buttons. A connection error shows as a callout above the table.
 

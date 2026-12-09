@@ -7,7 +7,7 @@ import type { Socket } from 'node:net';
 import { after, before, test } from 'node:test';
 import { startLogging } from '../../src/tooling/log.ts';
 import { createClient, signUp } from '../support/client.ts';
-import { connectInbox } from '../support/connected-mailbox.ts';
+import { connectInbox, sayToReply } from '../support/connected-mailbox.ts';
 import { closed, listen } from '../support/listen.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
@@ -59,6 +59,7 @@ test('a mailbox connected, fetched and replied from: each server signed in at, e
   const logged = await during(async () => {
     const id = await connectInbox(me, stack.imapAccount);
     const [email] = (await me('GET', '/emails?box=sort')).body.emails;
+    await sayToReply(me, email.id);
     assert.equal((await me('POST', `/emails/${email.id}/send`, { html: '<p>REPONSE-SECRETE</p>', to: ['claire@client.example'] })).status, 200);
     assert.equal(stack.outbox.length, 1);
     return id;

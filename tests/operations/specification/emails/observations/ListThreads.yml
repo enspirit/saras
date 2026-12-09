@@ -43,7 +43,7 @@ examples:
     then: 200
     and:
       - the eighteen threads of the twenty emails received are told: count(output.threads) == 18
-      - each box counts its threads: "output.counts == {sort: 6, todo: 3, sent: 1, none: 7, ignored: 1}"
+      - each box counts its threads: "output.counts == {sort: 5, todo: 4, sent: 1, none: 7, ignored: 1}"
       - the thread of the payment holds two emails, and names the question, the newest: >-
           let payment = withId(output.threads, 1001)
           in payment.messages == 2 && payment.emailId == 1018 && payment.subject == 'Payment sent for invoice 2026-097'
@@ -57,7 +57,7 @@ examples:
     input: { box: todo }
     then: 200
     and:
-      - they are the three an administrator put there: sort(ids(output.threads)) == [1007, 1011, 1013]
+      - they are the four an administrator put there: sort(ids(output.threads)) == [1007, 1011, 1013, 1014]
 
   - when: somebody of another organisation asks for every box
     given: test/base, as outsider

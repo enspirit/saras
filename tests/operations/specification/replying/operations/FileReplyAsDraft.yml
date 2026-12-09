@@ -10,8 +10,8 @@ output: HandedOver
 # The record of the reply.
 
 DomPre:
-  - (x) the email does not stand where a reply cannot be written, which the workflow says: >-
-      !stands(input.id, 'none') && !stands(input.id, 'ignored')
+  - (x) the email does not stand where no reply is written, which the workflow says - to sort, solved or ignored: >-
+      !stands(input.id, 'sort') && !stands(input.id, 'none') && !stands(input.id, 'ignored')
 DomPost:
   - (x) the email is replied, as a draft, and stands where it stood: repliedAs(input.id, 'draft') && stands(input.id, old.email(input.id).status)
 ReqPre:
@@ -48,12 +48,12 @@ examples:
       - it is replied still, as a draft: stands(1017, 'sent') && repliedAs(1017, 'draft')
       - the boxes count what they counted: boxes == old.boxes
 
-  - when: a member files a reply to an email to sort
+  - when: a member files a reply to an email to reply
     given: test/base, as member
-    input: { id: 1003, html: "<p>Bien reçu, nous regardons vos deux remarques.</p>", to: [olivier@renard-avocats.example], cc: [] }
+    input: { id: 1011, html: "<p>Merci à vous, à bientôt.</p>", to: [marc@dubois-freres.example], cc: [] }
     then: 200
     and:
-      - it was to sort, and is still: old.stands(1003, 'sort') && stands(1003, 'sort')
+      - it was to reply, and is still: old.stands(1011, 'todo') && stands(1011, 'todo')
       - it is told handed over, and not edited: output.ok && !output.wasEdited
       - the boxes count what they counted: boxes == old.boxes && threadBoxes == old.threadBoxes
       - a colleague sees it replied as a draft: seenBy.admin.emailsTold == emailsTold
@@ -78,23 +78,29 @@ counterexamples:
   - when: the reply area was left empty
     for: the reply is not empty
     given: test/base, as member
-    input: { id: 1003, html: "<p> </p>", to: [olivier@renard-avocats.example], cc: [] }
+    input: { id: 1013, html: "<p> </p>", to: [sophie@leroy-conseil.example], cc: [] }
     then: 400 reply.empty
 
   - when: it goes to nobody
     for: it has at least one recipient
     given: test/base, as member
-    input: { id: 1003, html: "<p>Bien reçu.</p>", cc: [] }
+    input: { id: 1013, html: "<p>Bien reçu.</p>", cc: [] }
     then: 400 reply.noRecipient
 
   - when: a recipient is not an address
     for: every recipient is an address
     given: test/base, as member
-    input: { id: 1003, html: "<p>Bien reçu.</p>", to: [olivier@renard-avocats.example, "olivier renard"], cc: [] }
+    input: { id: 1013, html: "<p>Bien reçu.</p>", to: [sophie@leroy-conseil.example, "sophie leroy"], cc: [] }
     then: 400 reply.invalidAddress
 
+  - when: a member files a reply to an email nobody sorted, and no reply is written from To sort
+    for: the email does not stand where no reply is written, which the workflow says - to sort, solved or ignored
+    given: test/base, as member
+    input: { id: 1003, html: "<p>Bien reçu, nous regardons vos deux remarques.</p>", to: [olivier@renard-avocats.example], cc: [] }
+    then: 409 emails.notReplyable
+
   - when: an administrator files a reply to an email of a thread that was solved, and no reply is written from Solved
-    for: the email does not stand where a reply cannot be written, which the workflow says
+    for: the email does not stand where no reply is written, which the workflow says - to sort, solved or ignored
     given: test/base, as coadmin
     input: { id: 1018, html: "<p>Line 3 bills the two extra days.</p>", to: [accounts@northwind.example], cc: [claire@northwind.example] }
     then: 409 emails.notReplyable

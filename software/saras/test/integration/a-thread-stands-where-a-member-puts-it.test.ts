@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createClient, installTemplates, signUp } from '../support/client.ts';
 import type { ApiClient } from '../support/client.ts';
-import { connectInbox } from '../support/connected-mailbox.ts';
+import { connectInbox, sayToReply } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
 
@@ -64,9 +64,9 @@ test('a reply sent from saras joins its thread, once, and leaves it where it sto
   const { stack, me, fetch, quote } = await begun();
   try {
     const thread = await quote();
-    const sent = await me('POST', `/emails/${thread.emailId}/send`, { html: '<p>Voici le devis.</p>', to: ['claire@client.example'], cc: [] });
-    assert.equal(sent.status, 200);
-    assert.equal((await quote()).status, 'sort', 'sending moved nothing');
+    await sayToReply(me, thread.emailId);
+    assert.equal((await me('POST', `/emails/${thread.emailId}/send`, { html: '<p>Voici le devis.</p>', to: ['claire@client.example'], cc: [] })).status, 200);
+    assert.equal((await quote()).status, 'todo', 'sending moved nothing');
     assert.deepEqual((await emailsOf(me, thread.id)).map((e) => [e.fromAddr, e.sent]), [['claire@client.example', false], ['me@corp.example', true]]);
     assert.equal(stack.sentFolder().length, 1, 'the mailbox keeps its copy');
     await fetch();

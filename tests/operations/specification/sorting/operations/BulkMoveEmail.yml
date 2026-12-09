@@ -61,7 +61,7 @@ examples:
     and:
       - four emails changed, the replied one as the others: output.changed == 4 && old.stands(1017, 'sent')
       - the boxes count them where they stand: >-
-          boxesTold == {sort: 6, todo: 3, none: 7, sent: 0, ignored: 4}
+          boxesTold == {sort: 4, todo: 5, none: 7, sent: 0, ignored: 4}
 
   - when: a member ticks an email twice, with a number no email has, and puts them to reply
     given: test/base, as member

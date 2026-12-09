@@ -8,8 +8,10 @@ import type { EmailSummary, EmailWithItsReply } from '../../shared/email.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import { readEmail } from '../api/emails.ts';
 import { readThread } from '../api/threads.ts';
+import { route, showPage } from '../navigation.ts';
 import { toast } from './actions.ts';
 import { attributesOfEmail } from './email-attributes.ts';
+import { replyableAt } from './marks.ts';
 import { decisions, dockOf, originalOf } from './reading.ts';
 import type { Done } from './reading.ts';
 import { BOXES_ON_SCREEN } from './boxes.ts';
@@ -17,7 +19,9 @@ import { t } from '../i18n.ts';
 import { fmtDate, fmtWhen } from '../i18n/dates.ts';
 import { session } from '../session.ts';
 import { Chip } from '../ui/atoms/chip.ts';
+import { Notice } from '../ui/atoms/notice.ts';
 import type { Child } from '../ui/dom.ts';
+import { Block } from '../ui/molecules/field.ts';
 import { ThreadMessage } from '../ui/molecules/thread-message.ts';
 import type { ThreadMessageHead } from '../ui/molecules/thread-message.ts';
 import { Reading, ThreadTitle } from '../ui/organisms/reading.ts';
@@ -65,12 +69,22 @@ function boxesOf(emails: EmailSummary[], open: Set<number>, full: Map<number, Em
   });
 }
 
-/** The address of the thread in the box of the step it stands in now: a move takes it to another, and the reader stays with it. */
+/** The address of the thread in the box of the step it stands in now: a move takes it to another, and the reader stays with it, on the getting-started path as well. */
 const threadNow = async (threadId: number, emailId: number): Promise<string> => {
   const { status } = await readEmail(emailId);
   const box = BOXES_ON_SCREEN.find((b) => b.id === status) ?? BOXES_ON_SCREEN[0]!;
-  return `#/${box.path}/${threadId}`;
+  return `#/${box.path}/${threadId}${route().query.has('welcome') ? '?welcome' : ''}`;
 };
+
+/** Shows the thread as it is now. A reply moves no thread, so the address may be the one already shown: the page is then shown again, which an address that does not change would not do. */
+const showThreadNow = async (threadId: number, emailId: number): Promise<void> => {
+  const href = await threadNow(threadId, emailId);
+  if (location.hash === href) showPage();
+  else location.hash = href;
+};
+
+/** What a thread to sort says on the getting-started path, where no reply area says what to do first. */
+const firstWords = (status: string): Child => route().query.has('welcome') && !replyableAt(status) && Block(Notice('info', t('welcome.sortIt')));
 
 /** The emails unfolded are those named, else the latest. The reply area answers the latest email received, whatever is unfolded. */
 export async function threadDetail(threadId: number, opened: number[] | null, prompts: Prompt[], hrefOf: (opened: number[]) => string): Promise<Child> {
@@ -81,13 +95,12 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const open = new Set(opened ?? [latestSummary.id]);
   // The reply area answers the newest email received, whose attributes the thread shows: a sent reply is not an answer to itself.
   const answeringSummary = [...emails].reverse().find((e) => !e.sent) ?? latestSummary;
-  const wanted = new Set([answeringSummary.id, ...open]);
-  const loaded = await Promise.all([...wanted].map((id) => readEmail(id)));
+  const loaded = await Promise.all([...new Set([answeringSummary.id, ...open])].map((id) => readEmail(id)));
   const full = new Map(loaded.map((e) => [e.id, e] as const));
   const answering = full.get(answeringSummary.id)!;
   const done: Done = (message) => {
     toast(message);
-    void threadNow(threadId, latestSummary.id).then((href) => (location.hash = href));
+    void showThreadNow(threadId, latestSummary.id);
   };
-  return Reading({ ...threadTop(emails[0]!.subject, answering, done), dock: dockOf(answering, prompts, done) }, boxesOf(emails, open, full, hrefOf));
+  return Reading({ ...threadTop(emails[0]!.subject, answering, done), dock: dockOf(answering, prompts, done) }, firstWords(answering.status), boxesOf(emails, open, full, hrefOf));
 }

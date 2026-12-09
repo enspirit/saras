@@ -40,12 +40,12 @@ examples:
     input: {}
     then: 200
     and:
-      - the seven emails to sort are told: ids(output.emails) == [1016, 1014, 1010, 1008, 1005, 1003, 1002]
-      - every box is counted: "output.counts == {sort: 7, todo: 3, none: 8, sent: 1, ignored: 1}"
+      - the five emails to sort are told: ids(output.emails) == [1010, 1008, 1005, 1003, 1002]
+      - every box is counted: "output.counts == {sort: 5, todo: 5, none: 8, sent: 1, ignored: 1}"
       - each arrived in the shared mailbox: all(output.emails, e ~> e.mailbox == 'me@corp.example' && e.shared)
-      - an administrator gave a topic to three of them: >-
+      - an administrator gave a topic to two of them: >-
           map(filter(output.emails, e ~> fetch(e.attributes, '1002') != null), e ~> [e.id, fetch(e.attributes, '1002')])
-          == [[1016, {value: '2'}], [1010, {value: '1'}], [1008, {value: '2'}]]
+          == [[1010, {value: '1'}], [1008, {value: '2'}]]
       - the snippet is the start of the text: startsWith(first(output.emails).snippet, 'Bonjour,') && all(output.emails, e ~> length(e.snippet) <= 160)
 
   - when: an administrator asks for the emails solved
@@ -60,7 +60,7 @@ examples:
     input: { box: todo }
     then: 200
     and:
-      - the three an administrator put there are told: ids(output.emails) == [1013, 1011, 1007]
+      - the five an administrator put there are told, two of them of one thread: ids(output.emails) == [1016, 1014, 1013, 1011, 1007]
 
   - when: a member asks for the emails replied
     given: test/base, as member
@@ -83,15 +83,15 @@ examples:
     then: 200
     and:
       - the twenty emails are told: count(output.emails) == 20 && first(output.emails).id == 1020
-      - how an email was replied is said of the two replied, the one whose reply is a draft still to sort: >-
-          map(replied(output.emails), e ~> [e.id, e.replyMode, e.status]) == [[1017, 'sent', 'sent'], [1016, 'draft', 'sort']]
+      - how an email was replied is said of the two replied, the one whose reply is a draft still to reply: >-
+          map(replied(output.emails), e ~> [e.id, e.replyMode, e.status]) == [[1017, 'sent', 'sent'], [1016, 'draft', 'todo']]
 
   - when: a member asks for a box that does not exist
     given: test/base, as member
     input: { box: archive }
     then: 200
     and:
-      - the emails to sort are told: count(output.emails) == 7 && notStanding(output.emails, 'sort') == []
+      - the emails to sort are told: count(output.emails) == 5 && notStanding(output.emails, 'sort') == []
 
   - when: a member searches two words in every box, in another case
     given: test/base, as member
@@ -162,7 +162,7 @@ examples:
     input: { box: all, search: nothing-says-this }
     then: 200
     and:
-      - no email is told, and every box is counted all the same: "count(output.emails) == 0 && output.counts == {sort: 7, todo: 3, none: 8, sent: 1, ignored: 1}"
+      - no email is told, and every box is counted all the same: "count(output.emails) == 0 && output.counts == {sort: 5, todo: 5, none: 8, sent: 1, ignored: 1}"
 
   - when: a member searches blanks
     given: test/base, as member

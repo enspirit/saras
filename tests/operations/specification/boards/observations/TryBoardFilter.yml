@@ -51,7 +51,7 @@ examples:
     then: 200
     and:
       - the emails to sort: >-
-          output.count == old.boxesTold.sort && output.count == 7
+          output.count == old.boxesTold.sort && output.count == 5
           && all(output.emails, e ~> e.status == 'sort')
 
   - when: two boxes are asked for

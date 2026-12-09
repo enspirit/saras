@@ -38,7 +38,7 @@ examples:
     then: 200
     and:
       - (+) the three proposals are filed, one reply each: count(db.replies) == count(old.db.replies) + 3
-      - they are still to reply: ids(standing(emailsTold, 'todo')) == [1013, 1011, 1007]
+      - they are still to reply, with the thread a member began to answer: ids(standing(emailsTold, 'todo')) == [1016, 1014, 1013, 1011, 1007]
 
   - when: a member asks, and the model the organisation chose is refused by the stand-in
     given: test/refused-waiting, as member

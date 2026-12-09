@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createClient, join, signUp } from '../support/client.ts';
 import type { ApiClient } from '../support/client.ts';
+import { sayToReply } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
 
@@ -65,6 +66,7 @@ test('a shared mailbox is there for every member, and managed by administrators 
 
 test('a member replies from the shared mailbox; everyone sees it done, and by whom', async () => {
   quote = (await bruno('GET', '/emails?box=sort')).body.emails.find((e: { subject: string }) => e.subject.startsWith('Demande de devis'));
+  await sayToReply(bruno, quote.id);
   const [prompt] = (await bruno('GET', '/prompts')).body;
   const draft = (await bruno('POST', `/emails/${quote.id}/assist`, { action: 'prompt', promptId: prompt.id })).body;
   const sent = await bruno('POST', `/emails/${quote.id}/send`, {
@@ -80,7 +82,10 @@ test('a member replies from the shared mailbox; everyone sees it done, and by wh
   assert.equal((await subjects(chloe)).length, 3, 'marked replied as he sent it, it left everyone\'s list');
   const seenByChloe = (await chloe('GET', `/emails/${quote.id}`)).body;
   assert.deepEqual([seenByChloe.status, seenByChloe.reply.by, seenByChloe.shared], ['sent', 'bruno@acme.example', true]);
-  assert.equal((await chloe('POST', `/emails/${quote.id}/send`, { html: '<p>bis</p>', to: ['claire@client.example'] })).status, 200, 'a colleague may answer it again: a replied email takes further replies');
+});
+
+test('a colleague may answer it again: a replied email takes further replies', async () => {
+  assert.equal((await chloe('POST', `/emails/${quote.id}/send`, { html: '<p>bis</p>', to: ['claire@client.example'] })).status, 200);
   assert.equal((await chloe('GET', `/emails/${quote.id}`)).body.status, 'sent', 'which leaves it where it stood');
 });
 

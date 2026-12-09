@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createClient } from '../support/client.ts';
+import { sayToReply } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
 
@@ -91,6 +92,7 @@ test('another folder can be watched instead; what was fetched before is kept', a
 test('a reply to a mail of that folder flags it answered there, and tells the LLM of the attachment', async () => {
   const todo = (await me('GET', '/emails?box=sort')).body.emails;
   const contract = todo.find((e: { subject: string }) => e.subject === 'Contrat a signer');
+  await sayToReply(me, contract.id);
   const [prompt] = (await me('GET', '/prompts')).body;
   const draft = await me('POST', `/emails/${contract.id}/assist`, { action: 'prompt', promptId: prompt.id });
   assert.equal(draft.status, 201);

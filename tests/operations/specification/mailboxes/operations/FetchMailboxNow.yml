@@ -90,8 +90,8 @@ examples:
     then: 200
     and:
       - (+) the three proposals are filed, one reply each: count(repliesKept) == count(old.repliesKept) + 3
-      - the three are replied as drafts, and still to reply: >-
-          map(standing(emailsTold, 'todo'), e ~> [e.id, e.replyMode]) == [[1013, 'draft'], [1011, 'draft'], [1007, 'draft']]
+      - the three are replied as drafts, as the one a member filed, and still to reply: >-
+          map(replied(standing(emailsTold, 'todo')), e ~> [e.id, e.replyMode]) == [[1016, 'draft'], [1013, 'draft'], [1011, 'draft'], [1007, 'draft']]
 
   - when: a member has a mailbox fetched, and the model the organisation chose is refused by the stand-in
     given: test/refused-at-fetch, as member

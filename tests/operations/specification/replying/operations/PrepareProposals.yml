@@ -77,7 +77,7 @@ examples:
       - the emails filed are replied, as drafts: >-
           count(replied(seenBy.admin.emails)) == count(replied(old.seenBy.admin.emails)) + 3
           && all(replied(seenBy.admin.emails), e ~> e.replyMode == 'draft' || any(replied(old.seenBy.admin.emails), o ~> o.id == e.id))
-      - they are still to reply, a draft being no reply sent: ids(standing(seenBy.admin.emailsTold, 'todo')) == [1013, 1011, 1007]
+      - they are still to reply, a draft being no reply sent: ids(standing(seenBy.admin.emailsTold, 'todo')) == [1016, 1014, 1013, 1011, 1007]
 
   - when: the software asks, and the model the organisation chose is refused by the stand-in
     given: test/refused-waiting, as software

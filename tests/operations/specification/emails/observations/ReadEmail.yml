@@ -112,8 +112,8 @@ examples:
     input: { id: 1016 }
     then: 200
     and:
-      - the reply is told as a draft, with who filed it, and the email is still to sort: >-
-          output.status == 'sort' && output.reply.mode == 'draft'
+      - the reply is told as a draft, with who filed it, and the email is still to reply: >-
+          output.status == 'todo' && output.reply.mode == 'draft'
           && output.reply.by == 'milo@atelier.example' && output.reply.byName == 'Milo Member'
           && output.reply.finalText == 'A reply still to finish.'
       - the prompt for its topic is suggested all the same: output.suggestedPromptId == 1002

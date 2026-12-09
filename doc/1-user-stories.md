@@ -240,7 +240,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 
 - The navigation shows the five boxes and how many threads each holds: a thread is a conversation, and it stands in one box as a whole.
 - A list row is a thread: its title and who began it, the date and the first line of its newest email, the number of emails in the conversation when there are several, the mark Draft, the values of the newest email received for the organisation's own attributes (US-95), and the shared mailbox it came from.
-- Opening a thread shows the emails exchanged in it, the oldest first, those my mailbox sent marked as sent, and the reply area of the newest email received.
+- Opening a thread shows the emails exchanged in it, the oldest first, those my mailbox sent marked as sent, and the reply area of the newest email received. A reply I send appears in the thread at once, and the reply area is empty again.
 - On a large screen the list and the open email sit side by side; on a small one they alternate, with a Back link.
 - An empty box says so and, for **To sort**, how to get emails.
 
@@ -249,7 +249,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 
 - The steps are the same for every organisation ([decision 0041](decisions/0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md)). Each step offers its natural next steps as buttons: from **To sort**, *To reply*, *Solved* and *Ignored*; from **To reply**, *Replied* and *Solved*; from **Replied**, *To reply* and *Solved*; from **Solved**, *To reply*; from **Ignored**, *To sort*.
 - Every other step is in a menu behind a "…" button, which a member opens when they need it: a step is rarely moved to from far away, so it is not in the way. Nothing is forbidden.
-- No reply is written from **Solved** nor from **Ignored**: the reply area is not offered there, and one button brings the thread back.
+- No reply is written from **To sort**, **Solved** nor **Ignored**: the reply area is not offered there, and one button puts the thread to reply.
 - A move is of the whole thread, for everyone who may use its mailbox.
 
 ### US-25 — Read an email
