@@ -1,5 +1,5 @@
 // What the demo organisation's administrator did of the sample emails before anyone looks: a topic
-// and a priority given to those that speak of one, and the requests for a price put to reply.
+// and a priority given to those that speak of one, and the requests for a price put in our camp.
 // By hand, through the API, as in the interface: nothing sorts an email on its own (decision 0043).
 import type { Call } from './api.ts';
 
@@ -12,7 +12,7 @@ const SPOKEN_OF: Record<string, string[][]> = {
 /** Every email that holds a word, in any box. */
 const holding = (word: string) => ({ all: { box: 'all', search: word } });
 
-/** Gives the values of the attributes to the emails that speak of them, the first value last so that it is the one kept; then puts the requests for a price to reply. */
+/** Gives the values of the attributes to the emails that speak of them, the first value last so that it is the one kept; then puts the requests for a price in our camp. */
 export async function sortSome(call: Call): Promise<void> {
   const attributes = await call<{ key: string; name: string }[]>('GET', '/attributes');
   for (const { key, name } of attributes) {

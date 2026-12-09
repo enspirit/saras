@@ -96,7 +96,7 @@ test('a reply sent from saras joins its thread, once, and leaves it where it sto
     assert.equal((await quote()).emailId, thread.emailId, 'the thread is still answered by the email it received');
     const marked = await me('POST', `/emails/${thread.emailId}/send`, { html: '<p>Et la suite.</p>', to: ['claire@client.example'], cc: [], markAs: 'sent' });
     assert.equal(marked.status, 200);
-    assert.deepEqual([(await quote()).status, (await quote()).messages], ['sent', 3], '"Send and mark as Replied" is a member saying so');
+    assert.deepEqual([(await quote()).status, (await quote()).messages], ['sent', 3], '"Send and put in their camp" is a member saying so');
     assert.equal((await me('POST', `/emails/${thread.emailId}/send`, { html: '<p>x</p>', to: ['claire@client.example'], cc: [], markAs: 'elsewhere' })).status, 400);
   } finally {
     await stack.stop();
@@ -124,7 +124,7 @@ test('a reply sent from a mail client joins its thread when the Sent folder is f
   }
 });
 
-test('at fetch a proposal is written for the latest email of a thread a member put in To reply, and for nothing else', async () => {
+test('at fetch a proposal is written for the latest email of a thread a member put in our camp, and for nothing else', async () => {
   const { stack, me, fetch, quote } = await begun();
   try {
     assert.equal((await me('PUT', '/organization', { writing: 'fetch' })).status, 200);
@@ -133,7 +133,7 @@ test('at fetch a proposal is written for the latest email of a thread a member p
     await me('POST', `/emails/${(await quote()).emailId}/status`, { status: 'todo' });
     stack.arrives('INBOX', claireAgain(1));
     await fetch();
-    assert.deepEqual([await proposedFor(stack), (await quote()).status], [['<devis-2@client.example>'], 'todo'], 'one proposal, for the email that waits for an answer; its thread stays to reply');
+    assert.deepEqual([await proposedFor(stack), (await quote()).status], [['<devis-2@client.example>'], 'todo'], 'one proposal, for the email that waits for an answer; its thread stays in our camp');
     await fetch();
     assert.equal(stack.llmRequests.length, 1, 'and it is written once');
     stack.arrives('Sent', sentFromClient('Re: Demande de devis pour 20 licences', '<devis-2@client.example>'));

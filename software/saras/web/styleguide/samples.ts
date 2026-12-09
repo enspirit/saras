@@ -41,7 +41,7 @@ export const proposedEditor = (): HTMLElement => {
 /** The head of an open email, with the decisions about it. */
 export const sampleHeader = (): HTMLElement => ReadingHeader({
   subject: t('styleguide.sample.subject'),
-  actions: [Button(t('workflow.markSolved'), { variant: 'ghost', size: 'small', icon: 'mail-check' }), Button(t('workflow.ignore'), { variant: 'ghost', size: 'small', icon: 'archive' })],
+  actions: [Button(t('workflow.markSolved'), { variant: 'ghost', size: 'small', icon: 'mail-check' }), Button(t('workflow.archive'), { variant: 'ghost', size: 'small', icon: 'archive' })],
   sender: { name: 'Claire Martin', address: 'claire@client.example' },
   to: t('reading.to', { to: 'alex@brightwater.example' }),
   attachments: [{ name: 'requirements.pdf', href: '#' }, { name: 'logo.png' }],

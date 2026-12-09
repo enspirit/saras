@@ -5,7 +5,7 @@
 A self-hosted web tool to answer email with the help of AI, without handing it the keys:
 
 1. **Connect** one or more mailboxes: IMAP/SMTP, Gmail / Google Workspace (OAuth), Outlook / Microsoft 365 (OAuth), and choose the one folder of each to watch (the inbox by default).
-2. **Sort** the conversations: every email of that folder starts one, to sort, or joins the one it answers. You say which are to reply, solved or ignored, one at a time or many at once. No LLM sorts your mail, and no rule either: a conversation is where one of you put it.
+2. **Sort** the conversations: every email of that folder starts one, to sort, or joins the one it answers. You say which are in our camp or in theirs, solved or archived, one at a time or many at once. No LLM sorts your mail, and no rule either: a conversation is where one of you put it.
 3. **Write** the reply in a rich-text editor — in full, or as a few notes — and, if you wish, let the AI check the typos, improve the style, or write it with a *prompt* prepared by an administrator.
 4. **Send** in your name after review, or **save as a draft**, which waits in saras to be finished and sent.
 
@@ -15,7 +15,7 @@ Nothing is sent without explicit validation. The interface is in English and in 
 
 - **Organisations.** Everything lives inside an organisation, and nothing crosses from one to another. Signing up creates one; its other members join by invitation. A second factor (TOTP) can be required of everyone.
 - **Mailboxes, personal or shared.** A member connects their own address, which only they see. An administrator may connect a shared one (contact@, info@…), which every member reads and replies from. A mailbox they connected as their own can be shared later.
-- **Sorting.** A conversation stands in one of five steps (to sort, to reply, replied, solved, ignored) and moves only when a member moves it; what your mailbox sent in it, from saras or from your mail client, is part of it. What an organisation wants to know of each conversation is an *attribute*, which a member gives it: the AI decides none. *Boards* are saved views filtered on them, which each member arranges in their menu.
+- **Sorting.** A conversation stands in one of five steps (to sort, in our camp, in their camp, solved, archived) and moves only when a member moves it; what your mailbox sent in it, from saras or from your mail client, is part of it. What an organisation wants to know of each conversation is an *attribute*, which a member gives it: the AI decides none. *Boards* are saved views filtered on them, which each member arranges in their menu.
 - **Writing.** One reply area. Send what you wrote as it is, or ask the AI to check typos, to improve the style, or to apply one of the organisation's prompts. When you change a proposal you can say why: the reason steers your next ones.
 - **Your brand.** A folder with a `theme.css`, a `brand.json` and a logo changes the look without touching the code (`BRAND_DIR`, see [the design](doc/4-design.md#7-brands)); `/styleguide.html` shows it in place. To work on the design itself, with Node.js alone: [`DESIGN.md`](DESIGN.md).
 
@@ -30,7 +30,7 @@ This is the main design constraint.
 | Guarantee | How |
 | --- | --- |
 | No retention and no training on the LLM side | Every OpenRouter request carries `provider: { "zdr": true, "data_collection": "deny" }` ([docs](https://openrouter.ai/docs/guides/routing/provider-selection)). It is hardcoded, and cannot be disabled by configuration. If no provider of the chosen model satisfies both, the request is refused and the error shown: there is no silent fallback. |
-| Minimisation | Only the folder you chose is fetched, and, of what the mailbox sent, the replies to what it holds (the headers of its Sent folder are read to find them, nothing else of it is kept). Checking typos and improving style send only your own text, never the email received. No email is sent to the LLM to be sorted. By default content leaves the server only when you ask for a proposal; an organisation's administrators may have proposals prepared at fetch instead, for the conversations a member put to reply. Mail nobody put there never reaches it on its own. |
+| Minimisation | Only the folder you chose is fetched, and, of what the mailbox sent, the replies to what it holds (the headers of its Sent folder are read to find them, nothing else of it is kept). Checking typos and improving style send only your own text, never the email received. No email is sent to the LLM to be sorted. By default content leaves the server only when you ask for a proposal; an organisation's administrators may have proposals prepared at fetch instead, for the conversations a member put in our camp. Mail nobody put there never reaches it on its own. |
 | Encrypted secrets | Mailbox passwords, OAuth tokens and API keys are encrypted in the database (AES-256-GCM, key derived from `APP_SECRET`). Email content itself is stored in clear: protect the database accordingly. |
 | Transport | A mail server is given a password over TLS only, unless it is one of the server's own machine. |
 | Reading | An email shown as it was written runs nothing and loads nothing from anywhere: an image hosted elsewhere is never loaded, so no sender learns that an email was opened. An attachment is read from the mailbox when you open it, and never stored. |

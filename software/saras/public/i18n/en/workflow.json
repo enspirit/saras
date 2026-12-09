@@ -1,9 +1,9 @@
 {
-  "markToReply": "Mark as To reply",
+  "toOurCamp": "Put in our camp",
+  "toTheirCamp": "Put in their camp",
   "markSolved": "Mark as Solved",
-  "markReplied": "Mark as Replied",
-  "ignore": "Ignore",
-  "backToReply": "Back to To reply",
+  "archive": "Archive",
+  "backToOurCamp": "Back in our camp",
   "backToSort": "Back to To sort",
   "otherSteps": "Other steps"
 }

@@ -55,7 +55,7 @@ examples:
     and:
       - eight are told, the payment's thread among them: ids(output.emails) == [1019, 1018, 1015, 1012, 1009, 1006, 1004, 1001]
 
-  - when: a member asks for the emails to reply
+  - when: a member asks for the emails in our camp
     given: test/base, as member
     input: { box: todo }
     then: 200
@@ -70,12 +70,12 @@ examples:
       - the one an administrator replied to and marked so is told, and not the reply itself: >-
           map(output.emails, e ~> [e.id, e.replyMode]) == [[1017, 'sent']]
 
-  - when: an administrator asks for the emails ignored
+  - when: an administrator asks for the emails archived
     given: test/base, as coadmin
     input: { box: ignored }
     then: 200
     and:
-      - the one a member ignored is told: ids(output.emails) == [1020]
+      - the one a member archived is told: ids(output.emails) == [1020]
 
   - when: a member asks for every box
     given: test/base, as member
@@ -83,7 +83,7 @@ examples:
     then: 200
     and:
       - the twenty emails are told: count(output.emails) == 20 && first(output.emails).id == 1020
-      - how an email was replied is said of the two replied, the one whose reply is a draft still to reply: >-
+      - how an email was replied is said of the two replied, the one whose reply is a draft still in our camp: >-
           map(replied(output.emails), e ~> [e.id, e.replyMode, e.status]) == [[1017, 'sent', 'sent'], [1016, 'draft', 'todo']]
 
   - when: a member asks for a box that does not exist

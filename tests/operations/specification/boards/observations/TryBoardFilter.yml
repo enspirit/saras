@@ -107,7 +107,7 @@ examples:
     input: { filter: { attributes: { status: [sort, todo] }, except: { attributes: { "1002": ["1", "2"] } } } }
     then: 200
     and:
-      - the six threads to sort or to reply without one of these values, those without a Topic included, of which the five most recent are told: >-
+      - the six threads to sort or in our camp without one of these values, those without a Topic included, of which the five most recent are told: >-
           output.count == 6 && ids(output.threads) == [1013, 1011, 1007, 1005, 1003]
           && all(output.threads, t ~> fetch(t.attributes, '1002') == null)
 

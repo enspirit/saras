@@ -26,7 +26,7 @@ export async function emailFor(db: Sql, { member, organization }: Actor, id: unk
 }
 
 /**
- * The emails a proposal is to be written for: the newest of each thread that stands to reply, when it was received (a reply sent
+ * The emails a proposal is to be written for: the newest of each thread that stands in our camp, when it was received (a reply sent
  * after it leaves nothing to propose), has content, and has neither a proposal nor a reply yet. Most recent first.
  */
 export const emailsAwaitingProposal = (db: Sql, mailboxId: number, limit: number): Promise<EmailRow[]> =>

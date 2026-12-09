@@ -30,7 +30,7 @@ ReqPost:
   - (x) another organisation is told nothing of it
 
 examples:
-  - when: a member moves an email to sort to To reply
+  - when: a member puts an email to sort in our camp
     given: test/base, as member
     input: { id: 1002, status: todo }
     then: 200
@@ -49,7 +49,7 @@ examples:
       - the boxes count it where it stands: >-
           boxes == merge(old.boxes, {sort: old.boxes.sort - 1, none: old.boxes.none + 1})
 
-  - when: a member moves an email to sort to Ignored
+  - when: a member archives an email to sort
     given: test/base, as member
     input: { id: 1005, status: ignored }
     then: 200
@@ -58,7 +58,7 @@ examples:
       - the boxes count it where it stands: >-
           boxes == merge(old.boxes, {sort: old.boxes.sort - 1, ignored: old.boxes.ignored + 1})
 
-  - when: an administrator moves an email a colleague solved to Ignored
+  - when: an administrator archives an email a colleague solved
     given: test/base, as coadmin
     input: { id: 1019, status: ignored }
     then: 200
@@ -67,7 +67,7 @@ examples:
       - the boxes count it where it stands: >-
           boxes == merge(old.boxes, {none: old.boxes.none - 1, ignored: old.boxes.ignored + 1})
 
-  - when: an administrator moves back to sort an email a colleague ignored
+  - when: an administrator moves back to sort an email a colleague archived
     given: test/base, as admin
     input: { id: 1020, status: sort }
     then: 200
@@ -76,7 +76,7 @@ examples:
       - the boxes count it where it stands: >-
           boxes == merge(old.boxes, {ignored: old.boxes.ignored - 1, sort: old.boxes.sort + 1})
 
-  - when: a member moves back to To reply an email an administrator had solved
+  - when: a member puts back in our camp an email an administrator had solved
     given: test/base, as member
     input: { id: 1012, status: todo }
     then: 200
@@ -85,7 +85,7 @@ examples:
       - the boxes count it where it stands: >-
           boxes == merge(old.boxes, {none: old.boxes.none - 1, todo: old.boxes.todo + 1})
 
-  - when: a member moves a solved email to Replied, though no reply was sent
+  - when: a member puts a solved email in their camp, though no reply was sent
     given: test/base, as member
     input: { id: 1004, status: sent }
     then: 200
@@ -94,7 +94,7 @@ examples:
       - the boxes count it where it stands: >-
           boxes == merge(old.boxes, {none: old.boxes.none - 1, sent: old.boxes.sent + 1})
 
-  - when: a member moves a replied email back to To reply
+  - when: a member puts back in our camp an email that was in their camp
     given: test/base, as member
     input: { id: 1017, status: todo }
     then: 200
@@ -109,7 +109,7 @@ examples:
     then: 200
     and:
       - the question and the payment it answers were solved: old.stands(1018, 'none') && old.stands(1001, 'none')
-      - both are to reply, as their thread is: stands(1018, 'todo') && stands(1001, 'todo')
+      - both are in our camp, as their thread is: stands(1018, 'todo') && stands(1001, 'todo')
       - the boxes count both where they stand: >-
           boxes == merge(old.boxes, {none: old.boxes.none - 2, todo: old.boxes.todo + 2})
 

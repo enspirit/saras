@@ -39,7 +39,7 @@ examples:
           ids(output) == [1017, 1021] && !first(output).sent && at(output, 1).sent && !seesEmail(1021)
       - the email tells that it was replied, and the reply who it is from: >-
           first(output).replyMode == 'sent' && at(output, 1).fromAddr == 'me@corp.example'
-      - both stand in Replied, where the administrator put the thread: all(output, e ~> e.status == 'sent')
+      - both stand in their camp, where the administrator put the thread: all(output, e ~> e.status == 'sent')
 
 counterexamples:
   - when: no thread has this number

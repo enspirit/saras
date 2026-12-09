@@ -4,13 +4,13 @@ entry: POST /api/mailboxes/:id/proposals
 description: >-
   A member asks for the proposals of a mailbox now, whatever the organisation
   chose for fetching: the software writes them (PrepareProposals), as the
-  mailbox's owner, for the threads a member put to reply. What went wrong is
+  mailbox's owner, for the threads a member put in our camp. What went wrong is
   told to the member who asked; the mailbox keeps none of it.
 input: MailboxNamed
 output: PreparedProposals
 
 DomPre:
-  - ( ) an email to reply to has content, no proposal and no reply yet
+  - ( ) an email in our camp has content, no proposal and no reply yet
 DomPost:
   - (+) the software has written a proposal for each of the ten most recent such emails, and for no other: >-
       count(db.proposals) - count(old.db.proposals) <= 10
@@ -30,7 +30,7 @@ examples:
     then: 200
     and:
       - the model answered for each, and nothing went wrong: output.error == null
-      - (+) the three emails to reply to get a proposal: sort(map(proposalsKept, d ~> d.email_id)) == [1007, 1011, 1013]
+      - (+) the three emails in our camp get a proposal: sort(map(proposalsKept, d ~> d.email_id)) == [1007, 1011, 1013]
       - the emails are replied as they were, a proposal being no draft: replied(emails) == replied(old.emails)
 
   - when: a member asks, and the model the organisation chose is refused by the stand-in

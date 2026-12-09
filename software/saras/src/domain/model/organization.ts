@@ -8,7 +8,7 @@ export const AUTOMATIONS: readonly Automation[] = ['none', 'fetch'];
 export interface OrganizationRow {
   id: number;
   name: string;
-  /** What is prepared at fetch for the threads to reply to: nothing, or a proposal kept here. */
+  /** What is prepared at fetch for the threads in our camp: nothing, or a proposal kept here. */
   automation: Automation;
   /** The organisation's own OpenRouter key, sealed by the vault. */
   openrouter_key_enc: string | null;

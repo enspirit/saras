@@ -2,12 +2,12 @@
   "sort": {
     "label": "À trier",
     "empty": "Rien à trier.",
-    "about": "Les nouvelles conversations que personne n’a encore classées. Placez chacune dans l’étape qui lui convient."
+    "about": "Les nouvelles conversations que personne n’a encore classées. Dites à qui c’est le tour dans chacune, ou mettez-la de côté."
   },
   "todo": {
-    "label": "À répondre",
-    "empty": "Rien à répondre. Les conversations arrivent dans « À trier » : marquez celles qui demandent une réponse.",
-    "about": "Les conversations que vous avez marquées comme demandant une réponse. Répondez, puis dites où en est la conversation."
+    "label": "Dans notre camp",
+    "empty": "Rien dans notre camp. Les conversations arrivent dans « À trier » : mettez dans notre camp celles où c’est à nous d’agir.",
+    "about": "Les conversations où c’est à nous d’agir : vous les mettez ici vous-même. Répondez, puis dites où en est la conversation."
   },
   "none": {
     "label": "Résolu",
@@ -15,14 +15,14 @@
     "about": "Les conversations qui ne demandent plus rien. Vous les marquez résolues vous-même."
   },
   "sent": {
-    "label": "Répondu",
-    "empty": "Aucune conversation marquée comme répondue pour l’instant.",
-    "about": "Les conversations que vous avez marquées comme répondues. Un nouvel email dans l’une d’elles la laisse ici tant que vous ne la déplacez pas."
+    "label": "Dans leur camp",
+    "empty": "Aucune conversation dans leur camp pour l’instant.",
+    "about": "Les conversations où c’est à eux d’agir : vous les mettez ici vous-même, une fois que nous avons répondu. Un nouvel email dans l’une d’elles la laisse ici tant que vous ne la déplacez pas."
   },
   "ignored": {
-    "label": "Ignoré",
-    "empty": "Aucune conversation ignorée.",
-    "about": "Les conversations qui ne valent pas la peine d’être traitées : spam, newsletters, mails inutiles. Vous les ignorez vous-même."
+    "label": "Archivé",
+    "empty": "Aucune conversation archivée.",
+    "about": "Les conversations mises de côté sans les traiter : spam, newsletters, mails inutiles. Vous les archivez vous-même."
   },
   "all": {
     "label": "Tout",

@@ -78,7 +78,7 @@ examples:
     input: { key: status, values: [{ color: red }, { color: pink }, {}, { color: blue }] }
     then: 200
     and:
-      - "To sort is red, Solved is blue; To reply keeps its purple, since pink is no colour we know; Replied and Ignored keep theirs": >-
+      - "To sort is red, Solved is blue; In our camp keeps its purple, since pink is no colour we know; In their camp and Archived keep theirs": >-
           map(output.values, v ~> v.color) == ['red', 'purple', 'green', 'blue', 'grey']
       - every member sees them so: seenBy.member.preconfigured == output
       - Bureau Sud keeps its own: seenBy.outsider.attributes == old.seenBy.outsider.attributes

@@ -75,7 +75,7 @@ examples:
           let replied = withId(output.threads, 1016)
           in replied.started == old.email(1017).date && replied.lastDate > replied.date && replied.lastFromAddr == replied.mailbox
 
-  - when: a member asks for the threads to reply
+  - when: a member asks for the threads in our camp
     given: test/base, as member
     input: { box: todo }
     then: 200

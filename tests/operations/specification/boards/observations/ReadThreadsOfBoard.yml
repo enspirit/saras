@@ -89,7 +89,7 @@ examples:
     input: { id: 1003 }
     then: 200
     and:
-      - the nine threads to sort and to reply are told, and no other: >-
+      - the nine threads to sort and in our camp are told, and no other: >-
           output.board.count == 9 && count(output.threads) == 9
           && all(output.threads, t ~> t.status == 'sort' || t.status == 'todo')
 

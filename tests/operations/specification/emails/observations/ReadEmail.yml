@@ -61,7 +61,7 @@ examples:
           output.accountId == 1001 && output.folder == 'INBOX' && output.providerId == '1:1'
           && startsWith(output.messageId, '<') && output.threadId == null && output.refs == '' && output.replyTo == ''
 
-  - when: an administrator reads an email a member ignored
+  - when: an administrator reads an email a member archived
     given: test/base, as admin
     input: { id: 1020 }
     then: 200
@@ -114,7 +114,7 @@ examples:
     input: { id: 1016 }
     then: 200
     and:
-      - the reply is told as a draft, with who saved it, and the email is still to reply: >-
+      - the reply is told as a draft, with who saved it, and the email is still in our camp: >-
           output.status == 'todo' && output.reply.mode == 'draft'
           && output.reply.by == 'milo@atelier.example' && output.reply.byName == 'Milo Member'
           && output.reply.finalText == 'A reply still to finish.'

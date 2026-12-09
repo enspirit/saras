@@ -114,7 +114,7 @@
   "recipients": "Destinataires",
   "to": "À",
   "removeRecipient": "Retirer {address}",
-  "emptyTitle": "Rien à répondre",
+  "emptyTitle": "Rien dans notre camp",
   "emptyAction": "Relever le courrier",
   "proposal": "Proposition de l’IA",
   "aiNote": "Rédigé par l’IA avec un prompt. Relisez avant d’envoyer.",

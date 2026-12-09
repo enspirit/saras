@@ -13,7 +13,7 @@ const reply = { status: 'todo' as EmailStatus, inFlight: false, html: '<p>Hello<
 test('a reply may be handed over when it has a text, a recipient, valid addresses, and the email is not replied', () => {
   const cases: [string, Partial<typeof reply>, string][] = [
     ['all clauses hold', {}, 'ok'],
-    ['to sort: no reply can be written before a member says it is to reply', { status: 'sort' }, 'conflict: emails.notReplyable'],
+    ['to sort: no reply can be written before a member says it is in our camp', { status: 'sort' }, 'conflict: emails.notReplyable'],
     ['solved: no reply can be written from it', { status: 'none' }, 'conflict: emails.notReplyable'],
     ['ignored: no reply can be written from it', { status: 'ignored' }, 'conflict: emails.notReplyable'],
     ['ReqPre: not empty', { html: '<p> </p>' }, 'invalid: reply.empty'],

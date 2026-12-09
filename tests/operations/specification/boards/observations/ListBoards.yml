@@ -54,7 +54,7 @@ examples:
       - the shared board, then their own, and not an administrator's own: ids(output) == [1001, 1003]
       - they manage their own, not the shared one: map(output, b ~> b.canManage) == [false, true]
       - the shared board shows them the threads of the shared mailbox: first(output).count == 2
-      - their own shows them the threads to sort and to reply: withId(output, 1003).count == 9
+      - their own shows them the threads to sort and in our camp: withId(output, 1003).count == 9
 
   - when: nothing was fetched yet
     given: test/unfetched, as admin
