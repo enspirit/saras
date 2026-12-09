@@ -1,4 +1,4 @@
-// Routes: writing a reply with the AI's help, and handing it to the mailbox. The operations
+// Routes: writing a reply with the AI's help, sending it, and keeping it as a draft. The operations
 // are in domain/replying: a route translates the request and calls one.
 import type { Request } from 'express';
 import type { Proposal } from '../../../shared/reply.ts';
@@ -7,9 +7,9 @@ import { run } from '../../domain/operation.ts';
 import type { Operation } from '../../domain/operation.ts';
 import { Refusal } from '../../domain/refusal.ts';
 import { checkTypos } from '../../domain/replying/check-typos.ts';
-import { fileReplyAsDraft } from '../../domain/replying/file-reply-as-draft.ts';
 import { requestProposals } from '../../domain/replying/request-proposals.ts';
 import { improveStyle } from '../../domain/replying/improve-style.ts';
+import { saveReplyAsDraft } from '../../domain/replying/save-reply-as-draft.ts';
 import { sendReply } from '../../domain/replying/send-reply.ts';
 import { writeWithPrompt } from '../../domain/replying/write-with-prompt.ts';
 import { emailFor } from '../../domain/emails/state/emails.ts';
@@ -42,7 +42,7 @@ const replyGiven = (req: Request) => ({
 
 const send: Handle = async ({ world }, req, res) => void res.json({ ok: true, ...(await run(world, sendReply, actorOf(req), replyGiven(req))) });
 
-const fileAsDraft: Handle = async ({ world }, req, res) => void res.json({ ok: true, ...(await run(world, fileReplyAsDraft, actorOf(req), replyGiven(req))) });
+const saveAsDraft: Handle = async ({ world }, req, res) => void res.json({ ok: true, ...(await run(world, saveReplyAsDraft, actorOf(req), replyGiven(req))) });
 
 /** A member asks for the proposals of a mailbox now: the software writes them, as the mailbox's owner. */
 const request: Handle = async ({ world }, req, res) => void res.json({ error: await run(world, requestProposals, actorOf(req), req.params.id) });
@@ -50,6 +50,6 @@ const request: Handle = async ({ world }, req, res) => void res.json({ error: aw
 export const REPLYING: Route[] = [
   { method: 'post', path: '/emails/:id/assist', handle: assist },
   { method: 'post', path: '/emails/:id/send', handle: send },
-  { method: 'post', path: '/emails/:id/file-as-draft', handle: fileAsDraft },
+  { method: 'post', path: '/emails/:id/save-as-draft', handle: saveAsDraft },
   { operation: 'RequestProposals', handle: request },
 ];

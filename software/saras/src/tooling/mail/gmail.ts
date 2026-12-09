@@ -73,9 +73,6 @@ async function send(api: Api, account: Sender, reply: OutgoingReply): Promise<Se
   return { messageId: reply.messageId, providerId: sent?.id || undefined };
 }
 
-const saveDraft = async (api: Api, account: Sender, reply: OutgoingReply): Promise<void> =>
-  void (await api('/drafts', { method: 'POST', body: JSON.stringify({ message: await rawIn(account, reply) }) }));
-
 export function createGmailProvider(account: Sender, access: HostAccess): MailProvider {
   const api = apiWith(access);
   return {
@@ -84,6 +81,5 @@ export function createGmailProvider(account: Sender, access: HostAccess): MailPr
     listNew: (query) => listNew(api, query),
     listSent: (query) => listSent(api, query),
     send: (reply) => send(api, account, reply),
-    saveDraft: (reply) => saveDraft(api, account, reply),
   };
 }

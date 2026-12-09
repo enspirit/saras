@@ -7,7 +7,7 @@ A self-hosted web tool to answer email with the help of AI, without handing it t
 1. **Connect** one or more mailboxes: IMAP/SMTP, Gmail / Google Workspace (OAuth), Outlook / Microsoft 365 (OAuth), and choose the one folder of each to watch (the inbox by default).
 2. **Sort** the conversations: every email of that folder starts one, to sort, or joins the one it answers. You say which are to reply, solved or ignored, one at a time or many at once. No LLM sorts your mail, and no rule either: a conversation is where one of you put it.
 3. **Write** the reply in a rich-text editor — in full, or as a few notes — and, if you wish, let the AI check the typos, improve the style, or write it with a *prompt* prepared by an administrator.
-4. **Send** in your name after review, or **save as a draft** in your mailbox to finish there.
+4. **Send** in your name after review, or **save as a draft**, which waits in saras to be finished and sent.
 
 Nothing is sent without explicit validation. The interface is in English and in French.
 

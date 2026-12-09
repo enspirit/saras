@@ -25,7 +25,7 @@ ReqPost:
         && o.personalMailboxes == count(filter(db.holders, h ~> h.org_id == o.id && !h.shared)))
   - (x) the headline figures are those of what is told: output.kpis.organizations == count(output.organizations)
   - (+) the accounts are those created, and the mailboxes those connected: output.kpis.accounts == count(db.members) && output.kpis.mailboxes == count(db.mailboxes)
-  - (+) a reply filed as a draft is not one sent: output.kpis.repliesSent == count(filter(db.replies, r ~> r.mode == 'sent'))
+  - (+) a reply kept as a draft is not one sent: output.kpis.repliesSent == count(filter(db.replies, r ~> r.mode == 'sent'))
   - ( ) an organisation is new when made within thirty days, and active when someone chose to act in it within thirty days; a member is active when they chose it within seven
   - ( ) the address told of an administrator is the one they sign in with, and no member who is not an administrator is told of, neither their address nor their name
   - ( ) nothing of a mail is told, nor of what an organisation holds
@@ -42,7 +42,7 @@ examples:
       - Atelier Nord writes on demand and has no key of its own: >-
           withId(output.organizations, 1001).writing == 'none'
           && !withId(output.organizations, 1001).hasKey
-      - its one mailbox is shared, none is personal, and the reply sent is counted, but not the reply filed as a draft: >-
+      - its one mailbox is shared, none is personal, and the reply sent is counted, but not the reply kept as a draft: >-
           withId(output.organizations, 1001).sharedMailboxes == 1
           && withId(output.organizations, 1001).personalMailboxes == 0
           && withId(output.organizations, 1001).repliesSent == 1

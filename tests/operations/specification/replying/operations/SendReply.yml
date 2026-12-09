@@ -3,7 +3,8 @@ agent: Member
 entry: POST /api/emails/:id/send
 description: >-
   A member sends their reply from the mailbox the email arrived in. The reply
-  is kept as an email of the thread it answers. The thread stands where it
+  is kept as an email of the thread it answers, and the draft kept for the
+  email, when there was one, becomes the reply sent. The thread stands where it
   stood, unless the member sends and marks it, as any step of the workflow.
 input: ReplyGiven
 output: HandedOver
@@ -32,8 +33,9 @@ ReqPost:
   - ( ) the reply quotes the original and is attached to its thread, as HTML with a text alternative
   - ( ) the original is flagged answered in the mailbox
   - (x) one reply is recorded for the email, and no other changes
-  - (+) it is recorded once, the way the email tells, and every reply recorded before is as it was
+  - (+) it is recorded once, the way the email tells, the draft the email had becoming it, and every other reply recorded before is as it was
   - (x) it is recorded as sent: repliedAs(input.id, 'sent')
+  - (+) no draft of the email is left: "!any(db.replies, r ~> r.email_id == input.id && r.mode == 'draft')"
   - (+) whether the proposal was edited is recorded
   - ( ) who replied is recorded with it
   - (x) a reply that started from no proposal is not edited
@@ -60,6 +62,16 @@ examples:
       - a colleague sees it replied: seenBy.admin.repliedAs(1007, 'sent') && seenBy.admin.emailsTold == emailsTold
       - (+) its thread holds the reply, the first thing the case makes: >-
           let reply = withId(db.emails, 5001) in reply.sent && reply.thread_ref == 1007
+
+  - when: a member sends the reply he kept as a draft, finished
+    given: test/base, as member
+    input: { id: 1016, html: "<p>A reply still to finish, and finished.</p>", to: [tomas@atelier-vidal.example], cc: [] }
+    then: 200
+    and:
+      - it was replied as a draft, and is replied as sent: old.repliedAs(1016, 'draft') && repliedAs(1016, 'sent')
+      - (+) the draft is the reply sent, and no reply more is recorded: >-
+          count(repliesKept) == count(old.repliesKept) && any(repliesKept, r ~> r.id == 1002 && r.mode == 'sent')
+      - its thread stands where it stood: stands(1016, 'todo') && threadBoxes == old.threadBoxes
 
   - when: a member sends a reply to an email to reply, and marks it replied
     given: test/base, as member

@@ -66,7 +66,6 @@ export function createGraphProvider(_account: Sender, access: HostAccess): MailP
     listFolders: () => listFolders(api),
     listNew: (query) => listNew(api, query),
     listSent: (query) => listSent(api, query),
-    saveDraft: async (reply) => void (await createDraft(api, reply)),
     send: (reply) => send(api, reply),
   };
 }

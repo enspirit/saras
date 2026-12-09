@@ -27,14 +27,15 @@
         now = email(input.id)
     in merge(now, {replyMode: was.replyMode}) == was
 
-# Handing a reply over moves no thread: the email stands where it did, and so does every other.
+# Saving a reply as a draft moves no thread: the email stands where it did, and so does every other.
 - description: no email moves
   formaldef: >-
     all(emails, e ~> e.status == old.email(e.id).status) && boxes == old.boxes
 
-# What a hand-over records: an email tells that it was replied, and how, and
-# the answer whether the proposal was edited. The rest is told by ReadEmail,
-# which is no route of the state: the relation shows it.
+# What sending a reply, or saving it as a draft, records: an email tells that it was replied, and
+# how, and the answer whether the proposal was edited. The rest is told by ReadEmail, which is no
+# route of the state: the relation shows it. An email has one draft at most: the draft it had is
+# what is recorded again, a draft still or the reply sent.
 - description: one reply is recorded for the email, and no other changes
   formaldef: >-
     let was = replied(old.emails),
@@ -44,16 +45,19 @@
            || old.email(input.id).replyMode != null && count(now) == count(was))
        && among(filter(was, e ~> e.id != input.id), now)
 
-- description: it is recorded once, the way the email tells, and every reply recorded before is as it was
+- description: it is recorded once, the way the email tells, the draft the email had becoming it, and every other reply recorded before is as it was
   formaldef: >-
-    let made = filter(db.replies, r ~> !any(old.db.replies, b ~> b.id == r.id))
+    let draft = filter(old.db.replies, r ~> r.email_id == input.id && r.mode == 'draft'),
+        rest = filter(old.db.replies, r ~> r.email_id != input.id || r.mode != 'draft'),
+        made = filter(db.replies, r ~> !any(rest, b ~> b.id == r.id))
     in count(made) == 1 && first(made).email_id == input.id
        && first(made).mode == email(input.id).replyMode
-       && among(old.db.replies, db.replies)
+       && (count(draft) == 0 || first(made).id == first(draft).id)
+       && among(rest, db.replies)
 
 - description: whether the proposal was edited is recorded
   formaldef: >-
-    any(db.replies, r ~> r.email_id == input.id && !any(old.db.replies, b ~> b.id == r.id)
+    any(db.replies, r ~> r.email_id == input.id && !any(old.db.replies, b ~> b.id == r.id && b.mode == 'sent')
       && r.was_edited == output.wasEdited)
 
 # No route of the state tells the proposals of an email: one that names none
@@ -62,9 +66,9 @@
   formaldef: input.proposalId != null || !output.wasEdited
 
 - description: nor is one that started from a proposal the email does not have
-  formaldef: any(old.db.drafts, d ~> d.id == input.proposalId && d.email_id == input.id) || !output.wasEdited
+  formaldef: any(old.db.proposals, d ~> d.id == input.proposalId && d.email_id == input.id) || !output.wasEdited
 
 - description: the reason for the change is kept only if the proposal was edited
   formaldef: >-
-    any(db.replies, r ~> r.email_id == input.id && !any(old.db.replies, b ~> b.id == r.id)
+    any(db.replies, r ~> r.email_id == input.id && !any(old.db.replies, b ~> b.id == r.id && b.mode == 'sent')
       && r.change_reason == (if r.was_edited then trim(input.changeReason | '') else ''))

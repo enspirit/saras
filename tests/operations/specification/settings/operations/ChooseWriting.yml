@@ -10,7 +10,7 @@ output: Done
 DomPre:
   - ( ) proposals are written as they were
 DomPost:
-  - (x) proposals are written on demand, at fetch, or at fetch and filed in the mailbox's drafts: myOrganization.writing == input.writing
+  - (x) proposals are written on demand, or at fetch: myOrganization.writing == input.writing
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester is an administrator
@@ -26,15 +26,10 @@ ReqPost:
 examples:
   - when: an administrator has proposals written at fetch
     given: test/base, as admin
-    input: { writing: draft }
+    input: { writing: fetch }
     then: 200
     and:
       - they were written on demand: old.myOrganization.writing == 'none'
-
-  - when: an administrator has them written at fetch and filed in the mailbox's drafts
-    given: test/base, as coadmin
-    input: { writing: mailbox }
-    then: 200
 
   - when: an administrator chooses what is already so, on demand
     given: test/base, as admin
@@ -46,6 +41,12 @@ counterexamples:
     for: WritingGiven
     given: test/base, as admin
     input: { writing: send }
+    then: 400 organization.invalidWriting
+
+  - when: what is asked is to file them in the drafts of the mailbox, which saras does no more
+    for: WritingGiven
+    given: test/base, as coadmin
+    input: { writing: mailbox }
     then: 400 organization.invalidWriting
 
   - when: what is given says nothing

@@ -28,7 +28,7 @@ test('a reply may be handed over when it has a text, a recipient, valid addresse
 });
 
 test('what a hand-over records: edited or not, and the reason only if it was', () => {
-  const proposal = { action: 'prompt' as const, ai_text: '<p>Hello Claire,</p><p>Yes.</p>', prompt_id: 7 };
+  const proposal = { id: 3, action: 'prompt' as const, ai_text: '<p>Hello Claire,</p><p>Yes.</p>', prompt_id: 7 };
   const untouched = handOverRecord('<p>Hello Claire,</p><p>Yes.</p>', proposal, 'a reason given anyway');
   assert.deepEqual([untouched.edited, untouched.reason, untouched.promptId], [false, '', 7], 'a reason for a change that did not happen is dropped');
   const respaced = handOverRecord('<p>Hello   Claire,</p>\n<p>Yes.</p>', proposal, '');

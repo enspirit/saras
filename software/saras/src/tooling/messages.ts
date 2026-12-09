@@ -90,7 +90,6 @@ export const MESSAGES = {
   'reply.noRecipient': 'At least one recipient is required.',
   'reply.invalidAddress': 'Invalid address: {address}',
   'reply.sendFailed': 'Could not send: {detail}',
-  'reply.draftFailed': 'Could not save the draft: {detail}',
 
   // LLM
   'llm.noKey': 'No OpenRouter key configured. Add one in Settings.',

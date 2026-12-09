@@ -42,7 +42,7 @@ async function begun(env: Record<string, string> = {}): Promise<{ stack: Stack; 
 const emailsOf = async (me: ApiClient, thread: number): Promise<InThread[]> => (await me('GET', `/threads/${thread}`)).body;
 
 /** The emails a proposal was written for, by their Message-ID. */
-const proposedFor = async ({ db }: Stack): Promise<string[]> => (await db.query<{ message_id: string }>(`SELECT e.message_id FROM drafts d JOIN emails e ON e.id = d.email_id`)).map((row) => row.message_id);
+const proposedFor = async ({ db }: Stack): Promise<string[]> => (await db.query<{ message_id: string }>(`SELECT e.message_id FROM proposals d JOIN emails e ON e.id = d.email_id`)).map((row) => row.message_id);
 
 test('every email that arrives starts a thread to sort; one that joins a thread leaves it where a member put it', async () => {
   const { stack, me, fetch, quote } = await begun();
@@ -127,7 +127,7 @@ test('a reply sent from a mail client joins its thread when the Sent folder is f
 test('at fetch a proposal is written for the latest email of a thread a member put in To reply, and for nothing else', async () => {
   const { stack, me, fetch, quote } = await begun();
   try {
-    assert.equal((await me('PUT', '/organization', { writing: 'draft' })).status, 200);
+    assert.equal((await me('PUT', '/organization', { writing: 'fetch' })).status, 200);
     await fetch();
     assert.equal(stack.llmRequests.length, 0, 'nothing to sort is sent to the model');
     await me('POST', `/emails/${(await quote()).emailId}/status`, { status: 'todo' });

@@ -21,10 +21,10 @@ import { Actions } from '../ui/molecules/form.ts';
 import { PartTitle, SplitPanel, Standings } from '../ui/molecules/split-panel.ts';
 
 /** When the AI writes is named as in getting started. */
-const WRITING_LABEL = { none: 'welcome.writingNone', draft: 'welcome.writingDraft', mailbox: 'welcome.writingMailbox' };
+const WRITING_LABEL = { none: 'welcome.writingNone', fetch: 'welcome.writingFetch' };
 
 /** What the AI is sent then, as things stand: translation keys. */
-const SENT_WRITING = { none: 'settings.sentWritingAsked', draft: 'settings.sentWritingFetch', mailbox: 'settings.sentWritingFetch' };
+const SENT_WRITING = { none: 'settings.sentWritingAsked', fetch: 'settings.sentWritingFetch' };
 
 /** When the AI writes, what it is sent then, and for administrators where that is chosen. */
 const whatItDoes = ({ writing }: Organization): Child => [

@@ -112,9 +112,9 @@ OrganizationLeft = { password :? String, name :? String }
 
 # What a member is told of themselves and of their organisation.
 
-# When the AI writes a proposal: on demand, at fetch, or at fetch and filed in the mailbox's drafts.
+# When the AI writes a proposal: on demand, or at fetch.
 # Nothing sends by itself.
-Writing = String(w | w == 'none' || w == 'draft' || w == 'mailbox')
+Writing = String(w | w == 'none' || w == 'fetch')
 
 # The organisation as one of its members sees it: its model and whether it has
 # a key are told to its administrators only.

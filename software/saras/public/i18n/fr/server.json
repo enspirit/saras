@@ -86,8 +86,7 @@
     "empty": "La réponse est vide.",
     "noRecipient": "Au moins un destinataire est requis.",
     "invalidAddress": "Adresse invalide : {address}",
-    "sendFailed": "Envoi impossible : {detail}",
-    "draftFailed": "Enregistrement du brouillon impossible : {detail}"
+    "sendFailed": "Envoi impossible : {detail}"
   },
   "llm": {
     "noKey": "Aucune clé OpenRouter configurée. Ajoutez-la dans Réglages.",

@@ -1,5 +1,5 @@
 // Reading an email: its header, the buttons that move its thread, its text, and under it the
-// reply that was sent and the place to write one.
+// reply that was sent and the place to write one, which opens on the draft kept for it.
 
 import { attributesOfEmail } from './email-attributes.ts';
 import type { EmailWithItsReply } from '../../shared/email.ts';
@@ -14,10 +14,8 @@ import { called } from './people.ts';
 import { replyArea } from './replying.ts';
 import { me, session } from '../session.ts';
 import { Badge } from '../ui/atoms/badge.ts';
-import { Notice } from '../ui/atoms/notice.ts';
 import { Prose, RichText, Text } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
-import { Block } from '../ui/molecules/field.ts';
 import { GroupedMenu } from '../ui/molecules/selection-bar.ts';
 import { Message, MessageAsWritten } from '../ui/molecules/message.ts';
 import { MessageText } from '../ui/molecules/message-text.ts';
@@ -63,8 +61,8 @@ export function emailHeader(email: EmailWithItsReply, done: Done, actions = true
   });
 }
 
-/** The reply that was sent or filed as a draft: by whom, to whom, and whether the proposal was changed. */
-function sentReply(r: Reply): Child {
+/** A reply to an email, sent or kept as a draft: by whom, to whom, and whether the proposal was changed. */
+function replyPanel(r: Reply): Child {
   const draft = r.mode === 'draft';
   const author = r.by && r.by !== me().email ? called(r.byName, r.by) : null;
   const facts: [string, Child][] = [[t('composer.to'), r.to.join(', ')]];
@@ -78,7 +76,6 @@ function sentReply(r: Reply): Child {
     badges: [Badge(r.wasEdited ? t('reply.edited') : t('reply.unedited'), 'neutral')],
     facts,
   },
-    draft && Block(Notice('info', t('reply.draftNotice'))),
     Message(r.finalHtml ? RichText(r.finalHtml) : Prose(r.finalText || t('reply.textErased'))),
   );
 }
@@ -91,10 +88,13 @@ export function originalOf(email: EmailWithItsReply): Child {
   return email.bodyText ? MessageText(email.bodyText, t('reading.earlier')) : Text({ muted: true }, t('reading.erased'));
 }
 
+/** The draft kept for an email, where no reply area opens on it: in a step no reply is written from, or under an email that is not the one answered. */
+export const draftUnder = (email: EmailWithItsReply, inReplyArea: boolean): Child => (!inReplyArea && email.reply?.mode === 'draft' ? replyPanel(email.reply) : undefined);
+
 /** What an email shows under its header: the text as it was written, and the reply sent to it. */
 export function bodyOf(email: EmailWithItsReply): Child {
   const sent = replyOf(email);
-  return sent ? [originalOf(email), sentReply(sent)] : originalOf(email);
+  return [originalOf(email), sent && replyPanel(sent), draftUnder(email, replyableAt(email.status))];
 }
 
 /** The reply area of an email, where the workflow says a reply can be written from the step it stands in, and nowhere else. */

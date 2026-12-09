@@ -1,4 +1,4 @@
-// A proposal the AI wrote, and a reply handed to the mailbox.
+// A proposal the AI wrote, and a reply: sent from the mailbox, or kept as a draft.
 import type { Assistance } from '../../../shared/reply.ts';
 import type { Email } from './email.ts';
 
@@ -6,12 +6,11 @@ export type { ReplyMode } from '../../../shared/reply.ts';
 /** The kind of help a proposal came from. */
 export type AssistAction = Assistance;
 
-
-
-export interface DraftRow {
+/** A proposal as it is kept, in `proposals`. */
+export interface ProposalRow {
   id: number;
   email_id: number;
-  /** What the LLM was asked to do. Null for a draft made before assistance had kinds: then `ai_text` is plain text. */
+  /** What the LLM was asked to do. Null for a proposal made before assistance had kinds: then `ai_text` is plain text. */
   action: AssistAction | null;
   prompt_id: number | null;
   model: string;
@@ -31,4 +30,18 @@ export interface OutgoingReply {
   language: string;
   /** The Message-ID the reply carries: the mailbox keeps it, and the email kept for a sent reply has it. */
   messageId: string;
+}
+
+/** A reply as a member gives it, to send or to keep as a draft. */
+export interface ReplyRequest {
+  emailId: unknown;
+  html: unknown;
+  to: string[];
+  cc: string[];
+  /** The proposal the reply started from, when there was one. */
+  proposalId: number;
+  /** Why the member changed the proposal, in their words. */
+  changeReason: string;
+  /** The step the member puts the thread in as they send ("Send and mark as…"); nothing when they say none: the thread then stands where it stood. */
+  markAs?: unknown;
 }

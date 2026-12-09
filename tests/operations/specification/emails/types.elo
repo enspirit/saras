@@ -3,7 +3,7 @@
 # Where an email stands, which is where its thread does: to sort, to reply, solved, ignored, replied.
 EmailStatus = String(s | s == 'sort' || s == 'todo' || s == 'none' || s == 'ignored' || s == 'sent')
 
-# How a reply was handed to the mailbox: sent, or left in its drafts.
+# Where a reply is: sent from the mailbox, or kept in saras as a draft.
 ReplyMode = String(m | m == 'sent' || m == 'draft')
 
 # An email as a line of a box, received or sent from the mailbox. Its values for the

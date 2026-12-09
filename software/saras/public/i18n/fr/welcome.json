@@ -16,8 +16,6 @@
   "writingLegend": "Quand l’IA rédige",
   "writingNone": "Quand je le demande",
   "writingNoneHint": "J’ouvre l’email et je demande une proposition, ou j’écris moi-même. Le contenu d’un email n’est envoyé à l’IA qu’à ce moment-là.",
-  "writingDraft": "Au relevé, à relire ici",
-  "writingDraftHint": "Une proposition m’attend dans chaque conversation que je place dans « À répondre ». Leur contenu est envoyé à l’IA sans que personne ne le demande.",
-  "writingMailbox": "Au relevé, en brouillon dans la boîte",
-  "writingMailboxHint": "De même, et chaque proposition est rangée dans le dossier Brouillons de la boîte, à finir et envoyer depuis mon logiciel de messagerie."
+  "writingFetch": "Au relevé, à relire ici",
+  "writingFetchHint": "Une proposition m’attend dans chaque conversation que je place dans « À répondre ». Leur contenu est envoyé à l’IA sans que personne ne le demande."
 }

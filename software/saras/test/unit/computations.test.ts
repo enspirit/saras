@@ -113,7 +113,7 @@ test('a model is named "provider/model", or not at all', () => {
 });
 
 test('an organisation chooses when proposals are written', () => {
-  assert.deepEqual(['none', 'draft', 'mailbox'].map((w) => outcome(writingGiven(w))), ['ok', 'ok', 'ok']);
+  assert.deepEqual(['none', 'fetch'].map((w) => outcome(writingGiven(w))), ['ok', 'ok']);
   assert.deepEqual(['send', '', undefined].map((w) => outcome(writingGiven(w))), Array(3).fill('invalid: organization.invalidWriting'), 'nothing sends by itself');
 });
 

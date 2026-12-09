@@ -32,7 +32,7 @@ services:
 
   mailbox:
     environment:
-      # A case hands the mailbox replies, drafts and flags, and the next one starts from the
+      # A case hands the mailbox replies and flags, and the next one starts from the
       # mailbox as it was: the suite has it put back before each case, as it has the database
       # put in a seed. Only this stack has it listen for that (world/mailbox, decision 0025),
       # on a port of the network it shares with saras, which this stack does not publish.

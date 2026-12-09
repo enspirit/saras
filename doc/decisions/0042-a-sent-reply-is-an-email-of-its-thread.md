@@ -11,7 +11,7 @@ A reply was kept as a record of its own: the text, the recipients and the mode, 
 - **A fetch reads the Sent folder of the mailbox** after its watched folder, and keeps the messages that join a thread saras holds: by the provider's thread, by the root of their `References`, or by the email they answer. A sent message that answers nothing saras holds is not kept: saras is for answering the mail received, and holds nothing else of a mailbox.
 - **A reply is kept once.** A reply has the `Message-ID` saras gave it; the Sent folder gives the same message back, with the same identifier, and nothing new is kept.
 - **The record of the reply stays in `replies`**, with its mode, its author and the reason of a change. `replies.email_id` names the email it answers.
-- **A draft is not an email**: it is in the mailbox's drafts, and it stays a record until it is sent. When the member sends it from their mail client, a later fetch brings it into the thread.
+- **A draft is not an email**: it stays a record until it is sent. It was filed in the mailbox's drafts, to be sent from a mail client; it waits in saras since, and is sent from there ([0045](0045-a-draft-waits-in-saras.md)).
 - **A sent email moves nothing** ([0041](0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md)), and it is no email of a box or of a board: those hold what was received. The thread holds its messages in order, received and sent alike, counts them all, and is dated from the newest.
 
 ## Alternatives

@@ -19,7 +19,7 @@ Without the stack, `npm run design` in [`software/saras`](../../software/saras/)
 
 | Third party | What saras expects of it | Held by |
 | --- | --- | --- |
-| A mail provider reached by its servers (IMAP, SMTP) | It lists its folders, gives the messages of one, takes a reply to send and a draft to file, and remembers what was answered. | `software/saras/test/integration/`, against servers each test starts itself |
+| A mail provider reached by its servers (IMAP, SMTP) | It lists its folders, gives the messages of one, takes a reply to send, and remembers what was answered. | `software/saras/test/integration/`, against servers each test starts itself |
 
 Not Gmail and not Microsoft Graph, which saras reaches through their own APIs.
 

@@ -20,7 +20,7 @@ const yesOrNo = (on: boolean): Child => Badge(on ? t('administration.yes') : t('
 /** When anyone last chose to act: a date, or that nobody has yet. */
 const lastActivity = (iso: string | null): Child => (iso ? fmtWhen(iso) : Muted(t('administration.never')));
 
-const writingLabel = (writing: OrganizationFigures['writing']): string => ({ none: t('administration.writings.none'), draft: t('administration.writings.draft'), mailbox: t('administration.writings.mailbox') })[writing];
+const writingLabel = (writing: OrganizationFigures['writing']): string => ({ none: t('administration.writings.none'), fetch: t('administration.writings.fetch') })[writing];
 
 const organizationRow = (o: OrganizationFigures): Child[] => [
   o.name,

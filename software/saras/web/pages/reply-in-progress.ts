@@ -1,8 +1,9 @@
 // The reply in progress: what the member writes, what the AI last proposed for it, and what
-// surrounds the text to say so. It lives in the page only, and is lost on leaving it.
+// surrounds the text to say so. It lives in the page only, and is lost on leaving it, unless the
+// member saves it as a draft: the reply area then opens on it as it was left.
 
 import type { EmailWithItsReply } from '../../shared/email.ts';
-import type { Proposal } from '../../shared/reply.ts';
+import type { Proposal, Reply } from '../../shared/reply.ts';
 import type { ReplyToHandOver } from '../api/replying.ts';
 import { t } from '../i18n.ts';
 import { Button } from '../ui/atoms/button.ts';
@@ -120,13 +121,27 @@ export function syncReply(reply: ReplyInProgress): void {
 }
 
 /** Shows a proposal in the editor and remembers it. `replaced` is what it took the place of. */
-export function showProposal(reply: ReplyInProgress, draft: Proposal, replaced: string | null): void {
+export function showProposal(reply: ReplyInProgress, proposal: Proposal, replaced: string | null): void {
   reply.before = replaced;
-  reply.editor.setHtml(draft.html);
-  const by = draft.provider ? t('composer.generatedVia', { model: draft.model, provider: draft.provider }) : t('composer.generatedBy', { model: draft.model });
-  const what = { typos: t('composer.done.typos'), style: t('composer.done.style'), prompt: t('composer.done.prompt') }[draft.action];
-  reply.proposal = { id: draft.id, action: draft.action, text: reply.editor.getText(), said: `${what} ${by}` };
+  reply.editor.setHtml(proposal.html);
+  const by = proposal.provider ? t('composer.generatedVia', { model: proposal.model, provider: proposal.provider }) : t('composer.generatedBy', { model: proposal.model });
+  const what = { typos: t('composer.done.typos'), style: t('composer.done.style'), prompt: t('composer.done.prompt') }[proposal.action];
+  reply.proposal = { id: proposal.id, action: proposal.action, text: reply.editor.getText(), said: `${what} ${by}` };
   reply.notedEdited = null;
+  syncReply(reply);
+}
+
+/** The draft kept for an email: a reply saved and not sent, whose text is still kept. */
+export const draftOf = (email: EmailWithItsReply): Reply | null => (email.reply?.mode === 'draft' && email.reply.finalHtml ? email.reply : null);
+
+/** Opens the reply on its draft, as it was left: its text, to whom, the proposal it started from, and why that one was changed. */
+export function resumeDraft(reply: ReplyInProgress, draft: Reply): void {
+  // The proposal first: what it said is what tells whether the draft changed it.
+  if (reply.email.proposal) showProposal(reply, reply.email.proposal, null);
+  reply.editor.setHtml(draft.finalHtml);
+  reply.to.setValues(draft.to);
+  reply.cc.setValues(draft.cc);
+  reply.reason.value = draft.changeReason;
   syncReply(reply);
 }
 

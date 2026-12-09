@@ -29,10 +29,12 @@ ReqPost:
          && among(wide.cc, others) && !contains(wide.cc, lower(output.mailbox)) && noneAmong(wide.cc, wide.to)
          && among(others, flat([[lower(output.mailbox)], wide.to, wide.cc]))
   - ( ) the prompt that suits it best by its attributes is suggested, none when no prompt names a value it has
-  - (+) its proposal is the latest written for it, none when there is none: >-
-      let written = ids(filter(old.db.drafts, d ~> d.email_id == input.id))
-      in if count(written) == 0 then output.proposal == null else output.proposal.id == max(written)
-  - (x) its reply is what was last handed to the mailbox for it, none when it is not replied: >-
+  - (+) its proposal is the latest written for it, none when there is none, unless it has a draft: >-
+      let written = ids(filter(old.db.proposals, d ~> d.email_id == input.id))
+      in old.email(input.id).replyMode == 'draft'
+         || (if count(written) == 0 then output.proposal == null else output.proposal.id == max(written))
+  - ( ) with a draft, its proposal is the one the draft started from, none when it started from none
+  - (x) its reply is the last one, sent or kept as a draft, none when it is not replied: >-
       let line = old.email(input.id)
       in if line.replyMode == null then output.reply == null else output.reply.mode == line.replyMode
   - (+) the reply is told as it was recorded - whether the proposal was edited, and why: >-
@@ -112,7 +114,7 @@ examples:
     input: { id: 1016 }
     then: 200
     and:
-      - the reply is told as a draft, with who filed it, and the email is still to reply: >-
+      - the reply is told as a draft, with who saved it, and the email is still to reply: >-
           output.status == 'todo' && output.reply.mode == 'draft'
           && output.reply.by == 'milo@atelier.example' && output.reply.byName == 'Milo Member'
           && output.reply.finalText == 'A reply still to finish.'

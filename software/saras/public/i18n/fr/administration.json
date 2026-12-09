@@ -23,8 +23,7 @@
   "writing": "Rédaction",
   "writings": {
     "none": "À la demande",
-    "draft": "À la récupération",
-    "mailbox": "À la récupération, classée dans les brouillons"
+    "fetch": "À la récupération"
   },
   "hasKey": "Clé IA propre",
   "memberCount": "Membres",

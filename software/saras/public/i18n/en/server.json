@@ -86,8 +86,7 @@
     "empty": "The reply is empty.",
     "noRecipient": "At least one recipient is required.",
     "invalidAddress": "Invalid address: {address}",
-    "sendFailed": "Could not send: {detail}",
-    "draftFailed": "Could not save the draft: {detail}"
+    "sendFailed": "Could not send: {detail}"
   },
   "llm": {
     "noKey": "No OpenRouter key configured. Add one in Settings.",

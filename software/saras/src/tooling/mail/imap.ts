@@ -3,7 +3,7 @@ import type { ImapCredentials, MailProvider, Sender } from '../../domain/model/m
 import { attachment } from './imap/attachments.ts';
 import { smtpVerified, withFolder } from './imap/connection.ts';
 import { listFolders, listNew } from './imap/folders.ts';
-import { saveDraft, send } from './imap/replies.ts';
+import { send } from './imap/replies.ts';
 import { listSent } from './imap/sent.ts';
 
 /** Both servers let us in. */
@@ -18,6 +18,5 @@ export const createImapProvider = (account: Sender, cfg: ImapCredentials): MailP
   listNew: (query) => listNew(cfg, query),
   listSent: (query) => listSent(cfg, query),
   send: (reply) => send(account, cfg, reply),
-  saveDraft: (reply) => saveDraft(account, cfg, reply),
   attachment: (email, index) => attachment(cfg, email, index),
 });

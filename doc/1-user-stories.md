@@ -233,7 +233,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** a member, **I want** a thread to move only when one of us moves it, **so that** no email is read by the AI to be sorted, and I can always tell why a thread is where it is.
 
 - No LLM decides whether an email needs a reply, nor how urgent it is; no rule does either ([decision 0043](decisions/0043-nothing-sorts-an-email-but-a-member.md)).
-- A reply moves nothing: sending one, filing one as a draft, a proposal written at fetch. I say where the thread goes, with the reply (*Send and mark as…*) or after it.
+- A reply moves nothing: sending one, saving one as a draft, a proposal written at fetch. I say where the thread goes, with the reply (*Send and mark as…*) or after it.
 
 ### US-23 — Work through five boxes
 **As** a member, **I want** my conversations in five lists — To sort, To reply, Replied, Solved, Ignored — each with its count, **so that** I always know what is left.
@@ -336,12 +336,15 @@ How the screens are designed and built is in [the design document](4-design.md).
 - Beside Send, a "…" menu sends and marks the thread as I choose, *Replied* first, or any other step (*Send and mark as…*).
 - The reply is kept as an email of the thread, at once.
 
-### US-37 — Save as a draft in my mailbox
-**As** a member, **I want** to file the reply in my mailbox's Drafts folder instead of sending it, **so that** I can finish it in my usual mail client.
+### US-37 — Save as a draft
+**As** a member, **I want** to keep the reply I am writing without sending it, **so that** I can finish and send it later, from saras ([decision 0045](decisions/0045-a-draft-waits-in-saras.md)).
 
-- The draft is attached to the original thread, in the Drafts folder (IMAP, Gmail or Microsoft Graph). Nothing is sent.
-- The email stays where it stands, with a **Draft** badge and a notice that it is waiting in my mailbox.
-- What I change afterwards in my mail client is unknown to saras, until I send it: a later fetch then brings what was sent into the thread.
+- The draft is kept in saras: its text, its recipients, and the proposal it started from. Nothing is sent, and nothing is filed in my mailbox.
+- The thread stays where it stands, with a **Draft** badge in the list.
+- The reply area opens on the draft as I left it, and says that it is one, when it was saved and, in a shared mailbox, by whom. I finish it, save it again, or send it: sent, it is the reply, and no draft is left.
+- An email has one draft: in a shared mailbox a colleague who opens the thread finds mine, and saving replaces it.
+- A draft is refused what a reply would be: empty, with no recipient, or from a step no reply is written from.
+- A draft is the reply to one email. When a newer one arrives in the conversation, the reply area answers the newer one, and the draft shows under the email it was written for.
 
 ### US-38 — Say why I changed a proposal
 **As** a member, **I want** to say in a few words why I changed what the AI wrote, **so that** my next proposals with the same prompt take it into account.
@@ -353,7 +356,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 ### US-39 — Look back at what was answered
 **As** a member, **I want** to reopen an answered email and see what was sent, to whom and when, **so that** I can check or recall my answer.
 
-- An email replied from saras shows the reply under it: sent or filed as a draft, the date, the recipients, whether the proposal was edited or kept as is, and the reason given for the change.
+- An email replied from saras shows the reply under it: the date, the recipients, whether the proposal was edited or kept as is, and the reason given for the change.
 - The thread shows what my mailbox sent in it, in its place among what was received: what saras sent, and what I sent from my mail client, which a fetch reads from the Sent folder of the mailbox ([decision 0042](decisions/0042-a-sent-reply-is-an-email-of-its-thread.md)). Nothing else of that folder is kept.
 
 ### US-40 — Share a mailbox without stepping on each other
@@ -434,7 +437,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 ### US-66 — Choose when the AI writes
 **As** an administrator, **I want** to choose when the AI writes a proposal of reply, **so that** it does as much, or as little, before a member opens an email as suits us.
 
-- The last step of getting started asks one choice: when the AI writes a proposal for a conversation a member put in **To reply**. When a member asks; at fetch, to review in saras; at fetch, also filed in the mailbox's Drafts folder (the conversation stays in **To reply**, its email marked Draft).
+- The last step of getting started asks one choice: when the AI writes a proposal for a conversation a member put in **To reply**. When a member asks; or at fetch, to review in saras. Neither sends anything, nor files anything in the mailbox.
 - Each choice says what the AI is sent. Those that write at fetch cannot be made without a key.
 - Afterwards, it is changed in **Configuration → Writing** (the page of the prompts), under the list. Settings says so and leads there.
 - A proposal is written for the newest email received of each conversation in **To reply**, at most ten per fetch and mailbox. Nothing a member did not put there is sent to the AI: what a first fetch brings in is to sort, and gets none.
