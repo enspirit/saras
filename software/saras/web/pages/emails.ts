@@ -15,7 +15,9 @@ import { chipFor } from './attribute-values.ts';
 import { anyTicked, selectionActions, selectedLabel, selectionBar, selectAllOffer, ticksOf, toggle } from './email-selection.ts';
 import type { Listed } from './email-selection.ts';
 import { emptyList, fetchButton, lastFetchOf, searchField, searchScope } from './email-list-parts.ts';
-import { threadDetail } from './thread-reading.ts';
+import { showAt, threadDetail } from './thread-reading.ts';
+import type { After } from './thread-reading.ts';
+import { showPage } from '../navigation.ts';
 import { shell } from './shell.ts';
 import { session } from '../session.ts';
 import { Badge } from '../ui/atoms/badge.ts';
@@ -50,8 +52,8 @@ export interface EmailsShown {
   actions?: Child;
   /** Whether its lines can be ticked to act on several at once: those of a board are, each thread named by the latest email it received. */
   selectable?: boolean;
-  /** What the reading pane shows of the thread selected, when one is. */
-  detail?: (prompts: Prompt[]) => Promise<Child>;
+  /** What the reading pane shows of the thread selected, when one is; `after` is what follows a move or a reply there. */
+  detail?: (prompts: Prompt[], after: After) => Promise<Child>;
   selectedId: number | null;
 }
 
@@ -118,11 +120,20 @@ async function searched(shown: EmailsShown, text: string, redrawn: () => void): 
   redrawn();
 }
 
+/** The address of the thread after the one open, in the list as it is shown now; of the list alone, when the one open is its last. */
+function nextIn(shown: EmailsShown): string {
+  const next = shown.emails[shown.emails.findIndex((e) => e.id === shown.selectedId) + 1];
+  return next ? shown.hrefOf(next.id, shown.view.search ?? '') : shown.listHref(shown.view.search ?? '');
+}
+
+/** In a list, a thread moved gives way to the next one, which the reader goes on with; one replied to stays open. */
+const afterIn = (shown: EmailsShown): After => ({ moved: () => showAt(nextIn(shown)), replied: showPage });
+
 /** Shows a list of threads, with the one selected open beside it. Searching and ticking change the list only: a thread open, a reply being written, stay as they are. */
 export async function showEmails(shown: EmailsShown, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
   const lastFetch = lastFetchOf(mailboxes);
   const here = (): string => shown.listHref(shown.view.search ?? '');
-  const detail = shown.detail ? await shown.detail(prompts) : null;
+  const detail = shown.detail ? await shown.detail(prompts, afterIn(shown)) : null;
   const places = slots();
   const search = searchField(shown.view.search ?? '', (text) => void searched(shown, text, () => redraw(shown, places, mailboxes)));
   shell(MailboxView({
@@ -166,6 +177,6 @@ export const emailsPage = guard(async (box: ListOnScreen, threadId: number | nul
     listHref: (text) => boxHref(box, text), hrefOf: (id, text) => boxHref(box, text, id),
     load: async (text) => (await readThreads(box.id, text)).threads,
     emptyText: t(box.empty), about: box.about && t(box.about), selectedId: threadId, selectable: false,
-    detail: threadId ? (prompts) => threadDetail(threadId, opened, prompts, (ids) => boxHref(box, search, threadId, ids)) : undefined,
+    detail: threadId ? (prompts, after) => threadDetail(threadId, opened, prompts, (ids) => boxHref(box, search, threadId, ids), after) : undefined,
   }, prompts, mailboxes);
 });

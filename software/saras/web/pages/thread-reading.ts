@@ -3,7 +3,8 @@
 // its own: a row (when, who, what it starts with; marked when the mailbox sent it) that unfolds in the same
 // box into the email. The emails unfolded are those the address names, the latest by default, and
 // several may be open at once. The reply area answers the latest email, whatever is unfolded.
-// A box, a board and a kanban show a thread with this, each saying what follows a decision.
+// A box, a board and a kanban show a thread with this, each saying what follows a move and what
+// follows a reply.
 
 import type { EmailSummary, EmailWithItsReply } from '../../shared/email.ts';
 import type { Prompt } from '../../shared/prompt.ts';
@@ -71,11 +72,11 @@ function boxesOf(emails: EmailSummary[], open: Set<number>, full: Map<number, Em
   });
 }
 
-/** The address of the thread in the box of the step it stands in now: a move takes it to another, and the reader stays with it, on the getting-started path as well. */
+/** The address of the thread in the box of the step it stands in now, on the getting-started path: there a move takes it to another box, and the reader stays with it, to reply to it. */
 const threadNow = async (threadId: number, emailId: number): Promise<string> => {
   const { status } = await readEmail(emailId);
   const box = BOXES_ON_SCREEN.find((b) => b.id === status) ?? BOXES_ON_SCREEN[0]!;
-  return `#/${box.path}/${threadId}${route().query.has('welcome') ? '?welcome' : ''}`;
+  return `#/${box.path}/${threadId}?welcome`;
 };
 
 /** Goes to an address, or shows the page again when it is the one already shown, which an address that does not change would not do. */
@@ -84,17 +85,23 @@ export const showAt = (href: string): void => {
   else location.hash = href;
 };
 
-/** Shows the thread as it is now, in the box of its step: a reply moves no thread, so the address may be the one already shown. */
+/** Follows the thread to the box of its step, on the getting-started path. */
 const showThreadNow = async (threadId: number, emailId: number): Promise<void> => showAt(await threadNow(threadId, emailId));
+
+/** What follows what a member does to a thread, which the list it is read from says: once they moved it with a button of its top, and once they replied or kept a draft. */
+export interface After {
+  moved: () => void;
+  replied: () => void;
+}
 
 /** What a thread to sort says on the getting-started path, where no reply area says what to do first. */
 const firstWords = (status: string): Child => route().query.has('welcome') && !replyableAt(status) && Block(Notice('info', t('welcome.sortIt')));
 
 /**
  * The emails unfolded are those named, else the latest. The reply area answers the latest email received, whatever is unfolded.
- * `after` is what follows a decision or a reply, where the thread is not read in a box: there, the reader follows it to the box of its step.
+ * `after` is what follows a move or a reply; on the getting-started path, a move is followed: the first email is sorted, then replied to.
  */
-export async function threadDetail(threadId: number, opened: number[] | null, prompts: Prompt[], hrefOf: (opened: number[]) => string, after?: () => void): Promise<Child> {
+export async function threadDetail(threadId: number, opened: number[] | null, prompts: Prompt[], hrefOf: (opened: number[]) => string, after: After): Promise<Child> {
   const emails = await readThread(threadId);
   const latestSummary = emails[emails.length - 1];
   if (!latestSummary) return null;
@@ -105,10 +112,7 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const loaded = await Promise.all([...new Set([answeringSummary.id, ...open])].map((id) => readEmail(id)));
   const full = new Map(loaded.map((e) => [e.id, e] as const));
   const answering = full.get(answeringSummary.id)!;
-  const done: Done = (message) => {
-    toast(message);
-    if (after) after();
-    else void showThreadNow(threadId, latestSummary.id);
-  };
-  return Reading({ ...threadTop(emails[0]!.subject, answering, done), dock: dockOf(answering, prompts, done) }, firstWords(answering.status), boxesOf(emails, open, full, answering.id, hrefOf));
+  const then = (what: () => void): Done => (message) => (toast(message), what());
+  const moved = then(route().query.has('welcome') ? () => void showThreadNow(threadId, latestSummary.id) : after.moved);
+  return Reading({ ...threadTop(emails[0]!.subject, answering, moved), dock: dockOf(answering, prompts, then(after.replied)) }, firstWords(answering.status), boxesOf(emails, open, full, answering.id, hrefOf));
 }
