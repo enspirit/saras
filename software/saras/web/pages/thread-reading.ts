@@ -47,9 +47,12 @@ interface Shown {
   at: (opened: number[], answered: number) => string;
 }
 
-/** Reply, on an email received, where a reply is written: the reply area answers that email then, and the button of the one it answers is pressed. */
+/** Whether a Reply button was just clicked: the thread shown next puts the member in the editor, once. */
+let replyAsked = false;
+
+/** Reply, on an email received, where a reply is written: the reply area answers that email then, with the member in its editor, and the button of the one it answers is pressed. */
 const replyTo = (e: EmailSummary, { open, answered, at }: Shown): ThreadMessageAction | undefined =>
-  e.sent || !replyableAt(e.status) ? undefined : { icon: 'reply', label: t('reading.reply'), pressed: e.id === answered.id, onClick: () => showAt(at([...open], e.id)) };
+  e.sent || !replyableAt(e.status) ? undefined : { icon: 'reply', label: t('reading.reply'), pressed: e.id === answered.id, onClick: () => ((replyAsked = true), showAt(at([...open], e.id))) };
 
 /** The row of an email: a click on a folded one opens it alone, a click on the open one folds it. */
 function rowOf(e: EmailSummary, shown: Shown): ThreadMessageRow {
@@ -146,6 +149,7 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const shown = await shownOf(emails, opened, hrefOf);
   const then = (what: () => void): Done => (message) => (toast(message), what());
   const moved = then(route().query.has('welcome') ? () => void showThreadNow(threadId, last.id) : after.moved);
-  const dock = dockOf(shown.answered, prompts, then(after.replied), answeringEarlier(shown));
+  const dock = dockOf(shown.answered, prompts, then(after.replied), { above: answeringEarlier(shown), focused: replyAsked });
+  replyAsked = false;
   return Reading({ ...threadTop(emails[0]!.subject, shown.latest, moved), dock }, firstWords(shown.latest.status), sheetOf(emails, shown));
 }

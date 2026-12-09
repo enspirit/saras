@@ -11,6 +11,7 @@ import { ActionButton } from './actions.ts';
 import { movesOf, nameOfStep, replyableAt } from './marks.ts';
 import { called } from './people.ts';
 import { replyArea } from './replying.ts';
+import type { ReplyOpening } from './replying.ts';
 import { me } from '../session.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Prose, RichText, Text } from '../ui/atoms/text.ts';
@@ -64,7 +65,7 @@ export function originalOf(email: EmailWithItsReply): Child {
 /** The draft kept for an email, where no reply area opens on it: in a step no reply is written from, or under an email that is not the one answered. */
 export const draftUnder = (email: EmailWithItsReply, inReplyArea: boolean): Child => (!inReplyArea && email.reply?.mode === 'draft' ? replyPanel(email.reply) : undefined);
 
-/** The reply area of an email, where the workflow says a reply can be written from the step it stands in, and nowhere else; `above` is said first in it. */
-export function dockOf(email: EmailWithItsReply, prompts: Prompt[], done: Done, above?: Child): Child {
-  return replyableAt(email.status) ? replyArea(email, prompts, done, above) : undefined;
+/** The reply area of an email, where the workflow says a reply can be written from the step it stands in, and nowhere else; `opening` says how it opens. */
+export function dockOf(email: EmailWithItsReply, prompts: Prompt[], done: Done, opening: ReplyOpening = {}): Child {
+  return replyableAt(email.status) ? replyArea(email, prompts, done, opening) : undefined;
 }

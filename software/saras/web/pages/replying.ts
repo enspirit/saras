@@ -73,8 +73,11 @@ function recipients(reply: ReplyInProgress): Child {
   return [reply.to.element, reply.cc.element, recipientsAll.cc.length > 0 && CheckField(t('composer.replyAll'), replyAll)];
 }
 
-/** The reply area, docked under the email. It opens on the draft kept for the email, else on the proposal prepared for it, when there is one; `above` is said before its own notices. */
-export function replyArea(email: EmailWithItsReply, prompts: Prompt[], done: Done, above?: Child): HTMLElement {
+/** How the reply area opens: what is said in it before its own notices, and whether the member is put in its editor, as after a click on Reply. */
+export interface ReplyOpening { above?: Child; focused?: boolean; }
+
+/** The reply area, docked under the email. It opens on the draft kept for the email, else on the proposal prepared for it, when there is one. */
+export function replyArea(email: EmailWithItsReply, prompts: Prompt[], done: Done, { above, focused = false }: ReplyOpening = {}): HTMLElement {
   const reply = startReply(email);
   const dock = ReplyDock({
     label: t('composer.title'),
@@ -88,5 +91,7 @@ export function replyArea(email: EmailWithItsReply, prompts: Prompt[], done: Don
   if (draft) resumeDraft(reply, draft);
   else if (email.proposal) showProposal(reply, email.proposal, null);
   else syncReply(reply);
+  // Once the area is on the page: an editor that is not shown yet takes no focus.
+  if (focused) requestAnimationFrame(() => reply.editor.focus());
   return dock;
 }

@@ -240,7 +240,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 
 - The navigation shows the five boxes and how many threads each holds: a thread is a conversation, and it stands in one box as a whole.
 - A list row is a thread: its title and who began it, the date and the first line of its newest email, the number of emails in the conversation when there are several, the mark Draft, its values for the organisation's own attributes (US-95), and the shared mailbox it came from.
-- Opening a thread shows the emails exchanged in it, the oldest first, those my mailbox sent marked as sent, and the reply area of the newest email received. **Reply**, on another email received, makes the reply area answer that one: it says which, and offers to answer the latest instead ([decision 0051](decisions/0051-the-emails-of-a-thread-are-the-rows-of-one-sheet.md)). A reply I send appears in the thread at once, and the reply area is empty again.
+- Opening a thread shows the emails exchanged in it, the oldest first, those my mailbox sent marked as sent, and the reply area of the newest email received. **Reply**, on another email received, makes the reply area answer that one and puts me in its editor: it says which, and offers to answer the latest instead ([decision 0051](decisions/0051-the-emails-of-a-thread-are-the-rows-of-one-sheet.md)). A reply I send appears in the thread at once, and the reply area is empty again.
 - On a large screen the list and the open email sit side by side; on a small one they alternate, with a Back link.
 - An empty box says so and, for **To sort**, how to get emails.
 
