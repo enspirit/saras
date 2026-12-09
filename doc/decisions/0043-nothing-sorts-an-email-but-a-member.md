@@ -24,6 +24,7 @@ With threads ([0041](0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.m
 
 - Migration `0017-emails-belong-to-a-thread` drops `attributes.decided_by`, `attributes.elo` and `organizations.skip_automated`, with the rules they held: they are not kept anywhere. Values that rules gave stay, as values.
 - Gone: CheckRule, TryRule, ReadRuleWritingSkill, SortAgainByRule, SetAsideAutomatedFirst and their routes; `TRIAGE_SKIP_AUTOMATED`, which is ignored where it is still set; `decidedBy` and `elo`, which are not read where an interface loaded before this version still sends them.
+- The few headers that tell automated mail (`List-Unsubscribe`, `List-Id`, `Auto-Submitted`, `Precedence`) are still kept of each email fetched, though nothing reads them: a rule that comes back can then tell the mail already fetched. They go with the email, and are no part of what is sent to the AI.
 - Every email fetched is to sort, automated mail included: the box *To sort* of a busy mailbox is longer, and a selection is how it is emptied.
 - No proposal is written for mail nobody sorted, so automated mail still does not reach the AI ([0041](0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md)).
 - The demo and the Background of the operations suite give their values and their moves by hand, through the API.

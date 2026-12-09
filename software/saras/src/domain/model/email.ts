@@ -77,10 +77,9 @@ export interface EmailRow {
   thread_ref: number;
   /** Where its thread stands: not a column of `emails`, but of `threads`, which the queries of an email join (state/emails.ts). */
   status: EmailStatus;
-  suggested_prompt_id: number | null;
   /** The values its thread has for the organisation's own attributes, by the key of each: a column of `threads`, as where it stands. */
   attributes_json: string;
-  /** The few headers that tell automated mail, as fetched; '{}' for an email fetched before they were kept, or sent from saras. */
+  /** The few headers that tell automated mail, as fetched; '{}' for an email fetched before they were kept, or sent from saras. Kept for the rules to come: nothing reads them now (decision 0043). */
   headers_json: string;
   created_at: Date;
 }
