@@ -3,9 +3,10 @@ agent: Member
 entry: GET /api/threads
 description: >-
   Tells a member the threads of a box, or of every box, as searched: each by
-  its title and who began it, from its first email, the text of its newest,
-  received or sent, whether that one is ours, and the attributes of the
-  newest it received, with how many threads each box holds. A thread is dated
+  its title, who began it and when, from its first email, the text of its
+  newest, received or sent, who wrote that one, when, and whether it is ours,
+  the attributes of the newest it received and whether the AI wrote a
+  proposal for that one, with how many threads each box holds. A thread is dated
   from the last email somebody else wrote in it, and the most recent comes
   first: an answer of ours leaves its thread where it was.
 input: EmailsAsked
@@ -28,6 +29,12 @@ ReqPost:
       all(output.threads, t ~> old.email(t.emailId).status == t.status)
   - (+) each thread counts the emails it holds, those the mailbox sent too: >-
       all(output.threads, t ~> t.messages == count(filter(old.db.emails, e ~> e.thread_ref == t.id)))
+  - (x) a thread began before its newest email was written, or then, and nobody else wrote in it after that one: >-
+      all(output.threads, t ~> t.started <= t.lastDate && t.date <= t.lastDate)
+  - (x) the newest email of a thread is the last somebody else wrote in it, unless it is ours: >-
+      all(output.threads, t ~> t.lastIsOurs || t.date == t.lastDate)
+  - (+) a thread says the AI wrote a proposal when one is kept for the newest email it received: >-
+      all(output.threads, t ~> t.proposed == any(old.db.proposals, d ~> d.email_id == t.emailId))
   - ( ) a thread is dated from the newest of its emails that is not ours, and from its newest when all are
   - ( ) an email is ours when the mailbox sent it, or when it is written from the address of a mailbox connected in the organisation
   - ( ) only the threads of mailboxes the requester may use are told and counted
@@ -59,6 +66,14 @@ examples:
           && withId(output.threads, 1001).date > withId(output.threads, 1016).date
           && withId(output.threads, 1016).date > withId(output.threads, 1014).date
       - no other thread ends with an email of ours: count(filter(output.threads, t ~> t.lastIsOurs)) == 1
+      - the AI wrote for none, nobody having asked it to: all(output.threads, t ~> !t.proposed)
+      - the thread of the payment began with the payment, and its last word is the question, of who asked it: >-
+          let payment = withId(output.threads, 1001)
+          in payment.started == old.email(1001).date && payment.lastDate == old.email(1018).date
+          && payment.lastFromAddr == old.email(1018).fromAddr && payment.started < payment.lastDate
+      - the thread replied in began with the email answered, and its last word is the reply, written after it from the mailbox: >-
+          let replied = withId(output.threads, 1016)
+          in replied.started == old.email(1017).date && replied.lastDate > replied.date && replied.lastFromAddr == replied.mailbox
 
   - when: a member asks for the threads to reply
     given: test/base, as member

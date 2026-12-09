@@ -8,7 +8,6 @@ import { Checkbox, Input } from '../ui/atoms/input.ts';
 import { AiHelp } from '../ui/molecules/ai-help.ts';
 import { AiNote } from '../ui/molecules/ai-note.ts';
 import { Caution } from '../ui/molecules/caution.ts';
-import { EmailListItem } from '../ui/molecules/email-list-item.ts';
 import { CheckField } from '../ui/molecules/field.ts';
 import { PromptPick } from '../ui/molecules/prompt-pick.ts';
 import { ReasonField } from '../ui/molecules/reason-field.ts';
@@ -64,6 +63,3 @@ export const sampleDock = (): HTMLElement => {
     actions: [Button(t('composer.send'), { variant: 'primary', icon: 'send' }), Button(t('composer.saveDraft')), Caution(t('composer.toComplete', { count: 1 }))],
   });
 };
-
-export const sampleEmail = (over = {}) =>
-  EmailListItem({ from: 'Claire Martin', date: '09:30', subject: t('styleguide.sample.subject'), snippet: t('styleguide.sample.snippet'), ...over });

@@ -1,0 +1,107 @@
+// One conversation, said the same way as a line of a list and as a card of a kanban: who it is with
+// and where it stands between them and us, in words; its title; its last email, by who wrote it and
+// how it starts; its values; then, under a line, when it began and when that last email was received
+// or sent, the shared mailbox it is in where that tells it apart, and how many emails it holds.
+import { Icon } from '../atoms/icon.ts';
+import { ThreadState } from '../atoms/thread-state.ts';
+import type { ThreadStateIs } from '../atoms/thread-state.ts';
+import { cx, h } from '../dom.ts';
+import type { Child } from '../dom.ts';
+
+export interface ThreadCardEntry {
+  /** Who the conversation is with, and its title. */
+  party: string;
+  title: string;
+  /** Where it stands: who wrote last, or what is being written, by a member or by the AI; and that in words. */
+  state: { is: ThreadStateIs; label: string };
+  /** Its last email: who wrote it, as said before its text, and how it starts. */
+  last: { from: string; snippet: string };
+  /** Chips: the values of the conversation. */
+  tags?: Child[];
+  /** When it began, unless it holds one email, and when its last email was written, both said short; whether that one was sent, by us, or received; and all of it in a sentence, where the pointer rests. */
+  dates: { started?: string; last: string; sent: boolean; title: string };
+  /** How many emails it holds, in words. */
+  count: string;
+  /** Short name of the shared mailbox it arrived in, with its full address as a tooltip: said only where there are several to tell apart. */
+  shared?: { label: string; title: string };
+  current?: boolean;
+  /** As a card of a kanban, raised on its column; a line of a list otherwise. */
+  raised?: boolean;
+  onClick?: () => void;
+  /** Words searched: marked where the names, the title and the snippet hold them. */
+  marks?: string[];
+  /** When the card can be dragged to another column: told when the drag starts and ends. */
+  drag?: { onStart: (card: HTMLElement) => void; onEnd: () => void };
+}
+
+/** A box before a conversation, to act on several at once. `shown`: always, rather than when hovered (once any is ticked). */
+export interface ThreadTick {
+  checked: boolean;
+  label: string;
+  shown: boolean;
+  /** `range`: the shift key was held, to tick every conversation since the last one ticked. */
+  onToggle: (range: boolean) => void;
+}
+
+const escaped = (word: string): string => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** A text with the words searched marked in it, whatever their case. */
+function marked(text: string, words: string[] = []): Child {
+  if (!words.length) return text;
+  const pattern = new RegExp(`(${words.map(escaped).join('|')})`, 'gi');
+  return text.split(pattern).map((part, index) => (index % 2 ? h('mark', { class: 'thread-card__mark' }, part) : part));
+}
+
+/** When it began, an arrow, then when its last email was written, after an envelope when it was received and an arrow of sending when it was sent. A conversation of one email says that one alone. */
+const DatesOf = ({ started, last, sent, title }: ThreadCardEntry['dates']): HTMLElement =>
+  h('span', { class: 'thread-card__dates', role: 'img', title, 'aria-label': title },
+    started && [started, Icon('arrow-right', { size: 'small' })],
+    Icon(sent ? 'send' : 'mail', { size: 'small' }),
+    last,
+  );
+
+/** Under a line: its dates to the left; to the right the shared mailbox, where it is said, then how many emails. */
+const FootOf = ({ dates, shared, count }: ThreadCardEntry): HTMLElement =>
+  h('span', { class: 'thread-card__foot' },
+    DatesOf(dates),
+    h('span', { class: 'thread-card__aside' },
+      shared && h('span', { class: 'thread-card__shared', title: shared.title }, Icon('users', { size: 'small' }), shared.label),
+      h('span', { class: 'thread-card__count' }, count),
+    ),
+  );
+
+export function ThreadCard(entry: ThreadCardEntry): HTMLButtonElement {
+  const { party, title, state, last, tags = [], current, raised, onClick, marks, drag } = entry;
+  const chips = tags.flat(Infinity as 1).filter(Boolean);
+  const card = h('button', { class: cx('thread-card', raised && 'thread-card--raised'), type: 'button', 'aria-current': current ? 'true' : null, onclick: onClick, draggable: drag ? 'true' : null },
+    h('span', { class: 'thread-card__head' }, h('span', { class: 'thread-card__party' }, marked(party, marks)), ThreadState(state.label, state.is)),
+    h('span', { class: 'thread-card__title' }, marked(title, marks)),
+    h('span', { class: 'thread-card__last' }, h('span', { class: 'thread-card__who' }, marked(last.from, marks)), ' ', marked(last.snippet, marks)),
+    chips.length > 0 && h('span', { class: 'thread-card__tags' }, chips),
+    FootOf(entry),
+  );
+  return drag ? draggable(card, title, drag) : card;
+}
+
+/** A conversation of a list that can be ticked: its box, then the conversation itself. */
+export function TickableThreadCard(entry: ThreadCardEntry, tick: ThreadTick): HTMLDivElement {
+  const box = h('input', { class: 'checkbox thread-card__tick', type: 'checkbox', checked: tick.checked, 'aria-label': tick.label });
+  box.addEventListener('click', (event) => tick.onToggle(event.shiftKey));
+  const state = tick.checked ? 'thread-card-row thread-card-row--ticked' : tick.shown ? 'thread-card-row thread-card-row--ticking' : 'thread-card-row';
+  return h('div', { class: state }, box, ThreadCard(entry));
+}
+
+/** Lets a card be dragged: it fades while it is, and says when the drag starts and ends. */
+function draggable(card: HTMLButtonElement, title: string, drag: NonNullable<ThreadCardEntry['drag']>): HTMLButtonElement {
+  card.addEventListener('dragstart', (event) => {
+    event.dataTransfer?.setData('text/plain', title);
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+    card.classList.add('thread-card--dragged');
+    drag.onStart(card);
+  });
+  card.addEventListener('dragend', () => {
+    card.classList.remove('thread-card--dragged');
+    drag.onEnd();
+  });
+  return card;
+}

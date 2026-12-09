@@ -14,7 +14,7 @@ export const fmtDate = (iso: string): string => {
 /** Day and time, short: for the head of an email or of a reply. */
 export const fmtWhen = (iso: string): string => {
   const d = asDate(iso);
-  return d.toDateString() === new Date().toDateString() ? fmtDate(iso) : d.toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString() ? fmtDate(iso) : d.toLocaleString(locale(), { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric', hour: '2-digit', minute: '2-digit' });
 };
 
 export const fmtFull = (iso: string): string => asDate(iso).toLocaleString(locale(), { dateStyle: 'full', timeStyle: 'short' });

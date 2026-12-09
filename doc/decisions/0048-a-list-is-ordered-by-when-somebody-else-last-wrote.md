@@ -14,12 +14,12 @@ A thread was dated by its newest email, the replies the mailbox sent among them 
 
 - **Ours is what the mailbox sent, and nothing else.** Rejected: a copy to oneself, or a colleague answering from their own connected mailbox, is the organisation speaking, and would take the thread to the top as a customer's email does.
 - **Order by the newest email, and only mark ours.** Rejected: it is what was, and the list still moves when one answers.
-- **Keep both dates on the line.** Rejected: one date is shown and sorted by; the dates of each email are in the thread.
+- **Keep both dates on the line.** Rejected then: one date is shown and sorted by; the dates of each email are in the thread. [Decision 0049](0049-a-thread-is-one-card-in-a-list-and-on-a-kanban.md) has since put on the card when the thread began and when its last email was written.
 
 ## Consequences
 
 - Answering a thread leaves it where it was in its list; when the other side writes again, it comes first.
-- The date on a line is the one of the last email from somebody else, though the text is of the newest email, which may be ours and later.
+- The date of a thread is the one of the last email from somebody else, though its text is of the newest email, which may be ours and later. What a line shows of it has changed since: [decision 0049](0049-a-thread-is-one-card-in-a-list-and-on-a-kanban.md).
 - Whether an email is ours is read from the mailboxes connected now: connecting or removing one changes what past emails are. Nothing is kept of it.
 - In the thread itself, an email is still marked as sent when the mailbox sent it: one received from a colleague's address is ours in the list, and shown as received where it is read.
 - Which email a reply answers, and which a proposal is written for, do not change: the newest the mailbox received.

@@ -1,7 +1,10 @@
 // The organisms: the large regions of a screen, with sample content.
 
 import { t } from '../i18n.ts';
-import { sampleDock, sampleEmail, sampleHeader } from './samples.ts';
+import { sampleDock, sampleHeader } from './samples.ts';
+import { sampleThread } from './threads.ts';
+import type { ThreadStateIs } from '../ui/atoms/thread-state.ts';
+import type { ThreadCardEntry } from '../ui/molecules/thread-card.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Input } from '../ui/atoms/input.ts';
@@ -13,7 +16,6 @@ import { Card } from '../ui/molecules/card.ts';
 import { EmptyState } from '../ui/molecules/empty-state.ts';
 import { Block, Field } from '../ui/molecules/field.ts';
 import { Form } from '../ui/molecules/form.ts';
-import { KanbanCard } from '../ui/molecules/kanban-card.ts';
 import { Message } from '../ui/molecules/message.ts';
 import { Panel } from '../ui/molecules/panel.ts';
 import { AuthPanel } from '../ui/organisms/auth-panel.ts';
@@ -26,7 +28,7 @@ const mailboxCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.mailbox') },
     MailboxView({
       title: t('box.todo.label'), count: 2, meta: t('mailbox.fetchedAt', { time: '08:13' }), action: Button(t('mailbox.refresh'), { variant: 'ghost', icon: 'refresh-cw', iconOnly: true }),
-      items: [sampleEmail({ current: true }), sampleEmail({ from: 'Marc Dubois', subject: t('styleguide.sample.subject3') })],
+      items: [sampleThread('theirs', { current: true }), sampleThread('ai', { party: 'Sophie Leroy', title: t('styleguide.sample.subject2') }), sampleThread('ours', { party: 'Marc Dubois', title: t('styleguide.sample.subject3') })],
       empty: EmptyState(t('box.todo.empty'), { icon: 'mail' }), idle: EmptyState(t('mailbox.select'), { icon: 'mail' }), backHref: '#', backLabel: t('mailbox.back'),
       detail: Reading({ header: sampleHeader(), dock: sampleDock() },
         Message(Prose(t('styleguide.sample.body'))),
@@ -35,15 +37,15 @@ const mailboxCard = (): HTMLDivElement =>
     }),
   );
 
-/** A board seen as a kanban: a few cards in its columns, one of them empty, one with more to show. */
+/** A board seen as a kanban: a few cards in its columns, in each state a conversation may stand in, one column empty, one with more to show. */
 const kanbanCard = (): HTMLDivElement => {
-  const card = (from: string, date: string, subject: string, tags: Child[] = []) => KanbanCard({ from, date, subject, snippet: t('styleguide.sample.snippet'), tags });
+  const card = (party: string, title: string, is: ThreadStateIs, over: Partial<ThreadCardEntry> = {}) => sampleThread(is, { party, title, raised: true, ...over });
   return Card({ title: t('styleguide.kanban') },
     KanbanView({
       title: t('styleguide.sample.board'), count: 4, action: Button(t('boards.edit'), { variant: 'ghost', icon: 'pencil', iconOnly: true }),
       columns: [
-        KanbanColumn({ title: t('box.todo.label'), count: 23, empty: t('boards.columnEmpty'), cards: [card('Claire Martin', '09:30', t('styleguide.sample.subject'), [ValueChip(t('attributes.color.red'), { color: 'red', small: true })]), card('Marc Dubois', '3 Dec', t('styleguide.sample.subject2'))], more: Button(t('boards.showMore', { count: 20 }), { variant: 'ghost', size: 'small', block: true }) }),
-        KanbanColumn({ title: t('box.sent.label'), count: 1, empty: t('boards.columnEmpty'), cards: [card('Paul Lambert', '2 Dec', t('styleguide.sample.subject3'), [Badge(t('mailbox.draft'), 'neutral')])] }),
+        KanbanColumn({ title: t('box.todo.label'), count: 23, empty: t('boards.columnEmpty'), cards: [card('Claire Martin', t('styleguide.sample.subject'), 'theirs', { tags: [ValueChip(t('attributes.color.red'), { color: 'red', small: true })] }), card('Sophie Leroy', t('styleguide.sample.subject2'), 'ai', { shared: { label: 'contact', title: 'contact@client.example' } }), card('Paul Lambert', t('styleguide.sample.subject2'), 'draft')], more: Button(t('boards.showMore', { count: 20 }), { variant: 'ghost', size: 'small', block: true }) }),
+        KanbanColumn({ title: t('box.sent.label'), count: 1, empty: t('boards.columnEmpty'), cards: [card('Marc Dubois', t('styleguide.sample.subject3'), 'ours')] }),
         KanbanColumn({ title: t('box.none.label'), count: 0, empty: t('boards.columnEmpty'), cards: [] }),
         KanbanColumn({ title: t('box.ignored.label'), count: 0, empty: t('boards.columnEmpty'), cards: [] }),
       ],

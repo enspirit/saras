@@ -85,7 +85,7 @@ Requests that work well name the tier and where the result should show:
 
 - "List the semantic colour tokens whose contrast on `--color-surface` and on `--color-bg` is under WCAG AA, in light and in dark, for the three brands, and propose new mixes in `tokens.css`."
 - "Give `Badge` a quieter variant: the function, the sheet, an example in the style guide, and its line in `doc/4-design.md`."
-- "The rows of the email list are too tall on a phone. Change `email-list-item.css` only, with tokens that exist."
+- "The cards of the list of conversations are too tall on a phone. Change `thread-card.css` only, with tokens that exist."
 - "Make a brand for a law firm in `brands/mine`: dark green, a serif for headings, square corners. Then tell me which components lose contrast with it."
 
 The rules that will stop a change are few. A test holds each of them and says what is wrong, but for the fourth, which the browser enforces by refusing the style:

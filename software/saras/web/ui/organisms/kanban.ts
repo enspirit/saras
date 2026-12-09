@@ -13,7 +13,7 @@ export interface KanbanColumnOptions {
   title: string;
   /** How many emails stand in this column. */
   count: number;
-  /** KanbanCard nodes. */
+  /** ThreadCard nodes, raised. */
   cards: Node[];
   /** What the column says when it holds no email. */
   empty: string;

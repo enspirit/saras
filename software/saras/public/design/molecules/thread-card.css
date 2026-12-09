@@ -1,0 +1,63 @@
+/* ---- Thread card: one conversation, the same as a line of a list and as a card of a kanban ----
+   Who and where it stands; its title; its last email; its values; then, under a line, its dates and its count. */
+.thread-card {
+  display: grid; gap: 2px; width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-bottom: var(--border-width) solid var(--color-line);
+  background: none;
+  color: inherit; font: inherit; text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+}
+.thread-card:hover { background: var(--color-hover); }
+/* The conversation that is open: the accent is its own, which is why no state wears it. */
+.thread-card[aria-current="true"] { background: var(--color-accent-soft); }
+.thread-card[aria-current="true"] .thread-card__party { color: var(--color-accent); }
+
+/* Who it is with, then where it stands, to the right; under the name where the card is narrow. */
+.thread-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
+.thread-card__party { flex: 1 1 9em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--weight-strong); }
+.thread-card__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); font-weight: var(--weight-medium); }
+
+/* Its last email, as a line of dialogue: who wrote it, then how it starts. */
+.thread-card__last { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: var(--text-sm); color: var(--color-text-muted); }
+.thread-card__who { font-weight: var(--weight-strong); color: var(--color-text); }
+.thread-card__tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); min-width: 0; margin-top: var(--space-1); }
+
+/* Under a line: when it began and when its last email was written, to the left; the shared mailbox and the count, to the right. */
+.thread-card__foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-width: 0;
+  margin-top: var(--space-2); padding-top: var(--space-2);
+  border-top: var(--border-width) solid var(--color-line);
+  font-size: var(--text-xs); color: var(--color-text-muted); font-variant-numeric: tabular-nums;
+}
+.thread-card__dates, .thread-card__shared { display: inline-flex; align-items: center; gap: var(--space-1); }
+.thread-card__aside { display: inline-flex; align-items: center; gap: var(--space-3); margin-left: auto; }
+.thread-card__mark { padding: 0 1px; border-radius: 2px; background: var(--color-warn-soft); color: inherit; }
+
+/* ---- As a card of a kanban: raised on its column. Its ground and blur are tokens (--color-kanban-card, --kanban-blur): plain today, glass later. ---- */
+.thread-card--raised {
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-line); border-radius: var(--radius-md);
+  background: var(--color-kanban-card);
+  -webkit-backdrop-filter: var(--kanban-blur); backdrop-filter: var(--kanban-blur);
+  box-shadow: var(--shadow-1);
+}
+.thread-card--raised:hover { border-color: var(--color-border); background: var(--color-kanban-card); box-shadow: var(--shadow-2); }
+.thread-card--raised:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+.thread-card[draggable="true"] { cursor: grab; }
+.thread-card--dragged { opacity: 0.4; }
+
+/* ---- A conversation that can be ticked: its box, shown on hover and once any is ticked ---- */
+.thread-card-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; border-bottom: var(--border-width) solid var(--color-line); }
+.thread-card-row > .thread-card { border-bottom: 0; padding-left: var(--space-2); }
+/* The row is one thing to the pointer: its box and its conversation turn grey together. */
+.thread-card-row { transition: background-color var(--duration-fast) var(--ease); }
+.thread-card-row:hover { background: var(--color-hover); }
+.thread-card-row > .thread-card:hover, .thread-card-row > .thread-card[aria-current="true"] { background: transparent; }
+.thread-card-row > .thread-card__tick { margin: calc(var(--space-3) + 2px) 0 0 var(--space-4); opacity: 0; }
+.thread-card-row:hover > .thread-card__tick, .thread-card-row > .thread-card__tick:focus-visible,
+.thread-card-row--ticking > .thread-card__tick, .thread-card-row--ticked > .thread-card__tick { opacity: 1; }
+.thread-card-row--ticked { background: color-mix(in srgb, var(--color-accent-soft) 60%, var(--color-surface)); }
+.thread-card-row:has(> .thread-card[aria-current="true"]) { background: var(--color-accent-soft); }

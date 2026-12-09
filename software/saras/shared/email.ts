@@ -72,8 +72,16 @@ export interface ThreadSummary extends Omit<EmailSummary, 'id' | 'sent'> {
   id: number;
   emailId: number;
   messages: number;
+  /** When it began: the date of its first email. */
+  started: string;
+  /** Who wrote its newest email, the one its `snippet` is of, and when. */
+  lastFromName: string;
+  lastFromAddr: string;
+  lastDate: string;
   /** Whether its newest email is ours: sent by the mailbox, or written from the address of a mailbox connected in the organisation. */
   lastIsOurs: boolean;
+  /** Whether the AI wrote a proposal for the newest email it received, the one `replyMode` is of. */
+  proposed: boolean;
 }
 
 /** The threads of a box, or of every box, most recent first, with how many threads each box holds. */

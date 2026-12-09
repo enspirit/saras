@@ -13,7 +13,7 @@ export interface MailboxOptions {
   action?: Child;
   /** Under the head, and staying with it as the list scrolls: a search field, what is ticked. */
   tools?: Child;
-  /** EmailListItem nodes, or a Slot of them. */
+  /** ThreadCard nodes, or a Slot of them. */
   items: Node[];
   /** Shown in the list when it has no item (an EmptyState). */
   empty: Child;

@@ -1,6 +1,7 @@
 // A list of threads is ordered by when somebody else last wrote in each, and a thread says whether
 // its newest email is ours: sent by the mailbox, or written from the address of a connected mailbox.
-// An answer of ours leaves its thread where it was in the list (decision 0048).
+// An answer of ours leaves its thread where it was in the list (decision 0048), and the thread says who
+// wrote that answer and when, as it says when it began (decision 0049).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createClient, signUp } from '../support/client.ts';
@@ -9,7 +10,7 @@ import { connectInbox } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
 
-interface Line { id: number; subject: string; snippet: string; date: string; lastIsOurs: boolean }
+interface Line { id: number; subject: string; snippet: string; date: string; started: string; lastFromName: string; lastFromAddr: string; lastDate: string; lastIsOurs: boolean }
 
 const soon = (minutes: number): string => new Date(Date.now() + minutes * 60_000).toUTCString();
 
@@ -43,6 +44,7 @@ test('an answer of ours leaves its thread where it was in the list, and is told 
     const answered = await quote(me);
     assert.deepEqual([answered.lastIsOurs, answered.date, answered.snippet], [true, thread.date, 'Voici notre offre.'], 'it tells our answer, and is dated from the email answered');
     assert.deepEqual(await order(me), before, 'answering moved it neither up nor down');
+    assert.deepEqual([answered.started, answered.lastFromName, answered.lastFromAddr, answered.lastDate > answered.date], [thread.started, 'Moi Test', 'me@corp.example', true], 'it began when it did, and says who wrote last, and when');
   } finally {
     await stack.stop();
   }

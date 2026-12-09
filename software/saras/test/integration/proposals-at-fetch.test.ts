@@ -21,6 +21,9 @@ interface Listed {
   subject: string;
   replyMode: string | null;
 }
+/** The threads of every box: each by its title, and whether the AI wrote a proposal for the newest email it received. */
+const proposed = async (as: ApiClient): Promise<Record<string, boolean>> =>
+  Object.fromEntries(((await as('GET', '/threads?box=all')).body.threads as { subject: string; proposed: boolean }[]).map((t) => [t.subject, t.proposed]));
 const box = async (as: ApiClient, name: string): Promise<Listed[]> => (await as('GET', `/emails?box=${name}`)).body.emails;
 /** Every request the language model got: it is asked to write, and nothing else. */
 const proposals = () => stack.llmRequests;
@@ -48,6 +51,7 @@ test('by default nothing is written at fetch: proposals are on demand', async ()
   assert.equal(todo.length, 3);
   assert.equal(proposals().length, 0);
   assert.equal((await alice('GET', `/emails/${todo[0]!.id}`)).body.proposal, null);
+  assert.ok(Object.values(await proposed(alice)).every((said) => !said), 'no thread says the AI wrote for it');
 });
 
 test('"fetch" prepares a proposal for each email to reply to, to review in the application', async () => {
@@ -69,6 +73,12 @@ test('"fetch" prepares a proposal for each email to reply to, to review in the a
   assert.equal(proposals().length, 3);
   assert.deepEqual([stack.draftsFolder().length, stack.outbox.length], [0, 0], 'nothing is filed in the mailbox, nothing is sent');
   assert.ok(todo.every((e) => e.replyMode === null), 'a proposal is not a reply, nor a draft');
+});
+
+test('a thread says that the AI wrote a proposal for it, and only the threads it wrote for', async () => {
+  const said = await proposed(alice);
+  assert.deepEqual(Object.keys(said).filter((subject) => said[subject]).sort(), REQUESTS);
+  assert.equal(said['Les 10 actus de la semaine'], false, 'the newsletter, which is to sort, has none');
 });
 
 test('what stays to sort never reaches the LLM, and what does is sent under the zero-retention clause', () => {

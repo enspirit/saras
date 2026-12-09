@@ -8,19 +8,18 @@ import type { Mailbox } from '../../shared/mailbox.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
-import { fmtDate, fmtWhen } from '../i18n/dates.ts';
+import { fmtWhen } from '../i18n/dates.ts';
 import { showPage } from '../navigation.ts';
 import { messageOf, toast } from './actions.ts';
 import { boardControls, boardHref, threadHref } from './board.ts';
 import type { Open } from './board.ts';
 import { BOXES_ON_SCREEN } from './boxes.ts';
 import { fetchButton, lastFetchOf } from './email-list-parts.ts';
-import { valuesOf } from './emails.ts';
+import { entryOfThread } from './thread-entry.ts';
 import { showAt, threadDetail } from './thread-reading.ts';
 import { shell } from './shell.ts';
-import { Badge } from '../ui/atoms/badge.ts';
 import { Button } from '../ui/atoms/button.ts';
-import { KanbanCard } from '../ui/molecules/kanban-card.ts';
+import { ThreadCard } from '../ui/molecules/thread-card.ts';
 import { KanbanColumn, KanbanView } from '../ui/organisms/kanban.ts';
 
 /** How many cards a column shows before the way to show more. */
@@ -31,6 +30,8 @@ const REFRESH_MS = 60_000;
 /** The kanban on screen: its board, the card being dragged, and whether a thread is open over it. */
 interface OnScreen {
   boardId: number;
+  /** The mailboxes the member sees: a card names its shared mailbox when there are several. */
+  mailboxes: Mailbox[];
   dragged: { thread: ThreadSummary; from: Box } | null;
   waiting: boolean;
 }
@@ -39,17 +40,9 @@ let refresh: ReturnType<typeof setTimeout> | undefined;
 
 /** One thread as a card, as a list shows it: opening it shows it in a panel over the kanban. */
 const cardOf = (e: ThreadSummary, from: Box, screen: OnScreen): HTMLButtonElement =>
-  KanbanCard({
-    from: e.fromName || e.fromAddr,
-    date: fmtDate(e.date),
-    subject: e.subject || t('mailbox.noSubject'),
-    snippet: e.snippet,
-    ours: e.lastIsOurs ? t('mailbox.thread.ours') : undefined,
-    tags: [
-      e.replyMode === 'draft' && Badge(t('mailbox.draft'), 'neutral'),
-      e.messages > 1 && Badge(String(e.messages), 'neutral', t('mailbox.thread.count', { count: e.messages })),
-      valuesOf(e),
-    ],
+  ThreadCard({
+    ...entryOfThread(e, screen),
+    raised: true,
     onClick: () => (location.hash = threadHref(screen.boardId, '', e.id)),
     drag: { onStart: () => (screen.dragged = { thread: e, from }), onEnd: () => (screen.dragged = null) },
   });
@@ -93,7 +86,7 @@ export async function showBoardKanban({ board, threads }: ThreadsOfBoard, { thre
   const close = (): void => showAt(boardHref(board.id));
   const open = threadId ? await threadDetail(threadId, opened, prompts, (ids) => threadHref(board.id, '', threadId, ids), { moved: close, replied: close }) : null;
   // While a thread is open, the board is not read again under it: the reply being written would be lost.
-  const screen: OnScreen = { boardId: board.id, dragged: null, waiting: Boolean(open) };
+  const screen: OnScreen = { boardId: board.id, mailboxes, dragged: null, waiting: Boolean(open) };
   const columns = BOXES_ON_SCREEN.map((box) => columnOf(box.id, t(box.label), threads.filter((e) => e.status === box.id), screen));
   const lastFetch = lastFetchOf(mailboxes);
   shell(KanbanView({
