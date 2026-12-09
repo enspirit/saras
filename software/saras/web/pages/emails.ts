@@ -8,24 +8,23 @@ import { readMailboxes } from '../api/mailboxes.ts';
 import { readThreads } from '../api/threads.ts';
 import { readPrompts } from '../api/prompts.ts';
 import { t } from '../i18n.ts';
-import { fmtDate, fmtWhen } from '../i18n/dates.ts';
+import { fmtWhen } from '../i18n/dates.ts';
 import { guard } from './actions.ts';
 import type { ListOnScreen } from './boxes.ts';
-import { chipFor } from './attribute-values.ts';
 import { anyTicked, selectionActions, selectedLabel, selectionBar, selectAllOffer, ticksOf, toggle } from './email-selection.ts';
 import type { Listed } from './email-selection.ts';
 import { emptyList, fetchButton, lastFetchOf, searchField, searchScope } from './email-list-parts.ts';
+import { entryOfThread } from './thread-entry.ts';
 import { showAt, threadDetail } from './thread-reading.ts';
 import type { After } from './thread-reading.ts';
 import { showPage } from '../navigation.ts';
 import { shell } from './shell.ts';
 import { session } from '../session.ts';
-import { Badge } from '../ui/atoms/badge.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
 import { Slot } from '../ui/atoms/slot.ts';
 import type { Child } from '../ui/dom.ts';
-import { EmailListItem, TickableEmailListItem } from '../ui/molecules/email-list-item.ts';
-import type { EmailListEntry } from '../ui/molecules/email-list-item.ts';
+import { ThreadCard, TickableThreadCard } from '../ui/molecules/thread-card.ts';
+import type { ThreadCardEntry } from '../ui/molecules/thread-card.ts';
 import { EmptyState } from '../ui/molecules/empty-state.ts';
 import { Actions } from '../ui/molecules/form.ts';
 import { MailboxView } from '../ui/organisms/mailbox.ts';
@@ -57,26 +56,12 @@ export interface EmailsShown {
   selectedId: number | null;
 }
 
-/** The values a thread has for the organisation's own attributes, each as a small chip. */
-export const valuesOf = (e: ThreadSummary): Child => session.attributes.filter((a) => !a.system).map((a) => chipFor(a, e.attributes[a.key]?.value, true));
-
-/** One thread of the list: who and when, what about, and what to know first; the words searched marked. */
-const entryOf = (e: EmailsShown['emails'][number], shown: EmailsShown): EmailListEntry => ({
-    from: e.fromName || e.fromAddr,
-    date: fmtDate(e.date),
-    subject: e.subject || t('mailbox.noSubject'),
-    snippet: e.snippet,
-    ours: e.lastIsOurs ? t('mailbox.thread.ours') : undefined,
-    current: e.id === shown.selectedId,
-    onClick: () => (location.hash = shown.hrefOf(e.id, shown.view.search ?? '')),
-    marks: (shown.view.search ?? '').split(/\s+/).filter(Boolean),
-    tags: [
-      e.replyMode === 'draft' && Badge(t('mailbox.draft'), 'neutral'),
-      e.messages > 1 && Badge(String(e.messages), 'neutral', t('mailbox.thread.count', { count: e.messages })),
-      valuesOf(e),
-    ],
-    // In a shared mailbox, say which: several may be shown together.
-    shared: e.shared ? { label: e.mailbox.split('@')[0] ?? e.mailbox, title: e.mailbox } : undefined,
+/** One thread of the list, as its card says it: the one open beside it marked, and the words searched. */
+const entryOf = (e: EmailsShown['emails'][number], shown: EmailsShown, mailboxes: Mailbox[]): ThreadCardEntry => ({
+  ...entryOfThread(e, { mailboxes }),
+  current: e.id === shown.selectedId,
+  onClick: () => (location.hash = shown.hrefOf(e.id, shown.view.search ?? '')),
+  marks: (shown.view.search ?? '').split(/\s+/).filter(Boolean),
 });
 
 /** The list's places that change without the rest: the count, what is ticked, the threads, and the reading pane while none is open. */
@@ -90,7 +75,7 @@ function redraw(shown: EmailsShown, places: ReturnType<typeof slots>, mailboxes:
   const listed: Listed = { view: shown.view, ids: shown.emails.map((e) => e.emailId), total: shown.view.search ? null : shown.total, redraw: () => redraw(shown, places, mailboxes) };
   const own = ticksOf(shown.view);
   const tick = (e: ThreadSummary, index: number) => ({ checked: own.all || own.ids.has(e.emailId), label: t('mailbox.selection.tick'), shown: anyTicked(shown.view), onToggle: (range: boolean) => toggle(listed, index, range) });
-  const line = (e: ThreadSummary, index: number) => (shown.selectable === false ? EmailListItem(entryOf(e, shown)) : TickableEmailListItem(entryOf(e, shown), tick(e, index)));
+  const line = (e: ThreadSummary, index: number) => (shown.selectable === false ? ThreadCard(entryOf(e, shown, mailboxes)) : TickableThreadCard(entryOf(e, shown, mailboxes), tick(e, index)));
   places.count.show(countOf(shown));
   places.scope.show(searchScope(shown));
   places.bar.show(shown.selectable === false ? null : selectionBar(listed));

@@ -8,7 +8,6 @@
   "back": "Back to the list",
   "select": "Select a conversation.",
   "noSubject": "(no subject)",
-  "draft": "Draft",
   "fetchedAt": "Fetched {time}",
   "count": "{count, plural, one {# conversation} other {# conversations}}",
   "searchLabel": "Search this list",
@@ -32,7 +31,15 @@
   "searchedIn": "Sender, subject and text, in {list}.",
   "whatIs": "What is “{name}”?",
   "thread": {
-    "count": "{count, plural, one {# email in this conversation} other {# emails in this conversation}}",
-    "ours": "The last email is ours"
+    "count": "{count, plural, one {# email} other {# emails}}",
+    "theirs": "They wrote last",
+    "ours": "We wrote last",
+    "drafting": "We are drafting",
+    "proposed": "The AI wrote a draft",
+    "wrote": "{name}:",
+    "lastReceived": "Started {started}. Last email received {last}.",
+    "lastSent": "Started {started}. Last email sent {last}.",
+    "oneReceived": "One email, received {when}.",
+    "oneSent": "One email, sent {when}."
   }
 }

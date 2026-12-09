@@ -23,6 +23,7 @@
 @import url("atoms/button.css") layer(atoms);
 @import url("atoms/input.css") layer(atoms);
 @import url("atoms/badge.css") layer(atoms);
+@import url("atoms/thread-state.css") layer(atoms);
 @import url("atoms/notice.css") layer(atoms);
 @import url("atoms/text.css") layer(atoms);
 @import url("atoms/brand-mark.css") layer(atoms);
@@ -63,8 +64,7 @@
 @import url("molecules/loading.css") layer(molecules);
 @import url("molecules/nav-item.css") layer(molecules);
 @import url("molecules/sortable.css") layer(molecules);
-@import url("molecules/email-list-item.css") layer(molecules);
-@import url("molecules/kanban-card.css") layer(molecules);
+@import url("molecules/thread-card.css") layer(molecules);
 @import url("molecules/search-field.css") layer(molecules);
 @import url("molecules/selection-bar.css") layer(molecules);
 @import url("molecules/message.css") layer(molecules);

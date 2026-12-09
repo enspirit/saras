@@ -9,50 +9,44 @@ import { readAttributes } from '../api/attributes.ts';
 import { createBoard, deleteBoard, editBoard, readBoards, tryFilter } from '../api/boards.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { t } from '../i18n.ts';
-import { fmtDate } from '../i18n/dates.ts';
 import { ActionButton, confirmAction, guard, SubmitForm, toast } from './actions.ts';
-import { chipFor } from './attribute-values.ts';
 import { boardConditions } from './board-conditions.ts';
 import { boardHref } from './board.ts';
 import { shell } from './shell.ts';
+import { entryOfThread } from './thread-entry.ts';
+import type { Among } from './thread-entry.ts';
 import { isAdmin, refreshBoards } from '../session.ts';
 import { Button, ButtonLink } from '../ui/atoms/button.ts';
 import { Checkbox, Input, Select } from '../ui/atoms/input.ts';
 import { Muted, Small, Text } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
-import { EmailListItem } from '../ui/molecules/email-list-item.ts';
+import { ThreadCard } from '../ui/molecules/thread-card.ts';
 import { CheckField, Field } from '../ui/molecules/field.ts';
 import { Actions } from '../ui/molecules/form.ts';
 import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Live, PartTitle, SplitPanel } from '../ui/molecules/split-panel.ts';
 import { Page } from '../ui/organisms/page.ts';
 
-/** One thread the conditions keep: who, when, what about, and its values for the organisation's attributes. */
-const match = (email: ThreadSummary, attributes: Attribute[]): HTMLElement => EmailListItem({
-  from: email.fromName || email.fromAddr,
-  date: fmtDate(email.date),
-  subject: email.subject || t('mailbox.noSubject'),
-  snippet: '',
-  tags: attributes.filter((a) => !a.system).map((a) => chipFor(a, email.attributes[a.key]?.value, true)),
-});
+/** One thread the conditions keep, as the board will show it, with its values for the organisation's attributes. */
+const match = (thread: ThreadSummary, among: Among): HTMLElement => ThreadCard(entryOfThread(thread, among));
 
 /** What the conditions show now: how many threads, and the most recent of them. */
-const shown = ({ count, threads }: FilterTried, attributes: Attribute[]): Child => [
+const shown = ({ count, threads }: FilterTried, among: Among): Child => [
   PartTitle(t('boards.matches', { count })),
   Text({ muted: true, small: true }, t('boards.matchesHint')),
-  threads.map((thread) => match(thread, attributes)),
+  threads.map((thread) => match(thread, among)),
   count > threads.length && Text({ muted: true, small: true }, t('boards.moreMatches', { count: count - threads.length })),
 ];
 
 /** Beside the conditions, what they show: asked again a moment after each change, the latest answer winning. */
-function preview(attributes: Attribute[]): { element: HTMLElement; show(filter: BoardFilter): void } {
+function preview(among: Among): { element: HTMLElement; show(filter: BoardFilter): void } {
   const live = Live(Text({ muted: true, small: true }, t('boards.matchesHint')));
   let asked = 0;
   let timer = 0;
   const ask = async (filter: BoardFilter): Promise<void> => {
     const mine = (asked += 1);
     const tried = await tryFilter(filter).catch(() => null);
-    if (tried && mine === asked) live.show(shown(tried, attributes));
+    if (tried && mine === asked) live.show(shown(tried, among));
   };
   return { element: live.element, show: (filter) => (window.clearTimeout(timer), void (timer = window.setTimeout(() => void ask(filter), 300))) };
 }
@@ -101,7 +95,7 @@ function boardForm(board: Board | null, { name, shared, mode }: Said, conditions
 export const editBoardPage = guard(async (boardId: number | null) => {
   const [boards, attributes, mailboxes] = await Promise.all([readBoards(), readAttributes(), readMailboxes()]);
   const board = boards.find((b) => b.id === boardId && b.canManage) ?? null;
-  const beside = preview(attributes);
+  const beside = preview({ mailboxes, attributes });
   const said = saidOf(board);
   const conditions = boardConditions(board?.filter ?? {}, attributes, mailboxes, () => beside.show(conditions.filter()));
   const given = (): BoardGiven => ({ name: said.name.value.trim(), shared: said.shared.checked, mode: said.mode.value as BoardMode, filter: conditions.filter() });

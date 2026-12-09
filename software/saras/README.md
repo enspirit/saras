@@ -191,7 +191,7 @@ The interface follows the hierarchy tokens → atoms → molecules → organisms
 | Tokens | `tokens.css`, after `public/brand/theme.css` | — | Brand inputs `--brand-*`, declared by the default brand; then the semantic tokens derived from them, `--color-*`, `--font-*`, `--space-*`, `--radius-*`… |
 | Base | `base.css` | `dom.ts` | HTML element defaults; the single element-creation function. |
 | Atoms | `atoms/*.css` | `atoms/*.ts` | `Icon`, `Button`, `Badge`, `Input`, `Select`, `Textarea`, `Checkbox`, `Notice`, `Avatar`, `Chip`, `Text`, `BrandMark`… |
-| Molecules | `molecules/*.css` | `molecules/*.ts` | `Field`, `Card`, `PageHeader`, `Tabs`, `Table`, `Choices`, dialogs, `NavItem`, `EmailListItem`, `RichEditor`, `RecipientField`, toast… |
+| Molecules | `molecules/*.css` | `molecules/*.ts` | `Field`, `Card`, `PageHeader`, `Tabs`, `Table`, `Choices`, dialogs, `NavItem`, `ThreadCard`, `RichEditor`, `RecipientField`, toast… |
 | Organisms | `organisms/*.css` | `organisms/*.ts` | `AppShell`, `AuthPanel`, `Page`, `Mailbox`, `Reading`, `ReadingHeader`, `ReplyDock`. |
 | Pages | — | `web/app.ts`, `web/pages/`, `web/styleguide.ts` | Behaviour only, assembled from components; wording comes from the translation files. |
 

@@ -1,7 +1,8 @@
 // The molecules, each in the situations the application puts it in.
 
 import { t } from '../i18n.ts';
-import { editorLabels, proposedEditor, sampleEmail, showToast } from './samples.ts';
+import { editorLabels, proposedEditor, showToast } from './samples.ts';
+import { threadsCard } from './threads.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Checkbox, Input } from '../ui/atoms/input.ts';
@@ -103,8 +104,6 @@ const navigationCard = (): HTMLDivElement =>
 
 const emailsCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.emails') },
-    sampleEmail({ tags: [ValueChip(t('attributes.color.red'), { color: 'red', small: true })], shared: { label: 'contact', title: 'contact@client.example' } }),
-    sampleEmail({ current: true, from: 'Sophie Leroy', subject: t('styleguide.sample.subject2'), tags: [Badge(t('mailbox.draft'), 'neutral')] }),
     Message(Prose(t('styleguide.sample.body'))),
     MessageViews([{ label: t('reading.asWritten'), show: () => Message(RichText(t('styleguide.sample.rich'))) }, { label: t('reading.asText'), show: () => MessageText(t('styleguide.sample.body'), t('reading.earlier')) }], { label: t('reading.imagesHeldShort'), explanation: t('reading.imagesHeld') }),
     EmptyState(t('styleguide.empty')),
@@ -133,6 +132,6 @@ export const moleculesSection = (): Child[] => [
   featuresCard(),
   recipientsCard(),
   navigationCard(),
-  emailsCard(),
+  threadsCard(), emailsCard(),
   editorCard(),
 ];

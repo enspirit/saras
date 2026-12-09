@@ -8,7 +8,6 @@
   "back": "Retour à la liste",
   "select": "Sélectionnez une conversation.",
   "noSubject": "(sans objet)",
-  "draft": "Brouillon",
   "fetchedAt": "Relevé {time}",
   "count": "{count, plural, one {# conversation} other {# conversations}}",
   "searchLabel": "Rechercher dans cette liste",
@@ -32,7 +31,15 @@
   "searchedIn": "Expéditeur, objet et texte, dans {list}.",
   "whatIs": "À quoi sert « {name} » ?",
   "thread": {
-    "count": "{count, plural, one {# email dans cette conversation} other {# emails dans cette conversation}}",
-    "ours": "Le dernier email est de nous"
+    "count": "{count, plural, one {# email} other {# emails}}",
+    "theirs": "Ils ont écrit en dernier",
+    "ours": "Nous avons écrit en dernier",
+    "drafting": "Nous rédigeons",
+    "proposed": "L’IA a rédigé un brouillon",
+    "wrote": "{name}\u00a0:",
+    "lastReceived": "Début : {started}. Dernier email reçu : {last}.",
+    "lastSent": "Début : {started}. Dernier email envoyé : {last}.",
+    "oneReceived": "Un seul email, reçu : {when}.",
+    "oneSent": "Un seul email, envoyé : {when}."
   }
 }
