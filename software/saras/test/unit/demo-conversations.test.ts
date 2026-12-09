@@ -34,6 +34,22 @@ test('threads between several parties: with us writing among them, and with us o
   assert.ok(crowds.some((c) => !shapeOf(c).includes('U') && c.emails.every((turn) => turn.cc?.includes(US))), 'us in copy only');
 });
 
+/** An email that fills more than a screen of the reading pane. */
+const LONG_EMAIL = 1500;
+/** Where the long emails of the conversations of some sizes are: `first`, `inside` or `last`, and `only` in a thread of one. */
+function longEmailsIn(sized: (emails: number) => boolean): Set<string> {
+  const places = CONVERSATIONS.filter((c) => sized(c.emails.length)).flatMap(({ emails }) =>
+    emails.map((turn, place) => (turn.text.length < LONG_EMAIL ? '' : emails.length === 1 ? 'only' : place === 0 ? 'first' : place === emails.length - 1 ? 'last' : 'inside')));
+  return new Set(places.filter(Boolean));
+}
+
+test('long emails, in short threads and in long ones, inside a thread and last of it, theirs and ours', () => {
+  assert.deepEqual([...longEmailsIn((emails) => emails <= 3)].sort(), ['inside', 'last', 'only']);
+  assert.deepEqual([...longEmailsIn((emails) => emails >= 7)].sort(), ['inside', 'last']);
+  const writers = new Set(CONVERSATIONS.flatMap((c) => c.emails).filter((turn) => turn.text.length >= LONG_EMAIL).map((turn) => (turn.from === US ? 'U' : 'T')));
+  assert.equal(writers.size, 2);
+});
+
 test('a thread stands in every step whoever wrote last: answering and saying whose turn it is are two things', () => {
   const expected = ['sort/T', 'sort/U', 'todo/T', 'todo/U', 'sent/T', 'sent/U', 'none/T', 'none/U', 'ignored/T', 'ignored/U'];
   assert.deepEqual(expected.filter((stand) => !stands.has(stand)), []);

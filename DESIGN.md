@@ -33,13 +33,13 @@ It refuses to start when something already listens on its port, and says so: `PO
 | | Address | Shows |
 | --- | --- | --- |
 | **The style guide** | http://localhost:3000/styleguide.html | Every token, atom, molecule and organism, in its variants and states, with the brand in place. It is built from the same code as the application and needs no sign-in: the page to keep open while changing a token or a component. |
-| **The interface** | http://localhost:3000 | The demo: some sixty emails in thirty-six threads, attributes with their coloured values, two boards, the reply area. The threads are there to look at every shape one takes: section 2.1. |
+| **The interface** | http://localhost:3000 | The demo: about a hundred emails in thirty-nine threads, attributes with their coloured values, two boards, the reply area. The threads are there to look at every shape one takes: section 2.1. |
 
 Each page of the interface has an address, which a refresh keeps: `#/inbox`, `#/no-reply`, `#/replied`, `#/ignored`, `#/search`, `#/attributes`, `#/prompts`, `#/members`, `#/mailboxes`, `#/settings`, `#/welcome` (getting started), and the boards from the navigation. Sign out to see the sign-in screen. What each screen is meant to be is in [the design, section 6](doc/4-design.md#6-screens).
 
 ### 2.1 The threads of the demo
 
-The demo is there to look at a thread in every shape it takes. The mailbox starts with twenty emails, most of them threads of one; the demo delivers nineteen conversations more ([`scripts/demo/conversations.ts`](software/saras/scripts/demo/conversations.ts), which is the reference: a test holds that it keeps these shapes). What to look for, and one thread that shows it:
+The demo is there to look at a thread in every shape it takes. The mailbox starts with twenty emails, most of them threads of one; the demo delivers twenty-two conversations more ([`scripts/demo/conversations.ts`](software/saras/scripts/demo/conversations.ts), which is the reference: a test holds that it keeps these shapes). What to look for, and one thread that shows it:
 
 | To look at | A thread that shows it | Where it stands |
 | --- | --- | --- |
@@ -49,6 +49,7 @@ The demo is there to look at a thread in every shape it takes. The mailbox start
 | Four, seven and ten emails, each side in turn | *Quote for the onboarding programme*; *Erreur lors de l’import des contacts*; *Contract renewal for 2027* | In their camp; In our camp; Solved |
 | In no order: several emails of one side in a row | *Photos and bios for the event page* (three of theirs, two of ours, one of theirs); *Budget 2027 : scénarios pour le comité* (eight, five of them ours) | In our camp; In their camp |
 | Several parties, us among them; in the first, a colleague also writes, from her own address | *Kick-off agenda for the Lisbon project*; *Rapport d’audit : version finale* | In our camp; Solved |
+| A long email: alone in its thread; last of two; in the middle of three; inside a thread of ten; last of a thread of seven | *Request for proposal: leadership programme 2027*; *Votre retour sur la formation de novembre*; *How the certification works*; *Contract renewal for 2027* (the seventh email, ours); *Erreur lors de l’import des contacts* | To sort; In our camp; Solved; Solved; In our camp |
 | Several parties, us in copy only | *Room booking for the supplier day* | To sort |
 | A reply begun, kept as a draft, with a passage to complete | *Pricing for ten more seats* | In our camp |
 | What a mail client adds: the email before quoted, a signature, a line from a phone, an email laid out in HTML, a PDF | *Contract renewal for 2027*; *Wi-Fi code for the training room*; *Kick-off agenda for the Lisbon project* (the email of Rui) | |
