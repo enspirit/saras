@@ -40,3 +40,19 @@ export function partsOfText(text: string): TextPart[] {
   });
   return parts.map((part) => ({ ...part, text: part.text.replace(/\n{3,}/g, '\n\n').trim() })).filter((part) => part.text);
 }
+
+/** The lines one line of text takes once it wraps at `width` characters; a blank one takes one. */
+const wrapped = (line: string, width: number): number => Math.max(1, Math.ceil(line.length / width));
+
+/**
+ * How many lines an email takes to say what it says, wrapped at `width` characters: every part but the
+ * history it ends with, of which two lines stand for the whole, and a blank line between two parts.
+ */
+export function linesSaid(text: string, width = 90): number {
+  const parts = partsOfText(text);
+  let said = parts.length;
+  while (said > 0 && parts[said - 1]!.kind === 'quoted') said -= 1;
+  const lines = parts.slice(0, said).map((part) => part.text.split('\n').reduce((sum, line) => sum + wrapped(line, width), 0));
+  const history = said < parts.length ? 2 : 0;
+  return lines.reduce((sum, n) => sum + n, 0) + Math.max(0, lines.length - 1) + (lines.length > 0 && history ? 1 : 0) + history;
+}

@@ -70,6 +70,9 @@
   "navNoCount": "Entry without a count",
   "emails": "Message body, empty state",
   "threads": "Conversation: one email, each state, a shared mailbox among several, open, searched, ticked",
+  "messages": "Emails of a thread on one sheet: folded and unfolded, received and sent, Reply pressed on the email answered",
+  "messagesToSort": "Where a thread is sorted: Ignore sender in place of Reply",
+  "ignoreSender": "Ignore sender",
   "empty": "Nothing to show.",
   "organisms": "4. Organisms",
   "readingHeader": "Reading header",
@@ -85,7 +88,8 @@
     "reply": "Hello Marc, thank you for coming by…",
     "body": "Hello,\n\nBody of a message in plain text, as it was received.\n\nKind regards",
     "rich": "<p>Hello <strong>Claire</strong>,</p><ul><li>a first point</li><li>a <em>second</em> one</li></ul><p>See <a href=\"https://example.com\">the documentation</a>.</p><blockquote>A quoted line.</blockquote>",
-    "board": "Support"
+    "board": "Support",
+    "file": "quote.pdf"
   },
   "editor": "Rich-text editor",
   "richText": "Rich text, as displayed",

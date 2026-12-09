@@ -16,8 +16,8 @@ import type { Child } from '../ui/dom.ts';
 /** The address of a board. */
 export const boardHref = (boardId: number): string => `#/boards/${boardId}`;
 /** The address of a board as searched; of one of its threads open; and of the emails of that thread unfolded. */
-export const threadHref = (boardId: number, search: string, threadId?: number, opened: number[] | null = null): string =>
-  `${boardHref(boardId)}${queryOf(search, opened, threadId ? { thread: String(threadId) } : {})}`;
+export const threadHref = (boardId: number, search: string, threadId?: number, opened: number[] | null = null, more: Record<string, string> = {}): string =>
+  `${boardHref(boardId)}${queryOf(search, opened, threadId ? { thread: String(threadId), ...more } : more)}`;
 
 /** The control of a board after fetching, however it is shown: the way to its definition, for who manages it. */
 export const boardControls = (board: { id: number; canManage: boolean }): Child =>
@@ -44,6 +44,6 @@ export async function showBoardList({ board, threads }: ThreadsOfBoard, { thread
     emptyText: t('boards.empty'),
     actions: boardControls(board),
     selectedId: threadId,
-    detail: threadId ? (prompts, after) => threadDetail(threadId, opened, prompts, (ids) => threadHref(board.id, search, threadId, ids), after) : undefined,
+    detail: threadId ? (prompts, after) => threadDetail(threadId, opened, prompts, (ids, more) => threadHref(board.id, search, threadId, ids, more), after) : undefined,
   }, prompts, mailboxes);
 }

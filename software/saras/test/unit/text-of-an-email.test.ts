@@ -2,7 +2,7 @@
 // emails and from how it is signed.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { partsOfText } from '../../web/ui/text-parts.ts';
+import { linesSaid, partsOfText } from '../../web/ui/text-parts.ts';
 
 /** The parts, one per line: their kind, then their text with its lines joined by ' / '. */
 const read = (text: string): string[] => partsOfText(text).map((part) => `${part.kind}: ${part.text.split('\n').join(' / ')}`);
@@ -22,3 +22,17 @@ const CASES: [string, string, string[]][] = [
 ];
 
 for (const [name, text, expected] of CASES) test(name, () => assert.deepEqual(read(text), expected));
+
+/** The lines an email says, at 20 characters a line: what sizes the frame it is shown in as it was written. */
+const LINES: [string, string, number][] = [
+  ['a short line is one line', 'Coucou', 1],
+  ['a line wraps at the width', 'a'.repeat(41), 3],
+  ['a blank line between two paragraphs is a line', 'Bonjour,\n\nMerci.', 3],
+  ['a signature is said, a line apart', 'Merci.\n-- \nClaire Martin', 3],
+  ['the history at the end stands for two lines, a line apart, however long', `Oui.\n\n${'> Le prix ?\n'.repeat(30)}`, 4],
+  ['a quote that is answered is said in full', '> Le prix ?\n1200 EUR.', 3],
+  ['an email that only quotes says two lines', '> Le prix ?\n> Le délai ?', 2],
+  ['an empty text says none', '', 0],
+];
+
+for (const [name, text, expected] of LINES) test(name, () => assert.equal(linesSaid(text, 20), expected));

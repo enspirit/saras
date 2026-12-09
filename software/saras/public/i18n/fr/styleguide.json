@@ -70,6 +70,9 @@
   "navNoCount": "Entrée sans compteur",
   "emails": "Corps de message, état vide",
   "threads": "Conversation : un seul email, chaque état, une boîte partagée parmi plusieurs, ouverte, cherchée, cochée",
+  "messages": "Emails d’une conversation sur une feuille : repliés et dépliés, reçus et envoyés, Répondre enfoncé sur l’email auquel on répond",
+  "messagesToSort": "Là où une conversation se trie : Ignorer l’expéditeur à la place de Répondre",
+  "ignoreSender": "Ignorer l’expéditeur",
   "empty": "Rien à afficher.",
   "organisms": "4. Organismes",
   "readingHeader": "En-tête de lecture",
@@ -85,7 +88,8 @@
     "reply": "Bonjour Marc, merci d’être passé…",
     "body": "Bonjour,\n\nCorps d’un message en texte brut, tel qu’il a été reçu.\n\nCordialement",
     "rich": "<p>Bonjour <strong>Claire</strong>,</p><ul><li>un premier point</li><li>un <em>second</em></li></ul><p>Voir <a href=\"https://example.com\">la documentation</a>.</p><blockquote>Une ligne citée.</blockquote>",
-    "board": "Support"
+    "board": "Support",
+    "file": "devis.pdf"
   },
   "editor": "Éditeur de texte riche",
   "richText": "Texte riche, tel qu’affiché",

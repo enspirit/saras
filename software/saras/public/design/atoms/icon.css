@@ -12,6 +12,7 @@
 .icon--small { font-size: var(--icon-sm); }
 .icon--large { font-size: var(--icon-lg); }
 .icon--archive::before { content: "\e041"; }
+.icon--ban::before { content: "\e051"; }
 .icon--bold::before { content: "\e05d"; }
 .icon--check::before { content: "\e06c"; }
 .icon--chevron-down::before { content: "\e06d"; }

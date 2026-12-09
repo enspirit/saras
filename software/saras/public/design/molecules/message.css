@@ -4,6 +4,8 @@
 /* ---- An email as it was written: the email's own page, which scrolls by itself ---- */
 /* White whatever the scheme, as its sender wrote it to be read; it fills what holds it, from the top. */
 .message-frame { display: block; width: 100%; height: 100%; min-height: 240px; border: 0; background: var(--color-paper); }
+/* Fitted: as tall as the lines its text says, at the line height and under the margins the page is rebuilt with, and one line to spare; past the screen's share, it scrolls. */
+.message-frame--fitted { --message-lines: 12; height: calc((var(--message-lines) + 1) * 1.5em + var(--space-4) * 2); min-height: 0; max-height: 60vh; }
 
 /* ---- An email's text: what is said, what is quoted, how it is signed ---- */
 .message-text { display: grid; gap: var(--space-3); line-height: 1.6; }
