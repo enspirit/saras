@@ -51,14 +51,14 @@ test('a mailbox fetched from two servers at the same moment is fetched by one af
   assert.equal((await onFirst('PUT', '/organization', { writing: 'fetch' })).status, 200);
   const mailbox = (await onFirst('POST', '/mailboxes/imap', stack.imapAccount)).body.id;
   await watchFolder(onFirst, mailbox, 'INBOX');
-  // A member puts every thread to reply; both servers are asked for a fetch, which writes their proposals.
+  // A member puts every thread in our camp; both servers are asked for a fetch, which writes their proposals.
   assert.deepEqual((await onSecond('POST', '/emails/selection/status', { selection: { all: { box: 'sort' } }, status: 'todo' })).body, { changed: 4 });
   const fetched = await Promise.all([onFirst('POST', `/mailboxes/${mailbox}/fetch`), onSecond('POST', `/mailboxes/${mailbox}/fetch`)]);
   assert.deepEqual(fetched.map((answer) => answer.status), [200, 200]);
   assert.deepEqual(fetched.map((answer) => answer.body.error), [null, null]);
   const toReply = (await onFirst('GET', '/emails?box=todo')).body.emails.length;
   assert.equal(toReply, 4);
-  assert.equal(await count('proposals'), toReply, 'one proposal per email to reply to');
+  assert.equal(await count('proposals'), toReply, 'one proposal per email in our camp');
   assert.equal(stack.llmRequests.length, toReply, 'and the LLM was asked for no more');
 });
 

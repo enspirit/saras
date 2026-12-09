@@ -236,7 +236,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - A reply moves nothing: sending one, saving one as a draft, a proposal written at fetch. I say where the thread goes, with its buttons, before or after the reply.
 
 ### US-23 — Work through five boxes
-**As** a member, **I want** my conversations in five lists — To sort, To reply, Replied, Solved, Ignored — each with its count, **so that** I always know what is left.
+**As** a member, **I want** my conversations in five lists — To sort, In our camp, In their camp, Solved, Archived — each with its count, **so that** I always know what is left.
 
 - The navigation shows the five boxes and how many threads each holds: a thread is a conversation, and it stands in one box as a whole.
 - A list row is a thread: its title and who began it, the date and the first line of its newest email, the number of emails in the conversation when there are several, the mark Draft, its values for the organisation's own attributes (US-95), and the shared mailbox it came from.
@@ -247,9 +247,9 @@ How the screens are designed and built is in [the design document](4-design.md).
 ### US-24 — Move a thread
 **As** a member, **I want** to move a thread to the step it is next in, or to any other step, **so that** where it stands is what one of us said.
 
-- The steps are the same for every organisation ([decision 0041](decisions/0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md)). Each step offers its natural next steps as buttons: from **To sort**, *To reply*, *Solved* and *Ignored*; from **To reply**, *Replied* and *Solved*; from **Replied**, *To reply* and *Solved*; from **Solved**, *To reply*; from **Ignored**, *To sort*.
+- The steps are the same for every organisation ([decision 0041](decisions/0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md)). Each step offers its natural next steps as buttons: from **To sort**, *Put in our camp*, *Mark as Solved* and *Archive*; from **In our camp**, *Put in their camp* and *Mark as Solved*; from **In their camp**, *Back in our camp* and *Mark as Solved*; from **Solved**, *Back in our camp*; from **Archived**, *Back to To sort*. The steps say whose turn it is, not what was written ([decision 0050](decisions/0050-the-steps-of-a-thread-say-whose-turn-it-is.md)).
 - An open thread offers these buttons and no other. Every other step is offered for the threads ticked in a list, in its "…" menu: a step is rarely moved to from far away. Nothing is forbidden.
-- No reply is written from **To sort**, **Solved** nor **Ignored**: the reply area is not offered there, and one button puts the thread to reply.
+- No reply is written from **To sort**, **Solved** nor **Archived**: the reply area is not offered there, and one button puts the thread in our camp.
 - A move is of the whole thread, for everyone who may use its mailbox.
 
 ### US-25 — Read an email
@@ -436,10 +436,10 @@ How the screens are designed and built is in [the design document](4-design.md).
 ### US-66 — Choose when the AI writes
 **As** an administrator, **I want** to choose when the AI writes a proposal of reply, **so that** it does as much, or as little, before a member opens an email as suits us.
 
-- The last step of getting started asks one choice: when the AI writes a proposal for a conversation a member put in **To reply**. When a member asks; or at fetch, to review in saras. Neither sends anything, nor files anything in the mailbox.
+- The last step of getting started asks one choice: when the AI writes a proposal for a conversation a member put in our camp. When a member asks; or at fetch, to review in saras. Neither sends anything, nor files anything in the mailbox.
 - Each choice says what the AI is sent. Those that write at fetch cannot be made without a key.
 - Afterwards, it is changed in **Configuration → Writing** (the page of the prompts), under the list. Settings says so and leads there.
-- A proposal is written for the newest email received of each conversation in **To reply**, at most ten per fetch and mailbox. Nothing a member did not put there is sent to the AI: what a first fetch brings in is to sort, and gets none.
+- A proposal is written for the newest email received of each conversation in our camp, at most ten per fetch and mailbox. Nothing a member did not put there is sent to the AI: what a first fetch brings in is to sort, and gets none.
 - Which prompt an email is offered follows from its attributes, not from the AI: members give the email its attributes, and each prompt says which values it suits. The prompt that suits best is preselected and marked for who writes; when none does, the first of the list is offered. Changing what a prompt suits, or an attribute of the email, changes it at once.
 - A proposal written at fetch is written as the mailbox's owner (their signature and corrections), with the prompt that suits the email best or else the organisation's first; at most ten per fetch and mailbox.
 - Nothing is ever sent automatically: sending is always a member's confirmed action.
@@ -494,7 +494,7 @@ These are behaviours of the system rather than screens, but they are what the pr
 **As** a member, **I want** the AI to receive only what the action needs, **so that** exposure is minimal.
 
 - Checking typos and improving style send only my text. Applying a prompt sends the email, the prompt and my text.
-- The content of attachments is never stored nor sent to the AI: opening one reads it from my mailbox, for me. Mail nobody put in **To reply** never reaches the AI on its own.
+- The content of attachments is never stored nor sent to the AI: opening one reads it from my mailbox, for me. Mail nobody put in our camp never reaches the AI on its own.
 - No email is sent to the AI to be sorted, and none is sorted by a rule. Unless my organisation has proposals written at fetch (US-66), no email content leaves the server until I ask for a proposal.
 
 ### US-72 — Forget old email
@@ -594,7 +594,7 @@ These are behaviours of the system rather than screens, but they are what the pr
 ### US-93 — Give conversations our own attributes
 **As** an administrator, **I want** to define the attributes we organise ourselves by (a topic, an assignee, urgent or not), **so that** boards can show our mail the way we work.
 
-- **Configuration → Sorting** lists the organisation's attributes (the page was first called Attributes; its things are still attributes). One is pre-configured, with a name and values that are fixed, because the application relies on them: **Stands in** (to sort, to reply, replied, solved, ignored). The others are the organisation's own. It starts with one, **Priority** (high, normal, low), named in the language of who created the organisation: like any attribute I make, I rename it, change its values, or delete it.
+- **Configuration → Sorting** lists the organisation's attributes (the page was first called Attributes; its things are still attributes). One is pre-configured, with a name and values that are fixed, because the application relies on them: **Stands in** (to sort, in our camp, in their camp, solved, archived). The others are the organisation's own. It starts with one, **Priority** (high, normal, low), named in the language of who created the organisation: like any attribute I make, I rename it, change its values, or delete it.
 - A new attribute is a choice among values I type, or a member of the organisation. Each value of a choice has a colour, chosen from its dot. The values of **Stands in** start with theirs, and I change them the same way: it is all I change of it. Where a value is shown (the list of attributes, an email, the lists of emails) it is a chip in its colour.
 - A member gives a conversation its value for an attribute (US-95). Nothing else does: neither the AI, nor a rule.
 - A “member” attribute has no values to type.
@@ -614,6 +614,6 @@ Attributes were decided by rules written in Elo, with an editor, a trial on rece
 - Where a thread stands is not set this way: a member moves it (US-24).
 
 ### US-96 — Filter a board on any attribute
-**As** a member, **I want** a board to filter on the organisation's attributes, **so that** a board is "Sales, to reply" or "Assigned to me".
+**As** a member, **I want** a board to filter on the organisation's attributes, **so that** a board is "Sales, in our camp" or "Assigned to me".
 
 - The board form has one line of values per attribute; within a line any ticked value matches, and a line with nothing ticked keeps every email.

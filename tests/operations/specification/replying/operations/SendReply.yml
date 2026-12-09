@@ -12,7 +12,7 @@ output: HandedOver
 # only when the member marks it: what each box and each board counts changes then.
 
 DomPre:
-  - (x) the email does not stand where no reply is written, which the workflow says - to sort, solved or ignored: >-
+  - (x) the email does not stand where no reply is written, which the workflow says - to sort, solved or archived: >-
       !stands(input.id, 'sort') && !stands(input.id, 'none') && !stands(input.id, 'ignored')
 DomPost:
   - (x) the email is replied: repliedAs(input.id, 'sent')
@@ -51,12 +51,12 @@ ReqPost:
   - (x) another organisation is told nothing of it
 
 examples:
-  - when: a member sends a reply to an email to reply
+  - when: a member sends a reply to an email in our camp
     given: test/base, as member
     input: { id: 1007, html: "<p>Nous regardons cela ce matin.</p>", to: [julien@morel-industrie.example], cc: [] }
     then: 200
     and:
-      - it was to reply, and is still: old.stands(1007, 'todo') && stands(1007, 'todo')
+      - it was in our camp, and is still: old.stands(1007, 'todo') && stands(1007, 'todo')
       - it is told handed over, and not edited: output.ok && !output.wasEdited
       - the boxes count what they counted: boxes == old.boxes && threadBoxes == old.threadBoxes
       - a colleague sees it replied: seenBy.admin.repliedAs(1007, 'sent') && seenBy.admin.emailsTold == emailsTold
@@ -73,16 +73,16 @@ examples:
           count(repliesKept) == count(old.repliesKept) && any(repliesKept, r ~> r.id == 1002 && r.mode == 'sent')
       - its thread stands where it stood: stands(1016, 'todo') && threadBoxes == old.threadBoxes
 
-  - when: a member sends a reply to an email to reply, and marks it replied
+  - when: a member sends a reply to an email in our camp, and puts it in their camp
     given: test/base, as member
     input: { id: 1007, html: "<p>Nous regardons cela ce matin.</p>", to: [julien@morel-industrie.example], cc: [], markAs: 'sent' }
     then: 200
     and:
-      - it is replied, and stands in Replied: repliedAs(1007, 'sent') && stands(1007, 'sent')
+      - it is replied, and stands in their camp: repliedAs(1007, 'sent') && stands(1007, 'sent')
       - the boxes count it where it stands: >-
           threadBoxes == merge(old.threadBoxes, {todo: old.threadBoxes.todo - 1, sent: old.threadBoxes.sent + 1})
 
-  - when: a member sends a reply to an email to reply, and marks it ignored
+  - when: a member sends a reply to an email in our camp, and archives it
     given: test/base, as member
     input: { id: 1007, html: "<p>Ce n’est pas pour nous, merci.</p>", to: [julien@morel-industrie.example], cc: [], markAs: 'ignored' }
     then: 200
@@ -161,19 +161,19 @@ counterexamples:
     then: 400 emails.invalidStatus
 
   - when: a member sends a reply to an email nobody sorted, and no reply is written from To sort
-    for: the email does not stand where no reply is written, which the workflow says - to sort, solved or ignored
+    for: the email does not stand where no reply is written, which the workflow says - to sort, solved or archived
     given: test/base, as member
     input: { id: 1002, html: "<p>Yes, the 12th and 13th of March are free.</p>", to: [sam@whitfield.example], cc: [] }
     then: 409 emails.notReplyable
 
   - when: an administrator sends a reply to an email she solved, and no reply is written from Solved
-    for: the email does not stand where no reply is written, which the workflow says - to sort, solved or ignored
+    for: the email does not stand where no reply is written, which the workflow says - to sort, solved or archived
     given: test/base, as admin
     input: { id: 1012, html: "<p>Bon retour !</p>", to: [paul@girard.example], cc: [bureau@girard.example] }
     then: 409 emails.notReplyable
 
-  - when: an administrator sends a reply to an email a member ignored, and no reply is written from Ignored
-    for: the email does not stand where no reply is written, which the workflow says - to sort, solved or ignored
+  - when: an administrator sends a reply to an email a member archived, and no reply is written from Archived
+    for: the email does not stand where no reply is written, which the workflow says - to sort, solved or archived
     given: test/base, as coadmin
     input: { id: 1020, html: "<p>Here is the signed quote.</p>", to: [claire@northwind.example] }
     then: 409 emails.notReplyable

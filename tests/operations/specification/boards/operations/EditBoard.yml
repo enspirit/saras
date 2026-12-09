@@ -57,7 +57,7 @@ examples:
     input: { id: 1003, name: To do, shared: false, mode: list, filter: { attributes: { status: [sort, todo] }, except: { from: northwind } } }
     then: 200
     and:
-      - it shows the threads to sort and to reply that this sender did not write: output.count == 9 && output.canManage
+      - it shows the threads to sort and in our camp that this sender did not write: output.count == 9 && output.canManage
       - it is still theirs alone: "!seenBy.admin.seesBoard(1003)"
 
   - when: an administrator shares a board of their own

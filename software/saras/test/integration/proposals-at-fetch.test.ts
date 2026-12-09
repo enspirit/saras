@@ -1,4 +1,4 @@
-// What an organisation may have prepared at fetch for the emails a member put to reply: nothing
+// What an organisation may have prepared at fetch for the emails a member put in our camp: nothing
 // (proposals on demand), or a proposal to review. In no case is anything sent, filed in the
 // mailbox, or moved; and what is to sort is never written for.
 import assert from 'node:assert/strict';
@@ -40,7 +40,7 @@ async function start(as: ApiClient, email: string): Promise<number> {
 
 let mailbox: number;
 const REQUESTS = ['Demande de devis pour 20 licences', 'Merci pour hier', 'Report de notre rendez-vous'];
-/** A member puts to reply all that is to sort but the newsletter, and the mailbox is fetched. */
+/** A member puts in our camp all that is to sort but the newsletter, and the mailbox is fetched. */
 const requestsToReply = async (as: ApiClient, id: number): Promise<void> => putToReply(as, id, (await box(as, 'sort')).filter((e) => REQUESTS.includes(e.subject)).map((e) => e.id));
 
 test('by default nothing is written at fetch: proposals are on demand', async () => {
@@ -54,13 +54,13 @@ test('by default nothing is written at fetch: proposals are on demand', async ()
   assert.ok(Object.values(await proposed(alice)).every((said) => !said), 'no thread says the AI wrote for it');
 });
 
-test('"fetch" prepares a proposal for each email to reply to, to review in the application', async () => {
+test('"fetch" prepares a proposal for each email in our camp, to review in the application', async () => {
   // Chosen after the first fetch: what that one brought in is prepared at the next.
   assert.equal((await alice('PUT', '/organization', { writing: 'fetch' })).status, 200);
   await alice('POST', `/mailboxes/${mailbox}/fetch`);
   const todo = await box(alice, 'todo');
   assert.deepEqual(todo.map((e) => e.subject).sort(), REQUESTS);
-  assert.deepEqual((await box(alice, 'sort')).map((e) => e.subject), ['Les 10 actus de la semaine'], 'the newsletter, which nobody put to reply, gets none');
+  assert.deepEqual((await box(alice, 'sort')).map((e) => e.subject), ['Les 10 actus de la semaine'], 'the newsletter, which nobody put in our camp, gets none');
   assert.equal(proposals().length, 3);
   for (const email of todo) {
     const { proposal, status } = (await alice('GET', `/emails/${email.id}`)).body;

@@ -4,7 +4,7 @@
  * A thread is sorted, then a reply is written. Sorting is never the AI's: members do it. The
  * organisation chooses when the AI writes.
  *
- * Writing — when a proposal is written for the newest email of a thread to reply to:
+ * Writing — when a proposal is written for the newest email of a thread in our camp:
  *   none     on demand: when a member asks
  *   fetch    at fetch: it waits in saras, to review
  */

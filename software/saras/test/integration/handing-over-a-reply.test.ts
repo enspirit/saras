@@ -27,7 +27,7 @@ interface EmailDetail {
 let stack: Stack;
 const me = createClient(() => stack.url);
 let prompts: PromptView[];
-/** Two of the emails fetched, put to reply: the request for a quote, then the rescheduling. */
+/** Two of the emails fetched, put in our camp: the request for a quote, then the rescheduling. */
 let todo: { id: number }[];
 
 before(async () => {
@@ -39,7 +39,7 @@ before(async () => {
   const toSort: { id: number; subject: string }[] = (await me('GET', '/emails?box=sort')).body.emails;
   assert.equal(toSort.length, 4);
   todo = [/devis/, /rendez-vous/].map((subject) => toSort.find((email) => subject.test(email.subject))!);
-  // No reply is written from To sort: a member says first that these are to reply.
+  // No reply is written from To sort: a member says first that these are in our camp.
   assert.equal((await me('POST', '/emails/selection/status', { selection: { ids: todo.map((email) => email.id) }, status: 'todo' })).status, 200);
 });
 after(() => stack.stop());
@@ -133,7 +133,7 @@ test('sending the proposal untouched is recorded as not edited, and the original
   assert.deepEqual(stack.inboxFlags().map((flags) => flags.includes('\\Answered')), [true, false, false, true]);
 });
 
-/** Puts another email to reply, as a member does, and has a proposal written for it; returns the email in full. */
+/** Puts another email in our camp, as a member does, and has a proposal written for it; returns the email in full. */
 async function anotherEmailWithItsProposal(): Promise<EmailDetail> {
   const [another] = (await me('GET', '/emails?box=sort&search=Merci')).body.emails;
   assert.equal((await me('POST', `/emails/${another.id}/status`, { status: 'todo' })).status, 200);
@@ -144,7 +144,7 @@ async function anotherEmailWithItsProposal(): Promise<EmailDetail> {
 let kept: EmailDetail;
 const repliesOf = (emailId: number): Promise<{ mode: string }[]> => stack.db.query(`SELECT mode FROM replies WHERE email_id = $1`, [emailId]);
 
-test('saving as a draft keeps the reply in saras: nothing is sent, nothing reaches the mailbox, and the thread stays to reply', async () => {
+test('saving as a draft keeps the reply in saras: nothing is sent, nothing reaches the mailbox, and the thread stays in our camp', async () => {
   kept = await anotherEmailWithItsProposal();
   const sentBefore = stack.outbox.length;
   const saved = await me('POST', `/emails/${kept.id}/save-as-draft`, {
@@ -183,7 +183,7 @@ test('a draft is sent from saras, and becomes the reply sent', async () => {
   assert.deepEqual([after.status, after.reply.mode], ['todo', 'sent'], 'and the thread stands where it stood');
 });
 
-test('an email replied to takes a further reply, and each reply is recorded; from a thread to sort, solved or ignored, none', async () => {
+test('an email replied to takes a further reply, and each reply is recorded; from a thread to sort, solved or archived, none', async () => {
   const before = stack.outbox.length;
   const again = await me('POST', `/emails/${todo[0]!.id}/send`, { html: '<p>bis</p>', to: ['claire@client.example'] });
   assert.equal(again.status, 200);

@@ -134,7 +134,7 @@ mailbox ──► fetch the watched folder (IMAP / Gmail API / Graph)
               │
               └─ it does not ──► a thread of its own, "to sort"
                                         │
-              you move the thread: to reply, solved, ignored (nothing else moves it)
+              you move the thread: in our camp, in their camp, solved, archived (nothing else moves it)
                                         │
                      you write in the reply area, as much as you like
                                         │

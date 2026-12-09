@@ -1,4 +1,4 @@
-// The boxes an email stands in: to handle, no reply needed, replied, ignored.
+// The boxes an email stands in, one per step of the workflow: to sort, in our camp, in their camp, solved, archived.
 
 import type { BoardMode } from '../../shared/board.ts';
 import type { Box } from '../../shared/email.ts';

@@ -3,7 +3,7 @@ agent: Software
 entry: POST /api/software/mailboxes/:id/proposals
 description: >-
   The software writes the proposals of a mailbox: for the newest email received
-  in each of the ten most recent threads a member put to reply, when it has
+  in each of the ten most recent threads a member put in our camp, when it has
   content, no proposal and no reply yet, the AI writes one, with the
   prompt that suits it best by its attributes, as the mailbox's owner. A proposal
   is no reply: nothing is sent, nothing is filed in the mailbox, and no draft is
@@ -15,11 +15,11 @@ description: >-
   the organisation's key (world/llm).
 input: MailboxNamed
 output: PreparedProposals
-# A proposal is written for the emails to reply to. Nothing a member did not put to reply is given
+# A proposal is written for the emails in our camp. Nothing a member did not put in our camp is given
 # to the AI.
 
 DomPre:
-  - ( ) an email to reply to has content, no proposal and no reply yet
+  - ( ) an email in our camp has content, no proposal and no reply yet
 DomPost:
   - (+) a proposal is kept for each of the ten most recent such emails, and for no other: >-
       count(db.proposals) - count(old.db.proposals) <= 10
@@ -35,7 +35,7 @@ ReqPost:
   - ( ) the proposal is written as the mailbox's owner, with their signature and their past corrections taken into account
   - ( ) only what a reply may contain is kept of the answer
   - ( ) an email that has a proposal gets no other, at a later fetch
-  - (+) only an email of a thread to reply gets one: >-
+  - (+) only an email of a thread in our camp gets one: >-
       all(db.proposals, d ~> any(old.db.proposals, o ~> o.id == d.id) || old.seenBy.admin.stands(d.email_id, 'todo'))
   - (x) no email moves, whether a proposal is written for it or not: >-
       all(seenBy.admin.emails, e ~> e.status == old.seenBy.admin.email(e.id).status)
@@ -55,7 +55,7 @@ examples:
     then: 200
     and:
       - the model answered for each, and nothing went wrong: output.error == null
-      - (+) the three emails to reply to get a proposal, and no other: sort(map(proposalsKept, d ~> d.email_id)) == [1007, 1011, 1013]
+      - (+) the three emails in our camp get a proposal, and no other: sort(map(proposalsKept, d ~> d.email_id)) == [1007, 1011, 1013]
       - (+) the most recent one's proposal is the model's answer for its subject: >-
           any(proposalsKept, d ~> d.email_id == find(seenBy.admin.emailsTold, e ~> e.subject == 'Report de notre rendez-vous de jeudi').id
             && d.ai_text == '<p>Test proposal for: Report de notre rendez-vous de jeudi</p>')

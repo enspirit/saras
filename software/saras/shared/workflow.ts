@@ -1,5 +1,6 @@
-// The workflow of a thread (decision 0041): the steps it stands in, whether a reply can be written in each, and the moves a member
-// makes between them. One workflow, the same for every organisation. A thread starts in the first step and moves only when a member
+// The workflow of a thread (decisions 0041 and 0050): the steps it stands in, named by whose turn it is (ours, theirs) and not by
+// what was written, whether a reply can be written in each, and the moves a member makes between them. The keys are older than
+// the names: `todo` is our camp, `sent` theirs, `none` solved, `ignored` archived. One workflow, the same for every organisation. A thread starts in the first step and moves only when a member
 // says so: nothing forbids a move, the moves named here are the natural ones, offered as buttons on a thread; the list of threads
 // offers every other step too, for those ticked.
 
@@ -25,21 +26,21 @@ export interface Move {
 
 export const STEPS: Step[] = [
   { key: 'sort', label: 'To sort', color: 'blue', replyable: false, icon: 'tag' },
-  { key: 'todo', label: 'To reply', color: 'purple', replyable: true, icon: 'pen-line' },
-  { key: 'sent', label: 'Replied', color: 'green', replyable: true, icon: 'reply' },
+  { key: 'todo', label: 'In our camp', color: 'purple', replyable: true, icon: 'inbox' },
+  { key: 'sent', label: 'In their camp', color: 'green', replyable: true, icon: 'timer' },
   { key: 'none', label: 'Solved', color: 'grey', replyable: false, icon: 'mail-check' },
-  { key: 'ignored', label: 'Ignored', color: 'grey', replyable: false, icon: 'archive' },
+  { key: 'ignored', label: 'Archived', color: 'grey', replyable: false, icon: 'archive' },
 ];
 
 export const MOVES: Move[] = [
-  { from: 'sort', to: 'todo', label: 'workflow.markToReply' },
+  { from: 'sort', to: 'todo', label: 'workflow.toOurCamp' },
   { from: 'sort', to: 'none', label: 'workflow.markSolved' },
-  { from: 'sort', to: 'ignored', label: 'workflow.ignore' },
-  { from: 'todo', to: 'sent', label: 'workflow.markReplied' },
+  { from: 'sort', to: 'ignored', label: 'workflow.archive' },
+  { from: 'todo', to: 'sent', label: 'workflow.toTheirCamp' },
   { from: 'todo', to: 'none', label: 'workflow.markSolved' },
-  { from: 'sent', to: 'todo', label: 'workflow.backToReply' },
+  { from: 'sent', to: 'todo', label: 'workflow.backToOurCamp' },
   { from: 'sent', to: 'none', label: 'workflow.markSolved' },
-  { from: 'none', to: 'todo', label: 'workflow.backToReply' },
+  { from: 'none', to: 'todo', label: 'workflow.backToOurCamp' },
   { from: 'ignored', to: 'sort', label: 'workflow.backToSort' },
 ];
 

@@ -63,7 +63,7 @@ examples:
       - the boxes count them where they stand: >-
           boxesTold == {sort: 4, todo: 5, none: 7, sent: 0, ignored: 4}
 
-  - when: a member ticks an email twice, with a number no email has, and puts them to reply
+  - when: a member ticks an email twice, with a number no email has, and puts them in our camp
     given: test/base, as member
     input: { selection: { ids: [1001, 1001, 9999] }, status: todo }
     then: 200
@@ -71,7 +71,7 @@ examples:
       - the payment is moved with its thread, the question, which was not ticked: >-
           output.changed == 1 && among(moved(only(old.emails, [1001, 1018]), 'todo'), emails)
 
-  - when: an administrator ignores an email ticked that a member had already ignored
+  - when: an administrator archives an email ticked that a member had already archived
     given: test/base, as admin
     input: { selection: { ids: [1020] }, status: ignored }
     then: 200
@@ -89,13 +89,13 @@ examples:
       - every email is ignored: >-
           output.changed == 20 && boxesTold == {sort: 0, todo: 0, none: 0, sent: 0, ignored: 20}
 
-  - when: a member puts to reply all the emails that are solved
+  - when: a member puts in our camp all the emails that are solved
     given: test/base, as member
     input: { selection: { all: { box: none } }, status: todo }
     then: 200
     and:
       - eight emails changed, the payment's thread among them: output.changed == 8
-      - each that was solved is to reply: >-
+      - each that was solved is in our camp: >-
           among(moved(standing(old.emails, 'none'), 'todo'), emails)
       - no other email changed: among(notStanding(old.emails, 'none'), emails)
 

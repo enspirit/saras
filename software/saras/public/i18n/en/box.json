@@ -2,12 +2,12 @@
   "sort": {
     "label": "To sort",
     "empty": "Nothing to sort.",
-    "about": "New conversations nobody has decided about yet. Move each to the step it belongs in."
+    "about": "New conversations nobody has decided about yet. Say whose turn each one is, or set it aside."
   },
   "todo": {
-    "label": "To reply",
-    "empty": "Nothing to reply to. Conversations arrive in To sort: mark the ones that need an answer.",
-    "about": "Conversations you marked as needing a reply. Reply, then say where the conversation stands."
+    "label": "In our camp",
+    "empty": "Nothing in our camp. Conversations arrive in To sort: put in our camp the ones in which it is our turn.",
+    "about": "Conversations in which it is our turn: you put them here yourself. Reply, then say where the conversation stands."
   },
   "none": {
     "label": "Solved",
@@ -15,14 +15,14 @@
     "about": "Conversations that need nothing more. You mark them solved yourself."
   },
   "sent": {
-    "label": "Replied",
-    "empty": "No conversation marked as replied yet.",
-    "about": "Conversations you marked as replied. A new email in one of them leaves it here until you move it."
+    "label": "In their camp",
+    "empty": "No conversation in their camp yet.",
+    "about": "Conversations in which it is their turn: you put them here yourself, once we answered. A new email in one of them leaves it here until you move it."
   },
   "ignored": {
-    "label": "Ignored",
-    "empty": "No ignored conversation.",
-    "about": "Conversations not worth handling: spam, newsletters, unwanted mail. You ignore them yourself."
+    "label": "Archived",
+    "empty": "No archived conversation.",
+    "about": "Conversations set aside without handling them: spam, newsletters, unwanted mail. You archive them yourself."
   },
   "all": {
     "label": "All",

@@ -20,7 +20,7 @@ description: |
   - **A fetch**: the emails that arrived are [kept](#op-FetchMailbox), each in the thread it
     answers or in one of its own, to sort; the replies sent from the mailbox join their thread;
     and, where the organisation chose it, a [proposal is written](#op-PrepareProposals) for each
-    thread a member put to reply.
+    thread a member put in our camp.
   - **Sorting**: a member [moves a thread](#op-MoveEmail), or [several at once](#op-BulkMoveEmail),
     and [says what a thread is](#op-SetEmailAttribute) for an attribute of the organisation.
   - **Answering**: a member [writes with a prompt](#op-WriteWithPrompt),
@@ -54,7 +54,7 @@ description: |
 
   ## What saras keeps
 
-  - **An organisation**: its name; when a proposal is written for an email to reply to (on demand,
+  - **An organisation**: its name; when a proposal is written for an email in our camp (on demand,
     or at fetch); its AI, a model and a key of its
     own, the same for every member.
   - **Its members**: each an address, a name, a role, a password, a language, a signature, and,
@@ -69,7 +69,7 @@ description: |
     it was last fetched and what went wrong.
   - **Emails**: a message as saras keeps it, received or sent from the mailbox, who sent it, its
     subject, its text, its HTML and the names of its files, and the **thread** it belongs to,
-    which stands in one step (to sort, to reply, replied, solved, ignored) and has the values
+    which stands in one step (to sort, in our camp, in their camp, solved, archived) and has the values
     members gave it for the attributes. Its content is
     erased past retention.
   - **Proposals**, the texts the AI wrote for an email, and **replies**, what a member wrote in

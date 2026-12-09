@@ -1,6 +1,6 @@
 # Emails: the boxes, and one email with its proposal and its reply.
 
-# Where an email stands, which is where its thread does: to sort, to reply, solved, ignored, replied.
+# Where an email stands, which is where its thread does: to sort, in our camp, solved, archived, in their camp.
 EmailStatus = String(s | s == 'sort' || s == 'todo' || s == 'none' || s == 'ignored' || s == 'sent')
 
 # Where a reply is: sent from the mailbox, or kept in saras as a draft.

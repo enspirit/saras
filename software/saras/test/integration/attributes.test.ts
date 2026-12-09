@@ -107,7 +107,7 @@ test('the colours of "Stands in" are the organisation\'s: given with its values,
   const colors = async () => (await alice('GET', '/attributes')).body[0].values.map((v: { color: string }) => v.color);
   assert.deepEqual(await colors(), ['blue', 'purple', 'green', 'grey', 'grey'], 'what they start with');
   const edited = await alice('PUT', '/attributes/status', { values: [{ label: 'Renamed', color: 'blue' }, { color: 'pink' }, { color: 'yellow' }] });
-  assert.deepEqual(edited.body.values.slice(0, 3), [{ key: 'sort', label: 'To sort', color: 'blue' }, { key: 'todo', label: 'To reply', color: 'purple' }, { key: 'sent', label: 'Replied', color: 'yellow' }]);
+  assert.deepEqual(edited.body.values.slice(0, 3), [{ key: 'sort', label: 'To sort', color: 'blue' }, { key: 'todo', label: 'In our camp', color: 'purple' }, { key: 'sent', label: 'In their camp', color: 'yellow' }]);
   assert.equal((await alice('PUT', '/attributes/status', {})).status, 200, 'with no value given, they are kept');
   assert.deepEqual(await colors(), ['blue', 'purple', 'yellow', 'grey', 'grey']);
 });
