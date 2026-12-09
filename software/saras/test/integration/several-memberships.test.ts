@@ -81,7 +81,7 @@ test('a person leaves an organisation, with what was theirs alone there, and sta
   refused(await alice('DELETE', '/me/membership', { password: PASSWORD }), 409, 'members.lastAdmin');
   refused(await zoe('DELETE', '/me/membership', { password: 'not-the-password' }), 401, 'auth.wrongPassword');
   assert.equal((await bruno('PUT', '/me/organization', { id: await idOf(bruno, 'Other') })).status, 200);
-  const [shared, mine] = [await bruno('POST', '/boards', { name: 'Shared by Bruno', shared: true, filter: {} }), await bruno('POST', '/boards', { name: 'Bruno alone', shared: false, filter: {} })];
+  const [shared, mine] = [await bruno('POST', '/boards', { name: 'Shared by Bruno', shared: true, mode: 'list', filter: {} }), await bruno('POST', '/boards', { name: 'Bruno alone', shared: false, mode: 'list', filter: {} })];
   assert.deepEqual([shared.status, mine.status], [201, 201]);
   assert.equal((await bruno('DELETE', '/me/membership', { password: PASSWORD })).status, 200);
   assert.equal(await actsIn(bruno), 'Acme as user', 'the browser acts in the oldest of the others');

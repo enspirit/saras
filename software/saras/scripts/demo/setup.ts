@@ -19,8 +19,8 @@ async function attributes(call: Call): Promise<{ topic: string; priority: string
 
 /** Two boards: what is urgent (the first value of the priority), and what is about money (the first of the topic). */
 async function boards(call: Call, { topic, priority }: { topic: string; priority: string }): Promise<void> {
-  await call('POST', '/boards', { name: 'High priority', shared: true, filter: { attributes: { status: ['sort', 'todo'], [priority]: ['1'] } } });
-  await call('POST', '/boards', { name: 'Billing', shared: true, filter: { attributes: { [topic]: ['1'] } } });
+  await call('POST', '/boards', { name: 'High priority', shared: true, mode: 'list', filter: { attributes: { status: ['sort', 'todo'], [priority]: ['1'] } } });
+  await call('POST', '/boards', { name: 'Billing', shared: true, mode: 'list', filter: { attributes: { [topic]: ['1'] } } });
 }
 
 /** Sets the demo organisation up on a server where nobody has its address yet. */

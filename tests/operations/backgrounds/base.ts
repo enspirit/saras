@@ -56,9 +56,9 @@ async function mailbox(ada: Call): Promise<void> {
 }
 
 async function boards(ada: Call, milo: Call, topic: string): Promise<void> {
-  await ada('POST', '/boards', { name: 'Billing', shared: true, filter: { attributes: { [topic]: ['1'] } } });
-  await ada('POST', '/boards', { name: 'From customers', shared: false, filter: { from: 'example' } });
-  await milo('POST', '/boards', { name: 'To follow', shared: false, filter: { attributes: { status: ['sort', 'todo'] } } });
+  await ada('POST', '/boards', { name: 'Billing', shared: true, mode: 'list', filter: { attributes: { [topic]: ['1'] } } });
+  await ada('POST', '/boards', { name: 'From customers', shared: false, mode: 'list', filter: { from: 'example' } });
+  await milo('POST', '/boards', { name: 'To follow', shared: false, mode: 'list', filter: { attributes: { status: ['sort', 'todo'] } } });
 }
 
 interface Fetched {
@@ -128,7 +128,7 @@ async function bureauSud(): Promise<void> {
   const otto = person();
   await otto('POST', '/auth/signup', { email: 'otto@bureau.example', password: PASSWORD, organization: 'Bureau Sud' });
   await otto('PUT', '/settings', { name: 'Otto Outsider' });
-  await otto('POST', '/boards', { name: 'Everything', shared: true, filter: {} });
+  await otto('POST', '/boards', { name: 'Everything', shared: true, mode: 'list', filter: {} });
 }
 
 await atelierNord();

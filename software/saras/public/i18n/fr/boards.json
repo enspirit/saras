@@ -3,6 +3,9 @@
   "editTitle": "Tableau : {name}",
   "intro": "Un tableau est une vue : il montre les conversations dont un email remplit ses conditions, où qu’elles se trouvent.",
   "name": "Nom",
+  "mode": "Affiché en",
+  "modeList": "Liste",
+  "modeKanban": "Kanban, une colonne par étape",
   "shared": "Partagé avec tous les membres de l’organisation",
   "create": "Créer le tableau",
   "saved": "Tableau enregistré.",
@@ -38,8 +41,6 @@
   "matchesHint": "Suit les conditions à mesure que vous les changez. Rien n’est encore enregistré.",
   "moreMatches": "{count, plural, one {et # autre} other {et # autres}}",
   "movesNothing": "Un tableau ne déplace rien.",
-  "showKanban": "Afficher en kanban",
-  "showList": "Afficher en liste",
   "showMore": "Afficher {count} de plus",
   "columnEmpty": "Aucune conversation ici."
 }

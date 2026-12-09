@@ -1,8 +1,9 @@
-// Making a board, or changing one: its name, who sees it, the conditions that say which emails
-// it shows, and beside them what it shows now, before anything is kept.
+// Making a board, or changing one: its name, how it is shown, who sees it, the conditions that say
+// which threads it shows, and beside them what it shows now, before anything is kept.
 
 import type { Attribute } from '../../shared/attribute.ts';
-import type { Board, BoardFilter, BoardGiven, FilterTried } from '../../shared/board.ts';
+import { BOARD_MODES } from '../../shared/board.ts';
+import type { Board, BoardFilter, BoardGiven, BoardMode, FilterTried } from '../../shared/board.ts';
 import type { ThreadSummary } from '../../shared/email.ts';
 import { readAttributes } from '../api/attributes.ts';
 import { createBoard, deleteBoard, editBoard, readBoards, tryFilter } from '../api/boards.ts';
@@ -16,7 +17,7 @@ import { boardHref } from './board.ts';
 import { shell } from './shell.ts';
 import { isAdmin, refreshBoards } from '../session.ts';
 import { Button, ButtonLink } from '../ui/atoms/button.ts';
-import { Checkbox, Input } from '../ui/atoms/input.ts';
+import { Checkbox, Input, Select } from '../ui/atoms/input.ts';
 import { Muted, Small, Text } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
 import { EmailListItem } from '../ui/molecules/email-list-item.ts';
@@ -64,8 +65,23 @@ const deleteButton = (board: Board): HTMLButtonElement => ActionButton(t('boards
   location.hash = '#/inbox';
 }, { variant: 'danger' });
 
+/** What the form says of a board beside its conditions: its name, whether it is shared, and how it is shown. */
+interface Said {
+  name: HTMLInputElement;
+  shared: HTMLInputElement;
+  mode: HTMLSelectElement;
+}
+
+const MODE_LABEL: Record<BoardMode, string> = { list: 'boards.modeList', kanban: 'boards.modeKanban' };
+
+const saidOf = (board: Board | null): Said => ({
+  name: Input({ required: true, maxLength: 80, value: board?.name ?? '' }),
+  shared: Checkbox({ checked: board?.shared ?? false }),
+  mode: Select(BOARD_MODES.map((mode) => ({ value: mode, label: t(MODE_LABEL[mode]), selected: (board?.mode ?? 'list') === mode }))),
+});
+
 /** CreateBoard or EditBoard, then on to the board. */
-function boardForm(board: Board | null, name: HTMLInputElement, conditions: HTMLElement, given: () => BoardGiven, shared: HTMLInputElement): HTMLFormElement {
+function boardForm(board: Board | null, { name, shared, mode }: Said, conditions: HTMLElement, given: () => BoardGiven): HTMLFormElement {
   const save = Button(board ? t('common.save') : t('boards.create'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
     const saved = await (board ? editBoard(board.id, given()) : createBoard(given()));
@@ -73,6 +89,7 @@ function boardForm(board: Board | null, name: HTMLInputElement, conditions: HTML
     location.hash = boardHref(saved.id);
   },
     Field(t('boards.name'), name),
+    Field(t('boards.mode'), mode),
     isAdmin() && CheckField(t('boards.shared'), shared),
     PartTitle(t('boards.showsWhere')),
     conditions,
@@ -85,14 +102,13 @@ export const editBoardPage = guard(async (boardId: number | null) => {
   const [boards, attributes, mailboxes] = await Promise.all([readBoards(), readAttributes(), readMailboxes()]);
   const board = boards.find((b) => b.id === boardId && b.canManage) ?? null;
   const beside = preview(attributes);
-  const name = Input({ required: true, maxLength: 80, value: board?.name ?? '' });
-  const shared = Checkbox({ checked: board?.shared ?? false });
+  const said = saidOf(board);
   const conditions = boardConditions(board?.filter ?? {}, attributes, mailboxes, () => beside.show(conditions.filter()));
-  const given = (): BoardGiven => ({ name: name.value.trim(), shared: shared.checked, filter: conditions.filter() });
+  const given = (): BoardGiven => ({ name: said.name.value.trim(), shared: said.shared.checked, mode: said.mode.value as BoardMode, filter: conditions.filter() });
   shell(Page(
     PageHeader({ title: board ? t('boards.editTitle', { name: board.name }) : t('boards.newTitle'), intro: t('boards.intro') }),
-    SplitPanel(boardForm(board, name, conditions.element, given, shared), beside.element),
+    SplitPanel(boardForm(board, said, conditions.element, given), beside.element),
   ));
   beside.show(conditions.filter());
-  name.focus();
+  said.name.focus();
 });

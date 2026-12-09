@@ -1,4 +1,4 @@
-// EditBoard — the one who manages a board changes its name, its filter, or whether it is shared.
+// EditBoard — the one who manages a board changes its name, how it is shown, its filter, or whether it is shared.
 import type { Board, BoardGiven } from '../../../shared/board.ts';
 import { boardKept, mayManageBoard, mayShare } from './computations/boards.ts';
 import { boardSeenBy } from './board-seen-by.ts';

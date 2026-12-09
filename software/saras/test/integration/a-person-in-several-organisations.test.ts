@@ -45,8 +45,8 @@ test('a role is of the membership: appointed in one organisation, a person is wh
 
 test('removed from an organisation, a person who is a member of another stays who they are there', async () => {
   const own = await bruno('POST', '/mailboxes/imap', { ...stack.imapAccount, email: 'bruno@acme.example' });
-  const shared = await bruno('POST', '/boards', { name: 'Shared by Bruno', shared: true, filter: {} });
-  const mine = await bruno('POST', '/boards', { name: 'Bruno alone', shared: false, filter: {} });
+  const shared = await bruno('POST', '/boards', { name: 'Shared by Bruno', shared: true, mode: 'list', filter: {} });
+  const mine = await bruno('POST', '/boards', { name: 'Bruno alone', shared: false, mode: 'list', filter: {} });
   assert.deepEqual([own.status, shared.status, mine.status], [201, 201, 201]);
   assert.equal((await alice('DELETE', `/members/${await idOf('bruno@acme.example')}`)).status, 200);
   assert.deepEqual(await membershipsOf('bruno@acme.example'), ['Other as user']);

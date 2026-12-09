@@ -3,8 +3,8 @@ agent: Member
 entry: GET /api/boards
 description: >-
   Tells a member the boards they see: their own and the shared ones of their
-  organisation, in the order they gave them, each with how many threads it
-  shows them.
+  organisation, in the order they gave them, each with how it is shown and how many threads
+  it shows them.
 output: Boards
 
 ReqPre:
@@ -33,6 +33,7 @@ examples:
     and:
       - the shared board, then their own, and not another member's: ids(output) == [1001, 1002]
       - they manage both: all(output, b ~> b.canManage)
+      - each is shown as a list: all(output, b ~> b.mode == 'list')
       - Billing shows the two threads whose Topic is Billing, which hold three emails: >-
           withId(output, 1001).count == 2
           && count(filter(old.emailsTold, e ~> fetch(e.attributes, '1002').value == '1')) == 3

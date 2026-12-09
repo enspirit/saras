@@ -6,7 +6,7 @@ import { arrangeBoards } from '../api/boards.ts';
 import { t } from '../i18n.ts';
 import { route, showPage, start } from '../navigation.ts';
 import { ActionButton, messageOf, toast } from './actions.ts';
-import { BOXES_ON_SCREEN } from './boxes.ts';
+import { BOXES_ON_SCREEN, iconOfBoard } from './boxes.ts';
 import { called } from './people.ts';
 import { showScreen } from './screen.ts';
 import { isAdmin, isOperator, me, refreshBoards, session } from '../session.ts';
@@ -50,7 +50,7 @@ async function arrange(ids: number[]): Promise<void> {
 function boardEntries(): Child[] {
   const { page, part, id } = route();
   const at = (boardId: number): boolean => page === 'boards' && id === boardId;
-  const boards = session.boards.map((b) => ({ key: b.id, node: NavItem({ href: `#/boards/${b.id}`, label: b.name, icon: 'list', count: b.count, current: at(b.id) }) }));
+  const boards = session.boards.map((b) => ({ key: b.id, node: NavItem({ href: `#/boards/${b.id}`, label: b.name, icon: iconOfBoard(b), count: b.count, current: at(b.id) }) }));
   return [Sortable(boards, (ids) => void arrange(ids)), NavItem({ href: '#/boards/new', label: t('nav.newBoard'), icon: 'plus', current: page === 'boards' && part === 'new' })];
 }
 

@@ -1,5 +1,5 @@
-// CreateBoard — a member makes a board: a named view of emails, defined by a filter on their
-// attributes and on the facts of an email (mailbox, how recent, sender, keywords, attachments).
+// CreateBoard — a member makes a board: a named view of threads, shown as a list or as a kanban,
+// defined by a filter on their attributes and on the facts of an email (mailbox, how recent, sender, keywords, attachments).
 import type { Board, BoardGiven } from '../../../shared/board.ts';
 import { boardKept, mayShare } from './computations/boards.ts';
 import { boardSeenBy } from './board-seen-by.ts';

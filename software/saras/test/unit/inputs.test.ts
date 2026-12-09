@@ -38,14 +38,14 @@ test('what does not fit is refused as invalid, by where it is, and never by what
   assert.equal(said('BoardNamed', { id: 'abc' }), 'invalid request.invalid {"at":".id"}');
   assert.equal(said('BoardNamed', { id: 0 }), 'invalid request.invalid {"at":".id"}');
   assert.equal(said('BoardGiven', { name: 'x', shared: 'yes', filter: {} }), 'invalid request.invalid {"at":".shared"}');
-  assert.equal(said('BoardGiven', { name: 'x', shared: false, filter: {}, owner: 2 }), 'invalid request.invalid {"at":".owner"}');
-  assert.equal(said('BoardGiven', { name: 'x', shared: false }), 'invalid request.invalid {"at":".filter"}');
+  assert.equal(said('BoardGiven', { name: 'x', shared: false, mode: 'list', filter: {}, owner: 2 }), 'invalid request.invalid {"at":".owner"}');
+  assert.equal(said('BoardGiven', { name: 'x', shared: false, mode: 'list' }), 'invalid request.invalid {"at":".filter"}');
   assert.equal(said('BoardGiven', 'x'), 'invalid request.invalid {"at":"."}');
   assert.equal(said('FilterGiven', { filter: { mailbox: [3, 3] } }), 'invalid request.invalid {"at":".filter.mailbox"}');
 });
 
 test('a constraint labelled with a code of the server is refused with it', () => {
-  assert.equal(said('BoardGiven', { name: '  ', shared: false, filter: {} }), 'invalid boards.nameRequired {}');
+  assert.equal(said('BoardGiven', { name: '  ', shared: false, mode: 'list', filter: {} }), 'invalid boards.nameRequired {}');
 });
 
 /** The operations a route serves, with what the specification says of each. */

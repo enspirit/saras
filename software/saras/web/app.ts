@@ -8,8 +8,7 @@ import { chooseLanguage, readMe } from './api/settings.ts';
 import { initI18n, language, t } from './i18n.ts';
 import { invitationToken, passwordResetToken, route, wireNavigation } from './navigation.ts';
 import { attributesPage } from './pages/attributes.ts';
-import { boardPage } from './pages/board.ts';
-import { boardKanbanPage } from './pages/board-kanban.ts';
+import { boardPage } from './pages/board-page.ts';
 import { editAttributePage } from './pages/edit-attribute.ts';
 import { editBoardPage } from './pages/edit-board.ts';
 import { newPasswordPage } from './pages/lost-password.ts';
@@ -66,8 +65,7 @@ function showGettingStarted(part: string): void {
 function showBoards(part: string, id: number | null, query: URLSearchParams): void {
   if (part === 'new' || !id) void editBoardPage(null);
   else if (part === 'edit') void editBoardPage(id);
-  else if (query.get('view') === 'kanban') void boardKanbanPage(id, Number(query.get('thread')) || null, openedOf(query.get('open')));
-  else void boardPage(id, Number(query.get('thread')) || null, query.get('search') ?? '', openedOf(query.get('open')));
+  else void boardPage(id, { threadId: Number(query.get('thread')) || null, search: query.get('search') ?? '', opened: openedOf(query.get('open')) });
 }
 
 /** The attributes, the form that changes one (named by the last part of the address), or the form for a new one. */

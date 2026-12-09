@@ -40,7 +40,7 @@ const kanbanCard = (): HTMLDivElement => {
   const card = (from: string, date: string, subject: string, tags: Child[] = []) => KanbanCard({ from, date, subject, snippet: t('styleguide.sample.snippet'), tags });
   return Card({ title: t('styleguide.kanban') },
     KanbanView({
-      title: t('styleguide.sample.board'), count: 4, action: Button(t('boards.showList'), { variant: 'ghost', icon: 'list', iconOnly: true }),
+      title: t('styleguide.sample.board'), count: 4, action: Button(t('boards.edit'), { variant: 'ghost', icon: 'pencil', iconOnly: true }),
       columns: [
         KanbanColumn({ title: t('box.todo.label'), count: 23, empty: t('boards.columnEmpty'), cards: [card('Claire Martin', '09:30', t('styleguide.sample.subject'), [ValueChip(t('attributes.color.red'), { color: 'red', small: true })]), card('Marc Dubois', '3 Dec', t('styleguide.sample.subject2'))], more: Button(t('boards.showMore', { count: 20 }), { variant: 'ghost', size: 'small', block: true }) }),
         KanbanColumn({ title: t('box.sent.label'), count: 1, empty: t('boards.columnEmpty'), cards: [card('Paul Lambert', '2 Dec', t('styleguide.sample.subject3'), [Badge(t('mailbox.draft'), 'neutral')])] }),

@@ -26,6 +26,7 @@ import { aThreadHoldsTheValuesOfItsAttributes } from './migrations/0018-a-thread
 import { anEmailKeepsNothingOfTheOldSorting } from './migrations/0019-an-email-keeps-nothing-of-the-old-sorting.ts';
 import { aProposalIsKeptAsAProposal } from './migrations/0020-a-proposal-is-kept-as-a-proposal.ts';
 import { aDraftWaitsInSaras } from './migrations/0021-a-draft-waits-in-saras.ts';
+import { aBoardSaysHowItIsShown } from './migrations/0022-a-board-says-how-it-is-shown.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -56,4 +57,5 @@ export const MIGRATIONS: Migration[] = [
   anEmailKeepsNothingOfTheOldSorting,
   aProposalIsKeptAsAProposal,
   aDraftWaitsInSaras,
+  aBoardSaysHowItIsShown,
 ];

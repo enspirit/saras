@@ -3,6 +3,9 @@
   "editTitle": "Board: {name}",
   "intro": "A board is a view: it shows the conversations holding an email that meets its conditions, wherever they stand.",
   "name": "Name",
+  "mode": "Shown as",
+  "modeList": "A list",
+  "modeKanban": "A kanban, a column per step",
   "shared": "Shared with every member of the organisation",
   "create": "Create the board",
   "saved": "Board saved.",
@@ -38,8 +41,6 @@
   "matchesHint": "Follows the conditions as you change them. Nothing is saved yet.",
   "moreMatches": "{count, plural, one {and # more} other {and # more}}",
   "movesNothing": "A board moves nothing.",
-  "showKanban": "Show as a kanban",
-  "showList": "Show as a list",
   "showMore": "Show {count} more",
   "columnEmpty": "No conversation here."
 }
