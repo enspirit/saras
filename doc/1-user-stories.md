@@ -240,7 +240,8 @@ How the screens are designed and built is in [the design document](4-design.md).
 
 - The navigation shows the five boxes and how many threads each holds: a thread is a conversation, and it stands in one box as a whole.
 - A list row is a thread: its title and who began it, the date and the first line of its newest email, the number of emails in the conversation when there are several, the mark Draft, its values for the organisation's own attributes (US-95), and the shared mailbox it came from.
-- Opening a thread shows the emails exchanged in it, the oldest first, those my mailbox sent marked as sent, and the reply area of the newest email received, with me in its editor, ready to write (on a phone, once I touch it). **Reply**, on another email received, makes the reply area answer that one: it says which, and offers to answer the latest instead ([decision 0051](decisions/0051-the-emails-of-a-thread-are-the-rows-of-one-sheet.md)). A reply I send appears in the thread at once, and the reply area is empty again.
+- Opening a thread shows the emails exchanged in it, the oldest first, those my mailbox sent marked as sent, the newest unfolded ([decision 0051](decisions/0051-the-emails-of-a-thread-are-the-rows-of-one-sheet.md)). In a long conversation, the first email and the last two show, and the others stand behind their number: a click brings them back.
+- The reply area is closed until I ask for it. **Reply**, at the end of the thread, answers the newest email received; **Reply**, on the row of any email received, answers that one. The reply opens under the email it answers, as a row of the thread, with me in its editor (on a phone, once I touch it), and the thread scrolls as one: **Send** stays at the bottom of the screen while I write. **Close** folds it back; what I wrote waits there as a draft ([decision 0055](decisions/0055-a-reply-is-a-row-of-its-thread.md)). A reply I send appears in the thread at once, and the reply area is closed.
 - On a large screen the list and the open email sit side by side; on a small one they alternate, with a Back link.
 - An empty box says so and, for **To sort**, how to get emails.
 
@@ -341,12 +342,12 @@ How the screens are designed and built is in [the design document](4-design.md).
 - What I write is kept as a draft by itself: a moment after my last change, and when I leave the thread. No button asks for it. Beside **Send**, the reply area says that the draft is saved, and when; when it could not be saved it says so, and why, with a way to try again.
 - The draft is kept in saras: its text, its recipients, and the proposal it started from. Nothing is sent, and nothing is filed in my mailbox.
 - The thread stays where it stands, and its card says who wrote what waits: **The AI wrote a draft** for as long as a proposal written with a prompt stands unchanged, kept as a draft or not; **We are drafting** from the first change a member makes. A text of mine that the AI checked for typos or style is ours.
-- The reply area opens on the draft as I left it, and says when it was saved and, in a shared mailbox, by whom. I finish it and send it: sent, it is the reply, and no draft is left.
+- A draft waits as a row under the email it answers: whose it is, its first words, when it was saved. So does a proposal the AI prepared for the newest email. A click resumes it: the reply area opens on the draft as I left it, and says when it was saved and, in a shared mailbox, by whom. I finish it and send it: sent, it is the reply, and no draft is left.
 - An email has one draft: in a shared mailbox a colleague who opens the thread finds mine, and whoever writes last replaces it.
 - A draft is kept as it stands while it is written: it may go to nobody yet. An empty one is none, and emptying the text ends the draft. None is kept from a step no reply is written from.
 - **Discard draft** drops what waits for the email: the draft, and what the AI proposed for it. The reply area is empty again, and the card says who wrote last. Nothing asks me to confirm: until my next change, **Undo** takes it back as it was.
 - Once my reply is sent, what the AI proposed for the email is put forward no more: the reply area opens empty for what I write next.
-- A draft is the reply to one email. When a newer one arrives in the conversation, the reply area answers the newer one, and the draft shows under the email it was written for.
+- A draft is the reply to one email. When a newer one arrives in the conversation, the draft stays under the email it was written for, and **Reply** answers the newer one.
 
 ### US-39 — Look back at what was answered
 **As** a member, **I want** to reopen an answered email and see what was sent, to whom and when, **so that** I can check or recall my answer.
@@ -366,7 +367,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** a member away from my desk, **I want** the whole reply flow to work on a small screen, **so that** an urgent email does not wait.
 
 - Below 860 px the four boxes become a bar at the bottom, with a **More** entry for everything else, and the list and the open email alternate.
-- The reply area stays docked at the bottom, so that Send is in view.
+- The reply is written in the thread, under the email it answers, and Send stays at the bottom of the screen.
 - Every action of the large screen is available.
 
 ---

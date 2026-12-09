@@ -92,5 +92,5 @@
 @import url("organisms/mailbox.css") layer(organisms);
 @import url("organisms/kanban.css") layer(organisms);
 @import url("organisms/reading.css") layer(organisms);
-@import url("organisms/reply-dock.css") layer(organisms);
+@import url("organisms/reply-area.css") layer(organisms);
 @import url("organisms/small-screens.css") layer(organisms);

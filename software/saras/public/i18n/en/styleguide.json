@@ -70,7 +70,7 @@
   "navNoCount": "Entry without a count",
   "emails": "Message body, empty state",
   "threads": "Conversation: one email, each state, a shared mailbox among several, open, searched, ticked",
-  "messages": "Emails of a thread on one sheet: folded and unfolded, received and sent, Reply pressed on the email answered",
+  "messages": "Emails of a thread on one sheet: folded and unfolded, received and sent, the middle of a long thread behind its number; the reply being written under the email it answers, a draft that waits, Reply at the end",
   "messagesToSort": "Where a thread is sorted: Ignore sender in place of Reply",
   "ignoreSender": "Ignore sender",
   "empty": "Nothing to show.",

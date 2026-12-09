@@ -1,6 +1,6 @@
-/* ---- Reading: the email's header, its text (scrolling), and what is docked under it ---- */
+/* ---- Reading: the thread's header, and its content, which scrolls as one ---- */
 .reading { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.reading__body { flex: 1 0 96px; min-height: 0; overflow-y: auto; padding: var(--space-5) var(--space-6); }
+.reading__body { --reading-pad: var(--space-5); flex: 1 0 96px; min-height: 0; overflow-y: auto; padding: var(--reading-pad) var(--space-6); }
 .reading__body > * { max-width: 76ch; }
 .reading__body > * + * { margin-top: var(--space-6); }
 /* A reply sent is a sheet of paper. */
@@ -16,6 +16,8 @@
 .reading__body > .message-views { max-width: none; }
 /* A thread's sheet fills the place it is read in, as the email does. */
 .reading__body > .thread-messages { max-width: none; }
+/* Send, in a reply written on the sheet, stays at the very bottom of the pane: what sticks is held inside the padding, which this takes back. */
+.reading__body .reply-area__actions { bottom: calc(var(--reading-pad) * -1); }
 .reading__body > .message-views:has(.message-frame) { height: 100%; }
 .reading__body > .message-views:not(:only-child):has(.message-frame) { height: 60vh; }
 

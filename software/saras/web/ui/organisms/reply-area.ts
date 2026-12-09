@@ -1,0 +1,33 @@
+import { h } from '../dom.ts';
+import type { Child } from '../dom.ts';
+
+export interface ReplyAreaOptions {
+  /** Accessible name of the region. */
+  label: string;
+  /** A notice above everything, e.g. what to try first. */
+  notice?: Child;
+  /** RecipientField elements and the reply-to-all control. */
+  recipients: Child;
+  /** The editor, and what follows it when the proposal was edited. */
+  write: Child;
+  /** The AI help. */
+  help: Child;
+  /** Send, what must be settled first, and how the draft stands. */
+  actions: Child;
+  /** What takes back rather than sends, at the far end of the actions: dropping the draft. */
+  aside?: Child;
+}
+
+/**
+ * The reply area: a page of the thread's sheet, under the row of the reply being written. It is as long as what is written,
+ * and scrolls with the thread; its actions stay at the bottom of the place the thread is read in, so that Send never needs scrolling.
+ */
+export function ReplyArea({ label, notice, recipients, write, help, actions, aside }: ReplyAreaOptions): HTMLElement {
+  return h('section', { class: 'reply-area', 'aria-label': label },
+    notice && h('div', { class: 'reply-area__notice' }, notice),
+    h('div', { class: 'reply-area__recipients' }, recipients),
+    h('div', { class: 'reply-area__write' }, write),
+    h('div', { class: 'reply-area__help' }, help),
+    h('div', { class: 'reply-area__actions' }, actions, aside && h('div', { class: 'reply-area__aside' }, aside)),
+  );
+}

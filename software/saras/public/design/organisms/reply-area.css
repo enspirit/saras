@@ -1,0 +1,20 @@
+/* ---- Reply area: a page of the thread's sheet, as long as what is written; it scrolls with the thread ---- */
+.reply-area { display: flex; flex-direction: column; background: var(--color-surface); }
+.reply-area__notice { padding: var(--space-2) var(--space-3) 0; }
+.reply-area__recipients { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-3); padding-right: var(--space-3); border-bottom: var(--border-width) solid var(--color-line); }
+.reply-area__recipients > .recipients { flex: 1 1 220px; }
+.reply-area__recipients .field { margin: 0; font-size: var(--text-sm); }
+/* The editor grows with its text: the thread scrolls, not the editor. */
+.reply-area .editor { border: 0; border-radius: 0; }
+.reply-area .editor:focus-within { outline: none; }
+.reply-area .editor__surface { min-height: 132px; max-height: none; }
+.reply-area__help { padding: var(--space-2) var(--space-3); border-top: var(--border-width) solid var(--color-line); }
+/* Send stays in view while any of the reply is: at the bottom of the place the thread is read in, over what scrolls under it. */
+.reply-area__actions {
+  position: sticky; bottom: 0; z-index: 1;
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
+  padding: var(--space-3);
+  border-top: var(--border-width) solid var(--color-line);
+  background: var(--color-surface);
+}
+.reply-area__aside { margin-left: auto; }

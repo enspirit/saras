@@ -4,9 +4,34 @@ import { Heading } from '../atoms/text.ts';
 import { h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 
-/** An open email: its header, the tool bar that goes with it, its content (which scrolls), and what is docked under it. */
-export const Reading = ({ header, toolbar, dock }: { header: Child; toolbar?: Child; dock?: Child }, ...content: Child[]): HTMLDivElement =>
-  h('div', { class: 'reading' }, header, toolbar, h('div', { class: 'reading__body' }, content), dock);
+export interface ReadingOptions {
+  header: Child;
+  /** The tool bar that goes with the header. */
+  toolbar?: Child;
+  /** The name of what is read (a thread, say): shown again under the same name, it is scrolled back to where it was. */
+  place?: string;
+  /** What must be in view once it is shown, whatever it was scrolled to: the reply being written. */
+  reveal?: HTMLElement | null;
+}
+
+/** How far the thing last read was scrolled, and its name: unfolding an email shows its thread anew, and it must not jump back to its top. Another thread starts at its top. */
+const scrolled = { place: '', top: 0 };
+
+/** Keeps how far the content is scrolled, and once it is on screen, scrolls it back to where it was, then to what must be in view. */
+function remembered(body: HTMLElement, place = '', reveal?: HTMLElement | null): HTMLElement {
+  const top = place && place === scrolled.place ? scrolled.top : 0;
+  Object.assign(scrolled, { place, top });
+  body.addEventListener('scroll', () => place === scrolled.place && (scrolled.top = body.scrollTop), { passive: true });
+  requestAnimationFrame(() => {
+    body.scrollTop = top;
+    reveal?.scrollIntoView({ block: 'nearest' });
+  });
+  return body;
+}
+
+/** An open thread: its header, the tool bar that goes with it, and its content, which scrolls as one. */
+export const Reading = ({ header, toolbar, place, reveal }: ReadingOptions, ...content: Child[]): HTMLDivElement =>
+  h('div', { class: 'reading' }, header, toolbar, remembered(h('div', { class: 'reading__body' }, content), place, reveal));
 
 /** The top of a thread's reading pane: its subject and the decisions that move it, on one line. */
 export function ThreadTitle({ subject, actions }: { subject: string; actions?: Child }): HTMLElement {

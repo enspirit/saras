@@ -1,14 +1,18 @@
 // The emails of a thread in the style guide, as its card says them: folded and unfolded, received
-// and sent, with Reply where a reply is written, pressed on the email the reply area answers;
-// then where a thread is sorted, with Ignore sender, which no page offers yet.
+// and sent, the middle of a long thread behind its number, with Reply where a reply is written,
+// pressed on the email answered; under that email, the reply being written, whose page is the
+// reply area; a draft that waits, and Reply at the end of the sheet. Then where a thread is
+// sorted, with Ignore sender, which no page offers yet.
 import { t } from '../i18n.ts';
 import { fmtDate, fmtWhen } from '../i18n/dates.ts';
+import { Button } from '../ui/atoms/button.ts';
 import { Chip } from '../ui/atoms/chip.ts';
 import type { Child } from '../ui/dom.ts';
 import { Card, CardSection } from '../ui/molecules/card.ts';
 import { MessageText } from '../ui/molecules/message-text.ts';
-import { ThreadMessage, ThreadMessages } from '../ui/molecules/thread-message.ts';
+import { ThreadFold, ThreadFoot, ThreadMessage, ThreadMessages } from '../ui/molecules/thread-message.ts';
 import type { ThreadMessageAction, ThreadMessageRow, ThreadMessageUnfolded } from '../ui/molecules/thread-message.ts';
+import { sampleReplyArea } from './samples.ts';
 
 /** When the sample emails were written: two received, then our reply. */
 const [FIRST, SECOND, OURS] = ['2026-12-04T09:30:00', '2026-12-07T11:08:00', '2026-12-08T14:05:00'];
@@ -27,14 +31,31 @@ const unfolded = (date: string, sent: boolean, files?: Child): ThreadMessageUnfo
 const reply = (pressed: boolean): ThreadMessageAction => ({ icon: 'reply', label: t('reading.reply'), pressed, onClick: () => {} });
 const ignore = (): ThreadMessageAction => ({ icon: 'ban', label: t('styleguide.ignoreSender'), onClick: () => {} });
 
+/** The reply being written, under the email it answers: a row that stays as it is, with the reply area as its page. */
+const writing = (): HTMLElement => ThreadMessage(
+  { who: US.name, snippet: '', when: '', sent: true, glyph: 'pencil', way: t('reading.beingWritten'), action: { icon: 'x', label: t('reading.close'), onClick: () => {} } },
+  { address: t('reading.replyingTo', { name: THEM.name }), when: '', body: sampleReplyArea(), flush: true },
+);
+
+/** A draft that waits under the email it answers. */
+const waiting = (): HTMLElement => ThreadMessage({
+  who: US.name, snippet: t('styleguide.sample.reply'), when: fmtDate(OURS), sent: true, glyph: 'pencil', way: t('reading.draft'),
+  state: { label: t('reading.draft'), is: 'draft' }, onClick: () => {}, action: { icon: 'pencil', label: t('reading.resume'), onClick: () => {} },
+});
+
 /** The emails of a thread on their sheet: where a reply is written, then where a thread is sorted. */
 export const messagesCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.messages') },
     ThreadMessages(
       ThreadMessage(row(FIRST, false, reply(false))),
+      ThreadFold(4, t('reading.folded'), t('reading.unfold', { count: 4 }), () => {}),
       ThreadMessage(row(SECOND, false, reply(true)), unfolded(SECOND, false, Chip(t('styleguide.sample.file'), { icon: 'paperclip' }))),
+      writing(),
       ThreadMessage(row(OURS, true)),
       ThreadMessage(row(OURS, true), unfolded(OURS, true)),
+      ThreadMessage(row(SECOND, false, reply(false))),
+      waiting(),
+      ThreadFoot(Button(t('reading.replyToName', { name: THEM.name }), { icon: 'reply' })),
     ),
     CardSection(t('styleguide.messagesToSort'), ThreadMessages(
       ThreadMessage(row(FIRST, false, ignore())),

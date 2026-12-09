@@ -70,7 +70,7 @@
   "navNoCount": "Entrée sans compteur",
   "emails": "Corps de message, état vide",
   "threads": "Conversation : un seul email, chaque état, une boîte partagée parmi plusieurs, ouverte, cherchée, cochée",
-  "messages": "Emails d’une conversation sur une feuille : repliés et dépliés, reçus et envoyés, Répondre enfoncé sur l’email auquel on répond",
+  "messages": "Emails d’une conversation sur une feuille : repliés et dépliés, reçus et envoyés, le milieu d’une longue conversation derrière son nombre ; la réponse en cours d’écriture sous l’email auquel elle répond, un brouillon qui attend, Répondre à la fin",
   "messagesToSort": "Là où une conversation se trie : Ignorer l’expéditeur à la place de Répondre",
   "ignoreSender": "Ignorer l’expéditeur",
   "empty": "Rien à afficher.",

@@ -1,5 +1,7 @@
 # 0051 — The emails of a thread are the rows of one sheet
 
+> **Partly superseded by [0055](0055-a-reply-is-a-row-of-its-thread.md)**: the reply area is closed until asked, and opens as a row under the email it answers; no notice says which email is answered, and a thread opened does not put the member in an editor.
+
 ## Context
 
 A thread was read as its emails, each a box of its own. Folded, a box was a row: when, who, what it starts with. Unfolded, the row gave way to a head of another shape: a circle of initials, the name beside it, the date under the name. So the name moved when an email was opened. The circle said nothing the name did not. An email of ours was tinted, body included, and an email written as HTML stood in a frame 240 pixels tall whatever it said: a reply of one line had a body of ten, with the tint around it. The reply area answered the latest email received, and nothing let a member answer another.

@@ -22,7 +22,7 @@ import type { Child } from '../ui/dom.ts';
 import { confirmDialog } from '../ui/molecules/dialog.ts';
 import { Facts } from '../ui/molecules/facts.ts';
 import { Block, CheckField } from '../ui/molecules/field.ts';
-import { ReplyDock } from '../ui/organisms/reply-dock.ts';
+import { ReplyArea } from '../ui/organisms/reply-area.ts';
 
 /** What the surroundings of the thread do about a reply: once it left, and each time who wrote what waits for the email changed. */
 export interface Follows {
@@ -81,17 +81,17 @@ function fill(reply: ReplyInProgress, draft: Reply | null): void {
 }
 
 /**
- * The reply area, docked under the email, with the member in its editor. It opens on the draft kept for the email, else on the
- * proposal prepared for it, and keeps what is written as a draft from then on; `above` is said before its own notices.
+ * The reply area of an email, with the member in its editor: the page of the row the thread shows under that email (thread-rows.ts).
+ * It opens on the draft kept for the email, else on the proposal prepared for it, and keeps what is written as a draft from then on.
  */
-export function replyArea(email: EmailWithItsReply, prompts: Prompt[], follows: Follows, above?: Child): HTMLElement {
+export function replyArea(email: EmailWithItsReply, prompts: Prompt[], follows: Follows): HTMLElement {
   const reply = startReply(email);
   const draft = draftOf(email);
   fill(reply, draft);
   const keeper = keepDraft(reply, draft, follows.kept);
-  const dock = ReplyDock({
+  const area = ReplyArea({
     label: t('composer.title'),
-    notice: [above, replyNotices(email)],
+    notice: replyNotices(email),
     recipients: recipients(reply),
     write: reply.editor.element,
     help: replyHelp(reply, prompts),
@@ -99,5 +99,5 @@ export function replyArea(email: EmailWithItsReply, prompts: Prompt[], follows: 
     aside: keeper.discard,
   });
   enterEditor(reply);
-  return dock;
+  return area;
 }

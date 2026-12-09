@@ -2,10 +2,13 @@
 // an email sent when the mailbox wrote it; who wrote it, then what it starts with; when; what can
 // be done with it; a chevron. Unfolded, nothing moves: the address takes the place of the first
 // words, a second line says to whom, the date is said whole, and the email follows under the name
-// (decision 0051).
+// (decision 0051). A reply that waits, or is being written, is a row too, under the email it answers;
+// the middle of a long thread stands behind its number (decision 0055).
 import { Button } from '../atoms/button.ts';
 import { Icon } from '../atoms/icon.ts';
 import type { IconName } from '../atoms/icon.ts';
+import { ThreadState } from '../atoms/thread-state.ts';
+import type { ThreadStateIs } from '../atoms/thread-state.ts';
 import { cx, h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 
@@ -28,10 +31,14 @@ export interface ThreadMessageRow {
   sent: boolean;
   /** What its glyph says: that it was received, or sent. */
   way: string;
-  /** A click on the row, or on its chevron: unfolds it, or folds it. */
-  onClick: () => void;
+  /** A click on the row, or on its chevron: unfolds it, or folds it. None on a row that stays as it is: the reply being written. */
+  onClick?: () => void;
   /** Reply where a reply is written, Ignore sender where a thread is sorted; none when nothing is done with one email. */
   action?: ThreadMessageAction;
+  /** Its glyph when it is neither received nor sent yet: the pencil of a reply that waits, or is being written. */
+  glyph?: IconName;
+  /** Where it stands, in a pill before its first words: a draft kept, a proposal of the AI. */
+  state?: { label: string; is: ThreadStateIs };
 }
 
 /** What an email shows once unfolded. */
@@ -40,28 +47,33 @@ export interface ThreadMessageUnfolded {
   address?: string;
   /** When it was written, whole. */
   when: string;
-  /** 'To … · Cc …', said as the reader sees it. */
-  to: string;
+  /** 'To … · Cc …', said as the reader sees it; none where what is under the row says it. */
+  to?: string;
   /** Its attached files, as chips. */
   files?: Child;
   /** The email itself, and what is kept under it. */
   body: Child;
+  /** Whether the body takes the whole width of the sheet, edge to edge: the reply area does. */
+  flush?: boolean;
 }
 
 /** Who wrote it, then its first words; unfolded, its address in their place and, under them, to whom. */
 const WhoOf = (row: ThreadMessageRow, unfolded?: ThreadMessageUnfolded): HTMLSpanElement =>
   h('span', { class: 'thread-message__who' },
-    h('span', { class: 'thread-message__line' }, h('strong', {}, row.who), h('span', { class: 'thread-message__second' }, unfolded ? unfolded.address : row.snippet)),
-    unfolded && h('span', { class: 'thread-message__to' }, unfolded.to),
+    h('span', { class: 'thread-message__line' }, h('strong', {}, row.who), row.state && h('span', { class: 'thread-message__state' }, ThreadState(row.state.label, row.state.is)), h('span', { class: 'thread-message__second' }, unfolded ? unfolded.address : row.snippet)),
+    unfolded?.to && h('span', { class: 'thread-message__to' }, unfolded.to),
   );
 
-/** The row itself: a click unfolds the email, or folds it. */
-const RowOf = (row: ThreadMessageRow, unfolded?: ThreadMessageUnfolded): HTMLButtonElement =>
-  h('button', { class: 'thread-message__row', type: 'button', 'aria-expanded': String(unfolded !== undefined), onclick: row.onClick },
-    h('span', { class: 'thread-message__way', role: 'img', 'aria-label': row.way, title: row.way }, Icon(row.sent ? 'send' : 'mail', { size: 'small' })),
+/** The row itself: a click unfolds the email, or folds it; a row that stays as it is is no button. */
+function RowOf(row: ThreadMessageRow, unfolded?: ThreadMessageUnfolded): HTMLElement {
+  const said = [
+    h('span', { class: 'thread-message__way', role: 'img', 'aria-label': row.way, title: row.way }, Icon(row.glyph ?? (row.sent ? 'send' : 'mail'), { size: 'small' })),
     WhoOf(row, unfolded),
     h('span', { class: 'thread-message__when' }, unfolded ? unfolded.when : row.when),
-  );
+  ];
+  if (!row.onClick) return h('div', { class: 'thread-message__row thread-message__row--still' }, said);
+  return h('button', { class: 'thread-message__row', type: 'button', 'aria-expanded': String(unfolded !== undefined), onclick: row.onClick }, said);
+}
 
 /** What is done with the email: its icon alone on a folded row, with its word on an unfolded one. */
 function ActionOf({ icon, label, onClick, pressed }: ThreadMessageAction, unfolded: boolean): HTMLButtonElement {
@@ -80,11 +92,18 @@ export function ThreadMessage(row: ThreadMessageRow, unfolded?: ThreadMessageUnf
   return h('article', { class: cx('thread-message', row.sent && 'thread-message--sent', open && 'thread-message--open') },
     h('div', { class: 'thread-message__head' },
       RowOf(row, unfolded),
-      h('span', { class: 'thread-message__actions' }, row.action && ActionOf(row.action, open), FoldOf(open, row.onClick)),
+      h('span', { class: 'thread-message__actions' }, row.action && ActionOf(row.action, open), row.onClick && FoldOf(open, row.onClick)),
     ),
-    unfolded && h('div', { class: 'thread-message__body' }, unfolded.files && h('div', { class: 'thread-message__files' }, unfolded.files), unfolded.body),
+    unfolded && h('div', { class: cx('thread-message__body', unfolded.flush && 'thread-message__body--flush') }, unfolded.files && h('div', { class: 'thread-message__files' }, unfolded.files), unfolded.body),
   );
 }
 
-/** The emails of a thread on one sheet, in the order they were written: a thick line stands between two. */
+/** The emails folded in the middle of a long thread, behind their number: a click brings their rows back. `label` says what the click does. */
+export const ThreadFold = (count: number, words: string, label: string, onClick: () => void): HTMLButtonElement =>
+  h('button', { class: 'thread-fold', type: 'button', 'aria-label': label, title: label, onclick: onClick }, h('span', { class: 'thread-fold__count' }, String(count)), h('span', { class: 'thread-fold__words' }, words));
+
+/** The end of the sheet, under the last email: what is done next with the thread, Reply where one is written. */
+export const ThreadFoot = (...actions: Child[]): HTMLDivElement => h('div', { class: 'thread-foot' }, actions);
+
+/** The emails of a thread on one sheet, in the order they were written, with what stands between them: a thick line separates two rows. */
 export const ThreadMessages = (...messages: Child[]): HTMLDivElement => h('div', { class: 'thread-messages' }, messages);
