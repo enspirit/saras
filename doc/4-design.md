@@ -161,7 +161,7 @@ A thread is read as its emails, each a box of its own that unfolds, the latest o
 
 The boxes sit under an **Inbox** heading in the navigation, as the boards and the configuration pages sit under theirs: **To sort**, **To reply**, **Replied**, **Solved**, **Ignored**. A box holds the emails received in the threads that stand in its step.
 
-The list header gives the box's name, how many emails it holds, when mail was last fetched, and a fetch button. A row has three lines: sender with its tags (*Draft*, the number of emails of the conversation when it has several, and a chip for each value it has for the organisation's own attributes) and the time; the subject, with the short name of the shared mailbox when there is one; the first words.
+The list header gives the box's name, how many emails it holds, when mail was last fetched, and a fetch button. A row has three lines: sender with its tags (*Draft*, the number of emails of the conversation when it has several, and a chip for each value it has for the organisation's own attributes) and the time; the subject, with the short name of the shared mailbox when there is one; the first words of the newest email, after the arrow of an email sent when that email is ours. The time is the one of the last email somebody else wrote, which orders the list.
 
 Opening a conversation leaves the list where it was scrolled: each list (a box or a board, as searched) is scrolled back to where it was whenever it is shown again. A board lists its conversations with the same rows and reads them in the same pane; one defined as a kanban shows them as cards with the same tags, and its entry in the navigation carries the kanban icon where a list carries the list's.
 

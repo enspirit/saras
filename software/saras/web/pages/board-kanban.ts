@@ -44,6 +44,7 @@ const cardOf = (e: ThreadSummary, from: Box, screen: OnScreen): HTMLButtonElemen
     date: fmtDate(e.date),
     subject: e.subject || t('mailbox.noSubject'),
     snippet: e.snippet,
+    ours: e.lastIsOurs ? t('mailbox.thread.ours') : undefined,
     tags: [
       e.replyMode === 'draft' && Badge(t('mailbox.draft'), 'neutral'),
       e.messages > 1 && Badge(String(e.messages), 'neutral', t('mailbox.thread.count', { count: e.messages })),

@@ -573,7 +573,7 @@ These are behaviours of the system rather than screens, but they are what the pr
 ### US-91 — Work from a board
 **As** a member, **I want** to read and answer emails from a board, **so that** I stay in my view while I work.
 
-- A board lists its conversations as a box does, most recent first, and its entry in the menu says how many it shows.
+- A board lists its conversations as a box does, and its entry in the menu says how many it shows. In a box, a board and each column of a kanban, the most recent comes first, by the last email somebody else wrote: answering a conversation leaves it where it was ([decision 0048](decisions/0048-a-list-is-ordered-by-when-somebody-else-last-wrote.md)). A line whose last email is ours, sent from the mailbox or written from any connected address, shows it with the arrow of an email sent.
 - Opening one shows it beside the list as a box shows it: its emails, those unfolded named in the address, with the same buttons and the same reply area. Once I moved it or replied, I am still on the board, with the conversation.
 - A board defined as a kanban shows its conversations as cards in the columns of the steps, dragged from one to another to say where they stand. A card opens its conversation in a panel over the columns, which closes once I moved it or replied. Who manages the board changes the way it is shown in its form, for everyone who sees it.
 

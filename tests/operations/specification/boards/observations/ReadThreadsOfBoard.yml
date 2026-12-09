@@ -51,8 +51,9 @@ examples:
     input: { id: 1002 }
     then: 200
     and:
-      - the eighteen threads of the twenty emails received, the one replied in first, dated from the reply: >-
-          count(output.threads) == 18 && output.board.count == 18 && first(output.threads).id == 1016
+      - the eighteen threads of the twenty emails received, the one replied in where the email answered puts it: >-
+          count(output.threads) == 18 && output.board.count == 18
+          && first(output.threads).id == 1018 && withId(output.threads, 1016).lastIsOurs
 
   - when: a word is searched
     given: test/base, as admin

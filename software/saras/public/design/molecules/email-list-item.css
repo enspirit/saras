@@ -34,3 +34,6 @@
 .email-item-row--ticking > .email-item__tick, .email-item-row--ticked > .email-item__tick { opacity: 1; }
 .email-item-row--ticked { background: color-mix(in srgb, var(--color-accent-soft) 60%, var(--color-surface)); }
 .email-item-row:has(> .email-item[aria-current="true"]) { background: var(--color-accent-soft); }
+
+/* Before a snippet of ours, the last word of its conversation: the arrow of an email sent, in a list and on a card. */
+.ours-mark { display: inline-flex; vertical-align: -0.15em; margin-right: var(--space-1); color: var(--color-text); }
