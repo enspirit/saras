@@ -59,8 +59,8 @@
 
 - name: valueFor(e, key)
   description: >-
-    What an email has for the attribute of this key: a value a member gave it;
-    nothing when it has none.
+    What an email has for the attribute of this key: the value a member gave
+    its thread; nothing when it has none.
   formaldef: fetch(e.attributes, [key])
 
 - name: valued(these, key)

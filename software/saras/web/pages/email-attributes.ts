@@ -77,7 +77,7 @@ function entryOf(email: EmailWithItsReply, attribute: Attribute, shown: (open?: 
 export function attributesOfEmail(email: EmailWithItsReply, attributes: Attribute[]): Child {
   const others = attributes.filter((a) => a.key !== STATUS);
   if (!others.length) return null;
-  const draw = (open?: string): HTMLElement => AttributeBar(others.map((attribute) => entryOf(email, attribute, shown, open)), t('attributes.ofEmail'));
+  const draw = (open?: string): HTMLElement => AttributeBar(others.map((attribute) => entryOf(email, attribute, shown, open)), t('attributes.ofConversation'));
   const shown = (reopen?: string): void => {
     const next = draw(reopen);
     bar.replaceWith(next);

@@ -239,7 +239,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** a member, **I want** my conversations in five lists — To sort, To reply, Replied, Solved, Ignored — each with its count, **so that** I always know what is left.
 
 - The navigation shows the five boxes and how many threads each holds: a thread is a conversation, and it stands in one box as a whole.
-- A list row is a thread: its title and who began it, the date and the first line of its newest email, the number of emails in the conversation when there are several, the mark Draft, the values of the newest email received for the organisation's own attributes (US-95), and the shared mailbox it came from.
+- A list row is a thread: its title and who began it, the date and the first line of its newest email, the number of emails in the conversation when there are several, the mark Draft, its values for the organisation's own attributes (US-95), and the shared mailbox it came from.
 - Opening a thread shows the emails exchanged in it, the oldest first, those my mailbox sent marked as sent, and the reply area of the newest email received. A reply I send appears in the thread at once, and the reply area is empty again.
 - On a large screen the list and the open email sit side by side; on a small one they alternate, with a Back link.
 - An empty box says so and, for **To sort**, how to get emails.
@@ -588,24 +588,25 @@ These are behaviours of the system rather than screens, but they are what the pr
 - The order is mine: arranging my menu changes nobody else's, even for shared boards.
 - Until I arrange them, shared boards come first, then mine, each in the order they were made. A board made or shared later comes last.
 
-### US-93 — Give emails our own attributes
+### US-93 — Give conversations our own attributes
 **As** an administrator, **I want** to define the attributes we organise ourselves by (a topic, an assignee, urgent or not), **so that** boards can show our mail the way we work.
 
 - **Configuration → Sorting** lists the organisation's attributes (the page was first called Attributes; its things are still attributes). One is pre-configured, with a name and values that are fixed, because the application relies on them: **Stands in** (to sort, to reply, replied, solved, ignored). The others are the organisation's own. It starts with one, **Priority** (high, normal, low), named in the language of who created the organisation: like any attribute I make, I rename it, change its values, or delete it.
 - A new attribute is a choice among values I type, or a member of the organisation. Each value of a choice has a colour, chosen from its dot. The values of **Stands in** start with theirs, and I change them the same way: it is all I change of it. Where a value is shown (the list of attributes, an email, the lists of emails) it is a chip in its colour.
-- A member gives an email its value for an attribute (US-95). Nothing else does: neither the AI, nor a rule.
+- A member gives a conversation its value for an attribute (US-95). Nothing else does: neither the AI, nor a rule.
 - A “member” attribute has no values to type.
 
 ### US-94 — *(Gone.)* Sort with rules
 Attributes were decided by rules written in Elo, with an editor, a trial on recent emails and a way to apply a rule again; a rule of **Stands in** set automated mail aside at fetch. All of it went, to get back to something simple: a member sorts, and nothing else does ([decision 0043](decisions/0043-nothing-sorts-an-email-but-a-member.md), which says what would bring rules back).
 
 ### US-95 — Set an attribute by hand
-**As** a member, **I want** to set or change the value of an attribute on an email, **so that** it shows on the right boards.
+**As** a member, **I want** to set or change the value of an attribute on a conversation, from any of its emails, **so that** it shows on the right boards and stays when somebody writes again.
 
 - Under the header of an email, a tool bar as wide as the email holds each attribute but **Stands in**: its name and its value as a chip; an attribute without a value is offered with a “+”.
 - A click on an attribute opens its values to choose from, “no value” included.
-- In a list of emails, each email shows its values for the organisation's own attributes, its priority among them.
-- An email has no value for an attribute until a member gives it one: no priority either.
+- A value is the conversation's ([decision 0044](decisions/0044-an-attribute-says-something-of-a-thread.md)): every email of the thread shows it, the one that arrives later too, and changing it from one changes it for all.
+- In a list, each line shows its values for the organisation's own attributes, its priority among them.
+- A conversation has no value for an attribute until a member gives it one: no priority either.
 - Several emails are given a value at once (US-27).
 - Where a thread stands is not set this way: a member moves it (US-24).
 

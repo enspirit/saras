@@ -1,6 +1,7 @@
 // A thread stands where a member puts it, and nowhere else (decisions 0041, 0042): an email that
 // arrives joins its thread or starts one to sort; a reply, sent from saras or from a mail client,
-// joins its thread; neither moves it.
+// joins its thread; neither moves it. What a member says of it with an attribute is said of the
+// thread too (decision 0044).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createClient, installTemplates, signUp } from '../support/client.ts';
@@ -9,8 +10,9 @@ import { connectInbox, sayToReply } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
 
-interface Line { id: number; emailId: number; subject: string; messages: number; status: string; snippet: string }
-interface InThread { id: number; fromAddr: string; sent: boolean; status: string }
+type Values = Record<string, { value: string }>;
+interface Line { id: number; emailId: number; subject: string; messages: number; status: string; snippet: string; attributes: Values }
+interface InThread { id: number; fromAddr: string; sent: boolean; status: string; attributes: Values }
 
 const soon = (minutes: number): string => new Date(Date.now() + minutes * 60_000).toUTCString();
 
@@ -55,6 +57,26 @@ test('every email that arrives starts a thread to sort; one that joins a thread 
     const after = await quote();
     assert.deepEqual([after.status, after.messages, after.snippet], ['none', 2, 'Merci, pouvez-vous ajouter 5 licences ?'], 'solved it was, solved it stays, with the email that joined it');
     assert.equal((await me('GET', '/threads?box=sort')).body.threads.length, 3, 'and no thread was started for it');
+  } finally {
+    await stack.stop();
+  }
+});
+
+test('a value given to an email is its thread\'s: every email of the thread tells it, the one that joins it later too', async () => {
+  const { stack, me, fetch, quote } = await begun();
+  try {
+    const topic: string = (await me('POST', '/attributes', { name: 'Topic', values: ['Sales', 'Planning'] })).body.key;
+    const thread = await quote();
+    assert.equal((await me('PUT', `/emails/${thread.emailId}/attributes/${topic}`, { value: '1' })).status, 200);
+    stack.arrives('INBOX', claireAgain(1));
+    await fetch();
+    assert.deepEqual((await emailsOf(me, thread.id)).map((e) => e.attributes[topic]), [{ value: '1' }, { value: '1' }], 'the email that joined has the value of its thread');
+    const joined = (await quote()).emailId;
+    assert.notEqual(joined, thread.emailId);
+    assert.equal((await me('PUT', `/emails/${joined}/attributes/${topic}`, { value: '2' })).status, 200, 'changed through any email of the thread');
+    assert.deepEqual([(await quote()).attributes[topic], (await me('GET', `/emails/${thread.emailId}`)).body.attributes[topic]], [{ value: '2' }, { value: '2' }]);
+    const others = ((await me('GET', '/threads?box=all')).body.threads as Line[]).filter((t) => t.id !== thread.id);
+    assert.ok(others.length === 3 && others.every((t) => t.attributes[topic] === undefined), 'and no other thread has one');
   } finally {
     await stack.stop();
   }

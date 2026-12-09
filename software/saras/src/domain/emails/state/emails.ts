@@ -8,9 +8,9 @@ import { Refusal } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
 import { mayUse } from '../../mailboxes/state/mailboxes.ts';
 
-/** Where an email stands is its thread's: its queries join the thread as `t`, and select where it stands. */
+/** Where an email stands and the values of its attributes are its thread's: its queries join the thread as `t`, and select what it holds. */
 export const THREAD_OF_EMAIL = 'JOIN threads t ON t.id = e.thread_ref';
-export const STANDING_OF_THREAD = 't.status';
+export const HELD_BY_THREAD = 't.status, t.attributes_json';
 
 /** An email row joined with the address of the mailbox it belongs to. */
 export type OwnedEmailRow = EmailRow & { account_email: string; account_shared: boolean; account_kind: string };
@@ -18,7 +18,7 @@ export type OwnedEmailRow = EmailRow & { account_email: string; account_shared: 
 /** The email with this number, if the member may use its mailbox. Refused as not found otherwise: what one may not see does not exist. */
 export async function emailFor(db: Sql, { member, organization }: Actor, id: unknown): Promise<OwnedEmailRow> {
   const row = await db.one<OwnedEmailRow>(
-    `SELECT e.*, ${STANDING_OF_THREAD}, a.email AS account_email, a.shared AS account_shared, a.kind AS account_kind FROM emails e ${THREAD_OF_EMAIL} JOIN accounts a ON a.id = e.account_id WHERE e.id = $1 AND ${mayUse('$2', '$3')}`,
+    `SELECT e.*, ${HELD_BY_THREAD}, a.email AS account_email, a.shared AS account_shared, a.kind AS account_kind FROM emails e ${THREAD_OF_EMAIL} JOIN accounts a ON a.id = e.account_id WHERE e.id = $1 AND ${mayUse('$2', '$3')}`,
     [Number(id) || 0, organization.id, member.id],
   );
   if (!row) throw new Refusal('notFound', 'emails.notFound');
@@ -31,7 +31,7 @@ export async function emailFor(db: Sql, { member, organization }: Actor, id: unk
  */
 export const emailsAwaitingProposal = (db: Sql, mailboxId: number, limit: number): Promise<EmailRow[]> =>
   db.query<EmailRow>(
-    `SELECT e.*, ${STANDING_OF_THREAD} FROM emails e ${THREAD_OF_EMAIL}
+    `SELECT e.*, ${HELD_BY_THREAD} FROM emails e ${THREAD_OF_EMAIL}
      WHERE e.account_id = $1 AND t.status = 'todo' AND NOT e.sent AND e.body_text != ''
        AND NOT EXISTS (SELECT 1 FROM emails n WHERE n.thread_ref = e.thread_ref AND (n.date, n.id) > (e.date, e.id))
        AND NOT EXISTS (SELECT 1 FROM drafts d WHERE d.email_id = e.id)
@@ -119,13 +119,13 @@ export const keepFetched = async (db: Sql, mailboxId: number, folder: string, em
 export const sortByMember = async (db: Sql, emailId: number, status: string): Promise<void> =>
   void (await db.run(`UPDATE threads t SET status = $1 FROM emails e WHERE e.id = $2 AND t.id = e.thread_ref`, [status, emailId]));
 
-/** The value a member gives an email for an attribute, kept with its others. */
+/** The value a member gives the thread of an email for an attribute, kept with its others. */
 export const keepValue = async (db: Sql, emailId: number, key: string, value: string): Promise<void> =>
-  void (await db.run(`UPDATE emails SET attributes_json = (attributes_json::jsonb || $1::jsonb)::text WHERE id = $2`, [JSON.stringify({ [key]: { value } }), emailId]));
+  void (await db.run(`UPDATE threads t SET attributes_json = (t.attributes_json::jsonb || $1::jsonb)::text FROM emails e WHERE e.id = $2 AND t.id = e.thread_ref`, [JSON.stringify({ [key]: { value } }), emailId]));
 
-/** Takes away the value an email has for an attribute. */
+/** Takes away the value the thread of an email has for an attribute. */
 export const forgetValue = async (db: Sql, emailId: number, key: string): Promise<void> =>
-  void (await db.run(`UPDATE emails SET attributes_json = (attributes_json::jsonb - $1)::text WHERE id = $2`, [key, emailId]));
+  void (await db.run(`UPDATE threads t SET attributes_json = (t.attributes_json::jsonb - $1)::text FROM emails e WHERE e.id = $2 AND t.id = e.thread_ref`, [key, emailId]));
 
 /**
  * Erases the content of the emails older than this many days: their proposals, the text of their

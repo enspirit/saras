@@ -35,6 +35,6 @@
   item: email(id)
   web: GET /api/emails?box=all -> EmailsOfBox.emails
   db:
-    # A view: where an email stands is its thread's, kept on `threads` (decision 0041).
+    # A view: where an email stands and its values for the attributes are its thread's, kept on `threads` (decisions 0041, 0044).
     table: emails_standing
     attributes: [status, sent, {attributes_json: attributes}, {thread_ref: thread}]

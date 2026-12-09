@@ -2,17 +2,19 @@ name: SetAttributeOfSelection
 agent: Member
 entry: POST /api/emails/selection/attributes/:key
 description: >-
-  A member gives several emails, at once, a value for an attribute by hand, or
-  takes it away from them.
+  A member gives the threads of several emails, at once, a value for an
+  attribute by hand, or takes it away from them, as
+  [SetEmailAttribute](#op-SetEmailAttribute) does of one.
 input: ValueSetOnSelection
 output: SelectionDone
-# Each board counts the emails it shows, by their values.
+# Each board counts the emails it shows, by the values of their threads.
 
 DomPre:
   - (x) an attribute of the organisation
 DomPost:
   # Where an email stands is not among its values: for `status` it reads as none. Of those ticked it is said
-  # of each; of all of a view, that an email is as it was or has the value: each example says which.
+  # of each, and of the emails of their threads; of all of a view, that an email is as it was or has the value:
+  # each example says which.
   - (x) each of them has this value for the attribute, or none: >-
       let ticked = input.selection.ids,
           wanted = if isBlank(input.value | '') then null else {value: input.value},
@@ -20,8 +22,14 @@ DomPost:
       in all(old.emails, b ~>
         let a = email(b.id)
         in if ticked == null then a == b || now(a) == wanted
-          else if contains(ticked, b.id) then now(a) == wanted
-          else a == b)
+          else !contains(ticked, b.id) || now(a) == wanted)
+  - (+) every email of their threads has it with them, and an email of another thread is as it was: >-
+      let ticked = input.selection.ids | [],
+          threads = map(filter(old.db.emails, t ~> contains(ticked, t.id) && old.seesEmail(t.id)), t ~> t.thread_ref),
+          wanted = if isBlank(input.value | '') then null else {value: input.value}
+      in input.selection.ids == null || all(old.emails, b ~>
+        let a = email(b.id)
+        in if any(old.db.emails, k ~> k.id == b.id && contains(threads, k.thread_ref)) then valueFor(a, input.key) == wanted else a == b)
 ReqPre:
   - (x) the requester is signed in
   - (x) emails are named, those ticked, each by its number, or all of a view
@@ -37,8 +45,7 @@ ReqPost:
           && (input.key == '1002' || valueFor(a, '1002') == valueFor(b, '1002'))
           && (input.key == '1003' || valueFor(a, '1003') == valueFor(b, '1003')))
   - "(x) it tells how many emails it was for: of those ticked, the ones the member may see": >-
-      output.changed >= count(filter(old.emails, b ~> email(b.id) != b))
-      && (input.selection.ids == null || output.changed == count(only(old.emails, input.selection.ids)))
+      input.selection.ids == null || output.changed == count(only(old.emails, input.selection.ids))
   - ( ) one statement for all of them, whatever their number
 
 examples:
@@ -50,7 +57,8 @@ examples:
       - the three are High: >-
           output.changed == 3
           && among(only(emailsTold, [1001, 1002, 1003]), valuedAs(emailsTold, '1001', {value: '1'}))
-      - no other email has a priority: count(valued(emailsTold, '1001')) == 3
+      - the other email of the thread of the first is High with it, and no other email has a priority: >-
+          valueOf(1018, '1001') == {value: '1'} && count(valued(emailsTold, '1001')) == 4
       - the first keeps its topic: "valueOf(1001, '1002') == {value: '1'}"
       - the other members see it: seenBy.admin.emailsTold == emailsTold
 
@@ -104,7 +112,7 @@ examples:
     input: { key: "1002", selection: { all: { box: all } }, value: null }
     then: 200
     and:
-      - six had one: count(valued(old.emailsTold, '1002')) == 6
+      - seven had one: count(valued(old.emailsTold, '1002')) == 7
       - none has one: count(valued(emailsTold, '1002')) == 0
       - "it says the twenty, those that had none among them": output.changed == 20
 

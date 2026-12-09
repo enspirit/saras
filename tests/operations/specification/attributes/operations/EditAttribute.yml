@@ -63,7 +63,7 @@ examples:
     then: 200
     and:
       - the value is told by its new name: labels(output.values) == ['Invoices', 'Sales']
-      - the six emails that had a topic keep it, by its key: count(valued(emailsTold, '1002')) == 6
+      - the seven emails whose thread had a topic keep it, by its key: count(valued(emailsTold, '1002')) == 7
 
   - when: an administrator makes Who a choice
     given: test/base, as admin

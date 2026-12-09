@@ -45,10 +45,10 @@ export function boardsArranged(seen: number[], given: number[]): number[] {
 type Part = [write: (n: number) => string, param: unknown];
 const part = (sql: string, param: unknown): Part => [(n) => sql.replaceAll('?', '$' + n), param];
 
-/** The condition one attribute puts: where the email stands is its thread's step, the others are kept together. */
+/** The condition one attribute puts on the thread of an email: the step it stands in, or the value it has for another. */
 function onAttribute(key: string, values: string[]): Part {
   if (key === STATUS) return part('t.status = ANY(?)', values);
-  return part("(e.attributes_json::jsonb -> '" + Number(key) + "' ->> 'value') = ANY(?)", values);
+  return part("(t.attributes_json::jsonb -> '" + Number(key) + "' ->> 'value') = ANY(?)", values);
 }
 
 /** The conditions on what an email is: its attributes, where it arrived, how recent. */

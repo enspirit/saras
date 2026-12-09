@@ -1,5 +1,6 @@
 // The emails kept before threads were given their thread (migration 0017): each is given the
-// thread its conversation is, as a fetched email is, and the two ways of finding it agree.
+// thread its conversation is, as a fetched email is, and the two ways of finding it agree. The
+// values they had for the attributes are their thread's since (migration 0018).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { threadKeyOf } from '../../src/domain/emails/computations/threads.ts';
@@ -33,6 +34,9 @@ const EMAILS: Omit<Headed, 'inReplyTo'>[] = [
   { providerId: 'INBOX:6', messageId: null, threadId: null, refs: '' },
 ];
 
+/** The values two emails of one conversation had for attributes 7 and 8, when an email kept its own. */
+const VALUES: Record<string, string> = { 'INBOX:3': '{"7":{"value":"1"}}', 'INBOX:4': '{"7":{"value":"2"},"8":{"value":"1"}}' };
+
 /** An organisation, its member and a mailbox, with the emails kept before threads. */
 async function keptBefore(db: Db): Promise<void> {
   await migrate(db, MIGRATIONS.slice(0, BEFORE_THREADS));
@@ -44,8 +48,8 @@ async function keptBefore(db: Db): Promise<void> {
   );
   for (const email of EMAILS) {
     await db.run(
-      `INSERT INTO emails (account_id, provider_id, message_id, thread_id, refs, status, date) VALUES ($1, $2, $3, $4, $5, 'needs_reply', now())`,
-      [account!.id, email.providerId, email.messageId, email.threadId, email.refs],
+      `INSERT INTO emails (account_id, provider_id, message_id, thread_id, refs, status, date, attributes_json) VALUES ($1, $2, $3, $4, $5, 'needs_reply', now(), $6)`,
+      [account!.id, email.providerId, email.messageId, email.threadId, email.refs, VALUES[email.providerId] ?? '{}'],
     );
   }
 }
@@ -71,6 +75,8 @@ test('the emails kept before are given their threads, as a fetched email is', as
     assert.equal(threadOf('INBOX:4'), threadOf('INBOX:5'), 'a reply to a reply is in the same thread');
     assert.notEqual(threadOf('INBOX:1'), threadOf('INBOX:3'));
     assert.notEqual(threadOf('INBOX:6'), threadOf('INBOX:3'), 'an email with no headers is its own thread');
+    const values = await db.query<{ id: number; attributes_json: string }>(`SELECT id, attributes_json FROM threads WHERE attributes_json <> '{}'`);
+    assert.deepEqual(values.map((t) => [t.id, JSON.parse(t.attributes_json)]), [[threadOf('INBOX:5'), { 7: { value: '2' }, 8: { value: '1' } }]], 'a thread has the values of its emails, the newer over the older');
   } finally {
     await drop();
   }

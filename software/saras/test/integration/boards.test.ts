@@ -33,14 +33,14 @@ test('each condition of a filter is one condition on emails, with its own parame
   assert.deepEqual(params, [['2'], ['todo', 'sent'], [3], 7, '%50\\%\\_off%', '%devis%', '%licences%']);
   assert.equal(sql.length, 9);
   assert.equal(sql[0], 'NOT e.sent', 'before any other, and with no parameter: a board shows what was received');
-  assert.equal(sql[1], `(e.attributes_json::jsonb -> '12' ->> 'value') = ANY($3)`);
+  assert.equal(sql[1], `(t.attributes_json::jsonb -> '12' ->> 'value') = ANY($3)`);
   assert.equal(sql[2], 't.status = ANY($4)');
   assert.match(sql[7]!, /subject ILIKE \$9 OR e\.body_text ILIKE \$9/);
   assert.equal(sql[8], `e.attachments_json = '[]'`);
   assert.deepEqual(conditionsOf({}, 3), { sql: ['NOT e.sent'], params: [] }, 'an empty filter shows every email received');
   // Whatever a filter holds, its values travel as parameters; of the key of an attribute only a number is written.
   const hostile = conditionsOf({ attributes: { "1' OR '1'='1": ["x' OR '1'='1"] }, from: "'; DROP TABLE emails; --" }, 3);
-  assert.deepEqual(hostile.sql, ['NOT e.sent', `(e.attributes_json::jsonb -> 'NaN' ->> 'value') = ANY($3)`, '(e.from_name ILIKE $4 OR e.from_addr ILIKE $4)']);
+  assert.deepEqual(hostile.sql, ['NOT e.sent', `(t.attributes_json::jsonb -> 'NaN' ->> 'value') = ANY($3)`, '(e.from_name ILIKE $4 OR e.from_addr ILIKE $4)']);
   assert.deepEqual(hostile.params, [["x' OR '1'='1"], "%'; DROP TABLE emails; --%"]);
 });
 
@@ -50,7 +50,7 @@ test('what an email must not be is the same condition, not true: after the other
   assert.deepEqual(sql, [
     'NOT e.sent',
     't.status = ANY($3)',
-    `((e.attributes_json::jsonb -> '12' ->> 'value') = ANY($4)) IS NOT TRUE`,
+    `((t.attributes_json::jsonb -> '12' ->> 'value') = ANY($4)) IS NOT TRUE`,
     '(e.account_id = ANY($5)) IS NOT TRUE',
     '((e.from_name ILIKE $6 OR e.from_addr ILIKE $6)) IS NOT TRUE',
     '((e.subject ILIKE $7 OR e.body_text ILIKE $7)) IS NOT TRUE',

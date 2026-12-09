@@ -33,8 +33,8 @@ examples:
     input: { filter: { attributes: { "1002": ["2"] } } }
     then: 200
     and:
-      - the emails whose Topic is Sales, wherever they stand: >-
-          output.count == 3 && ids(output.emails) == [1020, 1016, 1008]
+      - the emails of the threads whose Topic is Sales, wherever they stand: >-
+          output.count == 4 && ids(output.emails) == [1020, 1016, 1014, 1008]
           && all(output.emails, e ~> fetch(e.attributes, '1002').value == '2')
 
   - when: several values of an attribute are asked for
@@ -42,8 +42,8 @@ examples:
     input: { filter: { attributes: { "1002": ["1", "2"] } } }
     then: 200
     and:
-      - the emails that have any of them, five of the six told: >-
-          output.count == 6 && ids(output.emails) == [1020, 1018, 1016, 1010, 1008]
+      - the emails that have any of them, five of the seven told: >-
+          output.count == 7 && ids(output.emails) == [1020, 1018, 1016, 1014, 1010]
 
   - when: a box is asked for, as where an email stands
     given: test/base, as member
@@ -103,8 +103,8 @@ examples:
     input: { filter: { attributes: { status: [sort, todo] }, except: { attributes: { "1002": ["1", "2"] } } } }
     then: 200
     and:
-      - the seven emails to sort or to reply without one of these values, those without a Topic included, of which the five most recent are told: >-
-          output.count == 7 && ids(output.emails) == [1014, 1013, 1011, 1007, 1005]
+      - the six emails to sort or to reply without one of these values, those without a Topic included, of which the five most recent are told: >-
+          output.count == 6 && ids(output.emails) == [1013, 1011, 1007, 1005, 1003]
           && all(output.emails, e ~> fetch(e.attributes, '1002') == null)
 
   - when: a sender and keywords are excepted
