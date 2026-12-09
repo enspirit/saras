@@ -9,7 +9,7 @@ A box lists threads: one line for a conversation, read beside the list with its 
 - **A board shows the threads holding an email received that its filter keeps**, each once, as a box lists it: titled by its first email, dated by its newest, with the values of its attributes and how many emails it holds.
 - **It counts threads**: in the menu, on the board, and when a filter is tried before a board keeps it.
 - **A search in a board keeps the threads where one email the board keeps holds every word.**
-- **The reading pane is the one of a box**: the thread, its emails unfolded as the address says, the reply area on the latest email received. A decision or a reply leaves the reader on the board, with the thread; in the kanban, where the thread is read in a panel over the columns, it closes the panel.
+- **The reading pane is the one of a box**: the thread, its emails unfolded as the address says, the reply area on the latest email received. A reply leaves the reader on the board, with the thread, and a move opens the next thread of the list, as in a box; in the kanban, where the thread is read in a panel over the columns, it closes the panel.
 - **A card of the kanban is a thread**, dragged to say where it stands.
 - **A thread of a board is ticked as an email was**, and named by the latest email it received: a selection still names emails, or a view (BulkMoveEmail, SetAttributeOfSelection).
 - ReadEmailsOfBoard is now ReadThreadsOfBoard (`GET /api/boards/:id/threads`), and TryBoardFilter tells threads.

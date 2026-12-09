@@ -7,7 +7,6 @@ import type { Mailbox } from '../../shared/mailbox.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import { readBoard } from '../api/boards.ts';
 import { t } from '../i18n.ts';
-import { showPage } from '../navigation.ts';
 import { iconOfBoard } from './boxes.ts';
 import { queryOf, showEmails } from './emails.ts';
 import { threadDetail } from './thread-reading.ts';
@@ -31,7 +30,7 @@ export interface Open {
   opened: number[] | null;
 }
 
-/** A board as a list: each line is a thread, read beside it as a box reads its own. A decision leaves the reader on the board, with the thread. */
+/** A board as a list: each line is a thread, read beside it as a box reads its own, and a thread moved gives way to the next one of the list. */
 export async function showBoardList({ board, threads }: ThreadsOfBoard, { threadId, search, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
   await showEmails({
     title: board.name,
@@ -45,6 +44,6 @@ export async function showBoardList({ board, threads }: ThreadsOfBoard, { thread
     emptyText: t('boards.empty'),
     actions: boardControls(board),
     selectedId: threadId,
-    detail: threadId ? (prompts) => threadDetail(threadId, opened, prompts, (ids) => threadHref(board.id, search, threadId, ids), showPage) : undefined,
+    detail: threadId ? (prompts, after) => threadDetail(threadId, opened, prompts, (ids) => threadHref(board.id, search, threadId, ids), after) : undefined,
   }, prompts, mailboxes);
 }
