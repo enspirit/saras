@@ -142,7 +142,7 @@ mailbox ──► fetch the watched folder (IMAP / Gmail API / Graph)
                                         │
                        you review, edit, explain (optional)
                                         │
-              sent in your name, or filed as a draft (SMTP / IMAP / Gmail API / Graph)
+              sent in your name (SMTP / Gmail API / Graph), or kept in saras as a draft to finish
                                         │
               what the mailbox sent joins the thread: at once from saras, at a fetch from its Sent folder
 ```

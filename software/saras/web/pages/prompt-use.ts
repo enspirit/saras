@@ -14,8 +14,7 @@ import { Actions } from '../ui/molecules/form.ts';
 /** Each way of writing, and what it means for what the AI is sent: `title` and `hint` are translation keys. */
 const WAYS = {
   none: { title: 'welcome.writingNone', hint: 'prompts.writingNoneHint' },
-  draft: { title: 'welcome.writingDraft', hint: 'prompts.writingDraftHint' },
-  mailbox: { title: 'welcome.writingMailbox', hint: 'prompts.writingMailboxHint' },
+  fetch: { title: 'welcome.writingFetch', hint: 'prompts.writingFetchHint' },
 };
 
 /** ChooseWriting. */

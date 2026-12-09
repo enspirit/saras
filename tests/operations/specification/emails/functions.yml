@@ -13,7 +13,7 @@
 
 - name: replied(these)
   description: >-
-    Of any list of emails: those a reply was handed over for, sent or left as a
+    Of any list of emails: those that have a reply, sent or kept as a
     draft.
   formaldef: filter(these, e ~> e.replyMode != null)
 
@@ -100,9 +100,9 @@
 
 - name: proposalsKept
   description: The proposals the AI wrote, as they are kept, by email.
-  formaldef: db.drafts
+  formaldef: db.proposals
 
 - name: repliesKept
   description: >-
-    The record of the replies handed over, as it is kept, by email.
+    The replies of members, sent or kept as a draft, as they are kept, by email.
   formaldef: db.replies

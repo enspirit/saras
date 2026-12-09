@@ -21,10 +21,9 @@ import { memberById, organizationById } from '../access/state/members.ts';
 import { valuesOf } from '../prompts/computations/prompt-affinity.ts';
 import { lessonsFor, promptsWithAffinity } from '../prompts/state/prompts.ts';
 import type { UntransactedReach } from '../world.ts';
-import { fileProposalAsDraft } from './file-proposal-as-draft.ts';
 import { writeProposal } from './proposal.ts';
 
-/** A full folder is not drafted in one go. */
+/** A full folder is not written for in one go. */
 const MAX_PREPARED = 10;
 
 /** As whom the software writes for a mailbox: its owner, in its organisation. */
@@ -41,14 +40,13 @@ interface Means {
   settings: { apiKey: string; model: string };
 }
 
-/** One email: the AI writes its proposal, which is kept, then filed when the organisation files them. Each is kept on its own: what was written before a failure stays. */
-async function prepareOne(world: UntransactedReach, mailbox: AccountRow, { organization, owner }: Owner, { prompts, settings }: Means, row: EmailRow): Promise<void> {
+/** One email: the AI writes its proposal, which is kept. Each is kept on its own: what was written before a failure stays. */
+async function prepareOne(world: UntransactedReach, mailbox: AccountRow, { owner }: Owner, { prompts, settings }: Means, row: EmailRow): Promise<void> {
   const email = rowToEmail(row);
   const prompt = promptToPrepareWith(prompts, valuesOf({ status: row.status, attributes: JSON.parse(row.attributes_json) }))!;
   const lessons = await world.db.transaction((tx) => lessonsFor(tx, prompt.id, owner.id));
   const messages = buildPromptMessages({ email, prompt: { systemPrompt: prompt.system_prompt }, ownAddress: mailbox.email, signature: owner.signature, lessons, html: '' });
-  const proposal = await writeProposal(world, { emailId: row.id, action: 'prompt', promptId: prompt.id, messages, ...settings });
-  if (organization.automation === 'mailbox') await fileProposalAsDraft(world, mailbox, owner, email, proposal);
+  await writeProposal(world, { emailId: row.id, action: 'prompt', promptId: prompt.id, messages, ...settings });
 }
 
 /** What the software writes for a mailbox, as its owner. Returns what went wrong, if anything: a fetch records it on the mailbox. */

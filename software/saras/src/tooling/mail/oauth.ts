@@ -19,7 +19,7 @@ const PROVIDERS: Record<OAuthKind, ProviderSpec> = {
   google: {
     authUrl: () => 'https://accounts.google.com/o/oauth2/v2/auth',
     tokenUrl: () => 'https://oauth2.googleapis.com/token',
-    // gmail.compose covers both creating drafts and sending.
+    // gmail.compose is what sends; it covers drafts too, which saras files none of (decision 0045).
     scope: 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose',
     extra: { access_type: 'offline', prompt: 'consent' },
   },

@@ -14,8 +14,10 @@
   "sent": "Réponse envoyée.",
   "saveDraft": "Enregistrer en brouillon",
   "savingDraft": "Enregistrement…",
-  "saveDraftTitle": "Dépose la réponse dans le dossier Brouillons de votre messagerie, sans l’envoyer",
-  "draftSaved": "Brouillon déposé dans la boîte {account}.",
+  "saveDraftTitle": "Garde la réponse ici sans l’envoyer, pour la finir et l’envoyer plus tard",
+  "draftSaved": "Brouillon enregistré. Rien n’est parti.",
+  "draftKept": "Brouillon, non envoyé. Dernier enregistrement : {when}.",
+  "draftKeptBy": "Brouillon, non envoyé. Dernier enregistrement par {user} : {when}.",
   "noAiTitle": "L’IA n’est pas encore configurée.",
   "noAiText": "Une fois activée, elle peut corriger les fautes, améliorer votre style et rédiger des réponses avec les prompts de votre équipe.",
   "noAiAsk": "Demandez à votre administrateur.",
@@ -44,6 +46,5 @@
   "helpNote": "La correction et le style ne travaillent que sur votre texte : l’email reçu n’est pas envoyé à l’IA.",
   "editedByYou": "Puis modifié par vous.",
   "toComplete": "{count, plural, one {# passage entre crochets reste à compléter.} other {# passages entre crochets restent à compléter.}}",
-  "sendAndMark": "Envoyer et marquer comme…",
   "marked": "Marqué comme « {label} »."
 }

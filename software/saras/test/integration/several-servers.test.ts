@@ -48,7 +48,7 @@ test('a member signed in at one server is known at the other', async () => {
 });
 
 test('a mailbox fetched from two servers at the same moment is fetched by one after the other: nothing is prepared twice', async () => {
-  assert.equal((await onFirst('PUT', '/organization', { writing: 'draft' })).status, 200);
+  assert.equal((await onFirst('PUT', '/organization', { writing: 'fetch' })).status, 200);
   const mailbox = (await onFirst('POST', '/mailboxes/imap', stack.imapAccount)).body.id;
   await watchFolder(onFirst, mailbox, 'INBOX');
   // A member puts every thread to reply; both servers are asked for a fetch, which writes their proposals.
@@ -58,7 +58,7 @@ test('a mailbox fetched from two servers at the same moment is fetched by one af
   assert.deepEqual(fetched.map((answer) => answer.body.error), [null, null]);
   const toReply = (await onFirst('GET', '/emails?box=todo')).body.emails.length;
   assert.equal(toReply, 4);
-  assert.equal(await count('drafts'), toReply, 'one proposal per email to reply to');
+  assert.equal(await count('proposals'), toReply, 'one proposal per email to reply to');
   assert.equal(stack.llmRequests.length, toReply, 'and the LLM was asked for no more');
 });
 

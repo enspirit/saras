@@ -92,7 +92,7 @@ async function sorted(ada: Call, emails: Fetched[]): Promise<void> {
   await ada('POST', '/emails/selection/status', { selection: { ids: ids(toReply) }, status: 'todo' });
 }
 
-/** Four more are handled one by one, so that every box holds something: ignored, solved, and two put to reply, the one replied to and said so, the other replied to as a draft, which moves nothing. */
+/** Four more are handled one by one, so that every box holds something: ignored, solved, and two put to reply, the one replied to and said so, the other with a reply kept as a draft, which moves nothing. */
 async function handled(ada: Call, milo: Call, emails: Fetched[]): Promise<void> {
   const the = (words: string): Fetched => about(emails, words)[0]!;
   const [replied, drafted] = [the('the export shows'), the('devis pour')];
@@ -101,7 +101,7 @@ async function handled(ada: Call, milo: Call, emails: Fetched[]): Promise<void> 
   // No reply is written from To sort: each is put to reply first.
   await ada('POST', '/emails/selection/status', { selection: { ids: ids([replied, drafted]) }, status: 'todo' });
   await ada('POST', `/emails/${replied.id}/send`, { html: '<p>Thank you, we will come back to you this week.</p>', to: [replied.fromAddr], cc: [], markAs: 'sent' });
-  await milo('POST', `/emails/${drafted.id}/file-as-draft`, { html: '<p>A reply still to finish.</p>', to: [drafted.fromAddr], cc: [] });
+  await milo('POST', `/emails/${drafted.id}/save-as-draft`, { html: '<p>A reply still to finish.</p>', to: [drafted.fromAddr], cc: [] });
 }
 
 async function atelierNord(): Promise<void> {

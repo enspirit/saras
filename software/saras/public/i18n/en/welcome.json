@@ -16,8 +16,6 @@
   "writingLegend": "When the AI writes",
   "writingNone": "When I ask",
   "writingNoneHint": "I open the email and ask for a proposal, or write myself. The content of an email is sent to the AI only then.",
-  "writingDraft": "At fetch, to review here",
-  "writingDraftHint": "A proposal waits for me in each conversation I put in To reply. Their content is sent to the AI without anyone asking.",
-  "writingMailbox": "At fetch, as drafts in the mailbox",
-  "writingMailboxHint": "The same, and each proposal is filed in the Drafts folder of the mailbox, to finish and send from my mail client."
+  "writingFetch": "At fetch, to review here",
+  "writingFetchHint": "A proposal waits for me in each conversation I put in To reply. Their content is sent to the AI without anyone asking."
 }

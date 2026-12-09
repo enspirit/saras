@@ -18,7 +18,7 @@ backgrounds:
       1001 with it; she put 1007, 1011 and 1013 to reply, then 1017 and 1016
       (and 1014 with it), no reply being written from To sort; milo ignored 1020;
       ada replied to 1017 and marked it replied, her reply kept as the email 1021
-      of its thread (1016); milo replied to 1016 as a draft, which moved nothing;
+      of its thread (1016); milo kept a reply to 1016 as a draft, which moved nothing;
       attributes Priority (`1001`), Topic (`1002`, which ada gave: Billing to
       1001, 1010 and 1018, Sales to 1008, 1016 and 1020, and so to 1014, of the
       thread of 1016), Who
@@ -44,14 +44,9 @@ backgrounds:
   - name: test/writes-at-fetch
     description: >-
       The same as `test/base`, its emails fetched and three threads put to
-      reply, and the organisation writes a proposal at fetch (`draft`), with a
+      reply, and the organisation writes a proposal at fetch (`fetch`), with a
       key of its own: the test key of the stand-in of the language model
       (`world/llm`), which answers for it.
-
-  - name: test/files-at-fetch
-    description: >-
-      The same as `test/writes-at-fetch`, and the proposals written at fetch are
-      filed in the mailbox's drafts (`mailbox`).
 
   - name: test/refused-at-fetch
     description: >-
@@ -63,12 +58,7 @@ backgrounds:
     description: >-
       The same as `test/base`, its emails fetched, with a key of the organisation
       that the stand-in of the language model answers for; it writes its proposals
-      on demand, so a member asks for them, and none is filed.
-
-  - name: test/files-waiting
-    description: >-
-      The same as `test/proposals-waiting`, and the organisation files the proposals
-      in the mailbox's drafts (`mailbox`).
+      on demand, so a member asks for them.
 
   - name: test/refused-waiting
     description: >-

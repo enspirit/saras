@@ -12,7 +12,7 @@ import { route, showPage } from '../navigation.ts';
 import { toast } from './actions.ts';
 import { attributesOfEmail } from './email-attributes.ts';
 import { replyableAt } from './marks.ts';
-import { decisions, dockOf, originalOf } from './reading.ts';
+import { decisions, dockOf, draftUnder, originalOf } from './reading.ts';
 import type { Done } from './reading.ts';
 import { BOXES_ON_SCREEN } from './boxes.ts';
 import { t } from '../i18n.ts';
@@ -43,16 +43,17 @@ function headOf(email: EmailWithItsReply): ThreadMessageHead {
   };
 }
 
-/** The body of an unfolded email: its files, then what it says. A sent reply is an email of its own, so no reply is shown inside another. */
-function bodyOfMessage(email: EmailWithItsReply): Child {
+/** The body of an unfolded email: its files, then what it says. A sent reply is an email of its own, so no reply is shown inside another; a draft is, where the reply area does not open on it. */
+function bodyOfMessage(email: EmailWithItsReply, answered: boolean): Child {
   return [
     email.attachments.map((a, place) => Chip(a.name || a.type, { icon: 'paperclip', href: email.attachmentsOpen ? `/api/emails/${email.id}/attachments/${place}` : undefined })),
     originalOf(email),
+    draftUnder(email, answered && replyableAt(email.status)),
   ];
 }
 
 /** Each email as its box: unfolded, its body in the box; a click on a folded one opens it alone, a click on the open one folds it. */
-function boxesOf(emails: EmailSummary[], open: Set<number>, full: Map<number, EmailWithItsReply>, hrefOf: (opened: number[]) => string): Child {
+function boxesOf(emails: EmailSummary[], open: Set<number>, full: Map<number, EmailWithItsReply>, answeringId: number, hrefOf: (opened: number[]) => string): Child {
   // One email open at a time: opening one folds the others; clicking the open one folds it.
   const toggled = (id: number): number[] => (open.has(id) ? [...open].filter((n) => n !== id) : [id]);
   return emails.map((e) => {
@@ -65,7 +66,7 @@ function boxesOf(emails: EmailSummary[], open: Set<number>, full: Map<number, Em
       sent: e.sent,
       unfolded,
       onClick: () => (location.hash = hrefOf(toggled(e.id))),
-    }, unfolded ? headOf(email) : undefined, unfolded ? bodyOfMessage(email) : undefined);
+    }, unfolded ? headOf(email) : undefined, unfolded ? bodyOfMessage(email, email.id === answeringId) : undefined);
   });
 }
 
@@ -102,5 +103,5 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
     toast(message);
     void showThreadNow(threadId, latestSummary.id);
   };
-  return Reading({ ...threadTop(emails[0]!.subject, answering, done), dock: dockOf(answering, prompts, done) }, firstWords(answering.status), boxesOf(emails, open, full, hrefOf));
+  return Reading({ ...threadTop(emails[0]!.subject, answering, done), dock: dockOf(answering, prompts, done) }, firstWords(answering.status), boxesOf(emails, open, full, answering.id, hrefOf));
 }

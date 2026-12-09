@@ -23,8 +23,7 @@
   "writing": "Writing",
   "writings": {
     "none": "On demand",
-    "draft": "At fetch",
-    "mailbox": "At fetch, filed in drafts"
+    "fetch": "At fetch"
   },
   "hasKey": "Own AI key",
   "memberCount": "Members",

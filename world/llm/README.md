@@ -23,7 +23,7 @@ The key of the stack's organisations under the suites is a test value written in
 
 | Third party | What saras expects of it | Held by |
 | --- | --- | --- |
-| OpenRouter, the only place email leaves the application | A chat completion for a model, for a request that carries the zero-retention and data-collection clauses; an error it can tell apart otherwise | The operations, `PrepareProposals` and `FileProposalAsDraft` through the fetch; the integration tests, against their own in-process stand-in ([`test/support/language-model.ts`](../../software/saras/test/support/language-model.ts)) |
+| OpenRouter, the only place email leaves the application | A chat completion for a model, for a request that carries the zero-retention and data-collection clauses; an error it can tell apart otherwise | The operations, `PrepareProposals` through the fetch; the integration tests, against their own in-process stand-in ([`test/support/language-model.ts`](../../software/saras/test/support/language-model.ts)) |
 
 ## Must not
 

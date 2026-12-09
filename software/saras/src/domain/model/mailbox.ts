@@ -122,6 +122,4 @@ export interface MailProvider {
    * does not hand files over yet.
    */
   attachment?(email: Pick<Email, 'providerId' | 'folder'>, index: number): Promise<AttachedFile | null>;
-  /** Files the reply in the mailbox's drafts instead of sending it. */
-  saveDraft(reply: OutgoingReply): Promise<unknown>;
 }

@@ -21,7 +21,7 @@ ReqPost:
       && seenBy.outsider.prompts == without(old.seenBy.outsider.prompts, input.id)
   - (x) the emails remain: emails == old.emails
   - (+) so do the proposals and the replies written with it: >-
-      db.emails == old.db.emails && ids(db.drafts) == ids(old.db.drafts) && db.replies == old.db.replies
+      db.emails == old.db.emails && ids(db.proposals) == ids(old.db.proposals) && db.replies == old.db.replies
   - ( ) a proposal or a reply written with it no longer names it
   - (x) no member is offered it any more: "!seenBy.member.seesPrompt(input.id)"
 

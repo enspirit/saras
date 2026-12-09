@@ -24,6 +24,8 @@ import { aPreConfiguredAttributeIsKeptOnce } from './migrations/0016-a-pre-confi
 import { emailsBelongToAThread } from './migrations/0017-emails-belong-to-a-thread.ts';
 import { aThreadHoldsTheValuesOfItsAttributes } from './migrations/0018-a-thread-holds-the-values-of-its-attributes.ts';
 import { anEmailKeepsNothingOfTheOldSorting } from './migrations/0019-an-email-keeps-nothing-of-the-old-sorting.ts';
+import { aProposalIsKeptAsAProposal } from './migrations/0020-a-proposal-is-kept-as-a-proposal.ts';
+import { aDraftWaitsInSaras } from './migrations/0021-a-draft-waits-in-saras.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -52,4 +54,6 @@ export const MIGRATIONS: Migration[] = [
   emailsBelongToAThread,
   aThreadHoldsTheValuesOfItsAttributes,
   anEmailKeepsNothingOfTheOldSorting,
+  aProposalIsKeptAsAProposal,
+  aDraftWaitsInSaras,
 ];

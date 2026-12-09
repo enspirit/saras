@@ -7,12 +7,12 @@
     "kind": "imap",
     "email": "me@corp.example",
     "display_name": "Atelier Nord",
-    "config_enc": "5q3cVxuVT1/TaJl2OCBqMExtdK8F3RFppDroZHX9C2Hmzvz8eFmDaC5IdfWGmDpFclmjYkYxNsy6ry2DguP/5GMXwYmHckl8kju445tb6vrVIBJpVEbBGtEZHLCj1l3buNQFXUHi1UqkJhGkTDCpZGbuLbxtNBywYpJ/n1xNTUxNQE+jL8LiK41bNhFuMXVg5+R2NPhv9K4Oiq6ZHw6Tr3vajD7ah9iQ5kTQXzXRQ+XDk9SW1lEJm3qCkeXzEePAId75+r+GWVeQh1WrkO8jv+zoyg==",
+    "config_enc": "Gdx2RIFL2EW/rGx2+YvDwLmfMh9MSCLomrXBlSY5UBJRK3uLvtcrWeL2I5PxK00+rFXcUCcthas5Vlq5ui27SCo0/8D1NdD/ZQ9vAbMHsGVHW864gLd58PYs5tO7MZOynk331zGxcUvmX3mLFWnqGjT710L7MuVDypHOMGiV6zc+0FQqrgv9Fh7s+tlffmA5iKAJI8+A/BCS2R9PFKGv/qcpEQoOqQHNZD79JLm7/eUUJSTz7c4OPzoqZWlcAGxomOSVE5X81bx2AWcf3gWOZurUYQ==",
     "folder": "INBOX",
     "folder_name": "Inbox",
-    "last_sync_at": "2026-12-09 10:51:24 +0000",
+    "last_sync_at": "2026-12-09 12:58:28 +0000",
     "last_error": null,
-    "created_at": "2026-12-09 10:51:24 +0000",
+    "created_at": "2026-12-09 12:58:28 +0000",
     "fetch_days": 14,
     "unread_only": false
   }

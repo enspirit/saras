@@ -45,5 +45,5 @@ None of its own. That saras reaches it, and what it does with its answers, is se
 
 - **Microsoft is not stood in for.** The stacks are set up for no Microsoft, which is how the suite shows the refusals of an installation set up for no host; its sign-in and its mailboxes are held by the unit tests alone.
 - **The page where a member signs in is not there.** A browser sent on by saras finds nothing at the address: on the development stack the button of Google is offered, and leads nowhere. A case comes back with a code as if the member had been there.
-- **A mailbox here holds no mail, and takes none**: a reply sent or filed as a draft is answered `404`. What is read of a Gmail mailbox and handed to one is held by nothing yet.
+- **A mailbox here holds no mail, and takes none**: a reply sent is answered `404`. What is read of a Gmail mailbox and handed to one is held by nothing yet.
 - **The container follows saras**, as the mailbox does: recreating `saras` alone leaves it in the old network, and `emb up` puts it right.

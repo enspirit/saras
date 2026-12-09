@@ -1,5 +1,6 @@
 // ReadEmail — observation: one email as its reader sees it: its content, where its thread stands,
-// who a reply would go to, the prompt that suits it, its latest proposal and its reply.
+// who a reply would go to, the prompt that suits it, its reply (sent, or the draft kept) and the
+// proposal the reply area opens on.
 import type { ValueOfEmail } from '../../../shared/attribute.ts';
 import type { EmailWithItsReply } from '../../../shared/email.ts';
 import type { Config } from '../../tooling/config.ts';
@@ -12,7 +13,7 @@ import { operation } from '../operation.ts';
 import { emailFor } from './state/emails.ts';
 import type { OwnedEmailRow } from './state/emails.ts';
 import { promptsWithAffinity } from '../prompts/state/prompts.ts';
-import { latestProposal, latestReply } from './state/proposals.ts';
+import { latestReply, proposalToResume } from './state/proposals.ts';
 import type { Actor } from '../world.ts';
 
 /** Where an email arrived, and how it can be looked at beyond its text: as it was written, and with its files. */
@@ -39,7 +40,7 @@ export const readEmail = operation({
       attributes,
       recipients: replyRecipients(email, row.account_email, false),
       recipientsAll: replyRecipients(email, row.account_email, true),
-      proposal: await latestProposal(db, row.id),
+      proposal: await proposalToResume(db, row.id),
       reply: await latestReply(db, row.id),
     };
   },

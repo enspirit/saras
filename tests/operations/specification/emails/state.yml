@@ -9,18 +9,18 @@
   web: GET /api/threads?box=all -> ThreadsOfBox.counts
 
 # Held by emails.
-- name: drafts
+- name: proposals
   description: The proposals the AI wrote, by email, and what the model answered.
-  item: draft(id)
+  item: proposal(id)
   db:
-    table: drafts
+    table: proposals
     attributes: [email_id, action, prompt_id, model, ai_text]
 
 # Held by emails.
 - name: replies
   description: >-
-    The record of the replies handed over, by email: how, and whether the
-    proposal was edited.
+    The replies of members, by email: sent from the mailbox, or kept as a
+    draft, one at most by email; and whether the proposal was edited.
   item: reply(id)
   db:
     table: replies

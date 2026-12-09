@@ -34,7 +34,7 @@ export const emailsAwaitingProposal = (db: Sql, mailboxId: number, limit: number
     `SELECT e.*, ${HELD_BY_THREAD} FROM emails e ${THREAD_OF_EMAIL}
      WHERE e.account_id = $1 AND t.status = 'todo' AND NOT e.sent AND e.body_text != ''
        AND NOT EXISTS (SELECT 1 FROM emails n WHERE n.thread_ref = e.thread_ref AND (n.date, n.id) > (e.date, e.id))
-       AND NOT EXISTS (SELECT 1 FROM drafts d WHERE d.email_id = e.id)
+       AND NOT EXISTS (SELECT 1 FROM proposals d WHERE d.email_id = e.id)
        AND NOT EXISTS (SELECT 1 FROM replies r WHERE r.email_id = e.id)
      ORDER BY e.date DESC LIMIT $2`,
     [mailboxId, limit],
@@ -133,7 +133,7 @@ export const forgetValue = async (db: Sql, emailId: number, key: string): Promis
  */
 export async function eraseContentOlderThan(db: Sql, days: number): Promise<number> {
   const old = `(SELECT id FROM emails WHERE date < now() - make_interval(days => $1))`;
-  await db.run(`DELETE FROM drafts WHERE email_id IN ${old}`, [days]);
+  await db.run(`DELETE FROM proposals WHERE email_id IN ${old}`, [days]);
   await db.run(`UPDATE replies SET ai_text = NULL, final_text = '', final_html = '' WHERE email_id IN ${old}`, [days]);
   return db.run(`UPDATE emails SET body_text = '', body_html = '' WHERE (body_text != '' OR body_html != '') AND date < now() - make_interval(days => $1)`, [days]);
 }

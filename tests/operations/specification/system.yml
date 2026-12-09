@@ -20,12 +20,13 @@ description: |
   - **A fetch**: the emails that arrived are [kept](#op-FetchMailbox), each in the thread it
     answers or in one of its own, to sort; the replies sent from the mailbox join their thread;
     and, where the organisation chose it, a [proposal is written](#op-PrepareProposals) for each
-    thread a member put to reply, and filed in the mailbox's drafts.
+    thread a member put to reply.
   - **Sorting**: a member [moves a thread](#op-MoveEmail), or [several at once](#op-BulkMoveEmail),
     and [says what a thread is](#op-SetEmailAttribute) for an attribute of the organisation.
   - **Answering**: a member [writes with a prompt](#op-WriteWithPrompt),
     [checks the typos](#op-CheckTypos) or [improves the style](#op-ImproveStyle), as often as
-    they like, then [sends the reply](#op-SendReply) or [files it as a draft](#op-FileReplyAsDraft).
+    they like, then [sends the reply](#op-SendReply) or [saves it as a draft](#op-SaveReplyAsDraft),
+    which waits in saras to be finished and sent.
   - **The software's own jobs**: the software, an agent like the others, runs on the server's
     clock, or when it is asked with its token: it [expires sessions](#op-ExpireSessions),
     [erases what is past retention](#op-ErasePastRetention),
@@ -54,7 +55,7 @@ description: |
   ## What saras keeps
 
   - **An organisation**: its name; when a proposal is written for an email to reply to (on demand,
-    at fetch, or at fetch and filed in the mailbox's drafts); its AI, a model and a key of its
+    or at fetch); its AI, a model and a key of its
     own, the same for every member.
   - **Its members**: each an address, a name, a role, a password, a language, a signature, and,
     where one is required, a second factor and recovery codes. A **session** says that a browser
@@ -71,8 +72,9 @@ description: |
     which stands in one step (to sort, to reply, replied, solved, ignored) and has the values
     members gave it for the attributes. Its content is
     erased past retention.
-  - **Proposals**, the texts the AI wrote for an email, and **replies**, what was handed to the
-    mailbox: sent or filed as a draft, to whom, by whom, whether the proposal was edited and why.
+  - **Proposals**, the texts the AI wrote for an email, and **replies**, what a member wrote in
+    answer: sent from the mailbox, or kept as a draft, one at most by email, to whom, by whom,
+    whether the proposal was edited and why.
   - **Prompts**, ways of replying; **attributes**, what the organisation wants to know of each
     email, and the value a member gave each email for each; **boards**,
     named views of emails, personal or shared, in the order each member gives them.
@@ -131,8 +133,8 @@ modules:
 
   - name: replying
     description: >-
-      Replying: the help asked of the AI, and a reply handed to the mailbox,
-      sent or filed as a draft.
+      Replying: the help asked of the AI, and a reply sent from the mailbox, or
+      kept in saras as a draft.
 
   - name: settings
     description: >-

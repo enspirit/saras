@@ -1,6 +1,6 @@
 // Replying, from the proposal to the mailbox: a prompt writes a proposal, the member edits
-// it and says why, and the reply is handed over, sent or filed as a draft. The thread stands
-// where it stood: handing a reply over moves nothing.
+// it and says why, and the reply is sent, or kept in saras as a draft to finish and send later.
+// The thread stands where it stood: neither moves anything.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createClient, installTemplates, signUp } from '../support/client.ts';
@@ -16,7 +16,7 @@ interface PromptView {
   name: string;
   systemPrompt: string;
 }
-/** An email in full, as far as filing its reply looks. */
+/** An email in full, as far as keeping its reply as a draft looks. */
 interface EmailDetail {
   id: number;
   messageId: string;
@@ -50,17 +50,17 @@ function promptNamed(name: string): PromptView {
   return prompt;
 }
 
-const lastDraftSystemPrompt = (): string => lastOf(stack.llmRequests).body.messages[0]?.content ?? '';
+const lastSystemPrompt = (): string => lastOf(stack.llmRequests).body.messages[0]?.content ?? '';
 /** A mail as it left, its long lines unfolded: the quoted-printable encoding folds them. */
 const unfolded = (raw: string): string => raw.replace(/=\r\n/g, '');
 
-let draft: ApiResponse;
+let proposed: ApiResponse;
 
 test('a proposal is written with the chosen prompt, from the email and from what the user wrote', async () => {
   const support = promptNamed('Customer support');
-  draft = await me('POST', `/emails/${todo[0]!.id}/assist`, { action: 'prompt', promptId: support.id, html: '<p>proposer 1200 euros</p>' });
-  assert.equal(draft.status, 201);
-  assert.match(draft.body.html, /Voici notre proposition/);
+  proposed = await me('POST', `/emails/${todo[0]!.id}/assist`, { action: 'prompt', promptId: support.id, html: '<p>proposer 1200 euros</p>' });
+  assert.equal(proposed.status, 201);
+  assert.match(proposed.body.html, /Voici notre proposition/);
   const [system, user] = lastOf(stack.llmRequests).body.messages as [ChatMessage, ChatMessage];
   assert.ok(system.content.startsWith(support.systemPrompt));
   assert.match(user.content, /proposer 1200 euros/);
@@ -68,9 +68,9 @@ test('a proposal is written with the chosen prompt, from the email and from what
 });
 
 test('the proposal, edited, is sent with the reason of the change', async () => {
-  const finalText = draft.body.html.replace('[À COMPLÉTER : montant]', '1200 euros HT');
+  const finalText = proposed.body.html.replace('[À COMPLÉTER : montant]', '1200 euros HT');
   const sent = await me('POST', `/emails/${todo[0]!.id}/send`, {
-    proposalId: draft.body.id,
+    proposalId: proposed.body.id,
     html: finalText,
     to: ['claire@client.example'],
     cc: ['paul@client.example'],
@@ -105,13 +105,13 @@ test('a sent reply is filed in the Sent folder and kept with the email, edit and
 });
 
 
-test('the reason of a correction is given to the next draft made with the same prompt', async () => {
+test('the reason of a correction is given to the next proposal made with the same prompt', async () => {
   const support = promptNamed('Customer support');
   const rdvPrompt = promptNamed('Appointment scheduling');
   await me('POST', `/emails/${todo[1]!.id}/assist`, { action: 'prompt', promptId: support.id });
-  assert.match(lastDraftSystemPrompt(), /- Toujours donner le prix hors taxes/);
+  assert.match(lastSystemPrompt(), /- Toujours donner le prix hors taxes/);
   await me('POST', `/emails/${todo[1]!.id}/assist`, { action: 'prompt', promptId: rdvPrompt.id });
-  assert.doesNotMatch(lastDraftSystemPrompt(), /prix hors taxes/);
+  assert.doesNotMatch(lastSystemPrompt(), /prix hors taxes/);
 });
 
 test('the administrator sees who corrected what', async () => {
@@ -141,30 +141,46 @@ async function anotherEmailWithItsProposal(): Promise<EmailDetail> {
   return (await me('GET', `/emails/${another.id}`)).body;
 }
 
-let filed: EmailDetail;
+let kept: EmailDetail;
+const repliesOf = (emailId: number): Promise<{ mode: string }[]> => stack.db.query(`SELECT mode FROM replies WHERE email_id = $1`, [emailId]);
 
-test('saving as a draft files the reply in the mailbox without sending it', async () => {
-  filed = await anotherEmailWithItsProposal();
+test('saving as a draft keeps the reply in saras: nothing is sent, nothing reaches the mailbox, and the thread stays to reply', async () => {
+  kept = await anotherEmailWithItsProposal();
   const sentBefore = stack.outbox.length;
-  const saved = await me('POST', `/emails/${filed.id}/file-as-draft`, {
-    proposalId: filed.proposal.id,
-    html: `${filed.proposal.html}<p>PS : à finir dans ma messagerie.</p>`,
-    to: filed.recipients.to,
+  const saved = await me('POST', `/emails/${kept.id}/save-as-draft`, {
+    proposalId: kept.proposal.id,
+    html: `${kept.proposal.html}<p>PS : à finir demain.</p>`,
+    to: kept.recipients.to,
     changeReason: 'Ajout d’un post-scriptum',
   });
   assert.deepEqual(saved.body, { ok: true, wasEdited: true });
-  assert.equal(stack.outbox.length, sentBefore, 'nothing is sent');
-  const after = (await me('GET', `/emails/${filed.id}`)).body;
-  assert.deepEqual([after.status, after.reply.mode, after.reply.wasEdited], ['todo', 'draft', true], 'the reply is recorded, and the thread stays to reply');
+  assert.deepEqual([stack.outbox.length, stack.draftsFolder().length], [sentBefore, 0], 'nothing is sent, and nothing is filed in the mailbox');
+  const after = (await me('GET', `/emails/${kept.id}`)).body;
+  assert.deepEqual([after.status, after.reply.mode, after.reply.wasEdited, after.reply.changeReason], ['todo', 'draft', true, 'Ajout d’un post-scriptum']);
+  assert.match(after.reply.finalHtml, /PS : à finir demain/, 'the draft is told with the email, to be resumed');
+  assert.equal((await me('GET', '/emails?box=todo')).body.emails.find((e: { id: number }) => e.id === kept.id).replyMode, 'draft');
 });
 
-test('the draft filed answers the email, to be finished in the mail client', () => {
-  const [draft] = stack.draftsFolder();
-  assert.ok(draft!.flags.includes('\\Draft'));
-  assert.match(draft!.raw, new RegExp(`^To: ${filed.recipients.to[0]!.replace('.', '\\.')}`, 'm'));
-  assert.match(draft!.raw, new RegExp(`^In-Reply-To: ${filed.messageId}`, 'm'));
-  assert.match(draft!.raw, /PS : =C3=A0 finir dans ma/);
-  assert.doesNotMatch(draft!.raw, /[^\r]\n/, 'CRLF line endings throughout');
+test('a draft is resumed with the proposal it started from, and saved again in its place', async () => {
+  const later = await me('POST', `/emails/${kept.id}/assist`, { action: 'style', html: '<p>autre chose</p>' });
+  assert.equal(later.status, 201);
+  assert.equal((await me('GET', `/emails/${kept.id}`)).body.proposal.id, kept.proposal.id, 'a proposal asked since is not the draft’s');
+  const again = await me('POST', `/emails/${kept.id}/save-as-draft`, { html: '<p>Écrit à la main.</p>', to: kept.recipients.to });
+  assert.deepEqual(again.body, { ok: true, wasEdited: false });
+  const { reply, proposal } = (await me('GET', `/emails/${kept.id}`)).body;
+  assert.deepEqual([reply.mode, reply.finalText, proposal], ['draft', 'Écrit à la main.', null], 'a draft that started from no proposal is resumed with none');
+  assert.deepEqual(await repliesOf(kept.id), [{ mode: 'draft' }], 'an email has one draft');
+});
+
+test('a draft is sent from saras, and becomes the reply sent', async () => {
+  const sentBefore = stack.outbox.length;
+  const sent = await me('POST', `/emails/${kept.id}/send`, { html: '<p>Écrit à la main, et fini.</p>', to: kept.recipients.to });
+  assert.equal(sent.status, 200);
+  assert.equal(stack.outbox.length, sentBefore + 1);
+  assert.match(unfolded(lastOf(stack.outbox).raw), /fini\./);
+  assert.deepEqual(await repliesOf(kept.id), [{ mode: 'sent' }], 'the draft is the reply sent: no draft is left');
+  const after = (await me('GET', `/emails/${kept.id}`)).body;
+  assert.deepEqual([after.status, after.reply.mode], ['todo', 'sent'], 'and the thread stands where it stood');
 });
 
 test('an email replied to takes a further reply, and each reply is recorded; from a thread to sort, solved or ignored, none', async () => {

@@ -50,7 +50,7 @@ test('changing what a prompt suits changes what is offered, at once; and so does
 });
 
 test('proposals written at fetch use the prompt that suits each email, else the first of the list', async () => {
-  assert.equal((await alice('PUT', '/organization', { writing: 'draft' })).status, 200);
+  assert.equal((await alice('PUT', '/organization', { writing: 'fetch' })).status, 200);
   await alice('POST', `/mailboxes/${mailbox}/fetch`);
   const toReply = await emails('todo');
   const used: Record<string, number> = {};

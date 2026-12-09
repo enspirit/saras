@@ -7,13 +7,13 @@ import { isBlankHtml, textToHtml } from '../../../tooling/html.ts';
 import { wasEdited } from './reply.ts';
 import { htmlToText, isEmailAddress } from '../../../tooling/text.ts';
 import type { EmailStatus } from '../../model/email.ts';
-import type { DraftRow } from '../../model/reply.ts';
+import type { ProposalRow } from '../../model/reply.ts';
 import { accept, refuse } from '../../refusal.ts';
 import { isStep, replyableFrom } from '../../../../shared/workflow.ts';
 import type { Verdict } from '../../refusal.ts';
 
 /** A stored proposal as HTML. One made before proposals were rich text is plain text. */
-export const proposalHtml = (proposal: Pick<DraftRow, 'action' | 'ai_text'>): string => (proposal.action ? proposal.ai_text : textToHtml(proposal.ai_text));
+export const proposalHtml = (proposal: Pick<ProposalRow, 'action' | 'ai_text'>): string => (proposal.action ? proposal.ai_text : textToHtml(proposal.ai_text));
 
 /** ReqPre of CheckTypos and ImproveStyle: there is something to work on. */
 export const hasSomethingWritten = (html: string): Verdict<true> => (isBlankHtml(html) ? refuse('invalid', 'assist.nothingWritten') : accept(true));
@@ -28,8 +28,8 @@ export function mayMarkAs(markAs: unknown): Verdict<true> {
 }
 
 /**
- * Whether a reply may be handed to the mailbox (SendReply, FileReplyAsDraft): each clause in
- * the order it is checked.
+ * Whether a reply may be handed to the mailbox (SendReply) or kept as a draft (SaveReplyAsDraft):
+ * each clause in the order it is checked.
  */
 export function mayHandOver({ status, inFlight, html, to, cc }: { status: EmailStatus; inFlight: boolean; html: string; to: string[]; cc: string[] }): Verdict<true> {
   // ReqPre: the reply is not empty.
@@ -45,22 +45,24 @@ export function mayHandOver({ status, inFlight, html, to, cc }: { status: EmailS
   return accept(true);
 }
 
-/** What a hand-over records once the mailbox has taken the reply. */
+/** What is recorded of a reply, sent or kept as a draft. */
 export interface HandOverRecord {
   text: string;
   promptId: number | null;
   proposedText: string | null;
+  /** The proposal it started from, for a draft to be resumed with it. */
+  proposalId: number | null;
   edited: boolean;
   /** Kept only when the proposal was edited: a reason for a change that did not happen means nothing. */
   reason: string;
 }
 
 /** What is recorded of a reply: its text, the proposal it started from, and whether the member changed it. */
-export function handOverRecord(html: string, proposal: Pick<DraftRow, 'action' | 'ai_text' | 'prompt_id'> | undefined, changeReason: string): HandOverRecord {
+export function handOverRecord(html: string, proposal: Pick<ProposalRow, 'id' | 'action' | 'ai_text' | 'prompt_id'> | undefined, changeReason: string): HandOverRecord {
   const text = htmlToText(html);
   const proposedText = proposal ? htmlToText(proposalHtml(proposal)) : null;
   const edited = proposal ? wasEdited(proposedText, text) : false;
-  return { text, promptId: proposal?.prompt_id ?? null, proposedText, edited, reason: edited ? changeReason : '' };
+  return { text, promptId: proposal?.prompt_id ?? null, proposalId: proposal?.id ?? null, proposedText, edited, reason: edited ? changeReason : '' };
 }
 
 /** The prompt that writes a proposal nobody asked for: the one that suits the email best by its attributes, else the organisation's first. */

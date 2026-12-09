@@ -8,7 +8,7 @@ const configure: Configure = ({ env, dbagent }) => {
   const seeded = dbagent(env('STORAGE_API'));
   const mailbox = env('MAILBOX_API');
 
-  /** The mailbox of the stack as it starts: a reply, a draft or a flag an earlier case handed it is gone. */
+  /** The mailbox of the stack as it starts: a reply or a flag an earlier case handed it is gone. */
   const mailboxPutBack = async (): Promise<void> => {
     const answer = await fetch(`${mailbox}/put-back`, { method: 'POST' });
     if (!answer.ok) throw new Error(`the mailbox was not put back: ${answer.status}`);

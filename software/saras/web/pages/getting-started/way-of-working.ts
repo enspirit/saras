@@ -25,8 +25,7 @@ const withAi = (hint: string) => (me().hasKey ? { hint } : { hint: t('welcome.ne
 const writingChoice = (): ChoicesHandle =>
   Choices({ legend: t('welcome.writingLegend'), name: 'writing', value: me().hasKey ? me().organization.writing : 'none', options: [
     { value: 'none', title: t('welcome.writingNone'), hint: t('welcome.writingNoneHint') },
-    { value: 'draft', title: t('welcome.writingDraft'), ...withAi(t('welcome.writingDraftHint')) },
-    { value: 'mailbox', title: t('welcome.writingMailbox'), ...withAi(t('welcome.writingMailboxHint')) },
+    { value: 'fetch', title: t('welcome.writingFetch'), ...withAi(t('welcome.writingFetchHint')) },
   ] });
 
 /** ChooseWriting, then a fetch: the mailbox holds its emails, each to sort, before the first one is opened. */

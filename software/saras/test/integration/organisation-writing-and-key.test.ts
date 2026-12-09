@@ -38,10 +38,10 @@ async function keyUsedBy(as: ApiClient): Promise<string | undefined> {
 }
 
 test('how it works and the LLM key belong to the organisation; having its mail sorted for it is not among its choices', async () => {
-  assert.equal((await bruno('PUT', '/organization', { writing: 'draft' })).status, 403);
-  assert.equal((await alice('PUT', '/organization', { name: 'Acme SA', sorting: 'ai', skipAutomated: true, writing: 'draft', openrouterKey: 'sk-or-acme' })).status, 200);
+  assert.equal((await bruno('PUT', '/organization', { writing: 'fetch' })).status, 403);
+  assert.equal((await alice('PUT', '/organization', { name: 'Acme SA', sorting: 'ai', skipAutomated: true, writing: 'fetch', openrouterKey: 'sk-or-acme' })).status, 200);
   const a = await profile(alice);
-  assert.deepEqual([a.organization.name, a.organization.writing, a.organization.hasKey], ['Acme SA', 'draft', true]);
+  assert.deepEqual([a.organization.name, a.organization.writing, a.organization.hasKey], ['Acme SA', 'fetch', true]);
   assert.deepEqual([a.organization.sorting, a.organization.skipAutomated], [undefined, undefined], 'a way of sorting sent, by the AI or by a rule, is not taken');
   const other = (await profile(zoe)).organization;
   assert.deepEqual([other.writing, other.hasKey], ['none', false], 'another organisation keeps its own');
@@ -52,7 +52,7 @@ test('the key of the organisation is sealed at rest', async () => {
   assert.ok(stored!.k.length > 20 && !stored!.k.includes('sk-or-acme'), 'encrypted at rest');
 });
 
-test('every member drafts with the key of the organisation: none has one of their own', async () => {
+test('every member writes with the key of the organisation: none has one of their own', async () => {
   assert.equal(await keyUsedBy(bruno), 'Bearer sk-or-acme');
   await chloe('PUT', '/settings', { openrouterKey: 'sk-or-chloe', model: 'chloe/model' });
   assert.equal(await keyUsedBy(chloe), 'Bearer sk-or-acme', 'a key or a model sent as one\'s own is not taken');

@@ -6,10 +6,9 @@
  *
  * Writing — when a proposal is written for the newest email of a thread to reply to:
  *   none     on demand: when a member asks
- *   draft    at fetch: it waits in saras, to review
- *   mailbox  at fetch, and it is filed in the drafts of the mailbox
+ *   fetch    at fetch: it waits in saras, to review
  */
-export const WRITING = ['none', 'draft', 'mailbox'] as const;
+export const WRITING = ['none', 'fetch'] as const;
 export type Writing = (typeof WRITING)[number];
 
 /** The organisation as one of its members sees it. Its model and key are told to administrators only. */
