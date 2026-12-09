@@ -2,10 +2,12 @@ name: SetEmailAttribute
 agent: Member
 entry: PUT /api/emails/:id/attributes/:key
 description: >-
-  A member gives an email a value for an attribute by hand, or takes it away.
+  A member gives the thread of an email a value for an attribute by hand, or
+  takes it away: an attribute says something of a conversation, and every email
+  of the thread has the value its thread has.
 input: ValueSet
 output: Done
-# Each board counts the emails it shows, by their values.
+# Each board counts the emails it shows, by the values of their threads.
 
 DomPre:
   - (x) an attribute of the organisation
@@ -14,6 +16,8 @@ DomPost:
   - (x) the email has this value for the attribute, or none: >-
       let now = valueOf(input.id, input.key)
       in output.ok && (if isBlank(input.value | '') then now == null else now == {value: input.value})
+  - (+) every email of its thread has it with it: >-
+      all(threadOf(input.id), e ~> valueFor(e, input.key) == valueOf(input.id, input.key))
 ReqPre:
   - (x) the requester is signed in
   - (+) the member may use the email's mailbox: >-
@@ -29,6 +33,7 @@ ReqPost:
         && (input.key == '1002' || valueFor(is, '1002') == valueFor(was, '1002'))
         && (input.key == '1003' || valueFor(is, '1003') == valueFor(was, '1003'))
   - (x) it stands where it stood: stands(input.id, old.email(input.id).status)
+  - (+) an email of another thread is as it was: among(except(old.emails, ids(threadOf(input.id))), emails)
 
 examples:
   - when: a member gives a priority to an email that had none
@@ -46,8 +51,8 @@ examples:
     and:
       - it was Billing: "old.valueOf(1001, '1002') == {value: '1'}"
       - it is Sales: "valueOf(1001, '1002') == {value: '2'}"
-      - the board Billing shows one email less: >-
-          old.board(1001).count == 3 && board(1001).count == 2
+      - so is the other email of its thread, and the board Billing shows two emails less: >-
+          valueOf(1018, '1002') == {value: '2'} && old.board(1001).count == 3 && board(1001).count == 1
 
   - when: an administrator takes away the topic of an email
     given: test/base, as admin

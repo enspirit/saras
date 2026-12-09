@@ -22,7 +22,7 @@ description: |
     and, where the organisation chose it, a [proposal is written](#op-PrepareProposals) for each
     thread a member put to reply, and filed in the mailbox's drafts.
   - **Sorting**: a member [moves a thread](#op-MoveEmail), or [several at once](#op-BulkMoveEmail),
-    and [says what an email is](#op-SetEmailAttribute) for an attribute of the organisation.
+    and [says what a thread is](#op-SetEmailAttribute) for an attribute of the organisation.
   - **Answering**: a member [writes with a prompt](#op-WriteWithPrompt),
     [checks the typos](#op-CheckTypos) or [improves the style](#op-ImproveStyle), as often as
     they like, then [sends the reply](#op-SendReply) or [files it as a draft](#op-FileReplyAsDraft).
@@ -68,7 +68,8 @@ description: |
     it was last fetched and what went wrong.
   - **Emails**: a message as saras keeps it, received or sent from the mailbox, who sent it, its
     subject, its text, its HTML and the names of its files, and the **thread** it belongs to,
-    which stands in one step (to sort, to reply, replied, solved, ignored). Its content is
+    which stands in one step (to sort, to reply, replied, solved, ignored) and has the values
+    members gave it for the attributes. Its content is
     erased past retention.
   - **Proposals**, the texts the AI wrote for an email, and **replies**, what was handed to the
     mailbox: sent or filed as a draft, to whom, by whom, whether the proposal was edited and why.
@@ -104,7 +105,7 @@ modules:
 
   - name: attributes
     description: >-
-      The attributes of the organisation: what an email is sorted by, each a
+      The attributes of the organisation: what a thread is sorted by, each a
       choice a member makes, as an administrator defines them.
 
   - name: emails
@@ -125,8 +126,8 @@ modules:
 
   - name: sorting
     description: >-
-      Sorting: what an email is given, where it stands and its value for an
-      attribute, as a member says it of one email or of several at once.
+      Sorting: what the thread of an email is given, where it stands and its
+      value for an attribute, as a member says it of one email or of several at once.
 
   - name: replying
     description: >-

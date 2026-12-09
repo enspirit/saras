@@ -1,6 +1,6 @@
 {
   "title": "Tri",
-  "intro": "Ce que vous voulez savoir de chaque email — où il se trouve, son urgence, qui s’en occupe. Vous donnez ses valeurs à un email ; les tableaux filtrent dessus.",
+  "intro": "Ce que vous voulez savoir de chaque conversation — où elle en est, son urgence, qui s’en occupe. Vous donnez ses valeurs à une conversation, et chacun de ses emails les montre ; les tableaux filtrent dessus.",
   "new": "Nouvel attribut",
   "newTitle": "Nouvel attribut",
   "editTitle": "Attribut : {name}",
@@ -21,7 +21,7 @@
   "noValue": "Aucune valeur",
   "valueSet": "{name} : enregistré.",
   "valueNotAdded": "{name} a déjà toutes les valeurs possibles : celle-ci n'a pas été ajoutée.",
-  "ofEmail": "Attributs de cet email",
+  "ofConversation": "Attributs de cette conversation",
   "addValue": "Ajouter une valeur…",
   "colorOf": "Couleur de « {label} »",
   "removeValue": "Retirer « {label} »",

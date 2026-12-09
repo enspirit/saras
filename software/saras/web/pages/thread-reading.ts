@@ -26,7 +26,7 @@ import { ThreadMessage } from '../ui/molecules/thread-message.ts';
 import type { ThreadMessageHead } from '../ui/molecules/thread-message.ts';
 import { Reading, ThreadTitle } from '../ui/organisms/reading.ts';
 
-/** The thread's top: its subject and the buttons that move it, on one line; under it, the attributes of the latest email it received. */
+/** The thread's top: its subject and the buttons that move it, on one line; under it, its attributes, given and changed through the latest email it received. */
 function threadTop(subject: string, answering: EmailWithItsReply, done: Done): { header: Child; toolbar: Child } {
   return { header: ThreadTitle({ subject: subject || t('mailbox.noSubject'), actions: decisions(answering, done) }), toolbar: attributesOfEmail(answering, session.attributes) };
 }

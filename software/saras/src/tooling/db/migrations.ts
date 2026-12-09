@@ -22,6 +22,7 @@ import { aSessionKeepsAHashOfItsToken } from './migrations/0014-a-session-keeps-
 import { repliesAndProposalsAreFoundByTheirEmail } from './migrations/0015-replies-and-proposals-are-found-by-their-email.ts';
 import { aPreConfiguredAttributeIsKeptOnce } from './migrations/0016-a-pre-configured-attribute-is-kept-once.ts';
 import { emailsBelongToAThread } from './migrations/0017-emails-belong-to-a-thread.ts';
+import { aThreadHoldsTheValuesOfItsAttributes } from './migrations/0018-a-thread-holds-the-values-of-its-attributes.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -48,4 +49,5 @@ export const MIGRATIONS: Migration[] = [
   repliesAndProposalsAreFoundByTheirEmail,
   aPreConfiguredAttributeIsKeptOnce,
   emailsBelongToAThread,
+  aThreadHoldsTheValuesOfItsAttributes,
 ];

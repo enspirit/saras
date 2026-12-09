@@ -1,6 +1,6 @@
 // State: the threads a member may see, as a box lists them and counts them. A thread stands where
-// its status says, is titled by its first email and dated by its newest; what is said of it as an
-// email (its attributes, its reply) is said of the newest it received, the one a reply answers.
+// its status says, with the values of its attributes; it is titled by its first email and dated by
+// its newest; the reply said of it is that of the newest email it received, the one a reply answers.
 import type { EmailStatus, ThreadSummary } from '../../../../shared/email.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import type { Conditions } from '../computations/conditions.ts';
@@ -10,10 +10,10 @@ import { SEEN_BY_MEMBER } from './email-summaries.ts';
 /** The threads holding an email the member may see and that meets these conditions, whose parameters are numbered from $3. */
 const threadsMeeting = ({ sql }: Conditions): string => `SELECT e.thread_ref ${[SEEN_BY_MEMBER, ...sql].join(' AND ')}`;
 
-/** Each thread as a line of a box: its title and who began it, from its first email; its date and text from its newest; its attributes and reply from the newest it received; its standing and count. */
+/** Each thread as a line of a box: its title and who began it, from its first email; its date and text from its newest; its reply from the newest it received; its standing, its attributes and its count. */
 const THREAD_LINE = `SELECT t.id, l.id AS "emailId", f.from_name AS "fromName", f.from_addr AS "fromAddr", f.subject, n.date, t.status,
   substr(n.body_text, 1, 160) AS snippet, a.email AS mailbox, a.shared,
-  l.attributes_json AS "attributesJson",
+  t.attributes_json AS "attributesJson",
   (SELECT r.mode FROM replies r WHERE r.email_id = l.id ORDER BY r.id DESC LIMIT 1) AS "replyMode",
   (SELECT count(*)::int FROM emails x WHERE x.thread_ref = t.id) AS messages
   FROM threads t

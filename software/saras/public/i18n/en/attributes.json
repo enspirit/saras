@@ -1,6 +1,6 @@
 {
   "title": "Sorting",
-  "intro": "What you want to know of each email — where it stands, how urgent it is, who takes care of it. You give an email its values; boards filter on them.",
+  "intro": "What you want to know of each conversation — where it stands, how urgent it is, who takes care of it. You give a conversation its values, which every email of it shows; boards filter on them.",
   "new": "New attribute",
   "newTitle": "New attribute",
   "editTitle": "Attribute: {name}",
@@ -21,7 +21,7 @@
   "noValue": "No value",
   "valueSet": "{name}: saved.",
   "valueNotAdded": "{name} has all the values it can hold: this one was not added.",
-  "ofEmail": "Attributes of this email",
+  "ofConversation": "Attributes of this conversation",
   "addValue": "Add a value…",
   "colorOf": "Colour of “{label}”",
   "removeValue": "Remove “{label}”",

@@ -43,7 +43,7 @@ export interface AttributeGiven {
   values: ValueGiven[];
 }
 
-/** The value an email has for an attribute: a member gave it, by hand. */
+/** The value an email has for an attribute, which is its thread's: a member gave it, by hand (decision 0044). */
 export interface ValueOfEmail {
   value: string;
 }

@@ -40,7 +40,7 @@ examples:
     input: { id: 1001, name: Billing and sales, shared: true, filter: { attributes: { "1002": ["1", "2"] } } }
     then: 200
     and:
-      - it shows the emails with one of these values: output.count == 6 && output.canManage
+      - it shows the emails of the threads with one of these values: output.count == 7 && output.canManage
 
   - when: a member changes their own board
     given: test/base, as member
