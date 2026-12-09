@@ -20,7 +20,6 @@
   "privacyNoRetention": "Le contenu des emails est conservé sans limite dans cette application.",
   "privacyEncryption": "Mots de passe, tokens OAuth et clés API sont chiffrés en base (AES-256-GCM).",
   "privacyValidation": "Aucun email n’est envoyé sans votre validation explicite.",
-  "privacyReasons": "Les raisons que vous donnez en modifiant une proposition sont visibles des administrateurs de votre organisation, qui s’en servent pour améliorer les prompts. Les emails de votre boîte personnelle ne le sont pas.",
   "you": "Vous",
   "name": "Votre nom",
   "nameHint": "Affiché aux autres membres de {organization}, à la place de votre adresse.",
@@ -28,8 +27,7 @@
     "zdr": "Aucune conservation, imposée",
     "retention": "Durée de conservation",
     "encryption": "Les secrets sont chiffrés",
-    "validation": "Rien ne part sans vous",
-    "reasons": "Ce que lisent les administrateurs"
+    "validation": "Rien ne part sans vous"
   },
   "privacyZdr": "Chaque requête à l’IA exige un fournisseur qui ne conserve rien et n’entraîne rien. Si aucun ne peut le garantir, la requête échoue au lieu d’être routée ailleurs.",
   "yourPart": "Votre part.",

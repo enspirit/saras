@@ -67,14 +67,13 @@ test('a proposal is written with the chosen prompt, from the email and from what
   assert.match(user.content, /equiper 20 personnes/);
 });
 
-test('the proposal, edited, is sent with the reason of the change', async () => {
+test('the proposal, edited, is sent, and told as edited', async () => {
   const finalText = proposed.body.html.replace('[À COMPLÉTER : montant]', '1200 euros HT');
   const sent = await me('POST', `/emails/${todo[0]!.id}/send`, {
     proposalId: proposed.body.id,
     html: finalText,
     to: ['claire@client.example'],
     cc: ['paul@client.example'],
-    changeReason: 'Toujours donner le prix hors taxes',
   });
   assert.deepEqual(sent.body, { ok: true, wasEdited: true });
   assert.equal(stack.outbox.length, 1);
@@ -95,28 +94,19 @@ test('the reply leaves from the mailbox, to the recipients chosen, as an answer 
   assert.match(body, /> Nous souhaitons equiper 20 personnes/);
 });
 
-test('a sent reply is filed in the Sent folder and kept with the email, edit and reason included; the thread stands where it stood', async () => {
+test('a sent reply is filed in the Sent folder and kept with the email, edit included; the thread stands where it stood', async () => {
   assert.equal(stack.sentFolder().length, 1, 'a copy is filed in the Sent folder');
 
   const after = (await me('GET', `/emails/${todo[0]!.id}`)).body;
   assert.equal(after.status, 'todo', 'replying moved nothing: only a member says a thread is replied');
   assert.equal(after.reply.wasEdited, true);
-  assert.equal(after.reply.changeReason, 'Toujours donner le prix hors taxes');
 });
 
 
-test('the reason of a correction is given to the next proposal made with the same prompt', async () => {
-  const support = promptNamed('Customer support');
-  const rdvPrompt = promptNamed('Appointment scheduling');
-  await me('POST', `/emails/${todo[1]!.id}/assist`, { action: 'prompt', promptId: support.id });
-  assert.match(lastSystemPrompt(), /- Toujours donner le prix hors taxes/);
-  await me('POST', `/emails/${todo[1]!.id}/assist`, { action: 'prompt', promptId: rdvPrompt.id });
-  assert.doesNotMatch(lastSystemPrompt(), /prix hors taxes/);
-});
-
-test('the administrator sees who corrected what', async () => {
-  const corrections = (await me('GET', `/prompts/${promptNamed('Customer support').id}/corrections`)).body;
-  assert.deepEqual(corrections.map((c: { reason: string; user: string }) => [c.reason, c.user]), [['Toujours donner le prix hors taxes', 'bob@corp.example']]);
+test('what a member changed in a proposal steers no later one: the next proposal is asked for with the prompt and the email alone', async () => {
+  await me('POST', `/emails/${todo[1]!.id}/assist`, { action: 'prompt', promptId: promptNamed('Customer support').id });
+  assert.doesNotMatch(lastSystemPrompt(), /corrected|1200 euros HT/);
+  assert.equal((await me('GET', `/prompts/${promptNamed('Customer support').id}/corrections`)).status, 404, 'and no list of corrections is told');
 });
 
 test('sending the proposal untouched is recorded as not edited, and the original is flagged answered', async () => {
@@ -125,10 +115,8 @@ test('sending the proposal untouched is recorded as not edited, and the original
     proposalId: detail.proposal.id,
     html: detail.proposal.html,
     to: detail.recipients.to,
-    changeReason: 'ignored because nothing changed',
   });
   assert.deepEqual(sent.body, { ok: true, wasEdited: false });
-  assert.equal((await me('GET', `/emails/${todo[1]!.id}`)).body.reply.changeReason, '');
   assert.deepEqual(stack.outbox[1]!.to, ['sophie@client.example']);
   assert.deepEqual(stack.inboxFlags().map((flags) => flags.includes('\\Answered')), [true, false, false, true]);
 });
@@ -151,12 +139,11 @@ test('saving as a draft keeps the reply in saras: nothing is sent, nothing reach
     proposalId: kept.proposal.id,
     html: `${kept.proposal.html}<p>PS : à finir demain.</p>`,
     to: kept.recipients.to,
-    changeReason: 'Ajout d’un post-scriptum',
   });
   assert.deepEqual(saved.body, { ok: true, wasEdited: true });
   assert.deepEqual([stack.outbox.length, stack.draftsFolder().length], [sentBefore, 0], 'nothing is sent, and nothing is filed in the mailbox');
   const after = (await me('GET', `/emails/${kept.id}`)).body;
-  assert.deepEqual([after.status, after.reply.mode, after.reply.wasEdited, after.reply.changeReason], ['todo', 'draft', true, 'Ajout d’un post-scriptum']);
+  assert.deepEqual([after.status, after.reply.mode, after.reply.wasEdited], ['todo', 'draft', true]);
   assert.match(after.reply.finalHtml, /PS : à finir demain/, 'the draft is told with the email, to be resumed');
   assert.equal((await me('GET', '/emails?box=todo')).body.emails.find((e: { id: number }) => e.id === kept.id).replyMode, 'draft');
 });

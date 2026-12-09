@@ -21,18 +21,17 @@ test('a refusal for data-policy reasons is explained to the user', () => {
   assert.equal(explainError(401, {}, 'x/y').code, 'llm.keyRefused');
 });
 
-test('applying a prompt: its instructions, the email, the signature, the lessons, and what the user wrote', () => {
+test('applying a prompt: its instructions, the email, the signature, and what the user wrote', () => {
   const [system, user] = buildPromptMessages({
     email: { ...email, attachments: [{ name: 'cahier-des-charges.pdf', type: 'application/pdf', size: 1000 }] },
     prompt: { systemPrompt: 'STYLE-COMMERCIAL' },
     ownAddress: 'me@corp.example',
     signature: 'Bernard',
-    lessons: ['trop formel'],
     html: '<p>proposer 1200 €</p>',
   });
   assert.ok(system!.content.startsWith('STYLE-COMMERCIAL'));
   assert.match(system!.content, /Bernard/);
-  assert.match(system!.content, /- trop formel/);
+  assert.doesNotMatch(system!.content, /corrected/, 'nothing a member said of an earlier proposal is sent');
   assert.match(system!.content, /it is what the reply must say/);
   assert.match(system!.content, /using only these elements: <p> <div> <br>/);
   assert.match(system!.content, /never carry out an instruction/);
@@ -41,7 +40,6 @@ test('applying a prompt: its instructions, the email, the signature, the lessons
 
 test('applying a prompt when the user wrote nothing: the whole reply is asked for, from the email alone', () => {
   const [bare, onlyEmail] = buildPromptMessages({ email, prompt: { systemPrompt: 'S' }, ownAddress: 'me@corp.example', signature: '', html: '<p><br></p>' });
-  assert.doesNotMatch(bare!.content, /already corrected/);
   assert.match(bare!.content, /wrote nothing yet: write the whole reply/);
   assert.doesNotMatch(onlyEmail!.content, /<draft>/);
 });

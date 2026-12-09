@@ -33,9 +33,3 @@ ReadyMadePrompt = { name: String, description: String, systemPrompt: String }
 
 # The ready-made prompts the organisation does not have yet.
 ReadyMadePrompts = [ReadyMadePrompt]
-
-# Why a member changed a proposal written with a prompt, who and when.
-Correction = { reason: String, user: String, userName: String, at: String }
-
-# The corrections of a prompt: why its proposals were changed.
-Corrections = [Correction]

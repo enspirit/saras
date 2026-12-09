@@ -89,7 +89,6 @@ Reply = {
   finalText: String,
   finalHtml: String,
   wasEdited: Bool,
-  changeReason: String,
   mode: ReplyMode,
   to: [String],
   cc: [String],

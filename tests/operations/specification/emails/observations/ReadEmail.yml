@@ -37,10 +37,10 @@ ReqPost:
   - (x) its reply is the last one, sent or kept as a draft, none when it is not replied: >-
       let line = old.email(input.id)
       in if line.replyMode == null then output.reply == null else output.reply.mode == line.replyMode
-  - (+) the reply is told as it was recorded - whether the proposal was edited, and why: >-
+  - (+) the reply is told as it was recorded - whether the proposal was edited: >-
       output.reply == null
       || any(old.db.replies, r ~> r.email_id == input.id && r.mode == output.reply.mode
-           && r.was_edited == output.reply.wasEdited && r.change_reason == output.reply.changeReason)
+           && r.was_edited == output.reply.wasEdited)
   - ( ) whether it can be shown as it was written, and whether its files can be opened, are told
 
 examples:
@@ -107,7 +107,7 @@ examples:
           output.reply.finalHtml == '<p>Thank you, we will come back to you this week.</p>'
           && output.reply.finalText == 'Thank you, we will come back to you this week.'
           && output.reply.to == ['idris@lakeside.example'] && output.reply.cc == []
-      - no proposal was edited: "!output.reply.wasEdited && output.reply.changeReason == ''"
+      - no proposal was edited: "!output.reply.wasEdited"
 
   - when: an administrator reads an email a member replied to as a draft
     given: test/base, as admin

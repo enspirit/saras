@@ -19,7 +19,7 @@ export const saveReplyAsDraft = operation({
     // What is kept is what could be sent as it is: the draft is refused what a reply would be.
     accepted(mayHandOver({ status: row.status, inFlight: false, html, to, cc }));
     const proposal = request.proposalId ? await proposalOf(db, row.id, request.proposalId) : undefined;
-    const record = handOverRecord(html, proposal, request.changeReason);
+    const record = handOverRecord(html, proposal);
     await recordReply(db, { emailId: row.id, memberId: actor.member.id, mode: 'draft', to, cc, html, ...record });
     return { wasEdited: record.edited };
   },

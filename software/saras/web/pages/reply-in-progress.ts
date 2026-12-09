@@ -7,10 +7,8 @@ import type { Proposal, Reply } from '../../shared/reply.ts';
 import type { ReplyToHandOver } from '../api/replying.ts';
 import { t } from '../i18n.ts';
 import { Button } from '../ui/atoms/button.ts';
-import { Input } from '../ui/atoms/input.ts';
 import { AiNote } from '../ui/molecules/ai-note.ts';
 import { Caution } from '../ui/molecules/caution.ts';
-import { ReasonField } from '../ui/molecules/reason-field.ts';
 import { RecipientField } from '../ui/molecules/recipient-field.ts';
 import type { RecipientFieldHandle } from '../ui/molecules/recipient-field.ts';
 import { RichEditor } from '../ui/molecules/rich-editor.ts';
@@ -24,9 +22,6 @@ export interface ReplyInProgress {
   editor: RichEditorHandle;
   to: RecipientFieldHandle;
   cc: RecipientFieldHandle;
-  /** Why the proposal was changed, and the field that asks it. */
-  reason: HTMLInputElement;
-  reasonField: HTMLDivElement;
   /** What is left to complete, shown next to the actions; replaced each time it changes. */
   caution: HTMLElement;
   /** Puts back what the AI replaced. */
@@ -69,14 +64,11 @@ const quietCaution = (): HTMLElement => {
 /** An empty reply to this email, addressed to whoever wrote it. */
 export function startReply(email: EmailWithItsReply): ReplyInProgress {
   const removeLabel = (address: string): string => t('composer.removeRecipient', { address });
-  const reason = Input({ placeholder: t('composer.reasonPlaceholder') });
   const reply: ReplyInProgress = {
     email,
     editor: replyEditor(),
     to: RecipientField({ label: t('composer.to'), values: email.recipients.to, removeLabel }),
     cc: RecipientField({ label: t('composer.cc'), removeLabel }),
-    reason,
-    reasonField: ReasonField(t('composer.reason'), reason, t('composer.reasonHint')),
     caution: quietCaution(),
     undo: Button(t('composer.undo'), { variant: 'ghost', size: 'small', icon: 'undo', onClick: () => putMyTextBack(reply) }),
     proposal: null,
@@ -107,11 +99,9 @@ function noteProposal(reply: ReplyInProgress, edited: boolean): void {
   }
 }
 
-/** Brings what surrounds the text in line with it: the AI's note, the "why", what is left to complete. */
+/** Brings what surrounds the text in line with it: the AI's note, what is left to complete. */
 export function syncReply(reply: ReplyInProgress): void {
   const edited = reply.proposal !== null && norm(reply.editor.getText()) !== norm(reply.proposal.text);
-  // Only a proposal made with a prompt can teach that prompt something.
-  reply.reasonField.hidden = reply.proposal?.action !== 'prompt' || !edited;
   noteProposal(reply, edited);
   const open = reply.editor.countHighlights();
   const next = Caution(open ? t('composer.toComplete', { count: open }) : '');
@@ -134,14 +124,13 @@ export function showProposal(reply: ReplyInProgress, proposal: Proposal, replace
 /** The draft kept for an email: a reply saved and not sent, whose text is still kept. */
 export const draftOf = (email: EmailWithItsReply): Reply | null => (email.reply?.mode === 'draft' && email.reply.finalHtml ? email.reply : null);
 
-/** Opens the reply on its draft, as it was left: its text, to whom, the proposal it started from, and why that one was changed. */
+/** Opens the reply on its draft, as it was left: its text, to whom, and the proposal it started from. */
 export function resumeDraft(reply: ReplyInProgress, draft: Reply): void {
   // The proposal first: what it said is what tells whether the draft changed it.
   if (reply.email.proposal) showProposal(reply, reply.email.proposal, null);
   reply.editor.setHtml(draft.finalHtml);
   reply.to.setValues(draft.to);
   reply.cc.setValues(draft.cc);
-  reply.reason.value = draft.changeReason;
   syncReply(reply);
 }
 
@@ -151,5 +140,4 @@ export const replyToHandOver = (reply: ReplyInProgress): ReplyToHandOver => ({
   html: reply.editor.getHtml(),
   to: reply.to.getValues(),
   cc: reply.cc.getValues(),
-  changeReason: reply.reasonField.hidden ? '' : reply.reason.value,
 });

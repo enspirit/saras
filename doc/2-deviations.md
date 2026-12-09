@@ -16,8 +16,8 @@ Each deviation is recorded, not fixed: a decision for the product's owner. Their
 8. **A ready-made prompt can be added more than once through the API.** "Can be added once" holds because the list of templates hides those already present by name; `POST /prompts` does not check.
 9. *(Settled.)* A sole administrator could never leave. **DeleteOrganization** now lets them; **DeleteOwnAccount** is still refused to the last administrator.
 10. **A proposal prepared at fetch for an email with nobody to reply to is not filed**, and the email stays in our camp with its proposal, without any sign of why (`prepare-proposals.ts`, way `mailbox`).
-11. **Two definitions of "the member edited the proposal"**: the frontend's (`norm`: whitespace collapsed) decides whether the reason is asked; the backend's (`wasEdited`) decides whether it is kept. They can disagree.
-12. **Proposals are prepared as the mailbox's owner**, including for a shared mailbox: their signature and corrections write them, whoever reads them.
+11. **Two definitions of "the member edited the proposal"**: the frontend's (`norm`: whitespace collapsed) decides what the note above the text says; the backend's (`wasEdited`) decides what is recorded. They can disagree.
+12. **Proposals are prepared as the mailbox's owner**, including for a shared mailbox: their signature writes them, whoever reads them.
 13. **A settings request is applied field by field.** `PUT /settings` and `PUT /organization` run one operation per field, in order; a field that is refused stops there, and those before it stay applied, although the request as a whole is answered as refused.
 14. **Renewing by password keeps the servers.** A mailbox whose servers changed is disconnected and connected again, which forgets what was kept from it.
 15. **An email is shown as written, and its files open, for some kinds of mailbox only.** No HTML is kept of a mailbox connected by Microsoft sign-in: Graph is asked for the text of a message and gives one body. Attachments open for a mailbox connected by its servers; for Gmail and Microsoft the names are shown and lead nowhere (`emails.attachmentsNotRead`). An email fetched before its HTML was kept shows as text.
@@ -41,7 +41,7 @@ Taken by the product's owner on the questions the inventory of the operations ra
 ## Open questions
 
 - **DeleteOrganization tells nobody.** The other members find themselves signed out. saras sends no email of its own today; telling them would be its first.
-- **A shared mailbox that changes owner changes voice**: its proposals are prepared with its owner's signature and corrections (deviation 12), so DeleteMember and DeleteOwnAccount silently change who writes for it.
+- **A shared mailbox that changes owner changes voice**: its proposals are prepared with its owner's signature (deviation 12), so DeleteMember and DeleteOwnAccount silently change who writes for it.
 - Deviations 1 to 15 (3 and 9 aside), each of which is a rule to confirm or a behaviour to change.
 - The frontend asks for each operation through a function named after it (`web/api/`), and its pages are named after what a person does (`web/pages/`). Its own decisions (`TO_COMPLETE`, `norm`, `pathOf`) could still be brought out as pure functions with unit tests.
 - What needs the LLM, a second factor or the server's own clock is not specified in [`tests/operations`](../tests/operations/): it is held by the HTTP tests of `software/saras/test/integration/` alone.

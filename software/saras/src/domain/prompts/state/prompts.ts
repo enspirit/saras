@@ -1,5 +1,5 @@
-// State: the prompts of an organisation, and what its members said when correcting their proposals.
-import type { Correction, Prompt, PromptAffinity } from '../../../../shared/prompt.ts';
+// State: the prompts of an organisation.
+import type { Prompt, PromptAffinity } from '../../../../shared/prompt.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import type { PromptRow } from '../../model/prompt.ts';
 import { Refusal } from '../../refusal.ts';
@@ -16,20 +16,6 @@ export const promptsOf = (db: Sql, organizationId: number): Promise<PromptRow[]>
 /** The organisation's prompts with the emails each suits, in the order of the list: what choosing the one that suits an email needs. */
 export const promptsWithAffinity = async (db: Sql, organizationId: number): Promise<(PromptRow & { affinity: PromptAffinity })[]> =>
   (await promptsOf(db, organizationId)).map((prompt) => ({ ...prompt, affinity: JSON.parse(prompt.affinity_json) }));
-
-/**
- * What this member said when correcting proposals made with this prompt, most recent first.
- * Corrections are personal ("I am on first-name terms with this client"): they steer the
- * proposals of the member who made them, not those of colleagues.
- */
-export async function lessonsFor(db: Sql, promptId: number, memberId: number): Promise<string[]> {
-  const rows = await db.query<{ change_reason: string }>(
-    `SELECT change_reason FROM replies
-     WHERE prompt_id = $1 AND user_id = $2 AND was_edited AND change_reason != '' ORDER BY id DESC LIMIT 8`,
-    [promptId, memberId],
-  );
-  return rows.map((r) => r.change_reason);
-}
 
 /** What a prompt says: its name, what it is for, its instructions and the emails it suits. */
 export interface PromptContent {
@@ -71,12 +57,3 @@ export const promptsAsAdministratorsSeeThem = (db: Sql, organizationId: number):
 /** The names of the organisation's prompts. */
 export const promptNamesOf = async (db: Sql, organizationId: number): Promise<string[]> =>
   (await db.query<{ name: string }>('SELECT name FROM prompts WHERE org_id = $1', [organizationId])).map((prompt) => prompt.name);
-
-/** What members said when they edited a proposal made with this prompt, with who and when: the last fifty. */
-export const correctionsOn = (db: Sql, promptId: number): Promise<(Omit<Correction, 'at'> & { at: Date })[]> =>
-  db.query(
-    `SELECT r.change_reason AS reason, u.email AS "user", u.name AS "userName", r.sent_at AS at
-     FROM replies r JOIN users u ON u.id = r.user_id
-     WHERE r.prompt_id = $1 AND r.was_edited AND r.change_reason != '' ORDER BY r.id DESC LIMIT 50`,
-    [promptId],
-  );

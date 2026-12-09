@@ -32,7 +32,7 @@ ReqPost:
       all(proposalsKept, d ~> d.model == 'test/model' && startsWith(d.ai_text, '<p>Test proposal for: '))
   - (+) a proposal is written with the prompt that suits the email, and kept as a prompt's: >-
       all(proposalsKept, d ~> d.action == 'prompt' && d.prompt_id != null)
-  - ( ) the proposal is written as the mailbox's owner, with their signature and their past corrections taken into account
+  - ( ) the proposal is written as the mailbox's owner, with their signature
   - ( ) only what a reply may contain is kept of the answer
   - ( ) an email that has a proposal gets no other, at a later fetch
   - (+) only an email of a thread in our camp gets one: >-

@@ -24,7 +24,7 @@
   item: reply(id)
   db:
     table: replies
-    attributes: [email_id, user_id, mode, was_edited, change_reason]
+    attributes: [email_id, user_id, mode, was_edited]
 
 # Held by emails.
 - name: emails

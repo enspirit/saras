@@ -32,7 +32,7 @@ const mailboxCard = (): HTMLDivElement =>
       empty: EmptyState(t('box.todo.empty'), { icon: 'mail' }), idle: EmptyState(t('mailbox.select'), { icon: 'mail' }), backHref: '#', backLabel: t('mailbox.back'),
       detail: Reading({ header: sampleHeader(), dock: sampleDock() },
         Message(Prose(t('styleguide.sample.body'))),
-        Panel({ icon: 'check', title: t('reply.sentTitle'), meta: '08:13', badges: [Badge(t('reply.edited'), 'neutral')], facts: [[t('composer.to'), 'claire@client.example'], [t('reply.why'), t('composer.reasonPlaceholder')]] }, RichText(t('styleguide.sample.rich'))),
+        Panel({ icon: 'check', title: t('reply.sentTitle'), meta: '08:13', badges: [Badge(t('reply.edited'), 'neutral')], facts: [[t('composer.to'), 'claire@client.example']] }, RichText(t('styleguide.sample.rich'))),
       ),
     }),
   );
@@ -64,7 +64,7 @@ export const organismsSection = (brand: Brand): Child[] => [
   Card({ title: t('styleguide.readingHeader') }, sampleHeader()),
   mailboxCard(),
   kanbanCard(),
-  Card({ title: t('styleguide.columns') }, Columns(Card({}, Text({}, t('styleguide.cardText'))), Card({ title: t('prompts.corrections') }, Text({ muted: true, small: true }, t('prompts.noCorrections'))))),
+  Card({ title: t('styleguide.columns') }, Columns(Card({}, Text({}, t('styleguide.cardText'))), Card({}, Text({ muted: true, small: true }, t('styleguide.cardText'))))),
   authPanelCard(brand),
   Block(Text({ muted: true, small: true }, t('styleguide.shellNote'))),
 ];

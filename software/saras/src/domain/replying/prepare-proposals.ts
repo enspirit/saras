@@ -19,7 +19,7 @@ import { emailsAwaitingProposal } from '../emails/state/emails.ts';
 import { mailboxKept } from '../mailboxes/state/mailboxes.ts';
 import { memberById, organizationById } from '../access/state/members.ts';
 import { valuesOf } from '../prompts/computations/prompt-affinity.ts';
-import { lessonsFor, promptsWithAffinity } from '../prompts/state/prompts.ts';
+import { promptsWithAffinity } from '../prompts/state/prompts.ts';
 import type { UntransactedReach } from '../world.ts';
 import { writeProposal } from './proposal.ts';
 
@@ -44,8 +44,7 @@ interface Means {
 async function prepareOne(world: UntransactedReach, mailbox: AccountRow, { owner }: Owner, { prompts, settings }: Means, row: EmailRow): Promise<void> {
   const email = rowToEmail(row);
   const prompt = promptToPrepareWith(prompts, valuesOf({ status: row.status, attributes: JSON.parse(row.attributes_json) }))!;
-  const lessons = await world.db.transaction((tx) => lessonsFor(tx, prompt.id, owner.id));
-  const messages = buildPromptMessages({ email, prompt: { systemPrompt: prompt.system_prompt }, ownAddress: mailbox.email, signature: owner.signature, lessons, html: '' });
+  const messages = buildPromptMessages({ email, prompt: { systemPrompt: prompt.system_prompt }, ownAddress: mailbox.email, signature: owner.signature, html: '' });
   await writeProposal(world, { emailId: row.id, action: 'prompt', promptId: prompt.id, messages, ...settings });
 }
 
