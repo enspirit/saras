@@ -40,17 +40,20 @@ BoardFilter = {
 # The name of a board: something, as it is meant, as short as a menu holds.
 BoardName = String(n | 'boards.nameRequired': !isBlank(n), trim(n) == n && length(n) <= 80)
 
-# A board as a member sees it: whether they manage it, how many threads it shows them.
-Board = { id: Id, name: BoardName, shared: Bool, canManage: Bool, filter: BoardFilter, count: Int(c | c >= 0) }
+# How a board shows its threads: as a list, or as a kanban, a column per step.
+BoardMode = String(m | m == 'list' || m == 'kanban')
+
+# A board as a member sees it: whether they manage it, how it is shown, how many threads it shows them.
+Board = { id: Id, name: BoardName, shared: Bool, canManage: Bool, mode: BoardMode, filter: BoardFilter, count: Int(c | c >= 0) }
 
 # The boards a member sees.
 Boards = [Board]
 
 # What a member gives to make a board.
-BoardGiven = { name: BoardName, shared: Bool, filter: BoardFilter }
+BoardGiven = { name: BoardName, shared: Bool, mode: BoardMode, filter: BoardFilter }
 
 # The same, to change the board of this number.
-BoardChanged = { id: Id, name: BoardName, shared: Bool, filter: BoardFilter }
+BoardChanged = { id: Id, name: BoardName, shared: Bool, mode: BoardMode, filter: BoardFilter }
 
 # A board, named by its number.
 BoardNamed = { id: Id }

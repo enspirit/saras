@@ -1,59 +1,50 @@
+// A board shown as a list: the threads holding an email its filter keeps, shown as a box shows its
+// own, with the way to change the board. Its addresses and its controls are the same shown as a
+// kanban (board-kanban.ts): which of the two is the board's to say (board-page.ts).
 
-// A board: the threads holding an email its filter keeps, shown as a box shows its own, with the
-// way to change it, and the switch to see the same threads as a kanban (board-kanban.ts).
-
+import type { ThreadsOfBoard } from '../../shared/board.ts';
+import type { Mailbox } from '../../shared/mailbox.ts';
+import type { Prompt } from '../../shared/prompt.ts';
 import { readBoard } from '../api/boards.ts';
-import { readMailboxes } from '../api/mailboxes.ts';
-import { readPrompts } from '../api/prompts.ts';
 import { t } from '../i18n.ts';
-import { guard } from './actions.ts';
-import { fetchButton } from './email-list-parts.ts';
+import { showPage } from '../navigation.ts';
+import { iconOfBoard } from './boxes.ts';
 import { queryOf, showEmails } from './emails.ts';
 import { threadDetail } from './thread-reading.ts';
-import { showPage } from '../navigation.ts';
-import { refreshBoards } from '../session.ts';
 import { Button } from '../ui/atoms/button.ts';
 import type { Child } from '../ui/dom.ts';
 
 /** The address of a board. */
 export const boardHref = (boardId: number): string => `#/boards/${boardId}`;
-/** The address of a board as searched; of one of its threads open beside the list; and of the emails of that thread unfolded. */
-export const listHref = (boardId: number, search: string, threadId?: number, opened: number[] | null = null): string =>
+/** The address of a board as searched; of one of its threads open; and of the emails of that thread unfolded. */
+export const threadHref = (boardId: number, search: string, threadId?: number, opened: number[] | null = null): string =>
   `${boardHref(boardId)}${queryOf(search, opened, threadId ? { thread: String(threadId) } : {})}`;
-/** The address of a board seen as a kanban; of one of its threads open over it; and of the emails of that thread unfolded. */
-export const kanbanHref = (boardId: number, threadId?: number, opened: number[] | null = null): string =>
-  `${boardHref(boardId)}${queryOf('', opened, { view: 'kanban', ...(threadId ? { thread: String(threadId) } : {}) })}`;
 
-const editButton = (boardId: number): HTMLButtonElement =>
-  Button(t('boards.edit'), { variant: 'ghost', icon: 'pencil', iconOnly: true, title: t('boards.edit'), onClick: () => (location.hash = `#/boards/edit/${boardId}`) });
+/** The control of a board after fetching, however it is shown: the way to its definition, for who manages it. */
+export const boardControls = (board: { id: number; canManage: boolean }): Child =>
+  board.canManage && Button(t('boards.edit'), { variant: 'ghost', icon: 'pencil', iconOnly: true, title: t('boards.edit'), onClick: () => (location.hash = `#/boards/edit/${board.id}`) });
 
-/** The switch between the two ways of seeing a board: from the list to the kanban, and back. */
-const switchButton = (boardId: number, to: 'list' | 'kanban'): HTMLButtonElement =>
-  to === 'kanban'
-    ? Button(t('boards.showKanban'), { variant: 'ghost', icon: 'kanban', iconOnly: true, onClick: () => (location.hash = kanbanHref(boardId)) })
-    : Button(t('boards.showList'), { variant: 'ghost', icon: 'list', iconOnly: true, onClick: () => (location.hash = boardHref(boardId)) });
-
-/** The controls of a board after fetching, the same in both ways of seeing it: its rules, then the switch to the other. */
-const controls = (board: { id: number; canManage: boolean }, to: 'list' | 'kanban'): Child => [board.canManage && editButton(board.id), switchButton(board.id, to)];
-
-/** The head of a board as a kanban: fetching, next to when mail was last fetched, then its rules and the switch to the list. */
-export const kanbanControls = (board: { id: number; canManage: boolean }, mailboxes: Parameters<typeof fetchButton>[0]): Child => [fetchButton(mailboxes), controls(board, 'list')];
+/** A thread of the board open in the address: where it is, as searched, and which of its emails are unfolded. */
+export interface Open {
+  threadId: number | null;
+  search: string;
+  opened: number[] | null;
+}
 
 /** A board as a list: each line is a thread, read beside it as a box reads its own. A decision leaves the reader on the board, with the thread. */
-export const boardPage = guard(async (boardId: number, threadId: number | null, search: string, opened: number[] | null) => {
-  const [{ board, threads }, prompts, mailboxes] = await Promise.all([readBoard(boardId, search), readPrompts(), readMailboxes(), refreshBoards()]);
+export async function showBoardList({ board, threads }: ThreadsOfBoard, { threadId, search, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
   await showEmails({
     title: board.name,
-    icon: 'list',
+    icon: iconOfBoard(board),
     view: { board: board.id, search },
     emails: threads,
     total: board.count,
-    listHref: (text) => listHref(board.id, text),
-    hrefOf: (id, text) => listHref(board.id, text, id),
+    listHref: (text) => threadHref(board.id, text),
+    hrefOf: (id, text) => threadHref(board.id, text, id),
     load: async (text) => (await readBoard(board.id, text)).threads,
     emptyText: t('boards.empty'),
-    actions: controls(board, 'kanban'),
+    actions: boardControls(board),
     selectedId: threadId,
-    detail: threadId ? (prompts) => threadDetail(threadId, opened, prompts, (ids) => listHref(board.id, search, threadId, ids), showPage) : undefined,
+    detail: threadId ? (prompts) => threadDetail(threadId, opened, prompts, (ids) => threadHref(board.id, search, threadId, ids), showPage) : undefined,
   }, prompts, mailboxes);
-});
+}

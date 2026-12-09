@@ -1,16 +1,17 @@
 // State: the boards of an organisation's members.
-import type { BoardGiven } from '../../../../shared/board.ts';
+import type { BoardGiven, BoardMode } from '../../../../shared/board.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import { Refusal } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
 
-/** A board as it is kept: whose it is, and its filter as JSON. */
+/** A board as it is kept: whose it is, how it is shown, and its filter as JSON. */
 export interface BoardRow {
   id: number;
   org_id: number;
   user_id: number;
   shared: boolean;
   name: string;
+  mode: BoardMode;
   filter_json: string;
 }
 
@@ -35,18 +36,19 @@ export async function boardFor(db: Sql, { member, organization }: Actor, id: num
   return board;
 }
 
-export async function addBoard(db: Sql, { member, organization }: Actor, { name, shared, filter }: BoardGiven): Promise<BoardRow> {
-  const added = await db.one<BoardRow>('INSERT INTO boards (org_id, user_id, shared, name, filter_json) VALUES ($1, $2, $3, $4, $5) RETURNING *', [
+export async function addBoard(db: Sql, { member, organization }: Actor, { name, shared, mode, filter }: BoardGiven): Promise<BoardRow> {
+  const added = await db.one<BoardRow>('INSERT INTO boards (org_id, user_id, shared, name, mode, filter_json) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *', [
     organization.id,
     member.id,
     shared,
     name,
+    mode,
     JSON.stringify(filter),
   ]);
   return added!;
 }
 
-export const changeBoard = async (db: Sql, id: number, { name, shared, filter }: BoardGiven): Promise<BoardRow> =>
-  (await db.one<BoardRow>('UPDATE boards SET name = $1, shared = $2, filter_json = $3 WHERE id = $4 RETURNING *', [name, shared, JSON.stringify(filter), id]))!;
+export const changeBoard = async (db: Sql, id: number, { name, shared, mode, filter }: BoardGiven): Promise<BoardRow> =>
+  (await db.one<BoardRow>('UPDATE boards SET name = $1, shared = $2, mode = $3, filter_json = $4 WHERE id = $5 RETURNING *', [name, shared, mode, JSON.stringify(filter), id]))!;
 
 export const forgetBoard = async (db: Sql, id: number): Promise<void> => void (await db.run('DELETE FROM boards WHERE id = $1', [id]));

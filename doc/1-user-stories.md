@@ -562,7 +562,7 @@ These are behaviours of the system rather than screens, but they are what the pr
 ### US-90 — Make a board
 **As** a member, **I want** to make a board that shows the conversations with an email meeting conditions I choose, **so that** I look at my mail the way my work is organised (a client, a subject, what is urgent).
 
-- **New board** in the menu, under **Boards**, above Configuration. A board has a name and a filter.
+- **New board** in the menu, under **Boards**, above Configuration. A board has a name, a filter, and the way it is shown: a list or a kanban ([decision 0047](decisions/0047-a-board-says-how-it-is-shown.md)). Its icon in the menu says which.
 - The filter is made of the organisation's attributes (US-93: where the email stands, and the organisation's own) and of the facts of an email: the mailboxes it arrived in, how recently it was received, its sender (part of a name, an address or a domain), keywords (every word must appear in the subject or the text), and whether it has attachments.
 - The conditions are a list I add to: a board starts with none, and **Add a condition** offers what it has no condition on yet, my attributes first, then the facts of the email. A condition on an attribute or on the mailboxes holds values I pick one by one, each a chip I can take away; a bin removes the whole condition.
 - A conversation is shown, once, when an email received in it meets every condition there; within a condition made of several values, any of them. A condition with no value keeps every email, as does a board with no condition ([decision 0046](decisions/0046-a-board-shows-threads.md)).
@@ -575,7 +575,7 @@ These are behaviours of the system rather than screens, but they are what the pr
 
 - A board lists its conversations as a box does, most recent first, and its entry in the menu says how many it shows.
 - Opening one shows it beside the list as a box shows it: its emails, those unfolded named in the address, with the same buttons and the same reply area. Once I moved it or replied, I am still on the board, with the conversation.
-- A board is also seen as a kanban: its conversations as cards in the columns of the steps, dragged from one to another to say where they stand. A card opens its conversation in a panel over the columns, which closes once I moved it or replied.
+- A board defined as a kanban shows its conversations as cards in the columns of the steps, dragged from one to another to say where they stand. A card opens its conversation in a panel over the columns, which closes once I moved it or replied. Who manages the board changes the way it is shown in its form, for everyone who sees it.
 
 ### US-92 — Share a board with the organisation
 **As** an administrator, **I want** to share a board with every member, **so that** the team looks at its mail the same way.

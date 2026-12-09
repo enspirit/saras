@@ -1,5 +1,6 @@
 // The boxes an email stands in: to handle, no reply needed, replied, ignored.
 
+import type { BoardMode } from '../../shared/board.ts';
 import type { Box } from '../../shared/email.ts';
 import { STEPS } from '../../shared/workflow.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
@@ -21,6 +22,9 @@ export type ListOnScreen = Omit<BoxOnScreen, 'id'> & { id: Box | 'all' };
 
 /** The glyph a step is shown with, as the workflow declares it (shared/workflow.ts). */
 const iconOfStep = (key: string): IconName => STEPS.find((step) => step.key === key)!.icon as IconName;
+
+/** The glyph of a board, by the way it shows its threads: in the menu, and on the board itself. */
+export const iconOfBoard = ({ mode }: { mode: BoardMode }): IconName => (mode === 'kanban' ? 'kanban' : 'list');
 
 export const BOXES_ON_SCREEN: BoxOnScreen[] = [
   { id: 'sort', path: 'to-sort', label: 'box.sort.label', empty: 'box.sort.empty', about: 'box.sort.about', icon: iconOfStep('sort') },

@@ -12,7 +12,7 @@
     "mode": "sent",
     "to_json": "[\"idris@lakeside.example\"]",
     "cc_json": "[]",
-    "sent_at": "2026-12-09 12:58:29 +0000",
+    "sent_at": "2026-12-09 13:43:50 +0000",
     "proposal_id": null
   },
   {
@@ -28,7 +28,7 @@
     "mode": "draft",
     "to_json": "[\"tomas@atelier-vidal.example\"]",
     "cc_json": "[]",
-    "sent_at": "2026-12-09 12:58:29 +0000",
+    "sent_at": "2026-12-09 13:43:50 +0000",
     "proposal_id": null
   }
 ]

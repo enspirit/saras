@@ -10,7 +10,7 @@ import type { Actor } from '../world.ts';
 export const filterOf = (row: BoardRow): BoardFilter => JSON.parse(row.filter_json);
 
 /** A board as this member sees it: whether they manage it, and the `count` threads it shows them now. */
-export const boardShowing = (actor: Actor, row: BoardRow, count: number): Board => ({ id: row.id, name: row.name, shared: row.shared, canManage: managesBoard(actor, row), filter: filterOf(row), count });
+export const boardShowing = (actor: Actor, row: BoardRow, count: number): Board => ({ id: row.id, name: row.name, shared: row.shared, canManage: managesBoard(actor, row), mode: row.mode, filter: filterOf(row), count });
 
 /** One board as this member sees it, its threads counted. */
 export const boardSeenBy = async (db: Sql, actor: Actor, row: BoardRow): Promise<Board> => boardShowing(actor, row, (await countThreadsMeeting(db, actor, [conditionsOf(filterOf(row), 3)]))[0] ?? 0);

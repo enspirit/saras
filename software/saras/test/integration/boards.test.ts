@@ -90,17 +90,17 @@ let quotes: number;
 test('a member makes a board; it shows the emails its filter keeps, and says how many', async () => {
   assert.equal((await alice('POST', '/auth/signup', { email: 'alice@acme.example', password: 'un-bon-mot-de-passe', organization: 'Acme' })).status, 201);
   await connectInbox(alice, stack.imapAccount);
-  assert.equal((await alice('POST', '/boards', { name: ' ', shared: false, filter: {} })).body.code, 'boards.nameRequired');
+  assert.equal((await alice('POST', '/boards', { name: ' ', shared: false, mode: 'list', filter: {} })).body.code, 'boards.nameRequired');
   assert.deepEqual((await alice('POST', '/boards', { name: 'Devis', filter: {} })).body.params, { at: '.shared' }, 'a board is given whole, as its type says');
-  const made = await alice('POST', '/boards', { name: 'Devis', shared: false, filter: { keywords: 'devis', attributes: { status: ['sort'] } } });
+  const made = await alice('POST', '/boards', { name: 'Devis', shared: false, mode: 'list', filter: { keywords: 'devis', attributes: { status: ['sort'] } } });
   assert.equal(made.status, 201);
-  assert.deepEqual([made.body.name, made.body.shared, made.body.canManage, made.body.count], ['Devis', false, true, 1]);
+  assert.deepEqual([made.body.name, made.body.shared, made.body.canManage, made.body.count, made.body.mode], ['Devis', false, true, 1, 'list']);
   quotes = made.body.id;
   assert.deepEqual(await subjectsOf(alice, quotes), ['Demande de devis pour 20 licences']);
 });
 
 test('the attributes combine: sender, how recent, attachments, where a member put the email', async () => {
-  const board = async (filter: unknown): Promise<number> => (await alice('POST', '/boards', { name: 'x', shared: false, filter })).body.count;
+  const board = async (filter: unknown): Promise<number> => (await alice('POST', '/boards', { name: 'x', shared: false, mode: 'list', filter })).body.count;
   const [newsletter] = (await alice('GET', '/emails?box=sort&search=actus')).body.emails;
   assert.equal((await alice('POST', `/emails/${newsletter.id}/status`, { status: 'none' })).status, 200);
   assert.equal(await board({}), 4, 'no condition: every email kept from the mailbox, the newsletter marked solved included');
@@ -114,7 +114,7 @@ test('the attributes combine: sender, how recent, attachments, where a member pu
 });
 
 test('a condition is said the other way round: the sender is not, the keywords do not appear, the attribute is not', async () => {
-  const board = async (filter: unknown): Promise<number> => (await alice('POST', '/boards', { name: 'x', shared: false, filter })).body.count;
+  const board = async (filter: unknown): Promise<number> => (await alice('POST', '/boards', { name: 'x', shared: false, mode: 'list', filter })).body.count;
   assert.equal(await board({ except: { from: 'client.example' } }), 2, 'the newsletter and the thank-you note');
   assert.equal(await board({ except: { from: 'CLAIRE MARTIN' } }), 3, 'by the name as by the address, whatever the case');
   assert.equal(await board({ from: 'client.example', except: { from: 'sophie' } }), 1, 'a sender, but not this one');
@@ -139,19 +139,20 @@ test('a personal board is its owner\'s alone; an administrator shares one with e
   await join(alice, bruno, 'bruno@acme.example');
   assert.deepEqual((await bruno('GET', '/boards')).body, []);
   assert.equal((await bruno('GET', `/boards/${quotes}/threads`)).status, 404);
-  assert.equal((await bruno('POST', '/boards', { name: 'À moi', shared: true, filter: {} })).body.code, 'boards.sharedByAdministrators');
-  assert.equal((await alice('PUT', `/boards/${quotes}`, { name: 'Devis', shared: true, filter: { keywords: 'devis' } })).status, 200);
+  assert.equal((await bruno('POST', '/boards', { name: 'À moi', shared: true, mode: 'list', filter: {} })).body.code, 'boards.sharedByAdministrators');
+  assert.equal((await alice('PUT', `/boards/${quotes}`, { name: 'Devis', shared: true, mode: 'kanban', filter: { keywords: 'devis' } })).status, 200);
   const [seen] = (await bruno('GET', '/boards')).body;
-  assert.deepEqual([seen.name, seen.shared, seen.canManage, seen.count], ['Devis', true, false, 0], 'he sees the board, not the emails of a mailbox that is not his');
+  assert.deepEqual([seen.name, seen.shared, seen.canManage, seen.count, seen.mode], ['Devis', true, false, 0, 'kanban'], 'he sees the board, shown the way its definition says, not the emails of a mailbox that is not his');
+  assert.deepEqual((await alice('PUT', `/boards/${quotes}`, { name: 'Devis', shared: true, mode: 'grid', filter: {} })).body.params, { at: '.mode' }, 'a list or a kanban, and nothing else');
   assert.deepEqual(await subjectsOf(bruno, quotes), []);
-  assert.equal((await bruno('PUT', `/boards/${quotes}`, { name: 'Pris', shared: false, filter: {} })).body.code, 'boards.notYours');
+  assert.equal((await bruno('PUT', `/boards/${quotes}`, { name: 'Pris', shared: false, mode: 'list', filter: {} })).body.code, 'boards.notYours');
   assert.deepEqual((await alice('PUT', `/boards/${quotes}`, { name: 'Pris' })).body.params, { at: '.shared' }, 'a change is said whole');
   assert.equal((await bruno('DELETE', `/boards/${quotes}`)).status, 403);
 });
 
 test('a member puts the boards of their menu in the order they want; it is theirs alone, and a new board comes last', async () => {
   const names = async (as: typeof alice): Promise<string[]> => (await as('GET', '/boards')).body.map((b: { name: string }) => b.name);
-  const mine = (await bruno('POST', '/boards', { name: 'À moi', shared: false, filter: {} })).body.id;
+  const mine = (await bruno('POST', '/boards', { name: 'À moi', shared: false, mode: 'list', filter: {} })).body.id;
   assert.deepEqual(await names(bruno), ['Devis', 'À moi'], 'until arranged: the shared ones first');
   assert.equal((await bruno('PUT', '/boards/order', { boards: [mine, quotes] })).status, 200);
   assert.deepEqual(await names(bruno), ['À moi', 'Devis']);
@@ -162,7 +163,7 @@ test('a member puts the boards of their menu in the order they want; it is their
   assert.deepEqual((await alice('PUT', '/boards/order', {})).body.params, { at: '.boards' }, 'an order is a list');
   assert.equal((await alice('PUT', '/boards/order', { boards: [before.at(-1), mine] })).status, 200, 'a board one does not see is left out');
   assert.deepEqual((await alice('GET', '/boards')).body.map((b: { id: number }) => b.id), [before.at(-1), ...before.slice(0, -1)]);
-  await bruno('POST', '/boards', { name: 'Plus tard', shared: false, filter: {} });
+  await bruno('POST', '/boards', { name: 'Plus tard', shared: false, mode: 'list', filter: {} });
   assert.deepEqual(await names(bruno), ['À moi', 'Devis', 'Plus tard']);
   assert.equal((await bruno('PUT', '/boards/order', { boards: [] })).status, 200);
   assert.deepEqual(await names(bruno), ['À moi', 'Devis', 'Plus tard'], 'nothing named: nothing moves');

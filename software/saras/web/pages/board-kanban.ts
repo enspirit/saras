@@ -1,23 +1,23 @@
-// A board seen as a kanban: its threads as cards in the columns of the workflow, one per step. A
+// A board shown as a kanban, when its definition says so: its threads as cards in the columns of the workflow, one per step. A
 // card is dragged to say where its thread stands, from any column to any other: the same move a
 // member makes with the buttons of the reading pane. A card opened shows its thread over the kanban.
 
+import type { ThreadsOfBoard } from '../../shared/board.ts';
 import type { Box, ThreadSummary } from '../../shared/email.ts';
-import { readBoard } from '../api/boards.ts';
-import { readMailboxes } from '../api/mailboxes.ts';
-import { readPrompts } from '../api/prompts.ts';
+import type { Mailbox } from '../../shared/mailbox.ts';
+import type { Prompt } from '../../shared/prompt.ts';
 import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
 import { fmtDate, fmtWhen } from '../i18n/dates.ts';
 import { showPage } from '../navigation.ts';
-import { guard, messageOf, toast } from './actions.ts';
-import { kanbanControls, kanbanHref } from './board.ts';
+import { messageOf, toast } from './actions.ts';
+import { boardControls, boardHref, threadHref } from './board.ts';
+import type { Open } from './board.ts';
 import { BOXES_ON_SCREEN } from './boxes.ts';
-import { lastFetchOf } from './email-list-parts.ts';
+import { fetchButton, lastFetchOf } from './email-list-parts.ts';
 import { valuesOf } from './emails.ts';
 import { showAt, threadDetail } from './thread-reading.ts';
 import { shell } from './shell.ts';
-import { refreshBoards } from '../session.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { KanbanCard } from '../ui/molecules/kanban-card.ts';
@@ -49,7 +49,7 @@ const cardOf = (e: ThreadSummary, from: Box, screen: OnScreen): HTMLButtonElemen
       e.messages > 1 && Badge(String(e.messages), 'neutral', t('mailbox.thread.count', { count: e.messages })),
       valuesOf(e),
     ],
-    onClick: () => (location.hash = kanbanHref(screen.boardId, e.id)),
+    onClick: () => (location.hash = threadHref(screen.boardId, '', e.id)),
     drag: { onStart: () => (screen.dragged = { thread: e, from }), onEnd: () => (screen.dragged = null) },
   });
 
@@ -88,9 +88,8 @@ function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnSc
 }
 
 /** A board as a kanban: its threads in the columns of the steps, with the board's controls. A decision about the thread open closes it: the card is where it now stands. */
-export const boardKanbanPage = guard(async (boardId: number, openId: number | null, opened: number[] | null) => {
-  const [{ board, threads }, prompts, mailboxes] = await Promise.all([readBoard(boardId), readPrompts(), readMailboxes(), refreshBoards()]);
-  const open = openId ? await threadDetail(openId, opened, prompts, (ids) => kanbanHref(board.id, openId, ids), () => showAt(kanbanHref(board.id))) : null;
+export async function showBoardKanban({ board, threads }: ThreadsOfBoard, { threadId, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
+  const open = threadId ? await threadDetail(threadId, opened, prompts, (ids) => threadHref(board.id, '', threadId, ids), () => showAt(boardHref(board.id))) : null;
   // While a thread is open, the board is not read again under it: the reply being written would be lost.
   const screen: OnScreen = { boardId: board.id, dragged: null, waiting: Boolean(open) };
   const columns = BOXES_ON_SCREEN.map((box) => columnOf(box.id, t(box.label), threads.filter((e) => e.status === box.id), screen));
@@ -98,13 +97,13 @@ export const boardKanbanPage = guard(async (boardId: number, openId: number | nu
   shell(KanbanView({
     title: board.name, count: board.count || null,
     meta: lastFetch ? t('mailbox.fetchedAt', { time: fmtWhen(lastFetch) }) : undefined,
-    action: kanbanControls(board, mailboxes),
+    action: [fetchButton(mailboxes), boardControls(board)],
     columns,
     detail: open,
-    onClose: () => (location.hash = kanbanHref(board.id)),
+    onClose: () => (location.hash = boardHref(board.id)),
   }));
   refreshLater(screen);
-});
+}
 
 /** Reads the board again in a while, unless another page is shown by then; later still while a thread is open or a card is dragged. */
 function refreshLater(screen: OnScreen): void {

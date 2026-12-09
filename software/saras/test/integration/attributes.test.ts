@@ -81,7 +81,7 @@ test('emails fetched afterwards have no value for it until a member gives one, b
   assert.equal((await alice('PUT', `/emails/${meeting.id}/attributes/${topic}`, { value: '2' })).status, 200);
   assert.deepEqual([(await about(/devis/)).attributes[topic], (await about(/rendez-vous/)).attributes[topic]], [{ value: '1' }, { value: '2' }]);
   assert.equal((await about(/Merci/)).attributes[topic], undefined, 'nobody said anything of this one');
-  const board = await alice('POST', '/boards', { name: 'Sales', shared: false, filter: { attributes: { [topic]: ['1'] } } });
+  const board = await alice('POST', '/boards', { name: 'Sales', shared: false, mode: 'list', filter: { attributes: { [topic]: ['1'] } } });
   assert.equal(board.body.count, 1);
 });
 
