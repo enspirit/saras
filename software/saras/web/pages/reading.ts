@@ -18,6 +18,7 @@ import type { Child } from '../ui/dom.ts';
 import { Message, MessageAsWritten } from '../ui/molecules/message.ts';
 import { MessageText } from '../ui/molecules/message-text.ts';
 import { Panel } from '../ui/molecules/panel.ts';
+import { linesSaid } from '../ui/text-parts.ts';
 
 /** After a decision about the email: says so, and shows what its list says follows. */
 export type Done = (message: string) => void;
@@ -55,15 +56,15 @@ function replyPanel(r: Reply): Child {
 
 /** The email itself: as it was written when it can be shown so, with its text one click away; its text otherwise. */
 export function originalOf(email: EmailWithItsReply): Child {
-  // As written whenever the email has HTML, else its text; the held-back images are said under it.
-  if (email.hasHtml) return [MessageAsWritten(`/api/emails/${email.id}/html`, t('reading.frameTitle')), email.hostedImagesHeld && Text({ small: true, muted: true }, t('reading.imagesHeld'))];
+  // As written whenever the email has HTML, in a frame as tall as what its text says, else its text; the held-back images are said under it.
+  if (email.hasHtml) return [MessageAsWritten(`/api/emails/${email.id}/html`, t('reading.frameTitle'), linesSaid(email.bodyText)), email.hostedImagesHeld && Text({ small: true, muted: true }, t('reading.imagesHeld'))];
   return email.bodyText ? MessageText(email.bodyText, t('reading.earlier')) : Text({ muted: true }, t('reading.erased'));
 }
 
 /** The draft kept for an email, where no reply area opens on it: in a step no reply is written from, or under an email that is not the one answered. */
 export const draftUnder = (email: EmailWithItsReply, inReplyArea: boolean): Child => (!inReplyArea && email.reply?.mode === 'draft' ? replyPanel(email.reply) : undefined);
 
-/** The reply area of an email, where the workflow says a reply can be written from the step it stands in, and nowhere else. */
-export function dockOf(email: EmailWithItsReply, prompts: Prompt[], done: Done): Child {
-  return replyableAt(email.status) ? replyArea(email, prompts, done) : undefined;
+/** The reply area of an email, where the workflow says a reply can be written from the step it stands in, and nowhere else; `above` is said first in it. */
+export function dockOf(email: EmailWithItsReply, prompts: Prompt[], done: Done, above?: Child): Child {
+  return replyableAt(email.status) ? replyArea(email, prompts, done, above) : undefined;
 }

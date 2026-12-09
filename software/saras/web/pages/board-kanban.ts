@@ -84,7 +84,7 @@ function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnSc
 /** A board as a kanban: its threads in the columns of the steps, with the board's controls. A decision about the thread open closes it: the card is where it now stands. */
 export async function showBoardKanban({ board, threads }: ThreadsOfBoard, { threadId, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
   const close = (): void => showAt(boardHref(board.id));
-  const open = threadId ? await threadDetail(threadId, opened, prompts, (ids) => threadHref(board.id, '', threadId, ids), { moved: close, replied: close }) : null;
+  const open = threadId ? await threadDetail(threadId, opened, prompts, (ids, more) => threadHref(board.id, '', threadId, ids, more), { moved: close, replied: close }) : null;
   // While a thread is open, the board is not read again under it: the reply being written would be lost.
   const screen: OnScreen = { boardId: board.id, mailboxes, dragged: null, waiting: Boolean(open) };
   const columns = BOXES_ON_SCREEN.map((box) => columnOf(box.id, t(box.label), threads.filter((e) => e.status === box.id), screen));

@@ -149,8 +149,8 @@ export const queryOf = (search: string, opened: number[] | null = null, more: Re
 };
 
 /** The address of a box, as searched; of one of its threads; and of the emails of that thread unfolded. */
-const boxHref = (box: ListOnScreen, search: string, threadId?: number, opened: number[] | null = null): string =>
-  `#/${box.path}${threadId ? `/${threadId}` : ''}${queryOf(search, opened)}`;
+const boxHref = (box: ListOnScreen, search: string, threadId?: number, opened: number[] | null = null, more: Record<string, string> = {}): string =>
+  `#/${box.path}${threadId ? `/${threadId}` : ''}${queryOf(search, opened, more)}`;
 
 /** A box of threads: each line is a thread; its reading pane lists its emails, those unfolded in the address, else the latest. */
 export const emailsPage = guard(async (box: ListOnScreen, threadId: number | null, search: string, opened: number[] | null) => {
@@ -162,6 +162,6 @@ export const emailsPage = guard(async (box: ListOnScreen, threadId: number | nul
     listHref: (text) => boxHref(box, text), hrefOf: (id, text) => boxHref(box, text, id),
     load: async (text) => (await readThreads(box.id, text)).threads,
     emptyText: t(box.empty), about: box.about && t(box.about), selectedId: threadId, selectable: false,
-    detail: threadId ? (prompts, after) => threadDetail(threadId, opened, prompts, (ids) => boxHref(box, search, threadId, ids), after) : undefined,
+    detail: threadId ? (prompts, after) => threadDetail(threadId, opened, prompts, (ids, more) => boxHref(box, search, threadId, ids, more), after) : undefined,
   }, prompts, mailboxes);
 });

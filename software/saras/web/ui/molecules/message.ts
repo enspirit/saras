@@ -1,4 +1,4 @@
-import { append, h } from '../dom.ts';
+import { append, cx, h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 import { Icon } from '../atoms/icon.ts';
 
@@ -7,10 +7,15 @@ export const Message = (prose: Child): HTMLDivElement => h('div', { class: 'mess
 
 /**
  * An email as it was written, in a frame of its own: a document the server rebuilt, which
- * runs nothing and asks nothing of any host. Its links open in a tab of their own.
+ * runs nothing and asks nothing of any host. Its links open in a tab of their own. Nothing of
+ * that document can be read from here, its height included: given the `lines` its text says, the
+ * frame is as tall as those, and scrolls by itself past them; without, it fills what holds it.
  */
-export const MessageAsWritten = (src: string, title: string): HTMLIFrameElement =>
-  h('iframe', { class: 'message-frame', src, title, sandbox: 'allow-popups allow-popups-to-escape-sandbox', referrerpolicy: 'no-referrer' });
+export function MessageAsWritten(src: string, title: string, lines?: number): HTMLIFrameElement {
+  const frame = h('iframe', { class: cx('message-frame', lines ? 'message-frame--fitted' : null), src, title, sandbox: 'allow-popups allow-popups-to-escape-sandbox', referrerpolicy: 'no-referrer' });
+  if (lines) frame.style.setProperty('--message-lines', String(lines));
+  return frame;
+}
 
 export interface MessageView {
   label: string;

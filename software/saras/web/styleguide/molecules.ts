@@ -1,6 +1,7 @@
 // The molecules, each in the situations the application puts it in.
 
 import { t } from '../i18n.ts';
+import { messagesCard } from './messages.ts';
 import { editorLabels, proposedEditor, showToast } from './samples.ts';
 import { threadsCard } from './threads.ts';
 import { Badge } from '../ui/atoms/badge.ts';
@@ -132,6 +133,6 @@ export const moleculesSection = (): Child[] => [
   featuresCard(),
   recipientsCard(),
   navigationCard(),
-  threadsCard(), emailsCard(),
+  threadsCard(), messagesCard(), emailsCard(),
   editorCard(),
 ];
