@@ -10,11 +10,14 @@
 
 # Held by emails.
 - name: proposals
-  description: The proposals the AI wrote, by email, and what the model answered.
+  description: >-
+    The proposals the AI wrote, by email, and what the model answered. One is
+    set aside once a member discarded what waited for its email, or sent the
+    reply: it is kept, and put forward no more.
   item: proposal(id)
   db:
     table: proposals
-    attributes: [email_id, action, prompt_id, model, ai_text]
+    attributes: [email_id, action, prompt_id, model, ai_text, set_aside_at]
 
 # Held by emails.
 - name: replies

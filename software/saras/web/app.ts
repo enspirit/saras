@@ -13,6 +13,7 @@ import { editAttributePage } from './pages/edit-attribute.ts';
 import { editBoardPage } from './pages/edit-board.ts';
 import { newPasswordPage } from './pages/lost-password.ts';
 import { invitationPage } from './pages/accepting-invitation.ts';
+import { draftSettled } from './pages/keeping-a-draft.ts';
 import { messageOf, toast } from './pages/actions.ts';
 import { BOXES_ON_SCREEN, EVERY_BOX } from './pages/boxes.ts';
 import { emailsPage, openedOf } from './pages/emails.ts';
@@ -75,8 +76,11 @@ function showAttributes(part: string): void {
   else void attributesPage();
 }
 
-/** Shows the page of the current URL. Pages report their own failures, so nothing is awaited. */
-function showPageOfAddress(): void {
+/** Shows the page of the current URL, once what a reply area holds is kept as its draft: the page that comes reads it again. */
+const showPageOfAddress = (): void => void draftSettled().then(showPageNow);
+
+/** Pages report their own failures, so nothing is awaited. */
+function showPageNow(): void {
   const r = route();
   const box = [...BOXES_ON_SCREEN, EVERY_BOX].find((b) => b.path === r.page);
   if (box) void emailsPage(box, r.id, r.query.get('search') ?? '', openedOf(r.query.get('open')));
@@ -104,7 +108,7 @@ async function followTheBrowser(): Promise<void> {
 }
 
 wireNavigation({ showPage: showPageOfAddress, start: startApplication });
-document.addEventListener('visibilitychange', () => void followTheBrowser());
+document.addEventListener('visibilitychange', () => void (document.hidden ? draftSettled() : followTheBrowser()));
 window.addEventListener('hashchange', () => (invitationToken() || passwordResetToken() ? startApplication() : session.me && showPageOfAddress()));
 
 // Translations first: the brand's tagline and every screen depend on the language.

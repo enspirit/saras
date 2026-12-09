@@ -1,6 +1,6 @@
 // The reply in progress: what the member writes, what the AI last proposed for it, and what
-// surrounds the text to say so. It lives in the page only, and is lost on leaving it, unless the
-// member saves it as a draft: the reply area then opens on it as it was left.
+// surrounds the text to say so. It lives in the page, and whoever keeps it as a draft is told each
+// time it changes (keeping-a-draft.ts): the reply area then opens on it as it was left.
 
 import type { EmailWithItsReply } from '../../shared/email.ts';
 import type { Proposal, Reply } from '../../shared/reply.ts';
@@ -32,6 +32,20 @@ export interface ReplyInProgress {
   before: string | null;
   /** Whether the note above the text already says that the proposal was edited. */
   notedEdited: boolean | null;
+  /** Told each time the reply changed, whoever changed it: the member, the AI, or what puts a text back. */
+  changed: () => void;
+}
+
+/** What a reply holds besides to whom: its text, and what the AI last did to it. */
+export type Held = Pick<ReplyInProgress, 'proposal' | 'before'> & { html: string };
+
+export const heldBy = (reply: ReplyInProgress): Held => ({ html: reply.editor.getHtml(), proposal: reply.proposal, before: reply.before });
+
+/** Puts a reply back as it was held; with nothing held, empties it. */
+export function putBack(reply: ReplyInProgress, held: Held = { html: '', proposal: null, before: null }): void {
+  Object.assign(reply, { proposal: held.proposal, before: held.before, notedEdited: null });
+  reply.editor.setHtml(held.html);
+  syncReply(reply);
 }
 
 const norm = (s: string): string => s.replace(/\s+/g, ' ').trim();
@@ -74,19 +88,15 @@ export function startReply(email: EmailWithItsReply): ReplyInProgress {
     proposal: null,
     before: null,
     notedEdited: null,
+    changed: () => {},
   };
   reply.editor.onChange(() => syncReply(reply));
+  for (const field of [reply.to, reply.cc]) field.onChange(() => reply.changed());
   return reply;
 }
 
 /** PutMyTextBack: the text the AI replaced comes back, and its proposal is forgotten. */
-function putMyTextBack(reply: ReplyInProgress): void {
-  if (reply.before === null) return;
-  reply.editor.setHtml(reply.before);
-  reply.before = null;
-  reply.proposal = null;
-  syncReply(reply);
-}
+const putMyTextBack = (reply: ReplyInProgress): void => (reply.before === null ? undefined : putBack(reply, { html: reply.before, proposal: null, before: null }));
 
 /** Says above the text what the AI did, and whether it was changed since. */
 function noteProposal(reply: ReplyInProgress, edited: boolean): void {
@@ -108,6 +118,7 @@ export function syncReply(reply: ReplyInProgress): void {
   next.hidden = !open;
   reply.caution.replaceWith(next);
   reply.caution = next;
+  reply.changed();
 }
 
 /** Shows a proposal in the editor and remembers it. `replaced` is what it took the place of. */

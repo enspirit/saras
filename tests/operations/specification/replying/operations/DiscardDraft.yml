@@ -1,0 +1,75 @@
+name: DiscardDraft
+agent: Member
+entry: POST /api/emails/:id/discard-draft
+description: >-
+  A member drops what waits to be sent for an email: the draft kept for it goes,
+  whoever saved it, and the proposals the AI wrote for it are set aside, put
+  forward no more. The reply area then opens empty, and the thread says who
+  wrote last. Nothing is sent, a reply already sent is as it was, and nothing
+  moves: the thread stands where it stood. With nothing waiting, nothing changes.
+input: EmailNamed
+output: Done
+# The draft of the email, and whether its proposals are put forward.
+
+DomPost:
+  - (+) the email has no draft: >-
+      count(filter(db.replies, r ~> r.email_id == input.id && r.mode == 'draft')) == 0
+  - (+) no proposal is put forward for it: all(db.proposals, p ~> p.email_id != input.id || p.set_aside_at != null)
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester may use its mailbox
+ReqPost:
+  - ( ) nothing is sent, and nothing reaches the mailbox
+  - (+) a reply sent is as it was, and so is the draft of every other email: >-
+      among(filter(old.db.replies, r ~> r.mode == 'sent' || r.email_id != input.id), db.replies)
+  - (+) no reply is recorded: count(db.replies) <= count(old.db.replies)
+  - (+) no proposal is forgotten, and those of every other email are as they were: >-
+      count(db.proposals) == count(old.db.proposals) && among(filter(old.db.proposals, p ~> p.email_id != input.id), db.proposals)
+  - (+) no email moves, and none is forgotten: >-
+      count(db.emails) == count(old.db.emails) && stands(input.id, old.email(input.id).status)
+  - ( ) a proposal set aside is put forward again by a draft that names it, and no other way
+  - ( ) no proposal is prepared again for an email whose proposals were set aside
+  - (x) another organisation is told nothing of it
+
+examples:
+  - when: a member discards the draft they kept
+    given: test/base, as member
+    input: { id: 1016 }
+    then: 200
+    and:
+      - it was replied as a draft, and no longer is: old.repliedAs(1016, 'draft') && !repliedAs(1016, 'draft')
+      - (+) one reply fewer is kept, and the reply sent to another email is as it was: >-
+          count(repliesKept) == count(old.repliesKept) - 1 && any(repliesKept, r ~> r.id == 1001 && r.mode == 'sent')
+      - it stands where it stood: stands(1016, 'todo')
+      - the boxes count what they counted: boxes == old.boxes && threadBoxes == old.threadBoxes
+      - a colleague sees it so: seenBy.admin.emailsTold == emailsTold
+
+  - when: an administrator discards the draft a member kept, which is the team's
+    given: test/base, as admin
+    input: { id: 1016 }
+    then: 200
+    and:
+      - it is no longer replied as a draft: "!repliedAs(1016, 'draft')"
+
+  - when: nothing waits for the email, and nothing changes
+    given: test/base, as member
+    input: { id: 1011 }
+    then: 200
+    and:
+      - (+) the replies kept are those that were: repliesKept == old.repliesKept
+      - what every member is told of the emails is what it was: emailsTold == old.emailsTold
+
+  - when: the email was replied, and the reply sent stays
+    given: test/base, as member
+    input: { id: 1017 }
+    then: 200
+    and:
+      - it is replied still, as sent: repliedAs(1017, 'sent')
+      - (+) the replies kept are those that were: repliesKept == old.repliesKept
+
+counterexamples:
+  - when: no email has this number
+    for: the requester may use its mailbox
+    given: test/base, as member
+    input: { id: 9999 }
+    then: 404 emails.notFound

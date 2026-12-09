@@ -1,5 +1,5 @@
 // Replying, from the proposal to the mailbox: a prompt writes a proposal, the member edits
-// it and says why, and the reply is sent, or kept in saras as a draft to finish and send later.
+// it, and the reply is sent, or kept in saras as a draft to finish and send later.
 // The thread stands where it stood: neither moves anything.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';

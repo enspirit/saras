@@ -17,6 +17,8 @@ export interface ProposalRow {
   instructions: string;
   ai_text: string;
   created_at: Date;
+  /** When a member discarded what waited for its email: it is no longer put forward. */
+  set_aside_at: Date | null;
 }
 
 /** A reply ready to leave: the stored email it answers, its recipients, and the user's text. */

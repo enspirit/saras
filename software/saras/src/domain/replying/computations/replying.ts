@@ -28,9 +28,17 @@ export function mayMarkAs(markAs: unknown): Verdict<true> {
 }
 
 /**
- * Whether a reply may be handed to the mailbox (SendReply) or kept as a draft (SaveReplyAsDraft):
- * each clause in the order it is checked.
+ * Whether a reply may be kept as a draft (SaveReplyAsDraft), as it stands while it is written: its
+ * recipients may still be missing, or not yet addresses. Each clause in the order it is checked.
  */
+export function mayKeepAsDraft({ status, html }: { status: EmailStatus; html: string }): Verdict<true> {
+  // ReqPre: the reply is not empty: an empty reply is no draft.
+  if (isBlankHtml(html)) return refuse('invalid', 'reply.empty');
+  // DomPre: a reply is written from a step that allows one: the workflow says which (decision 0041).
+  return replyableFrom(status) ? accept(true) : refuse('conflict', 'emails.notReplyable');
+}
+
+/** Whether a reply may be handed to the mailbox (SendReply): each clause in the order it is checked. */
 export function mayHandOver({ status, inFlight, html, to, cc }: { status: EmailStatus; inFlight: boolean; html: string; to: string[]; cc: string[] }): Verdict<true> {
   // ReqPre: the reply is not empty.
   if (isBlankHtml(html)) return refuse('invalid', 'reply.empty');

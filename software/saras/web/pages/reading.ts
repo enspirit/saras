@@ -10,7 +10,9 @@ import { fmtWhen } from '../i18n/dates.ts';
 import { ActionButton } from './actions.ts';
 import { movesOf, nameOfStep, replyableAt } from './marks.ts';
 import { called } from './people.ts';
+import { draftSettled } from './keeping-a-draft.ts';
 import { replyArea } from './replying.ts';
+import type { Follows } from './replying.ts';
 import { me } from '../session.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Prose, RichText, Text } from '../ui/atoms/text.ts';
@@ -23,7 +25,9 @@ import { linesSaid } from '../ui/text-parts.ts';
 /** After a decision about the email: says so, and shows what its list says follows. */
 export type Done = (message: string) => void;
 
+/** A decision is taken once what the reply area holds is kept: the step it leads to may be one no draft is written from. */
 const deciding = (decide: (emailId: number) => Promise<unknown>, email: EmailWithItsReply, message: string, done: Done) => async (): Promise<void> => {
+  await draftSettled();
   await decide(email.id);
   done(message);
 };
@@ -64,6 +68,6 @@ export function originalOf(email: EmailWithItsReply): Child {
 export const draftUnder = (email: EmailWithItsReply, inReplyArea: boolean): Child => (!inReplyArea && email.reply?.mode === 'draft' ? replyPanel(email.reply) : undefined);
 
 /** The reply area of an email, where the workflow says a reply can be written from the step it stands in, and nowhere else; `above` is said first in it. */
-export function dockOf(email: EmailWithItsReply, prompts: Prompt[], done: Done, above?: Child): Child {
-  return replyableAt(email.status) ? replyArea(email, prompts, done, above) : undefined;
+export function dockOf(email: EmailWithItsReply, prompts: Prompt[], follows: Follows, above?: Child): Child {
+  return replyableAt(email.status) ? replyArea(email, prompts, follows, above) : undefined;
 }

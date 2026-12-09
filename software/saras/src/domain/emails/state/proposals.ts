@@ -47,7 +47,21 @@ export async function recordReply(tx: Sql, r: ReplyRecord): Promise<void> {
   const values = [r.emailId, r.memberId, r.promptId, r.proposedText, r.text, r.edited, r.mode, JSON.stringify(r.to), JSON.stringify(r.cc), r.html, r.proposalId];
   const drafts = await tx.run(`UPDATE replies SET (${RECORDED}, sent_at) = ($2, $3, $4, $5, $6, $7, $8, $9, $10, $11, now()) WHERE email_id = $1 AND mode = 'draft'`, values);
   if (!drafts) await tx.run(`INSERT INTO replies (email_id, ${RECORDED}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`, values);
+  // What the AI proposed for the email was answered: the reply area opens empty for whatever is written next.
+  if (r.mode === 'sent') await setAside(tx, r.emailId);
 }
+
+/** Sets the proposals of an email aside: none is put forward any more, and none is written again in their place. */
+const setAside = (db: Sql, emailId: number): Promise<unknown> => db.run('UPDATE proposals SET set_aside_at = now() WHERE email_id = $1 AND set_aside_at IS NULL', [emailId]);
+
+/** Drops what waits to be sent for an email: its draft goes, and its proposals are set aside, put forward no more. A reply sent is not touched. */
+export async function dropWhatWaits(db: Sql, emailId: number): Promise<void> {
+  await db.run(`DELETE FROM replies WHERE email_id = $1 AND mode = 'draft'`, [emailId]);
+  await setAside(db, emailId);
+}
+
+/** Puts a proposal forward again: a draft that names it takes it up. */
+export const putForward = async (db: Sql, proposalId: number): Promise<void> => void (await db.run('UPDATE proposals SET set_aside_at = NULL WHERE id = $1 AND set_aside_at IS NOT NULL', [proposalId]));
 
 /** A reply as it is kept: its recipients as JSON, its date as a date. */
 type ReplyKept = Omit<Reply, 'to' | 'cc' | 'sentAt'> & { toJson: string; ccJson: string; sentAt: Date };
@@ -56,12 +70,12 @@ const asTold = (row: ProposalRow): Proposal => ({ id: row.id, action: row.action
 
 /**
  * The proposal the reply area opens on, to resume where the member left off: the one the draft of
- * the email started from, none when it started from none; the latest of an email that has no draft.
+ * the email started from, none when it started from none; the latest put forward for an email that has no draft.
  */
 export async function proposalToResume(db: Sql, emailId: number): Promise<Proposal | null> {
   const row = await db.one<ProposalRow>(
     `SELECT p.* FROM proposals p LEFT JOIN replies d ON d.email_id = p.email_id AND d.mode = 'draft'
-     WHERE p.email_id = $1 AND (d.id IS NULL OR d.proposal_id = p.id) ORDER BY p.id DESC LIMIT 1`,
+     WHERE p.email_id = $1 AND (CASE WHEN d.id IS NULL THEN p.set_aside_at IS NULL ELSE d.proposal_id = p.id END) ORDER BY p.id DESC LIMIT 1`,
     [emailId],
   );
   return row ? asTold(row) : null;

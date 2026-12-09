@@ -1,4 +1,4 @@
-// Routes: writing a reply with the AI's help, sending it, and keeping it as a draft. The operations
+// Routes: writing a reply with the AI's help, sending it, keeping it as a draft, and discarding that. The operations
 // are in domain/replying: a route translates the request and calls one.
 import type { Request } from 'express';
 import type { Proposal } from '../../../shared/reply.ts';
@@ -7,6 +7,7 @@ import { run } from '../../domain/operation.ts';
 import type { Operation } from '../../domain/operation.ts';
 import { Refusal } from '../../domain/refusal.ts';
 import { checkTypos } from '../../domain/replying/check-typos.ts';
+import { discardDraft } from '../../domain/replying/discard-draft.ts';
 import { requestProposals } from '../../domain/replying/request-proposals.ts';
 import { improveStyle } from '../../domain/replying/improve-style.ts';
 import { saveReplyAsDraft } from '../../domain/replying/save-reply-as-draft.ts';
@@ -43,6 +44,11 @@ const send: Handle = async ({ world }, req, res) => void res.json({ ok: true, ..
 
 const saveAsDraft: Handle = async ({ world }, req, res) => void res.json({ ok: true, ...(await run(world, saveReplyAsDraft, actorOf(req), replyGiven(req))) });
 
+const discard: Handle = async ({ world }, req, res) => {
+  await run(world, discardDraft, actorOf(req), req.params.id);
+  res.json({ ok: true });
+};
+
 /** A member asks for the proposals of a mailbox now: the software writes them, as the mailbox's owner. */
 const request: Handle = async ({ world }, req, res) => void res.json({ error: await run(world, requestProposals, actorOf(req), req.params.id) });
 
@@ -50,5 +56,6 @@ export const REPLYING: Route[] = [
   { method: 'post', path: '/emails/:id/assist', handle: assist },
   { method: 'post', path: '/emails/:id/send', handle: send },
   { method: 'post', path: '/emails/:id/save-as-draft', handle: saveAsDraft },
+  { method: 'post', path: '/emails/:id/discard-draft', handle: discard },
   { operation: 'RequestProposals', handle: request },
 ];

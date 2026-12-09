@@ -1,7 +1,7 @@
 // The decisions of replying, as pure functions: data in, verdict out. No database, no mailbox.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { contentIsKept, handOverRecord, hasSomethingWritten, mayHandOver, promptToPrepareWith, proposalHtml } from '../../src/domain/replying/computations/replying.ts';
+import { contentIsKept, handOverRecord, hasSomethingWritten, mayHandOver, mayKeepAsDraft, promptToPrepareWith, proposalHtml } from '../../src/domain/replying/computations/replying.ts';
 import type { Verdict } from '../../src/domain/refusal.ts';
 import type { EmailStatus } from '../../src/domain/model/email.ts';
 
@@ -25,6 +25,18 @@ test('a reply may be handed over when it has a text, a recipient, valid addresse
     ['the request is judged before the state: an empty reply to a replied email is empty', { status: 'sent', html: '' }, 'invalid: reply.empty'],
   ];
   for (const [name, change, expected] of cases) assert.equal(outcome(mayHandOver({ ...reply, ...change })), expected, name);
+});
+
+test('a reply may be kept as a draft as it stands while it is written: with a text, from a step a reply is written from', () => {
+  const cases: [string, { status: EmailStatus; html: string }, string][] = [
+    ['a text, in our camp', { status: 'todo', html: '<p>Hello</p>' }, 'ok'],
+    ['a text, in their camp: a further reply is being written', { status: 'sent', html: '<p>Hello</p>' }, 'ok'],
+    ['ReqPre: not empty, for an empty reply is no draft', { status: 'todo', html: '<p> </p>' }, 'invalid: reply.empty'],
+    ['to sort: no reply is written from it', { status: 'sort', html: '<p>Hello</p>' }, 'conflict: emails.notReplyable'],
+    ['solved: no reply is written from it', { status: 'none', html: '<p>Hello</p>' }, 'conflict: emails.notReplyable'],
+    ['the request is judged before the state', { status: 'none', html: '' }, 'invalid: reply.empty'],
+  ];
+  for (const [name, draft, expected] of cases) assert.equal(outcome(mayKeepAsDraft(draft)), expected, name);
 });
 
 test('what a hand-over records: the proposal it started from, and whether it was edited', () => {

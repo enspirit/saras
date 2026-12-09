@@ -22,9 +22,12 @@ export interface Among {
 /** The values a thread has for the organisation's own attributes, each as a small chip. */
 export const valuesOf = (e: ThreadSummary, attributes: Attribute[] = session.attributes): Child => attributes.filter((a) => !a.system).map((a) => chipFor(a, e.attributes[a.key]?.value, true));
 
-/** Where it stands: a draft a member kept comes first; then a proposal of the AI nobody took up, while they wait for us; then who wrote last. */
+/**
+ * Where it stands: what waits to be sent comes first, and says who wrote it: the AI, for as long as its proposal stands as it wrote it,
+ * kept as a draft or not; us, from the first change a member makes. Then who wrote last.
+ */
 function standing(e: ThreadSummary): ThreadStateIs {
-  if (e.replyMode === 'draft') return 'draft';
+  if (e.replyMode === 'draft') return e.proposed ? 'ai' : 'draft';
   if (e.proposed && !e.replyMode && !e.lastIsOurs) return 'ai';
   return e.lastIsOurs ? 'ours' : 'theirs';
 }

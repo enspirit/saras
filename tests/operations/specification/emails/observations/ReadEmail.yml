@@ -29,8 +29,8 @@ ReqPost:
          && among(wide.cc, others) && !contains(wide.cc, lower(output.mailbox)) && noneAmong(wide.cc, wide.to)
          && among(others, flat([[lower(output.mailbox)], wide.to, wide.cc]))
   - ( ) the prompt that suits it best by its attributes is suggested, none when no prompt names a value it has
-  - (+) its proposal is the latest written for it, none when there is none, unless it has a draft: >-
-      let written = ids(filter(old.db.proposals, d ~> d.email_id == input.id))
+  - (+) its proposal is the latest put forward for it, none when there is none or when all were set aside, unless it has a draft: >-
+      let written = ids(filter(old.db.proposals, d ~> d.email_id == input.id && d.set_aside_at == null))
       in old.email(input.id).replyMode == 'draft'
          || (if count(written) == 0 then output.proposal == null else output.proposal.id == max(written))
   - ( ) with a draft, its proposal is the one the draft started from, none when it started from none
