@@ -1,6 +1,6 @@
 // node scripts/demo-mailbox.ts <url> — connects the mailbox of the stack (world/mailbox) to
-// the demo organisation of a saras server, as its administrator would in the interface, and
-// fetches it. Part of `emb run demo`, after the seed: the access to a mailbox is sealed with
+// the demo organisation of a saras server, as its administrator would in the interface, has the
+// conversations of the demo delivered to it, fetches it and sorts its mail. Part of `emb run demo`, after the seed: the access to a mailbox is sealed with
 // the server's own APP_SECRET, so it is given to the server, not carried by a seed.
 import { DEMO_ACCOUNT, caller, serverGiven } from './demo/api.ts';
 import { connectMailbox } from './demo/mailbox.ts';

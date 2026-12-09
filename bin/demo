@@ -4,7 +4,8 @@
 # The demo organisation is a seed (software/storage/data/demo), which the task
 # applies before calling this script. What is left is its mailbox: the one of
 # the stack (world/mailbox), made anew so that it holds its sample emails as
-# they were, then connected to the organisation through saras's API.
+# they were, then connected to the organisation through saras's API, given the
+# conversations of the demo, fetched and sorted (scripts/demo/mailbox.ts).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

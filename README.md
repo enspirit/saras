@@ -56,7 +56,7 @@ emb up          # saras, a PostgreSQL server and a mailbox of sample emails, on 
 emb run demo    # prints the address and the account to sign in with
 ```
 
-The demo organisation has a mailbox of twenty sample emails, a few of them sorted, a few attributes, and two boards. Replies you send go nowhere, and nothing leaves the machine; `emb run demo` again puts everything back as it was. With `OPENROUTER_API_KEY` in a `.env` at the root of the repository, the AI is the real one.
+The demo organisation has a mailbox of sample emails, a few attributes, and two boards. Its threads are of every shape: of one email and of ten, started by them or by us, answered in turn or in any order, between two parties or several, and standing in every step whoever wrote last ([`scripts/demo/conversations.ts`](software/saras/scripts/demo/conversations.ts)). Replies you send go nowhere, and nothing leaves the machine; `emb run demo` again puts everything back as it was. With `OPENROUTER_API_KEY` in a `.env` at the root of the repository, the AI is the real one.
 
 ## Installing it
 
