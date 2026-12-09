@@ -11,11 +11,12 @@ import { standsAfterReply } from '../sorting/stands-after-reply.ts';
 import { organizationById } from '../access/state/members.ts';
 import type { UntransactedReach } from '../world.ts';
 import type { Proposal } from './proposal.ts';
+import { newMessageId } from './new-message-id.ts';
 
 export async function fileProposalAsDraft({ db, mail }: Pick<UntransactedReach, 'db' | 'mail'>, mailbox: AccountRow, owner: UserRow, email: Email, proposal: Proposal): Promise<void> {
   const { to, cc } = replyRecipients(email, mailbox.email, false);
   if (!to.length) return;
-  await mail.providerFor(mailbox).saveDraft({ email, to, cc, html: proposal.html, language: owner.language });
+  await mail.providerFor(mailbox).saveDraft({ email, to, cc, html: proposal.html, language: owner.language, messageId: newMessageId(mailbox.email) });
   const text = htmlToText(proposal.html);
   const record = { emailId: email.id, memberId: owner.id, promptId: proposal.promptId, proposedText: text, text, html: proposal.html, edited: false, reason: '', mode: 'draft' as const, to, cc };
   await db.transaction(async (tx) => {

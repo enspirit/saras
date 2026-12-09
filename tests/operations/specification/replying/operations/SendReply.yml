@@ -49,7 +49,7 @@ examples:
     and:
       - it was replied: old.stands(1017, 'sent')
       - it is replied still: stands(1017, 'sent') && repliedAs(1017, 'sent')
-      - the boxes count what they counted: boxes == old.boxes
+      - the boxes count what they counted: threadBoxes == old.threadBoxes
 
   # The thread is replied, then marked as the member says: a value of the organisation, never replied itself.
   - when: a member sends a reply to an email to handle, and marks it ignored
@@ -59,7 +59,7 @@ examples:
     and:
       - it is replied, and marked as the member's verdict: repliedAs(1002, 'sent') && sorted(1002, 'ignored', 'user')
       - the boxes count it where it stands: >-
-          boxes == merge(old.boxes, {sort: old.boxes.sort - 1, ignored: old.boxes.ignored + 1})
+          threadBoxes == merge(old.threadBoxes, {sort: old.threadBoxes.sort - 1, ignored: old.threadBoxes.ignored + 1})
 
   - when: a member sends a reply to an email to sort
     given: test/base, as member
@@ -69,7 +69,7 @@ examples:
       - it was to sort: old.stands(1002, 'sort')
       - it is told handed over, and not edited: output.ok && !output.wasEdited
       - the boxes count it where it stands: >-
-          boxes == merge(old.boxes, {sort: old.boxes.sort - 1, sent: old.boxes.sent + 1})
+          threadBoxes == merge(old.threadBoxes, {sort: old.threadBoxes.sort - 1, sent: old.threadBoxes.sent + 1})
       - a colleague sees it replied: seenBy.admin.emailsTold == emailsTold
 
   - when: a member gives a reason for a change, and a proposal the email does not have

@@ -3,6 +3,11 @@
   description: How many emails each box holds, for who looks.
   web: GET /api/emails?box=all -> EmailsOfBox.counts
 
+# Held by emails: how many threads each box holds, as the list of threads counts them.
+- name: threadBoxes
+  description: How many threads each box holds, for who looks.
+  web: GET /api/threads?box=all -> ThreadsOfBox.counts
+
 # Held by emails.
 - name: drafts
   description: The proposals the AI wrote, by email, and what the model answered.

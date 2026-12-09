@@ -62,6 +62,19 @@ export interface EmailsOfBox {
   counts: Record<Box, number>;
 }
 
+/** A thread as a line of a box: its title and who began it (its first email), its date and text (its newest email), how many emails it holds, and where it stands. `id` is the thread's, `emailId` the newest email's. */
+export interface ThreadSummary extends Omit<EmailSummary, 'id'> {
+  id: number;
+  emailId: number;
+  messages: number;
+}
+
+/** The threads of a box, or of every box, most recent first, with how many threads each box holds. */
+export interface ThreadsOfBox {
+  threads: ThreadSummary[];
+  counts: Record<Box, number>;
+}
+
 /** Who a reply goes to. */
 export interface Recipients {
   to: string[];

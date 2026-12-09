@@ -32,6 +32,31 @@ EmailsAsked = { box :? String, search :? String }
 # The emails of a box, and how many each box holds.
 EmailsOfBox = { emails: [EmailSummary], counts: BoxCounts }
 
+# A thread as a line of a box: the line of its newest email, its number as a thread, the number
+# of the newest email, and how many emails it holds.
+ThreadSummary = {
+  id: Int,
+  emailId: Int,
+  messages: Int,
+  fromName: String,
+  fromAddr: String,
+  subject: String,
+  date: String,
+  status: EmailStatus,
+  triageSource: String|Null,
+  snippet: String,
+  mailbox: String,
+  shared: Bool,
+  replyMode: ReplyMode|Null,
+  attributes: .
+}
+
+# The threads of a box, and how many each box holds.
+ThreadsOfBox = { threads: [ThreadSummary], counts: BoxCounts }
+
+# The emails exchanged in one thread, the oldest first.
+EmailsOfThread = [EmailSummary]
+
 # An email, named by its number.
 EmailNamed = { id: Int }
 

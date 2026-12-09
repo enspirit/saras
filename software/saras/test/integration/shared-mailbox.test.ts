@@ -108,5 +108,6 @@ test('deleting a member keeps what belongs to the organisation', async () => {
   const [stillThere] = (await bruno('GET', '/mailboxes')).body;
   assert.deepEqual([stillThere.id, stillThere.shared, stillThere.canManage], [sharedId, true, true], 'the shared mailbox outlives who connected it');
   assert.equal((await bruno('GET', '/prompts')).body.length, 1);
-  assert.equal((await subjects(chloe, 'sent')).length, 1);
+  // One conversation is replied: a thread, whose emails (the reply sent among them) are told by it.
+  assert.equal((await chloe('GET', '/threads?box=sent')).body.threads.length, 1);
 });

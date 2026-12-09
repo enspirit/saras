@@ -29,4 +29,6 @@ export interface OutgoingReply {
   html: string;
   /** Language of the line introducing the quoted original. */
   language: string;
+  /** The Message-ID the reply carries: the mailbox keeps it, and the email kept for a sent reply has it. */
+  messageId: string;
 }

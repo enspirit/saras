@@ -32,8 +32,9 @@
 # which is no route of the state: the relation shows it.
 - description: one reply is recorded for the email, and no other changes
   formaldef: >-
-    let was = replied(old.emails),
-        now = replied(emails)
+    let received = e ~> lower(e.fromAddr) != lower(e.mailbox),
+        was = filter(replied(old.emails), received),
+        now = filter(replied(emails), received)
     in email(input.id).replyMode != null
        && (old.email(input.id).replyMode == null && count(now) == count(was) + 1
            || old.email(input.id).replyMode != null && count(now) == count(was))

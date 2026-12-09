@@ -16,7 +16,8 @@ export const THREAD_OF_EMAIL = 'JOIN threads t ON t.id = e.thread_ref';
 export const STANDING_OF_THREAD = `t.status, t.triage_source, t.triage_reason,
   (SELECT count(*)::int FROM emails x WHERE x.thread_ref = e.thread_ref) AS thread_messages,
   EXISTS (SELECT 1 FROM replies r JOIN emails x ON x.id = r.email_id WHERE x.thread_ref = e.thread_ref
-          AND r.sent_at > (SELECT max(y.created_at) FROM emails y WHERE y.thread_ref = e.thread_ref)) AS thread_replied`;
+          AND r.sent_at > (SELECT max(y.created_at) FROM emails y WHERE y.thread_ref = e.thread_ref
+                           AND NOT EXISTS (SELECT 1 FROM replies k WHERE k.message_email_id = y.id))) AS thread_replied`;
 
 /** An email row joined with the address of the mailbox it belongs to. */
 export type OwnedEmailRow = EmailRow & { account_email: string; account_shared: boolean; account_kind: string };

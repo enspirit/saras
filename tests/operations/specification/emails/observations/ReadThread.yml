@@ -1,0 +1,24 @@
+name: ReadThread
+agent: Member
+entry: GET /api/threads/:id
+description: >-
+  Tells a member the emails exchanged in one thread, the oldest first, each as
+  its box tells it. A thread the member may not see is not found.
+input: EmailNamed
+output: EmailsOfThread
+
+ReqPre:
+  - (x) the requester is signed in
+ReqPost:
+  - (x) the emails are told the oldest first: >-
+      all(output, e ~> all(output, f ~> e.date <= f.date || f.date <= e.date))
+  - ( ) every email of the thread is told, and only those
+  - ( ) a thread the requester may not see is not found, as an email is
+
+examples:
+  - when: a member asks for the thread of the payment of an invoice
+    given: test/base, as member
+    input: { id: 1001 }
+    then: 200
+    and:
+      - at least one email is told: count(output) >= 1

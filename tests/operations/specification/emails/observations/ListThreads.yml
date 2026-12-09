@@ -1,0 +1,48 @@
+name: ListThreads
+agent: Member
+entry: GET /api/threads
+description: >-
+  Tells a member the threads of a box, or of every box, most recent first, as
+  searched: each by its title and who began it, from its first email, and its
+  date and text from its newest, with how many threads each box holds.
+input: EmailsAsked
+output: ThreadsOfBox
+
+ReqPre:
+  - (x) the requester is signed in
+ReqPost:
+  - (x) each thread told stands in the box asked for, among the threads to sort when none is asked: >-
+      input.box == 'all' || all(output.threads, t ~> t.status == statusOfBox(input.box | 'sort'))
+  - (x) the most recent comes first: mostRecentFirst(output.threads)
+  - (x) at most the 200 most recent are told: count(output.threads) <= 200
+  - ( ) only the threads of mailboxes the requester may use are told and counted
+
+examples:
+  - when: a member asks, naming no box
+    given: test/base, as member
+    input: {}
+    then: 200
+    and:
+      - every thread told is one to sort: all(output.threads, t ~> t.status == 'sort')
+      - each thread holds at least one email: all(output.threads, t ~> t.messages >= 1)
+
+  - when: a member asks for every box
+    given: test/base, as member
+    input: { box: all }
+    then: 200
+    and:
+      - the threads are told as every box tells them, the most recent first: mostRecentFirst(output.threads)
+
+  - when: somebody of another organisation asks for every box
+    given: test/base, as outsider
+    input: { box: all }
+    then: 200
+    and:
+      - no thread is told or counted: count(output.threads) == 0
+
+  - when: a member asks before anything was fetched
+    given: test/unfetched, as member
+    input: { box: all }
+    then: 200
+    and:
+      - no thread is told: count(output.threads) == 0

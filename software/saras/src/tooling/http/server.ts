@@ -25,11 +25,12 @@ import type { Http, Route } from './route.ts';
 import { administratorsOnly, membersOnly, operatorsOnly } from './session.ts';
 import { SETTINGS } from './settings.ts';
 import { SOFTWARE, softwareOnly } from './software.ts';
+import { THREADS } from './threads.ts';
 import { readSpecification } from '../specification.ts';
 import type { Specification, Specified } from '../specification.ts';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../../../public', import.meta.url));
-export const ROUTES: Route[] = [...ACCESS, ...SETTINGS, ...MAILBOXES, ...PROMPTS, ...MEMBERS, ...EMAILS, ...REPLYING, ...BOARDS, ...ATTRIBUTES, ...ADMINISTRATION, ...SOFTWARE];
+export const ROUTES: Route[] = [...ACCESS, ...SETTINGS, ...MAILBOXES, ...PROMPTS, ...MEMBERS, ...EMAILS, ...THREADS, ...REPLYING, ...BOARDS, ...ATTRIBUTES, ...ADMINISTRATION, ...SOFTWARE];
 
 /** A route where it is mounted: its method and path, and the check of what it is given, for an operation of the specification. */
 type Mounted = Route & Pick<Specified, 'method' | 'path'> & { check?: Check };
