@@ -2,6 +2,8 @@
 
 > **Partly supersedes [0051](0051-the-emails-of-a-thread-are-the-rows-of-one-sheet.md)**: the reply area is no longer shown with the thread, nor under it, and no notice says which email it answers. **And [0053](0053-a-draft-is-kept-as-it-is-written.md)**: a discard closes the reply area, and is taken back from the toast that says it.
 
+> **Completed by [0056](0056-a-reply-has-blind-copies-and-says-to-whom-in-its-head.md)**: the head of the reply's row says whether it answers them all, and a reply has blind copies.
+
 ## Context
 
 The reply area was a panel docked under the thread, open as soon as a thread to answer was shown ([0051](0051-the-emails-of-a-thread-are-the-rows-of-one-sheet.md)). It gave way before the email, and scrolled by itself. With a long email and a long reply, each had half a pane and a scroll of its own; the email being answered was read through a slot. A thread of seven emails began with six rows already read, the one to answer under them. A reply to an earlier email was written at the bottom of the pane, far from that email, under a notice that named it.

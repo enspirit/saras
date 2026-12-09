@@ -5,7 +5,7 @@
   padding: var(--space-1) var(--space-3);
   font-size: var(--text-sm);
 }
-.recipients__label { color: var(--color-text-muted); }
+.recipients__label { min-width: var(--space-6); color: var(--color-text-muted); }
 .recipients__input {
   flex: 1 1 var(--space-8); min-width: var(--space-8);
   min-height: var(--space-6);

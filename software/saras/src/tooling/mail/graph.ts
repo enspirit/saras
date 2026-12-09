@@ -46,10 +46,10 @@ async function listNew(api: Api, { folder, since, unreadOnly, limit, known }: Li
 }
 
 /** createReply gives a draft already threaded and quoting the original; we only add our text. The draft has its own Message-ID, not ours. */
-async function createDraft(api: Api, { email, to, cc, html }: OutgoingReply): Promise<GraphMessage> {
+async function createDraft(api: Api, { email, to, cc, bcc, html }: OutgoingReply): Promise<GraphMessage> {
   const draft = await api<GraphMessage>(`/me/messages/${email.providerId}/createReply`, { method: 'POST', body: '{}' });
   const body = { contentType: 'HTML', content: injectReplyHtml(draft.body?.content, html) };
-  await api(`/me/messages/${draft.id}`, { method: 'PATCH', body: JSON.stringify({ toRecipients: toRecipients(to), ccRecipients: toRecipients(cc), body }) });
+  await api(`/me/messages/${draft.id}`, { method: 'PATCH', body: JSON.stringify({ toRecipients: toRecipients(to), ccRecipients: toRecipients(cc), bccRecipients: toRecipients(bcc), body }) });
   return draft;
 }
 

@@ -9,6 +9,8 @@ export interface ReplyToHandOver {
   html: string;
   to: string[];
   cc: string[];
+  /** Who gets a blind copy: no other recipient sees them. */
+  bcc: string[];
 }
 
 export const checkTypos = (emailId: number, html: string): Promise<Proposal> => api<Proposal>('POST', `/emails/${emailId}/assist`, { action: 'typos', html });

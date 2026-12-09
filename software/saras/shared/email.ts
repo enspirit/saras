@@ -109,6 +109,8 @@ export interface EmailWithItsReply {
   fromAddr: string;
   to: Address[];
   cc: Address[];
+  /** Who got a blind copy of it: told of an email the mailbox sent, to who may use the mailbox. */
+  bcc: Address[];
   subject: string;
   date: string;
   bodyText: string;

@@ -10,12 +10,13 @@
 - description: something is written
   formaldef: "!isBlank(replaceAll(replaceAll(input.html | '', '<p>', ''), '</p>', ''))"
 
+# A copy, blind or not, is no recipient: a reply goes to somebody first.
 - description: it has at least one recipient
   formaldef: count(input.to | []) > 0
 
 - description: every recipient is an address
   formaldef: >-
-    all(flat([input.to | [], input.cc | []]), a ~>
+    all(flat([input.to | [], input.cc | [], input.bcc | []]), a ~>
       let parts = split(a, '@') in count(parts) == 2 && !isBlank(first(parts)) && contains(at(parts, 1), '.') && !contains(a, ' '))
 
 - description: the help asked for is one of the three
@@ -59,6 +60,12 @@
   formaldef: >-
     any(db.replies, r ~> r.email_id == input.id && !any(old.db.replies, b ~> b.id == r.id && b.mode == 'sent')
       && r.was_edited == output.wasEdited)
+
+# A blind copy is a member's to know: it is recorded with the reply, as it was given.
+- description: who gets a blind copy is recorded with it
+  formaldef: >-
+    any(db.replies, r ~> r.email_id == input.id && !any(old.db.replies, b ~> b.id == r.id && b.mode == 'sent')
+      && (count(input.bcc | []) == 0) == (r.bcc_json == '[]'))
 
 # No route of the state tells the proposals of an email: one that names none
 # is decided by what is given, one that names another's by the relation.

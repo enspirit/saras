@@ -4,9 +4,9 @@
 # What is answered is a Proposal, which an email is told with.
 HelpAsked = { id: Int, action :? String, html :? String, promptId :? Int }
 
-# A reply as a member hands it over: what they wrote, to whom, the proposal
-# it started from and why they changed it.
-ReplyGiven = { id: Int, html :? String, to :? [String], cc :? [String], proposalId :? Int, markAs :? String }
+# A reply as a member hands it over: what they wrote, to whom, in copy and in
+# blind copy, the proposal it started from and why they changed it.
+ReplyGiven = { id: Int, html :? String, to :? [String], cc :? [String], bcc :? [String], proposalId :? Int, markAs :? String }
 
 # What handing a reply over tells back.
 HandedOver = { ok: Bool, wasEdited: Bool }

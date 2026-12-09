@@ -22,6 +22,7 @@ export interface ReplyInProgress {
   editor: RichEditorHandle;
   to: RecipientFieldHandle;
   cc: RecipientFieldHandle;
+  bcc: RecipientFieldHandle;
   /** What is left to complete, shown next to the actions; replaced each time it changes. */
   caution: HTMLElement;
   /** Puts back what the AI replaced. */
@@ -83,6 +84,7 @@ export function startReply(email: EmailWithItsReply): ReplyInProgress {
     editor: replyEditor(),
     to: RecipientField({ label: t('composer.to'), values: email.recipients.to, removeLabel }),
     cc: RecipientField({ label: t('composer.cc'), removeLabel }),
+    bcc: RecipientField({ label: t('composer.bcc'), removeLabel }),
     caution: quietCaution(),
     undo: Button(t('composer.undo'), { variant: 'ghost', size: 'small', icon: 'undo', onClick: () => putMyTextBack(reply) }),
     proposal: null,
@@ -91,7 +93,7 @@ export function startReply(email: EmailWithItsReply): ReplyInProgress {
     changed: () => {},
   };
   reply.editor.onChange(() => syncReply(reply));
-  for (const field of [reply.to, reply.cc]) field.onChange(() => reply.changed());
+  for (const field of [reply.to, reply.cc, reply.bcc]) field.onChange(() => reply.changed());
   return reply;
 }
 
@@ -142,6 +144,7 @@ export function resumeDraft(reply: ReplyInProgress, draft: Reply): void {
   reply.editor.setHtml(draft.finalHtml);
   reply.to.setValues(draft.to);
   reply.cc.setValues(draft.cc);
+  reply.bcc.setValues(draft.bcc);
   syncReply(reply);
 }
 
@@ -151,4 +154,5 @@ export const replyToHandOver = (reply: ReplyInProgress): ReplyToHandOver => ({
   html: reply.editor.getHtml(),
   to: reply.to.getValues(),
   cc: reply.cc.getValues(),
+  bcc: reply.bcc.getValues(),
 });

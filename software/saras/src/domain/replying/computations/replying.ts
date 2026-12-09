@@ -39,13 +39,13 @@ export function mayKeepAsDraft({ status, html }: { status: EmailStatus; html: st
 }
 
 /** Whether a reply may be handed to the mailbox (SendReply): each clause in the order it is checked. */
-export function mayHandOver({ status, inFlight, html, to, cc }: { status: EmailStatus; inFlight: boolean; html: string; to: string[]; cc: string[] }): Verdict<true> {
+export function mayHandOver({ status, inFlight, html, to, cc, bcc }: { status: EmailStatus; inFlight: boolean; html: string; to: string[]; cc: string[]; bcc: string[] }): Verdict<true> {
   // ReqPre: the reply is not empty.
   if (isBlankHtml(html)) return refuse('invalid', 'reply.empty');
-  // ReqPre: it goes to someone.
+  // ReqPre: it goes to someone, and a copy, blind or not, is not that.
   if (!to.length) return refuse('invalid', 'reply.noRecipient');
   // ReqPre: every recipient is an address.
-  const bad = [...to, ...cc].find((address) => !isEmailAddress(address));
+  const bad = [...to, ...cc, ...bcc].find((address) => !isEmailAddress(address));
   if (bad) return refuse('invalid', 'reply.invalidAddress', { address: bad });
   // DomPre: a reply is written from a step that allows one: the workflow says which (decision 0041). One being handed over is not handed over again.
   if (!replyableFrom(status)) return refuse('conflict', 'emails.notReplyable');

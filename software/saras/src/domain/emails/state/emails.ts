@@ -108,10 +108,10 @@ export const keepFetched = async (db: Sql, mailboxId: number, folder: string, em
   void (await db.run(
     `INSERT INTO emails
        (account_id, folder, provider_id, message_id, thread_id, refs, in_reply_to, from_name, from_addr, reply_to, to_json, cc_json,
-        subject, date, body_text, attachments_json, body_html, headers_json, thread_ref, sent)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
+        subject, date, body_text, attachments_json, body_html, headers_json, thread_ref, sent, bcc_json)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
      ON CONFLICT (account_id, folder, provider_id) DO NOTHING`,
-    [mailboxId, folder, ...whoAndWhat(email), JSON.stringify(email.headers ?? {}), threadId, sent],
+    [mailboxId, folder, ...whoAndWhat(email), JSON.stringify(email.headers ?? {}), threadId, sent, JSON.stringify(email.bcc ?? [])],
   ));
 };
 

@@ -116,6 +116,7 @@
   "dialogDangerText": "The replies already written with it are kept.",
   "dialogAnswer": "Answer: {answer}",
   "recipients": "Recipients",
+  "recipientLines": "A line each: a line offered opens when asked for, or filled",
   "to": "To",
   "removeRecipient": "Remove {address}",
   "emptyTitle": "Nothing in our camp",

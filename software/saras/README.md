@@ -164,6 +164,7 @@ The decisions and transformations, pure, in the `computations/` of an area of `s
 | `tooling/html.ts`, `text.ts` | What a reply may contain; text ↔ HTML. |
 | `tooling/mail/lookup.ts` (`classifyMx`, `domainOf`), `gmail.ts`, `graph.ts` | MX names → who hosts the mail; a provider's message → an email. |
 | `web/mail-presets.ts` (`serversFor`) | An address → servers to propose. |
+| `web/pages/thread-fold.ts` (`placesOf`), `reply-addressed.ts` (`addressedTo`, `addressedAs`) | The emails of a thread → its rows and what folds behind a number; the recipients of a reply → what its switch says, Reply or Reply all, and what each makes of them. |
 
 Still buried in the interface (`web/pages/`):
 

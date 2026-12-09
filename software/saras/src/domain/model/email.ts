@@ -26,6 +26,8 @@ export interface IncomingEmail {
   replyTo: string;
   to: Address[];
   cc: Address[];
+  /** Who got a blind copy, where the message says so: the mailbox's own copy of what it sent. */
+  bcc: Address[];
   subject: string;
   /** ISO 8601. */
   date: string;
@@ -66,6 +68,7 @@ export interface EmailRow {
   reply_to: string;
   to_json: string;
   cc_json: string;
+  bcc_json: string;
   subject: string;
   date: Date;
   body_text: string;

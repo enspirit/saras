@@ -256,7 +256,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 ### US-25 — Read an email
 **As** a member, **I want** to read the email with who sent it, to whom, when, and what came attached, **so that** I can answer without opening my mail client.
 
-- Subject, sender (name and address), date (complete on hover), To and Cc, and the names of the attachments.
+- Subject, sender (name and address), date (complete on hover), To and Cc (and Bcc, on an email my mailbox sent), and the names of the attachments.
 - An email that was written in HTML is shown as it was written: its layout, fonts, colours and links, in a frame that scrolls on its own. "Text only" shows its plain text instead, which is what an email without HTML shows.
 - Shown as written, an email runs nothing and loads nothing from anywhere: an image hosted elsewhere is not loaded, since it would tell the sender that I opened the email, and I am told when one was held back. Images the email carries in its own HTML are shown. A link opens in a tab of its own.
 - An attachment opens from its name: it is read from the mailbox at that moment, in a tab of its own when it is an image, a PDF or plain text, and saved otherwise. Only its name, type and size are kept.
@@ -322,10 +322,12 @@ How the screens are designed and built is in [the design document](4-design.md).
 - Reopening an email brings back its latest proposal.
 
 ### US-35 — Choose the recipients
-**As** a member, **I want** To prefilled with the sender, and Reply to all one tick away, **so that** the right people get my answer.
+**As** a member, **I want** To prefilled with the sender, everyone else one click away, and a blind copy when I need one, **so that** the right people get my answer ([decision 0056](decisions/0056-a-reply-has-blind-copies-and-says-to-whom-in-its-head.md)).
 
-- To is prefilled (the Reply-To address when there is one). Cc is empty.
-- "Reply to all" appears when the email had other recipients, and fills Cc with them.
+- To is prefilled (the Reply-To address when there is one). Cc and Bcc are two words at the end of the To line: a click opens the line.
+- When the email had other recipients, the head of my reply holds a switch, **Reply · Reply all**. Reply all puts them in copy; Reply takes them out. What I typed myself stays, and so do my blind copies; when my reply goes to some of them only, neither word is pressed.
+- Who I put in blind copy gets the reply, and nobody else can tell: no header names them. I see them on the reply in its thread, and so do the other members of the mailbox.
+- A reply goes to somebody first: one that only has people in copy, blind or not, is not sent.
 - Addresses are shown one by one and can be removed or added; an invalid address stops the sending with a message naming it.
 
 ### US-36 — Send after explicit validation

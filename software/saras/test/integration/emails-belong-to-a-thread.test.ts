@@ -94,6 +94,7 @@ const fetched = (providerId: string, messageId: string, inReplyTo: string) => ({
   replyTo: '',
   to: [],
   cc: [],
+  bcc: [],
   subject: 'Question',
   date: '2026-12-08T10:00:00.000Z',
   bodyText: 'Hi',

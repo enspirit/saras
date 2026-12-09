@@ -29,10 +29,15 @@ async function fileSentCopy(cfg: ImapCredentials, raw: Buffer, email: Email): Pr
   await flagAnswered(cfg, email);
 }
 
+/**
+ * The blind copies are recipients of the envelope and in no header of what leaves. The copy the mailbox keeps
+ * names them, as a mail client's does: only who may open the mailbox reads it.
+ */
 export async function send(account: Sender, cfg: ImapCredentials, reply: OutgoingReply): Promise<SentAs> {
   const raw = await buildRawReply({ account, ...reply });
-  await smtpTransport(cfg).sendMail({ envelope: { from: account.email, to: [...reply.to, ...reply.cc] }, raw });
+  const kept = reply.bcc.length ? await buildRawReply({ account, ...reply }, { namingBcc: true }) : raw;
+  await smtpTransport(cfg).sendMail({ envelope: { from: account.email, to: [...reply.to, ...reply.cc, ...reply.bcc] }, raw });
   // The mail is sent. What follows is bookkeeping in the mailbox and must not fail the send.
-  await fileSentCopy(cfg, raw, reply.email).catch(() => {});
+  await fileSentCopy(cfg, kept, reply.email).catch(() => {});
   return { messageId: reply.messageId };
 }

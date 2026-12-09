@@ -70,6 +70,7 @@
 @import url("molecules/toast.css") layer(molecules);
 @import url("molecules/dialog.css") layer(molecules);
 @import url("molecules/recipient-field.css") layer(molecules);
+@import url("molecules/recipient-lines.css") layer(molecules);
 @import url("molecules/ai-note.css") layer(molecules);
 @import url("molecules/panel.css") layer(molecules);
 @import url("molecules/facts.css") layer(molecules);

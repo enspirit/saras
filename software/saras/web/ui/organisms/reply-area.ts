@@ -6,7 +6,7 @@ export interface ReplyAreaOptions {
   label: string;
   /** A notice above everything, e.g. what to try first. */
   notice?: Child;
-  /** RecipientField elements and the reply-to-all control. */
+  /** To whom it goes: the lines of its recipients (RecipientLines). */
   recipients: Child;
   /** The editor, and what follows it when the proposal was edited. */
   write: Child;

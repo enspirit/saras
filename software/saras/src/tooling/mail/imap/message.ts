@@ -27,7 +27,7 @@ function automationHeaders(parsed: ParsedMail): IncomingEmail['headers'] {
 /** Who wrote, to whom, and whom to answer. */
 function correspondents(parsed: ParsedMail) {
   const from = addresses(parsed.from)[0] || { name: '', address: '' };
-  return { fromName: from.name, fromAddr: from.address, replyTo: addresses(parsed.replyTo)[0]?.address || '', to: addresses(parsed.to), cc: addresses(parsed.cc) };
+  return { fromName: from.name, fromAddr: from.address, replyTo: addresses(parsed.replyTo)[0]?.address || '', to: addresses(parsed.to), cc: addresses(parsed.cc), bcc: addresses(parsed.bcc) };
 }
 
 export const parsedToEmail = (parsed: ParsedMail, providerId: string): IncomingEmail => ({

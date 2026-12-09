@@ -36,6 +36,7 @@ const replyGiven = (req: Request) => ({
   html: req.body.html,
   to: addressesGiven(req.body.to),
   cc: addressesGiven(req.body.cc),
+  bcc: addressesGiven(req.body.bcc),
   proposalId: Number(req.body.proposalId) || 0,
   markAs: req.body.markAs,
 });

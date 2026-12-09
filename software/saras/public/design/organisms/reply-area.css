@@ -1,9 +1,8 @@
 /* ---- Reply area: a page of the thread's sheet, as long as what is written; it scrolls with the thread ---- */
 .reply-area { display: flex; flex-direction: column; background: var(--color-surface); }
 .reply-area__notice { padding: var(--space-2) var(--space-3) 0; }
-.reply-area__recipients { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-3); padding-right: var(--space-3); border-bottom: var(--border-width) solid var(--color-line); }
-.reply-area__recipients > .recipients { flex: 1 1 220px; }
-.reply-area__recipients .field { margin: 0; font-size: var(--text-sm); }
+/* The recipients, a line each, edge to edge. */
+.reply-area__recipients { border-bottom: var(--border-width) solid var(--color-line); }
 /* The editor grows with its text: the thread scrolls, not the editor. */
 .reply-area .editor { border: 0; border-radius: 0; }
 .reply-area .editor:focus-within { outline: none; }

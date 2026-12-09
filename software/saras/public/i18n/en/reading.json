@@ -1,6 +1,7 @@
 {
   "to": "To {to}",
-  "toCc": "To {to} · Cc {cc}",
+  "cc": "Cc {cc}",
+  "bcc": "Bcc {bcc}",
   "erased": "Content erased (retention period exceeded).",
   "asWritten": "As written",
   "asText": "Text only",

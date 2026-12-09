@@ -84,7 +84,8 @@ Assistance = String(a | a == 'typos' || a == 'style' || a == 'prompt')
 # was just written.
 Proposal = { id: Int, action: Assistance, promptId: Int|Null, model: String, html: String, provider :? String|Null }
 
-# What was handed to the mailbox for an email, and by whom.
+# What was handed to the mailbox for an email, and by whom. Who gets a blind
+# copy is told to the members of the mailbox, who wrote it.
 Reply = {
   finalText: String,
   finalHtml: String,
@@ -92,6 +93,7 @@ Reply = {
   mode: ReplyMode,
   to: [String],
   cc: [String],
+  bcc: [String],
   sentAt: String,
   by: String|Null,
   byName: String|Null
@@ -99,6 +101,8 @@ Reply = {
 
 # One email as its reader sees it. The server tells more than shared/email.ts
 # declares: accountId, folder, providerId, messageId, threadId, refs, replyTo.
+# Who got a blind copy is told of an email the mailbox sent, as far as it is
+# known; an email received names nobody there.
 EmailWithItsReply = {
   id: Int,
   accountId: Int,
@@ -114,6 +118,7 @@ EmailWithItsReply = {
   replyTo: String,
   to: [Correspondent],
   cc: [Correspondent],
+  bcc: [Correspondent],
   subject: String,
   date: String,
   bodyText: String,
