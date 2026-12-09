@@ -1,0 +1,76 @@
+// The post of the demo: delivers its conversations (./conversations.ts) to the mailbox of sample
+// emails, as mail servers would have. What they wrote arrives in the inbox, what the mailbox sent
+// is in its Sent folder, each email dated and naming the ones before it. It speaks to the mailbox
+// as a mail client does, over IMAP; saras then fetches it as it fetches any mailbox.
+import { ImapFlow } from 'imapflow';
+import MailComposer from 'nodemailer/lib/mail-composer/index.js';
+import { US } from './conversation.ts';
+import type { Conversation, Party, Turn } from './conversation.ts';
+
+/** An email as the mailbox is given it. */
+interface Delivered {
+  raw: Buffer;
+  ours: boolean;
+  date: Date;
+}
+
+const HOUR = 3_600_000;
+const slug = (text: string): string => text.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+const domainOf = ({ address }: Party): string => address.split('@')[1] ?? '';
+
+/** The Message-ID of each email of a conversation, in order. */
+const idsOf = ({ subject, emails }: Conversation): string[] => emails.map((turn, place) => `<demo-${slug(subject)}-${place + 1}@${domainOf(turn.from)}>`);
+
+/** Who an email goes to when it does not say: from them to us, from us to whoever of them wrote last before, or to the first of them to write. */
+function toOf({ emails }: Conversation, place: number): Party[] {
+  const turn = emails[place]!;
+  if (turn.to) return turn.to;
+  if (turn.from !== US) return [US];
+  const them = (turns: Turn[]): Party | undefined => turns.filter((t) => t.from !== US).at(-1)?.from;
+  return [them(emails.slice(0, place)) ?? emails.find((t) => t.from !== US)!.from];
+}
+
+/** The text of an email, with the one before it quoted under it where it quotes, as a mail client writes it. */
+function textOf({ emails, french }: Conversation, place: number, now: number): string {
+  const [turn, before] = [emails[place]!, emails[place - 1]];
+  if (!turn.quotes || !before) return turn.text;
+  const when = new Date(now - before.hoursAgo * HOUR).toLocaleString(french ? 'fr-BE' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
+  const says = french ? `Le ${when}, ${before.from.name} a écrit :` : `On ${when}, ${before.from.name} wrote:`;
+  return `${turn.text}\n\n${says}\n${before.text.split('\n').map((line) => `> ${line}`).join('\n')}`;
+}
+
+/** One email of a conversation as mail carries it: its subject answers the first, and it names the ones before it. */
+async function delivered(conversation: Conversation, place: number, now: number): Promise<Delivered> {
+  const [turn, ids] = [conversation.emails[place]!, idsOf(conversation)];
+  const date = new Date(now - turn.hoursAgo * HOUR);
+  const raw = await new MailComposer({
+    from: turn.from, to: toOf(conversation, place), cc: turn.cc, date,
+    subject: place ? `Re: ${conversation.subject}` : conversation.subject,
+    messageId: ids[place], inReplyTo: ids[place - 1], references: ids.slice(0, place),
+    text: textOf(conversation, place, now), html: turn.html,
+    attachments: turn.pdf ? [{ filename: turn.pdf, contentType: 'application/pdf', content: '%PDF-1.4\n%demo\n' }] : [],
+  }).compile().build();
+  return { raw, ours: turn.from === US, date };
+}
+
+/** Where the mailbox is reached, and as whom. */
+export interface Door {
+  host: string;
+  port: number;
+  user: string;
+  password: string;
+}
+
+/** Delivers the conversations to the mailbox, and says how many emails that was: theirs in its inbox, ours in the folder it keeps what it sent in. */
+export async function deliver(conversations: Conversation[], { host, port, user, password }: Door, now = Date.now()): Promise<number> {
+  const mail = (await Promise.all(conversations.map((c) => Promise.all(c.emails.map((_, place) => delivered(c, place, now)))))).flat();
+  const client = new ImapFlow({ host, port, secure: false, auth: { user, pass: password }, logger: false });
+  await client.connect();
+  try {
+    const sent = (await client.list()).find((box) => box.specialUse === '\\Sent')?.path ?? 'Sent';
+    for (const { raw, ours, date } of mail.sort((a, b) => a.date.getTime() - b.date.getTime())) await client.append(ours ? sent : 'INBOX', raw, ['\\Seen'], date);
+  } finally {
+    await client.logout();
+  }
+  return mail.length;
+}
