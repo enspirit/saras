@@ -12,7 +12,7 @@
     "mode": "sent",
     "to_json": "[\"idris@lakeside.example\"]",
     "cc_json": "[]",
-    "sent_at": "2026-12-09 10:31:09 +0000"
+    "sent_at": "2026-12-09 10:51:24 +0000"
   },
   {
     "id": 1002,
@@ -27,6 +27,6 @@
     "mode": "draft",
     "to_json": "[\"tomas@atelier-vidal.example\"]",
     "cc_json": "[]",
-    "sent_at": "2026-12-09 10:31:09 +0000"
+    "sent_at": "2026-12-09 10:51:24 +0000"
   }
 ]
