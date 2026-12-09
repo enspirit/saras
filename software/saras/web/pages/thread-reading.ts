@@ -3,6 +3,7 @@
 // sheet (thread-rows.ts), each unfolding in place into the email, the middle of a long thread behind
 // its number. The reply area is closed until asked: Reply, at the end of the sheet or on the row of
 // an email received, opens it as a row under the email it answers, and the thread scrolls as one.
+// Once sent, the reply is the last email of the thread, and the one unfolded.
 // What the address says of all this is in thread-shown.ts.
 // A box, a board and a kanban show a thread with this, each saying what follows a move and what
 // follows a reply.
@@ -57,19 +58,28 @@ export interface After {
 /** What a thread to sort says on the getting-started path, where no reply area says what to do first. */
 const firstWords = (status: string): Child => route().query.has('welcome') && !replyableAt(status) && Block(Notice('info', t('welcome.sortIt')));
 
-/** The reply being written, as the row the sheet shows under the email it answers; none while the reply area is closed, or in a step no reply is written from. */
-function writingOf(shown: Shown, prompts: Prompt[], sent: Done, kept: () => void): HTMLElement | null {
+/** The thread a reply was just sent in: shown next, its last email, which is that reply, is brought into view. */
+let repliedIn: number | null = null;
+
+/**
+ * The reply being written, as the row the sheet shows under the email it answers; none while the reply area is closed, or in a step no reply is written from.
+ * Once the reply left, the thread is as one just opened: the reply area closed, and the latest email unfolded, which is the reply, not the email it answered.
+ */
+function writingOf(threadId: number, shown: Shown, prompts: Prompt[], sent: Done, kept: () => void): HTMLElement | null {
   const { answered } = shown;
   if (!answered || !replyableAt(answered.status)) return null;
-  // Once the reply left, the reply area is closed: the address no longer names the email answered.
-  const closed = (message: string): void => (history.replaceState(null, '', shown.at({ answered: null })), sent(message));
-  return replyRow(shown, answered, replyArea(answered, prompts, { sent: closed, kept }));
+  const left = (message: string): void => {
+    repliedIn = threadId;
+    history.replaceState(null, '', shown.at({ open: null, answered: null }));
+    sent(message);
+  };
+  return replyRow(shown, answered, replyArea(answered, prompts, { sent: left, kept }));
 }
 
 /**
  * A thread, read: its top and its sheet, with the reply being written when the address names the email it answers.
  * `after` is what follows a move or a reply; on the getting-started path, a move is followed: the first email is sorted, then replied to.
- * Shown again, the thread is scrolled back to where it was, and the reply being written is in view.
+ * Shown again, the thread is scrolled back to where it was, and the reply being written is in view; so is the reply just sent.
  */
 export async function threadDetail(threadId: number, opened: number[] | null, prompts: Prompt[], hrefOf: HrefOf, after: After): Promise<Child> {
   const emails = await readThread(threadId);
@@ -77,6 +87,9 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const shown = await shownOf(emails, opened, hrefOf);
   const then = (what: () => void): Done => (message) => (toast(message), what());
   const moved = then(route().query.has('welcome') ? () => void showThreadNow(threadId, shown.latest.id) : after.moved);
-  const writing = writingOf(shown, prompts, then(after.replied), after.kept);
-  return Reading({ ...threadTop(emails[0]!.subject, shown.latest, moved), place: String(threadId), reveal: writing }, firstWords(shown.latest.status), sheetOf(shown, writing));
+  const writing = writingOf(threadId, shown, prompts, then(after.replied), after.kept);
+  const { sheet, last } = sheetOf(shown, writing);
+  const reveal = writing ?? (repliedIn === threadId ? last : null);
+  repliedIn = null;
+  return Reading({ ...threadTop(emails[0]!.subject, shown.latest, moved), place: String(threadId), reveal }, firstWords(shown.latest.status), sheet);
 }

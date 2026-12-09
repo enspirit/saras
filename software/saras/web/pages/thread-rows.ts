@@ -113,11 +113,13 @@ function footOf(shown: Shown): Child {
 const foldOf = (count: number, shown: Shown): HTMLElement => ThreadFold(count, t('reading.folded'), t('reading.unfold', { count }), () => showAt(shown.at({ whole: true })));
 
 /**
- * The sheet of the thread. `writing` is the row of the reply being written, which goes under the email it answers.
+ * The sheet of the thread, and the row of its last email. `writing` is the row of the reply being written, which goes under the email it answers.
  * Behind the number of a long thread, never an email unfolded, answered, or with a draft waiting.
  */
-export function sheetOf(shown: Shown, writing: Child): Child {
+export function sheetOf(shown: Shown, writing: Child): { sheet: Child; last: HTMLElement } {
   const kept = (e: EmailSummary): boolean => shown.whole || shown.open.has(e.id) || e.id === shown.answered?.id || e.replyMode === 'draft';
-  const rows = placesOf(shown.emails, kept).map((place) => ('folded' in place ? foldOf(place.folded.length, shown) : [emailOf(place.email, shown), underOf(place.email, shown, writing)]));
-  return ThreadMessages(rows, footOf(shown));
+  const last = emailOf(shown.emails[shown.emails.length - 1]!, shown);
+  const row = (e: EmailSummary): HTMLElement => (e.id === shown.emails[shown.emails.length - 1]!.id ? last : emailOf(e, shown));
+  const rows = placesOf(shown.emails, kept).map((place) => ('folded' in place ? foldOf(place.folded.length, shown) : [row(place.email), underOf(place.email, shown, writing)]));
+  return { sheet: ThreadMessages(rows, footOf(shown)), last };
 }

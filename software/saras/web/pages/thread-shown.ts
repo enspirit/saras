@@ -11,12 +11,13 @@ import { route, showPage } from '../navigation.ts';
 export const ANSWERED = 'reply';
 const WHOLE = 'all';
 
-/** The address of a thread shown with these emails unfolded, and `more` said after its `?`. */
-export type HrefOf = (opened: number[], more?: Record<string, string>) => string;
+/** The address of a thread shown with these emails unfolded (none named: the latest, as a thread opens), and `more` said after its `?`. */
+export type HrefOf = (opened: number[] | null, more?: Record<string, string>) => string;
 
 /** What the address may say otherwise of the thread it shows: what is left out stays as it is. */
 export interface Otherwise {
-  open?: number[];
+  /** The emails unfolded; `null` names none, and the latest is: the thread as it opens. */
+  open?: number[] | null;
   answered?: number | null;
   whole?: boolean;
 }

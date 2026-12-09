@@ -16,7 +16,7 @@ Twelve ways were drawn side by side before one was kept: the middle of the threa
 - **What waits for an email is a row under it**: the draft kept for it (whose, its first words, when), or, for the latest email, the proposal the AI prepared. A click resumes it in the reply area.
 - **Close folds the reply back to that row.** Nothing is lost: what was written is kept as a draft before the thread is shown again ([0053](0053-a-draft-is-kept-as-it-is-written.md)).
 - **One reply is written at a time.** Reply on another email closes the one being written, kept as its draft, and opens the other: both show, each under its email.
-- **Once sent, the reply is an email of the thread, at its date** ([0042](0042-a-sent-reply-is-an-email-of-its-thread.md)), and the reply area is closed.
+- **Once sent, the reply is an email of the thread, at its date** ([0042](0042-a-sent-reply-is-an-email-of-its-thread.md)), and the thread is shown as one just opened: the reply area closed, and the latest email unfolded and in view, which is the reply. The email it answered folds: it was read, and what was just written is what the member looks for.
 - **Shown again, a thread is where it was scrolled to**, and the reply being written is in view: folding a row, closing the reply or keeping a draft does not send the reader back to the top.
 - **On the getting-started path, the reply area opens by itself** once the first email is put in our camp: there the reply is the next thing to try.
 
