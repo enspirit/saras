@@ -3,13 +3,12 @@
 import type { Proposal } from '../../shared/reply.ts';
 import { api } from '../api.ts';
 
-/** A reply as it is sent or saved: what was written, to whom, and why the proposal was changed. */
+/** A reply as it is sent or saved: what was written, to whom, and the proposal it started from. */
 export interface ReplyToHandOver {
   proposalId: number | undefined;
   html: string;
   to: string[];
   cc: string[];
-  changeReason: string;
 }
 
 export const checkTypos = (emailId: number, html: string): Promise<Proposal> => api<Proposal>('POST', `/emails/${emailId}/assist`, { action: 'typos', html });

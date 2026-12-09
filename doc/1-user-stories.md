@@ -345,17 +345,10 @@ How the screens are designed and built is in [the design document](4-design.md).
 - A draft is refused what a reply would be: empty, with no recipient, or from a step no reply is written from.
 - A draft is the reply to one email. When a newer one arrives in the conversation, the reply area answers the newer one, and the draft shows under the email it was written for.
 
-### US-38 — Say why I changed a proposal
-**As** a member, **I want** to say in a few words why I changed what the AI wrote, **so that** my next proposals with the same prompt take it into account.
-
-- The field appears only when I changed a proposal made with a prompt; it is optional.
-- The reason is given to the AI for my next proposals with that prompt — mine only.
-- Administrators see these reasons per prompt (US-52); I am told so in **Settings → AI & privacy**.
-
 ### US-39 — Look back at what was answered
 **As** a member, **I want** to reopen an answered email and see what was sent, to whom and when, **so that** I can check or recall my answer.
 
-- An email replied from saras shows the reply under it: the date, the recipients, whether the proposal was edited or kept as is, and the reason given for the change.
+- An email replied from saras shows the reply under it: the date, the recipients, and whether the proposal was edited or kept as is. Nothing asks why it was changed ([decision 0052](decisions/0052-nothing-asks-why-a-proposal-was-changed.md)).
 - The thread shows what my mailbox sent in it, in its place among what was received: what saras sent, and what I sent from my mail client, which a fetch reads from the Sent folder of the mailbox ([decision 0042](decisions/0042-a-sent-reply-is-an-email-of-its-thread.md)). Nothing else of that folder is kept.
 
 ### US-40 — Share a mailbox without stepping on each other
@@ -364,7 +357,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - Emails of a shared mailbox carry its name in every list.
 - A reply by one member shows on the email for all, with "by …" on the reply, and in the thread; where the member marks the thread, it stands for all.
 - A reply to an email whose reply is on its way is refused with a clear message. A further reply to an email already replied is not.
-- Each member keeps their own signature, and their corrections steer their own proposals only.
+- Each member keeps their own signature.
 
 ### US-41 — Answer from my phone
 **As** a member away from my desk, **I want** the whole reply flow to work on a small screen, **so that** an urgent email does not wait.
@@ -393,10 +386,9 @@ How the screens are designed and built is in [the design document](4-design.md).
 - They are ordinary prompts afterwards: I edit or delete them freely.
 
 ### US-52 — Learn from how prompts are used
-**As** an administrator, **I want** to see how often each prompt was used, how often its proposals were edited, and the reasons members gave, **so that** I can fold recurring corrections into the instructions.
+**As** an administrator, **I want** to see how often each prompt was used, and how often its proposals were edited, **so that** I can tell which instructions to rework.
 
 - Each prompt shows its number of replies and how many were edited.
-- Editing a prompt lists, beside its instructions, the corrections made to its proposals, with their author and date.
 
 ### US-53 — Use prompts without seeing their recipe
 **As** a member, **I want** to choose among the organisation's prompts by name, **so that** I use the house style without having to manage it.
@@ -441,7 +433,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - Afterwards, it is changed in **Configuration → Writing** (the page of the prompts), under the list. Settings says so and leads there.
 - A proposal is written for the newest email received of each conversation in our camp, at most ten per fetch and mailbox. Nothing a member did not put there is sent to the AI: what a first fetch brings in is to sort, and gets none.
 - Which prompt an email is offered follows from its attributes, not from the AI: members give the email its attributes, and each prompt says which values it suits. The prompt that suits best is preselected and marked for who writes; when none does, the first of the list is offered. Changing what a prompt suits, or an attribute of the email, changes it at once.
-- A proposal written at fetch is written as the mailbox's owner (their signature and corrections), with the prompt that suits the email best or else the organisation's first; at most ten per fetch and mailbox.
+- A proposal written at fetch is written as the mailbox's owner (their signature), with the prompt that suits the email best or else the organisation's first; at most ten per fetch and mailbox.
 - Nothing is ever sent automatically: sending is always a member's confirmed action.
 
 ### US-67 — Change my password
@@ -470,7 +462,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 ### US-64 — See the privacy guarantees in force
 **As** a member, **I want** to read, in the application, what happens to my emails, **so that** I can trust it — and explain it to a client who asks.
 
-- **Settings → AI & privacy** states, with the AI in force: when it writes and what it is sent then, that every AI request demands zero retention, the local retention period, the encryption of secrets, that nothing is sent without validation, and who sees my correction reasons.
+- **Settings → AI & privacy** states, with the AI in force: when it writes and what it is sent then, that every AI request demands zero retention, the local retention period, the encryption of secrets, and that nothing is sent without validation.
 
 ### US-65 — Be told when the AI cannot help
 **As** a member, **I want** to be told plainly when no API key is configured or the AI refuses, **so that** I know what to fix or whom to ask.

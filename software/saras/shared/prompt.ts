@@ -27,12 +27,3 @@ export interface ReadyMadePrompt {
   description: string;
   systemPrompt: string;
 }
-
-/** Why a member changed a proposal written with a prompt. */
-export interface Correction {
-  reason: string;
-  /** Address of who made it, and their name when they gave one. */
-  user: string;
-  userName: string;
-  at: string;
-}

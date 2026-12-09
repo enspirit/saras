@@ -59,7 +59,6 @@ test('a reply leaves as HTML with a plain-text alternative, both quoting the ori
     proposalId: detail.proposal.id,
     html: '<p>Bien cordialement, merci</p><ul><li>un</li><li>deux</li></ul><p><a href="https://example.com/doc" onclick="x()">la doc</a></p><img src="x">',
     to: detail.recipients.to,
-    changeReason: 'ajout',
   });
   assert.deepEqual(sent.body, { ok: true, wasEdited: true });
   const raw = stack.outbox[outbox]!.raw.replace(/=\r\n/g, '');
@@ -74,7 +73,6 @@ test('the reply is kept in both forms, cleaned; typos and style teach no prompt'
   const stored = (await me('GET', `/emails/${email.id}`)).body.reply;
   assert.equal(stored.finalHtml, '<p>Bien cordialement, merci</p><ul><li>un</li><li>deux</li></ul><p><a href="https://example.com/doc">la doc</a></p>');
   assert.equal(stored.finalText, 'Bien cordialement, merci\n\n- un\n- deux\n\nla doc (https://example.com/doc)');
-  // Typos and style teach no prompt: the reason given is kept with the reply, attached to none.
-  assert.equal(stored.changeReason, 'ajout');
+  // Typos and style are no use of a prompt: none counts the reply as an edit of its proposal.
   assert.ok((await me('GET', '/prompts')).body.every((p: { edited: number }) => p.edited === 0));
 });

@@ -13,7 +13,6 @@ const guaranteeFeatures = (who: Profile): HTMLDivElement => Features([
   { icon: 'timer', title: t('settings.guarantee.retention'), text: who.retentionDays ? t('settings.privacyRetention', { days: who.retentionDays }) : t('settings.privacyNoRetention') },
   { icon: 'key', title: t('settings.guarantee.encryption'), text: t('settings.privacyEncryption') },
   { icon: 'check', title: t('settings.guarantee.validation'), text: t('settings.privacyValidation') },
-  { icon: 'users', title: t('settings.guarantee.reasons'), text: t('settings.privacyReasons') },
 ]);
 
 /** What the product guarantees, and what stays the organisation's part. What the AI is sent is said above, with what it does. */

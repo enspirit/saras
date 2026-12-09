@@ -53,16 +53,14 @@ export interface HandOverRecord {
   /** The proposal it started from, for a draft to be resumed with it. */
   proposalId: number | null;
   edited: boolean;
-  /** Kept only when the proposal was edited: a reason for a change that did not happen means nothing. */
-  reason: string;
 }
 
 /** What is recorded of a reply: its text, the proposal it started from, and whether the member changed it. */
-export function handOverRecord(html: string, proposal: Pick<ProposalRow, 'id' | 'action' | 'ai_text' | 'prompt_id'> | undefined, changeReason: string): HandOverRecord {
+export function handOverRecord(html: string, proposal: Pick<ProposalRow, 'id' | 'action' | 'ai_text' | 'prompt_id'> | undefined): HandOverRecord {
   const text = htmlToText(html);
   const proposedText = proposal ? htmlToText(proposalHtml(proposal)) : null;
   const edited = proposal ? wasEdited(proposedText, text) : false;
-  return { text, promptId: proposal?.prompt_id ?? null, proposalId: proposal?.id ?? null, proposedText, edited, reason: edited ? changeReason : '' };
+  return { text, promptId: proposal?.prompt_id ?? null, proposalId: proposal?.id ?? null, proposedText, edited };
 }
 
 /** The prompt that writes a proposal nobody asked for: the one that suits the email best by its attributes, else the organisation's first. */

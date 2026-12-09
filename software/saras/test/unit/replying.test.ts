@@ -27,17 +27,17 @@ test('a reply may be handed over when it has a text, a recipient, valid addresse
   for (const [name, change, expected] of cases) assert.equal(outcome(mayHandOver({ ...reply, ...change })), expected, name);
 });
 
-test('what a hand-over records: edited or not, and the reason only if it was', () => {
+test('what a hand-over records: the proposal it started from, and whether it was edited', () => {
   const proposal = { id: 3, action: 'prompt' as const, ai_text: '<p>Hello Claire,</p><p>Yes.</p>', prompt_id: 7 };
-  const untouched = handOverRecord('<p>Hello Claire,</p><p>Yes.</p>', proposal, 'a reason given anyway');
-  assert.deepEqual([untouched.edited, untouched.reason, untouched.promptId], [false, '', 7], 'a reason for a change that did not happen is dropped');
-  const respaced = handOverRecord('<p>Hello   Claire,</p>\n<p>Yes.</p>', proposal, '');
+  const untouched = handOverRecord('<p>Hello Claire,</p><p>Yes.</p>', proposal);
+  assert.deepEqual([untouched.edited, untouched.promptId, untouched.proposalId], [false, 7, 3]);
+  const respaced = handOverRecord('<p>Hello   Claire,</p>\n<p>Yes.</p>', proposal);
   assert.equal(respaced.edited, false, 'spacing alone is not an edit');
-  const edited = handOverRecord('<p>Hi Claire,</p><p>Yes.</p>', proposal, 'too formal');
-  assert.deepEqual([edited.edited, edited.reason], [true, 'too formal']);
+  const edited = handOverRecord('<p>Hi Claire,</p><p>Yes.</p>', proposal);
+  assert.equal(edited.edited, true);
   assert.match(edited.proposedText ?? '', /Hello Claire/);
-  const own = handOverRecord('<p>Written by hand</p>', undefined, 'ignored');
-  assert.deepEqual([own.edited, own.reason, own.promptId, own.proposedText], [false, '', null, null], 'without a proposal nothing was edited');
+  const own = handOverRecord('<p>Written by hand</p>', undefined);
+  assert.deepEqual([own.edited, own.promptId, own.proposedText], [false, null, null], 'without a proposal nothing was edited');
 });
 
 test('typos and style need something written; a prompt needs the content of the email', () => {

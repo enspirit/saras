@@ -40,8 +40,6 @@ export interface ReplyRequest {
   cc: string[];
   /** The proposal the reply started from, when there was one. */
   proposalId: number;
-  /** Why the member changed the proposal, in their words. */
-  changeReason: string;
   /** The step the member puts the thread in as they send ("Send and mark as…"); nothing when they say none: the thread then stands where it stood. */
   markAs?: unknown;
 }

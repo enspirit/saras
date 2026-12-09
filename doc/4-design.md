@@ -106,7 +106,7 @@ Three tiers: **brand inputs**, declared by the default brand in `public/brand/th
 | `Field`, `CheckField`, `FormRow`, `Form`, `Actions`, `Block` | Label, control, hint or error; rows of fields; rows of buttons. |
 | `Card`, `CardSection` | A surface for one subject; a titled part of it. `form` keeps it to a readable width. |
 | `PageHeader`, `Tabs`, `Steps` | Title, introduction, breadcrumb and actions of a page; its parts, each with an address; a short path and where one is on it. |
-| `Table`, `Person`, `Remark`, `Facts` | The same facts about several things; who (or which mailbox) with one fact; what someone said; label and value line by line. |
+| `Table`, `Person`, `Facts` | The same facts about several things; who (or which mailbox) with one fact; label and value line by line. |
 | `Choices` | One among a few, each explained, as cards or as rows. |
 | `Callout`, `Features`, `EmptyState`, `Loading` | Something to know, with room for a control; points of equal weight with their sign; what an empty region says; a screen on its way. |
 | `confirmDialog`, `promptDialog` | A question before something happens, in a native dialog. Destructive ones focus Cancel. |
@@ -119,7 +119,7 @@ Three tiers: **brand inputs**, declared by the default brand in `public/brand/th
 | `RichEditor` | Squire with an icon toolbar. It can show an `AiNote` and tint its text as a proposal, and highlight passages matching a pattern without changing the text. |
 | `RecipientField` | Addresses as removable chips, with a place to type one more. |
 | `AttributeBar` | The attributes of the open conversation as a tool bar: name and value chip. Its menu lists the values as chips; the row of the one it has is tinted with its colour and ends with a cross in that colour that clears it, the menu staying open. For an administrator, a last row adds a value as one types it, in the next colour unused, and gives it to the email. |
-| `AiNote`, `AiHelp`, `PromptPick`, `ReasonField`, `Caution` | The parts of the reply area that concern the AI (see 6.2). |
+| `AiNote`, `AiHelp`, `PromptPick`, `Caution` | The parts of the reply area that concern the AI (see 6.2). |
 | `Panel`, `Message`, `MessageAsWritten`, `MessageText`, `MessageViews` | A record with its facts; a reply's body; an email as it was written, in a frame, as tall as the lines its text says when those are given; an email's text, its quotes set back, the history at its end folded and its signature stepping back; and one sheet that shows them one at a time, chosen in its bar. |
 | Toast (`createToast`), `Swatch` | One message at a time, at the top, clear of the reply area; a colour token in the style guide. |
 
@@ -153,7 +153,6 @@ The reading pane has three parts: a header, the email itself, and the reply area
 - **Editor.** One writing area, with an icon toolbar.
 - **Proposal.** When the AI wrote the text, a note above it says what was done and with which model, and holds *Put my text back*. The text is tinted until the user edits it; the note then adds that it was edited.
 - **To complete.** Passages in square brackets, which prompts use where information is missing, are highlighted in the text and counted next to Send. The highlight goes through the browser's highlight registry: the text that is sent is untouched.
-- **Why.** After editing a proposal made with a prompt, one line under the text asks why, and says what the answer is for and who reads it.
 - **Use AI.** A framed box in the AI colour. One row: *Check typos* and *Improve style* (outline: they work on the user's text only), and *Write with* joined to the list of prompts (filled: it sends the email received). The prompt that suits the email by its attributes is the one selected, and carries a *Suits this email* label. A line with the lock says that typos and style do not send the email received. While the AI isn't set up, the box says so in its place, with what it will do once it is, and who can set it up: *Ask your administrator*, or, for an administrator, a link to Settings › AI & privacy.
 - **Actions.** *Send* and *Save as draft*. Sending opens a dialog that lists From, To and Cc. Saving keeps the reply in saras: the reply area opens on it again, under a notice that says it is a draft, when it was saved and, in a shared mailbox, by whom.
 
@@ -190,7 +189,7 @@ Once connected, **Connected accounts** is a table: mailbox, folder watched, last
 
 ### 6.6 Administration (US-05 to US-07, US-50 to US-53)
 
-- **Prompts** is a table of name, description and use, followed by the choice of when the AI writes, then the ready-made prompts not yet added. A prompt is edited on its own address, with a breadcrumb back; what members changed in its proposals, and why, sits beside the instructions.
+- **Prompts** is a table of name, description and use, followed by the choice of when the AI writes, then the ready-made prompts not yet added. A prompt is edited on its own address, with a breadcrumb back.
 - **Users** is a table of members (name, role, joined, personal mailboxes) and one of pending invitations. *Invite someone* opens the form; the fresh link appears as a callout with Copy.
 
 A destructive action at rest is a red icon button. It is always confirmed in a dialog whose red button says what will happen.
@@ -240,4 +239,3 @@ Fonts of a brand live in its folder and are declared with `@font-face` in its `t
 - The select keeps the browser's own arrow.
 - Toasts show one message at a time, at the top of the screen.
 - On a phone, tables scroll sideways inside their frame.
-- The prompt list shows replies and edits, not which corrections an administrator has yet to read.

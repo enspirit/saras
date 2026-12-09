@@ -4,9 +4,9 @@ entry: POST /api/software/erase-past-retention
 description: >-
   The software erases the content of the emails older than the retention period
   of the stack: their text and their HTML, their proposals, and the text of their
-  replies. The email itself stays, in its thread, which stands where it stood,
-  and so does the reason a member gave for changing a proposal. The server does it on its clock, every hour, when
-  a retention period is set; the software asks for it too.
+  replies. The email itself stays, in its thread, which stands where it stood.
+  The server does it on its clock, every hour, when a retention period is set;
+  the software asks for it too.
 output: Done
 # The content of an email is what goes; its sorting stays.
 

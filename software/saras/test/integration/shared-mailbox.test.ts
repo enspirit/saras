@@ -73,7 +73,6 @@ test('a member replies from the shared mailbox; everyone sees it done, and by wh
     proposalId: draft.id,
     html: draft.html.replace('[À COMPLÉTER : montant]', '1200 euros'),
     to: ['claire@client.example'],
-    changeReason: 'Bruno tutoie Claire',
     markAs: 'sent',
   });
   assert.deepEqual(sent.body, { ok: true, wasEdited: true });
@@ -89,17 +88,7 @@ test('a colleague may answer it again: a replied email takes further replies', a
   assert.equal((await chloe('GET', `/emails/${quote.id}`)).body.status, 'sent', 'which leaves it where it stood');
 });
 
-test('a correction steers its author only; the administrators see them all', async () => {
-  const [prompt] = (await alice('GET', '/prompts')).body;
-  const [next] = (await chloe('GET', '/emails?box=sort')).body.emails;
-  const system = async (as: ApiClient): Promise<string> => {
-    await as('POST', `/emails/${next.id}/assist`, { action: 'prompt', promptId: prompt.id });
-    return stack.llmRequests.at(-1)!.body.messages[0]!.content;
-  };
-  assert.match(await system(bruno), /- Bruno tutoie Claire/);
-  assert.doesNotMatch(await system(chloe), /Bruno tutoie Claire/);
-  const corrections = (await alice('GET', `/prompts/${prompt.id}/corrections`)).body;
-  assert.deepEqual(corrections.map((c: { reason: string; user: string }) => [c.reason, c.user]), [['Bruno tutoie Claire', 'bruno@acme.example']]);
+test('an administrator sees how often a prompt was used and its proposal edited, in their organisation only', async () => {
   assert.equal((await alice('GET', '/prompts')).body[0].edited, 1);
   assert.equal((await zoe('GET', '/prompts')).body[0].used, 0);
 });

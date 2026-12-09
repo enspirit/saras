@@ -2,7 +2,7 @@
 // are in domain/replying: a route translates the request and calls one.
 import type { Request } from 'express';
 import type { Proposal } from '../../../shared/reply.ts';
-import { addressesGiven, clipped } from '../../domain/given.ts';
+import { addressesGiven } from '../../domain/given.ts';
 import { run } from '../../domain/operation.ts';
 import type { Operation } from '../../domain/operation.ts';
 import { Refusal } from '../../domain/refusal.ts';
@@ -36,7 +36,6 @@ const replyGiven = (req: Request) => ({
   to: addressesGiven(req.body.to),
   cc: addressesGiven(req.body.cc),
   proposalId: Number(req.body.proposalId) || 0,
-  changeReason: clipped(req.body.changeReason, 1000),
   markAs: req.body.markAs,
 });
 

@@ -29,7 +29,6 @@ ReqPre:
   - ( ) the content of the email is still kept
 ReqPost:
   - ( ) it is written as the mailbox's address, in the language of the email, and ends with the member's signature
-  - ( ) the member's past corrections on this prompt are taken into account
   - ( ) only what a reply may contain is kept of the answer
 
 counterexamples:

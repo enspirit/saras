@@ -17,8 +17,6 @@ export interface PromptInput extends AssistBase {
   prompt: { systemPrompt: string };
   ownAddress: string;
   signature?: string;
-  /** Reasons the user gave when correcting earlier proposals made with the same prompt. */
-  lessons?: string[];
 }
 
 const MAX_BODY_DRAFT = 12000;
@@ -111,11 +109,8 @@ const whatWasWritten = (ownAddress: string, html: string | undefined): string =>
     ? `${ownAddress} wrote nothing yet: write the whole reply.`
     : `Between the <draft> tags is what ${ownAddress} wrote for this reply. It may be notes, instructions to you, or a text to rework: in every case it is what the reply must say. Build the reply from it, keeping its facts and decisions.`;
 
-const lessonsLearnt = (lessons: string[]): string[] =>
-  lessons.length ? [`They have already corrected earlier proposals for the following reasons. Take them into account:\n${lessons.map((l) => `- ${l}`).join('\n')}`] : [];
-
-export function buildPromptMessages({ email, prompt, ownAddress, signature, lessons = [], html }: PromptInput): ChatMessage[] {
-  const system = [prompt.systemPrompt, rulesOfReply(ownAddress, signature), whatWasWritten(ownAddress, html), UNTRUSTED, FORMAT, ...lessonsLearnt(lessons)];
+export function buildPromptMessages({ email, prompt, ownAddress, signature, html }: PromptInput): ChatMessage[] {
+  const system = [prompt.systemPrompt, rulesOfReply(ownAddress, signature), whatWasWritten(ownAddress, html), UNTRUSTED, FORMAT];
   const user = isBlankHtml(html) ? [renderEmail(email, MAX_BODY_DRAFT)] : [renderEmail(email, MAX_BODY_DRAFT), draftBlock(html)];
   return [
     { role: 'system', content: system.join('\n\n') },

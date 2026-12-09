@@ -32,7 +32,6 @@ ReqPost:
   - ( ) the proposal it started from is kept with it, and the reply area opens on both
   - (x) a reply that started from no proposal is not edited
   - (+) nor is one that started from a proposal the email does not have
-  - (+) the reason for the change is kept only if the proposal was edited
   - (x) of the email, only how it was replied changes
   - (x) no email moves
   - (+) no email is kept for a draft, and every other is as it was: >-
@@ -70,15 +69,14 @@ examples:
           count(repliesKept) == count(old.repliesKept) && any(repliesKept, r ~> r.id == 1002 && r.mode == 'draft' && r.user_id == 1001)
       - what every member is told of the emails is what it was: emailsTold == old.emailsTold
 
-  - when: a member gives a reason for a change, and a proposal the email does not have
+  - when: a member names a proposal the email does not have
     given: test/base, as member
-    input: { id: 1007, html: "<p>Nous regardons cela ce matin.</p>", to: [julien@morel-industrie.example], proposalId: 4242, changeReason: Plus court }
+    input: { id: 1007, html: "<p>Nous regardons cela ce matin.</p>", to: [julien@morel-industrie.example], proposalId: 4242 }
     then: 200
     and:
       - (+) the email has no proposal: count(old.proposalsKept) == 0
       - it is not edited: "!output.wasEdited"
-      - (+) the reason is not kept: >-
-          any(repliesKept, r ~> r.email_id == 1007 && !r.was_edited && r.change_reason == '')
+      - (+) nor recorded as edited: any(repliesKept, r ~> r.email_id == 1007 && !r.was_edited)
 
 counterexamples:
   - when: no email has this number

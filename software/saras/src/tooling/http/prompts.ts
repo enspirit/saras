@@ -2,7 +2,6 @@
 // administrators. The operations are in domain/prompts; each checks for itself who asks.
 import { listPrompts } from '../../domain/prompts/list-prompts.ts';
 import { listReadyMadePrompts } from '../../domain/prompts/list-ready-made-prompts.ts';
-import { readCorrections } from '../../domain/prompts/read-corrections.ts';
 import { run } from '../../domain/operation.ts';
 import { createPrompt } from '../../domain/prompts/create-prompt.ts';
 import { deletePrompt } from '../../domain/prompts/delete-prompt.ts';
@@ -26,13 +25,10 @@ const remove: Handle = async ({ world }, req, res) => {
   done(res);
 };
 
-const corrections: Handle = async ({ world }, req, res) => void res.json(await run(world, readCorrections, actorOf(req), req.params.id));
-
 export const PROMPTS: Route[] = [
   { method: 'get', path: '/prompts', handle: list },
   { method: 'get', path: '/prompts/ready-made', handle: readyMade, for: 'administrators' },
   { method: 'post', path: '/prompts', handle: create },
   { method: 'put', path: '/prompts/:id', handle: edit },
   { method: 'delete', path: '/prompts/:id', handle: remove },
-  { method: 'get', path: '/prompts/:id/corrections', handle: corrections, for: 'administrators' },
 ];

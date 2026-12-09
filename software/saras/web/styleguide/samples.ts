@@ -4,13 +4,12 @@
 import { locale, t } from '../i18n.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Button, setBusy } from '../ui/atoms/button.ts';
-import { Checkbox, Input } from '../ui/atoms/input.ts';
+import { Checkbox } from '../ui/atoms/input.ts';
 import { AiHelp } from '../ui/molecules/ai-help.ts';
 import { AiNote } from '../ui/molecules/ai-note.ts';
 import { Caution } from '../ui/molecules/caution.ts';
 import { CheckField } from '../ui/molecules/field.ts';
 import { PromptPick } from '../ui/molecules/prompt-pick.ts';
-import { ReasonField } from '../ui/molecules/reason-field.ts';
 import { RecipientField } from '../ui/molecules/recipient-field.ts';
 import type { EditorLabels } from '../ui/molecules/rich-editor-toolbar.ts';
 import { RichEditor } from '../ui/molecules/rich-editor.ts';
@@ -48,7 +47,7 @@ export const sampleHeader = (): HTMLElement => ReadingHeader({
   date: new Date(2026, 10, 19, 9, 30).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }),
 });
 
-/** The reply area with every part showing: recipients, a proposal, the reason, the help, the actions. */
+/** The reply area with every part showing: recipients, a proposal, the help, the actions. */
 export const sampleDock = (): HTMLElement => {
   const editor = RichEditor({ labels: editorLabels(), placeholder: t('composer.placeholder'), highlight: /\[[^[\]\n]{2,80}\]/ });
   editor.setHtml(t('styleguide.sample.rich'));
@@ -58,7 +57,7 @@ export const sampleDock = (): HTMLElement => {
   return ReplyDock({
     label: t('composer.title'),
     recipients: [RecipientField({ label: t('composer.to'), values: ['claire@client.example'], removeLabel }).element, RecipientField({ label: t('composer.cc'), removeLabel }).element, CheckField(t('composer.replyAll'), Checkbox())],
-    write: [editor.element, ReasonField(t('composer.reason'), Input({ placeholder: t('composer.reasonPlaceholder') }), t('composer.reasonHint'))],
+    write: editor.element,
     help: AiHelp({ label: t('composer.help'), note: t('composer.helpNote') }, Button(t('composer.typos'), { variant: 'ai', size: 'small', icon: 'spell-check' }), Button(t('composer.style'), { variant: 'ai', size: 'small', icon: 'pen-line' }), pick.element),
     actions: [Button(t('composer.send'), { variant: 'primary', icon: 'send' }), Button(t('composer.saveDraft')), Caution(t('composer.toComplete', { count: 1 }))],
   });

@@ -67,8 +67,3 @@
 
 - description: nor is one that started from a proposal the email does not have
   formaldef: any(old.db.proposals, d ~> d.id == input.proposalId && d.email_id == input.id) || !output.wasEdited
-
-- description: the reason for the change is kept only if the proposal was edited
-  formaldef: >-
-    any(db.replies, r ~> r.email_id == input.id && !any(old.db.replies, b ~> b.id == r.id && b.mode == 'sent')
-      && r.change_reason == (if r.was_edited then trim(input.changeReason | '') else ''))

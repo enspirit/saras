@@ -41,7 +41,7 @@ async function sendAndRecord({ db, mail }: Untransacted, actor: Actor, row: Owne
   // The Message-ID is the reply's own: a sent reply is kept as an email that carries it, so the folder the mailbox keeps it in gives it back as the same.
   const reply = { email: rowToEmail(row), to, cc, html, language: actor.member.language, messageId: newMessageId(mailbox.email) };
   const sentAs = await sentBy(mail.providerFor(mailbox), reply);
-  const record = handOverRecord(html, proposal, request.changeReason);
+  const record = handOverRecord(html, proposal);
   // The reply is recorded and kept as an email of its thread. The thread stands where it stood, unless the member said where to put it.
   await db.transaction(async (tx) => {
     await keepSent(tx, { mailbox, row, to, cc, subject: replySubject(row.subject), text: htmlToText(html), html, sentAs, sentAt: new Date() });

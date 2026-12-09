@@ -40,7 +40,6 @@ ReqPost:
   - ( ) who replied is recorded with it
   - (x) a reply that started from no proposal is not edited
   - (+) nor is one that started from a proposal the email does not have
-  - (+) the reason for the change is kept only if the proposal was edited
   - (x) not marked, nothing moves: input.markAs != null || (all(emails, e ~> e.status == old.email(e.id).status) && boxes == old.boxes)
   - (+) the reply sent is kept as one email more, sent from the mailbox, in the thread of the email it answers: >-
       let made = filter(db.emails, e ~> !any(old.db.emails, o ~> o.id == e.id))
@@ -101,15 +100,14 @@ examples:
       - the boxes count what they counted: threadBoxes == old.threadBoxes
       - (+) its thread holds both replies: count(filter(db.emails, e ~> e.thread_ref == 1016 && e.sent)) == 2
 
-  - when: a member gives a reason for a change, and a proposal the email does not have
+  - when: a member names a proposal the email does not have
     given: test/base, as member
-    input: { id: 1011, html: "<p>Merci à vous, à bientôt.</p>", to: [marc@dubois-freres.example], cc: [], proposalId: 4242, changeReason: Shorter }
+    input: { id: 1011, html: "<p>Merci à vous, à bientôt.</p>", to: [marc@dubois-freres.example], cc: [], proposalId: 4242 }
     then: 200
     and:
       - (+) the email has no proposal: count(old.proposalsKept) == 0
       - it is not edited: "!output.wasEdited"
-      - (+) the reason is not kept: >-
-          any(repliesKept, r ~> r.email_id == 1011 && !r.was_edited && r.change_reason == '')
+      - (+) nor recorded as edited: any(repliesKept, r ~> r.email_id == 1011 && !r.was_edited)
 
 counterexamples:
   - when: no email has this number

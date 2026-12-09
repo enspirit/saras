@@ -24,7 +24,6 @@ import { MessageText } from '../ui/molecules/message-text.ts';
 import { NavItem } from '../ui/molecules/nav-item.ts';
 import { Person } from '../ui/molecules/person.ts';
 import { RecipientField } from '../ui/molecules/recipient-field.ts';
-import { Remark } from '../ui/molecules/remark.ts';
 import { RichEditor } from '../ui/molecules/rich-editor.ts';
 import { Sortable } from '../ui/molecules/sortable.ts';
 import { Stats } from '../ui/molecules/stat.ts';
@@ -77,7 +76,6 @@ const tablesCard = (): HTMLDivElement =>
       [Person({ name: 'Claire Martin', detail: 'claire@client.example', tags: [Badge(t('members.you'), 'neutral')] }), Badge(t('role.admin')), '22 Nov 2026', [Button(t('members.demote'), { variant: 'ghost', size: 'small' })]],
       [Person({ name: 'contact@client.example', detail: 'IMAP / SMTP', icon: 'users' }), Badge(t('role.user'), 'neutral'), '22 Nov 2026', [Button(t('members.promote'), { variant: 'ghost', size: 'small' }), Button(t('members.delete'), { variant: 'danger', size: 'small', icon: 'trash', iconOnly: true })]],
     ]),
-    Remark({ text: t('composer.reasonPlaceholder'), by: 'Claire Martin', meta: 'Claire Martin · 08:13' }),
   );
 
 const statsCard = (): HTMLDivElement =>

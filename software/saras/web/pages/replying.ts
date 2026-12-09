@@ -91,7 +91,7 @@ export function replyArea(email: EmailWithItsReply, prompts: Prompt[], done: Don
     label: t('composer.title'),
     notice: [above, replyNotices(email)],
     recipients: recipients(reply),
-    write: [reply.editor.element, reply.reasonField],
+    write: reply.editor.element,
     help: replyHelp(reply, prompts),
     actions: [sendButton(reply, done), saveAsDraftButton(reply, done), reply.caution],
   });

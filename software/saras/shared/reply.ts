@@ -24,9 +24,8 @@ export interface Reply {
   finalText: string;
   /** The reply as rich text; empty for one handed over before replies were rich text. */
   finalHtml: string;
-  /** Whether the member changed the proposal, and why, in their words. */
+  /** Whether the member changed the proposal. */
   wasEdited: boolean;
-  changeReason: string;
   mode: ReplyMode;
   to: string[];
   cc: string[];
