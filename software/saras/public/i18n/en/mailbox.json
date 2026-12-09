@@ -32,8 +32,6 @@
   "searchedIn": "Sender, subject and text, in {list}.",
   "whatIs": "What is “{name}”?",
   "thread": {
-    "count": "{count, plural, one {# email in this conversation} other {# emails in this conversation}}",
-    "sentFromSaras": "Sent from saras",
-    "sentFromMailbox": "Sent from the mailbox"
+    "count": "{count, plural, one {# email in this conversation} other {# emails in this conversation}}"
   }
 }

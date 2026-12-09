@@ -6,9 +6,9 @@
 // than this key (the parent may be a reply of its own). The migration that gives the emails kept
 // before their thread (migrations/0017-emails-belong-to-a-thread.ts) computes the same key in SQL
 // for the emails it has: those kept before In-Reply-To was kept, which have no answer to read.
-import type { IncomingEmail } from '../../model/email.ts';
+import type { ThreadHeaders } from '../../model/email.ts';
 
-export const threadKeyOf = (email: Pick<IncomingEmail, 'providerId' | 'messageId' | 'threadId' | 'refs' | 'inReplyTo'>): string => {
+export const threadKeyOf = (email: ThreadHeaders): string => {
   if (email.threadId) return `p:${email.threadId}`;
   const root = email.refs.trim().split(/\s+/)[0];
   if (root) return `m:${root}`;
@@ -17,3 +17,19 @@ export const threadKeyOf = (email: Pick<IncomingEmail, 'providerId' | 'messageId
   if (email.messageId) return `m:${email.messageId}`;
   return `e:${email.providerId}`;
 };
+
+/** What saras keeps of a mailbox's threads: their keys, and the Message-IDs of their emails. */
+export interface ThreadsKept {
+  keys: Set<string>;
+  messageIds: Set<string>;
+}
+
+/** The Message-ID an email answers, when it has no References to name its thread by. */
+const answeredBy = (email: ThreadHeaders): string => (email.refs.trim() ? '' : (email.inReplyTo || '').trim().split(/\s+/)[0] ?? '');
+
+/**
+ * Whether a message the mailbox sent is wanted: it joins a thread that is kept (by its key, or by the email it answers), and is not
+ * kept itself. A sent message starts no thread: what a member writes to someone on their own is not saras's to keep.
+ */
+export const sentIsWanted = ({ keys, messageIds }: ThreadsKept, email: ThreadHeaders): boolean =>
+  !(email.messageId && messageIds.has(email.messageId)) && (keys.has(threadKeyOf(email)) || messageIds.has(answeredBy(email)));

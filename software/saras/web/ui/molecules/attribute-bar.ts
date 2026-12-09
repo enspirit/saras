@@ -1,7 +1,6 @@
 import { Icon } from '../atoms/icon.ts';
 import { toneClass } from '../atoms/value-chip.ts';
 import type { Tone } from '../atoms/value-chip.ts';
-import type { IconName } from '../atoms/icon.ts';
 import { cx, h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 import { popover } from '../popover.ts';
@@ -14,13 +13,11 @@ export interface AttributeChoice {
   tone?: Tone;
 }
 
-/** One attribute of what is being read: the value it has, why, and the values to choose from. */
+/** One attribute of what is being read: the value it has, and the values to choose from. */
 export interface AttributeEntry {
   name: string;
   /** The value it has, as it is shown; nothing when it has none. */
   value: Child | null;
-  /** Who decided the value, and why: the tooltip. */
-  why: string;
   /** What the cross that clears the value says, to a screen reader and as a tooltip. */
   clearLabel: string;
   choices: AttributeChoice[];
@@ -63,10 +60,10 @@ const ValueMenu = (entry: AttributeEntry, close: () => void): HTMLDivElement =>
     h('div', { class: 'value-menu__choices' }, entry.choices.map((choice) => ChoiceRow(choice, entry, close))),
     entry.onAdd && AddRow(entry.addLabel, entry.onAdd, close));
 
-/** One attribute as a button: its name and its value, who decided it as a tooltip. */
+/** One attribute as a button: its name and its value. */
 function AttributeProp(entry: AttributeEntry): HTMLSpanElement {
-  const { name, value, why } = entry;
-  const button = h('button', { class: cx('attribute-prop__button', !value && 'attribute-prop__button--unset'), type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', title: why || undefined },
+  const { name, value } = entry;
+  const button = h('button', { class: cx('attribute-prop__button', !value && 'attribute-prop__button--unset'), type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' },
     !value && Icon('plus', { size: 'small' }), h('span', { class: 'attribute-prop__name' }, name), value);
   const wrap = h('span', { class: 'attribute-prop' }, button);
   button.addEventListener('click', popover(wrap, button, (close) => ValueMenu(entry, close)));
@@ -75,13 +72,9 @@ function AttributeProp(entry: AttributeEntry): HTMLSpanElement {
   return wrap;
 }
 
-/** The attributes of what is being read, as a tool bar under its header. Who decided a value is said by its tooltip. */
+/** The attributes of what is being read, as a tool bar under its header. */
 export const AttributeBar = (entries: AttributeEntry[], label: string): HTMLDivElement =>
   h('div', { class: 'attribute-bar', role: 'toolbar', 'aria-label': label }, entries.map(AttributeProp));
-
-/** Who decides, in a line of a table: the signs, then the words. */
-export const DecidedBy = (icons: IconName[], label: string): HTMLSpanElement =>
-  h('span', { class: 'decided-by' }, icons.map((icon) => Icon(icon, { size: 'small' })), label);
 
 /** A few values side by side. */
 export const ValueList = (...values: Child[]): HTMLSpanElement => h('span', { class: 'value-list' }, values);

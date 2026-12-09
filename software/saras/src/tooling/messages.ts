@@ -67,11 +67,8 @@ export const MESSAGES = {
   'attributes.notFound': 'Attribute not found.',
   'attributes.nameRequired': 'An attribute needs a name.',
   'attributes.valuesRequired': 'A choice needs at least two values.',
-  'attributes.ruleRequired': 'An attribute decided by a rule needs its rule.',
-  'attributes.ruleInvalid': 'The rule cannot be read: {detail}',
   'attributes.systemFixed': 'The name and the values of a pre-configured attribute are fixed.',
   'attributes.valueUnknown': 'This is not a value of the attribute.',
-  'attributes.deciderUnknown': 'Unknown way of deciding an attribute.',
   'boards.notFound': 'Board not found.',
   'boards.nameRequired': 'A board needs a name.',
   'boards.sharedByAdministrators': 'Only administrators share a board with the organisation.',
@@ -105,15 +102,6 @@ export const MESSAGES = {
   'llm.failed': 'OpenRouter error ({status}). {detail}',
   'llm.emptyAnswer': 'The model returned an empty answer.',
 
-  // Verdicts of the rule "Stands in" starts with, which sets automated mail aside
-  'triage.unknownSender': 'Unknown sender.',
-  'triage.ownMessage': 'Message sent by yourself.',
-  'triage.alreadyAnswered': 'Already answered from your mail client.',
-  'triage.automatedAddress': 'Automated address (no-reply, notification…).',
-  'triage.autoSubmitted': 'Automated message (Auto-Submitted).',
-  'triage.newsletter': 'Mailing list or newsletter.',
-  'triage.bulk': 'Bulk mail.',
-  'triage.replied': 'Replied by a member.',
 } as const;
 
 export type MessageCode = keyof typeof MESSAGES;
@@ -143,14 +131,4 @@ export function decodeProblem(stored: string | null): ServerProblem | null {
   } catch {
     return null;
   }
-}
-
-/** The reason an email was sorted so is either free text (a rule's own words; the AI's, on emails it sorted when it did), or a code, stored with this prefix. */
-const CODE_PREFIX = 'code:';
-export const reasonCode = (code: MessageCode): string => `${CODE_PREFIX}${code}`;
-
-/** Splits a stored triage reason into its text and, when it is a coded one, its code. */
-export function readReason(stored: string): { text: string; code: MessageCode | null } {
-  const code = stored.startsWith(CODE_PREFIX) ? stored.slice(CODE_PREFIX.length) : '';
-  return code in MESSAGES ? { text: MESSAGES[code as MessageCode], code: code as MessageCode } : { text: stored, code: null };
 }

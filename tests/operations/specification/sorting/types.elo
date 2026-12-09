@@ -1,5 +1,5 @@
 # Sorting: what a member says of one email or of several, where it stands and the value it
-# has for an attribute, and what applying a rule again tells.
+# has for an attribute.
 
 # A view of emails, named: a box or a board, as searched.
 ViewNamed = { box :? String, board :? Int, search :? String }
@@ -18,10 +18,6 @@ ValueSet = { id: Int, key: String, value: String|Null }
 
 # The same for several emails.
 ValueSetOnSelection = { key: String, selection: Selection, value: String|Null }
-
-# What applying a rule again to the emails already kept did.
-SortedAgain = { examined: Int, changed: Int }
-
 
 # A member moves an email to a step of the workflow: the one operation of a move (MoveEmail).
 MovedTo = { id: Int, status: String }

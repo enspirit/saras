@@ -5,7 +5,7 @@ import type { BoardFilter } from '../../../../shared/board.ts';
 import type { EmailSummary, Selection, View } from '../../../../shared/email.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import { conditionsOf } from '../computations/boards.ts';
-import { both } from '../../emails/computations/conditions.ts';
+import { both, received } from '../../emails/computations/conditions.ts';
 import type { Conditions } from '../../emails/computations/conditions.ts';
 import { boxConditions, searchConditions, wordsOf } from '../../emails/computations/search.ts';
 import { emailSummaries } from '../../emails/state/email-summaries.ts';
@@ -18,9 +18,9 @@ async function boardConditions(db: Sql, actor: Actor, boardId: number, search: s
   return both(own, searchConditions(search, 3 + own.params.length));
 }
 
-/** The conditions of a view: of its board, or of its box; then of what is searched. */
+/** The conditions of a view: of its board, or of its box; then of what is searched. A view is of the emails received, whichever it is. */
 export const viewConditions = async (db: Sql, actor: Actor, view: View): Promise<Conditions> =>
-  view.board ? boardConditions(db, actor, view.board, view.search ?? '') : boxConditions(view);
+  view.board ? boardConditions(db, actor, view.board, view.search ?? '') : received(boxConditions(view));
 
 /** The conditions of a selection: the emails ticked, or all of a view. */
 export const selectionConditions = async (db: Sql, actor: Actor, selection: Selection): Promise<Conditions> =>

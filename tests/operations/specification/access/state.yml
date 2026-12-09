@@ -52,7 +52,7 @@
   item: organization(id)
   db:
     table: organizations
-    attributes: [name, automation, skip_automated, model]
+    attributes: [name, automation, model]
 
 # Held by access.
 - name: password_resets

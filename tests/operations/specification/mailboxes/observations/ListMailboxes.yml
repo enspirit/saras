@@ -2,8 +2,8 @@ name: ListMailboxes
 agent: Member
 entry: GET /api/mailboxes
 description: >-
-  Tells a member the mailboxes they may use, with what each watches, how its
-  last fetch went and how many of its emails are to handle.
+  Tells a member the mailboxes they may use, with what each watches and how
+  its last fetch went.
 output: Mailboxes
 
 ReqPre:

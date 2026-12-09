@@ -61,7 +61,6 @@ export function graphToEmail(msg: GraphMessage): IncomingEmail {
     bodyHtml: '',
     attachments: (msg.attachments || []).map((a) => ({ name: a.name || '', type: a.contentType || 'application/octet-stream', size: a.size || 0 })),
     headers: automationHeaders(header),
-    answered: false,
   };
 }
 

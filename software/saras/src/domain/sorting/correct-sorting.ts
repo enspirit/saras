@@ -1,9 +1,8 @@
-// What MarkNoReplyNeeded, IgnoreEmail and MoveBackToHandle have in common: a member has the
-// last word on where an email stands.
+// A member says where a thread stands, and nothing else does: the thread of the email moves to the step asked.
 //
 //   fetch    the email
 //   decide   may it move to the step asked           (pure: mayMoveTo)
-//   execute  it stands where the member says, and the verdict is theirs
+//   execute  its thread stands where the member says
 import type { EmailStatus } from '../model/email.ts';
 import { mayMoveTo } from './computations/sorting.ts';
 import { accepted } from '../refusal.ts';

@@ -43,10 +43,8 @@
 @import url("molecules/qr-code.css") layer(molecules);
 @import url("molecules/code-list.css") layer(molecules);
 @import url("molecules/check-group.css") layer(molecules);
-@import url("molecules/elo-editor.css") layer(molecules);
 @import url("molecules/attribute-bar.css") layer(molecules);
 @import url("molecules/value-editor.css") layer(molecules);
-@import url("molecules/rule-help.css") layer(molecules);
 @import url("molecules/split-panel.css") layer(molecules);
 @import url("molecules/condition-list.css") layer(molecules);
 @import url("molecules/form.css") layer(molecules);

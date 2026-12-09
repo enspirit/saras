@@ -1,12 +1,6 @@
 {
   "to": "To {to}",
   "toCc": "To {to} · Cc {cc}",
-  "triage": {
-    "ai": "The AI",
-    "rule": "Rule",
-    "user": "You",
-    "unknown": "Sorting"
-  },
   "erased": "Content erased (retention period exceeded).",
   "asWritten": "As written",
   "asText": "Text only",

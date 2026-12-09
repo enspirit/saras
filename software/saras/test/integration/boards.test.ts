@@ -31,15 +31,16 @@ test('only administrators share a board; its owner manages it, administrators wh
 test('each condition of a filter is one condition on emails, with its own parameter', () => {
   const { sql, params } = conditionsOf({ attributes: { status: ['todo', 'sent'], 12: ['2'] }, mailbox: [3], received: 7, from: '50%_off', keywords: 'devis  licences', attachment: false }, 3);
   assert.deepEqual(params, [['2'], ['todo', 'sent'], [3], 7, '%50\\%\\_off%', '%devis%', '%licences%']);
-  assert.equal(sql.length, 8);
-  assert.equal(sql[0], `(e.attributes_json::jsonb -> '12' ->> 'value') = ANY($3)`);
-  assert.equal(sql[1], 't.status = ANY($4)');
-  assert.match(sql[6]!, /subject ILIKE \$9 OR e\.body_text ILIKE \$9/);
-  assert.equal(sql[7], `e.attachments_json = '[]'`);
-  assert.deepEqual(conditionsOf({}, 3), { sql: [], params: [] }, 'an empty filter shows every email');
+  assert.equal(sql.length, 9);
+  assert.equal(sql[0], 'NOT e.sent', 'before any other, and with no parameter: a board shows what was received');
+  assert.equal(sql[1], `(e.attributes_json::jsonb -> '12' ->> 'value') = ANY($3)`);
+  assert.equal(sql[2], 't.status = ANY($4)');
+  assert.match(sql[7]!, /subject ILIKE \$9 OR e\.body_text ILIKE \$9/);
+  assert.equal(sql[8], `e.attachments_json = '[]'`);
+  assert.deepEqual(conditionsOf({}, 3), { sql: ['NOT e.sent'], params: [] }, 'an empty filter shows every email received');
   // Whatever a filter holds, its values travel as parameters; of the key of an attribute only a number is written.
   const hostile = conditionsOf({ attributes: { "1' OR '1'='1": ["x' OR '1'='1"] }, from: "'; DROP TABLE emails; --" }, 3);
-  assert.deepEqual(hostile.sql, [`(e.attributes_json::jsonb -> 'NaN' ->> 'value') = ANY($3)`, '(e.from_name ILIKE $4 OR e.from_addr ILIKE $4)']);
+  assert.deepEqual(hostile.sql, ['NOT e.sent', `(e.attributes_json::jsonb -> 'NaN' ->> 'value') = ANY($3)`, '(e.from_name ILIKE $4 OR e.from_addr ILIKE $4)']);
   assert.deepEqual(hostile.params, [["x' OR '1'='1"], "%'; DROP TABLE emails; --%"]);
 });
 
@@ -47,6 +48,7 @@ test('what an email must not be is the same condition, not true: after the other
   const { sql, params } = conditionsOf({ attributes: { status: ['todo'] }, attachment: true, except: { attributes: { 12: ['2'] }, mailbox: [3], from: 'no_reply', keywords: 'promo soldes' } }, 3);
   assert.deepEqual(params, [['todo'], ['2'], [3], '%no\\_reply%', '%promo%', '%soldes%']);
   assert.deepEqual(sql, [
+    'NOT e.sent',
     't.status = ANY($3)',
     `((e.attributes_json::jsonb -> '12' ->> 'value') = ANY($4)) IS NOT TRUE`,
     '(e.account_id = ANY($5)) IS NOT TRUE',
@@ -55,16 +57,16 @@ test('what an email must not be is the same condition, not true: after the other
     '((e.subject ILIKE $8 OR e.body_text ILIKE $8)) IS NOT TRUE',
     `e.attachments_json <> '[]'`,
   ]);
-  assert.deepEqual(conditionsOf({ except: {} }, 3), { sql: [], params: [] });
+  assert.deepEqual(conditionsOf({ except: {} }, 3), { sql: ['NOT e.sent'], params: [] });
 });
 
 test('the conditions of several filters are numbered one after the other, to be met in one statement', () => {
   const each = conditionsOfEach([{ from: 'a', keywords: 'b c' }, {}, { attachment: true }, { mailbox: [3], except: { from: 'd' } }], 3);
   assert.deepEqual(each.map(({ params }) => params), [['%a%', '%b%', '%c%'], [], [], [[3], '%d%']]);
-  assert.match(each[0]!.sql[2]!, /ILIKE \$5 /);
-  assert.deepEqual(each[1], { sql: [], params: [] });
-  assert.deepEqual(each[2]!.sql, [`e.attachments_json <> '[]'`]);
-  assert.deepEqual(each[3]!.sql, ['e.account_id = ANY($6)', '((e.from_name ILIKE $7 OR e.from_addr ILIKE $7)) IS NOT TRUE'], 'after the three of the first: the others have none');
+  assert.match(each[0]!.sql[3]!, /ILIKE \$5 /);
+  assert.deepEqual(each[1], { sql: ['NOT e.sent'], params: [] });
+  assert.deepEqual(each[2]!.sql, ['NOT e.sent', `e.attachments_json <> '[]'`]);
+  assert.deepEqual(each[3]!.sql, ['NOT e.sent', 'e.account_id = ANY($6)', '((e.from_name ILIKE $7 OR e.from_addr ILIKE $7)) IS NOT TRUE'], 'after the three of the first: the others have none');
   assert.deepEqual(conditionsOfEach([], 3), []);
 });
 
@@ -97,13 +99,15 @@ test('a member makes a board; it shows the emails its filter keeps, and says how
   assert.deepEqual(await subjectsOf(alice, quotes), ['Demande de devis pour 20 licences']);
 });
 
-test('the attributes combine: sender, how recent, attachments, where the email stands', async () => {
+test('the attributes combine: sender, how recent, attachments, where a member put the email', async () => {
   const board = async (filter: unknown): Promise<number> => (await alice('POST', '/boards', { name: 'x', shared: false, filter })).body.count;
-  assert.equal(await board({}), 4, 'no condition: every email kept from the mailbox, the newsletter set aside included');
+  const [newsletter] = (await alice('GET', '/emails?box=sort&search=actus')).body.emails;
+  assert.equal((await alice('POST', `/emails/${newsletter.id}/status`, { status: 'none' })).status, 200);
+  assert.equal(await board({}), 4, 'no condition: every email kept from the mailbox, the newsletter marked solved included');
   assert.equal(await board({ from: 'client.example' }), 2);
   assert.equal(await board({ from: 'client.example', keywords: 'rendez-vous' }), 1);
   assert.equal(await board({ received: 1 }), 4);
-  assert.equal(await board({ attributes: { status: ['none'] } }), 1, 'the newsletter, set aside by rule');
+  assert.equal(await board({ attributes: { status: ['none'] } }), 1, 'the newsletter, which a member marked solved');
   assert.equal(await board({ attachment: true }), 0);
   assert.equal(await board({ attributes: { status: ['sent', 'ignored'] } }), 0);
   assert.equal(await board({ mailbox: [999] }), 0, 'a mailbox one does not have shows nothing');

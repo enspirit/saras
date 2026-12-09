@@ -2,8 +2,8 @@ name: FetchEveryMailbox
 agent: Software
 entry: POST /api/software/fetch-mailboxes
 description: >-
-  The software has every mailbox that watches a folder fetched, each email sorted
-  by its organisation's rules, as a member asking for one mailbox does. The server
+  The software has every mailbox that watches a folder fetched, as a member
+  asking for one mailbox does (FetchMailboxNow). The server
   does it on its clock, every SYNC_INTERVAL_MINUTES when that is not 0; the
   software asks for it too, and the stack under the suites leaves the clock off.
 output: Done
@@ -33,7 +33,7 @@ examples:
     given: test/unfetched, as software
     then: 200
     and:
-      - the emails of the watched folder are kept, sorted by the rules: count(seenBy.admin.emailsTold) == 20
+      - the emails of the watched folder are kept, each to sort: count(standing(seenBy.admin.emailsTold, 'sort')) == 20
 
 counterexamples:
   - when: nobody signs in, and no token is sent

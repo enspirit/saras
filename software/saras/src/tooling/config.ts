@@ -31,8 +31,6 @@ const joining = (env: Env) => ({
   invitationDays: int(env.INVITATION_DAYS, 7),
   // A second factor (a code from an authenticator app) is asked of every member at sign-in.
   secondFactor: env.MFA_ENABLED === 'true',
-  // Set plainly automated mail aside (newsletters, no-reply…), by rule.
-  skipAutomated: env.TRIAGE_SKIP_AUTOMATED !== 'false',
 });
 
 /** How often and how far back mailboxes are fetched, and how long content is kept. */

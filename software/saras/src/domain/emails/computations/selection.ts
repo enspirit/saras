@@ -1,7 +1,6 @@
 // Pure: which emails an action on several is for. Ticked ones are named, at most a few hundred;
 // "all" is named by the view it is of, whatever the number of its emails.
-import { BOXES } from '../../../../shared/email.ts';
-import { FIRST_STEP } from '../../../../shared/workflow.ts';
+import { FIRST_STEP, isStep } from '../../../../shared/workflow.ts';
 import type { Box, Selection, View } from '../../../../shared/email.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
@@ -10,7 +9,7 @@ import { searchGiven } from './search.ts';
 /** More ticked emails than a list shows are not ticked by hand: "all" is for them. */
 export const TICKED_MAX = 500;
 
-const isBox = (box: unknown): box is Box | 'all' => box === 'all' || Object.hasOwn(BOXES, String(box));
+const isBox = (box: unknown): box is Box | 'all' => box === 'all' || isStep(box);
 
 /** A view as asked: a board by its number, or else a box (the emails to handle when none is said), and what is searched in it. */
 export function viewGiven(value: unknown): View {
@@ -18,7 +17,7 @@ export function viewGiven(value: unknown): View {
   const search = searchGiven(given.search);
   const board = Number(given.board);
   if (Number.isInteger(board) && board > 0) return { board, search };
-  return { box: isBox(given.box) ? given.box : (FIRST_STEP as Box), search };
+  return { box: isBox(given.box) ? given.box : FIRST_STEP, search };
 }
 
 const invalid = (): Verdict<never> => refuse('invalid', 'emails.selectionInvalid', { max: TICKED_MAX });

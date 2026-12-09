@@ -2,27 +2,27 @@
   "sort": {
     "label": "À trier",
     "empty": "Rien à trier.",
-    "about": "Les nouveaux emails que personne n’a encore classés. Faites-les avancer, ou laissez une règle le faire."
+    "about": "Les nouvelles conversations que personne n’a encore classées. Placez chacune dans l’étape qui lui convient."
   },
   "todo": {
     "label": "À répondre",
-    "empty": "Rien à répondre. Relevez vos boîtes, ou connectez-en une dans Comptes connectés.",
-    "about": "Les nouveaux emails qui attendent votre réponse. Répondez, ou marquez-les résolus s’ils n’en demandent pas."
+    "empty": "Rien à répondre. Les conversations arrivent dans « À trier » : marquez celles qui demandent une réponse.",
+    "about": "Les conversations que vous avez marquées comme demandant une réponse. Répondez, puis dites où en est la conversation."
   },
   "none": {
     "label": "Résolu",
     "empty": "Aucun email résolu.",
-    "about": "Les emails qui n’ont plus besoin de réponse. Marquez-les résolus vous-même, ou laissez une règle le faire."
+    "about": "Les conversations qui ne demandent plus rien. Vous les marquez résolues vous-même."
   },
   "sent": {
     "label": "Répondu",
-    "empty": "Aucune réponse envoyée ni mise en brouillon pour l’instant.",
-    "about": "Les emails auxquels vous avez répondu. Une réponse laissée en brouillon compte aussi."
+    "empty": "Aucune conversation marquée comme répondue pour l’instant.",
+    "about": "Les conversations que vous avez marquées comme répondues. Un nouvel email dans l’une d’elles la laisse ici tant que vous ne la déplacez pas."
   },
   "ignored": {
     "label": "Ignoré",
-    "empty": "Aucun email archivé.",
-    "about": "Les emails qui ne valent pas la peine d’être traités : spam, newsletters, mails inutiles. Archivez-les vous-même, ou laissez une règle le faire."
+    "empty": "Aucune conversation ignorée.",
+    "about": "Les conversations qui ne valent pas la peine d’être traitées : spam, newsletters, mails inutiles. Vous les ignorez vous-même."
   },
   "all": {
     "label": "Tout",

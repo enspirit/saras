@@ -8,9 +8,7 @@ export const AUTOMATIONS: readonly Automation[] = ['none', 'draft', 'mailbox'];
 export interface OrganizationRow {
   id: number;
   name: string;
-  /** Set plainly automated mail aside, by the rule of "Stands in". */
-  skip_automated: boolean;
-  /** What is prepared at fetch for an email that needs a reply: nothing, a proposal kept here, or one filed in the mailbox's drafts. */
+  /** What is prepared at fetch for the threads to reply to: nothing, a proposal kept here, or one filed in the mailbox's drafts. */
   automation: Automation;
   /** The organisation's own OpenRouter key, sealed by the vault. */
   openrouter_key_enc: string | null;

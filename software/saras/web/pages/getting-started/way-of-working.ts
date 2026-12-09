@@ -1,5 +1,5 @@
 // The way-of-working step of getting started: the administrator chooses when the AI writes a
-// proposal of reply, then goes on to a first email prepared that way.
+// proposal of reply, then goes on to a first email.
 
 import { fetchMailbox, readMailboxes } from '../../api/mailboxes.ts';
 import { changeOrganizationSettings } from '../../api/settings.ts';
@@ -29,7 +29,7 @@ const writingChoice = (): ChoicesHandle =>
     { value: 'mailbox', title: t('welcome.writingMailbox'), ...withAi(t('welcome.writingMailboxHint')) },
   ] });
 
-/** ChooseWriting, then a fetch: what the first fetch brought in is prepared if asked. */
+/** ChooseWriting, then a fetch: the mailbox holds its emails, each to sort, before the first one is opened. */
 async function apply(writing: string): Promise<void> {
   await changeOrganizationSettings({ writing });
   await refreshMe();
@@ -37,7 +37,7 @@ async function apply(writing: string): Promise<void> {
   leaveStep('work');
 }
 
-/** Choosing when the AI writes, then on to a first email prepared that way. */
+/** Choosing when the AI writes, then on to a first email. */
 export const wayOfWorkingPage = guard(async () => {
   const writing = writingChoice();
   const finish = ActionButton(t('welcome.finish'), t('mailbox.refreshing'), () => apply(writing.value()), { variant: 'primary' });

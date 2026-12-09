@@ -20,7 +20,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 | [A. Access and organisation](#a-access-and-organisation) | US-01 – US-09, US-0A – US-0E |
 | [J. Boards and attributes](#j-boards) | US-90 – US-97 |
 | [B. Mailboxes](#b-mailboxes) | US-10 – US-18 |
-| [C. Sorting and the four boxes](#c-sorting-and-the-four-boxes) | US-20 – US-27 |
+| [C. Sorting and the five boxes](#c-sorting-and-the-five-boxes) | US-20 – US-27 |
 | [D. Writing and sending a reply](#d-writing-and-sending-a-reply) | US-30 – US-41 |
 | [E. Prompts](#e-prompts) | US-50 – US-53 |
 | [F. Settings](#f-settings) | US-60 – US-69 |
@@ -44,7 +44,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** someone who just created an organisation, **I want** to be led from sign-up to a first email, **so that** I am ready in a few minutes without looking for the right pages.
 
 - The path is shown at the top of each of its screens: connect a mailbox, choose the folder, give the AI its key (only when none is available), read the prompt, choose how it works, try it on a first email.
-- It ends on the first email to handle, open, with a line saying what to try.
+- It ends on the first email to sort, open, with a line saying what to try.
 - An invited member only connects a mailbox and chooses its folder: the rest is the administrators' business.
 - Every step can be left; what it sets stays reachable in **Mailboxes**, **Prompts** and **Settings**.
 
@@ -171,7 +171,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** a member, **I want** to choose the one folder of my mailbox that saras watches, **so that** I decide what it sees — the whole inbox, or a folder I fill myself.
 
 - Right after connecting, the mailbox asks for its folder; the inbox is first and preselected. Nothing is fetched before that choice.
-- Only that folder is ever fetched (an IMAP folder, a Gmail label, an Outlook folder).
+- Only that folder is ever fetched (an IMAP folder, a Gmail label, an Outlook folder), and, of the Sent folder, the replies to what was fetched: the headers of what was sent are read to find them, and nothing else of it is kept (US-39).
 - I can change it later; what was fetched from the previous folder is kept.
 - Choosing a folder starts a first fetch. The first time, I am taken to my emails once it is done; if no AI key is available and I am an administrator, I am first asked for the organisation's key, which I may give later.
 
@@ -190,7 +190,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - **Fetch** at the top of a box fetches all my mailboxes and says how many emails arrived; **Fetch now** does it for one mailbox.
 - With the folder, I choose what is fetched from it: the emails received in the last day, 7, 14 or 30 days (never further back than the server keeps emails), and whether only those I have not read yet in my mailbox. Until I choose, it is the last `SYNC_DAYS` days, read or not. I can change it later from **Mailboxes**, with the folder.
 - A fetch takes the most recent of those emails first, at most `SYNC_MAX_EMAILS` at a time; what was fetched before stays. When it leaves older ones for the next fetches, it says how many are still to come.
-- Each mailbox shows its watched folder, when it was last fetched, how many emails are to handle, and its last error if any.
+- Each mailbox shows its watched folder, when it was last fetched, and its last error if any.
 
 ### US-16 — Disconnect a mailbox
 **As** a member, **I want** to disconnect a mailbox, **so that** saras stops reading it and forgets what it stored from it.
@@ -219,37 +219,38 @@ How the screens are designed and built is in [the design document](4-design.md).
 
 ---
 
-## C. Sorting and the four boxes
+## C. Sorting and the five boxes
 
-### US-20 — Set plainly automated mail aside
-**As** a member, **I want** newsletters, notifications and no-reply senders set aside without any AI, **so that** they neither clutter my list nor cost anything.
+### US-20 — Every conversation starts to sort
+**As** a member, **I want** an email that arrives to start a conversation in **To sort**, or to join the conversation it answers without moving it, **so that** I always know where new mail is, and nothing changes place behind my back.
 
-- Header rules catch: no-reply and notification addresses, mailing lists, automatic replies, bulk mail, my own messages, and (over IMAP) what I already answered in my mail client.
-- These emails go to **Solved** with the rule's reason, and never reach an LLM.
-- An organisation can turn the rule off, or change it: it is the rule of the attribute **Stands in** (US-94).
+- An email that answers one saras holds joins its thread: by the thread its provider gives it (Gmail, Microsoft), else by what its headers say it answers. Any other starts a thread of its own, in **To sort**.
+- A thread that receives an email stands where it stood: a solved thread stays solved. Its date is that of its newest email, which brings it to the top of its box.
+- Newsletters, notifications and automatic replies are emails like the others: they start a thread to sort, and I solve or ignore them, several at once (US-27).
+- What my mailbox sent in a thread saras holds is part of it, whether I replied from saras or from my mail client: a fetch reads the Sent folder too (US-39).
 
-### US-21 — The AI does not sort
-**As** a member, **I want** every remaining email of the folder I watch to be "to handle" unless a rule of ours or one of us says otherwise, **so that** no email is read by the AI to be sorted, and I can always tell why an email is where it is.
+### US-21 — Nothing sorts but us
+**As** a member, **I want** a thread to move only when one of us moves it, **so that** no email is read by the AI to be sorted, and I can always tell why a thread is where it is.
 
-- Everything that passed the rules is in **To reply**. No LLM decides whether an email needs a reply, nor how urgent it is: rules do (US-94), and members (US-24, US-95).
-- An email the AI sorted, when it could, stays where it put it, marked **The AI** with its reason.
+- No LLM decides whether an email needs a reply, nor how urgent it is; no rule does either ([decision 0043](decisions/0043-nothing-sorts-an-email-but-a-member.md)).
+- A reply moves nothing: sending one, filing one as a draft, a proposal written at fetch. I say where the thread goes, with the reply (*Send and mark as…*) or after it.
 
-### US-23 — Work through four boxes
-**As** a member, **I want** my emails in four lists — To reply, Solved, Answered, Archive — each with its count, **so that** I always know what is left.
+### US-23 — Work through five boxes
+**As** a member, **I want** my conversations in five lists — To sort, To reply, Replied, Solved, Ignored — each with its count, **so that** I always know what is left.
 
-- The navigation shows the four boxes and how many threads each holds: a thread is a conversation, and it stands in one box as a whole.
-- A list row is a thread, shown by its newest email: the sender, the date (time today, date otherwise), the subject, the first line, the number of emails in the conversation when there are several, the mark Draft, its values for the organisation's own attributes (US-95), and the shared mailbox it came from.
-- Opening a thread shows the emails exchanged in it, the oldest first, and the one open under them: the newest unless I open another.
+- The navigation shows the five boxes and how many threads each holds: a thread is a conversation, and it stands in one box as a whole.
+- A list row is a thread: its title and who began it, the date and the first line of its newest email, the number of emails in the conversation when there are several, the mark Draft, the values of the newest email received for the organisation's own attributes (US-95), and the shared mailbox it came from.
+- Opening a thread shows the emails exchanged in it, the oldest first, those my mailbox sent marked as sent, and the reply area of the newest email received.
 - On a large screen the list and the open email sit side by side; on a small one they alternate, with a Back link.
-- An empty box says so and, for **To handle**, how to get emails.
+- An empty box says so and, for **To sort**, how to get emails.
 
-### US-24 — Correct the sorting
-**As** a member, **I want** to move a thread to the step it is next in, or to any other step, **so that** the final say is mine.
+### US-24 — Move a thread
+**As** a member, **I want** to move a thread to the step it is next in, or to any other step, **so that** where it stands is what one of us said.
 
-- The steps are the organisation's values of "Stands in" (decision 0041). Each step offers its natural next steps as buttons: from **To handle**, *No reply needed* and *Ignored*; from **No reply needed**, **Ignored** and **Replied**, *To handle*.
-- Every other step is in a menu behind a "…" button, which a member opens when they need it: a step is rarely moved to from far away, so it is not in the way.
-- The reply area stays closed for an email that needs no reply until I ask for it with *Reply anyway*.
-- My decision is recorded as mine and shown as such on the email. It holds until the rule of the organisation runs again on that thread.
+- The steps are the same for every organisation ([decision 0041](decisions/0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md)). Each step offers its natural next steps as buttons: from **To sort**, *To reply*, *Solved* and *Ignored*; from **To reply**, *Replied* and *Solved*; from **Replied**, *To reply* and *Solved*; from **Solved**, *To reply*; from **Ignored**, *To sort*.
+- Every other step is in a menu behind a "…" button, which a member opens when they need it: a step is rarely moved to from far away, so it is not in the way. Nothing is forbidden.
+- No reply is written from **Solved** nor from **Ignored**: the reply area is not offered there, and one button brings the thread back.
+- A move is of the whole thread, for everyone who may use its mailbox.
 
 ### US-25 — Read an email
 **As** a member, **I want** to read the email with who sent it, to whom, when, and what came attached, **so that** I can answer without opening my mail client.
@@ -272,12 +273,12 @@ How the screens are designed and built is in [the design document](4-design.md).
 - From a box, one click searches every box. A board is searched among what it shows. An email whose text was erased past retention is still found by its sender and subject. Nothing is sent to an AI.
 
 ### US-27 — Act on several emails at once
-**As** a member, **I want** to tick several emails and say at once that they need no reply, or give them a value, **so that** a morning's newsletters or a client's thread take one gesture.
+**As** a member, **I want** to tick several emails and say at once that they are solved, or give them a value, **so that** a morning's newsletters or a client's thread take one gesture.
 
 - A box before each email, shown on hover and on every email once one is ticked; Shift ticks every email from the last one ticked.
 - Above the list, while any is ticked: how many, a box that ticks every email shown or none, the natural next steps of the box shown as buttons, every other step in a "…" menu, and **Set**, which gives every attribute's values, or none, to all of them. The reading pane says the same while no email is open.
 - When every email shown is ticked and the list holds more, I can select all of them: the server is then told the list (its box or board, and what is searched), never each email.
-- A replied email stays where it is unless a step is chosen for it. A value set so is mine, as when set on one email. Only emails I may see are touched.
+- Each email ticked moves with its thread, a replied one as any other. Only emails I may see are touched.
 - Not yet for threads: a list of threads is not ticked, so these actions are not offered there; they still act on the emails of a board.
 
 ## D. Writing and sending a reply
@@ -331,15 +332,16 @@ How the screens are designed and built is in [the design document](4-design.md).
 
 - Send asks for confirmation, naming the mailbox it is sent from and the recipients.
 - The reply goes out as HTML with a plain-text alternative, both quoting the original, attached to the original thread.
-- The thread then stands where the rule of the organisation says once a reply is recorded: by default in **Replied**. Over IMAP the original is flagged answered in the mailbox.
-- Beside Send, a "…" menu sends and marks the thread as I choose, to any step but replied (*Send and mark as…*).
+- The thread stands where it stood: sending moves nothing. Over IMAP the original is flagged answered in the mailbox.
+- Beside Send, a "…" menu sends and marks the thread as I choose, *Replied* first, or any other step (*Send and mark as…*).
+- The reply is kept as an email of the thread, at once.
 
 ### US-37 — Save as a draft in my mailbox
 **As** a member, **I want** to file the reply in my mailbox's Drafts folder instead of sending it, **so that** I can finish it in my usual mail client.
 
 - The draft is attached to the original thread, in the Drafts folder (IMAP, Gmail or Microsoft Graph). Nothing is sent.
-- The email moves to **Replied** with a **Draft** badge and a notice that it is waiting in my mailbox.
-- What I change afterwards in my mail client is unknown to saras.
+- The email stays where it stands, with a **Draft** badge and a notice that it is waiting in my mailbox.
+- What I change afterwards in my mail client is unknown to saras, until I send it: a later fetch then brings what was sent into the thread.
 
 ### US-38 — Say why I changed a proposal
 **As** a member, **I want** to say in a few words why I changed what the AI wrote, **so that** my next proposals with the same prompt take it into account.
@@ -351,14 +353,15 @@ How the screens are designed and built is in [the design document](4-design.md).
 ### US-39 — Look back at what was answered
 **As** a member, **I want** to reopen an answered email and see what was sent, to whom and when, **so that** I can check or recall my answer.
 
-- **Replied** shows the original, then the reply: sent or filed as a draft, the date, the recipients, whether the proposal was edited or kept as is, and the reason given for the change.
+- An email replied from saras shows the reply under it: sent or filed as a draft, the date, the recipients, whether the proposal was edited or kept as is, and the reason given for the change.
+- The thread shows what my mailbox sent in it, in its place among what was received: what saras sent, and what I sent from my mail client, which a fetch reads from the Sent folder of the mailbox ([decision 0042](decisions/0042-a-sent-reply-is-an-email-of-its-thread.md)). Nothing else of that folder is kept.
 
 ### US-40 — Share a mailbox without stepping on each other
-**As** a member replying from a shared mailbox, **I want** an email answered by a colleague to leave everyone's list and show who answered, **so that** nobody answers twice.
+**As** a member replying from a shared mailbox, **I want** an email answered by a colleague to show who answered, for all of us, **so that** nobody answers twice.
 
 - Emails of a shared mailbox carry its name in every list.
-- A reply by one member moves the email to **Replied** for all, with "by …" on the reply.
-- Trying to answer an email already handled is refused with a clear message.
+- A reply by one member shows on the email for all, with "by …" on the reply, and in the thread; where the member marks the thread, it stands for all.
+- A reply to an email whose reply is on its way is refused with a clear message. A further reply to an email already replied is not.
 - Each member keeps their own signature, and their corrections steer their own proposals only.
 
 ### US-41 — Answer from my phone
@@ -431,11 +434,11 @@ How the screens are designed and built is in [the design document](4-design.md).
 ### US-66 — Choose when the AI writes
 **As** an administrator, **I want** to choose when the AI writes a proposal of reply, **so that** it does as much, or as little, before a member opens an email as suits us.
 
-- The last step of getting started asks one choice: when the AI writes a proposal for an email to handle. When a member asks; at fetch, to review in saras; at fetch, also filed in the mailbox's Drafts folder (the email then moves to **Replied** as a draft).
+- The last step of getting started asks one choice: when the AI writes a proposal for a conversation a member put in **To reply**. When a member asks; at fetch, to review in saras; at fetch, also filed in the mailbox's Drafts folder (the conversation stays in **To reply**, its email marked Draft).
 - Each choice says what the AI is sent. Those that write at fetch cannot be made without a key.
 - Afterwards, it is changed in **Configuration → Writing** (the page of the prompts), under the list. Settings says so and leads there.
-- At the end of getting started, what the first fetch brought in is prepared as chosen.
-- Which prompt an email is offered follows from its attributes, not from the AI: sorting gives the email its attributes (by rules, by hand), and each prompt says which values it suits. The prompt that suits best is preselected and marked for who writes; when none does, the first of the list is offered. Changing what a prompt suits, or an attribute of the email, changes it at once.
+- A proposal is written for the newest email received of each conversation in **To reply**, at most ten per fetch and mailbox. Nothing a member did not put there is sent to the AI: what a first fetch brings in is to sort, and gets none.
+- Which prompt an email is offered follows from its attributes, not from the AI: members give the email its attributes, and each prompt says which values it suits. The prompt that suits best is preselected and marked for who writes; when none does, the first of the list is offered. Changing what a prompt suits, or an attribute of the email, changes it at once.
 - A proposal written at fetch is written as the mailbox's owner (their signature and corrections), with the prompt that suits the email best or else the organisation's first; at most ten per fetch and mailbox.
 - Nothing is ever sent automatically: sending is always a member's confirmed action.
 
@@ -489,8 +492,8 @@ These are behaviours of the system rather than screens, but they are what the pr
 **As** a member, **I want** the AI to receive only what the action needs, **so that** exposure is minimal.
 
 - Checking typos and improving style send only my text. Applying a prompt sends the email, the prompt and my text.
-- The content of attachments is never stored nor sent to the AI: opening one reads it from my mailbox, for me. Automated mail never reaches the AI.
-- No email is sent to the AI to be sorted. Unless my organisation has proposals written at fetch (US-66), no email content leaves the server until I ask for a proposal.
+- The content of attachments is never stored nor sent to the AI: opening one reads it from my mailbox, for me. Mail nobody put in **To reply** never reaches the AI on its own.
+- No email is sent to the AI to be sorted, and none is sorted by a rule. Unless my organisation has proposals written at fetch (US-66), no email content leaves the server until I ask for a proposal.
 
 ### US-72 — Forget old email
 **As** a member, **I want** the content of emails erased from saras after a set period, **so that** it does not become a second archive of my mailbox.
@@ -543,7 +546,7 @@ These are behaviours of the system rather than screens, but they are what the pr
 ### US-85 — Set the installation's policies
 **As** an operator, **I want** to decide who may sign up, how often mail is fetched, how long content is kept, and which OAuth applications are available, **so that** the installation fits my context.
 
-- Environment variables: sign-up policy, invitation validity, fetch interval and depth, retention, whether new organisations set automated mail aside, default model, server API key, Google and Microsoft OAuth applications.
+- Environment variables: sign-up policy, invitation validity, fetch interval and depth, retention, default model, server API key, Google and Microsoft OAuth applications.
 
 ### US-86 — Host several organisations
 **As** an operator hosting organisations that are not mine, **I want** each one isolated and paying for its own AI usage, **so that** I can offer the tool as a service.
@@ -588,38 +591,25 @@ These are behaviours of the system rather than screens, but they are what the pr
 ### US-93 — Give emails our own attributes
 **As** an administrator, **I want** to define the attributes we organise ourselves by (a topic, an assignee, urgent or not), **so that** boards can show our mail the way we work.
 
-- **Configuration → Sorting** lists the organisation's attributes (the page was first called Attributes; its things are still attributes). One is pre-configured, with a name and values that are fixed, because the application relies on them: **Stands in** (to handle, no reply needed, replied, ignored). The others are the organisation's own. It starts with one, **Priority** (high, normal, low), named in the language of who created the organisation and set by hand: like any attribute I make, I rename it, change its values, give it a rule, or delete it.
-- A new attribute is a choice among values I type, or a member of the organisation. Each value of a choice has a colour, chosen among seven from its dot. The values of **Stands in** start with theirs, and I change them the same way: with how it is decided, it is all I change of it. Where a value is shown (the list of attributes, an email, the lists of emails, a rule being tried) it is a chip in its colour.
-- Each attribute says who decides it when an email is sorted: nobody (set by hand), or a rule. The AI decides none.
-- On the form of an attribute, a tick box asks for a rule. Without it, members set it by hand. A “member” attribute has no values to type.
+- **Configuration → Sorting** lists the organisation's attributes (the page was first called Attributes; its things are still attributes). One is pre-configured, with a name and values that are fixed, because the application relies on them: **Stands in** (to sort, to reply, replied, solved, ignored). The others are the organisation's own. It starts with one, **Priority** (high, normal, low), named in the language of who created the organisation: like any attribute I make, I rename it, change its values, or delete it.
+- A new attribute is a choice among values I type, or a member of the organisation. Each value of a choice has a colour, chosen from its dot. The values of **Stands in** start with theirs, and I change them the same way: it is all I change of it. Where a value is shown (the list of attributes, an email, the lists of emails) it is a chip in its colour.
+- A member gives an email its value for an attribute (US-95). Nothing else does: neither the AI, nor a rule.
+- A “member” attribute has no values to type.
 
-### US-94 — Sort with rules that cost nothing and say what they do
-**As** an administrator, **I want** to write the rule that decides an attribute, **so that** sorting is transparent and uses no AI tokens.
-
-- A rule is written in Elo (elo-lang.org). It is given the email (sender, recipients, subject, text, attachments, mailbox, date, a few headers) and answers one of the attribute's values, or nothing.
-- The rule that sets automated mail aside is the rule of **Stands in**: it is there to read, and I can change it.
-- **Try it on recent emails** shows what a rule would say of my twenty most recent emails, without changing any.
-- The rule is written in an editor that knows Elo: colours, matching brackets, completion of its functions.
-- The rule is checked against the type of the email as I write it, a moment after I stop: **Fits the email**, or the number of problems. A field an email does not have, a text used as a number, a condition that is not true-or-false is underlined where it is and said under the editor with its line and column. Where a field was probably meant (`subjet` for `subject`), one click writes it. A rule with a problem is refused when it is tried or saved.
-- Beside the editor, **What it can answer** lists each value of the attribute as a rule writes it, then `null` and the answer that says why: a click writes one in the rule. A value is written as its label; one of **Stands in**, whose values are named in each reader's language, as its key (`'none'` for no reply needed). **What a rule can read** lists the fields of the email with their types: a click writes one in the rule. **Elo in brief** gives the few constructs most rules need. The editor and what sits beside it show only while a rule is asked for.
-- A rule may answer `{value: …, reason: …}`: the reason is kept with the value and shown on the email. The form of a rule says so above the editor. The rule **Stands in** starts with gives its reasons as codes, which are said in each reader's language; a reason in one's own words is shown as written.
-- Trying a rule shows, for each recent email, the value it has now beside what the rule says, and how many emails get each value. An email whose value was set by hand is marked as staying as it is.
-- **Writing a rule** (from the list of attributes, or beside the editor) is a guide: the shape of a rule, what it can read, rules to start from that can be copied, Elo in brief, what is checked, and the skill for an AI assistant.
-- **Download the skill for an AI agent**, beside the trial of a rule, gives a small archive (a folder with one `SKILL.md`) to hand to an AI assistant: it names the attribute and its values, says what a rule is given and must answer, and teaches enough Elo to write one. What the assistant writes is pasted in the editor and tried like any rule.
-- A rule Elo cannot read is refused with Elo's own message. A rule that fails or runs too long on an email leaves the attribute undecided for that email.
-- Rules apply to the emails fetched from then on. **Save and apply to the emails already kept** has a rule look again at those: it says how many it looked at and how many changed. Values set by hand stay; emails replied or placed by a member stay where they are; an email the rule of **Stands in** no longer places is to handle again.
+### US-94 — *(Gone.)* Sort with rules
+Attributes were decided by rules written in Elo, with an editor, a trial on recent emails and a way to apply a rule again; a rule of **Stands in** set automated mail aside at fetch. All of it went, to get back to something simple: a member sorts, and nothing else does ([decision 0043](decisions/0043-nothing-sorts-an-email-but-a-member.md), which says what would bring rules back).
 
 ### US-95 — Set an attribute by hand
-**As** a member, **I want** to set or correct the value of an attribute on an email, **so that** it shows on the right boards whatever the rules said.
+**As** a member, **I want** to set or change the value of an attribute on an email, **so that** it shows on the right boards.
 
-- Under the header of an email, a tool bar as wide as the email holds each attribute but **Stands in**: its name, its value as a chip, and the sign of who decided it (a rule, by hand), which its tooltip says in words; an attribute without a value is offered with a “+”.
-- A click on an attribute opens its values to choose from, “no value” included, and says who decided the current one and why when that is known: the reason its rule gave.
+- Under the header of an email, a tool bar as wide as the email holds each attribute but **Stands in**: its name and its value as a chip; an attribute without a value is offered with a “+”.
+- A click on an attribute opens its values to choose from, “no value” included.
 - In a list of emails, each email shows its values for the organisation's own attributes, its priority among them.
-- An email has no value for an attribute until a rule or a member gives it one: no priority either.
-- A value I set is recorded as set by hand and is not overwritten by later sorting.
-- Where an email stands is changed by acting on it: the sorting corrections, a reply.
+- An email has no value for an attribute until a member gives it one: no priority either.
+- Several emails are given a value at once (US-27).
+- Where a thread stands is not set this way: a member moves it (US-24).
 
 ### US-96 — Filter a board on any attribute
-**As** a member, **I want** a board to filter on the organisation's attributes, **so that** a board is "Sales, to handle" or "Assigned to me".
+**As** a member, **I want** a board to filter on the organisation's attributes, **so that** a board is "Sales, to reply" or "Assigned to me".
 
 - The board form has one line of values per attribute; within a line any ticked value matches, and a line with nothing ticked keeps every email.

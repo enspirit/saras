@@ -1,11 +1,14 @@
-// The workflow of a thread (decision 0041): its steps, whether a reply is possible in each, and the moves a member makes between them.
-// Hardcoded for now; every organisation has this one. Nothing forbids a move: the moves are the natural ones, offered as buttons, and
-// every other step is in a menu. A step's `replyable` says whether a reply can be written from it.
-// The labels are translation keys (public/i18n/*/workflow.json); the server gives them to the interface with the values of "Stands in".
+// The workflow of a thread (decision 0041): the steps it stands in, whether a reply can be written in each, and the moves a member
+// makes between them. One workflow, the same for every organisation. A thread starts in the first step and moves only when a member
+// says so: nothing forbids a move, the moves named here are the natural ones, offered as buttons, and every other step is in a menu.
 
-/** A step of a thread: its key, the name the server gives it, its colour, whether a reply can be written from it, and its icon (a glyph of the interface's icon font). */
+/** The steps, in the order of the workflow: the first is where a thread starts. */
+export const STEP_KEYS = ['sort', 'todo', 'sent', 'none', 'ignored'] as const;
+export type StepKey = (typeof STEP_KEYS)[number];
+
+/** A step of a thread: its key, the name the server gives it, the colour it starts with, whether a reply can be written from it, and its icon (a glyph of the interface). */
 export interface Step {
-  key: string;
+  key: StepKey;
   label: string;
   color: 'purple' | 'green' | 'grey' | 'blue';
   replyable: boolean;
@@ -14,8 +17,8 @@ export interface Step {
 
 /** A move a member makes from one step to another, as its button says it (a translation key). */
 export interface Move {
-  from: string;
-  to: string;
+  from: StepKey;
+  to: StepKey;
   label: string;
 }
 
@@ -31,22 +34,25 @@ export const MOVES: Move[] = [
   { from: 'sort', to: 'todo', label: 'workflow.markToReply' },
   { from: 'sort', to: 'none', label: 'workflow.markSolved' },
   { from: 'sort', to: 'ignored', label: 'workflow.ignore' },
+  { from: 'todo', to: 'sent', label: 'workflow.markReplied' },
   { from: 'todo', to: 'none', label: 'workflow.markSolved' },
   { from: 'sent', to: 'todo', label: 'workflow.backToReply' },
   { from: 'sent', to: 'none', label: 'workflow.markSolved' },
   { from: 'none', to: 'todo', label: 'workflow.backToReply' },
-  { from: 'none', to: 'sent', label: 'workflow.backToReplied' },
   { from: 'ignored', to: 'sort', label: 'workflow.backToSort' },
 ];
 
-/** The key of the step a thread stands in when no rule says otherwise. */
-export const FIRST_STEP = STEPS[0]!.key;
+/** The step a thread starts in. */
+export const FIRST_STEP: StepKey = STEP_KEYS[0];
 
 /** Whether a key names a step of the workflow. */
-export const isStep = (key: unknown): boolean => STEPS.some((step) => step.key === key);
+export const isStep = (key: unknown): key is StepKey => STEP_KEYS.includes(key as StepKey);
+
+/** The step a key names. */
+export const stepOf = (key: StepKey): Step => STEPS.find((step) => step.key === key)!;
 
 /** Whether a reply can be written from a step. */
-export const replyableFrom = (key: unknown): boolean => STEPS.find((step) => step.key === key)?.replyable ?? false;
+export const replyableFrom = (key: unknown): boolean => isStep(key) && stepOf(key).replyable;
 
 /** The moves a step offers, in the order of the workflow. */
-export const movesFrom = (key: string): Move[] => MOVES.filter((move) => move.from === key);
+export const movesFrom = (key: StepKey): Move[] => MOVES.filter((move) => move.from === key);

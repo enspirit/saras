@@ -1,7 +1,8 @@
-// The mailbox of sample emails (world/mailbox), as the demo organisation is given it: through
-// the API, as its administrator would in the interface. The access to a mailbox is sealed with
+// The mailbox of sample emails (world/mailbox), as the demo organisation is given it, and a few of
+// its emails sorted: through the API, as its administrator would in the interface. The access to a mailbox is sealed with
 // the server's own APP_SECRET, so it is given to the server, not carried by a seed.
 import type { Call } from './api.ts';
+import { sortSome } from './sorting.ts';
 
 /** The mailbox of sample emails, as the server reaches it: a mail server of its own machine. */
 const MAILBOX = {
@@ -24,11 +25,12 @@ export async function emailsHeld(call: Call): Promise<number> {
   return Object.values(counts).reduce((sum, count) => sum + count, 0);
 }
 
-/** Connects the mailbox to the organisation of who is signed in, fetches it, and says how many emails the organisation then holds. */
+/** Connects the mailbox to the organisation of who is signed in, fetches it, sorts a few of its emails, and says how many emails the organisation then holds. */
 export async function connectMailbox(call: Call): Promise<number> {
   const connected = await call('POST', '/mailboxes/imap', MAILBOX);
   // As far back as the sample emails go.
   await call('PUT', `/mailboxes/${connected.id}/folder`, { folder: 'INBOX', days: 14, unreadOnly: false });
   await call('POST', `/mailboxes/${connected.id}/fetch`);
+  await sortSome(call);
   return emailsHeld(call);
 }

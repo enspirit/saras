@@ -38,4 +38,3 @@
 .reading-head__address, .reading-head__to, .reading-head__date { font-size: var(--text-sm); color: var(--color-text-muted); overflow-wrap: anywhere; }
 .reading-head__files { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .reading-head__date { white-space: nowrap; }
-.reading-head__triage { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-soft); }

@@ -13,9 +13,9 @@ DomPre:
 DomPost:
   # Where an email stands is not among its values: for `status` it reads as none. Of those ticked it is said
   # of each; of all of a view, that an email is as it was or has the value: each example says which.
-  - (x) each of them has this value for the attribute, as the member's, or none: >-
+  - (x) each of them has this value for the attribute, or none: >-
       let ticked = input.selection.ids,
-          wanted = if isBlank(input.value | '') then null else {value: input.value, source: 'user'},
+          wanted = if isBlank(input.value | '') then null else {value: input.value},
           now = fn(e ~> valueFor(e, input.key))
       in all(old.emails, b ~>
         let a = email(b.id)
@@ -47,11 +47,11 @@ examples:
     input: { key: "1001", selection: { ids: [1001, 1002, 1003] }, value: "1" }
     then: 200
     and:
-      - the three are High, as a member's: >-
+      - the three are High: >-
           output.changed == 3
-          && among(only(emailsTold, [1001, 1002, 1003]), valuedAs(emailsTold, '1001', {value: '1', source: 'user'}))
+          && among(only(emailsTold, [1001, 1002, 1003]), valuedAs(emailsTold, '1001', {value: '1'}))
       - no other email has a priority: count(valued(emailsTold, '1001')) == 3
-      - the first keeps the topic its rule gave: valueOf(1001, '1002').source == 'rule'
+      - the first keeps its topic: "valueOf(1001, '1002') == {value: '1'}"
       - the other members see it: seenBy.admin.emailsTold == emailsTold
 
   - when: one of the emails ticked does not exist, and one is ticked twice
@@ -68,16 +68,16 @@ examples:
     and:
       - the eight of them are ines's, and no other: >-
           output.changed == 8
-          && valuedAs(emailsTold, '1003', {value: '1002', source: 'user'}) == standing(emailsTold, 'none')
+          && valuedAs(emailsTold, '1003', {value: '1002'}) == standing(emailsTold, 'none')
 
   - when: no box is said
     given: test/base, as member
     input: { key: "1001", selection: { all: {} }, value: "3" }
     then: 200
     and:
-      - they are the eight emails to sort: >-
-          output.changed == 8
-          && valuedAs(emailsTold, '1001', {value: '3', source: 'user'}) == standing(emailsTold, 'sort')
+      - they are the seven emails to sort: >-
+          output.changed == 7
+          && valuedAs(emailsTold, '1001', {value: '3'}) == standing(emailsTold, 'sort')
 
   - when: a member gives a priority to all the emails of a shared board
     given: test/base, as member
@@ -86,7 +86,7 @@ examples:
     and:
       - they are the three emails whose topic is Billing: >-
           output.changed == 3
-          && valuedAs(emailsTold, '1001', {value: '1', source: 'user'}) == filter(emailsTold, e ~> valueFor(e, '1002').value == '1')
+          && valuedAs(emailsTold, '1001', {value: '1'}) == filter(emailsTold, e ~> valueFor(e, '1002').value == '1')
 
   - when: a member gives a priority to all the emails of every box that hold a word
     given: test/base, as member
@@ -95,7 +95,7 @@ examples:
     and:
       - those whose subject holds it, in any case, are among them: >-
           output.changed == count(valued(emailsTold, '1001'))
-          && among(filter(emailsTold, e ~> contains(lower(e.subject), 'invoice')), valuedAs(emailsTold, '1001', {value: '1', source: 'user'}))
+          && among(filter(emailsTold, e ~> contains(lower(e.subject), 'invoice')), valuedAs(emailsTold, '1001', {value: '1'}))
       - they are emails 1001 and 1018: >-
           sort(ids(valued(emailsTold, '1001'))) == [1001, 1018]
 
@@ -104,7 +104,7 @@ examples:
     input: { key: "1002", selection: { all: { box: all } }, value: null }
     then: 200
     and:
-      - six had one, by its rule: count(valued(old.emailsTold, '1002')) == 6
+      - six had one: count(valued(old.emailsTold, '1002')) == 6
       - none has one: count(valued(emailsTold, '1002')) == 0
       - "it says the twenty, those that had none among them": output.changed == 20
 
@@ -196,7 +196,7 @@ counterexamples:
     input: { key: "1001", selection: { ids: [1001] }, value: "4" }
     then: 400 attributes.valueUnknown
 
-  - when: a member says through it that emails need no reply
+  - when: a member says through it that emails are solved
     for: not "Stands in", unless the value is taken away
     given: test/base, as member
     input: { key: status, selection: { ids: [1001] }, value: none }

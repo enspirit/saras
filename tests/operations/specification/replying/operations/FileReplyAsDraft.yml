@@ -3,17 +3,17 @@ agent: Member
 entry: POST /api/emails/:id/file-as-draft
 description: >-
   A member files their reply in the Drafts folder of the mailbox, to finish
-  and send it from their mail client.
+  and send it from their mail client. Nothing moves: the thread stands where
+  it stood, and what the mail client sends joins it at a later fetch.
 input: ReplyGiven
 output: HandedOver
-# Where the email stands, and the record of the reply. What each mailbox, each box and each
-# board counts of the emails changes with them.
+# The record of the reply.
 
 DomPre:
   - (x) the email does not stand where a reply cannot be written, which the workflow says: >-
       !stands(input.id, 'none') && !stands(input.id, 'ignored')
 DomPost:
-  - (x) the email is replied, as a draft: stands(input.id, 'sent') && repliedAs(input.id, 'draft')
+  - (x) the email is replied, as a draft, and stands where it stood: repliedAs(input.id, 'draft') && stands(input.id, old.email(input.id).status)
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use its mailbox
@@ -32,9 +32,10 @@ ReqPost:
   - (x) a reply that started from no proposal is not edited
   - (+) nor is one that started from a proposal the email does not have
   - (+) the reason for the change is kept only if the proposal was edited
-  - (+) an email outside the thread of the reply is as it was; those of the thread change only where they stand, who decided it, and how they were replied: >-
-      let mine = map(filter(old.db.emails, t ~> t.id == input.id), t ~> t.thread_ref)
-      in among(filter(old.db.emails, e ~> !contains(mine, e.thread_ref)), db.emails)
+  - (x) of the email, only how it was replied changes
+  - (x) no email moves
+  - (+) no email is kept for a draft, and every other is as it was: >-
+      count(db.emails) == count(old.db.emails) && among(filter(old.db.emails, e ~> e.id != input.id), db.emails)
   - (x) another organisation is told nothing of it
 
 examples:
@@ -52,14 +53,11 @@ examples:
     input: { id: 1003, html: "<p>Bien reçu, nous regardons vos deux remarques.</p>", to: [olivier@renard-avocats.example], cc: [] }
     then: 200
     and:
-      - it was to sort: old.stands(1003, 'sort')
+      - it was to sort, and is still: old.stands(1003, 'sort') && stands(1003, 'sort')
       - it is told handed over, and not edited: output.ok && !output.wasEdited
-      - the boxes count it among the replied: >-
-          boxes == merge(old.boxes, {sort: old.boxes.sort - 1, sent: old.boxes.sent + 1})
+      - the boxes count what they counted: boxes == old.boxes && threadBoxes == old.threadBoxes
       - a colleague sees it replied as a draft: seenBy.admin.emailsTold == emailsTold
 
-  # Why the question and the payment are one thread: the question answers the payment by In-Reply-To alone, with no References, as many
-  # mail clients send a reply. Replying to the question therefore replies to the thread, and the payment is replied with it.
   - when: a member gives a reason for a change, and a proposal the email does not have
     given: test/base, as member
     input: { id: 1007, html: "<p>Nous regardons cela ce matin.</p>", to: [julien@morel-industrie.example], proposalId: 4242, changeReason: Plus court }
@@ -95,7 +93,7 @@ counterexamples:
     input: { id: 1003, html: "<p>Bien reçu.</p>", to: [olivier@renard-avocats.example, "olivier renard"], cc: [] }
     then: 400 reply.invalidAddress
 
-  - when: an administrator files a reply to an email a member said needs no reply, which answers the payment by In-Reply-To alone, the thread being Solved so no reply is written
+  - when: an administrator files a reply to an email of a thread that was solved, and no reply is written from Solved
     for: the email does not stand where a reply cannot be written, which the workflow says
     given: test/base, as coadmin
     input: { id: 1018, html: "<p>Line 3 bills the two extra days.</p>", to: [accounts@northwind.example], cc: [claire@northwind.example] }

@@ -15,7 +15,7 @@ import { BOARDS } from './boards.ts';
 import { EMAILS } from './emails.ts';
 import { MAILBOXES } from './mailboxes.ts';
 import { MEMBERS } from './members.ts';
-import { HEADERS, nonced, page } from './pages.ts';
+import { HEADERS } from './pages.ts';
 import { PROMPTS } from './prompts.ts';
 import { checkOf } from './inputs.ts';
 import type { Check } from './inputs.ts';
@@ -55,10 +55,7 @@ const jsonOnly: RequestHandler = (req, res, next) => {
 /** The interface's files. A company's brand folder takes precedence, file by file: what it lacks falls back to the default brand. */
 function serveInterface(app: Express, config: Config): void {
   if (config.brandDir) app.use('/brand', express.static(resolve(config.brandDir)));
-  // The two pages are told their nonce; every other file is served as it is.
-  app.get(['/', '/index.html'], page(PUBLIC_DIR, 'index.html'));
-  app.get('/styleguide.html', page(PUBLIC_DIR, 'styleguide.html'));
-  app.use(express.static(PUBLIC_DIR, { index: false }));
+  app.use(express.static(PUBLIC_DIR));
 }
 
 /** Who a route lets through, before it is handled. */
@@ -83,7 +80,6 @@ function serveApi(app: Express, http: Http): void {
 export function createApp(world: World, fetchImpl: Fetch = fetch): Express {
   const app = express();
   app.use(accessLog);
-  app.use(nonced);
   app.use(helmet(HEADERS));
   app.set('trust proxy', 1);
   serveInterface(app, world.config);

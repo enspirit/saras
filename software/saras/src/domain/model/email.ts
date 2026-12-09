@@ -3,7 +3,7 @@ import type { Address, Attachment, EmailStatus } from '../../../shared/email.ts'
 
 export type { Address, Attachment, EmailStatus } from '../../../shared/email.ts';
 
-/** The few headers sorting rules look at. */
+/** The few headers that tell automated mail. They are kept with the email; nothing reads them yet. */
 export interface MailHeaders {
   listUnsubscribe?: string;
   listId?: string;
@@ -34,36 +34,23 @@ export interface IncomingEmail {
   bodyHtml: string;
   attachments: Attachment[];
   headers: MailHeaders;
-  /** Already answered from the user's own mail client, when the provider can tell. */
-  answered: boolean;
 }
 
-/** Who decided where an email stands: 'rule', 'user', or 'none' for nobody ('ai' on an email the AI sorted, when it did). */
-export type TriageSource = string;
+/** What says which thread an email is in: what its provider and its headers give. */
+export type ThreadHeaders = Pick<IncomingEmail, 'providerId' | 'messageId' | 'threadId' | 'refs' | 'inReplyTo'>;
 
 /** An email once stored. */
-export interface Email extends Omit<IncomingEmail, 'headers' | 'answered' | 'inReplyTo'> {
+export interface Email extends Omit<IncomingEmail, 'headers' | 'inReplyTo'> {
   id: number;
   accountId: number;
   /** The folder it was fetched from. */
   folder: string;
+  /** Where its thread stands, and the thread itself. */
   status: EmailStatus;
-  triageSource: TriageSource | null;
-  triageReason: string;
+  thread: number;
+  /** Whether it was sent from the mailbox rather than received. */
+  sent: boolean;
 }
-
-/**
- * The thread an email is in, as a rule sees it: the key of the step it stands in ('' when it is new), whether a member replied since
- * its newest email, and how many emails it holds, the one judged included.
- */
-export interface ThreadSeen {
-  status: string;
-  replied: boolean;
-  messages: number;
-}
-
-/** A thread not kept yet: where an email that starts one stands before any rule says. */
-export const NEW_THREAD: ThreadSeen = { status: '', replied: false, messages: 1 };
 
 export interface EmailRow {
   id: number;
@@ -84,18 +71,16 @@ export interface EmailRow {
   body_text: string;
   body_html: string;
   attachments_json: string;
-  /** The thread the email belongs to: where it stands is the thread's (`threads`). */
+  /** Whether it was sent from the mailbox (by saras, or fetched from the folder the mailbox keeps what it sent in) rather than received. */
+  sent: boolean;
+  /** The thread the email belongs to. */
   thread_ref: number;
-  /** The thread's state, as the standing of the email shows it: how many emails it holds, and whether a member replied since its newest. */
-  thread_messages: number;
-  thread_replied: boolean;
+  /** Where its thread stands: not a column of `emails`, but of `threads`, which the queries of an email join (state/emails.ts). */
   status: EmailStatus;
-  triage_source: TriageSource | null;
-  triage_reason: string;
   suggested_prompt_id: number | null;
-  /** The values it has for the organisation's own attributes, by the key of each, and who decided each. */
+  /** The values it has for the organisation's own attributes, by the key of each. */
   attributes_json: string;
-  /** The few headers rules look at, as fetched; '{}' for an email fetched before they were kept. */
+  /** The few headers that tell automated mail, as fetched; '{}' for an email fetched before they were kept, or sent from saras. */
   headers_json: string;
   created_at: Date;
 }

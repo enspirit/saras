@@ -19,8 +19,6 @@ export interface KanbanColumnOptions {
   empty: string;
   /** Under the cards: the way to show more of them. */
   more?: Child;
-  /** Above the cards: a card dropped here that waits for a choice (a Slot). */
-  pending?: Child;
   drop?: KanbanDrop;
 }
 
@@ -45,10 +43,10 @@ function droppable(column: HTMLElement, drop: KanbanDrop): HTMLElement {
 }
 
 /** One step of handling a mail: its name, how many emails stand there, and their cards. */
-export function KanbanColumn({ title, count, cards, empty, more, pending, drop }: KanbanColumnOptions): HTMLElement {
+export function KanbanColumn({ title, count, cards, empty, more, drop }: KanbanColumnOptions): HTMLElement {
   const column = h('section', { class: 'kanban-column', 'aria-label': title },
     h('div', { class: 'kanban-column__head' }, Heading(3, title), h('span', { class: 'kanban-column__count' }, count)),
-    h('div', { class: 'kanban-column__cards' }, pending, cards.length ? cards : h('p', { class: 'kanban-column__empty' }, empty), more),
+    h('div', { class: 'kanban-column__cards' }, cards.length ? cards : h('p', { class: 'kanban-column__empty' }, empty), more),
   );
   return drop ? droppable(column, drop) : column;
 }

@@ -1,13 +1,5 @@
 // Pure: an email, from how it is kept to how operations see it.
-import type { ValueOfEmail } from '../../../../shared/attribute.ts';
-import type { Email, EmailRow, EmailStatus } from '../../model/email.ts';
-
-/** What saras keeps of a message, and how it is sorted, from its row. */
-const sortingOf = (row: EmailRow) => ({
-  status: row.status,
-  triageSource: row.triage_source,
-  triageReason: row.triage_reason,
-});
+import type { Email, EmailRow } from '../../model/email.ts';
 
 /** Who wrote, to whom, and whom to answer. */
 const correspondentsOf = (row: EmailRow) => ({
@@ -32,7 +24,9 @@ export const rowToEmail = (row: EmailRow): Email => ({
   bodyText: row.body_text,
   bodyHtml: row.body_html,
   attachments: JSON.parse(row.attachments_json),
-  ...sortingOf(row),
+  status: row.status,
+  thread: row.thread_ref,
+  sent: row.sent,
 });
 
 const MAX_STORED_BODY = 100_000;
@@ -46,14 +40,6 @@ const MAX_STORED_HTML = 500_000;
 export function htmlToKeep(html: string): string {
   const clean = html.replaceAll('\u0000', '');
   return clean.length > MAX_STORED_HTML ? '' : clean;
-}
-
-/** Where a fetched email first stands, who decided so ('rule', or 'none' for nobody) and why, and the other attributes the rules gave it. */
-export interface Standing {
-  status: EmailStatus;
-  source: string;
-  reason: string;
-  attributes: Record<string, ValueOfEmail>;
 }
 
 /** Whether an email is older than what the server keeps content for: its text is erased, and its files are no longer read from the mailbox either. */

@@ -89,6 +89,5 @@ export function gmailToEmail(msg: GmailMessage): IncomingEmail {
     bodyHtml: htmlOf(msg),
     attachments: attachmentsOf(msg.payload),
     headers: automationHeaders(header),
-    answered: false,
   };
 }

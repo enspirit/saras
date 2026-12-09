@@ -30,12 +30,15 @@ import { EmptyState } from '../ui/molecules/empty-state.ts';
 import { Actions } from '../ui/molecules/form.ts';
 import { MailboxView } from '../ui/organisms/mailbox.ts';
 
-/** A list of emails on screen: a box, or a board, as searched. A line may count the emails of its thread. */
+/** A line of a list: an email of a board, or a thread of a box, which counts its emails. */
+export type Line = Omit<EmailSummary, 'sent'> & { messages?: number };
+
+/** A list on screen: a box, or a board, as searched. */
 export interface EmailsShown {
   title: string;
   icon: IconName;
   view: View;
-  emails: (EmailSummary & { messages?: number })[];
+  emails: Line[];
   /** How many emails the view holds, unsearched: those of the box, or of the board. */
   total: number;
   /** The address of the list, as searched, and of one of its emails open beside it. */
@@ -57,7 +60,7 @@ export interface EmailsShown {
 }
 
 /** The values an email has for the organisation's own attributes, each as a small chip. */
-export const valuesOf = (e: EmailSummary): Child => session.attributes.filter((a) => !a.system).map((a) => chipFor(a, e.attributes[a.key]?.value, true));
+export const valuesOf = (e: Line): Child => session.attributes.filter((a) => !a.system).map((a) => chipFor(a, e.attributes[a.key]?.value, true));
 
 /** One email of the list: who and when, what about, and what to know first; the words searched marked. */
 const entryOf = (e: EmailsShown['emails'][number], shown: EmailsShown): EmailListEntry => ({
@@ -87,8 +90,8 @@ const countOf = (shown: EmailsShown): Child => (shown.view.search ? t('mailbox.f
 function redraw(shown: EmailsShown, places: ReturnType<typeof slots>, mailboxes: Mailbox[]): void {
   const listed: Listed = { view: shown.view, ids: shown.emails.map((e) => e.id), total: shown.view.search ? null : shown.total, redraw: () => redraw(shown, places, mailboxes) };
   const own = ticksOf(shown.view);
-  const tick = (e: EmailSummary, index: number) => ({ checked: own.all || own.ids.has(e.id), label: t('mailbox.selection.tick'), shown: anyTicked(shown.view), onToggle: (range: boolean) => toggle(listed, index, range) });
-  const line = (e: EmailSummary, index: number) => (shown.selectable === false ? EmailListItem(entryOf(e, shown)) : TickableEmailListItem(entryOf(e, shown), tick(e, index)));
+  const tick = (e: Line, index: number) => ({ checked: own.all || own.ids.has(e.id), label: t('mailbox.selection.tick'), shown: anyTicked(shown.view), onToggle: (range: boolean) => toggle(listed, index, range) });
+  const line = (e: Line, index: number) => (shown.selectable === false ? EmailListItem(entryOf(e, shown)) : TickableEmailListItem(entryOf(e, shown), tick(e, index)));
   places.count.show(countOf(shown));
   places.scope.show(searchScope(shown));
   places.bar.show(shown.selectable === false ? null : selectionBar(listed));

@@ -2,9 +2,9 @@ name: ReadEmail
 agent: Member
 entry: GET /api/emails/:id
 description: >-
-  Tells a member one email as its reader sees it: its content, why it was
-  sorted so, who a reply would go to, its latest proposal and its reply. Its
-  HTML is not part of the answer: ReadEmailAsWritten tells it.
+  Tells a member one email as its reader sees it: its content, where its thread
+  stands, who a reply would go to, its latest proposal and its reply. Its HTML
+  is not part of the answer: ReadEmailAsWritten tells it.
 input: EmailNamed
 output: EmailWithItsReply
 
@@ -15,10 +15,12 @@ ReqPost:
   - (x) the email is told as its box tells it, with its whole text: >-
       let line = old.email(input.id), told = output
       in told.id == line.id && told.fromName == line.fromName && told.fromAddr == line.fromAddr && told.subject == line.subject
-         && told.date == line.date && told.status == line.status && told.triageSource == line.triageSource
+         && told.date == line.date && told.status == line.status && told.sent == line.sent
          && told.mailbox == line.mailbox && told.shared == line.shared && told.attributes == line.attributes
          && startsWith(told.bodyText, line.snippet)
-  - ( ) why it was sorted so is told, with a code when the reason is one of the server's own
+  - (+) its thread is told, and it stands where its thread does: >-
+      let kept = withId(old.db.emails, input.id)
+      in output.thread == kept.thread_ref && output.status == kept.status && output.sent == kept.sent
   - (x) a reply would go to who asked to be replied to, else to who sent it: >-
       output.recipients == {to: [lower(if isBlank(output.replyTo) then output.fromAddr else output.replyTo)], cc: []}
   - (x) a reply to all goes to the same, with in copy every other correspondent but the mailbox itself: >-
@@ -40,16 +42,15 @@ ReqPost:
   - ( ) whether it can be shown as it was written, and whether its files can be opened, are told
 
 examples:
-  - when: a member reads an email whose thread a member set aside, with its question
+  - when: a member reads an email whose thread an administrator solved, with its question
     given: test/base, as member
     input: { id: 1001 }
     then: 200
     and:
       - its text is told: startsWith(output.bodyText, 'Good afternoon,') && endsWith(output.bodyText, 'Northwind Accounts')
       - who it was sent to is told: "output.to == [{name: '', address: 'me@corp.example'}] && output.cc == []"
-      - a member set its thread aside, and no reason is told: output.triageSource == 'user' && output.status == 'none' && output.triageReason == '' && output.triageReasonCode == null
-      - a rule gave it a topic, and said why: >-
-          fetch(output.attributes, '1002') == {value: '1', source: 'rule', reason: 'it speaks of an invoice'}
+      - its thread is solved, and it was received: output.status == 'none' && output.thread == 1001 && !output.sent
+      - an administrator gave it a topic: "fetch(output.attributes, '1002') == {value: '1'}"
       - no prompt names that topic, so none is suggested: output.suggestedPromptId == null
       - a reply would go to who sent it: "output.recipients == {to: ['accounts@northwind.example'], cc: []}"
       - it has no proposal and no reply: output.proposal == null && output.reply == null
@@ -66,17 +67,15 @@ examples:
       - its text is told whole, where its box tells the start: >-
           length(output.bodyText) > 160 && endsWith(output.bodyText, 'Claire Fontaine')
           && length(old.email(1020).snippet) == 160
-      - the verdict is told as a member's, who gave no reason: >-
-          output.status == 'ignored' && output.triageSource == 'user' && output.triageReason == '' && output.triageReasonCode == null
+      - it is told ignored: output.status == 'ignored'
 
-  - when: a member reads an email a rule set aside
+  - when: a member reads the question that joined the thread of the payment
     given: test/base, as member
-    input: { id: 1012 }
+    input: { id: 1018 }
     then: 200
     and:
-      - the rule's reason is told, with its code: >-
-          output.status == 'none' && output.triageSource == 'rule'
-          && output.triageReason == 'Automated message (Auto-Submitted).' && output.triageReasonCode == 'triage.autoSubmitted'
+      - it is of the same thread, and stands where the payment does: >-
+          output.thread == 1001 && output.status == old.email(1001).status
 
   - when: an administrator reads an email that has a file
     given: test/base, as admin
@@ -113,8 +112,8 @@ examples:
     input: { id: 1016 }
     then: 200
     and:
-      - the reply is told as a draft, with who filed it: >-
-          output.status == 'sent' && output.reply.mode == 'draft'
+      - the reply is told as a draft, with who filed it, and the email is still to sort: >-
+          output.status == 'sort' && output.reply.mode == 'draft'
           && output.reply.by == 'milo@atelier.example' && output.reply.byName == 'Milo Member'
           && output.reply.finalText == 'A reply still to finish.'
       - the prompt for its topic is suggested all the same: output.suggestedPromptId == 1002
@@ -124,4 +123,10 @@ counterexamples:
     for: the requester may use its mailbox
     given: test/base, as member
     input: { id: 9999 }
+    then: 404 emails.notFound
+
+  - when: somebody of another organisation names an email of this one
+    for: the requester may use its mailbox
+    given: test/base, as outsider
+    input: { id: 1001 }
     then: 404 emails.notFound

@@ -2,9 +2,11 @@ name: FetchMailbox
 agent: Software
 entry: POST /api/software/mailboxes/:id/fetch
 description: >-
-  The software brings in what arrived in the watched folder of a mailbox, each
-  email sorted by the organisation's rules; then, where the organisation writes
-  proposals at fetch, they are written (PrepareProposals). It does so of a
+  The software brings in what arrived in the watched folder of a mailbox: an
+  email joins the thread it answers, which stands where it stood, or starts
+  one, to sort; and the replies the mailbox sent join their thread, from its
+  Sent folder. Then, where the organisation writes proposals at fetch, they
+  are written (PrepareProposals). It does so of a
   mailbox that is to be fetched: one that watches a folder and has no last
   fetch, as choosing its folder leaves it, and giving saras access to it again.
   The server does it at once where it fetches on its own, which is where
@@ -13,7 +15,7 @@ description: >-
 input: MailboxNamed
 output: FetchResult
 # Emails arrive, and the mailbox is fetched. What each mailbox, each box and each board counts of
-# the emails changes with them. Where the organisation writes proposals at fetch, the fetch
+# the emails changes with them. No thread moves. Where the organisation writes proposals at fetch, the fetch
 # triggers PrepareProposals, within the call: what that one changes moves too.
 
 # The software is told nothing through the front door: what it does is seen by an administrator of
@@ -29,12 +31,13 @@ ReqPre:
   - (+) a mailbox of this number is kept: db.mailbox(input.id) != null
 ReqPost:
   - (+) no other email is kept, for anybody: count(db.emails) == count(old.db.emails) + output.fetched
-  - (x) each where the rules put it - to handle, unless one sets it aside, or its proposal was filed as a draft: >-
-      all(seenBy.admin.emailsTold, e ~> old.seenBy.admin.seesEmail(e.id)
-        || (e.status == 'sort' && e.triageSource == 'none')
-        || (e.status != 'todo' && e.status != 'sent' && e.triageSource == 'rule')
-        || e.replyMode == 'draft')
-  - (x) an email already kept is left as it is: among(old.seenBy.admin.emails, seenBy.admin.emails)
+  - (x) an email that arrived stands where its thread stood, to sort when it starts one: >-
+      all(seenBy.admin.emailsTold, e ~> old.seenBy.admin.seesEmail(e.id) || e.status == 'sort'
+        || any(old.seenBy.admin.emailsTold, k ~> k.status == e.status))
+  - (x) an email already kept is left as it is, but for a proposal filed as its draft: >-
+      all(old.seenBy.admin.emails, was ~> let now = seenBy.admin.email(was.id) in now == was || merge(now, {replyMode: was.replyMode}) == was)
+  - (x) no thread moves: all(old.seenBy.admin.emails, was ~> seenBy.admin.email(was.id).status == was.status)
+  - ( ) a reply the mailbox sent is kept once, in the thread it answers, and one that answers no email kept is not kept
   - (x) how many that leaves for later fetches is told: output.toCome >= 0
   - (x) what went wrong, fetching or preparing, is told and kept as the mailbox's last error: >-
       seenBy.admin.mailbox(input.id).lastError == output.error
@@ -62,6 +65,8 @@ examples:
           output.fetched == 20 && output.toCome == 0 && output.error == null
       - nothing was kept before: count(old.seenBy.admin.emailsTold) == 0
       - every member who may use the mailbox reads them: count(seenBy.member.emailsTold) == 20
+      - each is to sort, in a thread of its own or in the one it answers: >-
+          all(seenBy.admin.emailsTold, e ~> e.status == 'sort') && seenBy.admin.threadBoxes.sort == 18
       - nobody of another organisation does: count(seenBy.outsider.emailsTold) == 0
 
   - when: the software fetches a mailbox again, and nothing arrived since

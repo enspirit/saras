@@ -2,18 +2,24 @@ name: ReadThread
 agent: Member
 entry: GET /api/threads/:id
 description: >-
-  Tells a member the emails exchanged in one thread, the oldest first, each as
-  its box tells it. A thread the member may not see is not found.
+  Tells a member the emails exchanged in one thread, the oldest first: those
+  received and those the mailbox sent, each as a box would tell it. A thread
+  the member may not see is not found.
 input: EmailNamed
 output: EmailsOfThread
 
 ReqPre:
   - (x) the requester is signed in
+  - (+) a thread of a mailbox the requester may use: >-
+      any(db.emails, e ~> e.thread_ref == input.id && seesEmail(e.id))
 ReqPost:
   - (x) the emails are told the oldest first: >-
-      all(output, e ~> all(output, f ~> e.date <= f.date || f.date <= e.date))
-  - ( ) every email of the thread is told, and only those
-  - ( ) a thread the requester may not see is not found, as an email is
+      let dates = map(output, e ~> e.date) in dates == sort(dates)
+  - (x) each stands where the thread does: count(unique(map(output, e ~> e.status))) == 1
+  - (x) those received are told as their box tells them: >-
+      all(filter(output, e ~> !e.sent), e ~> old.email(e.id) == e)
+  - (+) every email of the thread is told, and only those: >-
+      sort(ids(output)) == sort(ids(filter(old.db.emails, e ~> e.thread_ref == input.id)))
 
 examples:
   - when: a member asks for the thread of the payment of an invoice
@@ -21,4 +27,29 @@ examples:
     input: { id: 1001 }
     then: 200
     and:
-      - at least one email is told: count(output) >= 1
+      - the payment, then the question that answered it: ids(output) == [1001, 1018]
+      - both were received: "!any(output, e ~> e.sent)"
+
+  - when: a member asks for a thread an administrator replied in
+    given: test/base, as member
+    input: { id: 1016 }
+    then: 200
+    and:
+      - the email, then the reply sent, which no box tells: >-
+          ids(output) == [1017, 1021] && !first(output).sent && at(output, 1).sent && !seesEmail(1021)
+      - the email tells that it was replied, and the reply who it is from: >-
+          first(output).replyMode == 'sent' && at(output, 1).fromAddr == 'me@corp.example'
+      - both stand in Replied, where the administrator put the thread: all(output, e ~> e.status == 'sent')
+
+counterexamples:
+  - when: no thread has this number
+    for: a thread of a mailbox the requester may use
+    given: test/base, as member
+    input: { id: 9999 }
+    then: 404 emails.notFound
+
+  - when: somebody of another organisation names a thread of this one
+    for: a thread of a mailbox the requester may use
+    given: test/base, as outsider
+    input: { id: 1001 }
+    then: 404 emails.notFound

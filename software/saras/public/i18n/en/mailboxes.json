@@ -36,7 +36,7 @@
   "step2": "Choose the folder",
   "step3": "Try it on a first email",
   "connectTitle": "Connect a mailbox",
-  "connectIntro": "The emails of one folder that you choose are fetched, and your replies are sent from the same address. Nothing else in the mailbox is read.",
+  "connectIntro": "The emails of one folder that you choose are fetched, and your replies are sent from the same address. Among what the mailbox sent, the replies to these emails are looked for, and only they are kept. Nothing else in the mailbox is read.",
   "whose": "Whose mailbox is it?",
   "mine": "Mine",
   "mineHint": "A personal mailbox. Only you see its emails; administrators have no access to it.",

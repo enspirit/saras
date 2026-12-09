@@ -1,5 +1,7 @@
 # 0009 — The prompt that suits an email follows from its attributes
 
+> **Partly superseded by [0043](0043-nothing-sorts-an-email-but-a-member.md)**: no attribute is decided by a rule any more; a member gives an email its values. The rest stands.
+
 ## Context
 
 A proposal is written with a prompt. The AI used to choose it: when it sorted, it was given the list of prompts and suggested one per email. An organisation that did not have the AI sort got no suggestion at all, and one that did paid tokens for a choice it could not see the reasons of.

@@ -1,12 +1,6 @@
 {
   "to": "À {to}",
   "toCc": "À {to} · Cc {cc}",
-  "triage": {
-    "ai": "Tri IA",
-    "rule": "Règle",
-    "user": "Vous",
-    "unknown": "Tri"
-  },
   "erased": "Contenu effacé (durée de conservation dépassée).",
   "asWritten": "Mise en forme",
   "asText": "Texte seul",

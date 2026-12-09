@@ -11,9 +11,9 @@ DomPre:
   - (x) an attribute of the organisation
 DomPost:
   # Where an email stands is not among its values: for `status` it reads as none.
-  - (x) the email has this value for the attribute, as the member's, or none: >-
+  - (x) the email has this value for the attribute, or none: >-
       let now = valueOf(input.id, input.key)
-      in output.ok && (if isBlank(input.value | '') then now == null else now == {value: input.value, source: 'user'})
+      in output.ok && (if isBlank(input.value | '') then now == null else now == {value: input.value})
 ReqPre:
   - (x) the requester is signed in
   - (+) the member may use the email's mailbox: >-
@@ -28,7 +28,7 @@ ReqPost:
       in (input.key == '1001' || valueFor(is, '1001') == valueFor(was, '1001'))
         && (input.key == '1002' || valueFor(is, '1002') == valueFor(was, '1002'))
         && (input.key == '1003' || valueFor(is, '1003') == valueFor(was, '1003'))
-  - ( ) a value set by hand is not overwritten by later sorting
+  - (x) it stands where it stood: stands(input.id, old.email(input.id).status)
 
 examples:
   - when: a member gives a priority to an email that had none
@@ -36,22 +36,20 @@ examples:
     input: { id: 1002, key: "1001", value: "1" }
     then: 200
     and:
-      - it is High, as a member's: "valueOf(1002, '1001') == {value: '1', source: 'user'}"
-      - the other members see it: "seenBy.admin.valueOf(1002, '1001') == {value: '1', source: 'user'}"
+      - it is High: "valueOf(1002, '1001') == {value: '1'}"
+      - the other members see it: "seenBy.admin.valueOf(1002, '1001') == {value: '1'}"
 
-  - when: a member corrects the topic a rule gave
+  - when: a member corrects the topic a colleague gave
     given: test/base, as member
     input: { id: 1001, key: "1002", value: "2" }
     then: 200
     and:
-      - it was Billing, by the rule, with its reason: >-
-          old.valueOf(1001, '1002') == {value: '1', source: 'rule', reason: 'it speaks of an invoice'}
-      - it is Sales, as the member's, and the reason is gone: >-
-          valueOf(1001, '1002') == {value: '2', source: 'user'}
+      - it was Billing: "old.valueOf(1001, '1002') == {value: '1'}"
+      - it is Sales: "valueOf(1001, '1002') == {value: '2'}"
       - the board Billing shows one email less: >-
           old.board(1001).count == 3 && board(1001).count == 2
 
-  - when: a member takes away the topic a rule gave
+  - when: an administrator takes away the topic of an email
     given: test/base, as admin
     input: { id: 1008, key: "1002", value: null }
     then: 200
@@ -79,7 +77,7 @@ examples:
     input: { id: 1005, key: "1003", value: "1003" }
     then: 200
     and:
-      - it is milo, by his number: "valueOf(1005, '1003') == {value: '1003', source: 'user'}"
+      - it is milo, by his number: "valueOf(1005, '1003') == {value: '1003'}"
 
   - when: a member gives a priority to an email already replied
     given: test/base, as member
@@ -138,7 +136,7 @@ counterexamples:
     input: { id: 1001, key: "1003", value: "1004" }
     then: 400 attributes.valueUnknown
 
-  - when: a member says through it that an email needs no reply
+  - when: a member says through it that an email is solved
     for: not "Stands in", unless the value is taken away
     given: test/base, as member
     input: { id: 1001, key: status, value: none }

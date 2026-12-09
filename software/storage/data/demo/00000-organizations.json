@@ -2,10 +2,9 @@
   {
     "id": 900001,
     "name": "Brightwater Consulting",
-    "skip_automated": true,
     "automation": "none",
     "openrouter_key_enc": null,
     "model": null,
-    "created_at": "2026-12-05 07:53:58 +0000"
+    "created_at": "2026-12-09 08:49:26 +0000"
   }
 ]

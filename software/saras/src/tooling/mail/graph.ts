@@ -1,16 +1,16 @@
 // Outlook / Microsoft 365 through Microsoft Graph (scopes Mail.ReadWrite + Mail.Send).
-import type { IncomingEmail } from '../../domain/model/email.ts';
-import type { MailFolder, MailProvider, ListQuery, NewEmails, Sender } from '../../domain/model/mailbox.ts';
+import type { MailFolder, MailProvider, ListQuery, NewEmails, Sender, SentAs } from '../../domain/model/mailbox.ts';
 import type { OutgoingReply } from '../../domain/model/reply.ts';
 import { failure } from '../errors.ts';
 import type { HostAccess } from './gmail.ts';
 import { graphToEmail, injectReplyHtml, toRecipients } from './graph/message.ts';
+import { SELECTED, listSent } from './graph/sent.ts';
 import type { GraphMessage } from './graph/message.ts';
 
 const API = 'https://graph.microsoft.com/v1.0';
 
 /** Calls the API. Resolves to null for the bodiless answers (202, 204). */
-type Api = <T>(path: string, init?: RequestInit, extraHeaders?: Record<string, string>) => Promise<T>;
+export type Api = <T>(path: string, init?: RequestInit, extraHeaders?: Record<string, string>) => Promise<T>;
 
 const apiWith = ({ getAccessToken, fetchImpl = fetch }: HostAccess): Api => async <T>(path: string, init: RequestInit = {}, extraHeaders: Record<string, string> = {}): Promise<T> => {
   const headers = { authorization: `Bearer ${await getAccessToken()}`, 'content-type': 'application/json', ...extraHeaders };
@@ -32,8 +32,6 @@ async function listFolders(api: Api): Promise<MailFolder[]> {
   return [{ id: 'inbox', name: inbox.displayName }, ...others.map((f) => ({ id: f.id, name: f.displayName }))];
 }
 
-const SELECTED = 'id,internetMessageId,conversationId,subject,from,replyTo,toRecipients,ccRecipients,receivedDateTime,body,internetMessageHeaders';
-
 /** Only the most recent messages are looked at, as many as the limit: older ones are not counted, and no later reading brings them. */
 async function listNew(api: Api, { folder, since, unreadOnly, limit, known }: ListQuery): Promise<NewEmails> {
   const params = new URLSearchParams({
@@ -47,17 +45,18 @@ async function listNew(api: Api, { folder, since, unreadOnly, limit, known }: Li
   return { emails: (page.value || []).filter((m) => !known.has(m.id)).map(graphToEmail), toCome: 0 };
 }
 
-/** createReply gives a draft already threaded and quoting the original; we only add our text. */
-async function createDraft(api: Api, { email, to, cc, html }: OutgoingReply): Promise<string> {
+/** createReply gives a draft already threaded and quoting the original; we only add our text. The draft has its own Message-ID, not ours. */
+async function createDraft(api: Api, { email, to, cc, html }: OutgoingReply): Promise<GraphMessage> {
   const draft = await api<GraphMessage>(`/me/messages/${email.providerId}/createReply`, { method: 'POST', body: '{}' });
   const body = { contentType: 'HTML', content: injectReplyHtml(draft.body?.content, html) };
   await api(`/me/messages/${draft.id}`, { method: 'PATCH', body: JSON.stringify({ toRecipients: toRecipients(to), ccRecipients: toRecipients(cc), body }) });
-  return draft.id;
+  return draft;
 }
 
-async function send(api: Api, reply: OutgoingReply): Promise<void> {
-  const draftId = await createDraft(api, reply);
-  await api(`/me/messages/${draftId}/send`, { method: 'POST', body: '{}' });
+async function send(api: Api, reply: OutgoingReply): Promise<SentAs> {
+  const draft = await createDraft(api, reply);
+  await api(`/me/messages/${draft.id}/send`, { method: 'POST', body: '{}' });
+  return { messageId: draft.internetMessageId || reply.messageId };
 }
 
 export function createGraphProvider(_account: Sender, access: HostAccess): MailProvider {
@@ -66,6 +65,7 @@ export function createGraphProvider(_account: Sender, access: HostAccess): MailP
     verify: async () => void (await api('/me?$select=id')),
     listFolders: () => listFolders(api),
     listNew: (query) => listNew(api, query),
+    listSent: (query) => listSent(api, query),
     saveDraft: async (reply) => void (await createDraft(api, reply)),
     send: (reply) => send(api, reply),
   };

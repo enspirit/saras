@@ -41,8 +41,5 @@
   "showKanban": "Afficher en kanban",
   "showList": "Afficher en liste",
   "showMore": "Afficher {count} de plus",
-  "columnEmpty": "Aucun email ici.",
-  "replyWith": "Répondre avec « {prompt} »",
-  "writeMyself": "L’écrire moi-même",
-  "howToReply": "Comment voulez-vous répondre ?"
+  "columnEmpty": "Aucun email ici."
 }

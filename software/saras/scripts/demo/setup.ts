@@ -1,35 +1,19 @@
 // What the demo organisation is given before anyone looks at it: an account, a few attributes
-// with their rules, and two boards. Everything goes through the API, as a person would do it
-// in the interface. Its mailbox is not part of it: scripts/demo-mailbox.ts connects it.
+// and two boards. Everything goes through the API, as a person would do it in the interface.
+// Its mailbox is not part of it: scripts/demo-mailbox.ts connects it, and sorts a few of its emails.
 import { DEMO_ACCOUNT, caller } from './api.ts';
 import type { Call } from './api.ts';
 
-const TOPIC_RULE = `let
-  words = lower(_.subject + ' ' + _.text)
-in
-  if contains(words, 'invoice') || contains(words, 'facture') then {value: 'Billing', reason: 'it speaks of an invoice'}
-  else if contains(words, 'quote') || contains(words, 'devis') || contains(words, 'pricing') then {value: 'Sales', reason: 'it asks for a quote or a price'}
-  else if contains(words, 'error') || contains(words, 'panne') then {value: 'Support', reason: 'it reports a problem'}
-  else if contains(words, 'rendez-vous') || contains(words, 'call') || contains(words, 'dates') then 'Planning'
-  else null`;
-
-const PRIORITY_RULE = `let
-  words = lower(_.subject + ' ' + _.text)
-in
-  if contains(words, 'today') || contains(words, 'priorité') || contains(words, 'before friday') then {value: 'High', reason: 'it gives a deadline'}
-  else null`;
-
 const TOPIC = {
-  name: 'Topic', kind: 'choice', decidedBy: 'elo', elo: TOPIC_RULE,
+  name: 'Topic', kind: 'choice',
   values: [{ label: 'Billing', color: 'orange' }, { label: 'Sales', color: 'blue' }, { label: 'Support', color: 'green' }, { label: 'Planning', color: 'purple' }],
 };
 
-/** The attributes, by their keys: a topic decided by a rule, who takes care of it set by hand, and a rule for the priority the organisation started with. */
+/** The attributes, by their keys: a topic and who takes care of it, beside the priority the organisation started with. */
 async function attributes(call: Call): Promise<{ topic: string; priority: string }> {
   const topic = await call('POST', '/attributes', TOPIC);
-  await call('POST', '/attributes', { name: 'Who', kind: 'member', decidedBy: 'nobody' });
+  await call('POST', '/attributes', { name: 'Who', kind: 'member' });
   const priority = (await call<{ key: string; name: string }[]>('GET', '/attributes')).find((attribute) => attribute.name === 'Priority')!;
-  await call('PUT', `/attributes/${priority.key}`, { ...priority, decidedBy: 'elo', elo: PRIORITY_RULE });
   return { topic: topic.key ?? '', priority: priority.key };
 }
 

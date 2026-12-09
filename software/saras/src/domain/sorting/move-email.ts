@@ -1,5 +1,5 @@
-// MoveEmail — a member moves an email to a step of the workflow, any step: the moves the interface names have operations of their own
-// (MarkNoReplyNeeded, IgnoreEmail, MoveBackToHandle, MoveBackToSort); this one is the rest, Replied among them.
+// MoveEmail — a member moves the thread of an email to a step of the workflow, any step, from any step: the one way a thread
+// changes where it stands, with BulkMoveEmail and "Send and mark as…" (SendReply).
 import { operation } from '../operation.ts';
 import type { Actor } from '../world.ts';
 import { correctSorting } from './correct-sorting.ts';

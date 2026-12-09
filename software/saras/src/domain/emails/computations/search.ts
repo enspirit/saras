@@ -1,10 +1,9 @@
 // Pure: what a member searches in a list of emails, as conditions on the emails table. Each word
 // must be found somewhere among who sent the email, its subject and its text, in any case.
-import { BOXES } from '../../../../shared/email.ts';
-import type { EmailStatus, View } from '../../../../shared/email.ts';
+import type { View } from '../../../../shared/email.ts';
 import { both, containing } from './conditions.ts';
 import type { Conditions } from './conditions.ts';
-import { statusesOf } from './boxes.ts';
+import { boxOf } from './boxes.ts';
 
 /** Longer than this, a search is cut: it is typed, not pasted from an email. */
 export const SEARCH_MAX = 200;
@@ -27,11 +26,8 @@ export function searchConditions(search: string, first: number): Conditions {
   };
 }
 
-/** Every status an email may have: what "every box" holds. */
-const EVERY_STATUS = Object.values(BOXES).flat() as EmailStatus[];
-
 /** The conditions of a box, or of every box, then of what is searched in it: their parameters numbered from $3. */
 export function boxConditions({ box, search }: Pick<View, 'box' | 'search'>): Conditions {
-  const own: Conditions = { sql: ['t.status = ANY($3)'], params: [box === 'all' ? EVERY_STATUS : statusesOf(box)] };
+  const own: Conditions = box === 'all' ? { sql: [], params: [] } : { sql: ['t.status = $3'], params: [boxOf(box)] };
   return both(own, searchConditions(search ?? '', 3 + own.params.length));
 }

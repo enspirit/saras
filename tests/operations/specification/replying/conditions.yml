@@ -21,20 +21,24 @@
 - description: the help asked for is one of the three
   formaldef: contains(['typos', 'style', 'prompt'], input.action)
 
-- description: of the email, only where it stands and how it was replied change
+- description: of the email, only how it was replied changes
   formaldef: >-
     let was = old.email(input.id),
         now = email(input.id)
-    in merge(now, {status: was.status, replyMode: was.replyMode}) == was
+    in merge(now, {replyMode: was.replyMode}) == was
+
+# Handing a reply over moves no thread: the email stands where it did, and so does every other.
+- description: no email moves
+  formaldef: >-
+    all(emails, e ~> e.status == old.email(e.id).status) && boxes == old.boxes
 
 # What a hand-over records: an email tells that it was replied, and how, and
 # the answer whether the proposal was edited. The rest is told by ReadEmail,
 # which is no route of the state: the relation shows it.
 - description: one reply is recorded for the email, and no other changes
   formaldef: >-
-    let received = e ~> lower(e.fromAddr) != lower(e.mailbox),
-        was = filter(replied(old.emails), received),
-        now = filter(replied(emails), received)
+    let was = replied(old.emails),
+        now = replied(emails)
     in email(input.id).replyMode != null
        && (old.email(input.id).replyMode == null && count(now) == count(was) + 1
            || old.email(input.id).replyMode != null && count(now) == count(was))

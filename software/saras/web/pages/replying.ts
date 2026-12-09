@@ -9,7 +9,7 @@ import type { ReplyToHandOver } from '../api/replying.ts';
 import { t } from '../i18n.ts';
 import { route } from '../navigation.ts';
 import { ActionButton } from './actions.ts';
-import { markableValues, nameOf } from './marks.ts';
+import { nameOf, steps } from './marks.ts';
 import { replyHelp } from './asking-the-ai.ts';
 import { replyToHandOver, showProposal, startReply, syncReply } from './reply-in-progress.ts';
 import type { ReplyInProgress } from './reply-in-progress.ts';
@@ -43,9 +43,9 @@ async function sendWith(reply: ReplyInProgress, done: Done, markAs?: string): Pr
 
 const sendButton = (reply: ReplyInProgress, done: Done): HTMLButtonElement => ActionButton(t('composer.send'), t('composer.sending'), () => sendWith(reply, done), { variant: 'primary', icon: 'send' });
 
-/** Send, then mark the thread as the member chooses: one of the values, other than replied. */
+/** Send, and put the thread in the step the member chooses. Sending alone leaves it where it stands. */
 const sendAndMarkMenu = (reply: ReplyInProgress, done: Done): HTMLElement =>
-  GroupedMenu('…', [{ title: t('composer.sendAndMark'), choices: markableValues().map((value) => ({ label: nameOf(value), onPick: () => void sendWith(reply, done, value.key) })) }], { size: 'medium' });
+  GroupedMenu('…', [{ title: t('composer.sendAndMark'), choices: steps().map((value) => ({ label: nameOf(value), onPick: () => void sendWith(reply, done, value.key) })) }], { size: 'medium' });
 
 /** FileReplyAsDraft: nothing is sent, the reply waits in the mailbox's drafts. */
 const fileAsDraftButton = (reply: ReplyInProgress, done: Done): HTMLButtonElement => ActionButton(t('composer.saveDraft'), t('composer.savingDraft'), async () => {

@@ -32,18 +32,16 @@ export interface ReplyRecord {
   edited: boolean;
   reason: string;
   mode: ReplyMode;
-  /** The email kept for a sent reply, when one was kept (decision 0042). */
-  sentAs?: number | null;
   to: string[];
   cc: string[];
 }
 
-/** Records the reply, in the transaction it is given. Where its thread stands then is the rule's to say (standsAfterReply). */
+/** Records the reply, in the transaction it is given. Where its thread stands is not touched. */
 export async function recordReply(tx: Sql, r: ReplyRecord): Promise<void> {
   await tx.run(
-    `INSERT INTO replies (email_id, user_id, prompt_id, ai_text, final_text, was_edited, change_reason, mode, to_json, cc_json, final_html, message_email_id)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
-    [r.emailId, r.memberId, r.promptId, r.proposedText, r.text, r.edited, r.reason, r.mode, JSON.stringify(r.to), JSON.stringify(r.cc), r.html, r.sentAs ?? null],
+    `INSERT INTO replies (email_id, user_id, prompt_id, ai_text, final_text, was_edited, change_reason, mode, to_json, cc_json, final_html)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+    [r.emailId, r.memberId, r.promptId, r.proposedText, r.text, r.edited, r.reason, r.mode, JSON.stringify(r.to), JSON.stringify(r.cc), r.html],
   );
 }
 

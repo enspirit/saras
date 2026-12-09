@@ -29,12 +29,12 @@
 # Held by emails.
 - name: emails
   description: >-
-    The emails of the mailboxes who looks may use, in every box. In the
-    database, what is kept of each: where it stands, whose verdict that is and
-    the reason, which no route tells.
+    The emails received in the mailboxes who looks may use, in every box. In
+    the database, what is kept of each, those sent from the mailbox too: where
+    its thread stands, and whether it was sent.
   item: email(id)
   web: GET /api/emails?box=all -> EmailsOfBox.emails
   db:
     # A view: where an email stands is its thread's, kept on `threads` (decision 0041).
     table: emails_standing
-    attributes: [status, {triage_source: triageSource}, triage_reason, {attributes_json: attributes}, {thread_ref: thread}]
+    attributes: [status, sent, {attributes_json: attributes}, {thread_ref: thread}]

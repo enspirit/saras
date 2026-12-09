@@ -5,11 +5,11 @@ description: |
   A team answers its email with the help of AI, without handing the AI the keys.
 
   Everything lives in an **organisation**, and nothing crosses from one to another. Its members
-  connect mailboxes, their own or shared, and watch one folder of each. Every email fetched is
-  to handle, unless a rule of the organisation, written in Elo and read by anyone, sets it aside:
-  no AI sorts the mail. A member writes the reply, in full or as notes, and may ask the AI to
-  check its typos, improve its style, or write it with a prompt an administrator prepared. Nothing
-  is sent without a member sending it.
+  connect mailboxes, their own or shared, and watch one folder of each. An email fetched starts a
+  thread, which is to sort, or joins the one it answers; a thread stands where a member puts it,
+  and nothing else moves it: no rule and no AI sorts the mail. A member writes the reply, in full
+  or as notes, and may ask the AI to check its typos, improve its style, or write it with a
+  prompt an administrator prepared. Nothing is sent without a member sending it.
 
   ## How it goes
 
@@ -17,10 +17,12 @@ description: |
     [connects a mailbox](#op-ConnectMailboxByServers) and
     [chooses the folder it watches](#op-ChooseWatchedFolder), which the software then [fetches](#op-FetchMailbox),
     [prepares the prompts](#op-EditPrompt) and [chooses when proposals are written](#op-ChooseWriting).
-  - **A fetch**: the emails that arrived are kept, each is [sorted by the rules](#op-FetchMailbox) of
-    the organisation's attributes, and, where the organisation chose it, a
-    [proposal is written](#op-PrepareProposals) for each email to handle, and filed in the
-    mailbox's drafts.
+  - **A fetch**: the emails that arrived are [kept](#op-FetchMailbox), each in the thread it
+    answers or in one of its own, to sort; the replies sent from the mailbox join their thread;
+    and, where the organisation chose it, a [proposal is written](#op-PrepareProposals) for each
+    thread a member put to reply, and filed in the mailbox's drafts.
+  - **Sorting**: a member [moves a thread](#op-MoveEmail), or [several at once](#op-BulkMoveEmail),
+    and [says what an email is](#op-SetEmailAttribute) for an attribute of the organisation.
   - **Answering**: a member [writes with a prompt](#op-WriteWithPrompt),
     [checks the typos](#op-CheckTypos) or [improves the style](#op-ImproveStyle), as often as
     they like, then [sends the reply](#op-SendReply) or [files it as a draft](#op-FileReplyAsDraft).
@@ -51,9 +53,9 @@ description: |
 
   ## What saras keeps
 
-  - **An organisation**: its name; when a proposal is written for an email to handle (on demand,
-    at fetch, or at fetch and filed in the mailbox's drafts); whether plainly automated mail is
-    set aside first; its AI, a model and a key of its own, the same for every member.
+  - **An organisation**: its name; when a proposal is written for an email to reply to (on demand,
+    at fetch, or at fetch and filed in the mailbox's drafts); its AI, a model and a key of its
+    own, the same for every member.
   - **Its members**: each an address, a name, a role, a password, a language, a signature, and,
     where one is required, a second factor and recovery codes. A **session** says that a browser
     is signed in as a member, until when; a **sign-in in progress** that a password was
@@ -64,13 +66,14 @@ description: |
   - **Mailboxes**: an address connected, once on the installation and in one organisation,
     personal or shared, who manages it, its sealed credentials, the one folder it watches, when
     it was last fetched and what went wrong.
-  - **Emails**: a message as saras keeps it, who sent it, its subject, its text, its HTML and the
-    names of its files; where it stands (to handle, no reply needed, ignored, replied), and who
-    sorted it and why. Its content is erased past retention.
+  - **Emails**: a message as saras keeps it, received or sent from the mailbox, who sent it, its
+    subject, its text, its HTML and the names of its files, and the **thread** it belongs to,
+    which stands in one step (to sort, to reply, replied, solved, ignored). Its content is
+    erased past retention.
   - **Proposals**, the texts the AI wrote for an email, and **replies**, what was handed to the
     mailbox: sent or filed as a draft, to whom, by whom, whether the proposal was edited and why.
   - **Prompts**, ways of replying; **attributes**, what the organisation wants to know of each
-    email, decided by nobody or by a rule, and the value of each email for each; **boards**,
+    email, and the value a member gave each email for each; **boards**,
     named views of emails, personal or shared, in the order each member gives them.
 
   What is being written in the reply area is the interface's, and lost on leaving the page; the
@@ -102,8 +105,7 @@ modules:
   - name: attributes
     description: >-
       The attributes of the organisation: what an email is sorted by, each a
-      choice a member makes or a rule decides, as an administrator defines
-      them.
+      choice a member makes, as an administrator defines them.
 
   - name: emails
     description: >-
@@ -124,8 +126,7 @@ modules:
   - name: sorting
     description: >-
       Sorting: what an email is given, where it stands and its value for an
-      attribute, as a member says it of one email or of several at once, and
-      as a rule decides it again.
+      attribute, as a member says it of one email or of several at once.
 
   - name: replying
     description: >-

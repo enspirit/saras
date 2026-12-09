@@ -1,9 +1,7 @@
 // One email of a thread as a box of its own. Folded, it is a row (when, who, what it starts with,
-// where it was sent from, a chevron). Unfolded, the row becomes its head (who wrote it, from which
+// a chevron). Unfolded, the row becomes its head (who wrote it, from which
 // address, when, to whom) and the email follows in the same box: one header, not two.
 import { Avatar } from '../atoms/avatar.ts';
-import { Badge } from '../atoms/badge.ts';
-import type { BadgeTone } from '../atoms/badge.ts';
 import { Icon } from '../atoms/icon.ts';
 import { cx, h } from '../dom.ts';
 import type { Child } from '../dom.ts';
@@ -12,10 +10,8 @@ export interface ThreadMessageRow {
   when: string;
   who: string;
   snippet: string;
-  /** Written by a member, so tinted and marked with an arrow. */
+  /** Sent by the mailbox, from saras or a mail client, so tinted and marked with an arrow. */
   sent: boolean;
-  /** Where it was sent from, as a tag: saras or the mailbox. */
-  origin?: { label: string; tone: BadgeTone };
   unfolded: boolean;
   onClick: () => void;
 }
@@ -30,12 +26,11 @@ export interface ThreadMessageHead {
 }
 
 /** The folded row of one email: a click unfolds it. */
-const RowOf = ({ when, who, snippet, sent, origin, unfolded, onClick }: ThreadMessageRow): HTMLElement =>
+const RowOf = ({ when, who, snippet, sent, unfolded, onClick }: ThreadMessageRow): HTMLElement =>
   h('button', { class: 'thread-message__row', type: 'button', 'aria-expanded': String(unfolded), onclick: onClick },
     h('span', { class: 'thread-message__when' }, when),
     h('span', { class: 'thread-message__who' }, sent && Icon('send', { size: 'small' }), who),
     h('span', { class: 'thread-message__snippet' }, snippet),
-    origin && Badge(origin.label, origin.tone),
     Icon('chevron-right', { size: 'small' }),
   );
 

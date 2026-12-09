@@ -1,5 +1,7 @@
 # 0014 — The priority is an attribute of the organisation; only where an email stands is pre-configured
 
+> **Partly superseded by [0043](0043-nothing-sorts-an-email-but-a-member.md)**: no attribute is decided by a rule any more; a member gives an email its values. The rest stands.
+
 ## Context
 
 Two attributes were pre-configured: **Stands in** and **Priority**. Their name and their values were fixed, "because the application relies on them".

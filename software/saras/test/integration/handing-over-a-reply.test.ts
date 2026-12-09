@@ -1,5 +1,6 @@
 // Replying, from the proposal to the mailbox: a prompt writes a proposal, the member edits
-// it and says why, and the reply is handed over, sent or filed as a draft. Once per email.
+// it and says why, and the reply is handed over, sent or filed as a draft. The thread stands
+// where it stood: handing a reply over moves nothing.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createClient, installTemplates, signUp } from '../support/client.ts';
@@ -26,7 +27,7 @@ interface EmailDetail {
 let stack: Stack;
 const me = createClient(() => stack.url);
 let prompts: PromptView[];
-/** Two of the emails to handle: the request for a quote, then the rescheduling. */
+/** Two of the emails to sort: the request for a quote, then the rescheduling. */
 let todo: { id: number }[];
 
 before(async () => {
@@ -35,9 +36,9 @@ before(async () => {
   await installTemplates(me);
   await connectInbox(me, stack.imapAccount);
   prompts = (await me('GET', '/prompts')).body;
-  const toHandle: { id: number; subject: string }[] = (await me('GET', '/emails?box=sort')).body.emails;
-  assert.equal(toHandle.length, 3);
-  todo = [/devis/, /rendez-vous/].map((subject) => toHandle.find((email) => subject.test(email.subject))!);
+  const toSort: { id: number; subject: string }[] = (await me('GET', '/emails?box=sort')).body.emails;
+  assert.equal(toSort.length, 4);
+  todo = [/devis/, /rendez-vous/].map((subject) => toSort.find((email) => subject.test(email.subject))!);
 });
 after(() => stack.stop());
 
@@ -92,11 +93,11 @@ test('the reply leaves from the mailbox, to the recipients chosen, as an answer 
   assert.match(body, /> Nous souhaitons equiper 20 personnes/);
 });
 
-test('a sent reply is filed in the Sent folder and kept with the email, edit and reason included', async () => {
+test('a sent reply is filed in the Sent folder and kept with the email, edit and reason included; the thread stands where it stood', async () => {
   assert.equal(stack.sentFolder().length, 1, 'a copy is filed in the Sent folder');
 
   const after = (await me('GET', `/emails/${todo[0]!.id}`)).body;
-  assert.equal(after.status, 'sent');
+  assert.equal(after.status, 'sort', 'replying moved nothing: only a member says a thread is replied');
   assert.equal(after.reply.wasEdited, true);
   assert.equal(after.reply.changeReason, 'Toujours donner le prix hors taxes');
 });
@@ -130,12 +131,12 @@ test('sending the proposal untouched is recorded as not edited, and the original
   assert.deepEqual(stack.inboxFlags().map((flags) => flags.includes('\\Answered')), [true, false, false, true]);
 });
 
-/** Moves an email that was set aside back to handle and has a proposal written for it; returns the email in full. */
+/** Puts another email to reply, as a member does, and has a proposal written for it; returns the email in full. */
 async function anotherEmailWithItsProposal(): Promise<EmailDetail> {
-  const [aside] = (await me('GET', '/emails?box=none')).body.emails;
-  assert.equal((await me('POST', `/emails/${aside.id}/status`, { status: 'todo' })).status, 200);
-  assert.equal((await me('POST', `/emails/${aside.id}/assist`, { action: 'prompt', promptId: prompts[0]!.id })).status, 201);
-  return (await me('GET', `/emails/${aside.id}`)).body;
+  const [another] = (await me('GET', '/emails?box=sort&search=Merci')).body.emails;
+  assert.equal((await me('POST', `/emails/${another.id}/status`, { status: 'todo' })).status, 200);
+  assert.equal((await me('POST', `/emails/${another.id}/assist`, { action: 'prompt', promptId: prompts[0]!.id })).status, 201);
+  return (await me('GET', `/emails/${another.id}`)).body;
 }
 
 let filed: EmailDetail;
@@ -151,6 +152,8 @@ test('saving as a draft files the reply in the mailbox without sending it', asyn
   });
   assert.deepEqual(saved.body, { ok: true, wasEdited: true });
   assert.equal(stack.outbox.length, sentBefore, 'nothing is sent');
+  const after = (await me('GET', `/emails/${filed.id}`)).body;
+  assert.deepEqual([after.status, after.reply.mode, after.reply.wasEdited], ['todo', 'draft', true], 'the reply is recorded, and the thread stays to reply');
 });
 
 test('the draft filed answers the email, to be finished in the mail client', () => {
@@ -162,10 +165,16 @@ test('the draft filed answers the email, to be finished in the mail client', () 
   assert.doesNotMatch(draft!.raw, /[^\r]\n/, 'CRLF line endings throughout');
 });
 
-test('a replied email takes a further reply, and each reply is recorded', async () => {
+test('an email replied to takes a further reply, and each reply is recorded; from a thread solved or ignored, none', async () => {
   const before = stack.outbox.length;
   const again = await me('POST', `/emails/${todo[0]!.id}/send`, { html: '<p>bis</p>', to: ['claire@client.example'] });
   assert.equal(again.status, 200);
   assert.equal(stack.outbox.length, before + 1);
-  assert.equal((await me('GET', `/emails/${todo[0]!.id}`)).body.status, 'sent');
+  assert.equal((await me('GET', `/emails/${todo[0]!.id}`)).body.status, 'sort');
+  assert.deepEqual(await stack.db.query(`SELECT count(*)::int AS n FROM replies WHERE email_id = $1 AND mode = 'sent'`, [todo[0]!.id]), [{ n: 2 }]);
+  for (const status of ['none', 'ignored']) {
+    await me('POST', `/emails/${todo[0]!.id}/status`, { status });
+    assert.equal((await me('POST', `/emails/${todo[0]!.id}/send`, { html: '<p>ter</p>', to: ['claire@client.example'] })).body.code, 'emails.notReplyable');
+  }
+  assert.equal(stack.outbox.length, before + 1, 'nothing more left');
 });

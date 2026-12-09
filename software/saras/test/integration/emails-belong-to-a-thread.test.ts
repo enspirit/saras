@@ -94,7 +94,6 @@ const fetched = (providerId: string, messageId: string, inReplyTo: string) => ({
   bodyHtml: '',
   attachments: [],
   headers: {},
-  answered: false,
 });
 
 /** A mailbox of an organisation, as the migrations leave a database: its id. */
@@ -113,15 +112,15 @@ test('a reply that names only the email it answers, by In-Reply-To, is in its th
   try {
     await migrate(db);
     const mailbox = await aMailbox(db);
-    const standing = { status: 'todo' as const, source: 'none', reason: '', attributes: {} };
     const root = fetched('INBOX:1', '<r@x>', '');
     const reply = fetched('INBOX:2', '<c@x>', '<r@x>');
     const replyToReply = fetched('INBOX:3', '<d@x>', '<c@x>');
-    for (const email of [root, reply, replyToReply]) await keepFetched(db, mailbox, 'INBOX', email, standing);
+    for (const email of [root, reply, replyToReply]) await keepFetched(db, mailbox, 'INBOX', email);
     const threads = await db.query<{ thread_ref: number }>(`SELECT thread_ref FROM emails ORDER BY provider_id`);
     assert.equal(threads.length, 3);
     assert.equal(new Set(threads.map((row) => row.thread_ref)).size, 1, 'the root, its reply and the reply to the reply are one thread');
     assert.equal((await db.one<{ in_reply_to: string }>(`SELECT in_reply_to FROM emails WHERE provider_id = 'INBOX:2'`))?.in_reply_to, '<r@x>');
+    assert.deepEqual(await db.query(`SELECT status FROM threads`), [{ status: 'sort' }], 'which started to sort, and stands there still');
   } finally {
     await drop();
   }

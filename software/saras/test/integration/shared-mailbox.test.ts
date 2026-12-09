@@ -55,17 +55,16 @@ test('a shared mailbox is there for every member, and managed by administrators 
   assert.equal((await alice('PUT', `/mailboxes/${sharedId}/folder`, { folder: 'INBOX' })).status, 200);
   assert.equal((await bruno('POST', `/mailboxes/${sharedId}/fetch`)).body.error, null, 'a member may fetch it');
 
-  const expected = ['Demande de devis pour 20 licences', 'Merci pour hier', 'Report de notre rendez-vous'];
+  const expected = ['Demande de devis pour 20 licences', 'Les 10 actus de la semaine', 'Merci pour hier', 'Report de notre rendez-vous'];
   assert.deepEqual(await subjects(alice), expected);
   assert.deepEqual(await subjects(bruno), expected);
   assert.deepEqual(await subjects(chloe), expected, 'including someone who joined before it was connected');
   const listed = (await bruno('GET', '/emails?box=sort')).body;
-  assert.deepEqual([listed.emails[0].mailbox, listed.emails[0].shared, listed.counts.sort], ['me@corp.example', true, 3]);
+  assert.deepEqual([listed.emails[0].mailbox, listed.emails[0].shared, listed.counts.sort], ['me@corp.example', true, 4]);
 });
 
 test('a member replies from the shared mailbox; everyone sees it done, and by whom', async () => {
-  const todo = (await bruno('GET', '/emails?box=sort')).body.emails;
-  quote = todo.find((e: { subject: string }) => e.subject.startsWith('Demande de devis'));
+  quote = (await bruno('GET', '/emails?box=sort')).body.emails.find((e: { subject: string }) => e.subject.startsWith('Demande de devis'));
   const [prompt] = (await bruno('GET', '/prompts')).body;
   const draft = (await bruno('POST', `/emails/${quote.id}/assist`, { action: 'prompt', promptId: prompt.id })).body;
   const sent = await bruno('POST', `/emails/${quote.id}/send`, {
@@ -73,14 +72,16 @@ test('a member replies from the shared mailbox; everyone sees it done, and by wh
     html: draft.html.replace('[À COMPLÉTER : montant]', '1200 euros'),
     to: ['claire@client.example'],
     changeReason: 'Bruno tutoie Claire',
+    markAs: 'sent',
   });
   assert.deepEqual(sent.body, { ok: true, wasEdited: true });
   assert.equal(stack.outbox[0]!.from, 'me@corp.example', 'sent in the name of the shared mailbox');
 
-  assert.equal((await subjects(chloe)).length, 2, 'it left everyone\'s list');
+  assert.equal((await subjects(chloe)).length, 3, 'marked replied as he sent it, it left everyone\'s list');
   const seenByChloe = (await chloe('GET', `/emails/${quote.id}`)).body;
   assert.deepEqual([seenByChloe.status, seenByChloe.reply.by, seenByChloe.shared], ['sent', 'bruno@acme.example', true]);
   assert.equal((await chloe('POST', `/emails/${quote.id}/send`, { html: '<p>bis</p>', to: ['claire@client.example'] })).status, 200, 'a colleague may answer it again: a replied email takes further replies');
+  assert.equal((await chloe('GET', `/emails/${quote.id}`)).body.status, 'sent', 'which leaves it where it stood');
 });
 
 test('a correction steers its author only; the administrators see them all', async () => {

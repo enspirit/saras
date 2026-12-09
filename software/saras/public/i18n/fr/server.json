@@ -99,15 +99,6 @@
     "failed": "Erreur OpenRouter ({status}). {detail}",
     "emptyAnswer": "Réponse vide du modèle."
   },
-  "triage": {
-    "unknownSender": "Expéditeur inconnu.",
-    "ownMessage": "Message envoyé par vous-même.",
-    "alreadyAnswered": "Déjà répondu depuis votre messagerie.",
-    "automatedAddress": "Adresse automatique (no-reply, notification…).",
-    "autoSubmitted": "Message automatique (Auto-Submitted).",
-    "newsletter": "Liste de diffusion ou newsletter.",
-    "bulk": "Envoi en masse."
-  },
   "organization": {
     "nameMismatch": "Ce n’est pas le nom de l’organisation.",
     "notFound": "Organisation introuvable.",
@@ -127,11 +118,7 @@
     "notFound": "Attribut introuvable.",
     "nameRequired": "Un attribut a besoin d’un nom.",
     "valuesRequired": "Un choix a besoin d’au moins deux valeurs.",
-    "ruleRequired": "Un attribut décidé par une règle a besoin de sa règle.",
-    "ruleInvalid": "La règle est illisible : {detail}",
     "systemFixed": "Le nom et les valeurs d’un attribut préconfiguré sont fixes.",
-    "valueUnknown": "Ce n’est pas une valeur de cet attribut.",
-    "deciderUnknown": "Façon de décider un attribut inconnue."
-  },
-  "triage.replied": "Répondu par un membre."
+    "valueUnknown": "Ce n’est pas une valeur de cet attribut."
+  }
 }

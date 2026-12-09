@@ -9,7 +9,7 @@ import { htmlToText, isEmailAddress } from '../../../tooling/text.ts';
 import type { EmailStatus } from '../../model/email.ts';
 import type { DraftRow } from '../../model/reply.ts';
 import { accept, refuse } from '../../refusal.ts';
-import { replyableFrom } from '../../../../shared/workflow.ts';
+import { isStep, replyableFrom } from '../../../../shared/workflow.ts';
 import type { Verdict } from '../../refusal.ts';
 
 /** A stored proposal as HTML. One made before proposals were rich text is plain text. */
@@ -21,19 +21,16 @@ export const hasSomethingWritten = (html: string): Verdict<true> => (isBlankHtml
 /** ReqPre of WriteWithPrompt: the content of the email is still kept. */
 export const contentIsKept = (bodyText: string): Verdict<true> => (bodyText ? accept(true) : refuse('gone', 'emails.contentErased'));
 
+/** Where a member may put a thread as they send a reply: a step of the workflow, or nowhere, when they say none. */
+export function mayMarkAs(markAs: unknown): Verdict<true> {
+  if (markAs === undefined || markAs === null || markAs === '') return accept(true);
+  return isStep(markAs) ? accept(true) : refuse('invalid', 'emails.invalidStatus');
+}
+
 /**
  * Whether a reply may be handed to the mailbox (SendReply, FileReplyAsDraft): each clause in
  * the order it is checked.
  */
-/**
- * What a reply may mark its thread as, besides where a reply puts it (replied): one of the values the organisation keeps. Nothing
- * when the member marks nothing. A value it does not keep is refused, as is replied, which the reply itself says.
- */
-export function mayMarkAs(markAs: unknown, kept: string[]): Verdict<true> {
-  if (markAs === undefined || markAs === null || markAs === '') return accept(true);
-  return kept.includes(String(markAs)) && markAs !== 'sent' ? accept(true) : refuse('invalid', 'emails.invalidStatus');
-}
-
 export function mayHandOver({ status, inFlight, html, to, cc }: { status: EmailStatus; inFlight: boolean; html: string; to: string[]; cc: string[] }): Verdict<true> {
   // ReqPre: the reply is not empty.
   if (isBlankHtml(html)) return refuse('invalid', 'reply.empty');
@@ -42,8 +39,7 @@ export function mayHandOver({ status, inFlight, html, to, cc }: { status: EmailS
   // ReqPre: every recipient is an address.
   const bad = [...to, ...cc].find((address) => !isEmailAddress(address));
   if (bad) return refuse('invalid', 'reply.invalidAddress', { address: bad });
-  // DomPre: the email is not replied yet, and no reply to it is on its way.
-  // A reply is written from a step that allows one: the workflow says which (decision 0041). One being handed over is not handed over again.
+  // DomPre: a reply is written from a step that allows one: the workflow says which (decision 0041). One being handed over is not handed over again.
   if (!replyableFrom(status)) return refuse('conflict', 'emails.notReplyable');
   if (inFlight) return refuse('conflict', 'emails.alreadyHandled');
   return accept(true);

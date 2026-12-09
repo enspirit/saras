@@ -12,14 +12,17 @@ backgrounds:
     description: >-
       Atelier Nord: `admin` (ada, 1001), `coadmin` (ines, 1002), `member` (milo,
       1003); the mailbox of the stack, shared (1001), its inbox fetched: emails
-      1001 to 1020, to handle but for 1004, 1006, 1009, 1012, 1015 and 1019,
-      which a rule set aside, 1020, which milo ignored, 1018, which ada said
-      needs no reply, 1017, which ada replied to, and 1016, which milo replied
-      to as a draft; attributes Priority (`1001`), Topic (`1002`, by a rule:
-      Billing for 1001, 1010 and 1018, Sales for 1008, 1016 and 1020), Who
+      1001 to 1020, in eighteen threads (1018 answers 1001, in thread 1001; 1014
+      answers 1016, in thread 1014), each where a member put it, or still to sort:
+      ada solved 1004, 1006, 1009, 1012, 1015 and 1019 in one go, then 1018, and
+      1001 with it; she put 1007, 1011 and 1013 to reply; milo ignored 1020; ada
+      replied to 1017 and marked it replied, her reply kept as the email 1021 of
+      its thread (1016); milo replied to 1016 as a draft, which moved nothing;
+      attributes Priority (`1001`), Topic (`1002`, which ada gave: Billing to
+      1001, 1010 and 1018, Sales to 1008, 1016 and 1020), Who
       (`1003`, a member); prompts 1001 and Quote (1002); boards Billing (1001,
       shared), From customers (1002, ada's), To follow (1003, milo's: what is to
-      handle); an invitation pending for nora (1003); a link to a new password
+      sort or to reply); an invitation pending for nora (1003); a link to a new password
       for milo. Bureau Sud: `outsider` (otto, 1004), alone; prompt 1003,
       attribute 1004, board Everything (1004).
 
@@ -38,10 +41,10 @@ backgrounds:
 
   - name: test/writes-at-fetch
     description: >-
-      The same as `test/unfetched`, Atelier Nord's mailbox not yet fetched, and
-      the organisation writes a proposal at fetch (`draft`), with a key of its
-      own: the test key of the stand-in of the language model (`world/llm`),
-      which answers for it.
+      The same as `test/base`, its emails fetched and three threads put to
+      reply, and the organisation writes a proposal at fetch (`draft`), with a
+      key of its own: the test key of the stand-in of the language model
+      (`world/llm`), which answers for it.
 
   - name: test/files-at-fetch
     description: >-

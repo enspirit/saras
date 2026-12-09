@@ -3,27 +3,20 @@ agent: Administrator
 entry: PUT /api/attributes/:key
 description: >-
   An administrator changes an attribute. Of the pre-configured one ("Stands in")
-  only how it is decided and the colours of its values change: its name and its
-  values are fixed, because the application relies on them.
+  only the colours of its values change: its name and its values are fixed,
+  because the application relies on them.
 input: AttributeChanged
 output: Attribute
 # "Stands in", which every organisation starts with, is kept as an attribute of its own once it
-# is changed; and whether automated mail is set aside first follows who decides it.
+# is changed.
 
 DomPre:
   - (x) an attribute of the organisation
 DomPost:
-  - (x) it is decided this way: >-
-      output.key == input.key
-      && attribute(output.key) == output
-      && output.decidedBy == (input.decidedBy | 'nobody')
-      && (output.elo == trim(input.elo | '') || (output.system && isBlank(input.elo | '')))
+  - (x) the attribute is as it is told: output.key == input.key && attribute(output.key) == output
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester is an administrator
-  - "(x) it is decided in a way we know: by a rule, or by nobody"
-  - (x) decided by a rule, it has one
-  - ( ) its rule is one Elo can read
   - (x) one of the organisation's own has a name: input.key == 'status' || !isBlank(input.name | '')
   - (x) one of the organisation's own that is a choice has at least two values: >-
       input.key == 'status' || input.kind == 'member'
@@ -36,62 +29,41 @@ ReqPost:
         && (output.kind == 'member' || labels(output.values) == labelsKept(input.values))
       )
   - (x) the pre-configured one has its values in the colours given, each at its place: >-
-      !output.system || all([0, 1, 2, 3], place ~>
+      !output.system || all([0, 1, 2, 3, 4], place ~>
         colourGiven(input.values, place) == null || at(output.values, place).color == colourGiven(input.values, place))
-  - '(x) "Stands in": whether its rule decides it is the organisation''s setting (automated mail set aside first)': >-
-      input.key != 'status' || myOrganization.skipAutomated == (output.decidedBy == 'elo')
   - (x) the pre-configured one keeps its name and its values, whatever is given: >-
       !output.system || (
         output.name == 'Stands in' && output.kind == 'choice'
         && keys(output.values) == keys(old.preconfigured.values) && labels(output.values) == labels(old.preconfigured.values)
       )
   - (x) the pre-configured one, given no colour for a value or none we know, keeps the one it has: >-
-      !output.system || all([0, 1, 2, 3], place ~>
+      !output.system || all([0, 1, 2, 3, 4], place ~>
         colourGiven(input.values, place) != null || at(output.values, place).color == at(old.preconfigured.values, place).color)
-  - '(x) "Stands in", given no rule, tells the automated-mail rule again': >-
-      !output.system || !isBlank(input.elo | '') || !isBlank(output.elo)
   - (x) the organisation has the same attributes, in the same order: keys(attributes) == keys(old.attributes)
-  - (x) emails already kept stay as they were sorted: emails == old.emails
-  - '(x) only "Stands in" changes what a member is told of their organisation': >-
-      input.key == 'status' || me == old.me
+  - (x) emails already kept stand where they stood, with the values they had: emails == old.emails
+  - (x) nothing changes of what a member is told of their organisation: me == old.me
 
 examples:
   - when: an administrator renames the priority and gives it other values
     given: test/base, as admin
-    input: { key: "1001", name: Urgency, kind: choice, values: [{ label: Now, color: red }, { label: Later, color: green }], decidedBy: nobody, elo: "" }
+    input: { key: "1001", name: Urgency, kind: choice, values: [{ label: Now, color: red }, { label: Later, color: green }] }
     then: 200
     and:
       - it is told as changed: >-
           output == {
-            key: '1001', name: 'Urgency', kind: 'choice', decidedBy: 'nobody', elo: '', system: false,
+            key: '1001', name: 'Urgency', kind: 'choice', system: false,
             values: [{key: '1', label: 'Now', color: 'red'}, {key: '2', label: 'Later', color: 'green'}]
           }
       - every member sees the change: seenBy.member.attribute(output.key) == output
       - Bureau Sud is told what it was: seenBy.outsider.attributes == old.seenBy.outsider.attributes
 
-  - when: an administrator gives the priority a rule
-    given: test/base, as coadmin
-    input:
-      key: "1001"
-      name: Priority
-      kind: choice
-      values: [{ label: High, color: red }, { label: Normal, color: grey }, { label: Low, color: blue }]
-      decidedBy: elo
-      elo: |-
-        if contains(lower(_.subject), 'urgent') then 'High' else null
-    then: 200
-    and:
-      - it is decided by this rule: output.decidedBy == 'elo' && output.elo == input.elo
-      - no email already kept is given a priority: count(valued(emailsTold, '1001')) == 0
-
-  - when: an administrator leaves the topic to nobody, and renames a value
+  - when: an administrator renames a value of the topic
     given: test/base, as admin
-    input: { key: "1002", name: Topic, kind: choice, values: [{ label: Invoices, color: orange }, { label: Sales, color: blue }], decidedBy: nobody, elo: "" }
+    input: { key: "1002", name: Topic, kind: choice, values: [{ label: Invoices, color: orange }, { label: Sales, color: blue }] }
     then: 200
     and:
-      - its rule is gone: output.decidedBy == 'nobody' && output.elo == ''
-      - the six emails its rule had decided keep their value, by its key: >-
-          count(filter(emailsTold, e ~> valueFor(e, '1002').source == 'rule')) == 6
+      - the value is told by its new name: labels(output.values) == ['Invoices', 'Sales']
+      - the six emails that had a topic keep it, by its key: count(valued(emailsTold, '1002')) == 6
 
   - when: an administrator makes Who a choice
     given: test/base, as admin
@@ -101,113 +73,59 @@ examples:
       - its values are those given, and no longer the members: >-
           output.kind == 'choice' && output.values == [{key: '1', label: 'Front', color: 'yellow'}, {key: '2', label: 'Back', color: 'purple'}]
 
-  - when: an administrator leaves "Stands in" to nobody
+  - when: an administrator gives colours to some of the values of "Stands in"
     given: test/base, as admin
-    input: { key: status, decidedBy: nobody }
+    input: { key: status, values: [{ color: red }, { color: pink }, {}, { color: blue }] }
     then: 200
     and:
-      - automated mail is no longer set aside first: old.me.organization.skipAutomated && !me.organization.skipAutomated
-      - every member is told so: "!seenBy.member.myOrganization.skipAutomated"
-      - its rule is still there to read: output.elo == old.preconfigured.elo
-      - its values keep their colours: output.values == old.preconfigured.values
-      - Bureau Sud keeps its own setting: >-
-          seenBy.outsider.myOrganization.skipAutomated
-          && seenBy.outsider.attributes == old.seenBy.outsider.attributes
-
-  - when: an administrator gives "Stands in" another rule, and colours to some of its values
-    given: test/base, as admin
-    input:
-      key: status
-      decidedBy: elo
-      elo: |-
-        if contains(lower(_.from.address), 'newsletter') then {value: 'ignored', reason: 'a newsletter'} else null
-      values: [{ color: red }, { color: pink }, {}, { color: blue }]
-    then: 200
-    and:
-      - it is decided by this rule: output.decidedBy == 'elo' && output.elo == input.elo && myOrganization.skipAutomated
       - "To sort is red, Solved is blue; To reply keeps its purple, since pink is no colour we know; Replied and Ignored keep theirs": >-
           map(output.values, v ~> v.color) == ['red', 'purple', 'green', 'blue', 'grey']
+      - every member sees them so: seenBy.member.preconfigured == output
+      - Bureau Sud keeps its own: seenBy.outsider.attributes == old.seenBy.outsider.attributes
 
   - when: an administrator gives "Stands in" another name, another kind and other values
     given: test/base, as admin
-    input: { key: status, name: Where, kind: member, values: [{ label: Open, color: yellow }, { label: Closed, color: yellow }], decidedBy: nobody }
+    input: { key: status, name: Where, kind: member, values: [{ label: Open, color: yellow }, { label: Closed, color: yellow }] }
     then: 200
     and:
       - only the colours given at the first two places are taken: >-
           map(output.values, v ~> v.color) == ['yellow', 'yellow', 'green', 'grey', 'grey']
 
-  - when: the administrator of Bureau Sud leaves its own "Stands in" to nobody
+  - when: the administrator of Bureau Sud gives a colour to its own "Stands in"
     given: test/base, as outsider
-    input: { key: status, decidedBy: nobody }
+    input: { key: status, values: [{ color: teal }] }
     then: 200
     and:
-      - Atelier Nord keeps its own setting: >-
-          seenBy.admin.myOrganization.skipAutomated
-          && seenBy.admin.attributes == old.seenBy.admin.attributes
+      - its To sort is teal: first(output.values).color == 'teal'
+      - Atelier Nord keeps its own: seenBy.admin.attributes == old.seenBy.admin.attributes
 
 counterexamples:
   - when: nobody has an attribute of this key
     for: an attribute of the organisation
     given: test/base, as admin
-    input: { key: "9999", name: Urgency, kind: choice, values: [{ label: Now, color: red }, { label: Later, color: green }], decidedBy: nobody }
+    input: { key: "9999", name: Urgency, kind: choice, values: [{ label: Now, color: red }, { label: Later, color: green }] }
     then: 404 attributes.notFound
 
   - when: the key is the one of Bureau Sud's priority
     for: an attribute of the organisation
     given: test/base, as admin
-    input: { key: "1004", name: Urgency, kind: choice, values: [{ label: Now, color: red }, { label: Later, color: green }], decidedBy: nobody }
+    input: { key: "1004", name: Urgency, kind: choice, values: [{ label: Now, color: red }, { label: Later, color: green }] }
     then: 404 attributes.notFound
 
   - when: the administrator of Bureau Sud names the topic of Atelier Nord
     for: an attribute of the organisation
     given: test/base, as outsider
-    input: { key: "1002", name: Taken, kind: choice, values: [{ label: Now, color: red }, { label: Later, color: green }], decidedBy: nobody }
+    input: { key: "1002", name: Taken, kind: choice, values: [{ label: Now, color: red }, { label: Later, color: green }] }
     then: 404 attributes.notFound
-
-  - when: the priority is left to the AI
-    for: "it is decided in a way we know: by a rule, or by nobody"
-    given: test/base, as admin
-    input: { key: "1001", name: Priority, kind: choice, values: [{ label: High, color: red }, { label: Low, color: blue }], decidedBy: ai }
-    then: 400 attributes.deciderUnknown
-
-  - when: '"Stands in" is left to the AI'
-    for: "it is decided in a way we know: by a rule, or by nobody"
-    given: test/base, as admin
-    input: { key: status, decidedBy: ai }
-    then: 400 attributes.deciderUnknown
-
-  - when: the priority is decided by a rule, and none is given
-    for: decided by a rule, it has one
-    given: test/base, as admin
-    input: { key: "1001", name: Priority, kind: choice, values: [{ label: High, color: red }, { label: Low, color: blue }], decidedBy: elo, elo: "" }
-    then: 400 attributes.ruleRequired
-
-  - when: '"Stands in" is decided by a rule, and none is given'
-    for: decided by a rule, it has one
-    given: test/base, as admin
-    input: { key: status, decidedBy: elo }
-    then: 400 attributes.ruleRequired
-
-  - when: the rule given to the priority names a field an email does not have
-    for: its rule is one Elo can read
-    given: test/base, as admin
-    input: { key: "1001", name: Priority, kind: choice, values: [{ label: High, color: red }, { label: Low, color: blue }], decidedBy: elo, elo: "if contains(_.subjet, 'x') then 'High' else null" }
-    then: 400 attributes.ruleInvalid
-
-  - when: the rule given to "Stands in" is not an expression of Elo
-    for: its rule is one Elo can read
-    given: test/base, as admin
-    input: { key: status, decidedBy: elo, elo: "if then" }
-    then: 400 attributes.ruleInvalid
 
   - when: the priority is given a blank name
     for: one of the organisation's own has a name
     given: test/base, as admin
-    input: { key: "1001", name: " ", kind: choice, values: [{ label: High, color: red }, { label: Low, color: blue }], decidedBy: nobody }
+    input: { key: "1001", name: " ", kind: choice, values: [{ label: High, color: red }, { label: Low, color: blue }] }
     then: 400 attributes.nameRequired
 
   - when: the priority is given one value
     for: one of the organisation's own that is a choice has at least two values
     given: test/base, as admin
-    input: { key: "1001", name: Priority, kind: choice, values: [{ label: High, color: red }], decidedBy: nobody }
+    input: { key: "1001", name: Priority, kind: choice, values: [{ label: High, color: red }] }
     then: 400 attributes.valuesRequired

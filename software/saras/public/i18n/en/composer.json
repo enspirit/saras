@@ -16,8 +16,6 @@
   "savingDraft": "Saving…",
   "saveDraftTitle": "Files the reply in the Drafts folder of your mailbox, without sending it",
   "draftSaved": "Draft filed in the mailbox {account}.",
-  "noReplyNeeded": "Mark solved",
-  "ignore": "Archive",
   "noAiTitle": "AI isn't set up yet.",
   "noAiText": "Once activated, it can check typos, improve your style, and write replies with your team's prompts.",
   "noAiAsk": "Ask your administrator.",

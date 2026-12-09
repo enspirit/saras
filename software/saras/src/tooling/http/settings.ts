@@ -5,7 +5,6 @@ import { run } from '../../domain/operation.ts';
 import { chooseLanguage } from '../../domain/settings/choose-language.ts';
 import { chooseWriting } from '../../domain/settings/choose-writing.ts';
 import { renameOrganization } from '../../domain/settings/rename-organization.ts';
-import { setAsideAutomatedFirst } from '../../domain/settings/set-aside-automated-first.ts';
 import { setOrganizationKey } from '../../domain/settings/set-organization-key.ts';
 import { setOrganizationModel } from '../../domain/settings/set-organization-model.ts';
 import { setOwnName } from '../../domain/settings/set-own-name.ts';
@@ -26,11 +25,10 @@ const ownSettings: Handle = async ({ world }, req, res) => {
 };
 
 const organizationSettings: Handle = async ({ world }, req, res) => {
-  const { name, writing, skipAutomated, model, openrouterKey } = req.body;
+  const { name, writing, model, openrouterKey } = req.body;
   const actor = actorOf(req);
   if (typeof name === 'string') await run(world, renameOrganization, actor, name);
   if (writing !== undefined) await run(world, chooseWriting, actor, writing);
-  if (typeof skipAutomated === 'boolean') await run(world, setAsideAutomatedFirst, actor, skipAutomated);
   if (typeof model === 'string') await run(world, setOrganizationModel, actor, model);
   if (typeof openrouterKey === 'string') await run(world, setOrganizationKey, actor, openrouterKey);
   done(res);

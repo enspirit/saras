@@ -1,6 +1,7 @@
 // State: the emails a member may see, as a list shows them and as it counts them.
 import type { EmailStatus, EmailSummary, View } from '../../../../shared/email.ts';
 import type { Sql } from '../../../tooling/db.ts';
+import { RECEIVED, received } from '../computations/conditions.ts';
 import type { Conditions } from '../computations/conditions.ts';
 import { boxConditions, wordsOf } from '../computations/search.ts';
 import { mayUse } from '../../mailboxes/state/mailboxes.ts';
@@ -17,8 +18,8 @@ const snippetOf = (n: number | null): string =>
 export async function emailSummaries(db: Sql, { member, organization }: Actor, { sql, params }: Conditions, around = '', oldestFirst = false): Promise<EmailSummary[]> {
   const emails = await db.query<Omit<EmailSummary, 'date' | 'attributes'> & { date: Date; attributesJson: string }>(
     `SELECT e.id, e.from_name AS "fromName", e.from_addr AS "fromAddr", e.subject, e.date, t.status,
-            t.triage_source AS "triageSource", ${snippetOf(around ? 3 + params.length : null)} AS snippet, a.email AS mailbox, a.shared, e.attributes_json AS "attributesJson",
-            (SELECT r.mode FROM replies r WHERE r.email_id = e.id OR r.message_email_id = e.id ORDER BY r.id DESC LIMIT 1) AS "replyMode"
+            e.sent, ${snippetOf(around ? 3 + params.length : null)} AS snippet, a.email AS mailbox, a.shared, e.attributes_json AS "attributesJson",
+            (SELECT r.mode FROM replies r WHERE r.email_id = e.id ORDER BY r.id DESC LIMIT 1) AS "replyMode"
      ${[SEEN_BY_MEMBER, ...sql].join(' AND ')}
      ORDER BY e.date ${oldestFirst ? 'ASC' : 'DESC'} LIMIT 200`,
     [organization.id, member.id, ...params, ...(around ? [around] : [])],
@@ -26,9 +27,9 @@ export async function emailSummaries(db: Sql, { member, organization }: Actor, {
   return emails.map(({ attributesJson, ...email }) => ({ ...email, date: email.date.toISOString(), attributes: JSON.parse(attributesJson) }));
 }
 
-/** The 200 most recent emails of a box, or of every box, as searched: their snippets around the first word searched. */
+/** The 200 most recent emails received of a box, or of every box, as searched: their snippets around the first word searched. */
 export const emailsOfBox = (db: Sql, actor: Actor, view: Pick<View, 'box' | 'search'>): Promise<EmailSummary[]> =>
-  emailSummaries(db, actor, boxConditions(view), wordsOf(view.search ?? '')[0]);
+  emailSummaries(db, actor, received(boxConditions(view)), wordsOf(view.search ?? '')[0]);
 
 /** A query naming the emails that meet these conditions among those the member may see: its $1 and $2 are the organisation and the member. */
 export const idsMeeting = ({ sql }: Conditions): string => `SELECT e.id ${[SEEN_BY_MEMBER, ...sql].join(' AND ')}`;
@@ -47,6 +48,6 @@ export async function countsMeeting(db: Sql, { member, organization }: Actor, ea
   return each.map((_, index) => counted?.[index] ?? 0);
 }
 
-/** How many of the emails a member may see stand in each status. */
+/** How many of the emails a member may see, and that were received, stand in each status. */
 export const countsPerStatus = (db: Sql, { member, organization }: Actor): Promise<{ status: EmailStatus; n: number }[]> =>
-  db.query(`SELECT t.status, count(*)::int AS n ${SEEN_BY_MEMBER} GROUP BY t.status`, [organization.id, member.id]);
+  db.query(`SELECT t.status, count(*)::int AS n ${SEEN_BY_MEMBER} AND ${RECEIVED} GROUP BY t.status`, [organization.id, member.id]);

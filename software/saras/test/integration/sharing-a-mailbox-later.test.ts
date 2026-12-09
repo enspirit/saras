@@ -42,7 +42,7 @@ test('an administrator shares a mailbox they connected as their own: every membe
   assert.equal((await alice('PUT', `/mailboxes/${mailbox}/shared`)).status, 200);
   const [seen] = (await bruno('GET', '/mailboxes')).body;
   assert.deepEqual([seen.id, seen.shared, seen.canManage, seen.folder], [mailbox, true, false, 'INBOX'], 'it watches the folder it watched');
-  assert.equal((await bruno('GET', '/emails?box=sort')).body.emails.length, 3, 'the emails fetched before it was shared are there');
+  assert.equal((await bruno('GET', '/emails?box=sort')).body.emails.length, 4, 'the emails fetched before it was shared are there');
 });
 
 test('once shared it is managed by the administrators, and sharing it again changes nothing', async () => {

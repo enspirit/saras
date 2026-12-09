@@ -14,7 +14,7 @@ test('a reply may be handed over when it has a text, a recipient, valid addresse
   const cases: [string, Partial<typeof reply>, string][] = [
     ['all clauses hold', {}, 'ok'],
     ['to sort', { status: 'sort' }, 'ok'],
-    ['set aside: no reply can be written from it', { status: 'none' }, 'conflict: emails.notReplyable'],
+    ['solved: no reply can be written from it', { status: 'none' }, 'conflict: emails.notReplyable'],
     ['ignored: no reply can be written from it', { status: 'ignored' }, 'conflict: emails.notReplyable'],
     ['ReqPre: not empty', { html: '<p> </p>' }, 'invalid: reply.empty'],
     ['ReqPre: a recipient', { to: [] }, 'invalid: reply.noRecipient'],

@@ -1,5 +1,5 @@
--- Atelier Nord writes a proposal for each email to handle when its mailbox is fetched, and keeps
--- no proposal filed in the mailbox (automation 'draft'). Its key is the test key of the stack's
+-- Atelier Nord, its emails fetched, writes a proposal for each thread a member put to reply when
+-- its mailbox is fetched, and keeps no proposal filed in the mailbox (automation 'draft'). Its key is the test key of the stack's
 -- stand-in for the language model (world/llm), sealed with the APP_SECRET of software/saras/env/test.env:
 -- it opens nothing else.
 UPDATE organizations

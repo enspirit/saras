@@ -82,7 +82,7 @@ examples:
     then: 200
     and:
       - the emails to sort and to reply are told, and no other: >-
-          output.board.count == 8 && count(output.emails) == 8
+          output.board.count == 10 && count(output.emails) == 10
           && all(output.emails, e ~> e.status == 'sort' || e.status == 'todo')
 
   - when: nothing was fetched yet

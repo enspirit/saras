@@ -12,12 +12,9 @@ import type { ReplyMode } from '../model/reply.ts';
 import { handOverRecord, mayHandOver, mayMarkAs } from './computations/replying.ts';
 import { replySubject } from './computations/reply.ts';
 import { newMessageId } from './new-message-id.ts';
-import { STATUS } from '../../../shared/attribute.ts';
-import { standsAfterReply } from '../sorting/stands-after-reply.ts';
-import { attributeOf } from '../attributes/state/attributes.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import type { Email } from '../model/email.ts';
-import type { MailProvider } from '../model/mailbox.ts';
+import type { MailProvider, SentAs } from '../model/mailbox.ts';
 import { emailFor, sortByMember } from '../emails/state/emails.ts';
 import { keepSent } from '../emails/state/sent-replies.ts';
 import type { OwnedEmailRow } from '../emails/state/emails.ts';
@@ -35,16 +32,18 @@ export interface ReplyRequest {
   proposalId: number;
   /** Why the member changed the proposal, in their words. */
   changeReason: string;
-  /** Where the thread is marked as standing once the reply is sent, the member's verdict; nothing when none is. */
+  /** The step the member puts the thread in as they send ("Send and mark as…"); nothing when they say none: the thread then stands where it stood. */
   markAs?: unknown;
 }
 
 type Reply = { email: Email; to: string[]; cc: string[]; html: string; language: string; messageId: string };
 
-/** Hands the reply to the mailbox: sent, or left in its drafts. A failure of the mailbox is told as such. */
-async function giveToMailbox(provider: MailProvider, reply: Reply, mode: ReplyMode): Promise<void> {
+/** Hands the reply to the mailbox: sent, or left in its drafts. What a sent one carries, when it is sent. A failure of the mailbox is told as such. */
+async function giveToMailbox(provider: MailProvider, reply: Reply, mode: ReplyMode): Promise<SentAs | null> {
   try {
-    await (mode === 'draft' ? provider.saveDraft(reply) : provider.send(reply));
+    if (mode === 'sent') return await provider.send(reply);
+    await provider.saveDraft(reply);
+    return null;
   } catch (e) {
     throw new Refusal('upstream', mode === 'draft' ? 'reply.draftFailed' : 'reply.sendFailed', { detail: errorMessage(e) });
   }
@@ -57,16 +56,15 @@ async function handOverAndRecord({ db, mail }: Untransacted, actor: Actor, row: 
     proposal: request.proposalId ? await proposalOf(tx, row.id, request.proposalId) : undefined,
     mailbox: await mailboxById(tx, row.account_id),
   }));
-  // The Message-ID is the reply's own: a sent reply is kept as an email that carries it, so the Sent folder gives it back as the same.
-  const messageId = newMessageId(mailbox.email);
-  await giveToMailbox(mail.providerFor(mailbox), { email: rowToEmail(row), to, cc, html, language: actor.member.language, messageId }, mode);
+  // The Message-ID is the reply's own: a sent reply is kept as an email that carries it, so the folder the mailbox keeps it in gives it back as the same.
+  const reply = { email: rowToEmail(row), to, cc, html, language: actor.member.language, messageId: newMessageId(mailbox.email) };
+  const sentAs = await giveToMailbox(mail.providerFor(mailbox), reply, mode);
   const record = handOverRecord(html, proposal, request.changeReason);
-  // The reply is recorded, and the thread marked as the member said, in one transaction: the mark comes after replied.
+  // The reply is recorded and, sent, kept as an email of its thread. The thread stands where it stood, unless the member said where to put it.
   await db.transaction(async (tx) => {
-    const sentAs = mode === 'sent' ? await keepSent(tx, { mailbox, row, to, cc, subject: replySubject(row.subject), text: htmlToText(html), html, messageId, sentAt: new Date() }) : null;
-    await recordReply(tx, { emailId: row.id, memberId: actor.member.id, mode, to, cc, html, sentAs, ...record });
-    await standsAfterReply(tx, actor.organization, row.id);
-    if (mode === 'sent' && request.markAs) await sortByMember(tx, row.id, String(request.markAs));
+    if (sentAs) await keepSent(tx, { mailbox, row, to, cc, subject: replySubject(row.subject), text: htmlToText(html), html, sentAs, sentAt: new Date() });
+    await recordReply(tx, { emailId: row.id, memberId: actor.member.id, mode, to, cc, html, ...record });
+    if (sentAs && request.markAs) await sortByMember(tx, row.id, String(request.markAs));
   });
   return { wasEdited: record.edited };
 }
@@ -74,8 +72,7 @@ async function handOverAndRecord({ db, mail }: Untransacted, actor: Actor, row: 
 /** What SendReply and FileReplyAsDraft have in common: all but what the mailbox is asked to do with the reply. */
 export async function handOver(world: Untransacted, actor: Actor, request: ReplyRequest, mode: ReplyMode): Promise<{ wasEdited: boolean }> {
   const html = writtenSoFar(request.html);
-  const kept = await world.db.transaction(async (tx) => (await attributeOf(tx, actor.organization, STATUS)).values.map((value) => value.key));
-  accepted(mayMarkAs(request.markAs, kept));
+  accepted(mayMarkAs(request.markAs));
   const email = (id: unknown): Promise<OwnedEmailRow> => world.db.transaction((tx) => emailFor(tx, actor, id));
   const asked = await email(request.emailId);
   // One hand-over at a time per email, whichever server is asked, so that a double click cannot send twice.

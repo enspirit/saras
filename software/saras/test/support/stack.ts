@@ -58,8 +58,10 @@ async function startApplication(config: Config, db: Db, postman: Postman): Promi
 
 type Mailbox = Awaited<ReturnType<typeof startMailbox>>;
 
-/** What tests look at in the mailbox after the fact. */
+/** What tests look at in the mailbox after the fact, and what arrives in it meanwhile. */
 const seenInMailbox = ({ imap }: Mailbox) => ({
+  /** A message arrives in a folder of the mailbox, as from another server or from a mail client. */
+  arrives: (folder: string, lines: string[]) => imap.appendMessage(folder, [], new Date(), lines.join('\r\n')),
   sentFolder: () => imap.getMailbox('Sent').messages,
   draftsFolder: () => imap.getMailbox('Drafts').messages,
   inboxFlags: () => imap.getMailbox('INBOX').messages.map((m) => m.flags),

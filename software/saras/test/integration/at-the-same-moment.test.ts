@@ -59,9 +59,9 @@ test('two visitors who sign up with one address: one account, and the other is t
   assert.equal((await stack.db.one<{ n: number }>(`SELECT count(*)::int AS n FROM users WHERE email = 'twice@once.example'`))!.n, 1);
 });
 
-test('two administrators who edit where an email stands: both are heard, and it is kept once', async () => {
+test('two administrators who give the steps a thread stands in their colours: both are heard, and they are kept once', async () => {
   const { alice, bruno, organization } = await twoAdministrators('standing');
-  const answers = await Promise.all([alice('PUT', '/attributes/status', { decidedBy: 'nobody' }), bruno('PUT', '/attributes/status', { decidedBy: 'nobody' })]);
+  const answers = await Promise.all([alice('PUT', '/attributes/status', { values: [{ color: 'red' }] }), bruno('PUT', '/attributes/status', { values: [{ color: 'teal' }] })]);
   assert.equal(done(answers), 2, JSON.stringify(answers.map((answer) => answer.body)));
   assert.equal((await stack.db.one<{ n: number }>(`SELECT count(*)::int AS n FROM attributes WHERE org_id = $1 AND key = 'status'`, [organization]))!.n, 1);
 });

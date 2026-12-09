@@ -34,8 +34,7 @@ examples:
       - she is Ada Admin, administrator of Atelier Nord: >-
           output.name == 'Ada Admin' && output.role == 'admin' && output.organization.name == 'Atelier Nord'
       - her language and her signature are told: output.language == 'en' && startsWith(output.signature, 'Kind regards,')
-      - the organisation writes on demand, and sets automated mail aside first: >-
-          output.organization.writing == 'none' && output.organization.skipAutomated
+      - the organisation writes on demand: output.organization.writing == 'none'
       - the organisation chose no model and has no key, the server's apply: >-
           output.organization.model == '' && !output.organization.hasKey
           && output.model == old.seenBy.outsider.modelInForce
@@ -52,7 +51,6 @@ examples:
           output.model == old.seenBy.admin.modelInForce && output.hasKey == old.seenBy.admin.keyInForce
       - he is told when the organisation writes, as an administrator is: >-
           output.organization.writing == old.seenBy.admin.myOrganization.writing
-          && output.organization.skipAutomated == old.seenBy.admin.myOrganization.skipAutomated
 
   - when: the only member of another organisation asks
     given: test/base, as outsider

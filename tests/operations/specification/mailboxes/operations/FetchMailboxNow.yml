@@ -3,7 +3,9 @@ agent: Member
 entry: POST /api/mailboxes/:id/fetch
 description: >-
   A member has saras bring in what arrived in the watched folder of a mailbox,
-  each email sorted by the organisation's rules, and waits for it. The software
+  and waits for it: an email joins the thread it answers, which stands where
+  it stood, or starts one, to sort; and the replies the mailbox sent join
+  their thread, from its Sent folder. The software
   does the same on its own, of a mailbox that is to be fetched (FetchMailbox)
   and of every mailbox on its clock (FetchEveryMailbox). Then, where the
   organisation writes proposals at fetch, they are written: PrepareProposals
@@ -11,8 +13,8 @@ description: >-
 input: MailboxNamed
 output: FetchResult
 # Emails arrive. What each mailbox, each box and each board counts of the emails changes with
-# them. Where the organisation writes proposals at fetch, the fetch triggers PrepareProposals,
-# within the call: what that one changes moves too.
+# them. No thread moves. Where the organisation writes proposals at fetch, the fetch triggers
+# PrepareProposals, within the call: what that one changes moves too.
 
 DomPre:
   - (x) the mailbox watches a folder: "!seesMailbox(input.id) || mailbox(input.id).folder != null"
@@ -24,13 +26,12 @@ ReqPre:
   - (x) the requester may use the mailbox
 ReqPost:
   - (+) no other email is kept, for anybody: count(db.emails) == count(old.db.emails) + output.fetched
-  - (x) each where the rules put it - to handle, unless one sets it aside, or its proposal was filed as a draft: >-
-      all(emailsTold, e ~> old.seesEmail(e.id)
-        || (e.status == 'sort' && e.triageSource == 'none')
-        || (e.status != 'todo' && e.status != 'sent' && e.triageSource == 'rule')
-        || (e.status == 'sent' && e.replyMode == null)
-        || e.replyMode == 'draft')
-  - (x) an email already kept is left as it is: among(old.emails, emails)
+  - (x) an email that arrived stands where its thread stood, to sort when it starts one: >-
+      all(emailsTold, e ~> old.seesEmail(e.id) || e.status == 'sort' || any(old.emailsTold, k ~> k.status == e.status))
+  - (x) an email already kept is left as it is, but for a proposal filed as its draft: >-
+      all(old.emails, was ~> let now = email(was.id) in now == was || merge(now, {replyMode: was.replyMode}) == was)
+  - (x) no thread moves: all(old.emails, was ~> email(was.id).status == was.status) && (output.fetched > 0 || threadBoxes == old.threadBoxes)
+  - ( ) a reply the mailbox sent is kept once, in the thread it answers, and one that answers no email kept is not kept
   - ( ) no further back than the days chosen for the mailbox, and only what is unread when the mailbox says so
   - ( ) no more at a time than the number the server is set up for, the most recent first
   - (x) how many that leaves for later fetches is told: output.toCome >= 0
@@ -60,6 +61,8 @@ examples:
           output.fetched == 20 && output.toCome == 0 && output.error == null
       - nothing was kept before: count(old.emailsTold) == 0
       - every member who may use the mailbox reads them: count(seenBy.admin.emailsTold) == 20
+      - each is to sort, the two that answer another in its thread: >-
+          boxes == {sort: 20, todo: 0, none: 0, sent: 0, ignored: 0} && threadBoxes == {sort: 18, todo: 0, none: 0, sent: 0, ignored: 0}
       - nobody of another organisation does: count(seenBy.outsider.emailsTold) == 0
 
   - when: an administrator has it fetched again, and nothing arrived since
@@ -77,22 +80,25 @@ examples:
     input: { id: 1001 }
     then: 200
     and:
-      - the twenty emails are brought in, and the fetch reports no error: output.fetched == 20 && output.error == null
-      - (+) the ten most recent emails to handle get a proposal, as the fetch triggers PrepareProposals: count(proposalsKept) == 10
+      - nothing arrived, and the fetch reports no error: output.fetched == 0 && output.error == null
+      - (+) the three emails a member put to reply get a proposal, as the fetch triggers PrepareProposals, and no other does: >-
+          sort(map(proposalsKept, d ~> d.email_id)) == [1007, 1011, 1013]
 
   - when: an administrator has a mailbox fetched, and the organisation files its proposals in the Drafts folder
     given: test/files-at-fetch, as admin
     input: { id: 1001 }
     then: 200
     and:
-      - (+) the ten proposals are filed, one reply each, and the other email of the thread of the payment is replied with its thread: count(repliesKept) == 10
+      - (+) the three proposals are filed, one reply each: count(repliesKept) == count(old.repliesKept) + 3
+      - the three are replied as drafts, and still to reply: >-
+          map(standing(emailsTold, 'todo'), e ~> [e.id, e.replyMode]) == [[1013, 'draft'], [1011, 'draft'], [1007, 'draft']]
 
   - when: a member has a mailbox fetched, and the model the organisation chose is refused by the stand-in
     given: test/refused-at-fetch, as member
     input: { id: 1001 }
     then: 200
     and:
-      - the emails are kept all the same: output.fetched == 20
+      - the emails are kept as they were: output.fetched == 0 && emails == old.emails
       - the fetch tells why no proposal was written, with the code of the refusal: output.error.code == 'llm.noZdrProvider'
       - the mailbox keeps that as its last error: mailbox(input.id).lastError == output.error
 

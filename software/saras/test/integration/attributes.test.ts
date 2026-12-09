@@ -1,11 +1,10 @@
-// Attributes: what an organisation wants to know of each email, decided by rules written in
-// Elo, or by hand.
+// Attributes: what an organisation wants to know of each email. Their values are given by
+// members, by hand: nothing decides one on its own.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { firstAttributes } from '../../src/domain/attributes/first-attributes.ts';
-import { STATUS_VALUES, attributeGiven, decidedFrom, inColorsKept, recolored } from '../../src/domain/attributes/computations/attributes.ts';
+import { STATUS_VALUES, attributeGiven, inColorsKept, recolored } from '../../src/domain/attributes/computations/attributes.ts';
 import type { Verdict } from '../../src/domain/refusal.ts';
-import { EloError, compileRule } from '../../src/tooling/elo.ts';
 import { createClient, join } from '../support/client.ts';
 import { connectInbox } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
@@ -13,29 +12,12 @@ import type { Stack } from '../support/stack.ts';
 
 const outcome = (verdict: Verdict<unknown>): string => (verdict.ok ? 'ok' : `${verdict.refusal.kind}: ${verdict.refusal.problem.code}`);
 
-test('a rule is an Elo expression on the email; it runs on plain data, and not for long', () => {
-  const rule = compileRule(`if contains(lower(_.subject), 'devis') then 'Sales' else null`);
-  assert.equal(rule.run({ subject: 'Demande de DEVIS' }), 'Sales');
-  assert.equal(rule.run({ subject: 'Merci' }), null);
-  assert.throws(() => compileRule('if 1 then'), EloError);
-  assert.throws(() => compileRule(`'x'`.padEnd(5000, ' ')), EloError, 'a rule has a length');
-  assert.equal(compileRule('_.a.b').run({}), null, 'what an email does not have is nothing, not a failure');
-});
-
-test('what a rule answers is taken as a value of the attribute, by key or by label, or as nothing', () => {
-  const values = [{ key: '1', label: 'Sales' }, { key: '2', label: 'Support' }];
-  assert.deepEqual(decidedFrom('support', values), { value: '2', reason: '' });
-  assert.deepEqual(decidedFrom({ value: '1', reason: 'a quote is asked' }, values), { value: '1', reason: 'a quote is asked' });
-  assert.deepEqual([decidedFrom(null, values), decidedFrom('Billing', values), decidedFrom(42, values)], [null, null, null]);
-});
-
-test('an attribute needs a name, and a choice two values; a rule decides it, or nobody: never the AI', () => {
+test('an attribute needs a name, and a choice two values; of a way of deciding it, nothing is kept', () => {
   assert.equal(outcome(attributeGiven({ name: '', values: ['a', 'b'] })), 'invalid: attributes.nameRequired');
   assert.equal(outcome(attributeGiven({ name: 'Topic', values: ['a', 'a', ' '] })), 'invalid: attributes.valuesRequired');
   assert.equal(outcome(attributeGiven({ name: 'Assignee', kind: 'member' })), 'ok');
-  const decider = (decidedBy: unknown) => { const given = attributeGiven({ name: 'Topic', values: ['a', 'b'], decidedBy }); return given.ok ? given.value.decidedBy : outcome(given); };
-  assert.deepEqual(['elo', 'nobody', undefined].map(decider), ['elo', 'nobody', 'nobody'], 'nobody, when no way of deciding is given');
-  assert.deepEqual(['ai', 'eloAi', 'magic', ''].map(decider), Array(4).fill('invalid: attributes.deciderUnknown'), 'a way of deciding that is not known is refused, not read as nobody');
+  const given = attributeGiven({ name: 'Topic', values: ['a', 'b'], decidedBy: 'elo', elo: 'null' });
+  assert.deepEqual(given.ok && given.value, { name: 'Topic', kind: 'choice', values: [{ label: 'a', color: 'grey' }, { label: 'b', color: 'grey' }] });
 });
 
 test('the values of the pre-configured attribute take the colours given at their places, and keep theirs where none we know is given', () => {
@@ -63,62 +45,70 @@ after(() => stack.stop());
 const client = () => createClient(() => stack.url);
 const alice = client(); // administrator
 const bruno = client(); // member
-const topicRule = `if contains(lower(_.subject), 'devis') then 'Sales' else if contains(lower(_.subject), 'rendez-vous') then 'Planning' else null`;
 let topic: string;
 let priority: string;
 
-test('an organisation starts with "Stands in", whose logic is there to read, and with a priority of its own, in its creator\'s language', async () => {
+interface Listed { id: number; subject: string; attributes: Record<string, { value: string }> }
+const toSort = async (as = alice): Promise<Listed[]> => (await as('GET', '/emails?box=sort')).body.emails;
+const about = async (subject: RegExp, as = alice): Promise<Listed> => (await toSort(as)).find((e) => subject.test(e.subject))!;
+
+test('an organisation starts with "Stands in", which is where a thread stands, and with a priority of its own, in its creator\'s language', async () => {
   assert.equal((await alice('POST', '/auth/signup', { email: 'alice@acme.example', password: 'un-bon-mot-de-passe', organization: 'Acme', language: 'fr-BE' })).status, 201);
   const [stands, own, ...others] = (await alice('GET', '/attributes')).body;
-  assert.deepEqual([stands.key, stands.system, stands.decidedBy, stands.values.map((v: { key: string }) => v.key)], ['status', true, 'elo', ['sort', 'todo', 'sent', 'none', 'ignored']]);
-  assert.match(stands.elo, /triage\.newsletter/, 'the automated-mail rule, written in Elo');
-  assert.deepEqual([own.name, own.system, own.kind, own.decidedBy, own.elo, others.length], ['Priorité', false, 'choice', 'nobody', '', 0]);
+  assert.deepEqual([stands.key, stands.system, stands.values.map((v: { key: string }) => v.key)], ['status', true, ['sort', 'todo', 'sent', 'none', 'ignored']]);
+  assert.deepEqual(Object.keys(stands).sort(), ['key', 'kind', 'name', 'system', 'values'], 'an attribute is what it is called and its values: nothing decides it');
+  assert.deepEqual([own.name, own.system, own.kind, others.length], ['Priorité', false, 'choice', 0]);
   assert.deepEqual(own.values, [{ key: '1', label: 'Haute', color: 'red' }, { key: '2', label: 'Normale', color: 'grey' }, { key: '3', label: 'Basse', color: 'blue' }]);
   assert.match(own.key, /^[0-9]+$/, 'named by its number, like any attribute the organisation makes');
   assert.deepEqual(['en', 'en-GB', 'de', 'fr'].map((language) => firstAttributes(language)[0]!.name), ['Priority', 'Priority', 'Priority', 'Priorité'], 'in English where we do not have the language');
   priority = own.key;
 });
 
-test('an administrator makes an attribute with its rule; a rule Elo cannot read is refused, and so is leaving it to the AI', async () => {
-  assert.equal((await alice('POST', '/attributes', { name: 'Topic', values: ['Sales', 'Planning'], decidedBy: 'ai' })).body.code, 'attributes.deciderUnknown');
-  assert.equal((await alice('POST', '/attributes', { name: 'Topic', values: ['Sales', 'Planning'], decidedBy: 'elo', elo: 'if then' })).body.code, 'attributes.ruleInvalid');
-  assert.equal((await alice('POST', '/attributes', { name: 'Topic', values: ['Sales', 'Planning'], decidedBy: 'elo' })).body.code, 'attributes.ruleRequired');
-  const made = await alice('POST', '/attributes', { name: 'Topic', values: ['Sales', 'Planning'], decidedBy: 'elo', elo: topicRule });
+test('an administrator makes an attribute with its values; one with no name, or a choice with a single value, is refused', async () => {
+  assert.equal((await alice('POST', '/attributes', { name: '', values: ['Sales', 'Planning'] })).body.code, 'attributes.nameRequired');
+  assert.equal((await alice('POST', '/attributes', { name: 'Topic', values: ['Sales'] })).body.code, 'attributes.valuesRequired');
+  const made = await alice('POST', '/attributes', { name: 'Topic', values: ['Sales', 'Planning'] });
   assert.equal(made.status, 201);
-  assert.deepEqual([made.body.name, made.body.system, made.body.values], ['Topic', false, [{ key: '1', label: 'Sales', color: 'grey' }, { key: '2', label: 'Planning', color: 'grey' }]]);
+  assert.deepEqual(made.body, { key: made.body.key, name: 'Topic', kind: 'choice', system: false, values: [{ key: '1', label: 'Sales', color: 'grey' }, { key: '2', label: 'Planning', color: 'grey' }] });
   topic = made.body.key;
 });
 
-test('emails fetched afterwards get its value from the rule; a board filters on it', async () => {
+test('emails fetched afterwards have no value for it until a member gives one, by hand; a board filters on it', async () => {
   await connectInbox(alice, stack.imapAccount);
-  const emails = (await alice('GET', '/emails?box=sort')).body.emails;
-  const valueOf = (subject: RegExp) => emails.find((e: { subject: string }) => subject.test(e.subject)).attributes[topic];
-  assert.deepEqual(valueOf(/devis/), { value: '1', source: 'rule' });
-  assert.deepEqual(valueOf(/rendez-vous/), { value: '2', source: 'rule' });
-  assert.equal(valueOf(/Merci/), undefined, 'the rule said nothing');
+  assert.ok((await toSort()).every((e) => e.attributes[topic] === undefined), 'nothing decides a value on its own');
+  const [quote, meeting] = [await about(/devis/), await about(/rendez-vous/)];
+  assert.equal((await alice('PUT', `/emails/${quote.id}/attributes/${topic}`, { value: '1' })).status, 200);
+  assert.equal((await alice('PUT', `/emails/${meeting.id}/attributes/${topic}`, { value: '2' })).status, 200);
+  assert.deepEqual([(await about(/devis/)).attributes[topic], (await about(/rendez-vous/)).attributes[topic]], [{ value: '1' }, { value: '2' }]);
+  assert.equal((await about(/Merci/)).attributes[topic], undefined, 'nobody said anything of this one');
   const board = await alice('POST', '/boards', { name: 'Sales', shared: false, filter: { attributes: { [topic]: ['1'] } } });
   assert.equal(board.body.count, 1);
 });
 
-test('whether its rule decides "Stands in" is the organisation\'s setting; its values cannot be changed, nor it deleted', async () => {
-  const skipsAutomated = async () => (await alice('GET', '/me')).body.organization.skipAutomated;
-  assert.equal((await alice('PUT', '/attributes/status', { decidedBy: 'nobody' })).body.decidedBy, 'nobody');
-  assert.equal(await skipsAutomated(), false);
-  const edited = await alice('PUT', '/attributes/status', { name: 'Renamed', values: ['x', 'y'], decidedBy: 'elo', elo: `if _.from.address == '' then 'none' else null` });
-  assert.deepEqual([edited.body.name, edited.body.values.length, edited.body.decidedBy], ['Stands in', 5, 'elo']);
-  assert.equal(await skipsAutomated(), true);
-  assert.equal((await alice('PUT', '/attributes/status', { decidedBy: 'eloAi', elo: 'null' })).body.code, 'attributes.deciderUnknown');
-  assert.equal(await skipsAutomated(), true, 'a way of deciding that is not known does not switch its rule off');
+test('a value given by hand is one of the attribute\'s; it is changed, and taken away; where a thread stands is not given this way', async () => {
+  const quote = await about(/devis/);
+  assert.equal((await alice('PUT', `/emails/${quote.id}/attributes/${topic}`, { value: '9' })).body.code, 'attributes.valueUnknown');
+  assert.equal((await alice('PUT', `/emails/${quote.id}/attributes/status`, { value: 'todo' })).body.code, 'attributes.valueUnknown');
+  assert.equal((await alice('PUT', `/emails/${quote.id}/attributes/0`, { value: '1' })).body.code, 'attributes.notFound');
+  assert.equal((await alice('PUT', `/emails/${quote.id}/attributes/${topic}`, { value: '2' })).status, 200);
+  assert.deepEqual((await about(/devis/)).attributes[topic], { value: '2' });
+  assert.equal((await alice('PUT', `/emails/${quote.id}/attributes/${topic}`, { value: null })).status, 200);
+  assert.equal((await about(/devis/)).attributes[topic], undefined);
+  assert.equal((await alice('PUT', `/emails/${quote.id}/attributes/${topic}`, { value: '1' })).status, 200);
+});
+
+test('the name and the values of "Stands in" cannot be changed, nor it deleted', async () => {
+  const edited = await alice('PUT', '/attributes/status', { name: 'Renamed', values: ['x', 'y'] });
+  assert.deepEqual([edited.status, edited.body.name, edited.body.values.map((v: { key: string }) => v.key)], [200, 'Stands in', ['sort', 'todo', 'sent', 'none', 'ignored']]);
   assert.equal((await alice('DELETE', '/attributes/status')).body.code, 'attributes.systemFixed');
 });
 
 test('the colours of "Stands in" are the organisation\'s: given with its values, kept until others are given', async () => {
   const colors = async () => (await alice('GET', '/attributes')).body[0].values.map((v: { color: string }) => v.color);
   assert.deepEqual(await colors(), ['blue', 'purple', 'green', 'grey', 'grey'], 'what they start with');
-  const { elo } = (await alice('GET', '/attributes')).body[0];
-  const edited = await alice('PUT', '/attributes/status', { decidedBy: 'elo', elo, values: [{ label: 'Renamed', color: 'blue' }, { color: 'pink' }, { color: 'yellow' }] });
-  assert.deepEqual(edited.body.values.slice(0, 3).map(({ key, label, color }: { key: string; label: string; color: string }) => ({ key, label, color })), [{ key: 'sort', label: 'To sort', color: 'blue' }, { key: 'todo', label: 'To reply', color: 'purple' }, { key: 'sent', label: 'Replied', color: 'yellow' }]);
-  assert.equal((await alice('PUT', '/attributes/status', { decidedBy: 'elo', elo })).status, 200, 'changing how it is decided, with no value given');
+  const edited = await alice('PUT', '/attributes/status', { values: [{ label: 'Renamed', color: 'blue' }, { color: 'pink' }, { color: 'yellow' }] });
+  assert.deepEqual(edited.body.values.slice(0, 3), [{ key: 'sort', label: 'To sort', color: 'blue' }, { key: 'todo', label: 'To reply', color: 'purple' }, { key: 'sent', label: 'Replied', color: 'yellow' }]);
+  assert.equal((await alice('PUT', '/attributes/status', {})).status, 200, 'with no value given, they are kept');
   assert.deepEqual(await colors(), ['blue', 'purple', 'yellow', 'grey', 'grey']);
 });
 
@@ -126,17 +116,18 @@ test('members read the attributes; only administrators change them', async () =>
   await join(alice, bruno, 'bruno@acme.example');
   assert.equal((await bruno('GET', '/attributes')).body.length, 3);
   assert.equal((await bruno('POST', '/attributes', { name: 'Mine', values: ['a', 'b'] })).status, 403);
+  assert.equal((await bruno('PUT', `/attributes/${topic}`, { name: 'Mine', values: ['a', 'b'] })).status, 403);
   assert.equal((await bruno('DELETE', `/attributes/${topic}`)).status, 403);
   assert.equal((await alice('DELETE', `/attributes/${topic}`)).status, 200);
   assert.equal((await alice('GET', '/attributes')).body.length, 2);
 });
 
-test('the priority an organisation starts with is its own: it is renamed, given other values and a rule, and deleted', async () => {
-  const edited = await alice('PUT', `/attributes/${priority}`, { name: 'Urgence', values: [{ label: 'Aujourd’hui', color: 'red' }, 'Plus tard'], decidedBy: 'elo', elo: `if contains(lower(_.subject), 'devis') then 'aujourd’hui' else null` });
+test('the priority an organisation starts with is its own: it is renamed, given other values, given to an email, and deleted', async () => {
+  const edited = await alice('PUT', `/attributes/${priority}`, { name: 'Urgence', values: [{ label: 'Aujourd’hui', color: 'red' }, 'Plus tard'] });
   assert.deepEqual([edited.status, edited.body.name, edited.body.system, edited.body.values], [200, 'Urgence', false, [{ key: '1', label: 'Aujourd’hui', color: 'red' }, { key: '2', label: 'Plus tard', color: 'grey' }]]);
-  assert.equal((await alice('POST', `/attributes/${priority}/sort-again`)).body.changed, 1);
   const [quote] = (await alice('GET', '/emails?box=sort&search=devis')).body.emails;
-  assert.deepEqual(quote.attributes[priority], { value: '1', source: 'rule' });
+  assert.equal((await alice('PUT', `/emails/${quote.id}/attributes/${priority}`, { value: '1' })).status, 200);
+  assert.deepEqual((await about(/devis/)).attributes[priority], { value: '1' });
   assert.equal((await alice('DELETE', `/attributes/${priority}`)).status, 200);
   assert.deepEqual((await alice('GET', '/attributes')).body.map((a: { key: string }) => a.key), ['status'], 'what is left is where an email stands');
 });

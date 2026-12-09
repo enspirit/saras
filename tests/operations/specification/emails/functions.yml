@@ -17,10 +17,19 @@
     draft.
   formaldef: filter(these, e ~> e.replyMode != null)
 
-- name: corrected(these, status)
-  description: These emails as a member's correction leaves them.
+- name: moved(these, status)
+  description: These emails as a member's move leaves them.
   formaldef: >-
-    map(these, e ~> merge(e, {status: status, triageSource: 'user'}))
+    map(these, e ~> merge(e, {status: status}))
+
+- name: threadOf(id)
+  description: >-
+    The emails who looks sees of the thread of the email of this number: those
+    received, the email itself among them. Which thread an email is of, the
+    database alone tells.
+  formaldef: >-
+    let thread = first(filter(db.emails, e ~> e.id == id)).thread_ref
+    in filter(emails, e ~> any(db.emails, k ~> k.id == e.id && k.thread_ref == thread))
 
 - name: statusOfBox(box)
   description: >-
@@ -44,17 +53,14 @@
 
 - name: standsIn(e)
   description: >-
-    Where an email stands, as the attribute `status` tells it: its box, `todo`,
-    `none`, `sent` or `ignored`, and who put it there, a `rule`, the `user` or
-    `nobody`.
-  formaldef: >-
-    {value: if e.status == 'todo' then 'todo' else if e.status == 'none' then 'none' else e.status,
-     source: if e.triageSource == 'rule' || e.triageSource == 'user' then e.triageSource else 'nobody'}
+    Where an email stands, as the attribute `status` tells it: its box, `sort`,
+    `todo`, `none`, `sent` or `ignored`.
+  formaldef: "{value: e.status}"
 
 - name: valueFor(e, key)
   description: >-
-    What an email has for the attribute of this key: a value and who decided it,
-    a `rule` or the `user`; nothing when it has none.
+    What an email has for the attribute of this key: a value a member gave it;
+    nothing when it has none.
   formaldef: fetch(e.attributes, [key])
 
 - name: valued(these, key)
@@ -65,7 +71,7 @@
 - name: valuedAs(these, key, what)
   description: >-
     Of any list of emails: those that have just this for the attribute of this
-    key, as in `{value: '1', source: 'user'}`.
+    key, as in `{value: '1'}`.
   formaldef: filter(these, e ~> valueFor(e, key) == what)
 
 # What another area reads of the emails, by name: as who looks is told them,
@@ -73,7 +79,7 @@
 
 - name: emailsTold
   description: >-
-    The emails of the mailboxes who looks may use, in every box.
+    The emails received in the mailboxes who looks may use, in every box.
   formaldef: emails
 
 - name: boxesTold
@@ -83,13 +89,13 @@
 - name: valueOf(id, key)
   description: >-
     What the email of this number has for the attribute of this key: its
-    value, and who gave it. Nothing, when it has none.
+    value. Nothing, when it has none.
   formaldef: valueFor(email(id), key)
 
 - name: emailsKept
   description: >-
-    What is kept of each email: where it stands, whose verdict that is, and
-    the reason.
+    What is kept of each email, received or sent from the mailbox: where its
+    thread stands, and whether it was sent.
   formaldef: db.emails
 
 - name: proposalsKept

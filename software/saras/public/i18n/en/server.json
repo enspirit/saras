@@ -99,15 +99,6 @@
     "failed": "OpenRouter error ({status}). {detail}",
     "emptyAnswer": "The model returned an empty answer."
   },
-  "triage": {
-    "unknownSender": "Unknown sender.",
-    "ownMessage": "Message sent by yourself.",
-    "alreadyAnswered": "Already answered from your mail client.",
-    "automatedAddress": "Automated address (no-reply, notification…).",
-    "autoSubmitted": "Automated message (Auto-Submitted).",
-    "newsletter": "Mailing list or newsletter.",
-    "bulk": "Bulk mail."
-  },
   "organization": {
     "nameMismatch": "This is not the name of the organisation.",
     "notFound": "Organisation not found.",
@@ -127,11 +118,7 @@
     "notFound": "Attribute not found.",
     "nameRequired": "An attribute needs a name.",
     "valuesRequired": "A choice needs at least two values.",
-    "ruleRequired": "An attribute decided by a rule needs its rule.",
-    "ruleInvalid": "The rule cannot be read: {detail}",
     "systemFixed": "The name and the values of a pre-configured attribute are fixed.",
-    "valueUnknown": "This is not a value of the attribute.",
-    "deciderUnknown": "Unknown way of deciding an attribute."
-  },
-  "triage.replied": "Replied by a member."
+    "valueUnknown": "This is not a value of the attribute."
+  }
 }

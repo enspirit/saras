@@ -8,12 +8,6 @@
 
 # Making and changing one
 
-- description: "it is decided in a way we know: by a rule, or by nobody"
-  formaldef: contains(['nobody', 'elo'], input.decidedBy | 'nobody')
-
-- description: decided by a rule, it has one
-  formaldef: input.decidedBy != 'elo' || !isBlank(input.elo | '')
-
 - description: the attributes are as they were
   formaldef: attributes == old.attributes
 

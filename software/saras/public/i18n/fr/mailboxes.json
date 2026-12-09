@@ -36,7 +36,7 @@
   "step2": "Choisir le dossier",
   "step3": "Essayer sur un email",
   "connectTitle": "Connecter une boîte",
-  "connectIntro": "Les emails du dossier que vous choisissez sont relevés, et vos réponses partent de la même adresse. Rien d’autre n’est lu dans la boîte.",
+  "connectIntro": "Les emails du dossier que vous choisissez sont relevés, et vos réponses partent de la même adresse. Dans ce que la boîte a envoyé, les réponses à ces emails sont cherchées, et elles seules sont gardées. Rien d’autre n’est lu dans la boîte.",
   "whose": "À qui est cette boîte ?",
   "mine": "À moi",
   "mineHint": "Une boîte personnelle. Vous seul voyez ses emails ; les administrateurs n’y ont pas accès.",

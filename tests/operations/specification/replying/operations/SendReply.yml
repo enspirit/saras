@@ -2,23 +2,26 @@ name: SendReply
 agent: Member
 entry: POST /api/emails/:id/send
 description: >-
-  A member sends their reply from the mailbox the email arrived in.
+  A member sends their reply from the mailbox the email arrived in. The reply
+  is kept as an email of the thread it answers. The thread stands where it
+  stood, unless the member sends and marks it, as any step of the workflow.
 input: ReplyGiven
 output: HandedOver
-# Where the email stands, and the record of the reply. What each mailbox, each box and each
-# board counts of the emails changes with them.
+# The record of the reply, and the reply itself, an email of the thread. Where the thread stands
+# only when the member marks it: what each box and each board counts changes then.
 
 DomPre:
   - (x) the email does not stand where a reply cannot be written, which the workflow says: >-
       !stands(input.id, 'none') && !stands(input.id, 'ignored')
 DomPost:
-  - (x) the email is replied, and its thread stands where the rule of "Stands in" says once the reply is recorded, or where the member marked it: >-
-      repliedAs(input.id, 'sent') && ((input.markAs == null && stands(input.id, 'sent')) || (input.markAs != null && stands(input.id, input.markAs)))
+  - (x) the email is replied: repliedAs(input.id, 'sent')
+  - (x) it stands where it stood, unless the member marks it, and then where they say: >-
+      stands(input.id, input.markAs | old.email(input.id).status)
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use its mailbox
-  - (x) what the thread is marked as is one of the organisation's values, other than replied, or nothing: >-
-      input.markAs == null || input.markAs == 'todo' || input.markAs == 'none' || input.markAs == 'ignored'
+  - (x) what the thread is marked as is a step of the workflow, or nothing: >-
+      input.markAs == null || contains(['sort', 'todo', 'sent', 'none', 'ignored'], input.markAs)
   - (x) the reply is not empty
   - (x) it has at least one recipient
   - (x) every recipient is an address
@@ -36,41 +39,55 @@ ReqPost:
   - (x) a reply that started from no proposal is not edited
   - (+) nor is one that started from a proposal the email does not have
   - (+) the reason for the change is kept only if the proposal was edited
-  - (+) an email outside the thread of the reply is as it was; those of the thread change only where they stand, who decided it, and how they were replied: >-
+  - (x) not marked, nothing moves: input.markAs != null || (all(emails, e ~> e.status == old.email(e.id).status) && boxes == old.boxes)
+  - (+) the reply sent is kept as one email more, sent from the mailbox, in the thread of the email it answers: >-
+      let made = filter(db.emails, e ~> !any(old.db.emails, o ~> o.id == e.id))
+      in count(made) == 1 && first(made).sent && first(made).thread_ref == withId(old.db.emails, input.id).thread_ref
+  - (+) an email outside the thread of the reply is as it was: >-
       let mine = map(filter(old.db.emails, t ~> t.id == input.id), t ~> t.thread_ref)
       in among(filter(old.db.emails, e ~> !contains(mine, e.thread_ref)), db.emails)
   - (x) another organisation is told nothing of it
 
 examples:
-  - when: a member sends a further reply to an email already replied
-    given: test/base, as member
-    input: { id: 1017, html: "<p>Once more, with the details.</p>", to: [idris@lakeside.example], cc: [] }
-    then: 200
-    and:
-      - it was replied: old.stands(1017, 'sent')
-      - it is replied still: stands(1017, 'sent') && repliedAs(1017, 'sent')
-      - the boxes count what they counted: threadBoxes == old.threadBoxes
-
-  # The thread is replied, then marked as the member says: a value of the organisation, never replied itself.
-  - when: a member sends a reply to an email to handle, and marks it ignored
-    given: test/base, as member
-    input: { id: 1002, html: "<p>Not for us, thank you.</p>", to: [sam@whitfield.example], cc: [], markAs: 'ignored' }
-    then: 200
-    and:
-      - it is replied, and marked as the member's verdict: repliedAs(1002, 'sent') && sorted(1002, 'ignored', 'user')
-      - the boxes count it where it stands: >-
-          threadBoxes == merge(old.threadBoxes, {sort: old.threadBoxes.sort - 1, ignored: old.threadBoxes.ignored + 1})
-
   - when: a member sends a reply to an email to sort
     given: test/base, as member
     input: { id: 1002, html: "<p>Yes, the 12th and 13th of March are free.</p>", to: [sam@whitfield.example], cc: [] }
     then: 200
     and:
-      - it was to sort: old.stands(1002, 'sort')
+      - it was to sort, and is still: old.stands(1002, 'sort') && stands(1002, 'sort')
       - it is told handed over, and not edited: output.ok && !output.wasEdited
+      - the boxes count what they counted: boxes == old.boxes && threadBoxes == old.threadBoxes
+      - a colleague sees it replied: seenBy.admin.repliedAs(1002, 'sent') && seenBy.admin.emailsTold == emailsTold
+      - (+) its thread holds the reply, the first thing the case makes: >-
+          let reply = withId(db.emails, 5001) in reply.sent && reply.thread_ref == 1002
+
+  - when: a member sends a reply to an email to sort, and marks it replied
+    given: test/base, as member
+    input: { id: 1002, html: "<p>Yes, the 12th and 13th of March are free.</p>", to: [sam@whitfield.example], cc: [], markAs: 'sent' }
+    then: 200
+    and:
+      - it is replied, and stands in Replied: repliedAs(1002, 'sent') && stands(1002, 'sent')
       - the boxes count it where it stands: >-
           threadBoxes == merge(old.threadBoxes, {sort: old.threadBoxes.sort - 1, sent: old.threadBoxes.sent + 1})
-      - a colleague sees it replied: seenBy.admin.emailsTold == emailsTold
+
+  - when: a member sends a reply to an email to sort, and marks it ignored
+    given: test/base, as member
+    input: { id: 1002, html: "<p>Not for us, thank you.</p>", to: [sam@whitfield.example], cc: [], markAs: 'ignored' }
+    then: 200
+    and:
+      - it is replied, and ignored: repliedAs(1002, 'sent') && stands(1002, 'ignored')
+      - the boxes count it where it stands: >-
+          threadBoxes == merge(old.threadBoxes, {sort: old.threadBoxes.sort - 1, ignored: old.threadBoxes.ignored + 1})
+
+  - when: a member sends a further reply to an email already replied
+    given: test/base, as member
+    input: { id: 1017, html: "<p>Once more, with the details.</p>", to: [idris@lakeside.example], cc: [] }
+    then: 200
+    and:
+      - it was replied, and marked so: old.stands(1017, 'sent')
+      - it stands there still: stands(1017, 'sent') && repliedAs(1017, 'sent')
+      - the boxes count what they counted: threadBoxes == old.threadBoxes
+      - (+) its thread holds both replies: count(filter(db.emails, e ~> e.thread_ref == 1016 && e.sent)) == 2
 
   - when: a member gives a reason for a change, and a proposal the email does not have
     given: test/base, as member
@@ -125,19 +142,19 @@ counterexamples:
     input: { id: 1002, html: "<p>Yes.</p>", to: [sam@whitfield.example], cc: [sam@whitfield] }
     then: 400 reply.invalidAddress
 
-  - when: a member sends a reply, and marks it replied, which the reply already is
-    for: what the thread is marked as is one of the organisation's values, other than replied, or nothing
+  - when: a member sends a reply, and marks it as a step the workflow does not have
+    for: what the thread is marked as is a step of the workflow, or nothing
     given: test/base, as member
-    input: { id: 1002, html: "<p>Thank you.</p>", to: [sam@whitfield.example], cc: [], markAs: 'sent' }
+    input: { id: 1002, html: "<p>Thank you.</p>", to: [sam@whitfield.example], cc: [], markAs: 'archived' }
     then: 400 emails.invalidStatus
 
-  - when: an administrator sends a reply to an email a rule had set aside, which is Solved, so no reply is written from it
+  - when: an administrator sends a reply to an email she solved, and no reply is written from Solved
     for: the email does not stand where a reply cannot be written, which the workflow says
     given: test/base, as admin
     input: { id: 1012, html: "<p>Bon retour !</p>", to: [paul@girard.example], cc: [bureau@girard.example] }
     then: 409 emails.notReplyable
 
-  - when: an administrator sends a reply to an email a member ignored, which is Ignored, so no reply is written from it
+  - when: an administrator sends a reply to an email a member ignored, and no reply is written from Ignored
     for: the email does not stand where a reply cannot be written, which the workflow says
     given: test/base, as coadmin
     input: { id: 1020, html: "<p>Here is the signed quote.</p>", to: [claire@northwind.example] }

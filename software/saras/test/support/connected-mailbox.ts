@@ -22,3 +22,13 @@ export async function connectInbox(as: ApiClient, credentials: Stack['imapAccoun
   await watchFolder(as, id, 'INBOX');
   return id;
 }
+
+/**
+ * A member puts emails to reply, those named or else every one that is to sort, then has the mailbox
+ * fetched: an organisation that writes at fetch has a proposal written for each, and for no other.
+ */
+export async function putToReply(as: ApiClient, mailboxId: number, ids?: number[]): Promise<void> {
+  const selection = ids ? { ids } : { all: { box: 'sort' } };
+  assert.equal((await as('POST', '/emails/selection/status', { selection, status: 'todo' })).status, 200);
+  await as('POST', `/mailboxes/${mailboxId}/fetch`);
+}

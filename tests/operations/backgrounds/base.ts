@@ -5,11 +5,10 @@
 // Two organisations, so that what is one's can be asked for by the other:
 //
 //   Atelier Nord   ada (administrator), ines (administrator), milo (member)
-//                  the mailbox of the stack, shared, its inbox fetched; one more attribute
-//                  decided by a rule and one set by hand; one more prompt; three boards; an
-//                  invitation pending; a link to a new password for milo; emails where the
-//                  rules put them, and four that members moved: one ignored, one needing no
-//                  reply, one replied, one replied as a draft
+//                  the mailbox of the stack, shared, its inbox fetched; two more attributes,
+//                  a topic that ada gave six emails and a member; one more prompt; three
+//                  boards; an invitation pending; a link to a new password for milo; every
+//                  thread where a member put it, or still to sort: nothing moves on its own
 //   Bureau Sud     otto, its only member and administrator; one board
 //
 // Everybody has the same password, which specification/world.yml tells: nothing here opens anything real.
@@ -42,16 +41,9 @@ async function joins(admin: Call, email: string, role: 'admin' | 'user', name: s
   return theirs;
 }
 
-const TOPIC_RULE = `let
-  words = lower(_.subject + ' ' + _.text)
-in
-  if contains(words, 'invoice') || contains(words, 'facture') then {value: 'Billing', reason: 'it speaks of an invoice'}
-  else if contains(words, 'quote') || contains(words, 'devis') || contains(words, 'pricing') then {value: 'Sales', reason: 'it asks for a quote or a price'}
-  else null`;
-
 async function attributes(ada: Call): Promise<string> {
-  const topic = await ada('POST', '/attributes', { name: 'Topic', kind: 'choice', decidedBy: 'elo', elo: TOPIC_RULE, values: [{ label: 'Billing', color: 'orange' }, { label: 'Sales', color: 'blue' }] });
-  await ada('POST', '/attributes', { name: 'Who', kind: 'member', decidedBy: 'nobody' });
+  const topic = await ada('POST', '/attributes', { name: 'Topic', kind: 'choice', values: [{ label: 'Billing', color: 'orange' }, { label: 'Sales', color: 'blue' }] });
+  await ada('POST', '/attributes', { name: 'Who', kind: 'member' });
   return String(topic.key);
 }
 
@@ -69,15 +61,45 @@ async function boards(ada: Call, milo: Call, topic: string): Promise<void> {
   await milo('POST', '/boards', { name: 'To follow', shared: false, filter: { attributes: { status: ['sort', 'todo'] } } });
 }
 
-/** Four emails are moved by members, so that every box holds something: the others stay where the rules put them. */
-async function moved(ada: Call, milo: Call): Promise<void> {
+interface Fetched {
+  id: number;
+  subject: string;
+  fromAddr: string;
+}
+
+/** The emails that speak of one of these, by what their subject says. */
+const about = (emails: Fetched[], ...words: string[]): Fetched[] => emails.filter((email) => words.some((word) => email.subject.toLowerCase().includes(word)));
+const ids = (emails: Fetched[]): number[] => emails.map((email) => email.id);
+
+/** Everything fetched is to sort, the most recent first: the list a member starts from. */
+async function fetched(ada: Call): Promise<Fetched[]> {
   const { emails } = await ada('GET', '/emails?box=sort');
-  const [first, second, third, fourth] = emails as { id: number; fromAddr: string }[];
-  if (!fourth) throw new Error(`the mailbox gave ${emails.length} emails to handle, where four at least are moved`);
-  await milo('POST', `/emails/${first!.id}/status`, { status: 'ignored' });
-  await ada('POST', `/emails/${second!.id}/status`, { status: 'none' });
-  await ada('POST', `/emails/${third!.id}/send`, { html: '<p>Thank you, we will come back to you this week.</p>', to: [third!.fromAddr], cc: [] });
-  await milo('POST', `/emails/${fourth!.id}/file-as-draft`, { html: '<p>A reply still to finish.</p>', to: [fourth!.fromAddr], cc: [] });
+  if (emails.length < 20) throw new Error(`the mailbox gave ${emails.length} emails, where twenty are sorted`);
+  return emails as Fetched[];
+}
+
+/** Ada says the topic of six emails: the two values of the attribute, by hand. */
+async function topics(ada: Call, emails: Fetched[], topic: string): Promise<void> {
+  await ada('POST', `/emails/selection/attributes/${topic}`, { selection: { ids: ids(about(emails, 'invoice', 'facture')) }, value: '1' });
+  await ada('POST', `/emails/selection/attributes/${topic}`, { selection: { ids: ids(about(emails, 'quote', 'devis', 'pricing')) }, value: '2' });
+}
+
+/** What nobody wrote to be answered, which ada solves in one go, and three emails she means to answer. */
+async function sorted(ada: Call, emails: Fetched[]): Promise<void> {
+  const automated = about(emails, 'winter sale', 'maintenance', 'les actus', 'absent', 'your ticket', 'ten things');
+  await ada('POST', '/emails/selection/status', { selection: { ids: ids(automated) }, status: 'none' });
+  const toReply = about(emails, 'panne du tableau', 'merci pour hier', 'report de notre');
+  await ada('POST', '/emails/selection/status', { selection: { ids: ids(toReply) }, status: 'todo' });
+}
+
+/** Four more are handled one by one, so that every box holds something: ignored, solved, replied to and said so, and replied to as a draft, which moves nothing. */
+async function handled(ada: Call, milo: Call, emails: Fetched[]): Promise<void> {
+  const the = (words: string): Fetched => about(emails, words)[0]!;
+  const [replied, drafted] = [the('the export shows'), the('devis pour')];
+  await milo('POST', `/emails/${the('signed quote').id}/status`, { status: 'ignored' });
+  await ada('POST', `/emails/${the('invoice 2026-118').id}/status`, { status: 'none' });
+  await ada('POST', `/emails/${replied.id}/send`, { html: '<p>Thank you, we will come back to you this week.</p>', to: [replied.fromAddr], cc: [], markAs: 'sent' });
+  await milo('POST', `/emails/${drafted.id}/file-as-draft`, { html: '<p>A reply still to finish.</p>', to: [drafted.fromAddr], cc: [] });
 }
 
 async function atelierNord(): Promise<void> {
@@ -90,7 +112,10 @@ async function atelierNord(): Promise<void> {
   await ada('POST', '/prompts', { name: 'Quote', description: 'When somebody asks for a price', systemPrompt: 'Answer with our price list and offer a call.', affinity: { [topic]: ['2'] } });
   await mailbox(ada);
   await boards(ada, milo, topic);
-  await moved(ada, milo);
+  const emails = await fetched(ada);
+  await topics(ada, emails, topic);
+  await sorted(ada, emails);
+  await handled(ada, milo, emails);
   // Pending, each with a token only the server knows: the seed's hook gives them the ones the suite knows.
   await ada('POST', '/invitations', { email: 'nora@atelier.example', role: 'user' });
   const { members } = { members: (await ada('GET', '/members')) as unknown as { id: number; email: string }[] };

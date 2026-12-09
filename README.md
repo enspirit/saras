@@ -5,7 +5,7 @@
 A self-hosted web tool to answer email with the help of AI, without handing it the keys:
 
 1. **Connect** one or more mailboxes: IMAP/SMTP, Gmail / Google Workspace (OAuth), Outlook / Microsoft 365 (OAuth), and choose the one folder of each to watch (the inbox by default).
-2. **Identify** the emails that are waiting for a reply. Every email of that folder is to be handled, unless a rule you can read and change sets it aside. No LLM sorts your mail.
+2. **Sort** the conversations: every email of that folder starts one, to sort, or joins the one it answers. You say which are to reply, solved or ignored, one at a time or many at once. No LLM sorts your mail, and no rule either: a conversation is where one of you put it.
 3. **Write** the reply in a rich-text editor — in full, or as a few notes — and, if you wish, let the AI check the typos, improve the style, or write it with a *prompt* prepared by an administrator.
 4. **Send** in your name after review, or **save as a draft** in your mailbox to finish there.
 
@@ -15,7 +15,7 @@ Nothing is sent without explicit validation. The interface is in English and in 
 
 - **Organisations.** Everything lives inside an organisation, and nothing crosses from one to another. Signing up creates one; its other members join by invitation. A second factor (TOTP) can be required of everyone.
 - **Mailboxes, personal or shared.** A member connects their own address, which only they see. An administrator may connect a shared one (contact@, info@…), which every member reads and replies from. A mailbox they connected as their own can be shared later.
-- **Sorting.** Plainly automated mail (newsletters, no-reply senders, automatic replies) is set aside before anything else. What an organisation wants to know of each email is an *attribute*, decided by hand or by a rule written in [Elo](https://elo-lang.org), which costs no tokens and says what it does: the AI decides none. *Boards* are saved views filtered on them, which each member arranges in their menu.
+- **Sorting.** A conversation stands in one of five steps (to sort, to reply, replied, solved, ignored) and moves only when a member moves it; what your mailbox sent in it, from saras or from your mail client, is part of it. What an organisation wants to know of each email is an *attribute*, which a member gives it: the AI decides none. *Boards* are saved views filtered on them, which each member arranges in their menu.
 - **Writing.** One reply area. Send what you wrote as it is, or ask the AI to check typos, to improve the style, or to apply one of the organisation's prompts. When you change a proposal you can say why: the reason steers your next ones.
 - **Your brand.** A folder with a `theme.css`, a `brand.json` and a logo changes the look without touching the code (`BRAND_DIR`, see [the design](doc/4-design.md#7-brands)); `/styleguide.html` shows it in place. To work on the design itself, with Node.js alone: [`DESIGN.md`](DESIGN.md).
 
@@ -30,7 +30,7 @@ This is the main design constraint.
 | Guarantee | How |
 | --- | --- |
 | No retention and no training on the LLM side | Every OpenRouter request carries `provider: { "zdr": true, "data_collection": "deny" }` ([docs](https://openrouter.ai/docs/guides/routing/provider-selection)). It is hardcoded, and cannot be disabled by configuration. If no provider of the chosen model satisfies both, the request is refused and the error shown: there is no silent fallback. |
-| Minimisation | Only the folder you chose is fetched. Checking typos and improving style send only your own text, never the email received. No email is sent to the LLM to be sorted. By default content leaves the server only when you ask for a proposal; an organisation's administrators may have proposals prepared at fetch instead. Mail set aside as automated never reaches it. |
+| Minimisation | Only the folder you chose is fetched, and, of what the mailbox sent, the replies to what it holds (the headers of its Sent folder are read to find them, nothing else of it is kept). Checking typos and improving style send only your own text, never the email received. No email is sent to the LLM to be sorted. By default content leaves the server only when you ask for a proposal; an organisation's administrators may have proposals prepared at fetch instead, for the conversations a member put to reply. Mail nobody put there never reaches it on its own. |
 | Encrypted secrets | Mailbox passwords, OAuth tokens and API keys are encrypted in the database (AES-256-GCM, key derived from `APP_SECRET`). Email content itself is stored in clear: protect the database accordingly. |
 | Transport | A mail server is given a password over TLS only, unless it is one of the server's own machine. |
 | Reading | An email shown as it was written runs nothing and loads nothing from anywhere: an image hosted elsewhere is never loaded, so no sender learns that an email was opened. An attachment is read from the mailbox when you open it, and never stored. |
@@ -56,7 +56,7 @@ emb up          # saras, a PostgreSQL server and a mailbox of sample emails, on 
 emb run demo    # prints the address and the account to sign in with
 ```
 
-The demo organisation has a mailbox of twenty sample emails, a few attributes with their rules, and two boards. Replies you send go nowhere, and nothing leaves the machine; `emb run demo` again puts everything back as it was. With `OPENROUTER_API_KEY` in a `.env` at the root of the repository, the AI is the real one.
+The demo organisation has a mailbox of twenty sample emails, a few of them sorted, a few attributes, and two boards. Replies you send go nowhere, and nothing leaves the machine; `emb run demo` again puts everything back as it was. With `OPENROUTER_API_KEY` in a `.env` at the root of the repository, the AI is the real one.
 
 ## Installing it
 
@@ -99,7 +99,7 @@ Every variable is described in [`software/saras/env/base.env`](software/saras/en
 
 - The Gmail and Microsoft Graph connectors are covered by message-conversion tests but have not been exercised against the real services: validate them with your own OAuth credentials.
 - Replies cannot carry attachments or images. Of received attachments only the name, type and size are kept; their content is neither stored nor sent to the LLM.
-- One folder per mailbox is fetched, the `SYNC_MAX_EMAILS` most recent at a time. For Outlook, only top-level folders are offered.
+- One folder per mailbox is fetched, the `SYNC_MAX_EMAILS` most recent at a time, and the replies of its Sent folder to what was fetched. For Outlook, only top-level folders are offered.
 - "Already answered elsewhere" is only detected over IMAP (`\Answered` flag).
 - A Google mailbox connected before drafts were added must be reconnected (new scope).
 
@@ -109,7 +109,7 @@ Every variable is described in [`software/saras/env/base.env`](software/saras/en
 
 ## Third-party software
 
-Bundled unmodified in what the browser loads, their licence notices kept at the end of the bundle: [Squire](https://github.com/fastmail/Squire), the rich-text editor (MIT); [DOMPurify](https://github.com/cure53/DOMPurify), the HTML sanitiser (Apache-2.0 or MPL-2.0); [CodeMirror 6](https://codemirror.net) with [Elo](https://elo-lang.org)'s language support, for the rule editor (MIT); `qrcode-generator` (MIT). The server's dependencies are listed in [`software/saras/package.json`](software/saras/package.json); all are under permissive licences.
+Bundled unmodified in what the browser loads, their licence notices kept at the end of the bundle: [Squire](https://github.com/fastmail/Squire), the rich-text editor (MIT); [DOMPurify](https://github.com/cure53/DOMPurify), the HTML sanitiser (Apache-2.0 or MPL-2.0); `qrcode-generator` (MIT). The server's dependencies are listed in [`software/saras/package.json`](software/saras/package.json); all are under permissive licences.
 
 ## License
 

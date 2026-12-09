@@ -22,23 +22,3 @@
 .kanban-card__tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
 .kanban-card[draggable="true"] { cursor: grab; }
 .kanban-card--dragged { opacity: 0.4; }
-
-/* ---- Kanban pending: a card dropped where it waits for a choice. The card stays, see-through,
-   and the choices sit inside it, plain, so that they are plainly about this card. ---- */
-.kanban-pending {
-  display: grid;
-  padding-bottom: var(--space-2);
-  border: var(--border-width) dashed var(--color-border-strong); border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-kanban-card) 50%, transparent);
-}
-.kanban-pending__card { opacity: 0.5; pointer-events: none; }
-.kanban-pending__card > .kanban-card { border-color: transparent; background: transparent; box-shadow: none; }
-.kanban-pending__actions {
-  display: grid; gap: var(--space-1);
-  margin: 0 var(--space-2);
-  padding: var(--space-2);
-  border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-2);
-}
-.kanban-pending__note { padding: var(--space-1) var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }

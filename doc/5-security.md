@@ -133,15 +133,7 @@ what the holder asks for.
 *Manage it:* leave it empty in production; only the operations suite's test stack sets it. Keep it out
 of logs and manifests, and rotate it when a person who knew it leaves. *Fix:* a token per job.
 
-### R5. Elo rules run inside the server
-
-An administrator's rule is compiled and run by Elo in the server's process. Its safety depends on Elo
-refusing what it should, which has not been reviewed here.
-
-*Manage it:* give rule writing to administrators you trust. *Fix:* a review of Elo's limits, and a
-time limit on each run.
-
-### R6. Invitations tell the holder whether the address has an account
+### R5. Invitations tell the holder whether the address has an account
 
 `CheckInvitation` tells whoever holds a live invitation link whether the invited address is known.
 The specification asks for it, since the holder is the person invited. It discloses a fact about an
@@ -149,14 +141,14 @@ account to someone who holds only a link.
 
 *Manage it:* send links only to the people they are for. They last `INVITATION_DAYS`, seven by default.
 
-### R7. An administrator learns of a member's other organisations
+### R6. An administrator learns of a member's other organisations
 
 When an administrator resets a member's access, the refusal says that the member belongs to another
 organisation (`members.memberElsewhere`). The operator's overview shows the same memberships.
 
 *Manage it:* nothing; this is a choice of the specification. Keep the operators few.
 
-### R8. OAuth failures put their message in the redirect URL
+### R7. OAuth failures put their message in the redirect URL
 
 When a mailbox sign-in at Google or Microsoft fails with an error that is not a refusal, the message
 goes into the query of the page the member lands on. The content of these messages was not reviewed.

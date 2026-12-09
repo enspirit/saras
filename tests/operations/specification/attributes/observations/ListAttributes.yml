@@ -3,7 +3,7 @@ agent: Member
 entry: GET /api/attributes
 description: >-
   Tells a member the attributes their organisation gives its emails, each with
-  its values and how it is decided.
+  its values.
 output: Attributes
 
 ReqPre:
@@ -16,9 +16,6 @@ ReqPost:
   - '(x) "Stands in" has its fixed name and its five values': >-
       first(output).name == 'Stands in' && first(output).kind == 'choice'
       && keys(first(output).values) == ['sort', 'todo', 'sent', 'none', 'ignored']
-  - (x) whether its rule decides "Stands in" is the organisation's setting: >-
-      (first(output).decidedBy == 'elo') == old.myOrganization.skipAutomated
-  - '(x) "Stands in" always tells a rule: the one kept for it, the automated-mail rule by default': "!isBlank(first(output).elo)"
   - "(x) the values of a member attribute are the members of the organisation: their number, and their address": >-
       let people = old.membersTold | old.seenBy.admin.membersTold
       in all(filter(output, a ~> a.kind == 'member'), a ~> a.values == map(people, m ~> {key: String(m.id), label: m.email}))
@@ -32,16 +29,14 @@ examples:
     then: 200
     and:
       - they are Stands in, Priority, Topic and Who: keys(output) == ['status', '1001', '1002', '1003']
-      - each step of Stands in names the steps a member most often moves it to, which are offered as buttons: >-
-          map(withKey(output, 'status').values, v ~> map(v.moves, m ~> m.to)) == [['todo', 'none', 'ignored'], ['none'], ['todo', 'none'], ['todo', 'sent'], ['sort']]
-      - the priority is a choice set by hand, each value with its colour: >-
+      - the priority is a choice, each value with its colour: >-
           withKey(output, '1001') == {
-            key: '1001', name: 'Priority', kind: 'choice', decidedBy: 'nobody', elo: '', system: false,
+            key: '1001', name: 'Priority', kind: 'choice', system: false,
             values: [{key: '1', label: 'High', color: 'red'}, {key: '2', label: 'Normal', color: 'grey'}, {key: '3', label: 'Low', color: 'blue'}]
           }
-      - the topic is decided by its rule: >-
+      - the topic is another: >-
           let topic = withKey(output, '1002')
-          in topic.name == 'Topic' && topic.decidedBy == 'elo' && contains(topic.elo, 'invoice')
+          in topic.name == 'Topic' && topic.kind == 'choice'
             && topic.values == [{key: '1', label: 'Billing', color: 'orange'}, {key: '2', label: 'Sales', color: 'blue'}]
       - the values of Who are ada, ines and milo, with no colour: >-
           withKey(output, '1003').values == [

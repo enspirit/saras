@@ -16,9 +16,6 @@ SignatureGiven = { signature: String }
 # When the AI writes a proposal, as an administrator chooses it.
 WritingGiven = { writing: Writing }
 
-# Whether automated emails are set aside first.
-AutomatedSetAside = { skipAutomated: Bool }
-
 # The model the organisation's AI uses.
 ModelGiven = { model: String }
 

@@ -12,3 +12,9 @@ export const containing = (text: string): string => '%' + text.replace(/[\\%_]/g
 
 /** Two sets of conditions as one: those of `more` follow, so their parameters must have been numbered after the first. */
 export const both = (one: Conditions, more: Conditions): Conditions => ({ sql: [...one.sql, ...more.sql], params: [...one.params, ...more.params] });
+
+/** What was received, not sent by the mailbox: a list of emails holds these; what the mailbox sent is read in its thread. */
+export const RECEIVED = 'NOT e.sent';
+
+/** The same conditions, of the emails received only. */
+export const received = (conditions: Conditions): Conditions => ({ sql: [RECEIVED, ...conditions.sql], params: conditions.params });

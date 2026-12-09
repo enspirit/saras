@@ -40,14 +40,3 @@ function draggable(card: HTMLButtonElement, subject: string, drag: NonNullable<K
   });
   return card;
 }
-
-/** A card dropped where it waits for a choice: the card, faded, and under it what can be done. */
-export function KanbanPending(card: Node, ...actions: Child[]): HTMLDivElement {
-  return h('div', { class: 'kanban-pending', role: 'group' },
-    h('div', { class: 'kanban-pending__card', 'aria-hidden': 'true', inert: true }, card),
-    h('div', { class: 'kanban-pending__actions' }, actions),
-  );
-}
-
-/** A line among the choices of a pending card, when one of them cannot be offered: why. */
-export const KanbanNote = (text: Child): HTMLParagraphElement => h('p', { class: 'kanban-pending__note' }, text);

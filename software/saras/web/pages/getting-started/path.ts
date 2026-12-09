@@ -2,7 +2,7 @@
 // administers the organisation is then shown what a newcomer would not find alone: the AI's
 // key when there is none, the prompt, and how the tool works for the team. It ends on a first email.
 
-import { readBox } from '../../api/emails.ts';
+import { readThreads } from '../../api/threads.ts';
 import { t } from '../../i18n.ts';
 import { guard } from '../actions.ts';
 import { isAdmin, needsKey } from '../../session.ts';
@@ -27,10 +27,8 @@ export function leaveStep(at: PathStep): void {
   else location.hash = `#/welcome/${next}`;
 }
 
-/** The end of the path: the first email to handle, open, or the box that has something to show. */
+/** The end of the path: the first conversation to sort, open, where what was fetched arrives; or its box, when nothing was. */
 export const openFirstEmail = guard(async () => {
-  const { emails } = await readBox('todo');
-  if (emails[0]) return void (location.hash = `#/inbox/${emails[0].id}?welcome`);
-  const { emails: prepared } = await readBox('sent');
-  location.hash = prepared.length ? '#/replied' : '#/inbox';
+  const { threads } = await readThreads('sort');
+  location.hash = threads[0] ? `#/to-sort/${threads[0].id}?welcome` : '#/to-sort';
 });

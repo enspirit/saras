@@ -32,8 +32,6 @@
   "searchedIn": "Expéditeur, objet et texte, dans {list}.",
   "whatIs": "À quoi sert « {name} » ?",
   "thread": {
-    "count": "{count, plural, one {# email dans cette conversation} other {# emails dans cette conversation}}",
-    "sentFromSaras": "Envoyé depuis saras",
-    "sentFromMailbox": "Envoyé depuis la boîte"
+    "count": "{count, plural, one {# email dans cette conversation} other {# emails dans cette conversation}}"
   }
 }

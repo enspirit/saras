@@ -32,39 +32,9 @@
     let colour = at(given | [], place).color | ''
     in if contains(['grey', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'sky', 'teal', 'brown'], colour) then colour else null
 
-# What is read of the emails a rule was tried on, as TryRule answers them: each
-# tells `value`, what the rule would give it, and `now`, what it has and who
-# decided it.
-
-- name: wouldGet(tried, value)
-  description: Those the rule would give this value.
-  formaldef: filter(tried, one ~> one.value == value)
-
-- name: wouldGetAny(tried)
-  description: Those the rule would give a value, whichever.
-  formaldef: filter(tried, one ~> one.value != null)
-
-- name: nowHas(tried, value)
-  description: Those that have this value now.
-  formaldef: filter(tried, one ~> one.now.value == value)
-
-- name: nowHasAny(tried)
-  description: Those that have a value now, whichever.
-  formaldef: filter(tried, one ~> one.now != null)
-
-- name: nowBy(tried, who)
-  description: >-
-    Those whose value was decided by this one: a `rule`, the `user`, `nobody`.
-  formaldef: filter(tried, one ~> one.now.source == who)
-
 - name: attributesTold
   description: The attributes of the organisation, as who looks is told them.
   formaldef: attributes
-
-- name: whoDecides(key)
-  description: >-
-    Who decides the attribute of this key: a rule (`elo`), or `nobody`.
-  formaldef: attribute(key).decidedBy
 
 - name: keys(things)
   description: >-

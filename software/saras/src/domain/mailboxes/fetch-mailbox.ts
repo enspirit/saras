@@ -1,5 +1,7 @@
-// FetchMailbox — the software brings in what arrived in a mailbox's watched folder, sorted by
-// the organisation's rules, then has proposals prepared where the organisation wants them.
+// FetchMailbox — the software brings in what arrived in a mailbox's watched folder, each email in
+// its thread, and what the mailbox sent in those threads; then has proposals prepared where the
+// organisation wants them. An email that joins a thread leaves it standing where it stood; one
+// that starts a thread starts it to sort.
 //
 // On the server's clock, for every mailbox that watches a folder, it is FetchEveryMailbox
 // (fetch-every-mailbox.ts); asked by a member, FetchMailboxNow (fetch-mailbox-now.ts); asked by the
@@ -11,14 +13,13 @@ import { about, log } from '../../tooling/log.ts';
 import { problem } from '../../tooling/messages.ts';
 import type { ServerProblem } from '../../tooling/messages.ts';
 import { daysFetched } from './computations/mailboxes.ts';
+import type { ThreadHeaders } from '../model/email.ts';
 import type { AccountRow } from '../model/mailbox.ts';
 import { operation } from '../operation.ts';
 import { asOwnerOf, prepareAs } from '../replying/prepare-proposals.ts';
-import { ruled, sortByRules } from '../sorting/sort-by-rules.ts';
-import { attributesOf } from '../attributes/state/attributes.ts';
-import { keepFetched, knownIn, threadSeenFetched } from '../emails/state/emails.ts';
+import { sentIsWanted } from '../emails/computations/threads.ts';
+import { keepFetched, knownIn, sentKnownIn, threadsKeptIn } from '../emails/state/emails.ts';
 import { mailboxKept, recordFetch, watchedMailboxes } from './state/mailboxes.ts';
-import { organizationById } from '../access/state/members.ts';
 import type { UntransactedReach } from '../world.ts';
 
 /** What a fetch brought in, and what went wrong if anything did. */
@@ -42,19 +43,26 @@ type Dependencies = UntransactedReach;
 /** What a fetch brought in, and how many more emails it left in the folder for later ones. */
 type Brought = Pick<FetchResult, 'fetched' | 'toCome'>;
 
-/** Brings in what arrived in the folder and keeps it, sorted at once by the rules of the organisation's attributes (SortByRules). */
-async function bringIn({ db, mail, config }: Dependencies, account: AccountRow, folder: string): Promise<Brought> {
+/** Brings in what the mailbox sent in the threads that are kept, by saras or by a mail client: each joins its thread (decision 0042). */
+async function bringInSent({ db, mail, config }: Dependencies, account: AccountRow, watched: string, since: Date): Promise<void> {
+  const { known, kept } = await db.transaction(async (tx) => ({ known: await sentKnownIn(tx, account.id), kept: await threadsKeptIn(tx, account.id) }));
+  const query = { watched, since, limit: config.syncMaxEmails, known, wanted: (headers: ThreadHeaders) => sentIsWanted(kept, headers) };
+  const { folder, emails } = await mail.providerFor(account).listSent(query);
+  await db.transaction(async (tx) => {
+    for (const email of emails) await keepFetched(tx, account.id, folder, email, true);
+  });
+}
+
+/** Brings in what arrived in the folder and keeps it, all or none; then what the mailbox sent. */
+async function bringIn(deps: Dependencies, account: AccountRow, folder: string): Promise<Brought> {
+  const { db, mail, config } = deps;
   const known = await db.transaction((tx) => knownIn(tx, account.id, folder));
   const since = new Date(Date.now() - daysFetched(account.fetch_days, config) * 86_400_000);
   const { emails, toCome } = await mail.providerFor(account).listNew({ folder, since, unreadOnly: account.unread_only, limit: config.syncMaxEmails, known });
-  // Kept all or none, by the rules as they are when they are kept.
   await db.transaction(async (tx) => {
-    const rules = ruled(await attributesOf(tx, await organizationById(tx, account.org_id)));
-    for (const email of emails) {
-      const thread = await threadSeenFetched(tx, account.id, email);
-      await keepFetched(tx, account.id, folder, email, sortByRules(rules, email, account.email, thread));
-    }
+    for (const email of emails) await keepFetched(tx, account.id, folder, email);
   });
+  await bringInSent(deps, account, folder, since);
   return { fetched: emails.length, toCome };
 }
 

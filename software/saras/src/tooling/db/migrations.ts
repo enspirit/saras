@@ -22,11 +22,6 @@ import { aSessionKeepsAHashOfItsToken } from './migrations/0014-a-session-keeps-
 import { repliesAndProposalsAreFoundByTheirEmail } from './migrations/0015-replies-and-proposals-are-found-by-their-email.ts';
 import { aPreConfiguredAttributeIsKeptOnce } from './migrations/0016-a-pre-configured-attribute-is-kept-once.ts';
 import { emailsBelongToAThread } from './migrations/0017-emails-belong-to-a-thread.ts';
-import { theThreadHoldsWhereItStands } from './migrations/0018-the-thread-holds-where-it-stands.ts';
-import { theEmailAnsweredIsKept } from './migrations/0019-the-email-answered-is-kept.ts';
-import { aThreadStandsWhereItsKeySays } from './migrations/0020-a-thread-stands-where-its-key-says.ts';
-import { aThreadStartsToSort } from './migrations/0021-a-thread-starts-to-sort.ts';
-import { aSentReplyIsAnEmail } from './migrations/0022-a-sent-reply-is-an-email.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -53,9 +48,4 @@ export const MIGRATIONS: Migration[] = [
   repliesAndProposalsAreFoundByTheirEmail,
   aPreConfiguredAttributeIsKeptOnce,
   emailsBelongToAThread,
-  theThreadHoldsWhereItStands,
-  theEmailAnsweredIsKept,
-  aThreadStandsWhereItsKeySays,
-  aThreadStartsToSort,
-  aSentReplyIsAnEmail,
 ];
