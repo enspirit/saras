@@ -11,6 +11,14 @@
   "received": "Received",
   "sent": "Sent",
   "reply": "Reply",
-  "answering": "Replying to the email from {name} ({when}).",
-  "answerLatest": "Reply to the latest instead"
+  "replyAll": "Reply all",
+  "draft": "Draft",
+  "resume": "Resume",
+  "prepared": "Reply prepared",
+  "byAi": "AI",
+  "beingWritten": "Being written",
+  "replyingTo": "Your reply to {name}",
+  "replyingToEarlier": "Your reply to the email of {when}",
+  "folded": "more emails",
+  "unfold": "Show the {count} emails folded here"
 }

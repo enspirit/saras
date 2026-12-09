@@ -17,7 +17,7 @@ import type { EditorLabels } from '../ui/molecules/rich-editor-toolbar.ts';
 import { RichEditor } from '../ui/molecules/rich-editor.ts';
 import { createToast } from '../ui/molecules/toast.ts';
 import { ReadingHeader } from '../ui/organisms/reading.ts';
-import { ReplyDock } from '../ui/organisms/reply-dock.ts';
+import { ReplyArea } from '../ui/organisms/reply-area.ts';
 
 export const showToast = createToast(document.getElementById('toast') as HTMLElement);
 
@@ -50,7 +50,7 @@ export const sampleHeader = (): HTMLElement => ReadingHeader({
 });
 
 /** The reply area with every part showing: recipients, a proposal, the help, the actions, how its draft stands and what drops it. */
-export const sampleDock = (): HTMLElement => {
+export const sampleReplyArea = (): HTMLElement => {
   const editor = RichEditor({ labels: editorLabels(), placeholder: t('composer.placeholder'), highlight: /\[[^[\]\n]{2,80}\]/ });
   editor.setHtml(t('styleguide.sample.rich'));
   editor.setProposal(AiNote([t('composer.done.prompt'), ' ', t('composer.editedByYou')], Button(t('composer.undo'), { variant: 'ghost', size: 'small', icon: 'undo' })), false);
@@ -58,7 +58,7 @@ export const sampleDock = (): HTMLElement => {
   const pick = PromptPick({ label: t('composer.applyPrompt'), selectLabel: t('composer.prompt'), options: [{ value: 1, label: t('styleguide.firstOption'), selected: true }, { value: 2, label: t('styleguide.secondOption') }], suggested: { value: 1, label: t('composer.suggestedTag') } });
   const status = DraftStatus();
   status.say('saved', t('composer.draftSaved', { when: fmtWhen(new Date().toISOString()) }));
-  return ReplyDock({
+  return ReplyArea({
     label: t('composer.title'),
     recipients: [RecipientField({ label: t('composer.to'), values: ['claire@client.example'], removeLabel }).element, RecipientField({ label: t('composer.cc'), removeLabel }).element, CheckField(t('composer.replyAll'), Checkbox())],
     write: editor.element,

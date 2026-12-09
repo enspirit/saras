@@ -1,18 +1,15 @@
 // Reading an email of a thread (thread-reading.ts): the buttons that move its thread, its text,
-// the draft kept for it, and the place to write a reply, which opens on that draft.
+// and the draft kept for it where no reply is written any more.
 
 import type { EmailWithItsReply } from '../../shared/email.ts';
-import type { Prompt } from '../../shared/prompt.ts';
 import type { Reply } from '../../shared/reply.ts';
 import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
 import { fmtWhen } from '../i18n/dates.ts';
 import { ActionButton } from './actions.ts';
-import { movesOf, nameOfStep, replyableAt } from './marks.ts';
+import { movesOf, nameOfStep } from './marks.ts';
 import { called } from './people.ts';
 import { draftSettled } from './keeping-a-draft.ts';
-import { replyArea } from './replying.ts';
-import type { Follows } from './replying.ts';
 import { me } from '../session.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Prose, RichText, Text } from '../ui/atoms/text.ts';
@@ -64,10 +61,5 @@ export function originalOf(email: EmailWithItsReply): Child {
   return email.bodyText ? MessageText(email.bodyText, t('reading.earlier')) : Text({ muted: true }, t('reading.erased'));
 }
 
-/** The draft kept for an email, where no reply area opens on it: in a step no reply is written from, or under an email that is not the one answered. */
-export const draftUnder = (email: EmailWithItsReply, inReplyArea: boolean): Child => (!inReplyArea && email.reply?.mode === 'draft' ? replyPanel(email.reply) : undefined);
-
-/** The reply area of an email, where the workflow says a reply can be written from the step it stands in, and nowhere else; `above` is said first in it. */
-export function dockOf(email: EmailWithItsReply, prompts: Prompt[], follows: Follows, above?: Child): Child {
-  return replyableAt(email.status) ? replyArea(email, prompts, follows, above) : undefined;
-}
+/** The draft kept for an email, in a step no reply is written from: there no row under the email resumes it, and it is read under the email it answers. */
+export const draftUnder = (email: EmailWithItsReply, replyable: boolean): Child => (!replyable && email.reply?.mode === 'draft' ? replyPanel(email.reply) : undefined);

@@ -11,3 +11,5 @@
   box-shadow: var(--shadow-overlay);
 }
 .toast--error { background: var(--color-danger); color: var(--color-on-danger); }
+/* The word that takes back what the toast says was done. */
+.toast__action { margin-left: var(--space-3); padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: var(--weight-strong); text-decoration: underline; cursor: pointer; }

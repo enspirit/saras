@@ -5,9 +5,10 @@
   border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow: var(--shadow-1);
-  overflow: hidden;
+  /* Clipped to its corners, and no scrolling area of its own: Send, in a reply written on the sheet, stays at the bottom of the place the thread is read in. */
+  overflow: clip;
 }
-.thread-message + .thread-message { border-top: calc(2 * var(--border-width)) solid var(--color-border); }
+.thread-messages > * + * { border-top: calc(2 * var(--border-width)) solid var(--color-border); }
 /* Written by a member: it steps back on a sunken ground, under the arrow of an email sent. */
 .thread-message--sent { background: var(--color-surface-sunken); }
 
@@ -31,6 +32,10 @@
 .thread-message__who { display: grid; min-width: 0; }
 .thread-message__line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .thread-message__line > strong { font-weight: var(--weight-strong); }
+.thread-message__state { margin-left: var(--space-3); }
+/* A row that stays as it is: the reply being written, until it is sent or discarded. */
+.thread-message__row--still { cursor: default; }
+.thread-message__head:has(> .thread-message__row--still):hover { background: transparent; }
 .thread-message__second { margin-left: var(--space-3); color: var(--color-text-muted); }
 .thread-message__to { color: var(--color-text-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .thread-message__when { color: var(--color-text-muted); font-size: var(--text-xs); white-space: nowrap; }
@@ -55,12 +60,46 @@
   background: var(--color-surface);
 }
 .thread-message__body > * { min-width: 0; }
+/* The reply area takes the sheet edge to edge, as a page of its own. */
+.thread-message__body--flush { display: block; padding: 0; }
 .thread-message__files { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 /* An email as it was written brings the margins of its page: it takes the body's place up to the
    edges it touches, and to the right edge of the sheet, so that its words too begin under the name. */
 .thread-message__body > .message-frame { margin: 0 calc(var(--space-4) * -1) 0 calc(var(--space-5) * -1); width: calc(100% + var(--space-5) + var(--space-4)); }
 .thread-message__body > .message-frame:first-child { margin-top: calc(var(--space-3) * -1); }
 .thread-message__body > .message-frame:last-child { margin-bottom: calc(var(--space-4) * -1); }
+
+/* ---- The middle of a long thread, behind its number: two lines above and under, as rows stacked ---- */
+.thread-fold {
+  display: grid; grid-template-columns: var(--space-5) minmax(0, 1fr); column-gap: var(--space-3); align-items: center;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  font: inherit; font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.thread-messages > .thread-fold, .thread-messages > .thread-fold + * { border-top: calc(4 * var(--border-width)) double var(--color-border); }
+.thread-fold:hover { background: var(--color-hover); color: var(--color-text); }
+.thread-fold__count {
+  justify-self: center;
+  display: inline-grid; place-items: center;
+  min-width: var(--space-5); height: var(--space-5);
+  padding: 0 var(--space-1);
+  border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-xs); font-weight: var(--weight-strong);
+}
+
+/* ---- The end of the sheet: what is done next, under the name as the email above ---- */
+.thread-foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-3) calc(var(--space-3) * 2 + var(--space-5));
+}
+.thread-messages > .thread-foot { border-top: var(--border-width) solid var(--color-line); }
 
 /* On a narrow sheet, the date goes under what the row says, which keeps the width. */
 .thread-messages { container-type: inline-size; }

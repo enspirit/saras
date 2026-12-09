@@ -1,7 +1,7 @@
 // The organisms: the large regions of a screen, with sample content.
 
 import { t } from '../i18n.ts';
-import { sampleDock, sampleHeader } from './samples.ts';
+import { sampleHeader } from './samples.ts';
 import { sampleThread } from './threads.ts';
 import type { ThreadStateIs } from '../ui/atoms/thread-state.ts';
 import type { ThreadCardEntry } from '../ui/molecules/thread-card.ts';
@@ -30,7 +30,7 @@ const mailboxCard = (): HTMLDivElement =>
       title: t('box.todo.label'), count: 2, meta: t('mailbox.fetchedAt', { time: '08:13' }), action: Button(t('mailbox.refresh'), { variant: 'ghost', icon: 'refresh-cw', iconOnly: true }),
       items: [sampleThread('theirs', { current: true }), sampleThread('ai', { party: 'Sophie Leroy', title: t('styleguide.sample.subject2') }), sampleThread('ours', { party: 'Marc Dubois', title: t('styleguide.sample.subject3') })],
       empty: EmptyState(t('box.todo.empty'), { icon: 'mail' }), idle: EmptyState(t('mailbox.select'), { icon: 'mail' }), backHref: '#', backLabel: t('mailbox.back'),
-      detail: Reading({ header: sampleHeader(), dock: sampleDock() },
+      detail: Reading({ header: sampleHeader() },
         Message(Prose(t('styleguide.sample.body'))),
         Panel({ icon: 'check', title: t('reply.sentTitle'), meta: '08:13', badges: [Badge(t('reply.edited'), 'neutral')], facts: [[t('composer.to'), 'claire@client.example']] }, RichText(t('styleguide.sample.rich'))),
       ),

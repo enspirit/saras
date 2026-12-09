@@ -15,7 +15,8 @@ import { anyTicked, selectionActions, selectedLabel, selectionBar, selectAllOffe
 import type { Listed } from './email-selection.ts';
 import { emptyList, fetchButton, lastFetchOf, searchField, searchScope } from './email-list-parts.ts';
 import { entryOfThread } from './thread-entry.ts';
-import { showAt, threadDetail } from './thread-reading.ts';
+import { threadDetail } from './thread-reading.ts';
+import { showAt } from './thread-shown.ts';
 import type { After } from './thread-reading.ts';
 import { showPage } from '../navigation.ts';
 import { shell } from './shell.ts';

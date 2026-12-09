@@ -11,6 +11,14 @@
   "received": "Reçu",
   "sent": "Envoyé",
   "reply": "Répondre",
-  "answering": "Réponse à l’email de {name} ({when}).",
-  "answerLatest": "Répondre plutôt au dernier"
+  "replyAll": "Répondre à tous",
+  "draft": "Brouillon",
+  "resume": "Reprendre",
+  "prepared": "Réponse préparée",
+  "byAi": "IA",
+  "beingWritten": "En cours d’écriture",
+  "replyingTo": "Votre réponse à {name}",
+  "replyingToEarlier": "Votre réponse à l’email du {when}",
+  "folded": "autres emails",
+  "unfold": "Afficher les {count} emails repliés ici"
 }

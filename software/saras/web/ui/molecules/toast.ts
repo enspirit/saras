@@ -1,14 +1,23 @@
-export type Toast = (message: string, isError?: boolean) => void;
+import { h } from '../dom.ts';
 
-/** Drives the single toast element of the page. */
+/** What a toast offers beside what it says: one word that takes back what was just done. */
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
+export type Toast = (message: string, isError?: boolean, action?: ToastAction) => void;
+
+/** Drives the single toast element of the page. An error stays longer, and so does a toast that offers something: there is a word to read, and to reach. */
 export function createToast(el: HTMLElement): Toast {
   let timer: ReturnType<typeof setTimeout> | undefined;
   el.classList.add('toast');
-  return (message, isError = false) => {
-    el.textContent = message;
+  const hide = (): void => void (el.hidden = true);
+  return (message, isError = false, action) => {
+    el.replaceChildren(message, ...(action ? [h('button', { class: 'toast__action', type: 'button', onclick: () => (hide(), action.onClick()) }, action.label)] : []));
     el.classList.toggle('toast--error', isError);
     el.hidden = false;
     clearTimeout(timer);
-    timer = setTimeout(() => (el.hidden = true), isError ? 8000 : 3500);
+    timer = setTimeout(hide, isError || action ? 8000 : 3500);
   };
 }
