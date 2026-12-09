@@ -1,6 +1,7 @@
 // The workflow of a thread (decision 0041): the steps it stands in, whether a reply can be written in each, and the moves a member
 // makes between them. One workflow, the same for every organisation. A thread starts in the first step and moves only when a member
-// says so: nothing forbids a move, the moves named here are the natural ones, offered as buttons, and every other step is in a menu.
+// says so: nothing forbids a move, the moves named here are the natural ones, offered as buttons on a thread; the list of threads
+// offers every other step too, for those ticked.
 
 /** The steps, in the order of the workflow: the first is where a thread starts. */
 export const STEP_KEYS = ['sort', 'todo', 'sent', 'none', 'ignored'] as const;

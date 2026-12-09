@@ -233,7 +233,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** a member, **I want** a thread to move only when one of us moves it, **so that** no email is read by the AI to be sorted, and I can always tell why a thread is where it is.
 
 - No LLM decides whether an email needs a reply, nor how urgent it is; no rule does either ([decision 0043](decisions/0043-nothing-sorts-an-email-but-a-member.md)).
-- A reply moves nothing: sending one, saving one as a draft, a proposal written at fetch. I say where the thread goes, with the reply (*Send and mark as…*) or after it.
+- A reply moves nothing: sending one, saving one as a draft, a proposal written at fetch. I say where the thread goes, with its buttons, before or after the reply.
 
 ### US-23 — Work through five boxes
 **As** a member, **I want** my conversations in five lists — To sort, To reply, Replied, Solved, Ignored — each with its count, **so that** I always know what is left.
@@ -248,7 +248,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** a member, **I want** to move a thread to the step it is next in, or to any other step, **so that** where it stands is what one of us said.
 
 - The steps are the same for every organisation ([decision 0041](decisions/0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md)). Each step offers its natural next steps as buttons: from **To sort**, *To reply*, *Solved* and *Ignored*; from **To reply**, *Replied* and *Solved*; from **Replied**, *To reply* and *Solved*; from **Solved**, *To reply*; from **Ignored**, *To sort*.
-- Every other step is in a menu behind a "…" button, which a member opens when they need it: a step is rarely moved to from far away, so it is not in the way. Nothing is forbidden.
+- An open thread offers these buttons and no other. Every other step is offered for the threads ticked in a list, in its "…" menu: a step is rarely moved to from far away. Nothing is forbidden.
 - No reply is written from **To sort**, **Solved** nor **Ignored**: the reply area is not offered there, and one button puts the thread to reply.
 - A move is of the whole thread, for everyone who may use its mailbox.
 
@@ -333,7 +333,6 @@ How the screens are designed and built is in [the design document](4-design.md).
 - Send asks for confirmation, naming the mailbox it is sent from and the recipients.
 - The reply goes out as HTML with a plain-text alternative, both quoting the original, attached to the original thread.
 - The thread stands where it stood: sending moves nothing. Over IMAP the original is flagged answered in the mailbox.
-- Beside Send, a "…" menu sends and marks the thread as I choose, *Replied* first, or any other step (*Send and mark as…*).
 - The reply is kept as an email of the thread, at once.
 
 ### US-37 — Save as a draft

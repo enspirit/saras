@@ -46,6 +46,5 @@
   "helpNote": "La correction et le style ne travaillent que sur votre texte : l’email reçu n’est pas envoyé à l’IA.",
   "editedByYou": "Puis modifié par vous.",
   "toComplete": "{count, plural, one {# passage entre crochets reste à compléter.} other {# passages entre crochets restent à compléter.}}",
-  "sendAndMark": "Envoyer et marquer comme…",
   "marked": "Marqué comme « {label} »."
 }

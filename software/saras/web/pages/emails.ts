@@ -73,7 +73,7 @@ const entryOf = (e: EmailsShown['emails'][number], shown: EmailsShown): EmailLis
     marks: (shown.view.search ?? '').split(/\s+/).filter(Boolean),
     tags: [
       e.replyMode === 'draft' && Badge(t('mailbox.draft'), 'neutral'),
-      e.messages && e.messages > 1 && Badge(t('mailbox.thread.count', { count: e.messages }), 'neutral'),
+      e.messages && e.messages > 1 && Badge(String(e.messages), 'neutral', t('mailbox.thread.count', { count: e.messages })),
       valuesOf(e),
     ],
     // In a shared mailbox, say which: several may be shown together.

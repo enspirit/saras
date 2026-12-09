@@ -9,14 +9,13 @@ import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
 import { fmtFull, fmtWhen } from '../i18n/dates.ts';
 import { ActionButton, toast } from './actions.ts';
-import { iconOf, movesOf, nameOf, nameOfStep, replyableAt, steps } from './marks.ts';
+import { movesOf, nameOfStep, replyableAt } from './marks.ts';
 import { called } from './people.ts';
 import { replyArea } from './replying.ts';
 import { me, session } from '../session.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Prose, RichText, Text } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
-import { GroupedMenu } from '../ui/molecules/selection-bar.ts';
 import { Message, MessageAsWritten } from '../ui/molecules/message.ts';
 import { MessageText } from '../ui/molecules/message-text.ts';
 import { Panel } from '../ui/molecules/panel.ts';
@@ -33,18 +32,10 @@ const deciding = (decide: (emailId: number) => Promise<unknown>, email: EmailWit
   done(message);
 };
 
-/**
- * Where the thread of the email stands is a member's to say, with these buttons and nothing else: the moves its step offers, and every
- * other step in a menu which a member opens when they need it.
- */
+/** Where the thread of the email stands is a member's to say, with these buttons and nothing else: the moves its step offers. */
 export function decisions(email: EmailWithItsReply, done: Done): Child {
-  const moves = movesOf(email.status);
-  const others = steps().filter((value) => value.key !== email.status && !moves.some((move) => move.to === value.key));
-  const moveTo = (to: string, label: string) => deciding((id: number) => markEmail(id, to), email, t('composer.marked', { label }), done);
-  return [
-    moves.map(({ to, label, icon }) => ActionButton(label, '…', moveTo(to, nameOfStep(to)), { variant: 'ghost', size: 'small', icon })),
-    others.length > 0 && GroupedMenu('…', [{ title: t('workflow.otherSteps'), choices: others.map((value) => ({ label: nameOf(value), icon: iconOf(value.key), onPick: moveTo(value.key, nameOf(value)) })) }]),
-  ];
+  const moveTo = (to: string) => deciding((id: number) => markEmail(id, to), email, t('composer.marked', { label: nameOfStep(to) }), done);
+  return movesOf(email.status).map(({ to, label, icon }) => ActionButton(label, '…', moveTo(to), { variant: 'ghost', size: 'small', icon }));
 }
 
 /** The header of an email: its subject, who sent it and to whom, its files, and when; its decisions when `actions` is said. */
