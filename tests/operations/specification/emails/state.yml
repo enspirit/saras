@@ -27,7 +27,7 @@
   item: reply(id)
   db:
     table: replies
-    attributes: [email_id, user_id, mode, was_edited]
+    attributes: [email_id, user_id, mode, was_edited, bcc_json]
 
 # Held by emails.
 - name: emails

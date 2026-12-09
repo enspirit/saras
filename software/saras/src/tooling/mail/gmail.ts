@@ -61,9 +61,12 @@ async function listSent(api: Api, { watched, since, limit, known, wanted }: Sent
   return { folder: SENT, emails };
 }
 
-/** The reply as Gmail takes it: the raw message, in the thread of the original. */
+/**
+ * The reply as Gmail takes it: the raw message, in the thread of the original. Gmail reads who it goes to in the
+ * headers, Bcc included, and delivers it without that one: so the message names the blind copies.
+ */
 async function rawIn(account: Sender, reply: OutgoingReply): Promise<{ raw: string; threadId: string | undefined }> {
-  const raw = await buildRawReply({ account, ...reply });
+  const raw = await buildRawReply({ account, ...reply }, { namingBcc: true });
   return { raw: raw.toString('base64url'), threadId: reply.email.threadId || undefined };
 }
 

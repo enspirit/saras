@@ -8,6 +8,7 @@ const correspondentsOf = (row: EmailRow) => ({
   replyTo: row.reply_to,
   to: JSON.parse(row.to_json),
   cc: JSON.parse(row.cc_json),
+  bcc: JSON.parse(row.bcc_json),
 });
 
 export const rowToEmail = (row: EmailRow): Email => ({

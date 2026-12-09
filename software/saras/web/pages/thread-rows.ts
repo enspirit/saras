@@ -20,6 +20,7 @@ import { replyableAt } from './marks.ts';
 import { called } from './people.ts';
 import { draftUnder, originalOf } from './reading.ts';
 import { draftOf } from './reply-in-progress.ts';
+import type { Written } from './replying.ts';
 import { placesOf } from './thread-fold.ts';
 import { AT_END, showAt } from './thread-shown.ts';
 import type { Shown } from './thread-shown.ts';
@@ -48,15 +49,21 @@ function rowOf(e: EmailSummary, shown: Shown): ThreadMessageRow {
   };
 }
 
+const names = (list: { name: string; address: string }[]): string => list.map((a) => a.name || a.address).join(', ');
+
+/** To whom an email went, as its reader may know it: a blind copy is told of an email the mailbox sent, to its members alone. */
+function toOf(email: EmailWithItsReply): string {
+  const to = names(email.to) || email.mailbox;
+  return [t('reading.to', { to }), email.cc.length && t('reading.cc', { cc: names(email.cc) }), email.bcc.length && t('reading.bcc', { bcc: names(email.bcc) })].filter(Boolean).join(' · ');
+}
+
 /** An email unfolded: from which address, when, to whom, its files, then what it says. A sent reply is an email of its own, so no reply is shown inside another; a draft is, in a step no reply is written from. */
 function unfoldedOf(email: EmailWithItsReply): ThreadMessageUnfolded {
-  const names = (list: { name: string; address: string }[]): string => list.map((a) => a.name || a.address).join(', ');
-  const to = names(email.to) || email.mailbox;
   const files = email.attachments.map((a, place) => Chip(a.name || a.type, { icon: 'paperclip', href: email.attachmentsOpen ? `/api/emails/${email.id}/attachments/${place}` : undefined }));
   return {
     address: email.fromName ? email.fromAddr : undefined,
     when: fmtWhen(email.date),
-    to: email.cc.length ? t('reading.toCc', { to, cc: names(email.cc) }) : t('reading.to', { to }),
+    to: toOf(email),
     files: files.length ? files : undefined,
     body: [originalOf(email), draftUnder(email, replyableAt(email.status))],
   };
@@ -90,11 +97,11 @@ function draftRow(email: EmailWithItsReply, draft: Reply, shown: Shown): HTMLEle
 const proposalRow = (email: EmailWithItsReply, html: string, shown: Shown): HTMLElement =>
   waitingRow(email, shown, { who: t('reading.prepared'), snippet: wordsOf(html), when: '', glyph: 'sparkles', state: { label: t('reading.byAi'), is: 'ai' } });
 
-/** The reply being written, as a row of the thread, which says whom it answers: the reply area is its page. It stays until it is sent or discarded. */
-export function replyRow(shown: Shown, answered: EmailWithItsReply, area: HTMLElement): HTMLElement {
+/** The reply being written, as a row of the thread, which says whom it answers and, in its head, whether it answers them all: the reply area is its page. It stays until it is sent or discarded. */
+export function replyRow(shown: Shown, answered: EmailWithItsReply, { area, choice }: Written): HTMLElement {
   const said = answered.id === shown.latest.id ? t('reading.replyingTo', { name: answered.fromName || answered.fromAddr }) : t('reading.replyingToEarlier', { when: fmtWhen(answered.date) });
   return ThreadMessage(
-    { who: myName(), snippet: '', when: '', sent: true, glyph: 'pencil', way: t('reading.beingWritten') },
+    { who: myName(), snippet: '', when: '', sent: true, glyph: 'pencil', way: t('reading.beingWritten'), control: choice },
     { address: said, when: '', body: area, flush: true },
   );
 }

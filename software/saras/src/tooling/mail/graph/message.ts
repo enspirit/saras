@@ -16,6 +16,7 @@ export interface GraphMessage {
   replyTo?: GraphRecipient[];
   toRecipients?: GraphRecipient[];
   ccRecipients?: GraphRecipient[];
+  bccRecipients?: GraphRecipient[];
   body?: { contentType?: string; content?: string };
   internetMessageHeaders?: { name: string; value: string }[];
   attachments?: { name?: string; contentType?: string; size?: number }[];
@@ -34,7 +35,7 @@ const headerOf = (msg: GraphMessage): Header => (name) => msg.internetMessageHea
 function correspondents(msg: GraphMessage) {
   const from = recipient(msg.from);
   const replyTo = recipient(msg.replyTo?.[0]).address;
-  return { fromName: from.name, fromAddr: from.address, replyTo, to: (msg.toRecipients || []).map(recipient), cc: (msg.ccRecipients || []).map(recipient) };
+  return { fromName: from.name, fromAddr: from.address, replyTo, to: (msg.toRecipients || []).map(recipient), cc: (msg.ccRecipients || []).map(recipient), bcc: (msg.bccRecipients || []).map(recipient) };
 }
 
 /** The headers that tell automated mail. */

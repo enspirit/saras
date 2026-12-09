@@ -1,6 +1,7 @@
 {
   "to": "À {to}",
-  "toCc": "À {to} · Cc {cc}",
+  "cc": "Cc {cc}",
+  "bcc": "Cci {bcc}",
   "erased": "Contenu effacé (durée de conservation dépassée).",
   "asWritten": "Mise en forme",
   "asText": "Texte seul",

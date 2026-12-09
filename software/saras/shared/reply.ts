@@ -29,6 +29,8 @@ export interface Reply {
   mode: ReplyMode;
   to: string[];
   cc: string[];
+  /** Who gets a blind copy: the others are not told. */
+  bcc: string[];
   /** When it was sent; of a draft, when it was last saved. */
   sentAt: string;
   /** Who replied: in a shared mailbox, not necessarily the reader. Their address, and their name when they gave one. */

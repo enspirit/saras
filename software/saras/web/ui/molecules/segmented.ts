@@ -7,15 +7,22 @@ export interface SegmentedOption {
   lang?: string;
 }
 
+export interface SegmentedHandle {
+  element: HTMLDivElement;
+  /** Presses the option of that value and no other; none of them when no option has it. */
+  press(value: string): void;
+}
+
+/** A few choices side by side whose pressed one changes while they stand: the one chosen keeps the keyboard. */
+export function SegmentedChoice(options: SegmentedOption[], { label, onChoose }: { label: string; onChoose: (value: string) => void }): SegmentedHandle {
+  const buttons = options.map((o) => h('button', { type: 'button', class: 'segmented__option', 'aria-pressed': 'false', lang: o.lang, onclick: () => onChoose(o.value) }, o.label));
+  const press = (value: string): void => options.forEach((o, place) => buttons[place]!.setAttribute('aria-pressed', String(o.value === value)));
+  return { element: h('div', { class: 'segmented', role: 'group', 'aria-label': label }, buttons), press };
+}
+
 /** A few choices side by side, the current one pressed (aria-pressed): a language, a view. */
 export function Segmented(options: SegmentedOption[], { current, label, onChoose }: { current: string; label: string; onChoose: (value: string) => void }): HTMLDivElement {
-  return h('div', { class: 'segmented', role: 'group', 'aria-label': label },
-    options.map((o) => h('button', {
-      type: 'button',
-      class: 'segmented__option',
-      'aria-pressed': String(o.value === current),
-      lang: o.lang,
-      onclick: () => onChoose(o.value),
-    }, o.label)),
-  );
+  const choice = SegmentedChoice(options, { label, onChoose });
+  choice.press(current);
+  return choice.element;
 }

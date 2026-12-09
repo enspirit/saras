@@ -74,6 +74,7 @@ test('the proposal, edited, is sent, and told as edited', async () => {
     html: finalText,
     to: ['claire@client.example'],
     cc: ['paul@client.example'],
+    bcc: ['Lea@corp.example'],
   });
   assert.deepEqual(sent.body, { ok: true, wasEdited: true });
   assert.equal(stack.outbox.length, 1);
@@ -82,7 +83,8 @@ test('the proposal, edited, is sent, and told as edited', async () => {
 test('the reply leaves from the mailbox, to the recipients chosen, as an answer to the email it quotes', () => {
   const mail = stack.outbox[0]!;
   assert.equal(mail.from, 'me@corp.example');
-  assert.deepEqual(mail.to, ['claire@client.example', 'paul@client.example']);
+  assert.deepEqual(mail.to, ['claire@client.example', 'paul@client.example', 'lea@corp.example'], 'the blind copy is a recipient of the envelope');
+  assert.doesNotMatch(mail.raw, /^Bcc:|lea@corp\.example/im, 'and in no header of what leaves');
   assert.match(mail.raw, /^From: "?Moi Test"? <me@corp\.example>/m);
   assert.match(mail.raw, /^Subject: Re: Demande de devis pour 20 licences/m);
   assert.match(mail.raw, /^In-Reply-To: <devis-1@client\.example>/m);
@@ -96,10 +98,16 @@ test('the reply leaves from the mailbox, to the recipients chosen, as an answer 
 
 test('a sent reply is filed in the Sent folder and kept with the email, edit included; the thread stands where it stood', async () => {
   assert.equal(stack.sentFolder().length, 1, 'a copy is filed in the Sent folder');
+  assert.match(stack.sentFolder()[0]!.raw, /^Bcc: lea@corp\.example/m, 'which names the blind copy, as a mail client keeps it');
 
   const after = (await me('GET', `/emails/${todo[0]!.id}`)).body;
   assert.equal(after.status, 'todo', 'replying moved nothing: only a member says a thread is replied');
   assert.equal(after.reply.wasEdited, true);
+  assert.deepEqual([after.reply.to, after.reply.cc, after.reply.bcc], [['claire@client.example'], ['paul@client.example'], ['lea@corp.example']]);
+  const [sent] = await stack.db.query<{ id: number }>('SELECT id FROM emails WHERE sent AND thread_ref = $1', [after.thread]);
+  const kept = (await me('GET', `/emails/${sent!.id}`)).body;
+  assert.deepEqual(kept.bcc, [{ name: '', address: 'lea@corp.example' }], 'the email the thread keeps tells who got a blind copy');
+  assert.deepEqual((await me('GET', `/emails/${todo[0]!.id}`)).body.bcc, [], 'an email received names none');
 });
 
 

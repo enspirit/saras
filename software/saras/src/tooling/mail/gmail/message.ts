@@ -63,7 +63,7 @@ const htmlOf = (msg: GmailMessage): string => decode(findPart(msg.payload, 'text
 function correspondents(header: Header) {
   const from = parseAddress(header('from'));
   const replyTo = header('reply-to') ? parseAddress(header('reply-to')).address : '';
-  return { fromName: from.name, fromAddr: from.address, replyTo, to: splitAddresses(header('to')), cc: splitAddresses(header('cc')) };
+  return { fromName: from.name, fromAddr: from.address, replyTo, to: splitAddresses(header('to')), cc: splitAddresses(header('cc')), bcc: splitAddresses(header('bcc')) };
 }
 
 /** The headers that tell automated mail. */

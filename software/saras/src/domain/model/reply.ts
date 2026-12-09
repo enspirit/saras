@@ -26,6 +26,8 @@ export interface OutgoingReply {
   email: Email;
   to: string[];
   cc: string[];
+  /** Who receives it without the others knowing: no header of what they receive names them. */
+  bcc: string[];
   /** The reply as sanitised HTML; its plain-text form is derived from it. */
   html: string;
   /** Language of the line introducing the quoted original. */
@@ -40,6 +42,7 @@ export interface ReplyRequest {
   html: unknown;
   to: string[];
   cc: string[];
+  bcc: string[];
   /** The proposal the reply started from, when there was one. */
   proposalId: number;
   /** The step the member puts the thread in as they send ("Send and mark as…"); nothing when they say none: the thread then stands where it stood. */

@@ -15,14 +15,14 @@ export const saveReplyAsDraft = operation({
   name: 'SaveReplyAsDraft',
   call: async ({ db }, actor: Actor, request: ReplyRequest): Promise<{ wasEdited: boolean }> => {
     const html = writtenSoFar(request.html);
-    const { to, cc } = request;
+    const { to, cc, bcc } = request;
     const row = await emailFor(db, actor, request.emailId);
     accepted(mayKeepAsDraft({ status: row.status, html }));
     const proposal = request.proposalId ? await proposalOf(db, row.id, request.proposalId) : undefined;
     // A proposal that was set aside is taken up again by the draft that names it.
     if (proposal) await putForward(db, proposal.id);
     const record = handOverRecord(html, proposal);
-    await recordReply(db, { emailId: row.id, memberId: actor.member.id, mode: 'draft', to, cc, html, ...record });
+    await recordReply(db, { emailId: row.id, memberId: actor.member.id, mode: 'draft', to, cc, bcc, html, ...record });
     return { wasEdited: record.edited };
   },
 });

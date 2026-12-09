@@ -29,7 +29,11 @@ ReqPre:
   - ( ) the member confirmed, which the interface asks and the server does not check
   - ( ) no reply to it is on its way
 ReqPost:
-  - ( ) the reply left from the mailbox, to the recipients given
+  - ( ) the reply left from the mailbox, to the recipients given, those in blind copy too
+  - ( ) no header of what the others receive names who got a blind copy
+  - ( ) the copy the mailbox keeps of what it sent names them, where the mailbox files it as it is handed
+  - (+) who gets a blind copy is recorded with it
+  - ( ) the reply kept as an email of the thread tells its members who got one
   - ( ) the reply quotes the original and is attached to its thread, as HTML with a text alternative
   - ( ) the original is flagged answered in the mailbox
   - (x) one reply is recorded for the email, and no other changes
@@ -92,6 +96,15 @@ examples:
       - the boxes count it where it stands: >-
           threadBoxes == merge(old.threadBoxes, {todo: old.threadBoxes.todo - 1, ignored: old.threadBoxes.ignored + 1})
 
+  - when: a member sends a reply with a blind copy to a colleague
+    given: test/base, as member
+    input: { id: 1007, html: "<p>Nous regardons cela ce matin.</p>", to: [julien@morel-industrie.example], cc: [], bcc: [direction@corp.example] }
+    then: 200
+    and:
+      - it is replied, and stands where it stood: repliedAs(1007, 'sent') && stands(1007, 'todo')
+      - (+) the blind copy is recorded with the reply: >-
+          any(repliesKept, r ~> r.email_id == 1007 && r.bcc_json == '["direction@corp.example"]')
+
   - when: a member sends a further reply to an email already replied
     given: test/base, as member
     input: { id: 1017, html: "<p>Once more, with the details.</p>", to: [idris@lakeside.example], cc: [] }
@@ -142,6 +155,12 @@ counterexamples:
     input: { id: 1013, html: "<p>Yes.</p>", to: [], cc: [sophie@leroy-conseil.example] }
     then: 400 reply.noRecipient
 
+  - when: it goes to somebody in blind copy only
+    for: it has at least one recipient
+    given: test/base, as member
+    input: { id: 1013, html: "<p>Yes.</p>", to: [], cc: [], bcc: [sophie@leroy-conseil.example] }
+    then: 400 reply.noRecipient
+
   - when: a recipient is not an address
     for: every recipient is an address
     given: test/base, as member
@@ -152,6 +171,12 @@ counterexamples:
     for: every recipient is an address
     given: test/base, as member
     input: { id: 1013, html: "<p>Yes.</p>", to: [sophie@leroy-conseil.example], cc: [sam@whitfield] }
+    then: 400 reply.invalidAddress
+
+  - when: somebody in blind copy is not an address
+    for: every recipient is an address
+    given: test/base, as member
+    input: { id: 1013, html: "<p>Yes.</p>", to: [sophie@leroy-conseil.example], cc: [], bcc: [sam@whitfield] }
     then: 400 reply.invalidAddress
 
   - when: a member sends a reply, and marks it as a step the workflow does not have

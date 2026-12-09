@@ -35,6 +35,8 @@ export interface ThreadMessageRow {
   onClick?: () => void;
   /** Reply where a reply is written, Ignore sender where a thread is sorted; none when nothing is done with one email. */
   action?: ThreadMessageAction;
+  /** What stands in the place of its action, when a button does not say it: the switch of the reply being written, to one or to all. */
+  control?: Child;
   /** Its glyph when it is neither received nor sent yet: the pencil of a reply that waits, or is being written. */
   glyph?: IconName;
   /** Where it stands, in a pill before its first words: a draft kept, a proposal of the AI. */
@@ -92,7 +94,7 @@ export function ThreadMessage(row: ThreadMessageRow, unfolded?: ThreadMessageUnf
   return h('article', { class: cx('thread-message', row.sent && 'thread-message--sent', open && 'thread-message--open') },
     h('div', { class: 'thread-message__head' },
       RowOf(row, unfolded),
-      h('span', { class: 'thread-message__actions' }, row.action && ActionOf(row.action, open), row.onClick && FoldOf(open, row.onClick)),
+      h('span', { class: 'thread-message__actions' }, row.control ?? (row.action && ActionOf(row.action, open)), row.onClick && FoldOf(open, row.onClick)),
     ),
     unfolded && h('div', { class: cx('thread-message__body', unfolded.flush && 'thread-message__body--flush') }, unfolded.files && h('div', { class: 'thread-message__files' }, unfolded.files), unfolded.body),
   );

@@ -41,6 +41,7 @@ function replyPanel(r: Reply): Child {
   const author = r.by && r.by !== me().email ? called(r.byName, r.by) : null;
   const facts: [string, Child][] = [[t('composer.to'), r.to.join(', ')]];
   if (r.cc.length) facts.push([t('composer.cc'), r.cc.join(', ')]);
+  if (r.bcc.length) facts.push([t('composer.bcc'), r.bcc.join(', ')]);
   return Panel({
     icon: 'check',
     title: draft ? t('reply.draftTitle') : t('reply.sentTitle'),

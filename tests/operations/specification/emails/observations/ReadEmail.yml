@@ -28,6 +28,7 @@ ReqPost:
       in wide.to == output.recipients.to
          && among(wide.cc, others) && !contains(wide.cc, lower(output.mailbox)) && noneAmong(wide.cc, wide.to)
          && among(others, flat([[lower(output.mailbox)], wide.to, wide.cc]))
+  - ( ) who got a blind copy is told as the mailbox's own copy names them, of what it sent; a reply to all never goes to them
   - ( ) the prompt that suits it best by its attributes is suggested, none when no prompt names a value it has
   - (+) its proposal is the latest put forward for it, none when there is none or when all were set aside, unless it has a draft: >-
       let written = ids(filter(old.db.proposals, d ~> d.email_id == input.id && d.set_aside_at == null))
@@ -50,7 +51,8 @@ examples:
     then: 200
     and:
       - its text is told: startsWith(output.bodyText, 'Good afternoon,') && endsWith(output.bodyText, 'Northwind Accounts')
-      - who it was sent to is told: "output.to == [{name: '', address: 'me@corp.example'}] && output.cc == []"
+      - who it was sent to is told, and an email received names nobody in blind copy: >-
+          output.to == [{name: '', address: 'me@corp.example'}] && output.cc == [] && output.bcc == []
       - its thread is solved, and it was received: output.status == 'none' && output.thread == 1001 && !output.sent
       - an administrator gave it a topic: "fetch(output.attributes, '1002') == {value: '1'}"
       - no prompt names that topic, so none is suggested: output.suggestedPromptId == null
@@ -106,7 +108,7 @@ examples:
       - what was sent and to whom are told: >-
           output.reply.finalHtml == '<p>Thank you, we will come back to you this week.</p>'
           && output.reply.finalText == 'Thank you, we will come back to you this week.'
-          && output.reply.to == ['idris@lakeside.example'] && output.reply.cc == []
+          && output.reply.to == ['idris@lakeside.example'] && output.reply.cc == [] && output.reply.bcc == []
       - no proposal was edited: "!output.reply.wasEdited"
 
   - when: an administrator reads an email a member replied to as a draft

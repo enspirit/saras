@@ -61,6 +61,10 @@ test('a draft is kept as it stands while it is written: to nobody yet, or to wha
   assert.equal((await keep(meeting.id, { html: '<p>Jeudi me convient.</p>' })).status, 200);
   assert.equal((await keep(meeting.id, { html: '<p>Jeudi me convient.</p>', to: ['sophie'], cc: [] })).status, 200);
   assert.deepEqual((await read(meeting.id)).reply.to, ['sophie']);
+  assert.deepEqual((await read(meeting.id)).reply.bcc, [], 'with no blind copy unless one is given');
+  assert.equal((await keep(meeting.id, { html: '<p>Jeudi me convient.</p>', to: ['sophie@client.example'], bcc: ['lea@corp.example', 'not yet'] })).status, 200);
+  assert.deepEqual((await read(meeting.id)).reply.bcc, ['lea@corp.example', 'not yet'], 'a draft keeps its blind copies as they stand');
+  assert.equal((await me('POST', `/emails/${meeting.id}/send`, { html: '<p>Jeudi me convient.</p>', to: ['sophie@client.example'], bcc: ['not yet'] })).body.code, 'reply.invalidAddress');
   assert.equal((await keep(meeting.id, { html: '<p> </p>', to: ['sophie@client.example'] })).body.code, 'reply.empty');
   assert.equal((await me('POST', `/emails/${meeting.id}/send`, { html: '<p>Jeudi me convient.</p>', to: ['sophie'] })).body.code, 'reply.invalidAddress', 'what is sent is still held to an address');
 });

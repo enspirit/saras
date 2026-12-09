@@ -30,7 +30,8 @@ ReqPost:
   - ( ) who saved it is recorded with it, and when
   - ( ) the proposal it started from is kept with it, and the reply area opens on both
   - ( ) a proposal it names that was set aside is put forward again
-  - ( ) its recipients are kept as they were given, missing or not yet addresses
+  - ( ) its recipients are kept as they were given, missing or not yet addresses, those in copy and in blind copy too
+  - (+) who gets a blind copy is recorded with it
   - (x) a reply that started from no proposal is not edited
   - (+) nor is one that started from a proposal the email does not have
   - (x) of the email, only how it was replied changes
@@ -92,6 +93,15 @@ examples:
     then: 200
     and:
       - it is kept all the same, as a draft: repliedAs(1013, 'draft')
+
+  - when: a member is still writing, and somebody in blind copy is not an address yet
+    given: test/base, as member
+    input: { id: 1013, html: "<p>Bien reçu.</p>", to: [sophie@leroy-conseil.example], cc: [], bcc: ["la direction"] }
+    then: 200
+    and:
+      - it is kept all the same, as a draft: repliedAs(1013, 'draft')
+      - (+) with its blind copy as it was given: >-
+          any(repliesKept, r ~> r.email_id == 1013 && r.bcc_json == '["la direction"]')
 
 counterexamples:
   - when: no email has this number

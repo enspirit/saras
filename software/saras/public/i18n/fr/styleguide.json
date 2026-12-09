@@ -116,6 +116,7 @@
   "dialogDangerText": "Les réponses déjà rédigées avec lui sont conservées.",
   "dialogAnswer": "Réponse : {answer}",
   "recipients": "Destinataires",
+  "recipientLines": "Une ligne chacun : une ligne proposée s’ouvre quand on la demande, ou qu’elle est remplie",
   "to": "À",
   "removeRecipient": "Retirer {address}",
   "emptyTitle": "Rien dans notre camp",

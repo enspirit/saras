@@ -2,7 +2,7 @@
 
 import { t } from '../i18n.ts';
 import { messagesCard } from './messages.ts';
-import { editorLabels, proposedEditor, showToast } from './samples.ts';
+import { editorLabels, proposedEditor, sampleRecipients, showToast } from './samples.ts';
 import { threadsCard } from './threads.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Button } from '../ui/atoms/button.ts';
@@ -91,6 +91,7 @@ const featuresCard = (): HTMLDivElement =>
 const recipientsCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.recipients') },
     RecipientField({ label: t('styleguide.to'), values: ['claire.martin@ostrava-logistics.example', 'paul.novak@ostrava-logistics.example'], removeLabel: (address) => t('styleguide.removeRecipient', { address }) }).element,
+    CardSection(t('styleguide.recipientLines'), sampleRecipients()),
   );
 
 const navigationCard = (): HTMLDivElement =>

@@ -15,6 +15,8 @@ export interface RecipientFieldHandle {
   getValues(): string[];
   setValues(values: string[]): void;
   onChange(listener: () => void): void;
+  /** Puts the member where an address is typed. */
+  focus(): void;
 }
 
 const isAddress = (text: string): boolean => /^[^@\s]+@[^@\s]+$/.test(text);
@@ -62,5 +64,5 @@ export function RecipientField({ label, values = [], removeLabel }: RecipientFie
   };
   wireTyping(input, () => addresses, change);
   show(values);
-  return { element, getValues: () => [...addresses], setValues: show, onChange: (listener) => void listeners.push(listener) };
+  return { element, getValues: () => [...addresses], setValues: show, onChange: (listener) => void listeners.push(listener), focus: () => input.focus() };
 }

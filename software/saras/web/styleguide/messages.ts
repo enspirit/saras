@@ -9,6 +9,7 @@ import { Button } from '../ui/atoms/button.ts';
 import { Chip } from '../ui/atoms/chip.ts';
 import type { Child } from '../ui/dom.ts';
 import { Card, CardSection } from '../ui/molecules/card.ts';
+import { Segmented } from '../ui/molecules/segmented.ts';
 import { MessageText } from '../ui/molecules/message-text.ts';
 import { ThreadFold, ThreadFoot, ThreadMessage, ThreadMessages } from '../ui/molecules/thread-message.ts';
 import type { ThreadMessageAction, ThreadMessageRow, ThreadMessageUnfolded } from '../ui/molecules/thread-message.ts';
@@ -31,9 +32,12 @@ const unfolded = (date: string, sent: boolean, files?: Child): ThreadMessageUnfo
 const reply = (pressed: boolean): ThreadMessageAction => ({ icon: 'reply', label: t('reading.reply'), pressed, onClick: () => {} });
 const ignore = (): ThreadMessageAction => ({ icon: 'ban', label: t('styleguide.ignoreSender'), onClick: () => {} });
 
+/** Reply or Reply all, in the head of the reply being written: here it goes to all. */
+const toAll = (): HTMLElement => Segmented([{ value: 'one', label: t('reading.reply') }, { value: 'all', label: t('reading.replyAll') }], { current: 'all', label: t('composer.addressed'), onChoose: () => {} });
+
 /** The reply being written, under the email it answers: a row that stays as it is, with the reply area as its page. */
 const writing = (): HTMLElement => ThreadMessage(
-  { who: US.name, snippet: '', when: '', sent: true, glyph: 'pencil', way: t('reading.beingWritten') },
+  { who: US.name, snippet: '', when: '', sent: true, glyph: 'pencil', way: t('reading.beingWritten'), control: toAll() },
   { address: t('reading.replyingTo', { name: THEM.name }), when: '', body: sampleReplyArea(), flush: true },
 );
 

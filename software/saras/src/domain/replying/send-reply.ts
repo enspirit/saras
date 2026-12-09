@@ -33,19 +33,19 @@ async function sentBy(provider: MailProvider, reply: OutgoingReply): Promise<Sen
 
 /** Sends, then records what was sent, by whom, and whether the proposal was edited: no transaction is held while the mailbox is asked. */
 async function sendAndRecord({ db, mail }: Untransacted, actor: Actor, row: OwnedEmailRow, request: ReplyRequest, html: string): Promise<{ wasEdited: boolean }> {
-  const { to, cc } = request;
+  const { to, cc, bcc } = request;
   const { proposal, mailbox } = await db.transaction(async (tx) => ({
     proposal: request.proposalId ? await proposalOf(tx, row.id, request.proposalId) : undefined,
     mailbox: await mailboxById(tx, row.account_id),
   }));
   // The Message-ID is the reply's own: a sent reply is kept as an email that carries it, so the folder the mailbox keeps it in gives it back as the same.
-  const reply = { email: rowToEmail(row), to, cc, html, language: actor.member.language, messageId: newMessageId(mailbox.email) };
+  const reply = { email: rowToEmail(row), to, cc, bcc, html, language: actor.member.language, messageId: newMessageId(mailbox.email) };
   const sentAs = await sentBy(mail.providerFor(mailbox), reply);
   const record = handOverRecord(html, proposal);
   // The reply is recorded and kept as an email of its thread. The thread stands where it stood, unless the member said where to put it.
   await db.transaction(async (tx) => {
-    await keepSent(tx, { mailbox, row, to, cc, subject: replySubject(row.subject), text: htmlToText(html), html, sentAs, sentAt: new Date() });
-    await recordReply(tx, { emailId: row.id, memberId: actor.member.id, mode: 'sent', to, cc, html, ...record });
+    await keepSent(tx, { mailbox, row, to, cc, bcc, subject: replySubject(row.subject), text: htmlToText(html), html, sentAs, sentAt: new Date() });
+    await recordReply(tx, { emailId: row.id, memberId: actor.member.id, mode: 'sent', to, cc, bcc, html, ...record });
     if (request.markAs) await sortByMember(tx, row.id, String(request.markAs));
   });
   return { wasEdited: record.edited };
@@ -61,7 +61,7 @@ async function send(world: Untransacted, actor: Actor, request: ReplyRequest): P
   try {
     // Read again once it is held: a sending that has just ended may have moved its thread. Not held, a reply is on its way.
     const row = release ? await email(asked.id) : asked;
-    accepted(mayHandOver({ status: row.status, inFlight: !release, html, to: request.to, cc: request.cc }));
+    accepted(mayHandOver({ status: row.status, inFlight: !release, html, to: request.to, cc: request.cc, bcc: request.bcc }));
     return await sendAndRecord(world, actor, row, request, html);
   } finally {
     await release?.();
