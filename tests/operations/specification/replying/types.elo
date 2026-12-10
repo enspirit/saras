@@ -5,11 +5,18 @@
 HelpAsked = { id: Int, action :? String, html :? String, promptId :? Int }
 
 # A reply as a member hands it over: what they wrote, to whom, in copy and in
-# blind copy, the proposal it started from and why they changed it.
-ReplyGiven = { id: Int, html :? String, to :? [String], cc :? [String], bcc :? [String], proposalId :? Int, markAs :? String }
+# blind copy, and the proposal it started from.
+ReplyGiven = { id: Int, html :? String, to :? [String], cc :? [String], bcc :? [String], proposalId :? Int }
 
-# What handing a reply over tells back.
+# What keeping a reply as a draft, or sending one now, tells back.
 HandedOver = { ok: Bool, wasEdited: Bool }
+
+# What sending a reply tells back: it is leaving, and when it leaves.
+ReplyLeaving = { ok: Bool, wasEdited: Bool, leavesAt: String }
+
+# What delivering a reply tells the software back: whether it left, and if not why, as a code of
+# the server. Nothing of the reply is told.
+ReplyDelivered = { left: Bool, problem: String|Null }
 
 # What preparing the proposals of a mailbox tells back: what went wrong, if anything. Nothing is
 # kept of it on the mailbox: the member who asked is told.

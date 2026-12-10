@@ -1,0 +1,81 @@
+name: DeliverReply
+agent: Software
+entry: POST /api/software/emails/:id/reply
+description: >-
+  The software hands a reply that is leaving to the mailbox the email arrived
+  in: the mailbox sends it, and it is kept as an email of the thread it answers,
+  the reply recorded as sent. It is performed by the software, never by a
+  person: the time a reply leaves at triggers it, which SendReply sets. The
+  server that took the reply does it when that time is up, and the clock of
+  every server looks for what is due; of several servers, one delivers. Where
+  the mailbox refuses, or the thread no longer takes a reply, nothing is sent
+  and the reply is a draft again, which tells why. The stack under the suites
+  has replies leave in an hour: none is due during a case, and the software
+  asks, with its token, whatever the time.
+input: EmailNamed
+output: ReplyDelivered
+# The record of the reply, and the reply itself, an email of the thread. No thread moves.
+
+# The software is told nothing through the front door: what it does is seen by an administrator of
+# the organisation of the mailbox, and in the database.
+DomPre:
+  - (x) a reply to the email is leaving: seenBy.admin.repliedAs(input.id, 'leaving')
+DomPost:
+  - (x) the email is replied, and its reply is sent: seenBy.admin.repliedAs(input.id, 'sent')
+ReqPre:
+  - ( ) the requester is the software, by its token
+  - ( ) no other server is delivering it
+ReqPost:
+  - ( ) the reply left from the mailbox, to the recipients given, those in blind copy too, with the Message-ID made when it was sent
+  - ( ) no header of what the others receive names who got a blind copy
+  - ( ) the copy the mailbox keeps of what it sent names them, where the mailbox files it as it is handed
+  - ( ) the reply kept as an email of the thread tells its members who got one
+  - ( ) the reply quotes the original and is attached to its thread, as HTML with a text alternative
+  - ( ) the original is flagged answered in the mailbox
+  - (+) the reply that was leaving is the reply sent, no reply more is recorded, and every other is as it was
+  - (+) the reply sent is kept as one email more, sent from the mailbox, in the thread of the email it answers
+  - (+) an email outside the thread of the reply is as it was
+  - (+) no proposal is put forward for the email any more, the reply area opening empty for what is written next
+  - ( ) the mailbox is asked once: a reply marked as handed to it is never handed again
+  - ( ) when the mailbox refuses it, nothing is sent: the reply is a draft again, as it was written, and tells why it did not leave
+  - ( ) when its thread was put meanwhile where no reply is written, the mailbox is not asked: the reply is a draft again, and tells why
+  - ( ) a reply found marked as handed and not sent, a server having stopped meanwhile, is not handed again: it is a draft again, and tells that it may have left
+  - (x) it is told that it left, and no problem: output.left && output.problem == null
+  - (x) no email moves: all(seenBy.admin.emails, e ~> e.status == old.seenBy.admin.email(e.id).status)
+  - ( ) nothing of the reply is told to the software, nor logged: an email, a member and a mailbox are numbers there
+
+ReqTrig:
+  - when the time a reply leaves at is up, which SendReply set
+  - (the sender who does not wait asks for the same, as SendReplyNow)
+
+examples:
+  - when: the software delivers the reply a member sent
+    given: test/reply-leaving, as software
+    input: { id: 1016 }
+    then: 200
+    and:
+      - it left: output.left && output.problem == null
+      - a member sees it replied, as sent: old.seenBy.admin.repliedAs(1016, 'leaving') && seenBy.admin.repliedAs(1016, 'sent')
+      - (+) it is the same reply: count(repliesKept) == count(old.repliesKept) && any(repliesKept, r ~> r.id == 1002 && r.mode == 'sent')
+      - (+) its thread holds the reply, the first thing the case makes: >-
+          let reply = withId(db.emails, 5001) in reply.sent && reply.thread_ref == withId(old.db.emails, 1016).thread_ref
+      - its thread stands where it stood: seenBy.admin.stands(1016, 'todo') && seenBy.admin.threadBoxes == old.seenBy.admin.threadBoxes
+
+counterexamples:
+  - when: no email has this number
+    for: a reply to the email is leaving
+    given: test/reply-leaving, as software
+    input: { id: 9999 }
+    then: 404 emails.notFound
+
+  - when: the reply of the email is a draft, which nobody sent
+    for: a reply to the email is leaving
+    given: test/base, as software
+    input: { id: 1016 }
+    then: 409 reply.notLeaving
+
+  - when: a member asks for what is the software's
+    for: the requester is the software, by its token
+    given: test/reply-leaving, as member
+    input: { id: 1016 }
+    then: 401 auth.softwareOnly

@@ -20,6 +20,7 @@ ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use its mailbox
   - (x) the reply is not empty
+  - (x) no reply to it is leaving
 ReqPost:
   - ( ) nothing is sent, and nothing is filed in the mailbox
   - (x) one reply is recorded for the email, and no other changes
@@ -127,3 +128,9 @@ counterexamples:
     given: test/base, as coadmin
     input: { id: 1018, html: "<p>Line 3 bills the two extra days.</p>", to: [accounts@northwind.example], cc: [claire@northwind.example] }
     then: 409 emails.notReplyable
+
+  - when: the reply to the email was sent, and is leaving
+    for: no reply to it is leaving
+    given: test/reply-leaving, as member
+    input: { id: 1016, html: "<p>One word more.</p>", to: [tomas@atelier-vidal.example], cc: [] }
+    then: 409 reply.leaving

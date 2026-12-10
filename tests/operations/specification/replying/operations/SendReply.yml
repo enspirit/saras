@@ -2,57 +2,48 @@ name: SendReply
 agent: Member
 entry: POST /api/emails/:id/send
 description: >-
-  A member sends their reply from the mailbox the email arrived in. The reply
-  is kept as an email of the thread it answers, and the draft kept for the
-  email, when there was one, becomes the reply sent. The thread stands where it
-  stood, unless the member sends and marks it, as any step of the workflow.
+  A member sends their reply from the mailbox the email arrived in. Nothing is
+  asked, and nothing leaves yet: the reply is leaving, for the few seconds the
+  installation says (SEND_DELAY_SECONDS, ten unless it says otherwise), and the
+  draft kept for the email, when there was one, becomes it. Until it left, the
+  member who sent it may take it back (UndoSendReply) or have it leave at once
+  (SendReplyNow); when its time is up the software hands it to the mailbox
+  (DeliverReply). The thread stands where it stood: sending moves nothing, and
+  marks nothing.
 input: ReplyGiven
-output: HandedOver
-# The record of the reply, and the reply itself, an email of the thread. Where the thread stands
-# only when the member marks it: what each box and each board counts changes then.
+output: ReplyLeaving
+# The record of the reply. No email is kept for it yet, and the mailbox is asked nothing: what
+# leaves is DeliverReply's to say, which the state this one leaves triggers (decision 0027).
 
 DomPre:
   - (x) the email does not stand where no reply is written, which the workflow says - to sort, solved or archived: >-
       !stands(input.id, 'sort') && !stands(input.id, 'none') && !stands(input.id, 'ignored')
 DomPost:
-  - (x) the email is replied: repliedAs(input.id, 'sent')
-  - (x) it stands where it stood, unless the member marks it, and then where they say: >-
-      stands(input.id, input.markAs | old.email(input.id).status)
+  - (x) the email is replied, and its reply is leaving: repliedAs(input.id, 'leaving')
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use its mailbox
-  - (x) what the thread is marked as is a step of the workflow, or nothing: >-
-      input.markAs == null || contains(['sort', 'todo', 'sent', 'none', 'ignored'], input.markAs)
   - (x) the reply is not empty
   - (x) it has at least one recipient
   - (x) every recipient is an address
-  - ( ) the member confirmed, which the interface asks and the server does not check
-  - ( ) no reply to it is on its way
+  - (x) no reply to it is leaving
+  - ( ) nothing is asked of the member before, by the interface or by the server
 ReqPost:
-  - ( ) the reply left from the mailbox, to the recipients given, those in blind copy too
-  - ( ) no header of what the others receive names who got a blind copy
-  - ( ) the copy the mailbox keeps of what it sent names them, where the mailbox files it as it is handed
-  - (+) who gets a blind copy is recorded with it
-  - ( ) the reply kept as an email of the thread tells its members who got one
-  - ( ) the reply quotes the original and is attached to its thread, as HTML with a text alternative
-  - ( ) the original is flagged answered in the mailbox
+  - ( ) nothing left the mailbox, and nothing is filed in it
+  - ( ) it leaves when the answer says, the delay of the installation after it was sent
+  - ( ) who sent it is recorded with it, and the Message-ID it will leave with, made once
   - (x) one reply is recorded for the email, and no other changes
   - (+) it is recorded once, the way the email tells, the draft the email had becoming it, and every other reply recorded before is as it was
-  - (x) it is recorded as sent: repliedAs(input.id, 'sent')
   - (+) no draft of the email is left: "!any(db.replies, r ~> r.email_id == input.id && r.mode == 'draft')"
-  - (+) nor is a proposal put forward for it any more, the reply area opening empty for what is written next: >-
-      all(db.proposals, p ~> p.email_id != input.id || p.set_aside_at != null)
   - (+) whether the proposal was edited is recorded
-  - ( ) who replied is recorded with it
+  - (+) who gets a blind copy is recorded with it
   - (x) a reply that started from no proposal is not edited
   - (+) nor is one that started from a proposal the email does not have
-  - (x) not marked, nothing moves: input.markAs != null || (all(emails, e ~> e.status == old.email(e.id).status) && boxes == old.boxes)
-  - (+) the reply sent is kept as one email more, sent from the mailbox, in the thread of the email it answers: >-
-      let made = filter(db.emails, e ~> !any(old.db.emails, o ~> o.id == e.id))
-      in count(made) == 1 && first(made).sent && first(made).thread_ref == withId(old.db.emails, input.id).thread_ref
-  - (+) an email outside the thread of the reply is as it was: >-
-      let mine = map(filter(old.db.emails, t ~> t.id == input.id), t ~> t.thread_ref)
-      in among(filter(old.db.emails, e ~> !contains(mine, e.thread_ref)), db.emails)
+  - (+) the proposals of the email are put forward as they were, for the reply that may be taken back: db.proposals == old.db.proposals
+  - (x) of the email, only how it was replied changes
+  - (x) no email moves
+  - (+) no email is kept for it, and every email is as it was
+  - ( ) every member who may use the mailbox is told that it is leaving, by whom and when it leaves
   - (x) another organisation is told nothing of it
 
 examples:
@@ -62,46 +53,28 @@ examples:
     then: 200
     and:
       - it was in our camp, and is still: old.stands(1007, 'todo') && stands(1007, 'todo')
-      - it is told handed over, and not edited: output.ok && !output.wasEdited
+      - it is told leaving, and not edited: output.ok && !output.wasEdited
+      - it had no reply, and has one that is leaving: old.email(1007).replyMode == null && repliedAs(1007, 'leaving')
       - the boxes count what they counted: boxes == old.boxes && threadBoxes == old.threadBoxes
-      - a colleague sees it replied: seenBy.admin.repliedAs(1007, 'sent') && seenBy.admin.emailsTold == emailsTold
-      - (+) its thread holds the reply, the first thing the case makes: >-
-          let reply = withId(db.emails, 5001) in reply.sent && reply.thread_ref == 1007
+      - a colleague sees it leaving: seenBy.admin.repliedAs(1007, 'leaving') && seenBy.admin.emailsTold == emailsTold
+      - (+) its thread holds no email more: count(db.emails) == count(old.db.emails)
 
   - when: a member sends the reply he kept as a draft, finished
     given: test/base, as member
     input: { id: 1016, html: "<p>A reply still to finish, and finished.</p>", to: [tomas@atelier-vidal.example], cc: [] }
     then: 200
     and:
-      - it was replied as a draft, and is replied as sent: old.repliedAs(1016, 'draft') && repliedAs(1016, 'sent')
-      - (+) the draft is the reply sent, and no reply more is recorded: >-
-          count(repliesKept) == count(old.repliesKept) && any(repliesKept, r ~> r.id == 1002 && r.mode == 'sent')
+      - it was replied as a draft, and its reply is leaving: old.repliedAs(1016, 'draft') && repliedAs(1016, 'leaving')
+      - (+) the draft is the reply that leaves, and no reply more is recorded: >-
+          count(repliesKept) == count(old.repliesKept) && any(repliesKept, r ~> r.id == 1002 && r.mode == 'leaving')
       - its thread stands where it stood: stands(1016, 'todo') && threadBoxes == old.threadBoxes
-
-  - when: a member sends a reply to an email in our camp, and puts it in their camp
-    given: test/base, as member
-    input: { id: 1007, html: "<p>Nous regardons cela ce matin.</p>", to: [julien@morel-industrie.example], cc: [], markAs: 'sent' }
-    then: 200
-    and:
-      - it is replied, and stands in their camp: repliedAs(1007, 'sent') && stands(1007, 'sent')
-      - the boxes count it where it stands: >-
-          threadBoxes == merge(old.threadBoxes, {todo: old.threadBoxes.todo - 1, sent: old.threadBoxes.sent + 1})
-
-  - when: a member sends a reply to an email in our camp, and archives it
-    given: test/base, as member
-    input: { id: 1007, html: "<p>Ce n’est pas pour nous, merci.</p>", to: [julien@morel-industrie.example], cc: [], markAs: 'ignored' }
-    then: 200
-    and:
-      - it is replied, and ignored: repliedAs(1007, 'sent') && stands(1007, 'ignored')
-      - the boxes count it where it stands: >-
-          threadBoxes == merge(old.threadBoxes, {todo: old.threadBoxes.todo - 1, ignored: old.threadBoxes.ignored + 1})
 
   - when: a member sends a reply with a blind copy to a colleague
     given: test/base, as member
     input: { id: 1007, html: "<p>Nous regardons cela ce matin.</p>", to: [julien@morel-industrie.example], cc: [], bcc: [direction@corp.example] }
     then: 200
     and:
-      - it is replied, and stands where it stood: repliedAs(1007, 'sent') && stands(1007, 'todo')
+      - its reply is leaving, and it stands where it stood: repliedAs(1007, 'leaving') && stands(1007, 'todo')
       - (+) the blind copy is recorded with the reply: >-
           any(repliesKept, r ~> r.email_id == 1007 && r.bcc_json == '["direction@corp.example"]')
 
@@ -111,9 +84,10 @@ examples:
     then: 200
     and:
       - it was replied, and marked so: old.stands(1017, 'sent')
-      - it stands there still: stands(1017, 'sent') && repliedAs(1017, 'sent')
+      - it stands there still, a reply leaving: stands(1017, 'sent') && repliedAs(1017, 'leaving')
       - the boxes count what they counted: threadBoxes == old.threadBoxes
-      - (+) its thread holds both replies: count(filter(db.emails, e ~> e.thread_ref == 1016 && e.sent)) == 2
+      - (+) the reply sent before is as it was, and its thread holds one reply sent still: >-
+          any(repliesKept, r ~> r.id == 1001 && r.mode == 'sent') && count(filter(db.emails, e ~> e.thread_ref == 1016 && e.sent)) == 1
 
   - when: a member names a proposal the email does not have
     given: test/base, as member
@@ -179,12 +153,6 @@ counterexamples:
     input: { id: 1013, html: "<p>Yes.</p>", to: [sophie@leroy-conseil.example], cc: [], bcc: [sam@whitfield] }
     then: 400 reply.invalidAddress
 
-  - when: a member sends a reply, and marks it as a step the workflow does not have
-    for: what the thread is marked as is a step of the workflow, or nothing
-    given: test/base, as member
-    input: { id: 1013, html: "<p>Thank you.</p>", to: [sophie@leroy-conseil.example], cc: [], markAs: 'archived' }
-    then: 400 emails.invalidStatus
-
   - when: a member sends a reply to an email nobody sorted, and no reply is written from To sort
     for: the email does not stand where no reply is written, which the workflow says - to sort, solved or archived
     given: test/base, as member
@@ -202,3 +170,9 @@ counterexamples:
     given: test/base, as coadmin
     input: { id: 1020, html: "<p>Here is the signed quote.</p>", to: [claire@northwind.example] }
     then: 409 emails.notReplyable
+
+  - when: the reply to the email was sent already, and is leaving
+    for: no reply to it is leaving
+    given: test/reply-leaving, as member
+    input: { id: 1016, html: "<p>And once more.</p>", to: [tomas@atelier-vidal.example], cc: [] }
+    then: 409 reply.leaving

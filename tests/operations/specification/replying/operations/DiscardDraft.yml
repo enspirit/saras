@@ -18,6 +18,7 @@ DomPost:
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use its mailbox
+  - (x) no reply to it is leaving
 ReqPost:
   - ( ) nothing is sent, and nothing reaches the mailbox
   - (+) a reply sent is as it was, and so is the draft of every other email: >-
@@ -73,3 +74,9 @@ counterexamples:
     given: test/base, as member
     input: { id: 9999 }
     then: 404 emails.notFound
+
+  - when: the reply to the email was sent, and is leaving
+    for: no reply to it is leaving
+    given: test/reply-leaving, as member
+    input: { id: 1016 }
+    then: 409 reply.leaving

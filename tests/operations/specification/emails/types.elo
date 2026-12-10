@@ -3,8 +3,9 @@
 # Where an email stands, which is where its thread does: to sort, in our camp, solved, archived, in their camp.
 EmailStatus = String(s | s == 'sort' || s == 'todo' || s == 'none' || s == 'ignored' || s == 'sent')
 
-# Where a reply is: sent from the mailbox, or kept in saras as a draft.
-ReplyMode = String(m | m == 'sent' || m == 'draft')
+# Where a reply is: sent from the mailbox, kept in saras as a draft, or leaving: sent by a member,
+# and not handed to the mailbox yet.
+ReplyMode = String(m | m == 'sent' || m == 'draft' || m == 'leaving')
 
 # An email as a line of a box, received or sent from the mailbox. Its values for the
 # attributes are by the attribute's key: a record of ValueOfEmail.
@@ -85,7 +86,9 @@ Assistance = String(a | a == 'typos' || a == 'style' || a == 'prompt')
 Proposal = { id: Int, action: Assistance, promptId: Int|Null, model: String, html: String, provider :? String|Null }
 
 # What was handed to the mailbox for an email, and by whom. Who gets a blind
-# copy is told to the members of the mailbox, who wrote it.
+# copy is told to the members of the mailbox, who wrote it. Of a reply that is
+# leaving, when it leaves; of a draft that was sent and did not leave, why, as a
+# code of the server.
 Reply = {
   finalText: String,
   finalHtml: String,
@@ -96,7 +99,9 @@ Reply = {
   bcc: [String],
   sentAt: String,
   by: String|Null,
-  byName: String|Null
+  byName: String|Null,
+  leavesAt :? String|Null,
+  notSent :? String|Null
 }
 
 # One email as its reader sees it. The server tells more than shared/email.ts

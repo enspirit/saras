@@ -18,6 +18,6 @@
 
 - name: repliedAs(id, mode)
   description: >-
-    The email of this number is replied this way: `sent`, or kept as a
-    `draft`.
+    The email of this number is replied this way: `sent`, kept as a
+    `draft`, or `leaving`.
   formaldef: email(id).replyMode == mode

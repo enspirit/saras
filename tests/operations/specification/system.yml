@@ -74,8 +74,9 @@ description: |
     members gave it for the attributes. Its content is
     erased past retention.
   - **Proposals**, the texts the AI wrote for an email, and **replies**, what a member wrote in
-    answer: sent from the mailbox, or kept as a draft, one at most by email, to whom, by whom,
-    whether the proposal was edited and why.
+    answer: sent from the mailbox, kept as a draft, or leaving for the few seconds a member may
+    still take it back; one at most by email that is not sent, to whom, by whom, whether the
+    proposal was edited and why.
   - **Prompts**, ways of replying; **attributes**, what the organisation wants to know of each
     email, and the value a member gave each email for each; **boards**,
     named views of emails, personal or shared, in the order each member gives them.
@@ -134,8 +135,8 @@ modules:
 
   - name: replying
     description: >-
-      Replying: the help asked of the AI, and a reply sent from the mailbox, or
-      kept in saras as a draft.
+      Replying: the help asked of the AI, and a reply sent from the mailbox,
+      taken back before it left, or kept in saras as a draft.
 
   - name: settings
     description: >-

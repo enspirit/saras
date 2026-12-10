@@ -35,6 +35,12 @@ backgrounds:
   - name: test/unconnected
     description: The same as `test/base`, with no mailbox.
 
+  - name: test/reply-leaving
+    description: >-
+      The same as `test/base`, where milo sent the reply he kept for 1016 (the
+      reply 1002): it is leaving, an hour from the seed, so that no case sees it
+      leave by itself.
+
   - name: test/expired
     description: >-
       The same as `test/base`, with two sessions planted that no route gives: one

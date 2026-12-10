@@ -1,0 +1,78 @@
+name: UndoSendReply
+agent: Member
+entry: POST /api/emails/:id/undo-send
+description: >-
+  A member takes back the reply they sent, before it left: it is a draft again,
+  as it was written, to whom it went and with the proposal it started from, and
+  the reply area opens on it. Nothing was sent and nothing reaches the mailbox.
+  Only who sent it takes it back, and only until it left: once the mailbox is
+  asked, it is too late. Nothing moves: the thread stands where it stood.
+input: EmailNamed
+output: Done
+# The record of the reply: leaving, it is a draft again.
+
+DomPre:
+  - (x) a reply to the email is leaving
+DomPost:
+  - (x) the email is replied as a draft again, and stands where it stood: repliedAs(input.id, 'draft') && stands(input.id, old.email(input.id).status)
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester may use its mailbox
+  - ( ) the requester is who sent it
+  - ( ) the mailbox is not being asked to send it: a reply that is being delivered has left
+ReqPost:
+  - ( ) nothing is sent, and nothing reaches the mailbox
+  - (+) the reply that was leaving is the draft, what it says, to whom and whether it was edited as they were, and every other reply is as it was: >-
+      let was = filter(old.db.replies, r ~> r.email_id == input.id && r.mode == 'leaving')
+      in count(db.replies) == count(old.db.replies)
+         && any(db.replies, r ~> r.id == first(was).id && r.mode == 'draft' && r.was_edited == first(was).was_edited && r.bcc_json == first(was).bcc_json)
+         && among(filter(old.db.replies, r ~> r.id != first(was).id), db.replies)
+  - (+) the proposals are as they were, the one it started from put forward still: db.proposals == old.db.proposals
+  - ( ) when it was to leave is forgotten, and so is the Message-ID it would have left with
+  - (x) of the email, only how it was replied changes
+  - (x) no email moves
+  - (+) no email is kept for it, and every email is as it was
+  - (x) another organisation is told nothing of it
+
+examples:
+  - when: a member takes back the reply he just sent
+    given: test/reply-leaving, as member
+    input: { id: 1016 }
+    then: 200
+    and:
+      - its reply was leaving, and is a draft: old.repliedAs(1016, 'leaving') && repliedAs(1016, 'draft')
+      - (+) it is the same reply, and none is lost: count(repliesKept) == count(old.repliesKept) && any(repliesKept, r ~> r.id == 1002 && r.mode == 'draft')
+      - it stands where it stood: stands(1016, 'todo')
+      - the boxes count what they counted: boxes == old.boxes && threadBoxes == old.threadBoxes
+      - a colleague sees it so: seenBy.admin.emailsTold == emailsTold
+
+counterexamples:
+  - when: no email has this number
+    for: the requester may use its mailbox
+    given: test/reply-leaving, as member
+    input: { id: 9999 }
+    then: 404 emails.notFound
+
+  - when: somebody of another organisation names the email
+    for: the requester may use its mailbox
+    given: test/reply-leaving, as outsider
+    input: { id: 1016 }
+    then: 404 emails.notFound
+
+  - when: the reply of the email is a draft, which nobody sent
+    for: a reply to the email is leaving
+    given: test/base, as member
+    input: { id: 1016 }
+    then: 409 reply.notLeaving
+
+  - when: the reply of the email left long ago
+    for: a reply to the email is leaving
+    given: test/base, as admin
+    input: { id: 1017 }
+    then: 409 reply.notLeaving
+
+  - when: a colleague takes back the reply a member sent
+    for: the requester is who sent it
+    given: test/reply-leaving, as admin
+    input: { id: 1016 }
+    then: 403 reply.notYours
