@@ -330,13 +330,15 @@ How the screens are designed and built is in [the design document](4-design.md).
 - A reply goes to somebody first: one that only has people in copy, blind or not, is not sent.
 - Addresses are shown one by one and can be removed or added; an invalid address stops the sending with a message naming it.
 
-### US-36 — Send after explicit validation
-**As** a member, **I want** nothing to leave without my confirming the account and the recipients, **so that** no AI-written text is ever sent by accident.
+### US-36 — Send, and take it back for a moment
+**As** a member, **I want** a reply I sent to wait a few seconds before it leaves, and to take it back meanwhile, **so that** a slip seen right after Send costs nothing, and no question is asked of me each time.
 
-- Send asks for confirmation, naming the mailbox it is sent from and the recipients.
+- Send asks nothing. The reply is a row of its thread at once, which says in how many seconds it leaves, to whom, and what it says ([decision 0060](decisions/0060-a-reply-sent-waits-ten-seconds-and-can-be-taken-back.md)).
+- *Undo*, in that row, takes it back: the reply area opens again on what I wrote, a draft. *Send now* does not wait.
+- My colleagues see that it is leaving, and who sends it; only I take it back.
 - The reply goes out as HTML with a plain-text alternative, both quoting the original, attached to the original thread.
 - The thread stands where it stood: sending moves nothing. Over IMAP the original is flagged answered in the mailbox.
-- The reply is kept as an email of the thread, at once.
+- The reply is kept as an email of the thread once it left. If the mailbox refuses it, it is a draft again, and says why.
 
 ### US-37 — A draft, kept as I write
 **As** a member, **I want** the reply I am writing to be kept without my asking, and to drop it when I do not want it, **so that** I can leave a thread and finish later, from saras ([decision 0045](decisions/0045-a-draft-waits-in-saras.md), [decision 0053](decisions/0053-a-draft-is-kept-as-it-is-written.md)).

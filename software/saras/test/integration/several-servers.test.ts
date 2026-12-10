@@ -67,6 +67,10 @@ test('a reply sent from two servers at the same moment is sent once', async () =
   const reply = { html: '<p>Bien reçu, merci.</p>', to: ['claire@client.example'] };
   const answers = await Promise.all([onFirst('POST', `/emails/${email.id}/send`, reply), onSecond('POST', `/emails/${email.id}/send`, reply)]);
   assert.deepEqual(answers.map((answer) => answer.status).sort(), [200, 409]);
+  assert.deepEqual([stack.outbox.length, await count('replies')], [0, 1], 'one reply is leaving, and nothing left yet');
+  // Hurried from both at the same moment, it is handed to the mailbox by one.
+  const hurried = await Promise.all([onFirst('POST', `/emails/${email.id}/send-now`), onSecond('POST', `/emails/${email.id}/send-now`)]);
+  assert.deepEqual(hurried.map((answer) => answer.status).sort(), [200, 409]);
   assert.equal(stack.outbox.length, 1);
   assert.equal(await count('replies'), 1);
 });

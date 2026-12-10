@@ -1,0 +1,66 @@
+name: SendReplyNow
+agent: Member
+entry: POST /api/emails/:id/send-now
+description: >-
+  A member has the reply they sent leave at once, without waiting for its time:
+  the mailbox sends it within the call, and it is kept as an email of the thread
+  it answers. What DeliverReply does when the time is up, asked by who sent the
+  reply, and told to them: a refusal of the mailbox is theirs to read at once.
+  The thread stands where it stood.
+input: EmailNamed
+output: HandedOver
+# The record of the reply, and the reply itself, an email of the thread. No thread moves.
+
+DomPre:
+  - (x) a reply to the email is leaving
+DomPost:
+  - (x) the email is replied, and its reply is sent: repliedAs(input.id, 'sent')
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester may use its mailbox
+  - ( ) the requester is who sent it
+  - ( ) the mailbox is not being asked to send it already
+ReqPost:
+  - ( ) the reply left from the mailbox, to the recipients given, those in blind copy too, with the Message-ID made when it was sent
+  - ( ) no header of what the others receive names who got a blind copy
+  - ( ) the copy the mailbox keeps of what it sent names them, where the mailbox files it as it is handed
+  - ( ) the reply kept as an email of the thread tells its members who got one
+  - ( ) the reply quotes the original and is attached to its thread, as HTML with a text alternative
+  - ( ) the original is flagged answered in the mailbox
+  - (+) the reply that was leaving is the reply sent, no reply more is recorded, and every other is as it was
+  - (+) the reply sent is kept as one email more, sent from the mailbox, in the thread of the email it answers
+  - (+) an email outside the thread of the reply is as it was
+  - (+) no proposal is put forward for the email any more, the reply area opening empty for what is written next
+  - ( ) the mailbox is asked once, a reply marked as handed to it being never handed again
+  - ( ) when the mailbox refuses it, the member is told, and the reply is a draft again, as it was written
+  - ( ) when its thread was put meanwhile where no reply is written, the mailbox is not asked, the member is told, and the reply is a draft again
+  - (+) whether the proposal was edited is told as it was recorded when the reply was sent: >-
+      any(old.db.replies, r ~> r.email_id == input.id && r.mode == 'leaving' && r.was_edited == output.wasEdited)
+  - (x) no email moves
+  - (x) another organisation is told nothing of it
+
+examples:
+  - when: a member has the reply he just sent leave at once
+    given: test/reply-leaving, as member
+    input: { id: 1016 }
+    then: 200
+    and:
+      - its reply was leaving, and is sent: old.repliedAs(1016, 'leaving') && repliedAs(1016, 'sent')
+      - (+) it is the same reply: count(repliesKept) == count(old.repliesKept) && any(repliesKept, r ~> r.id == 1002 && r.mode == 'sent')
+      - (+) its thread holds the reply, the first thing the case makes: >-
+          let reply = withId(db.emails, 5001) in reply.sent && reply.thread_ref == withId(old.db.emails, 1016).thread_ref
+      - it stands where it stood: stands(1016, 'todo') && threadBoxes == old.threadBoxes
+      - a colleague sees it replied: seenBy.admin.repliedAs(1016, 'sent') && seenBy.admin.emailsTold == emailsTold
+
+counterexamples:
+  - when: the reply of the email is a draft, which nobody sent
+    for: a reply to the email is leaving
+    given: test/base, as member
+    input: { id: 1016 }
+    then: 409 reply.notLeaving
+
+  - when: a colleague hurries the reply a member sent
+    for: the requester is who sent it
+    given: test/reply-leaving, as admin
+    input: { id: 1016 }
+    then: 403 reply.notYours

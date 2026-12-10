@@ -35,6 +35,7 @@
     "theirs": "Ils ont écrit en dernier",
     "ours": "Nous avons écrit en dernier",
     "drafting": "Nous rédigeons",
+    "sending": "Envoi en cours",
     "proposed": "L’IA a rédigé un brouillon",
     "wrote": "{name}\u00a0:",
     "lastReceived": "Début : {started}. Dernier email reçu : {last}.",

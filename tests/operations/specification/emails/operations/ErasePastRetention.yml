@@ -4,7 +4,9 @@ entry: POST /api/software/erase-past-retention
 description: >-
   The software erases the content of the emails older than the retention period
   of the stack: their text and their HTML, their proposals, and the text of their
-  replies. The email itself stays, in its thread, which stands where it stood.
+  replies sent. A draft that waits for such an email goes once it is itself that
+  old, and a reply that is leaving is left as it was written. The email itself
+  stays, in its thread, which stands where it stood.
   The server does it on its clock, every hour, when a retention period is set;
   the software asks for it too.
 output: Done
@@ -15,13 +17,14 @@ DomPre:
 DomPost:
   - (x) the text of an email past retention is gone, as a member sees it: >-
       find(seenBy.admin.emails, e ~> e.id == 1001).snippet == ''
-  - ( ) its proposals and the text of its replies are gone
+  - ( ) its proposals and the text of the replies sent to it are gone
 ReqPre:
   - ( ) the requester is the software, by its token
 ReqPost:
   - (x) every email is still there, sorted as it was: >-
       count(seenBy.admin.emails) == count(old.seenBy.admin.emails)
   - ( ) no email within the retention period loses its content
+  - ( ) no draft written within the retention period is lost, and no reply that is leaving loses its text
 
 ReqTrig:
   - on the server's clock, every hour, when a retention period is set

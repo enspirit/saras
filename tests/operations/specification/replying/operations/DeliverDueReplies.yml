@@ -1,0 +1,51 @@
+name: DeliverDueReplies
+agent: Software
+entry: POST /api/software/deliver-replies
+description: >-
+  The software hands over every reply whose time is up, one after the other,
+  each as DeliverReply does. The server that took a reply hands it over itself
+  when its time is up; this is what the clock of every server does besides, at
+  each of its looks, for the replies a server that stopped left behind. A reply
+  that is not due is not touched. The stack under the suites has replies leave
+  in an hour, so that none is due during a case.
+output: Done
+# The records of the replies that were due, and those replies, each an email of its thread. No
+# thread moves.
+
+DomPre:
+  - ( ) a reply is leaving, and its time is up
+DomPost:
+  - (x) a reply whose time is not up is leaving still, and none is lost, as a member of its mailbox sees: >-
+      all(old.seenBy.admin.emailsTold, e ~> e.replyMode != 'leaving' || seenBy.admin.repliedAs(e.id, 'leaving'))
+ReqPre:
+  - ( ) the requester is the software, by its token
+ReqPost:
+  - ( ) every reply that was due is handed over as DeliverReply hands one, the longest due first, fifty at most at a time
+  - ( ) one that another server is handing over is passed, and so is one taken back meanwhile
+  - ( ) a reply the mailbox refuses is a draft again, which tells why, and the others are handed over all the same
+  - (x) where a thread stands is not touched, for all that a member of a mailbox sees: >-
+      all(seenBy.admin.emailsTold, e ~> e.status == old.seenBy.admin.email(e.id).status)
+  - ( ) nothing of a reply is told to the software, nor logged, where an email is a number
+
+ReqTrig:
+  - on the server's clock, at each of its looks
+  - when the software asks
+
+examples:
+  - when: the software asks for it, and the only reply that is leaving is not due
+    given: test/reply-leaving, as software
+    then: 200
+    and:
+      - it is leaving still: old.seenBy.admin.repliedAs(1016, 'leaving') && seenBy.admin.repliedAs(1016, 'leaving')
+      - (+) no reply changed, and no email is kept more: repliesKept == old.repliesKept && count(db.emails) == count(old.db.emails)
+
+counterexamples:
+  - when: nobody signs in, and no token is sent
+    for: the requester is the software, by its token
+    given: test/reply-leaving, as visitor
+    then: 401 auth.softwareOnly
+
+  - when: a member asks, with the session of a browser and no token
+    for: the requester is the software, by its token
+    given: test/reply-leaving, as member
+    then: 401 auth.softwareOnly

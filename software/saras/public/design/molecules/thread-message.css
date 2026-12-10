@@ -49,6 +49,18 @@
 }
 .thread-message__fold:hover { background: var(--color-hover); color: var(--color-text); }
 
+/* ---- A reply that is leaving: what its sender may still do, and a line of ink that empties as its time passes ---- */
+.thread-message__leaving {
+  display: block; width: 100%; height: calc(2 * var(--border-width));
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  appearance: none;
+}
+.thread-message__leaving::-webkit-progress-bar { background: transparent; }
+.thread-message__leaving::-webkit-progress-value { background: var(--color-text); }
+.thread-message__leaving::-moz-progress-bar { background: var(--color-text); }
+
 /* ---- The email, under its row: its files, then what it says, under the name ---- */
 .thread-message__body {
   display: grid; gap: var(--space-3);

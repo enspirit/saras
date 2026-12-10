@@ -9,7 +9,7 @@ import { htmlToText, isEmailAddress } from '../../../tooling/text.ts';
 import type { EmailStatus } from '../../model/email.ts';
 import type { ProposalRow } from '../../model/reply.ts';
 import { accept, refuse } from '../../refusal.ts';
-import { isStep, replyableFrom } from '../../../../shared/workflow.ts';
+import { replyableFrom } from '../../../../shared/workflow.ts';
 import type { Verdict } from '../../refusal.ts';
 
 /** A stored proposal as HTML. One made before proposals were rich text is plain text. */
@@ -21,25 +21,21 @@ export const hasSomethingWritten = (html: string): Verdict<true> => (isBlankHtml
 /** ReqPre of WriteWithPrompt: the content of the email is still kept. */
 export const contentIsKept = (bodyText: string): Verdict<true> => (bodyText ? accept(true) : refuse('gone', 'emails.contentErased'));
 
-/** Where a member may put a thread as they send a reply: a step of the workflow, or nowhere, when they say none. */
-export function mayMarkAs(markAs: unknown): Verdict<true> {
-  if (markAs === undefined || markAs === null || markAs === '') return accept(true);
-  return isStep(markAs) ? accept(true) : refuse('invalid', 'emails.invalidStatus');
-}
-
 /**
  * Whether a reply may be kept as a draft (SaveReplyAsDraft), as it stands while it is written: its
  * recipients may still be missing, or not yet addresses. Each clause in the order it is checked.
  */
-export function mayKeepAsDraft({ status, html }: { status: EmailStatus; html: string }): Verdict<true> {
+export function mayKeepAsDraft({ status, leaving, html }: { status: EmailStatus; leaving: boolean; html: string }): Verdict<true> {
   // ReqPre: the reply is not empty: an empty reply is no draft.
   if (isBlankHtml(html)) return refuse('invalid', 'reply.empty');
   // DomPre: a reply is written from a step that allows one: the workflow says which (decision 0041).
-  return replyableFrom(status) ? accept(true) : refuse('conflict', 'emails.notReplyable');
+  if (!replyableFrom(status)) return refuse('conflict', 'emails.notReplyable');
+  // ReqPre: no reply to it is leaving: nothing else is written for the email until it left, or was taken back (decision 0060).
+  return leaving ? refuse('conflict', 'reply.leaving') : accept(true);
 }
 
-/** Whether a reply may be handed to the mailbox (SendReply): each clause in the order it is checked. */
-export function mayHandOver({ status, inFlight, html, to, cc, bcc }: { status: EmailStatus; inFlight: boolean; html: string; to: string[]; cc: string[]; bcc: string[] }): Verdict<true> {
+/** Whether a reply may be sent (SendReply): each clause in the order it is checked. */
+export function mayHandOver({ status, leaving, html, to, cc, bcc }: { status: EmailStatus; leaving: boolean; html: string; to: string[]; cc: string[]; bcc: string[] }): Verdict<true> {
   // ReqPre: the reply is not empty.
   if (isBlankHtml(html)) return refuse('invalid', 'reply.empty');
   // ReqPre: it goes to someone, and a copy, blind or not, is not that.
@@ -47,10 +43,10 @@ export function mayHandOver({ status, inFlight, html, to, cc, bcc }: { status: E
   // ReqPre: every recipient is an address.
   const bad = [...to, ...cc, ...bcc].find((address) => !isEmailAddress(address));
   if (bad) return refuse('invalid', 'reply.invalidAddress', { address: bad });
-  // DomPre: a reply is written from a step that allows one: the workflow says which (decision 0041). One being handed over is not handed over again.
+  // DomPre: a reply is written from a step that allows one: the workflow says which (decision 0041).
   if (!replyableFrom(status)) return refuse('conflict', 'emails.notReplyable');
-  if (inFlight) return refuse('conflict', 'emails.alreadyHandled');
-  return accept(true);
+  // ReqPre: no reply to it is leaving: one sent is not sent again.
+  return leaving ? refuse('conflict', 'reply.leaving') : accept(true);
 }
 
 /** What is recorded of a reply, sent or kept as a draft. */

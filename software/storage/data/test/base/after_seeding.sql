@@ -28,9 +28,10 @@ UPDATE emails
    SET date = date + (now() - (SELECT max(date) FROM emails));
 
 -- The organisations are told apart by age, which the Background makes in the same second: Atelier
--- Nord was made a day before Bureau Sud, as the contest of a mailbox between them assumes.
+-- Nord was made a day before Bureau Sud, as the contest of a mailbox between them assumes. A day
+-- before Bureau Sud, not before now: the day after the seed was flushed, now is too late.
 UPDATE organizations
-   SET created_at = now() - interval '1 day'
+   SET created_at = (SELECT created_at FROM organizations WHERE id = 1002) - interval '1 day'
  WHERE id = 1001;
 
 -- Everything made by a case is numbered from 5001 on, in every table: a case

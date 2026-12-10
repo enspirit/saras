@@ -74,3 +74,37 @@
 
 - description: nor is one that started from a proposal the email does not have
   formaldef: any(old.db.proposals, d ~> d.id == input.proposalId && d.email_id == input.id) || !output.wasEdited
+
+# A reply that is leaving was sent by a member and is not the mailbox's yet: nothing else is
+# written for its email meanwhile, and it is taken back, sent now or delivered.
+- description: no reply to it is leaving
+  formaldef: "!repliedAs(input.id, 'leaving')"
+
+- description: a reply to the email is leaving
+  formaldef: repliedAs(input.id, 'leaving')
+
+# What a reply that leaves the mailbox records, whoever asks for it: the member who sent it, who
+# does not wait (SendReplyNow), or the software, when its time is up (DeliverReply).
+- description: the reply that was leaving is the reply sent, no reply more is recorded, and every other is as it was
+  formaldef: >-
+    let was = filter(old.db.replies, r ~> r.email_id == input.id && r.mode == 'leaving')
+    in count(was) == 1 && count(db.replies) == count(old.db.replies)
+       && any(db.replies, r ~> r.id == first(was).id && r.mode == 'sent' && r.was_edited == first(was).was_edited)
+       && among(filter(old.db.replies, r ~> r.id != first(was).id), db.replies)
+
+- description: the reply sent is kept as one email more, sent from the mailbox, in the thread of the email it answers
+  formaldef: >-
+    let made = filter(db.emails, e ~> !any(old.db.emails, o ~> o.id == e.id))
+    in count(made) == 1 && first(made).sent && first(made).thread_ref == withId(old.db.emails, input.id).thread_ref
+
+- description: an email outside the thread of the reply is as it was
+  formaldef: >-
+    let mine = map(filter(old.db.emails, t ~> t.id == input.id), t ~> t.thread_ref)
+    in among(filter(old.db.emails, e ~> !contains(mine, e.thread_ref)), db.emails)
+
+- description: no proposal is put forward for the email any more, the reply area opening empty for what is written next
+  formaldef: all(db.proposals, p ~> p.email_id != input.id || p.set_aside_at != null)
+
+# Until it left, a reply is no email: none is kept for it, and the mailbox was asked nothing.
+- description: no email is kept for it, and every email is as it was
+  formaldef: count(db.emails) == count(old.db.emails) && among(old.db.emails, db.emails)

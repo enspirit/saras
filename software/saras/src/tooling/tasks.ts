@@ -4,11 +4,12 @@
 import { expireSessions } from '../domain/access/expire-sessions.ts';
 import { fetchEveryMailbox } from '../domain/mailboxes/fetch-every-mailbox.ts';
 import { run } from '../domain/operation.ts';
+import { deliverDueReplies } from '../domain/replying/deliver-due-replies.ts';
 import { erasePastRetention } from '../domain/emails/erase-past-retention.ts';
 import type { World } from '../domain/world.ts';
 import type { Task } from './clock.ts';
 
-export type TaskName = 'expire-sessions' | 'erase-past-retention' | 'fetch-mailboxes';
+export type TaskName = 'expire-sessions' | 'erase-past-retention' | 'fetch-mailboxes' | 'deliver-replies';
 
 /** The jobs of the server: each an operation, run. A period of 0 means the clock does not run it: it is asked for, by the software, all the same. */
 export function tasksOf(world: World): Task[] {
@@ -16,6 +17,8 @@ export function tasksOf(world: World): Task[] {
     { name: 'expire-sessions', everySeconds: 3_600, run: () => run(world, expireSessions) },
     { name: 'erase-past-retention', everySeconds: 3_600, run: () => run(world, erasePastRetention) },
     { name: 'fetch-mailboxes', everySeconds: world.config.syncIntervalMinutes * 60, run: () => run(world, fetchEveryMailbox) },
+    // Due at every look of the clock: what it finds is what a server that stopped left behind, the server that takes a reply handing it over itself.
+    { name: 'deliver-replies', everySeconds: 15, run: () => run(world, deliverDueReplies) },
   ];
 }
 

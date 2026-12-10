@@ -1,4 +1,4 @@
-// Routes: writing a reply with the AI's help, sending it, keeping it as a draft, and discarding that. The operations
+// Routes: writing a reply with the AI's help, sending it, taking it back or hurrying it, keeping it as a draft, and discarding that. The operations
 // are in domain/replying: a route translates the request and calls one.
 import type { Request } from 'express';
 import type { Proposal } from '../../../shared/reply.ts';
@@ -12,10 +12,13 @@ import { requestProposals } from '../../domain/replying/request-proposals.ts';
 import { improveStyle } from '../../domain/replying/improve-style.ts';
 import { saveReplyAsDraft } from '../../domain/replying/save-reply-as-draft.ts';
 import { sendReply } from '../../domain/replying/send-reply.ts';
+import { sendReplyNow } from '../../domain/replying/send-reply-now.ts';
+import { undoSendReply } from '../../domain/replying/undo-send-reply.ts';
 import { writeWithPrompt } from '../../domain/replying/write-with-prompt.ts';
 import { emailFor } from '../../domain/emails/state/emails.ts';
 import type { Actor } from '../../domain/world.ts';
-import { actorOf } from './route.ts';
+import { deliverWhenDue } from '../leaving.ts';
+import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
 
 /** The help asked for says which of the three operations it is. */
@@ -38,10 +41,21 @@ const replyGiven = (req: Request) => ({
   cc: addressesGiven(req.body.cc),
   bcc: addressesGiven(req.body.bcc),
   proposalId: Number(req.body.proposalId) || 0,
-  markAs: req.body.markAs,
 });
 
-const send: Handle = async ({ world }, req, res) => void res.json({ ok: true, ...(await run(world, sendReply, actorOf(req), replyGiven(req))) });
+/** The reply is leaving: this server hands it over when its time is up, and the clock of any server if this one stopped meanwhile. */
+const send: Handle = async ({ world }, req, res) => {
+  const leaving = await run(world, sendReply, actorOf(req), replyGiven(req));
+  deliverWhenDue(world, leaving.leavesAt);
+  res.json({ ok: true, ...leaving });
+};
+
+const undoSend: Handle = async ({ world }, req, res) => {
+  await run(world, undoSendReply, actorOf(req), req.params.id);
+  done(res);
+};
+
+const sendNow: Handle = async ({ world }, req, res) => void res.json({ ok: true, ...(await run(world, sendReplyNow, actorOf(req), req.params.id)) });
 
 const saveAsDraft: Handle = async ({ world }, req, res) => void res.json({ ok: true, ...(await run(world, saveReplyAsDraft, actorOf(req), replyGiven(req))) });
 
@@ -56,6 +70,8 @@ const request: Handle = async ({ world }, req, res) => void res.json({ error: aw
 export const REPLYING: Route[] = [
   { method: 'post', path: '/emails/:id/assist', handle: assist },
   { method: 'post', path: '/emails/:id/send', handle: send },
+  { operation: 'UndoSendReply', handle: undoSend },
+  { operation: 'SendReplyNow', handle: sendNow },
   { method: 'post', path: '/emails/:id/save-as-draft', handle: saveAsDraft },
   { method: 'post', path: '/emails/:id/discard-draft', handle: discard },
   { operation: 'RequestProposals', handle: request },

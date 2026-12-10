@@ -3,7 +3,7 @@
 // The thread stands where it stood: neither moves anything.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { createClient, installTemplates, signUp } from '../support/client.ts';
+import { createClient, installTemplates, sendAndLeave, signUp } from '../support/client.ts';
 import type { ApiResponse } from '../support/client.ts';
 import { connectInbox } from '../support/connected-mailbox.ts';
 import { lastOf } from '../support/llm-requests.ts';
@@ -69,13 +69,12 @@ test('a proposal is written with the chosen prompt, from the email and from what
 
 test('the proposal, edited, is sent, and told as edited', async () => {
   const finalText = proposed.body.html.replace('[À COMPLÉTER : montant]', '1200 euros HT');
-  const sent = await me('POST', `/emails/${todo[0]!.id}/send`, {
-    proposalId: proposed.body.id,
-    html: finalText,
-    to: ['claire@client.example'],
-    cc: ['paul@client.example'],
-    bcc: ['Lea@corp.example'],
-  });
+  const reply = { proposalId: proposed.body.id, html: finalText, to: ['claire@client.example'], cc: ['paul@client.example'], bcc: ['Lea@corp.example'] };
+  // Sent, it is leaving: nothing left the mailbox yet. Who sent it has it leave at once.
+  const leaving = await me('POST', `/emails/${todo[0]!.id}/send`, reply);
+  assert.deepEqual([leaving.status, leaving.body.ok, leaving.body.wasEdited, typeof leaving.body.leavesAt], [200, true, true, 'string']);
+  assert.equal(stack.outbox.length, 0);
+  const sent = await me('POST', `/emails/${todo[0]!.id}/send-now`);
   assert.deepEqual(sent.body, { ok: true, wasEdited: true });
   assert.equal(stack.outbox.length, 1);
 });
@@ -119,7 +118,7 @@ test('what a member changed in a proposal steers no later one: the next proposal
 
 test('sending the proposal untouched is recorded as not edited, and the original is flagged answered', async () => {
   const detail = (await me('GET', `/emails/${todo[1]!.id}`)).body;
-  const sent = await me('POST', `/emails/${todo[1]!.id}/send`, {
+  const sent = await sendAndLeave(me, todo[1]!.id, {
     proposalId: detail.proposal.id,
     html: detail.proposal.html,
     to: detail.recipients.to,
@@ -169,7 +168,7 @@ test('a draft is resumed with the proposal it started from, and saved again in i
 
 test('a draft is sent from saras, and becomes the reply sent', async () => {
   const sentBefore = stack.outbox.length;
-  const sent = await me('POST', `/emails/${kept.id}/send`, { html: '<p>Écrit à la main, et fini.</p>', to: kept.recipients.to });
+  const sent = await sendAndLeave(me, kept.id, { html: '<p>Écrit à la main, et fini.</p>', to: kept.recipients.to });
   assert.equal(sent.status, 200);
   assert.equal(stack.outbox.length, sentBefore + 1);
   assert.match(unfolded(lastOf(stack.outbox).raw), /fini\./);
@@ -180,7 +179,7 @@ test('a draft is sent from saras, and becomes the reply sent', async () => {
 
 test('an email replied to takes a further reply, and each reply is recorded; from a thread to sort, solved or archived, none', async () => {
   const before = stack.outbox.length;
-  const again = await me('POST', `/emails/${todo[0]!.id}/send`, { html: '<p>bis</p>', to: ['claire@client.example'] });
+  const again = await sendAndLeave(me, todo[0]!.id, { html: '<p>bis</p>', to: ['claire@client.example'] });
   assert.equal(again.status, 200);
   assert.equal(stack.outbox.length, before + 1);
   assert.equal((await me('GET', `/emails/${todo[0]!.id}`)).body.status, 'todo');

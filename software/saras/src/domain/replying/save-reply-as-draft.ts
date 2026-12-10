@@ -6,6 +6,7 @@ import { handOverRecord, mayKeepAsDraft } from './computations/replying.ts';
 import { accepted } from '../refusal.ts';
 import type { ReplyRequest } from '../model/reply.ts';
 import { emailFor } from '../emails/state/emails.ts';
+import { isLeaving } from '../emails/state/leaving-replies.ts';
 import { proposalOf, putForward, recordReply } from '../emails/state/proposals.ts';
 import { operation } from '../operation.ts';
 import type { Actor } from '../world.ts';
@@ -17,7 +18,7 @@ export const saveReplyAsDraft = operation({
     const html = writtenSoFar(request.html);
     const { to, cc, bcc } = request;
     const row = await emailFor(db, actor, request.emailId);
-    accepted(mayKeepAsDraft({ status: row.status, html }));
+    accepted(mayKeepAsDraft({ status: row.status, leaving: await isLeaving(db, row.id), html }));
     const proposal = request.proposalId ? await proposalOf(db, row.id, request.proposalId) : undefined;
     // A proposal that was set aside is taken up again by the draft that names it.
     if (proposal) await putForward(db, proposal.id);

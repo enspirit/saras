@@ -25,14 +25,18 @@ description: |
     and [says what a thread is](#op-SetEmailAttribute) for an attribute of the organisation.
   - **Answering**: a member [writes with a prompt](#op-WriteWithPrompt),
     [checks the typos](#op-CheckTypos) or [improves the style](#op-ImproveStyle), as often as
-    they like, then [sends the reply](#op-SendReply). What they write is
+    they like, then [sends the reply](#op-SendReply), which leaves a few seconds later: until
+    then they may [take it back](#op-UndoSendReply) or [have it leave at once](#op-SendReplyNow).
+    What they write is
     [kept as a draft](#op-SaveReplyAsDraft) meanwhile, which waits in saras to be finished and sent,
     or to be [discarded](#op-DiscardDraft).
   - **The software's own jobs**: the software, an agent like the others, runs on the server's
     clock, or when it is asked with its token: it [expires sessions](#op-ExpireSessions),
     [erases what is past retention](#op-ErasePastRetention),
-    [fetches every watched mailbox](#op-FetchEveryMailbox), and
-    [fetches a mailbox that is left to be fetched](#op-FetchMailbox): an operation that leaves
+    [fetches every watched mailbox](#op-FetchEveryMailbox),
+    [fetches a mailbox that is left to be fetched](#op-FetchMailbox),
+    [hands over a reply whose time is up](#op-DeliverReply), and
+    [every reply that is due](#op-DeliverDueReplies): an operation that leaves
     work to be done says so in the state it leaves, and that state is what triggers the software.
     Its jobs run on one server at a time, however many share the database.
 
@@ -74,8 +78,9 @@ description: |
     members gave it for the attributes. Its content is
     erased past retention.
   - **Proposals**, the texts the AI wrote for an email, and **replies**, what a member wrote in
-    answer: sent from the mailbox, or kept as a draft, one at most by email, to whom, by whom,
-    whether the proposal was edited and why.
+    answer: sent from the mailbox, kept as a draft, or leaving for the few seconds a member may
+    still take it back; one at most by email that is not sent, to whom, by whom, whether the
+    proposal was edited and why.
   - **Prompts**, ways of replying; **attributes**, what the organisation wants to know of each
     email, and the value a member gave each email for each; **boards**,
     named views of emails, personal or shared, in the order each member gives them.
@@ -134,8 +139,8 @@ modules:
 
   - name: replying
     description: >-
-      Replying: the help asked of the AI, and a reply sent from the mailbox, or
-      kept in saras as a draft.
+      Replying: the help asked of the AI, and a reply sent from the mailbox,
+      taken back before it left, or kept in saras as a draft.
 
   - name: settings
     description: >-

@@ -4,7 +4,7 @@
 // thread too (decision 0044).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createClient, installTemplates, signUp } from '../support/client.ts';
+import { createClient, installTemplates, sendAndLeave, signUp } from '../support/client.ts';
 import type { ApiClient } from '../support/client.ts';
 import { connectInbox, sayToReply } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
@@ -82,22 +82,22 @@ test('a value given to an email is its thread\'s: every email of the thread tell
   }
 });
 
-test('a reply sent from saras joins its thread, once, and leaves it where it stood; the member moves it as they send, when they say so', async () => {
+test('a reply sent from saras joins its thread, once, and leaves it where it stood; the member moves it, when they say so', async () => {
   const { stack, me, fetch, quote } = await begun();
   try {
     const thread = await quote();
     await sayToReply(me, thread.emailId);
-    assert.equal((await me('POST', `/emails/${thread.emailId}/send`, { html: '<p>Voici le devis.</p>', to: ['claire@client.example'], cc: [] })).status, 200);
+    assert.equal((await sendAndLeave(me, thread.emailId, { html: '<p>Voici le devis.</p>', to: ['claire@client.example'], cc: [] })).status, 200);
     assert.equal((await quote()).status, 'todo', 'sending moved nothing');
     assert.deepEqual((await emailsOf(me, thread.id)).map((e) => [e.fromAddr, e.sent]), [['claire@client.example', false], ['me@corp.example', true]]);
     assert.equal(stack.sentFolder().length, 1, 'the mailbox keeps its copy');
     await fetch();
     assert.equal((await emailsOf(me, thread.id)).length, 2, 'which is the same email: it is not kept twice');
     assert.equal((await quote()).emailId, thread.emailId, 'the thread is still answered by the email it received');
-    const marked = await me('POST', `/emails/${thread.emailId}/send`, { html: '<p>Et la suite.</p>', to: ['claire@client.example'], cc: [], markAs: 'sent' });
-    assert.equal(marked.status, 200);
-    assert.deepEqual([(await quote()).status, (await quote()).messages], ['sent', 3], '"Send and put in their camp" is a member saying so');
-    assert.equal((await me('POST', `/emails/${thread.emailId}/send`, { html: '<p>x</p>', to: ['claire@client.example'], cc: [], markAs: 'elsewhere' })).status, 400);
+    assert.equal((await sendAndLeave(me, thread.emailId, { html: '<p>Et la suite.</p>', to: ['claire@client.example'], cc: [], markAs: 'sent' })).status, 200);
+    assert.deepEqual([(await quote()).status, (await quote()).messages], ['todo', 3], 'sending marks nothing, whatever is given with it');
+    assert.equal((await me('POST', `/emails/${thread.emailId}/status`, { status: 'sent' })).status, 200);
+    assert.equal((await quote()).status, 'sent', 'putting it in their camp is a member saying so');
   } finally {
     await stack.stop();
   }

@@ -21,5 +21,12 @@
   "replyingTo": "Votre réponse à {name}",
   "replyingToEarlier": "Votre réponse à l’email du {when}",
   "folded": "autres emails",
-  "unfold": "Afficher les {count} emails repliés ici"
+  "unfold": "Afficher les {count} emails repliés ici",
+  "leaving": "Envoi en cours",
+  "leavingIn": "Envoi dans {seconds} s",
+  "leavingNow": "Envoi…",
+  "undoSend": "Annuler",
+  "undoingSend": "Annulation…",
+  "sendNow": "Envoyer maintenant",
+  "notSent": "Non envoyée"
 }

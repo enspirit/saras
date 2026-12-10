@@ -8,7 +8,7 @@ import type { EmailStatus } from '../../src/domain/model/email.ts';
 /** What a verdict comes down to: 'ok', or the kind and code of its refusal. */
 const outcome = (verdict: Verdict<unknown>): string => (verdict.ok ? 'ok' : `${verdict.refusal.kind}: ${verdict.refusal.problem.code}`);
 
-const reply = { status: 'todo' as EmailStatus, inFlight: false, html: '<p>Hello</p>', to: ['claire@client.example'], cc: [] as string[], bcc: [] as string[] };
+const reply = { status: 'todo' as EmailStatus, leaving: false, html: '<p>Hello</p>', to: ['claire@client.example'], cc: [] as string[], bcc: [] as string[] };
 
 test('a reply may be handed over when it has a text, a recipient, valid addresses, and the email is not replied', () => {
   const cases: [string, Partial<typeof reply>, string][] = [
@@ -24,22 +24,23 @@ test('a reply may be handed over when it has a text, a recipient, valid addresse
     ['ReqPre: a recipient, which a blind copy is not', { to: [], bcc: ['lea@corp.example'] }, 'invalid: reply.noRecipient'],
     ['a blind copy beside a recipient', { bcc: ['lea@corp.example'] }, 'ok'],
     ['replied: a further reply can be written', { status: 'sent' }, 'ok'],
-    ['DomPre: none on its way', { inFlight: true }, 'conflict: emails.alreadyHandled'],
+    ['ReqPre: none is leaving', { leaving: true }, 'conflict: reply.leaving'],
     ['the request is judged before the state: an empty reply to a replied email is empty', { status: 'sent', html: '' }, 'invalid: reply.empty'],
   ];
   for (const [name, change, expected] of cases) assert.equal(outcome(mayHandOver({ ...reply, ...change })), expected, name);
 });
 
 test('a reply may be kept as a draft as it stands while it is written: with a text, from a step a reply is written from', () => {
-  const cases: [string, { status: EmailStatus; html: string }, string][] = [
+  const cases: [string, { status: EmailStatus; html: string; leaving?: boolean }, string][] = [
     ['a text, in our camp', { status: 'todo', html: '<p>Hello</p>' }, 'ok'],
     ['a text, in their camp: a further reply is being written', { status: 'sent', html: '<p>Hello</p>' }, 'ok'],
     ['ReqPre: not empty, for an empty reply is no draft', { status: 'todo', html: '<p> </p>' }, 'invalid: reply.empty'],
     ['to sort: no reply is written from it', { status: 'sort', html: '<p>Hello</p>' }, 'conflict: emails.notReplyable'],
     ['solved: no reply is written from it', { status: 'none', html: '<p>Hello</p>' }, 'conflict: emails.notReplyable'],
     ['the request is judged before the state', { status: 'none', html: '' }, 'invalid: reply.empty'],
+    ['ReqPre: no reply to it is leaving', { status: 'todo', html: '<p>Hello</p>', leaving: true }, 'conflict: reply.leaving'],
   ];
-  for (const [name, draft, expected] of cases) assert.equal(outcome(mayKeepAsDraft(draft)), expected, name);
+  for (const [name, draft, expected] of cases) assert.equal(outcome(mayKeepAsDraft({ leaving: false, ...draft })), expected, name);
 });
 
 test('what a hand-over records: the proposal it started from, and whether it was edited', () => {

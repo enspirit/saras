@@ -13,8 +13,8 @@
 
 - name: replied(these)
   description: >-
-    Of any list of emails: those that have a reply, sent or kept as a
-    draft.
+    Of any list of emails: those that have a reply, sent, kept as a
+    draft or leaving.
   formaldef: filter(these, e ~> e.replyMode != null)
 
 - name: moved(these, status)
@@ -108,5 +108,5 @@
 
 - name: repliesKept
   description: >-
-    The replies of members, sent or kept as a draft, as they are kept, by email.
+    The replies of members, sent, kept as a draft or leaving, as they are kept, by email.
   formaldef: db.replies

@@ -11,7 +11,6 @@
   "addressed": "Whom the reply goes to",
   "send": "Send",
   "sending": "Sending…",
-  "sent": "Reply sent.",
   "draftSaving": "Saving…",
   "draftSaved": "Draft saved, {when}",
   "draftSavedBy": "Draft saved by {user}, {when}",
@@ -45,10 +44,10 @@
   },
   "suggestedTag": "Suits this email",
   "removeRecipient": "Remove {address}",
-  "confirmSendTitle": "Send this reply?",
-  "confirmSendText": "It leaves from your mailbox right away and cannot be taken back.",
   "helpNote": "Typos and style work on your text only: the email received is not sent to the AI.",
   "editedByYou": "Then edited by you.",
   "toComplete": "{count, plural, one {# passage in square brackets is still to complete.} other {# passages in square brackets are still to complete.}}",
-  "marked": "Marked as “{label}”."
+  "marked": "Marked as “{label}”.",
+  "takenBack": "Not sent. Your reply is a draft again.",
+  "notSent": "This reply was not sent. {reason}"
 }

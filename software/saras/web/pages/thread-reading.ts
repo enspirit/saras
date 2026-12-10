@@ -4,7 +4,9 @@
 // its number. The reply area is closed until asked: Reply, at the end of the sheet or on the row of
 // an email received, opens it as a row of the thread, which scrolls as one; sending the reply or
 // discarding it closes it.
-// Once sent, the reply is the last email of the thread, and the one unfolded.
+// Sent, the reply is leaving for a moment, a row of the thread still (reply-leaving.ts): taken back,
+// the reply area opens on it again. Once it left, the reply is the last email of the thread, and the
+// one unfolded.
 // What the address says of all this is in thread-shown.ts.
 // Every board shows a thread with this, as a list or as a kanban: it says where the thread is read
 // from (its address there, and whether a reply is written from there), what follows a move and what
@@ -19,9 +21,11 @@ import { messageOf, toast } from './actions.ts';
 import { attributesOfEmail } from './email-attributes.ts';
 import { decisions } from './reading.ts';
 import type { Done } from './reading.ts';
-import { replyArea } from './replying.ts';
+import { leavingOf } from './reply-leaving.ts';
+import type { Leaves } from './reply-leaving.ts';
+import { replyArea, tookBack } from './replying.ts';
 import type { Follows } from './replying.ts';
-import { replyRow, sheetOf } from './thread-rows.ts';
+import { replyRow, resumingAt, sheetOf } from './thread-rows.ts';
 import { ANSWERED, showAt, shownOf } from './thread-shown.ts';
 import type { ReadFrom, Shown } from './thread-shown.ts';
 import { boardHref } from './board-addresses.ts';
@@ -73,23 +77,38 @@ const droppedIn = (shown: Shown): Follows['dropped'] => (undo) => {
   showAt(shown.at({ answered: null }));
 };
 
-/** The thread a reply was just sent in: shown next, its last email, which is that reply, is brought into view. */
+/** The thread a reply just left in: shown next, its last email, which is that reply, is brought into view. */
 let repliedIn: number | null = null;
 
 /**
- * The reply being written, as the row the sheet shows under the email it answers; none while the reply area is closed, or where no reply is written: in a step, or from a board, that lets none be.
- * Once the reply left, the thread is as one just opened: the reply area closed, and the latest email unfolded, which is the reply, not the email it answered.
+ * The reply being written, as the row the sheet shows under the email it answers; none while the reply area is closed, or where no reply is written: in a step, or from a board, that lets none be;
+ * none either for an email whose reply is leaving. Once the reply is sent the reply area is closed, and the thread shown again: the reply is the row that says it is leaving.
  */
-function writingOf(threadId: number, shown: Shown, prompts: Prompt[], sent: Done, kept: () => void): HTMLElement | null {
+function writingOf(shown: Shown, prompts: Prompt[], sent: () => void, kept: () => void): HTMLElement | null {
   const { answered } = shown;
-  if (!answered || !shown.replies(answered.status)) return null;
-  const left = (message: string): void => {
-    repliedIn = threadId;
-    history.replaceState(null, '', shown.at({ open: null, answered: null }));
-    sent(message);
+  if (!answered || !shown.replies(answered.status) || leavingOf(answered)) return null;
+  const closed = (): void => {
+    history.replaceState(null, '', shown.at({ answered: null }));
+    sent();
   };
-  return replyRow(shown, answered, replyArea(answered, prompts, { sent: left, kept, dropped: droppedIn(shown) }, shown.toAll));
+  return replyRow(shown, answered, replyArea(answered, prompts, { sent: closed, kept, dropped: droppedIn(shown) }, shown.toAll));
 }
+
+/**
+ * What follows what becomes of a reply that is leaving. Taken back, the reply area opens on the draft it is again, and says that nothing was sent.
+ * Left, the thread is as one just opened, the latest email unfolded, which is the reply, not the email it answered.
+ */
+const leavesIn = (threadId: number, shown: Shown, replied: () => void): Leaves => ({
+  undone: (email) => {
+    tookBack(email.id);
+    showAt(resumingAt(email, shown));
+  },
+  left: () => {
+    repliedIn = threadId;
+    history.replaceState(null, '', shown.at({ open: null }));
+    replied();
+  },
+});
 
 /**
  * A thread, read from a board: its top and its sheet, with the reply being written when the address names the email it answers.
@@ -102,8 +121,8 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const shown = await shownOf(emails, opened, from);
   const then = (what: () => void): Done => (message) => (toast(message), what());
   const moved = then(route().query.has('welcome') ? () => void showThreadNow(threadId, shown.latest.id) : after.moved);
-  const writing = writingOf(threadId, shown, prompts, then(after.replied), after.kept);
-  const { sheet, last } = sheetOf(shown, writing);
+  const writing = writingOf(shown, prompts, after.replied, after.kept);
+  const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied));
   const reveal = writing ?? (repliedIn === threadId ? last : null);
   repliedIn = null;
   return Reading({ ...threadTop(emails[0]!.subject, shown.latest, moved), place: String(threadId), reveal }, firstWords(shown), sheet);

@@ -2,7 +2,7 @@
 // nothing else. What comes back is cleaned, and the reply leaves as rich text.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { createClient, signUp } from '../support/client.ts';
+import { createClient, sendAndLeave, signUp } from '../support/client.ts';
 import { connectInbox, sayToReply } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
@@ -55,7 +55,7 @@ test('style works on what the user wrote alone too; the latest proposal is what 
 test('a reply leaves as HTML with a plain-text alternative, both quoting the original', async () => {
   const detail = (await me('GET', `/emails/${email.id}`)).body;
   const outbox = stack.outbox.length;
-  const sent = await me('POST', `/emails/${email.id}/send`, {
+  const sent = await sendAndLeave(me, email.id, {
     proposalId: detail.proposal.id,
     html: '<p>Bien cordialement, merci</p><ul><li>un</li><li>deux</li></ul><p><a href="https://example.com/doc" onclick="x()">la doc</a></p><img src="x">',
     to: detail.recipients.to,

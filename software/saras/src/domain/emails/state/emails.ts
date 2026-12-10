@@ -128,12 +128,15 @@ export const forgetValue = async (db: Sql, emailId: number, key: string): Promis
   void (await db.run(`UPDATE threads t SET attributes_json = (t.attributes_json::jsonb - $1)::text FROM emails e WHERE e.id = $2 AND t.id = e.thread_ref`, [key, emailId]));
 
 /**
- * Erases the content of the emails older than this many days: their proposals, the text of their
- * replies, then their own text and HTML. Returns how many emails lost their text.
+ * Erases the content of the emails older than this many days: their proposals, the text of the
+ * replies sent to them, then their own text and HTML. What waits to be sent for one is not theirs
+ * to lose: a draft goes when it is itself that old, and a reply that is leaving leaves as it was
+ * written. Returns how many emails lost their text.
  */
 export async function eraseContentOlderThan(db: Sql, days: number): Promise<number> {
   const old = `(SELECT id FROM emails WHERE date < now() - make_interval(days => $1))`;
   await db.run(`DELETE FROM proposals WHERE email_id IN ${old}`, [days]);
-  await db.run(`UPDATE replies SET ai_text = NULL, final_text = '', final_html = '' WHERE email_id IN ${old}`, [days]);
+  await db.run(`UPDATE replies SET ai_text = NULL, final_text = '', final_html = '' WHERE mode = 'sent' AND email_id IN ${old}`, [days]);
+  await db.run(`DELETE FROM replies WHERE mode = 'draft' AND sent_at < now() - make_interval(days => $1) AND email_id IN ${old}`, [days]);
   return db.run(`UPDATE emails SET body_text = '', body_html = '' WHERE (body_text != '' OR body_html != '') AND date < now() - make_interval(days => $1)`, [days]);
 }

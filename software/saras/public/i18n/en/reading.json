@@ -21,5 +21,12 @@
   "replyingTo": "Your reply to {name}",
   "replyingToEarlier": "Your reply to the email of {when}",
   "folded": "more emails",
-  "unfold": "Show the {count} emails folded here"
+  "unfold": "Show the {count} emails folded here",
+  "leaving": "Sending",
+  "leavingIn": "Sending in {seconds} s",
+  "leavingNow": "Sending…",
+  "undoSend": "Undo",
+  "undoingSend": "Taking it back…",
+  "sendNow": "Send now",
+  "notSent": "Not sent"
 }

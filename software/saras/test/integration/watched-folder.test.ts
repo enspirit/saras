@@ -2,7 +2,7 @@
 // mail fetched from it is to sort, automated mail included: nothing sorts on its own.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { createClient } from '../support/client.ts';
+import { createClient, sendAndLeave } from '../support/client.ts';
 import { sayToReply } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
@@ -98,7 +98,7 @@ test('a reply to a mail of that folder flags it answered there, and tells the LL
   assert.equal(draft.status, 201);
   assert.equal(stack.llmRequests.length, 1, 'the only LLM request is the draft that was asked for');
   assert.match(stack.llmRequests[0]!.body.messages[1]!.content, /Attachments: contrat\.pdf/);
-  const sent = await me('POST', `/emails/${contract.id}/send`, { proposalId: draft.body.id, html: draft.body.html, to: ['hugo@client.example'] });
+  const sent = await sendAndLeave(me, contract.id, { proposalId: draft.body.id, html: draft.body.html, to: ['hugo@client.example'] });
   assert.equal(sent.status, 200);
   assert.deepEqual(stack.folderFlags('Clients').map((flags) => flags.includes('\\Answered')), [true]);
 });

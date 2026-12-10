@@ -22,8 +22,9 @@
 # Held by emails.
 - name: replies
   description: >-
-    The replies of members, by email: sent from the mailbox, or kept as a
-    draft, one at most by email; and whether the proposal was edited.
+    The replies of members, by email: sent from the mailbox, kept as a
+    draft, or leaving, sent by a member and not handed to the mailbox yet;
+    one at most by email that is not sent; and whether the proposal was edited.
   item: reply(id)
   db:
     table: replies

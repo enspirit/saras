@@ -86,7 +86,13 @@
     "empty": "The reply is empty.",
     "noRecipient": "At least one recipient is required.",
     "invalidAddress": "Invalid address: {address}",
-    "sendFailed": "Could not send: {detail}"
+    "sendFailed": "Could not send: {detail}",
+    "leaving": "A reply to this email is leaving: take it back first, or wait until it left.",
+    "notLeaving": "No reply to this email is leaving: it left already, or was taken back.",
+    "notYours": "Only who sent this reply takes it back, or has it leave now.",
+    "left": "Too late: this reply is being sent.",
+    "mayHaveLeft": "The server stopped while this reply was being sent: it may have left. Look at what the mailbox sent before sending it again.",
+    "notDelivered": "The mailbox did not send this reply."
   },
   "llm": {
     "noKey": "No OpenRouter key configured. Add one in Settings.",

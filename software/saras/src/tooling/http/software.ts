@@ -5,6 +5,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import type { RequestHandler } from 'express';
 import { fetchMailbox } from '../../domain/mailboxes/fetch-mailbox.ts';
 import { run } from '../../domain/operation.ts';
+import { deliverReply } from '../../domain/replying/deliver-reply.ts';
 import { prepareProposals } from '../../domain/replying/prepare-proposals.ts';
 import { Refusal } from '../../domain/refusal.ts';
 import { runNow } from '../clock.ts';
@@ -27,6 +28,7 @@ const JOBS: { operation: string; task: TaskName }[] = [
   { operation: 'ExpireSessions', task: 'expire-sessions' },
   { operation: 'ErasePastRetention', task: 'erase-past-retention' },
   { operation: 'FetchEveryMailbox', task: 'fetch-mailboxes' },
+  { operation: 'DeliverDueReplies', task: 'deliver-replies' },
 ];
 
 /** A job of the clock, run at once. */
@@ -49,4 +51,7 @@ const proposals: Route = {
 /** FetchMailbox: what the software does of one mailbox that is to be fetched, asked for here as it is of every mailbox on the clock. */
 const fetchOne: Route = { operation: 'FetchMailbox', for: 'software', handle: async ({ world }, req, res) => void res.json(await run(world, fetchMailbox, req.params.id)) };
 
-export const SOFTWARE: Route[] = [...JOBS.map(job), fetchOne, proposals];
+/** DeliverReply: what the software does of one reply whose time is up, asked for here whatever the time. */
+const deliverOne: Route = { operation: 'DeliverReply', for: 'software', handle: async ({ world }, req, res) => void res.json(await run(world, deliverReply, req.params.id)) };
+
+export const SOFTWARE: Route[] = [...JOBS.map(job), fetchOne, proposals, deliverOne];

@@ -10,3 +10,5 @@
 }
 .way-mark > .icon { font-size: calc(var(--icon-sm) - 2px); }
 .way-mark--ours { background: var(--color-surface); color: var(--color-text); }
+/* Not done yet: a reply that is leaving. */
+.way-mark--dashed { border-style: dashed; }

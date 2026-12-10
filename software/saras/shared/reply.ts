@@ -1,11 +1,14 @@
-// A proposal the AI wrote for an email, and a reply to it: sent from the mailbox, or kept in saras as a draft.
+// A proposal the AI wrote for an email, and a reply to it: sent from the mailbox, leaving for a moment, or kept in saras as a draft.
 
 /** The three kinds of help: check typos, improve style, write with a prompt. */
 export const ASSISTANCE = ['typos', 'style', 'prompt'] as const;
 export type Assistance = (typeof ASSISTANCE)[number];
 
-/** Where a reply is: sent from the mailbox, or a draft that waits in saras for a member to finish and send it. */
-export type ReplyMode = 'sent' | 'draft';
+/**
+ * Where a reply is: sent from the mailbox; a draft that waits in saras for a member to finish and send it; or leaving,
+ * sent by a member and not handed to the mailbox yet, for the moment they may still take it back (decision 0060).
+ */
+export type ReplyMode = 'sent' | 'draft' | 'leaving';
 
 /** A proposal: the result of one kind of help. */
 export interface Proposal {
@@ -36,10 +39,19 @@ export interface Reply {
   /** Who replied: in a shared mailbox, not necessarily the reader. Their address, and their name when they gave one. */
   by: string | null;
   byName: string | null;
+  /** Of a reply that is leaving: when it leaves. */
+  leavesAt: string | null;
+  /** Of a draft that was sent and did not leave: why, as a code of the server. */
+  notSent: string | null;
 }
 
-/** What sending a reply, or saving it as a draft, tells back. */
+/** What saving a reply as a draft, or having one leave now, tells back. */
 export interface HandedOver {
   ok: true;
   wasEdited: boolean;
+}
+
+/** What sending a reply tells back: it is leaving, and when it leaves. */
+export interface ReplyLeaving extends HandedOver {
+  leavesAt: string;
 }

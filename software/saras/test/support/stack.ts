@@ -42,6 +42,8 @@ const testConfig = (openrouterPort: number, env: Record<string, string>): Config
     OPENROUTER_BASE_URL: `http://127.0.0.1:${openrouterPort}`,
     OPENROUTER_MODEL: 'test/model',
     ALLOW_SIGNUP: 'true',
+    // A reply sent leaves in an hour, as under the suites: nothing leaves that a test did not ask for.
+    SEND_DELAY_SECONDS: '3600',
     ...env,
   });
 

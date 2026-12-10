@@ -1,12 +1,12 @@
 // Replying to an email. The member writes whatever they want in the one editor — a full reply,
-// a few notes, instructions — then, if they wish, asks the AI for help; then sends the reply.
+// a few notes, instructions — then, if they wish, asks the AI for help; then sends the reply,
+// which nothing confirms: it leaves a moment later, and is taken back until then (reply-leaving.ts).
 // Until then what is written is kept as a draft by itself, which waits here to be finished and sent.
 
 import type { EmailWithItsReply } from '../../shared/email.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import type { Reply } from '../../shared/reply.ts';
 import { sendReply } from '../api/replying.ts';
-import type { ReplyToHandOver } from '../api/replying.ts';
 import { t } from '../i18n.ts';
 import { route } from '../navigation.ts';
 import { ActionButton } from './actions.ts';
@@ -17,48 +17,53 @@ import { draftOf, replyToHandOver, resumeDraft, showProposal, startReply, syncRe
 import type { ReplyInProgress } from './reply-in-progress.ts';
 import { addressing } from './reply-recipients.ts';
 import { Notice } from '../ui/atoms/notice.ts';
-import { Text } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
-import { confirmDialog } from '../ui/molecules/dialog.ts';
-import { Facts } from '../ui/molecules/facts.ts';
 import { Block } from '../ui/molecules/field.ts';
 import { ReplyArea } from '../ui/organisms/reply-area.ts';
 
-/** What the surroundings of the thread do about a reply: once it left, each time who wrote what waits for the email changed, and once it was discarded. */
+/** What the surroundings of the thread do about a reply: once it was sent, each time who wrote what waits for the email changed, and once it was discarded. */
 export interface Follows {
-  sent: (message: string) => void;
+  sent: () => void;
   kept: () => void;
   dropped: Dropped;
 }
 
-/** The last thing seen before an email leaves: who it goes to, in the interface's own dialog. */
-function confirmSending(email: EmailWithItsReply, reply: ReplyToHandOver): Promise<boolean> {
-  const facts: [string, Child][] = [[t('reply.from'), email.mailbox], [t('composer.to'), reply.to.join(', ')]];
-  if (reply.cc.length) facts.push([t('composer.cc'), reply.cc.join(', ')]);
-  if (reply.bcc.length) facts.push([t('composer.bcc'), reply.bcc.join(', ')]);
-  return confirmDialog({ title: t('composer.confirmSendTitle'), text: [Facts(facts), Text({ muted: true, small: true }, t('composer.confirmSendText'))], confirmLabel: t('composer.send'), cancelLabel: t('common.cancel') });
-}
-
-/** SendReply, once the member confirmed to whom. Its draft is no longer kept meanwhile: a draft kept after the reply left would wait beside it. */
+/**
+ * SendReply. Nothing is asked first: the reply is leaving for a moment, during which its row of the thread takes it back (decision 0060).
+ * Its draft is no longer kept meanwhile: a draft kept after the reply was sent would be refused.
+ */
 async function send(reply: ReplyInProgress, keeper: DraftKeeper, sent: Follows['sent']): Promise<void> {
-  const written = replyToHandOver(reply);
-  if (!(await confirmSending(reply.email, written))) return;
   await keeper.settle();
   try {
-    await sendReply(reply.email.id, written);
+    await sendReply(reply.email.id, replyToHandOver(reply));
   } catch (e) {
     keeper.resume();
     throw e;
   }
-  sent(t('composer.sent'));
+  sent();
 }
 
 /** Sending leaves the thread where it stands: the buttons of the thread say where it goes. */
 const sendButton = (reply: ReplyInProgress, keeper: DraftKeeper, sent: Follows['sent']): HTMLButtonElement =>
   ActionButton(t('composer.send'), t('composer.sending'), () => send(reply, keeper, sent), { variant: 'primary', icon: 'send' });
 
-/** What to know before writing: what to try at the end of the getting-started path, said once. */
-const replyNotices = (email: EmailWithItsReply): Child => route().query.has('welcome') && Block(Notice('info', email.proposal ? t('welcome.tryPrepared') : t('welcome.tryIt')));
+/** The email whose reply was just taken back: its reply area says so as it opens, once. */
+let takenBack: number | null = null;
+export const tookBack = (emailId: number): void => void (takenBack = emailId);
+
+/**
+ * What to know before writing: what to try at the end of the getting-started path, said once; that the reply was taken back and nothing was sent;
+ * and why a reply that was sent did not leave, which the draft it is again keeps until it is written again.
+ */
+function replyNotices(email: EmailWithItsReply, draft: Reply | null): Child {
+  const undone = takenBack === email.id;
+  takenBack = null;
+  return [
+    route().query.has('welcome') && Block(Notice('info', email.proposal ? t('welcome.tryPrepared') : t('welcome.tryIt'))),
+    undone && Block(Notice('info', t('composer.takenBack'))),
+    draft?.notSent && Block(Notice('warn', t('composer.notSent', { reason: t(`server.${draft.notSent}`) }))),
+  ];
+}
 
 /**
  * Puts the member in the editor once the reply area is on the page: an editor that is not shown yet takes no focus.
@@ -99,7 +104,7 @@ export function replyArea(email: EmailWithItsReply, prompts: Prompt[], follows: 
   const keeper = keepDraft(reply, draft, follows.kept, follows.dropped);
   const area = ReplyArea({
     label: t('composer.title'),
-    notice: replyNotices(email),
+    notice: replyNotices(email, draft),
     recipients: lines,
     write: reply.editor.element,
     help: replyHelp(reply, prompts),
