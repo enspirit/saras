@@ -94,8 +94,7 @@ test('a reply sent from saras joins its thread, once, and leaves it where it sto
     await fetch();
     assert.equal((await emailsOf(me, thread.id)).length, 2, 'which is the same email: it is not kept twice');
     assert.equal((await quote()).emailId, thread.emailId, 'the thread is still answered by the email it received');
-    const further = await sendAndLeave(me, thread.emailId, { html: '<p>Et la suite.</p>', to: ['claire@client.example'], cc: [], markAs: 'sent' });
-    assert.equal(further.status, 200);
+    assert.equal((await sendAndLeave(me, thread.emailId, { html: '<p>Et la suite.</p>', to: ['claire@client.example'], cc: [], markAs: 'sent' })).status, 200);
     assert.deepEqual([(await quote()).status, (await quote()).messages], ['todo', 3], 'sending marks nothing, whatever is given with it');
     assert.equal((await me('POST', `/emails/${thread.emailId}/status`, { status: 'sent' })).status, 200);
     assert.equal((await quote()).status, 'sent', 'putting it in their camp is a member saying so');

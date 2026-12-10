@@ -11,7 +11,6 @@
   "addressed": "À qui la réponse est adressée",
   "send": "Envoyer",
   "sending": "Envoi…",
-  "sent": "Réponse envoyée.",
   "draftSaving": "Enregistrement…",
   "draftSaved": "Brouillon enregistré, {when}",
   "draftSavedBy": "Brouillon enregistré par {user}, {when}",
@@ -45,10 +44,10 @@
   },
   "suggestedTag": "Convient à cet email",
   "removeRecipient": "Retirer {address}",
-  "confirmSendTitle": "Envoyer cette réponse ?",
-  "confirmSendText": "Elle part immédiatement de votre boîte et ne peut pas être reprise.",
   "helpNote": "La correction et le style ne travaillent que sur votre texte : l’email reçu n’est pas envoyé à l’IA.",
   "editedByYou": "Puis modifié par vous.",
   "toComplete": "{count, plural, one {# passage entre crochets reste à compléter.} other {# passages entre crochets restent à compléter.}}",
-  "marked": "Marqué comme « {label} »."
+  "marked": "Marqué comme « {label} ».",
+  "takenBack": "Non envoyée. Votre réponse est de nouveau un brouillon.",
+  "notSent": "Cette réponse n’a pas été envoyée. {reason}"
 }

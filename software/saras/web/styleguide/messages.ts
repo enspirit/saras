@@ -11,6 +11,7 @@ import type { Child } from '../ui/dom.ts';
 import { Card, CardSection } from '../ui/molecules/card.ts';
 import { Segmented } from '../ui/molecules/segmented.ts';
 import { MessageText } from '../ui/molecules/message-text.ts';
+import { ThreadLeaving } from '../ui/molecules/thread-leaving.ts';
 import { ThreadFold, ThreadFoot, ThreadMessage, ThreadMessages } from '../ui/molecules/thread-message.ts';
 import type { ThreadMessageAction, ThreadMessageRow, ThreadMessageUnfolded } from '../ui/molecules/thread-message.ts';
 import { sampleReplyArea } from './samples.ts';
@@ -47,6 +48,13 @@ const waiting = (): HTMLElement => ThreadMessage({
   state: { label: t('reading.draft'), is: 'draft' }, onClick: () => {}, action: { icon: 'pencil', label: t('reading.resume'), onClick: () => {} },
 });
 
+/** A reply sent that has not left yet, under the email it answers: it counts the seconds left, and who sent it may take it back or have it leave at once. */
+function leaving(): HTMLElement {
+  const { state, line } = ThreadLeaving({ until: Date.now() + 8000, whole: 10_000, words: (seconds) => (seconds > 0 ? t('reading.leavingIn', { seconds }) : t('reading.leavingNow')), due: () => {} });
+  const decisions = [Button(t('reading.undoSend'), { size: 'small', icon: 'undo' }), Button(t('reading.sendNow'), { variant: 'ghost', size: 'small', icon: 'send' })];
+  return ThreadMessage({ who: US.name, snippet: t('styleguide.sample.reply'), when: '', sent: true, glyph: 'timer', leaving: true, way: t('reading.leaving'), state, line, control: decisions });
+}
+
 /** The emails of a thread on their sheet: where a reply is written, then where a thread is sorted. */
 export const messagesCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.messages') },
@@ -59,6 +67,8 @@ export const messagesCard = (): HTMLDivElement =>
       ThreadMessage(row(OURS, true), unfolded(OURS, true)),
       ThreadMessage(row(SECOND, false, reply(false))),
       waiting(),
+      ThreadMessage(row(FIRST, false)),
+      leaving(),
       ThreadFoot(Button(t('reading.reply'), { icon: 'reply' }), Button(t('reading.replyAll'), { icon: 'reply-all' })),
     ),
     CardSection(t('styleguide.messagesToSort'), ThreadMessages(

@@ -73,7 +73,7 @@ const hrefTo = (hrefOf: HrefOf, { open, answered, toAll, whole }: Required<Other
  * A thread as the address shows it. The emails unfolded are those named, else the latest: an empty list is every email folded, and stays so.
  * The email answered is the latest received when the reply goes on with the thread, else the one the address names, when it is one received:
  * a sent reply is not an answer to itself, unless the thread holds nothing else.
- * Read whole: the latest received, the email answered, those unfolded, and those a draft waits for, whose first words their row says.
+ * Read whole: the latest received, the email answered, those unfolded, and those a draft waits for or a reply is leaving for, whose first words their row says.
  */
 export async function shownOf(emails: EmailSummary[], opened: number[] | null, { hrefOf, replies }: ReadFrom): Promise<Shown> {
   const last = emails[emails.length - 1]!;
@@ -83,7 +83,7 @@ export async function shownOf(emails: EmailSummary[], opened: number[] | null, {
   const { query } = route();
   const [atEnd, named] = [query.get(ANSWERED) === AT_END, Number(query.get(ANSWERED))];
   const answered = atEnd ? latest : (emails.find((e) => e.id === named && (!e.sent || e.id === latest))?.id ?? null);
-  const drafted = emails.filter((e) => e.replyMode === 'draft').map((e) => e.id);
+  const drafted = emails.filter((e) => e.replyMode === 'draft' || e.replyMode === 'leaving').map((e) => e.id);
   const loaded = await Promise.all([...new Set([latest, ...(answered ? [answered] : []), ...drafted, ...open])].map((id) => readEmail(id)));
   const full = new Map(loaded.map((e) => [e.id, e] as const));
   const now = { open: [...open], answered: atEnd ? AT_END : answered, toAll: query.get(TO) === ALL, whole: query.has(WHOLE) };

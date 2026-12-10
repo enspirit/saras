@@ -15,10 +15,13 @@ import { Chip } from '../ui/atoms/chip.ts';
 import { RichText } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
 import { ThreadFold, ThreadFoot, ThreadMessage, ThreadMessages } from '../ui/molecules/thread-message.ts';
+import type { ThreadStateIs } from '../ui/atoms/thread-state.ts';
 import type { ThreadMessageAction, ThreadMessageRow, ThreadMessageUnfolded } from '../ui/molecules/thread-message.ts';
 import { called } from './people.ts';
 import { draftUnder, originalOf } from './reading.ts';
 import { draftOf } from './reply-in-progress.ts';
+import { leavingOf, leavingRow } from './reply-leaving.ts';
+import type { Leaves } from './reply-leaving.ts';
 import type { Written } from './replying.ts';
 import { placesOf } from './thread-fold.ts';
 import { AT_END, showAt } from './thread-shown.ts';
@@ -33,9 +36,9 @@ const answering = (shown: Shown, id: number): string => shown.at({ open: [...new
 /** The address of the thread with the reply that goes on with it written at its end, the thread left as it is read; `toAll`, addressed to everyone the email went to. */
 const goingOn = (shown: Shown, toAll = false): string => shown.at({ answered: AT_END, toAll });
 
-/** Reply, on an email received, where a reply is written: the reply to that very email is written under it, and the button of the one being answered is pressed. */
+/** Reply, on an email received, where a reply is written and none is leaving: the reply to that very email is written under it, and the button of the one being answered is pressed. */
 const replyTo = (e: EmailSummary, shown: Shown): ThreadMessageAction | undefined =>
-  e.sent || !shown.replies(e.status) ? undefined : { icon: 'reply', label: t('reading.reply'), pressed: e.id === shown.answered?.id, onClick: () => showAt(answering(shown, e.id)) };
+  e.sent || e.replyMode === 'leaving' || !shown.replies(e.status) ? undefined : { icon: 'reply', label: t('reading.reply'), pressed: e.id === shown.answered?.id, onClick: () => showAt(answering(shown, e.id)) };
 
 /** The row of an email: a click on a folded one opens it alone, a click on the open one folds it. */
 function rowOf(e: EmailSummary, shown: Shown): ThreadMessageRow {
@@ -80,16 +83,21 @@ const myName = (): string => called(me().name, me().email);
 /** The first words of a text written as HTML, its paragraphs apart. */
 const wordsOf = (html: string): string => [...RichText(html).childNodes].map((node) => node.textContent).join(' ');
 
+/** The address of the thread with what waits for an email resumed in the reply area: at its end for the latest received, else under that email. */
+export const resumingAt = (email: EmailWithItsReply, shown: Shown): string => (email.id === shown.latest.id ? goingOn(shown) : answering(shown, email.id));
+
 /** What waits for an email, for a member to finish it, as a row of ours, hollow as a sent one is: a click resumes it in the reply area, where it waits. */
-function waitingRow(email: EmailWithItsReply, shown: Shown, said: Required<Pick<ThreadMessageRow, 'who' | 'snippet' | 'when' | 'glyph' | 'state'>>): HTMLElement {
-  const resume = (): void => showAt(email.id === shown.latest.id ? goingOn(shown) : answering(shown, email.id));
+function waitingRow(email: EmailWithItsReply, shown: Shown, said: Required<Pick<ThreadMessageRow, 'who' | 'snippet' | 'when' | 'glyph'>> & { state: { label: string; is: ThreadStateIs } }): HTMLElement {
+  const resume = (): void => showAt(resumingAt(email, shown));
   return ThreadMessage({ ...said, sent: true, way: said.state.label, onClick: resume, action: { icon: 'pencil', label: t('reading.resume'), onClick: resume } });
 }
 
 /** The draft kept for an email: whose it is (in a shared mailbox, not necessarily the reader's), its first words, when it was kept. */
 function draftRow(email: EmailWithItsReply, draft: Reply, shown: Shown): HTMLElement {
   const who = draft.by && draft.by !== me().email ? called(draft.byName, draft.by) : myName();
-  return waitingRow(email, shown, { who, snippet: draft.finalText || wordsOf(draft.finalHtml), when: fmtDate(draft.sentAt), glyph: 'pencil', state: { label: t('reading.draft'), is: 'draft' } });
+  // A draft that was sent and did not leave says so, and why, in the place of its first words.
+  const said = draft.notSent ? { snippet: t(`server.${draft.notSent}`), label: t('reading.notSent') } : { snippet: draft.finalText || wordsOf(draft.finalHtml), label: t('reading.draft') };
+  return waitingRow(email, shown, { who, snippet: said.snippet, when: fmtDate(draft.sentAt), glyph: 'pencil', state: { label: said.label, is: 'draft' } });
 }
 
 /** The proposal the AI prepared for an email nobody answered yet: its first words. */
@@ -105,8 +113,13 @@ export function replyRow(shown: Shown, answered: EmailWithItsReply, { area, choi
   );
 }
 
-/** What waits for an email read whole, where a reply is written: its draft, else the proposal prepared for it when nobody answered it. */
-function waitingFor(email: EmailWithItsReply | undefined, shown: Shown): Child {
+/**
+ * What waits for an email read whole: its reply that is leaving, wherever its thread stands; where a reply is written, its draft,
+ * else the proposal prepared for it when nobody answered it. Without `leaves`, a reply that is leaving is no row: whoever asks counts nothing.
+ */
+function waitingFor(email: EmailWithItsReply | undefined, shown: Shown, leaves?: Leaves): Child {
+  const leaving = leavingOf(email);
+  if (email && leaving) return leaves ? leavingRow(email, leaving, leaves) : null;
   if (!email || !shown.replies(email.status)) return null;
   const draft = draftOf(email);
   if (draft) return draftRow(email, draft, shown);
@@ -117,20 +130,20 @@ function waitingFor(email: EmailWithItsReply | undefined, shown: Shown): Child {
  * Under an email: what waits for it, then the reply being written there. What waits for the latest email received waits at the end of the thread,
  * under its last email, where Reply would write it; the reply being written stands there too, unless the Reply button of one email asked for it under that email.
  */
-function underOf(e: EmailSummary, shown: Shown, writing: Child): Child {
+function underOf(e: EmailSummary, shown: Shown, writing: Child, leaves: Leaves): Child {
   const { latest, answered, atEnd } = shown;
   const last = lastOf(shown).id;
   const waitHere = [...new Set(e.id === last ? [e.id, latest.id] : [e.id])].filter((id) => id !== answered?.id && (id === latest.id ? last : id) === e.id);
-  return [waitHere.map((id) => waitingFor(shown.full.get(id), shown)), answered && e.id === (atEnd ? last : answered.id) && writing];
+  return [waitHere.map((id) => waitingFor(shown.full.get(id), shown, leaves)), answered && e.id === (atEnd ? last : answered.id) && writing];
 }
 
 /**
  * The end of the sheet, where a reply is written: Reply, which goes on with the thread and answers the latest email received, unless that reply
- * is being written or waits there already; and Reply all, when that email went to others too.
+ * is being written, waits there already or is leaving; and Reply all, when that email went to others too.
  */
 function footOf(shown: Shown): Child {
   const { latest, answered } = shown;
-  if (!shown.replies(latest.status) || answered?.id === latest.id || waitingFor(latest, shown)) return null;
+  if (!shown.replies(latest.status) || answered?.id === latest.id || leavingOf(latest) || waitingFor(latest, shown)) return null;
   return ThreadFoot(
     Button(t('reading.reply'), { icon: 'reply', onClick: () => showAt(goingOn(shown)) }),
     latest.recipientsAll.cc.length > 0 && Button(t('reading.replyAll'), { icon: 'reply-all', onClick: () => showAt(goingOn(shown, true)) }),
@@ -142,12 +155,12 @@ const foldOf = (count: number, shown: Shown): HTMLElement => ThreadFold(count, t
 
 /**
  * The sheet of the thread, and the row of its last email. `writing` is the row of the reply being written, which goes under the email it answers.
- * Behind the number of a long thread, never an email unfolded, answered, or with a draft waiting.
+ * Behind the number of a long thread, never an email unfolded, answered, or with a draft waiting or a reply leaving; `leaves` is what follows what becomes of that reply.
  */
-export function sheetOf(shown: Shown, writing: Child): { sheet: Child; last: HTMLElement } {
-  const kept = (e: EmailSummary): boolean => shown.whole || shown.open.has(e.id) || e.id === shown.answered?.id || e.replyMode === 'draft';
+export function sheetOf(shown: Shown, writing: Child, leaves: Leaves): { sheet: Child; last: HTMLElement } {
+  const kept = (e: EmailSummary): boolean => shown.whole || shown.open.has(e.id) || e.id === shown.answered?.id || e.replyMode === 'draft' || e.replyMode === 'leaving';
   const last = emailOf(lastOf(shown), shown);
   const row = (e: EmailSummary): HTMLElement => (e.id === lastOf(shown).id ? last : emailOf(e, shown));
-  const rows = placesOf(shown.emails, kept).map((place) => ('folded' in place ? foldOf(place.folded.length, shown) : [row(place.email), underOf(place.email, shown, writing)]));
+  const rows = placesOf(shown.emails, kept).map((place) => ('folded' in place ? foldOf(place.folded.length, shown) : [row(place.email), underOf(place.email, shown, writing, leaves)]));
   return { sheet: ThreadMessages(rows, footOf(shown)), last };
 }

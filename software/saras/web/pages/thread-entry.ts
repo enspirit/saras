@@ -24,15 +24,19 @@ export const valuesOf = (e: ThreadSummary, attributes: Attribute[] = session.att
 
 /**
  * Where it stands: what waits to be sent comes first, and says who wrote it: the AI, for as long as its proposal stands as it wrote it,
- * kept as a draft or not; us, from the first change a member makes. Then who wrote last.
+ * kept as a draft or not; us, from the first change a member makes. A reply that was sent and has not left yet comes before all. Then who wrote last.
  */
-function standing(e: ThreadSummary): ThreadStateIs {
+function standing(e: ThreadSummary): keyof typeof STATES {
+  if (e.replyMode === 'leaving') return 'leaving';
   if (e.replyMode === 'draft') return e.proposed ? 'ai' : 'draft';
   if (e.proposed && !e.replyMode && !e.lastIsOurs) return 'ai';
   return e.lastIsOurs ? 'ours' : 'theirs';
 }
 
-const STATES = { theirs: 'mailbox.thread.theirs', ours: 'mailbox.thread.ours', draft: 'mailbox.thread.drafting', ai: 'mailbox.thread.proposed' } as const;
+const STATES = { theirs: 'mailbox.thread.theirs', ours: 'mailbox.thread.ours', draft: 'mailbox.thread.drafting', ai: 'mailbox.thread.proposed', leaving: 'mailbox.thread.sending' } as const;
+
+/** How a state looks: a reply that is leaving is not done yet, as a draft is not. */
+const lookOf = (is: keyof typeof STATES): ThreadStateIs => (is === 'leaving' ? 'draft' : is);
 
 /** When it began and when its last email was received or sent; that email alone, with its time, when it is the only one. */
 function datesOf(e: ThreadSummary): ThreadCardEntry['dates'] {
@@ -50,7 +54,7 @@ const sharedOf = (e: ThreadSummary, mailboxes: Mailbox[]): ThreadCardEntry['shar
 export const entryOfThread = (e: ThreadSummary, { mailboxes, attributes }: Among): ThreadCardEntry => ({
   party: e.fromName || e.fromAddr,
   title: e.subject || t('mailbox.noSubject'),
-  state: { is: standing(e), label: t(STATES[standing(e)]) },
+  state: { is: lookOf(standing(e)), label: t(STATES[standing(e)]) },
   last: { from: t('mailbox.thread.wrote', { name: e.lastFromName || e.lastFromAddr }), snippet: e.snippet },
   tags: [valuesOf(e, attributes)],
   dates: datesOf(e),
