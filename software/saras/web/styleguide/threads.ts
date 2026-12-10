@@ -5,6 +5,7 @@ import { fmtDate, fmtFull, fmtWhen } from '../i18n/dates.ts';
 import { ThreadState } from '../ui/atoms/thread-state.ts';
 import type { ThreadStateIs } from '../ui/atoms/thread-state.ts';
 import { ValueChip } from '../ui/atoms/value-chip.ts';
+import { WayMark } from '../ui/atoms/way-mark.ts';
 import { Card } from '../ui/molecules/card.ts';
 import { ThreadCard, TickableThreadCard } from '../ui/molecules/thread-card.ts';
 import type { ThreadCardEntry } from '../ui/molecules/thread-card.ts';
@@ -15,6 +16,9 @@ const [STARTED, LAST] = ['2026-12-04T09:30:00', '2026-12-08T14:05:00'];
 
 /** The four states a conversation may stand in, each in words. */
 export const sampleStates = (): HTMLSpanElement[] => (Object.keys(STATES) as ThreadStateIs[]).map((is) => ThreadState(t(STATES[is]), is));
+
+/** Whose an email is: theirs, solid, then ours, hollow. */
+export const sampleWays = (): HTMLSpanElement[] => [WayMark('mail', { ours: false, label: t('reading.received') }), WayMark('send', { ours: true, label: t('reading.sent') })];
 
 /** What the card says of a conversation of three emails, in the state given: its last email is our reply when we wrote last. `over` says what differs. */
 export function sampleEntry(is: ThreadStateIs = 'theirs', over: Partial<ThreadCardEntry> = {}): ThreadCardEntry {

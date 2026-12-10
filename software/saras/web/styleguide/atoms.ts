@@ -2,7 +2,7 @@
 
 import { t, tRich } from '../i18n.ts';
 import { busyButton, showToast } from './samples.ts';
-import { sampleStates } from './threads.ts';
+import { sampleStates, sampleWays } from './threads.ts';
 import { Avatar } from '../ui/atoms/avatar.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { BrandMark } from '../ui/atoms/brand-mark.ts';
@@ -77,7 +77,7 @@ export const atomsSection = (brand: Brand): Child[] => [
   iconsCard(),
   buttonsCard(),
   Card({ title: t('styleguide.badges') }, Actions(Badge(t('styleguide.accent')), Badge(t('styleguide.success'), 'ok'), Badge(t('styleguide.warning'), 'warn'), Badge(t('styleguide.danger'), 'danger'), Badge(t('styleguide.neutral'), 'neutral'))),
-  Card({ title: t('styleguide.threadStates') }, Actions(sampleStates())),
+  Card({ title: t('styleguide.threadStates') }, Actions(sampleStates(), sampleWays())),
   peopleCard(),
   noticesCard(),
   textCard(),
