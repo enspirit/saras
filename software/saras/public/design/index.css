@@ -54,6 +54,7 @@
 @import url("molecules/tabs.css") layer(molecules);
 @import url("molecules/segmented.css") layer(molecules);
 @import url("molecules/steps.css") layer(molecules);
+@import url("molecules/workflow-path.css") layer(molecules);
 @import url("molecules/choices.css") layer(molecules);
 @import url("molecules/table.css") layer(molecules);
 @import url("molecules/person.css") layer(molecules);

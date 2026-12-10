@@ -1,0 +1,48 @@
+/* ---- Workflow path: where a thread stands in the workflow, and the way to every other step ----
+   With room, a line that never breaks: the steps in their order, the current one filled with its colour, every other
+   one alike: what is on its left goes back, what is on its right moves on. Without room, the current step alone, as
+   a button. Both open the whole workflow as a menu. */
+.workflow-path { flex: none; display: inline-flex; max-width: 100%; }
+.workflow-path__line { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
+.workflow-path--folded > .workflow-path__line { display: none; }
+.workflow-path:not(.workflow-path--folded) > .workflow-path__menu { display: none; }
+.workflow-path__menu { display: inline-flex; }
+.workflow-path__track {
+  display: inline-flex; align-items: center; gap: calc(var(--space-1) / 2);
+  padding: calc(var(--space-1) / 2);
+  border: var(--border-width) solid var(--color-border); border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+}
+.workflow-path__track > .icon { color: var(--color-border-strong); }
+
+.workflow-path__step {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  min-height: var(--control-sm);
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid transparent; border-radius: var(--radius-pill);
+  background: transparent; color: var(--color-text-muted);
+  font: inherit; font-size: var(--text-sm); white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+.workflow-path__step:hover { background: var(--color-hover); color: var(--color-text); }
+.workflow-path__step--more { padding: 0 var(--space-1); }
+.workflow-path__step--here, .workflow-path__step--here:hover { background: var(--value-soft); color: var(--value); font-weight: var(--weight-strong); cursor: default; }
+
+/* The current step alone, where the line does not fit. */
+.workflow-path__current {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: var(--control-sm);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid color-mix(in srgb, var(--value) 30%, transparent); border-radius: var(--radius-pill);
+  background: var(--value-soft); color: var(--value);
+  font: inherit; font-size: var(--text-sm); font-weight: var(--weight-strong); white-space: nowrap;
+  cursor: pointer;
+}
+
+/* In the menu, a step is a row: the current one keeps its colour; one a natural move leads to is in strong letters, the others quieter. */
+.grouped-menu__list > .workflow-path__step--here { gap: var(--space-2); border-radius: var(--radius-sm); }
+.workflow-path__choice { color: var(--color-text-muted); }
+.workflow-path__choice--natural { color: var(--color-text); font-weight: var(--weight-strong); }
+.workflow-path__mark { display: inline-flex; margin-left: auto; padding-left: var(--space-4); }
+.workflow-path__choice--natural > .workflow-path__mark { color: var(--color-accent); }

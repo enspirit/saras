@@ -2,6 +2,7 @@
 // the toast its buttons answer through.
 
 import { locale, t } from '../i18n.ts';
+import { samplePath } from './workflow.ts';
 import { fmtWhen } from '../i18n/dates.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Button, setBusy } from '../ui/atoms/button.ts';
@@ -38,10 +39,10 @@ export const proposedEditor = (): HTMLElement => {
   return editor.element;
 };
 
-/** The head of an open email, with the decisions about it. */
+/** The head of an open email, with the path of the workflow: where its thread stands, and the way to every other step. */
 export const sampleHeader = (): HTMLElement => ReadingHeader({
   subject: t('styleguide.sample.subject'),
-  actions: [Button(t('workflow.markSolved'), { variant: 'ghost', size: 'small', icon: 'mail-check' }), Button(t('workflow.archive'), { variant: 'ghost', size: 'small', icon: 'archive' })],
+  actions: samplePath(),
   sender: { name: 'Claire Martin', address: 'claire@client.example' },
   to: t('reading.to', { to: 'alex@brightwater.example' }),
   attachments: [{ name: 'requirements.pdf', href: '#' }, { name: 'logo.png' }],
