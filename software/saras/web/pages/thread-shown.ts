@@ -23,6 +23,12 @@ const ALL = 'all';
 /** The address of a thread shown with these emails unfolded (none named: the latest, as a thread opens), and `more` said after its `?`. */
 export type HrefOf = (opened: number[] | null, more?: Record<string, string>) => string;
 
+/** Where a thread is read from, a board: it says the address of the thread there, and whether a reply is written from there to a thread standing in a step. */
+export interface ReadFrom {
+  hrefOf: HrefOf;
+  replies: (status: unknown) => boolean;
+}
+
 /** What the address may say otherwise of the thread it shows: what is left out stays as it is. */
 export interface Otherwise {
   /** The emails unfolded; `null` names none, and the latest is: the thread as it opens. */
@@ -49,6 +55,8 @@ export interface Shown {
   toAll: boolean;
   /** Whether every email is a row, the middle of a long thread too. */
   whole: boolean;
+  /** Whether a reply is written to a thread standing in this step, where this one is read from. */
+  replies: (status: unknown) => boolean;
   at: (otherwise: Otherwise) => string;
 }
 
@@ -67,7 +75,7 @@ const hrefTo = (hrefOf: HrefOf, { open, answered, toAll, whole }: Required<Other
  * a sent reply is not an answer to itself, unless the thread holds nothing else.
  * Read whole: the latest received, the email answered, those unfolded, and those a draft waits for, whose first words their row says.
  */
-export async function shownOf(emails: EmailSummary[], opened: number[] | null, hrefOf: HrefOf): Promise<Shown> {
+export async function shownOf(emails: EmailSummary[], opened: number[] | null, { hrefOf, replies }: ReadFrom): Promise<Shown> {
   const last = emails[emails.length - 1]!;
   const open = new Set(opened ?? [last.id]);
   const received = emails.filter((e) => !e.sent);
@@ -79,5 +87,5 @@ export async function shownOf(emails: EmailSummary[], opened: number[] | null, h
   const loaded = await Promise.all([...new Set([latest, ...(answered ? [answered] : []), ...drafted, ...open])].map((id) => readEmail(id)));
   const full = new Map(loaded.map((e) => [e.id, e] as const));
   const now = { open: [...open], answered: atEnd ? AT_END : answered, toAll: query.get(TO) === ALL, whole: query.has(WHOLE) };
-  return { emails, open, full, latest: full.get(latest)!, answered: answered ? full.get(answered)! : null, atEnd, toAll: now.toAll, whole: now.whole, at: (otherwise) => hrefTo(hrefOf, { ...now, ...otherwise }) };
+  return { emails, open, full, latest: full.get(latest)!, answered: answered ? full.get(answered)! : null, atEnd, toAll: now.toAll, whole: now.whole, replies, at: (otherwise) => hrefTo(hrefOf, { ...now, ...otherwise }) };
 }

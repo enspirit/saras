@@ -11,7 +11,7 @@ import { readMailboxes } from '../api/mailboxes.ts';
 import { t } from '../i18n.ts';
 import { ActionButton, confirmAction, guard, SubmitForm, toast } from './actions.ts';
 import { boardConditions } from './board-conditions.ts';
-import { boardHref } from './board.ts';
+import { boardHref } from './board-addresses.ts';
 import { shell } from './shell.ts';
 import { entryOfThread } from './thread-entry.ts';
 import type { Among } from './thread-entry.ts';
@@ -80,14 +80,14 @@ function boardForm(board: Board | null, { name, shared, mode }: Said, conditions
   return SubmitForm(save, '…', async () => {
     const saved = await (board ? editBoard(board.id, given()) : createBoard(given()));
     toast(t('boards.saved'));
-    location.hash = boardHref(saved.id);
+    location.hash = boardHref({ board: saved.id });
   },
     Field(t('boards.name'), name),
     Field(t('boards.mode'), mode),
     isAdmin() && CheckField(t('boards.shared'), shared),
     PartTitle(t('boards.showsWhere')),
     conditions,
-    Actions(save, ButtonLink(t('common.cancel'), { href: board ? boardHref(board.id) : '#/inbox' }), board && deleteButton(board), Muted(Small(t('boards.movesNothing')))),
+    Actions(save, ButtonLink(t('common.cancel'), { href: board ? boardHref({ board: board.id }) : '#/inbox' }), board && deleteButton(board), Muted(Small(t('boards.movesNothing')))),
   );
 }
 

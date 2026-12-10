@@ -15,8 +15,7 @@ import { newPasswordPage } from './pages/lost-password.ts';
 import { invitationPage } from './pages/accepting-invitation.ts';
 import { draftSettled } from './pages/keeping-a-draft.ts';
 import { messageOf, toast } from './pages/actions.ts';
-import { BOXES_ON_SCREEN, EVERY_BOX } from './pages/boxes.ts';
-import { emailsPage, openedOf } from './pages/emails.ts';
+import { openAt, originAt } from './pages/board-addresses.ts';
 import { firstPromptPage } from './pages/getting-started/first-prompt.ts';
 import { organisationKeyPage } from './pages/getting-started/organisation-key.ts';
 import { openFirstEmail } from './pages/getting-started/path.ts';
@@ -62,12 +61,8 @@ function showGettingStarted(part: string): void {
   else void openFirstEmail();
 }
 
-/** A board, the form that changes it, or the form for a new one. */
-function showBoards(part: string, id: number | null, query: URLSearchParams): void {
-  if (part === 'new' || !id) void editBoardPage(null);
-  else if (part === 'edit') void editBoardPage(id);
-  else void boardPage(id, { threadId: Number(query.get('thread')) || null, search: query.get('search') ?? '', opened: openedOf(query.get('open')) });
-}
+/** The form that changes a board a member kept, or the form for a new one: what an address under the boards names when it names no board. */
+const showBoardForm = (part: string, id: number | null): void => void editBoardPage(part === 'edit' ? id : null);
 
 /** The attributes, the form that changes one (named by the last part of the address), or the form for a new one. */
 function showAttributes(part: string): void {
@@ -82,14 +77,15 @@ const showPageOfAddress = (): void => void draftSettled().then(showPageNow);
 /** Pages report their own failures, so nothing is awaited. */
 function showPageNow(): void {
   const r = route();
-  const box = [...BOXES_ON_SCREEN, EVERY_BOX].find((b) => b.path === r.page);
-  if (box) void emailsPage(box, r.id, r.query.get('search') ?? '', openedOf(r.query.get('open')));
+  // Every list of threads is a board: one the workflow gives, at the address of its step, or one a member kept, at its number.
+  const board = r.page === 'boards' && r.part ? null : originAt(r);
+  if (board) void boardPage(board, openAt(board, r));
   else if (r.page === 'prompts' && isAdmin()) void promptsPage(r.part === 'new' ? 'new' : r.id);
   else if (r.page === 'members' && isAdmin()) void membersPage();
   else if (r.page === 'admin' && isOperator()) void administrationPage();
   else if (r.page === 'mailboxes') void mailboxesPage(r.part, r.id, r.query.get('error'), r.query.get('detail') ?? '');
   else if (r.page === 'settings') void settingsPage(r.part);
-  else if (r.page === 'boards') showBoards(r.part, r.id, r.query);
+  else if (r.page === 'boards') showBoardForm(r.part, r.id);
   else if (r.page === 'attributes' && isAdmin()) showAttributes(r.part);
   else if (r.page === 'more') morePage();
   else if (r.page === 'welcome') showGettingStarted(r.part);

@@ -1,8 +1,8 @@
-// The workflow, as the interface shows it: its steps, whether a reply can be written in each, and the moves a member makes from each
+// The workflow, as the interface shows it: its steps and the moves a member makes from each
 // are the software's (shared/workflow.ts, decision 0041); the colours of the steps are the organisation's, which "Stands in" gives.
 import { STATUS } from '../../shared/attribute.ts';
 import type { Attribute, AttributeValue } from '../../shared/attribute.ts';
-import { STEPS, isStep, movesFrom, replyableFrom, stepOf } from '../../shared/workflow.ts';
+import { STEPS, isStep, movesFrom, stepOf } from '../../shared/workflow.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
 import { t } from '../i18n.ts';
 import { session } from '../session.ts';
@@ -19,9 +19,6 @@ export const nameOf = (value: AttributeValue): string => (standsIn() ? valueLabe
 
 /** The name of the step a key names. */
 export const nameOfStep = (key: string): string => nameOf(steps().find((value) => value.key === key) ?? { key, label: key });
-
-/** Whether a reply can be written while a thread stands in this step. */
-export const replyableAt = replyableFrom;
 
 /** The glyph of a step. */
 export const iconOf = (key: string): IconName | undefined => (isStep(key) ? (stepOf(key).icon as IconName) : undefined);

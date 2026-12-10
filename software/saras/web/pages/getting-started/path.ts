@@ -5,6 +5,8 @@
 import { readThreads } from '../../api/threads.ts';
 import { t } from '../../i18n.ts';
 import { guard } from '../actions.ts';
+import { boardHref } from '../board-addresses.ts';
+import { FIRST_STEP } from '../../../shared/workflow.ts';
 import { isAdmin, needsKey } from '../../session.ts';
 import { Steps } from '../../ui/molecules/steps.ts';
 
@@ -27,8 +29,9 @@ export function leaveStep(at: PathStep): void {
   else location.hash = `#/welcome/${next}`;
 }
 
-/** The end of the path: the first conversation to sort, open, where what was fetched arrives; or its box, when nothing was. */
+/** The end of the path: the first conversation open in the board of the step a thread starts in, where what was fetched arrives; or that board, when nothing was. */
 export const openFirstEmail = guard(async () => {
-  const { threads } = await readThreads('sort');
-  location.hash = threads[0] ? `#/to-sort/${threads[0].id}?welcome` : '#/to-sort';
+  const first = { step: FIRST_STEP };
+  const { threads } = await readThreads(first.step);
+  location.hash = threads[0] ? `${boardHref(first, '', threads[0].id)}?welcome` : boardHref(first);
 });
