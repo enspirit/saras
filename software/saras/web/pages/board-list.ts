@@ -122,18 +122,19 @@ async function relisted(shown: ListShown, redrawn: () => void): Promise<void> {
 let takesOver = false;
 
 /**
- * A thread moved gives way to the next one. When the list no longer shows it, the reader sees it go: its line leaves the list and the thread fades,
- * then the next one comes up in its place.
+ * A thread moved stays open while its list still shows it. When the list no longer does, it gives way to the next one, and the reader sees it go:
+ * its line leaves the list and the thread fades, then the next one comes up in its place.
  */
 async function movedOn(shown: ListShown, detail: () => Child): Promise<void> {
   const next = nextIn(shown);
   const threads = await reread(shown, searchOf(shown), true);
   takesOver = Boolean(threads && !threads.some((e) => e.id === shown.selectedId));
-  if (takesOver) await Promise.all([cardLeaving(shown.cards.get(shown.selectedId ?? 0)), readingLeaving(detail())]);
+  if (!takesOver) return showPage();
+  await Promise.all([cardLeaving(shown.cards.get(shown.selectedId ?? 0)), readingLeaving(detail())]);
   showAt(next);
 }
 
-/** In a list, a thread moved gives way to the next one, which the reader goes on with; one replied to stays open; a draft kept or dropped is said by its card. */
+/** In a list, a thread moved out of it gives way to the next one, which the reader goes on with; one moved within it, or replied to, stays open; a draft kept or dropped is said by its card. */
 const afterIn = (shown: ListShown, kept: () => void, detail: () => Child): After => ({ moved: () => void movedOn(shown, detail), replied: showPage, kept });
 
 /** Shows a board as a list, with the thread the address names open beside it. Searching and ticking change the list only: a thread open, a reply being written, stay as they are. */

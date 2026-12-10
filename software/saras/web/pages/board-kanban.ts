@@ -56,11 +56,16 @@ function cardOf(e: ThreadSummary, from: Box, screen: OnScreen): HTMLButtonElemen
   return card;
 }
 
-/** The thread open was moved: its panel closes, and its card leaves the kanban before the reader's eyes when the board no longer shows it. */
-async function movedAway(screen: OnScreen, threadId: number, kanban?: HTMLElement): Promise<void> {
+/**
+ * The thread open was moved. It stays open while the board still shows it: its card is where it now stands. When the board no longer does,
+ * its panel closes and its card leaves the kanban before the reader's eyes.
+ */
+async function movedOn(screen: OnScreen, threadId: number, kanban?: HTMLElement): Promise<void> {
   const read = await readBoardOnScreen(screen.board.definition.origin).catch(() => null);
+  if (!read || read.threads.some((e) => e.id === threadId)) return showPage();
   if (kanban) await panelClosed(kanban);
-  if (read && !read.threads.some((e) => e.id === threadId)) await cardLeaving(screen.cards.get(threadId));
+  await cardLeaving(screen.cards.get(threadId));
+  showAt(hrefOf(screen.board));
 }
 
 /** Puts the thread where it was dropped, named by the latest email it received, then shows the board again as it now is. */
@@ -97,13 +102,12 @@ function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnSc
   return built;
 }
 
-/** A board as a kanban: its threads in the columns of the steps, with the board's controls. A move of the thread open closes it: the card is where it now stands. A reply leaves it open: its thread is still to be moved. */
+/** A board as a kanban: its threads in the columns of the steps, with the board's controls. A move of the thread open that takes it off the board closes it. Another move, or a reply, leaves it open. */
 export async function showBoardKanban({ board, threads }: BoardRead, { threadId, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
-  const close = (): void => showAt(hrefOf(board));
   // While a thread is open, the board is not read again under it: its cards say what waits once the thread is closed.
   const screen: OnScreen = { board, mailboxes, dragged: null, cards: new Map(), waiting: Boolean(threadId) };
   let kanban: HTMLElement | undefined;
-  const moved = (): void => void movedAway(screen, threadId ?? 0, kanban).then(close);
+  const moved = (): void => void movedOn(screen, threadId ?? 0, kanban);
   const open = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, '', threadId), { moved, replied: showPage, kept: () => {} }) : null;
   const columns = STEPS.map((step) => columnOf(step.key, boardOfStep(step).title, threads.filter((e) => e.status === step.key), screen));
   const lastFetch = lastFetchOf(mailboxes);
