@@ -38,15 +38,15 @@ const Palette = (value: EditedValue, { colors, colorLabel, colorName }: ValueEdi
     h('button', { class: cx('value-editor__swatch', toneClass(color)), type: 'button', 'aria-label': colorName(color), title: colorName(color), 'aria-pressed': String(color === value.color), onclick: () => pick(color) },
       color === value.color && Icon('check', { size: 'small' }))));
 
-/** One value: its dot, which opens its colours, its label, and the way to remove it unless the values are fixed. */
+/** One value: its name under its dot, which opens its colours wherever it is pressed, and the way to remove it unless the values are fixed. */
 function EditedChip(value: EditedValue, options: ValueEditorOptions, values: EditedValue[], changed: Change): HTMLSpanElement {
   const { colorLabel, removeLabel, fixed } = options;
-  const dot = h('button', { class: 'value-editor__dot', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': colorLabel(value.label), title: colorLabel(value.label) });
+  const colour = h('button', { class: 'value-editor__color', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': colorLabel(value.label), title: colorLabel(value.label) }, value.label);
   const remove = (): void => void (values.splice(values.indexOf(value), 1), changed());
   const removal = !fixed && h('button', { class: 'value-editor__remove', type: 'button', 'aria-label': removeLabel(value.label), title: removeLabel(value.label), onclick: remove }, Icon('x', { size: 'small' }));
-  const chip = ValueChip([dot, value.label, removal], { color: value.color, plain: true });
+  const chip = ValueChip([colour, removal], { color: value.color, plain: true });
   const item = h('span', { class: 'value-editor__item' }, chip);
-  dot.addEventListener('click', popover(item, dot, (close) => Palette(value, options, (color) => (close(), (value.color = color), changed()))));
+  colour.addEventListener('click', popover(item, colour, (close) => Palette(value, options, (color) => (close(), (value.color = color), changed()))));
   return item;
 }
 

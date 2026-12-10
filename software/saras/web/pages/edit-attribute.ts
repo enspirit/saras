@@ -65,7 +65,7 @@ const deleteButton = (attribute: Attribute): HTMLButtonElement => ActionButton(t
 
 /** What is asked of an attribute, in the order of the form. The values of a "member" attribute are the members: nothing to type. */
 function askedOf(attribute: Attribute | null, f: AttributeFields): Child[] {
-  const values = Field(t('attributes.values'), f.values.element, { hint: t(attribute?.system ? 'attributes.colorsHint' : 'attributes.valuesHint') });
+  const values = Field(t('attributes.values'), f.values.element, { group: true, hint: t(attribute?.system ? 'attributes.colorsHint' : 'attributes.valuesHint') });
   shownWhile(f.kind, () => f.kind.value !== 'member', [values]);
   return [Field(t('attributes.name'), f.name, { hint: attribute?.system && t('attributes.fixed') }), Field(t('attributes.kind'), f.kind), values];
 }
