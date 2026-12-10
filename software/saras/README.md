@@ -136,7 +136,8 @@ What a predicate or a function of the specification names, and where the code de
 | --- | --- | --- |
 | May use a mailbox | It is in the organisation the member acts in, and is theirs or shared. | `mayUse` (a SQL condition) and `mailboxFor` in `mailboxes/state/`, `emailFor` in `emails/state/`; `uses` in `mailboxes/computations/contest.ts`, of a mailbox at hand |
 | Manages a mailbox | Shared: the member is an administrator. Personal: it is theirs. | `manages` in `mailboxes/computations/mailboxes.ts` |
-| Box | One per step, by its key: To sort = `sort`; In our camp = `todo`; In their camp = `sent`; Solved = `none`; Archived = `ignored`. | `BOXES` in `shared/email.ts`; `emails/computations/boxes.ts` counts by it |
+| Box | One per step, by its key: To sort = `sort`; In our camp = `todo`; In their camp = `sent`; Solved = `none`; Archived = `ignored`. | `Box` in `shared/email.ts`, the steps of `shared/workflow.ts`; `emails/computations/boxes.ts` counts by it |
+| Definition of a board | What a screen that lists threads is, as data: where it comes from (a board kept, or a step of the workflow), its filter, its mode, whether a reply is written from it and its threads are ticked, the attributes its cards show ([decision 0057](../../doc/decisions/0057-every-list-of-threads-is-a-board-said-by-its-definition.md)). | `definitionOfBoard`, `definitionOfStep`, `definitionOfEveryStep` in `shared/board-definition.ts` |
 | Sign-up is open | The operator allows it, or no account exists yet. | `signUpIsOpen` in `access/computations/access.ts` |
 | Key in force | The organisation's, else the server's. Same order for the model. | `settings/computations/key-in-force.ts` |
 | Locked out | Ten wrong guesses from one origin within fifteen minutes. | `isLockedOut` in `access/computations/access.ts` |
@@ -164,6 +165,7 @@ The decisions and transformations, pure, in the `computations/` of an area of `s
 | `tooling/html.ts`, `text.ts` | What a reply may contain; text ↔ HTML. |
 | `tooling/mail/lookup.ts` (`classifyMx`, `domainOf`), `gmail.ts`, `graph.ts` | MX names → who hosts the mail; a provider's message → an email. |
 | `web/mail-presets.ts` (`serversFor`) | An address → servers to propose. |
+| `shared/board-definition.ts` (`repliesAt`, `attributesOnCards`), `web/pages/board-addresses.ts` (`originAt`, `openAt`, `boardHref`) | A board and the step of a thread → whether a reply is written; a board and the attributes of the organisation → those its cards show; an address ↔ the board it names, the thread open, what is searched. |
 | `web/pages/thread-fold.ts` (`placesOf`), `reply-addressed.ts` (`addressedTo`, `addressedAs`) | The emails of a thread → its rows and what folds behind a number; the recipients of a reply → what its switch says, Reply or Reply all, and what each makes of them. |
 
 Still buried in the interface (`web/pages/`):

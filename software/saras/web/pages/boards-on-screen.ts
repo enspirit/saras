@@ -1,0 +1,94 @@
+// A board as a screen meets it: its definition (shared/board-definition.ts), which says what the screen does, and what
+// the menu and the screen say of it. One the workflow gives is named after its step; one a member kept, by that member.
+
+import { attributesOnCards, definitionOfBoard, definitionOfEveryStep, definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
+import type { BoardDefinition } from '../../shared/board-definition.ts';
+import type { Attribute } from '../../shared/attribute.ts';
+import type { Board, BoardMode } from '../../shared/board.ts';
+import type { View } from '../../shared/email.ts';
+import { STEPS } from '../../shared/workflow.ts';
+import type { Step, StepKey } from '../../shared/workflow.ts';
+import { t } from '../i18n.ts';
+import { session } from '../session.ts';
+import type { IconName } from '../ui/atoms/icon.ts';
+import { boardHref } from './board-addresses.ts';
+import type { ReadFrom } from './thread-shown.ts';
+
+/** A board on screen: what it is, and what is said of it. */
+export interface BoardOnScreen {
+  definition: BoardDefinition;
+  title: string;
+  icon: IconName;
+  /** How many threads it shows this member, unsearched. */
+  count: number;
+  /** What it says when it shows none. */
+  emptyText: string;
+  /** What it is for, said while none of its threads is open. */
+  about?: string;
+  /** Whether this member may change what it is: one they kept, or one they manage. */
+  canManage: boolean;
+}
+
+/** How many threads stand in each step, as far as known. */
+type Counts = Partial<Record<StepKey, number>>;
+
+/** What is said of the board of each step: translation keys of its name, of what it says when empty, and of what it is for. */
+const WORDS: Record<StepKey, { label: string; empty: string; about: string }> = {
+  sort: { label: 'box.sort.label', empty: 'box.sort.empty', about: 'box.sort.about' },
+  todo: { label: 'box.todo.label', empty: 'box.todo.empty', about: 'box.todo.about' },
+  sent: { label: 'box.sent.label', empty: 'box.sent.empty', about: 'box.sent.about' },
+  none: { label: 'box.none.label', empty: 'box.none.empty', about: 'box.none.about' },
+  ignored: { label: 'box.ignored.label', empty: 'box.ignored.empty', about: 'box.ignored.about' },
+};
+
+/** The glyph of a board a member kept, by the way it shows its threads: in the menu, and on the board itself. */
+export const iconOfBoard = ({ mode }: { mode: BoardMode }): IconName => (mode === 'kanban' ? 'kanban' : 'list');
+
+/** The board the workflow gives for one of its steps, which holds `count` threads. */
+export const boardOfStep = (step: Step, count = 0): BoardOnScreen => ({
+  definition: definitionOfStep(step),
+  title: t(WORDS[step.key].label),
+  icon: step.icon as IconName,
+  count,
+  emptyText: t(WORDS[step.key].empty),
+  about: t(WORDS[step.key].about),
+  canManage: false,
+});
+
+/** The boards the workflow gives, one per step, in its order: the first entries of the menu, and the columns of a kanban. */
+export const boardsOfWorkflow = (counts: Counts = session.counts): BoardOnScreen[] => STEPS.map((step) => boardOfStep(step, counts[step.key]));
+
+/** The board the workflow gives for every step at once: where a search goes beyond the step it was made in. In no menu. */
+export const boardOfEveryStep = (counts: Counts = session.counts): BoardOnScreen => ({
+  definition: definitionOfEveryStep(),
+  title: t('box.all.label'),
+  icon: 'search',
+  count: Object.values(counts).reduce((sum, n) => sum + n, 0),
+  emptyText: t('box.all.empty'),
+  canManage: false,
+});
+
+/** A board a member kept, as the server tells it. */
+export const boardKept = (board: Board): BoardOnScreen => ({
+  definition: definitionOfBoard(board),
+  title: board.name,
+  icon: iconOfBoard(board),
+  count: board.count,
+  emptyText: t('boards.empty'),
+  canManage: board.canManage,
+});
+
+/** The address of a board on screen: as searched, and with one of its threads open. */
+export const hrefOf = ({ definition }: BoardOnScreen, search = '', threadId?: number): string => boardHref(definition.origin, search, threadId);
+
+/** A board as the server names a view: by its number, or by its step; and what is searched in it. */
+export const viewOf = ({ definition: { origin } }: BoardOnScreen, search: string): View => ('board' in origin ? { board: origin.board, search } : { box: origin.step, search });
+
+/** The attributes whose values the cards of a board show, among the organisation's. */
+export const attributesShownBy = ({ definition }: BoardOnScreen): Attribute[] => attributesOnCards(definition.display, session.attributes);
+
+/** A thread read from a board, as searched. */
+export const readingFrom = ({ definition }: BoardOnScreen, search: string, threadId: number): ReadFrom => ({
+  hrefOf: (opened, more) => boardHref(definition.origin, search, threadId, opened, more),
+  replies: (status) => repliesAt(definition, status),
+});

@@ -1,0 +1,137 @@
+// A board shown as a list: its threads, searched as one types, with the one being read beside them. What its definition
+// says decides the rest: whether its threads are ticked to act on several at once, what its cards show, and whether a
+// reply is written from it.
+
+import type { ThreadSummary, View } from '../../shared/email.ts';
+import type { Mailbox } from '../../shared/mailbox.ts';
+import type { Prompt } from '../../shared/prompt.ts';
+import { t } from '../i18n.ts';
+import { fmtWhen } from '../i18n/dates.ts';
+import type { Open } from './board-addresses.ts';
+import { boardControls, emptyList, fetchButton, lastFetchOf, searchField, searchScope } from './board-parts.ts';
+import { readBoardOnScreen } from './board-threads.ts';
+import type { BoardRead } from './board-threads.ts';
+import { attributesShownBy, hrefOf, readingFrom, viewOf } from './boards-on-screen.ts';
+import type { BoardOnScreen } from './boards-on-screen.ts';
+import { anyTicked, selectionActions, selectedLabel, selectionBar, selectAllOffer, ticksOf, toggle } from './email-selection.ts';
+import type { Listed } from './email-selection.ts';
+import { entryOfThread } from './thread-entry.ts';
+import { threadDetail } from './thread-reading.ts';
+import { showAt } from './thread-shown.ts';
+import type { After } from './thread-reading.ts';
+import { showPage } from '../navigation.ts';
+import { shell } from './shell.ts';
+import type { Child } from '../ui/dom.ts';
+import { Slot } from '../ui/atoms/slot.ts';
+import { ThreadCard, TickableThreadCard } from '../ui/molecules/thread-card.ts';
+import type { ThreadCardEntry } from '../ui/molecules/thread-card.ts';
+import { EmptyState } from '../ui/molecules/empty-state.ts';
+import { Actions } from '../ui/molecules/form.ts';
+import { MailboxView } from '../ui/organisms/mailbox.ts';
+
+/** A board on screen as a list. */
+interface ListShown {
+  board: BoardOnScreen;
+  /** The board as the server names it, and what is searched in it: that changes as one types. */
+  view: View;
+  /** Its lines: the threads of the board, as searched. */
+  threads: ThreadSummary[];
+  /** The thread open beside the list, when one is. */
+  selectedId: number | null;
+}
+
+const searchOf = (shown: ListShown): string => shown.view.search ?? '';
+
+/** One thread of the list, as its card says it: the one open beside it marked, and the words searched. */
+const entryOf = (e: ThreadSummary, shown: ListShown, mailboxes: Mailbox[]): ThreadCardEntry => ({
+  ...entryOfThread(e, { mailboxes, attributes: attributesShownBy(shown.board) }),
+  current: e.id === shown.selectedId,
+  onClick: () => (location.hash = hrefOf(shown.board, searchOf(shown), e.id)),
+  marks: searchOf(shown).split(/\s+/).filter(Boolean),
+});
+
+/** The list's places that change without the rest: the count, what is ticked, the threads, and the reading pane while none is open. */
+const slots = () => ({ count: Slot(), scope: Slot(), bar: Slot(), items: Slot(), idle: Slot() });
+
+/** The count beside the title: of the board, or of what is found in it. */
+const countOf = ({ board, view, threads }: ListShown): Child => (view.search ? t('mailbox.found', { count: threads.length, total: board.count }) : board.count || null);
+
+/** Shows the threads, what is ticked, and the reading pane while none is open, as they now are. A thread is ticked by the latest email it received: a selection names emails. */
+function redraw(shown: ListShown, places: ReturnType<typeof slots>, mailboxes: Mailbox[]): void {
+  const { board, view, threads } = shown;
+  const { bulk } = board.definition.behavior;
+  const listed: Listed = { view, ids: threads.map((e) => e.emailId), total: view.search ? null : board.count, redraw: () => redraw(shown, places, mailboxes) };
+  const own = ticksOf(view);
+  const tick = (e: ThreadSummary, index: number) => ({ checked: own.all || own.ids.has(e.emailId), label: t('mailbox.selection.tick'), shown: anyTicked(view), onToggle: (range: boolean) => toggle(listed, index, range) });
+  const line = (e: ThreadSummary, index: number) => (bulk ? TickableThreadCard(entryOf(e, shown, mailboxes), tick(e, index)) : ThreadCard(entryOf(e, shown, mailboxes)));
+  places.count.show(countOf(shown));
+  places.scope.show(searchScope({ view, title: board.title }));
+  places.bar.show(bulk ? selectionBar(listed) : null);
+  places.items.show(threads.length ? threads.map(line) : emptyList({ ...board, view }, mailboxes));
+  places.idle.show(bulk && anyTicked(view)
+    ? EmptyState(t('mailbox.selection.pane'), { icon: 'check', title: selectedLabel(listed), action: [Actions(selectionActions(listed)), selectAllOffer(listed)] })
+    : idlePane(shown));
+}
+
+/** The reading pane while no thread is open or ticked: how many there are and to open one; further down, what the board is for. */
+function idlePane({ threads, board: { about, icon, title } }: ListShown): Child {
+  const question = t('mailbox.whatIs', { name: title });
+  if (!threads.length) return about ? EmptyState(about, { title: question }) : null;
+  return EmptyState(t('mailbox.select'), { icon, title: t('mailbox.count', { count: threads.length }), about: about ? { title: question, text: about } : undefined });
+}
+
+/** The last search asked: an answer to an earlier one, come late, is dropped. */
+let asked = 0;
+
+/** The threads of the board, as searched, read again: unless a later reading was asked since, or this one failed and may. */
+async function reread(shown: ListShown, search: string, mayFail = false): Promise<ThreadSummary[] | null> {
+  const mine = (asked += 1);
+  const reading = readBoardOnScreen(shown.board.definition.origin, search);
+  const read = await (mayFail ? reading.catch(() => null) : reading);
+  return read && mine === asked ? read.threads : null;
+}
+
+/** The list as searched now: its address changes without the page being shown again, and its threads are read again. */
+async function searched(shown: ListShown, text: string, redrawn: () => void): Promise<void> {
+  history.replaceState(null, '', hrefOf(shown.board, text));
+  const threads = await reread(shown, text);
+  if (!threads) return;
+  Object.assign(shown, { view: { ...shown.view, search: text }, threads });
+  redrawn();
+}
+
+/** The address of the thread after the one open, in the list as it is shown now; of the list alone, when the one open is its last. */
+function nextIn(shown: ListShown): string {
+  const next = shown.threads[shown.threads.findIndex((e) => e.id === shown.selectedId) + 1];
+  return hrefOf(shown.board, searchOf(shown), next?.id);
+}
+
+/** The threads of the list read again, for what their cards say, the thread open and its reply area staying as they are. */
+async function relisted(shown: ListShown, redrawn: () => void): Promise<void> {
+  const threads = await reread(shown, searchOf(shown), true);
+  if (!threads) return;
+  shown.threads = threads;
+  redrawn();
+}
+
+/** In a list, a thread moved gives way to the next one, which the reader goes on with; one replied to stays open; a draft kept or dropped is said by its card. */
+const afterIn = (shown: ListShown, kept: () => void): After => ({ moved: () => showAt(nextIn(shown)), replied: showPage, kept });
+
+/** Shows a board as a list, with the thread the address names open beside it. Searching and ticking change the list only: a thread open, a reply being written, stay as they are. */
+export async function showBoardList({ board, threads }: BoardRead, { threadId, search, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
+  const shown: ListShown = { board, view: viewOf(board, search), threads, selectedId: threadId };
+  const lastFetch = lastFetchOf(mailboxes);
+  const here = (): string => hrefOf(board, searchOf(shown));
+  const places = slots();
+  const again = (): void => redraw(shown, places, mailboxes);
+  const detail = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, search, threadId), afterIn(shown, () => void relisted(shown, again))) : null;
+  shell(MailboxView({
+    place: here, title: board.title, count: places.count.element,
+    meta: lastFetch ? t('mailbox.fetchedAt', { time: fmtWhen(lastFetch) }) : undefined,
+    action: [fetchButton(mailboxes), boardControls(board)],
+    tools: [searchField(search, (text) => void searched(shown, text, again)), places.scope.element, places.bar.element],
+    empty: null, backHref: here(), backLabel: t('mailbox.back'),
+    idle: places.idle.element, detail, items: [places.items.element],
+  }));
+  again();
+}

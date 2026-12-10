@@ -16,7 +16,6 @@ import { RichText } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
 import { ThreadFold, ThreadFoot, ThreadMessage, ThreadMessages } from '../ui/molecules/thread-message.ts';
 import type { ThreadMessageAction, ThreadMessageRow, ThreadMessageUnfolded } from '../ui/molecules/thread-message.ts';
-import { replyableAt } from './marks.ts';
 import { called } from './people.ts';
 import { draftUnder, originalOf } from './reading.ts';
 import { draftOf } from './reply-in-progress.ts';
@@ -36,7 +35,7 @@ const goingOn = (shown: Shown, toAll = false): string => shown.at({ answered: AT
 
 /** Reply, on an email received, where a reply is written: the reply to that very email is written under it, and the button of the one being answered is pressed. */
 const replyTo = (e: EmailSummary, shown: Shown): ThreadMessageAction | undefined =>
-  e.sent || !replyableAt(e.status) ? undefined : { icon: 'reply', label: t('reading.reply'), pressed: e.id === shown.answered?.id, onClick: () => showAt(answering(shown, e.id)) };
+  e.sent || !shown.replies(e.status) ? undefined : { icon: 'reply', label: t('reading.reply'), pressed: e.id === shown.answered?.id, onClick: () => showAt(answering(shown, e.id)) };
 
 /** The row of an email: a click on a folded one opens it alone, a click on the open one folds it. */
 function rowOf(e: EmailSummary, shown: Shown): ThreadMessageRow {
@@ -58,21 +57,21 @@ function toOf(email: EmailWithItsReply): string {
 }
 
 /** An email unfolded: from which address, when, to whom, its files, then what it says. A sent reply is an email of its own, so no reply is shown inside another; a draft is, in a step no reply is written from. */
-function unfoldedOf(email: EmailWithItsReply): ThreadMessageUnfolded {
+function unfoldedOf(email: EmailWithItsReply, shown: Shown): ThreadMessageUnfolded {
   const files = email.attachments.map((a, place) => Chip(a.name || a.type, { icon: 'paperclip', href: email.attachmentsOpen ? `/api/emails/${email.id}/attachments/${place}` : undefined }));
   return {
     address: email.fromName ? email.fromAddr : undefined,
     when: fmtWhen(email.date),
     to: toOf(email),
     files: files.length ? files : undefined,
-    body: [originalOf(email), draftUnder(email, replyableAt(email.status))],
+    body: [originalOf(email), draftUnder(email, shown.replies(email.status))],
   };
 }
 
 /** An email as a row of the sheet, unfolded where the address says so. */
 function emailOf(e: EmailSummary, shown: Shown): HTMLElement {
   const email = shown.open.has(e.id) ? shown.full.get(e.id) : undefined;
-  return ThreadMessage(rowOf(e, shown), email && unfoldedOf(email));
+  return ThreadMessage(rowOf(e, shown), email && unfoldedOf(email, shown));
 }
 
 /** The member, as the rows of what they write name them. */
@@ -108,7 +107,7 @@ export function replyRow(shown: Shown, answered: EmailWithItsReply, { area, choi
 
 /** What waits for an email read whole, where a reply is written: its draft, else the proposal prepared for it when nobody answered it. */
 function waitingFor(email: EmailWithItsReply | undefined, shown: Shown): Child {
-  if (!email || !replyableAt(email.status)) return null;
+  if (!email || !shown.replies(email.status)) return null;
   const draft = draftOf(email);
   if (draft) return draftRow(email, draft, shown);
   return email.id === shown.latest.id && email.proposal && !email.reply ? proposalRow(email, email.proposal.html, shown) : null;
@@ -131,7 +130,7 @@ function underOf(e: EmailSummary, shown: Shown, writing: Child): Child {
  */
 function footOf(shown: Shown): Child {
   const { latest, answered } = shown;
-  if (!replyableAt(latest.status) || answered?.id === latest.id || waitingFor(latest, shown)) return null;
+  if (!shown.replies(latest.status) || answered?.id === latest.id || waitingFor(latest, shown)) return null;
   return ThreadFoot(
     Button(t('reading.reply'), { icon: 'reply', onClick: () => showAt(goingOn(shown)) }),
     latest.recipientsAll.cc.length > 0 && Button(t('reading.replyAll'), { icon: 'reply-all', onClick: () => showAt(goingOn(shown, true)) }),

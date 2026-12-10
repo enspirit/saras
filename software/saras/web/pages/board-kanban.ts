@@ -1,20 +1,22 @@
 // A board shown as a kanban, when its definition says so: its threads as cards in the columns of the workflow, one per step. A
 // card is dragged to say where its thread stands, from any column to any other: the same move a
 // member makes with the buttons of the reading pane. A card opened shows its thread over the kanban.
+// What its cards show, and whether a reply is written from it, are its definition's to say, as in a list.
 
-import type { ThreadsOfBoard } from '../../shared/board.ts';
 import type { Box, ThreadSummary } from '../../shared/email.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
 import type { Prompt } from '../../shared/prompt.ts';
+import { STEPS } from '../../shared/workflow.ts';
 import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
 import { fmtWhen } from '../i18n/dates.ts';
 import { showPage } from '../navigation.ts';
 import { messageOf, toast } from './actions.ts';
-import { boardControls, boardHref, threadHref } from './board.ts';
-import type { Open } from './board.ts';
-import { BOXES_ON_SCREEN } from './boxes.ts';
-import { fetchButton, lastFetchOf } from './email-list-parts.ts';
+import type { Open } from './board-addresses.ts';
+import { boardControls, fetchButton, lastFetchOf } from './board-parts.ts';
+import type { BoardRead } from './board-threads.ts';
+import { attributesShownBy, boardOfStep, hrefOf, readingFrom } from './boards-on-screen.ts';
+import type { BoardOnScreen } from './boards-on-screen.ts';
 import { entryOfThread } from './thread-entry.ts';
 import { threadDetail } from './thread-reading.ts';
 import { showAt } from './thread-shown.ts';
@@ -30,7 +32,7 @@ const REFRESH_MS = 60_000;
 
 /** The kanban on screen: its board, the card being dragged, and whether a thread is open over it. */
 interface OnScreen {
-  boardId: number;
+  board: BoardOnScreen;
   /** The mailboxes the member sees: a card names its shared mailbox when there are several. */
   mailboxes: Mailbox[];
   dragged: { thread: ThreadSummary; from: Box } | null;
@@ -42,9 +44,9 @@ let refresh: ReturnType<typeof setTimeout> | undefined;
 /** One thread as a card, as a list shows it: opening it shows it in a panel over the kanban. */
 const cardOf = (e: ThreadSummary, from: Box, screen: OnScreen): HTMLButtonElement =>
   ThreadCard({
-    ...entryOfThread(e, screen),
+    ...entryOfThread(e, { mailboxes: screen.mailboxes, attributes: attributesShownBy(screen.board) }),
     raised: true,
-    onClick: () => (location.hash = threadHref(screen.boardId, '', e.id)),
+    onClick: () => (location.hash = hrefOf(screen.board, '', e.id)),
     drag: { onStart: () => (screen.dragged = { thread: e, from }), onEnd: () => (screen.dragged = null) },
   });
 
@@ -83,20 +85,20 @@ function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnSc
 }
 
 /** A board as a kanban: its threads in the columns of the steps, with the board's controls. A decision about the thread open closes it: the card is where it now stands. */
-export async function showBoardKanban({ board, threads }: ThreadsOfBoard, { threadId, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
-  const close = (): void => showAt(boardHref(board.id));
-  const open = threadId ? await threadDetail(threadId, opened, prompts, (ids, more) => threadHref(board.id, '', threadId, ids, more), { moved: close, replied: close, kept: () => {} }) : null;
+export async function showBoardKanban({ board, threads }: BoardRead, { threadId, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
+  const close = (): void => showAt(hrefOf(board));
+  const open = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, '', threadId), { moved: close, replied: close, kept: () => {} }) : null;
   // While a thread is open, the board is not read again under it: its cards say what waits once the thread is closed.
-  const screen: OnScreen = { boardId: board.id, mailboxes, dragged: null, waiting: Boolean(open) };
-  const columns = BOXES_ON_SCREEN.map((box) => columnOf(box.id, t(box.label), threads.filter((e) => e.status === box.id), screen));
+  const screen: OnScreen = { board, mailboxes, dragged: null, waiting: Boolean(open) };
+  const columns = STEPS.map((step) => columnOf(step.key, boardOfStep(step).title, threads.filter((e) => e.status === step.key), screen));
   const lastFetch = lastFetchOf(mailboxes);
   shell(KanbanView({
-    title: board.name, count: board.count || null,
+    title: board.title, count: board.count || null,
     meta: lastFetch ? t('mailbox.fetchedAt', { time: fmtWhen(lastFetch) }) : undefined,
     action: [fetchButton(mailboxes), boardControls(board)],
     columns,
     detail: open,
-    onClose: () => (location.hash = boardHref(board.id)),
+    onClose: () => (location.hash = hrefOf(board)),
   }));
   refreshLater(screen);
 }

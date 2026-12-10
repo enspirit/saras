@@ -1,12 +1,15 @@
-// The frame of every signed-in screen: the boxes, the boards, the configuration pages, who is signed in
-// and the way out. On a phone, the page that leads to everything that is not a box.
+// The frame of every signed-in screen: the boards the workflow gives, those the member kept, the configuration pages,
+// who is signed in and the way out. On a phone, the page that leads to everything that is not a box.
 
 import { signOut } from '../api/access.ts';
 import { arrangeBoards } from '../api/boards.ts';
 import { t } from '../i18n.ts';
 import { route, showPage, start } from '../navigation.ts';
 import { ActionButton, messageOf, toast } from './actions.ts';
-import { BOXES_ON_SCREEN, iconOfBoard } from './boxes.ts';
+import { originAt } from './board-addresses.ts';
+import { boardKept, boardsOfWorkflow, hrefOf } from './boards-on-screen.ts';
+import type { BoardOnScreen } from './boards-on-screen.ts';
+import { sameOrigin } from '../../shared/board-definition.ts';
 import { called } from './people.ts';
 import { showScreen } from './screen.ts';
 import { isAdmin, isOperator, me, refreshBoards, session } from '../session.ts';
@@ -15,6 +18,7 @@ import type { IconName } from '../ui/atoms/icon.ts';
 import type { Child } from '../ui/dom.ts';
 import { Card } from '../ui/molecules/card.ts';
 import { NavItem } from '../ui/molecules/nav-item.ts';
+import type { NavEntry } from '../ui/molecules/nav-item.ts';
 import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Sortable } from '../ui/molecules/sortable.ts';
 import { AppShell } from '../ui/organisms/app-shell.ts';
@@ -46,11 +50,13 @@ async function arrange(ids: number[]): Promise<void> {
   }
 }
 
-/** The boards of the menu, which the member puts in order by dragging them, then the entry that makes a new one. */
+/** A board as an entry of the menu, whichever it is: marked when the address is its own, or that of its form. */
+const entryOf = (board: BoardOnScreen): NavEntry => ({ href: hrefOf(board), label: board.title, icon: board.icon, count: board.count, current: sameOrigin(originAt(route()), board.definition.origin) });
+
+/** The boards the member kept, which they put in order by dragging them, then the entry that makes a new one. */
 function boardEntries(): Child[] {
-  const { page, part, id } = route();
-  const at = (boardId: number): boolean => page === 'boards' && id === boardId;
-  const boards = session.boards.map((b) => ({ key: b.id, node: NavItem({ href: `#/boards/${b.id}`, label: b.name, icon: iconOfBoard(b), count: b.count, current: at(b.id) }) }));
+  const { page, part } = route();
+  const boards = session.boards.map((board) => ({ key: board.id, node: NavItem(entryOf(boardKept(board))) }));
   return [Sortable(boards, (ids) => void arrange(ids)), NavItem({ href: '#/boards/new', label: t('nav.newBoard'), icon: 'plus', current: page === 'boards' && part === 'new' })];
 }
 
@@ -64,12 +70,12 @@ const signOutButton = (options: ButtonOptions): HTMLButtonElement => ActionButto
 /** Shows `content` inside the frame, with the entry of the current page marked. */
 export function shell(content: Child): void {
   const current = route().page;
-  const item = (path: string, label: string, icon: IconName, count?: number) => ({ href: `#/${path}`, label, icon, count, current: current === path });
+  const item = (path: string, label: string, icon: IconName) => ({ href: `#/${path}`, label, icon, current: current === path });
   const pages = pagesOfUser();
   showScreen(
     AppShell({
       brand: session.brand,
-      boxes: { title: t('nav.process'), items: BOXES_ON_SCREEN.map((b) => item(b.path, t(b.label), b.icon, session.counts[b.id])) },
+      boxes: { title: t('nav.process'), items: boardsOfWorkflow().map(entryOf) },
       boards: { title: t('nav.boards'), items: boardEntries() },
       pages: { title: t('nav.configuration'), items: pages.map((p) => item(p.path, t(p.label), p.icon)) },
       // On a phone the boxes fill the bar: this entry leads to everything else.

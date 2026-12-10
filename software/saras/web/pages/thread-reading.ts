@@ -6,7 +6,8 @@
 // discarding it closes it.
 // Once sent, the reply is the last email of the thread, and the one unfolded.
 // What the address says of all this is in thread-shown.ts.
-// A box, a board and a kanban show a thread with this, each saying what follows a move and what
+// Every board shows a thread with this, as a list or as a kanban: it says where the thread is read
+// from (its address there, and whether a reply is written from there), what follows a move and what
 // follows a reply.
 
 import type { EmailWithItsReply } from '../../shared/email.ts';
@@ -16,15 +17,16 @@ import { readThread } from '../api/threads.ts';
 import { route } from '../navigation.ts';
 import { messageOf, toast } from './actions.ts';
 import { attributesOfEmail } from './email-attributes.ts';
-import { replyableAt } from './marks.ts';
 import { decisions } from './reading.ts';
 import type { Done } from './reading.ts';
 import { replyArea } from './replying.ts';
 import type { Follows } from './replying.ts';
 import { replyRow, sheetOf } from './thread-rows.ts';
 import { ANSWERED, showAt, shownOf } from './thread-shown.ts';
-import type { HrefOf, Shown } from './thread-shown.ts';
-import { BOXES_ON_SCREEN } from './boxes.ts';
+import type { ReadFrom, Shown } from './thread-shown.ts';
+import { boardHref } from './board-addresses.ts';
+import { definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
+import { FIRST_STEP, isStep, stepOf } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
 import { session } from '../session.ts';
 import { Notice } from '../ui/atoms/notice.ts';
@@ -38,16 +40,16 @@ function threadTop(subject: string, answering: EmailWithItsReply, done: Done): {
 }
 
 /**
- * The address of the thread in the box of the step it stands in now, on the getting-started path: there a move takes it to another box,
+ * The address of the thread in the board of the step it stands in now, on the getting-started path: there a move takes it to another board,
  * and the reader stays with it, to reply to it: where a reply is written, the reply area is open under its latest email.
  */
 const threadNow = async (threadId: number, emailId: number): Promise<string> => {
   const { status } = await readEmail(emailId);
-  const box = BOXES_ON_SCREEN.find((b) => b.id === status) ?? BOXES_ON_SCREEN[0]!;
-  return `#/${box.path}/${threadId}?welcome${replyableAt(status) ? `&${ANSWERED}=${emailId}` : ''}`;
+  const board = definitionOfStep(stepOf(isStep(status) ? status : FIRST_STEP));
+  return `${boardHref(board.origin, '', threadId)}?welcome${repliesAt(board, status) ? `&${ANSWERED}=${emailId}` : ''}`;
 };
 
-/** Follows the thread to the box of its step, on the getting-started path. */
+/** Follows the thread to the board of its step, on the getting-started path. */
 const showThreadNow = async (threadId: number, emailId: number): Promise<void> => showAt(await threadNow(threadId, emailId));
 
 /** What follows what a member does to a thread, which the list it is read from says: once they moved it with a button of its top, once they replied, and each time who wrote what waits for it changed (a draft kept, or dropped). */
@@ -58,7 +60,7 @@ export interface After {
 }
 
 /** What a thread to sort says on the getting-started path, where no reply area says what to do first. */
-const firstWords = (status: string): Child => route().query.has('welcome') && !replyableAt(status) && Block(Notice('info', t('welcome.sortIt')));
+const firstWords = ({ latest, replies }: Shown): Child => route().query.has('welcome') && !replies(latest.status) && Block(Notice('info', t('welcome.sortIt')));
 
 /**
  * What follows a draft discarded: the reply area is closed. When something was written, a word takes the discard back for a moment:
@@ -75,12 +77,12 @@ const droppedIn = (shown: Shown): Follows['dropped'] => (undo) => {
 let repliedIn: number | null = null;
 
 /**
- * The reply being written, as the row the sheet shows under the email it answers; none while the reply area is closed, or in a step no reply is written from.
+ * The reply being written, as the row the sheet shows under the email it answers; none while the reply area is closed, or where no reply is written: in a step, or from a board, that lets none be.
  * Once the reply left, the thread is as one just opened: the reply area closed, and the latest email unfolded, which is the reply, not the email it answered.
  */
 function writingOf(threadId: number, shown: Shown, prompts: Prompt[], sent: Done, kept: () => void): HTMLElement | null {
   const { answered } = shown;
-  if (!answered || !replyableAt(answered.status)) return null;
+  if (!answered || !shown.replies(answered.status)) return null;
   const left = (message: string): void => {
     repliedIn = threadId;
     history.replaceState(null, '', shown.at({ open: null, answered: null }));
@@ -90,19 +92,19 @@ function writingOf(threadId: number, shown: Shown, prompts: Prompt[], sent: Done
 }
 
 /**
- * A thread, read: its top and its sheet, with the reply being written when the address names the email it answers.
+ * A thread, read from a board: its top and its sheet, with the reply being written when the address names the email it answers.
  * `after` is what follows a move or a reply; on the getting-started path, a move is followed: the first email is sorted, then replied to.
  * Shown again, the thread is scrolled back to where it was, and the reply being written is in view; so is the reply just sent.
  */
-export async function threadDetail(threadId: number, opened: number[] | null, prompts: Prompt[], hrefOf: HrefOf, after: After): Promise<Child> {
+export async function threadDetail(threadId: number, opened: number[] | null, prompts: Prompt[], from: ReadFrom, after: After): Promise<Child> {
   const emails = await readThread(threadId);
   if (!emails.length) return null;
-  const shown = await shownOf(emails, opened, hrefOf);
+  const shown = await shownOf(emails, opened, from);
   const then = (what: () => void): Done => (message) => (toast(message), what());
   const moved = then(route().query.has('welcome') ? () => void showThreadNow(threadId, shown.latest.id) : after.moved);
   const writing = writingOf(threadId, shown, prompts, then(after.replied), after.kept);
   const { sheet, last } = sheetOf(shown, writing);
   const reveal = writing ?? (repliedIn === threadId ? last : null);
   repliedIn = null;
-  return Reading({ ...threadTop(emails[0]!.subject, shown.latest, moved), place: String(threadId), reveal }, firstWords(shown.latest.status), sheet);
+  return Reading({ ...threadTop(emails[0]!.subject, shown.latest, moved), place: String(threadId), reveal }, firstWords(shown), sheet);
 }

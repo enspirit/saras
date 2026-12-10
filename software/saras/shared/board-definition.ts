@@ -1,0 +1,77 @@
+// What a screen of threads is, said as data. Every list of threads is a board: one a member kept (board.ts), or one the
+// workflow gives (workflow.ts): a step, or every step at once. Which threads it shows, how it shows them, what a member
+// does from it and what its cards say are read from its definition, and from nowhere else (decision 0057).
+import { STATUS } from './attribute.ts';
+import type { Board, BoardFilter, BoardMode } from './board.ts';
+import { STEPS, replyableFrom } from './workflow.ts';
+import type { Step, StepKey } from './workflow.ts';
+
+/** Where a definition comes from: a board a member kept, by its number; or the workflow, by one of its steps, or every step at once. */
+export type BoardOrigin = { board: number } | { step: StepKey | 'all' };
+
+/** What a member does from a board. Moving a thread from a step to another is theirs wherever they read it. */
+export interface BoardBehavior {
+  /** Whether a reply is written from it; where not, its threads are only sorted. The step of a thread still has its say (`repliesAt`). */
+  reply: boolean;
+  /** Whether several of its threads are ticked, to act on them at once. */
+  bulk: boolean;
+}
+
+/** What a board shows of its threads. */
+export interface BoardDisplay {
+  /** The attributes whose values a card shows: every one of the organisation's own (`all`), or those named by their key; none, when the list is empty. */
+  cardAttributes: 'all' | string[];
+}
+
+/** A board, as data: where it comes from, the threads it shows, the way it shows them, what is done from it and what its cards say. */
+export interface BoardDefinition {
+  origin: BoardOrigin;
+  filter: BoardFilter;
+  mode: BoardMode;
+  behavior: BoardBehavior;
+  display: BoardDisplay;
+}
+
+/** What a board shows on its cards until its definition says otherwise. */
+const EVERY_ATTRIBUTE: BoardDisplay = { cardAttributes: 'all' };
+
+/** The definition of a board a member kept: its filter and its mode are theirs; a reply is written from it, and its threads are ticked. */
+export const definitionOfBoard = ({ id, filter, mode }: Pick<Board, 'id' | 'filter' | 'mode'>): BoardDefinition => ({
+  origin: { board: id },
+  filter,
+  mode,
+  behavior: { reply: true, bulk: true },
+  display: EVERY_ATTRIBUTE,
+});
+
+/** The definition the workflow gives for one of its steps: the threads that stand in it, as a list; a reply is written from it when the step says so. */
+export const definitionOfStep = (step: Step): BoardDefinition => ({
+  origin: { step: step.key },
+  filter: { attributes: { [STATUS]: [step.key] } },
+  mode: 'list',
+  behavior: { reply: step.replyable, bulk: false },
+  display: EVERY_ATTRIBUTE,
+});
+
+/** The definition the workflow gives for every step at once: where a search goes beyond the step it was made in. */
+export const definitionOfEveryStep = (steps: Step[] = STEPS): BoardDefinition => ({
+  origin: { step: 'all' },
+  filter: {},
+  mode: 'list',
+  behavior: { reply: steps.some((step) => step.replyable), bulk: false },
+  display: EVERY_ATTRIBUTE,
+});
+
+/** Whether two definitions come from the same place. */
+export const sameOrigin = (one: BoardOrigin | null, other: BoardOrigin | null): boolean =>
+  Boolean(one && other) && JSON.stringify(one) === JSON.stringify(other);
+
+/** Whether a reply is written, from this board, to a thread that stands in this step: the board must let one be, and so must the step. */
+export const repliesAt = ({ behavior }: BoardDefinition, status: unknown): boolean => behavior.reply && replyableFrom(status);
+
+/**
+ * The attributes whose values the cards of a board show, in the order the organisation has them: its own, every one of
+ * them or those the board names; "Stands in" when the board names it, and not otherwise.
+ */
+export const attributesOnCards = <A extends { key: string; system: boolean }>({ cardAttributes }: BoardDisplay, attributes: A[]): A[] =>
+  attributes.filter((attribute) => (cardAttributes === 'all' ? !attribute.system : cardAttributes.includes(attribute.key)));

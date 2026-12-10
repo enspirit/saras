@@ -1,5 +1,6 @@
-// What a list of emails has around its emails: the fetch button, the search field, what it says
-// when empty, and the way from a box searched to every box.
+// What a board has around its threads, as a list or as a kanban: the fetch button and the way to its
+// definition; and, as a list, the search field, what it says when empty, and the way from the board
+// of a step, searched, to every step.
 
 import type { View } from '../../shared/email.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
@@ -8,8 +9,10 @@ import { fetchMailbox } from '../api/mailboxes.ts';
 import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
 import { ActionButton, toast } from './actions.ts';
+import { boardHref, editHref } from './board-addresses.ts';
+import type { BoardOnScreen } from './boards-on-screen.ts';
 import { sayFetched } from './what-was-fetched.ts';
-import { ButtonLink } from '../ui/atoms/button.ts';
+import { Button, ButtonLink } from '../ui/atoms/button.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
 import type { Child } from '../ui/dom.ts';
 import { EmptyState } from '../ui/molecules/empty-state.ts';
@@ -34,6 +37,12 @@ async function fetchMailboxes(mailboxes: Mailbox[]): Promise<void> {
 export const fetchButton = (mailboxes: Mailbox[]): HTMLButtonElement =>
   ActionButton(t('mailbox.refresh'), t('mailbox.refreshing'), () => fetchMailboxes(mailboxes), { variant: 'ghost', icon: 'refresh-cw', iconOnly: true, title: t('mailbox.refreshTitle') });
 
+/** The control of a board after fetching, however it is shown: the way to its definition, where it has one a member keeps, for who manages it. */
+export function boardControls({ definition, canManage }: BoardOnScreen): Child {
+  const href = editHref(definition.origin);
+  return canManage && href ? Button(t('boards.edit'), { variant: 'ghost', icon: 'pencil', iconOnly: true, title: t('boards.edit'), onClick: () => (location.hash = href) }) : null;
+}
+
 /** When mail was last fetched, whichever mailbox it was. */
 export const lastFetchOf = (mailboxes: Mailbox[]): string | undefined => mailboxes.map((a) => a.lastSyncAt ?? '').filter(Boolean).sort().pop();
 
@@ -43,10 +52,10 @@ export function emptyList({ emptyText, icon, view }: { emptyText: string; icon: 
   return EmptyState(emptyText, { icon, action: !mailboxes.length && ButtonLink(t('nav.mailboxes'), { href: '#/mailboxes', variant: 'primary' }) });
 }
 
-/** Under the field, while a list is searched: where, and from a box, the way to the same search among every box. */
+/** Under the field, while a list is searched: where, and from the board of a step, the way to the same search among every step. */
 export function searchScope({ view, title }: { view: View; title: string }): Child {
   if (!view.search) return null;
-  const everywhere = view.box && view.box !== 'all' && ButtonLink(t('mailbox.searchEverywhere'), { href: `#/search?search=${encodeURIComponent(view.search)}`, variant: 'link' });
+  const everywhere = view.box && view.box !== 'all' && ButtonLink(t('mailbox.searchEverywhere'), { href: boardHref({ step: 'all' }, view.search), variant: 'link' });
   return SearchScope(t('mailbox.searchedIn', { list: title }), everywhere);
 }
 
