@@ -30,6 +30,15 @@ export async function installTemplates(admin: ApiClient): Promise<void> {
   }
 }
 
+/**
+ * Sends a reply, then has it leave at once, as who sent it may (SendReplyNow): a test that looks at what left does not wait
+ * for the delay. The answer is that of the leaving; a sending that is refused is answered as it was.
+ */
+export async function sendAndLeave(as: ApiClient, emailId: number, reply: unknown): Promise<ApiResponse> {
+  const leaving = await as('POST', `/emails/${emailId}/send`, reply);
+  return leaving.status === 200 ? as('POST', `/emails/${emailId}/send-now`) : leaving;
+}
+
 /** Keeps what the server sets, by name; a cookie set to nothing is forgotten. */
 function remember(jar: Map<string, string>, setCookies: string[]): void {
   for (const set of setCookies) {

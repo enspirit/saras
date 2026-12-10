@@ -86,7 +86,13 @@
     "empty": "La réponse est vide.",
     "noRecipient": "Au moins un destinataire est requis.",
     "invalidAddress": "Adresse invalide : {address}",
-    "sendFailed": "Envoi impossible : {detail}"
+    "sendFailed": "Envoi impossible : {detail}",
+    "leaving": "Une réponse à cet email est en cours d’envoi : annulez l’envoi d’abord, ou attendez qu’elle soit partie.",
+    "notLeaving": "Aucune réponse à cet email n’est en cours d’envoi : elle est déjà partie, ou l’envoi a été annulé.",
+    "notYours": "Seule la personne qui a envoyé cette réponse peut annuler l’envoi, ou l’envoyer tout de suite.",
+    "left": "Trop tard : cette réponse est en train de partir.",
+    "mayHaveLeft": "Le serveur s’est arrêté pendant l’envoi de cette réponse : elle est peut-être partie. Vérifiez les messages envoyés de la boîte avant de l’envoyer à nouveau.",
+    "notDelivered": "La boîte mail n’a pas envoyé cette réponse."
   },
   "llm": {
     "noKey": "Aucune clé OpenRouter configurée. Ajoutez-la dans Réglages.",

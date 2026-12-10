@@ -2,7 +2,7 @@
 // the organisation, who reply from it in its name and see what the others did.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { createClient, join, signUp } from '../support/client.ts';
+import { createClient, join, sendAndLeave, signUp } from '../support/client.ts';
 import type { ApiClient } from '../support/client.ts';
 import { sayToReply } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
@@ -69,22 +69,22 @@ test('a member replies from the shared mailbox; everyone sees it done, and by wh
   await sayToReply(bruno, quote.id);
   const [prompt] = (await bruno('GET', '/prompts')).body;
   const draft = (await bruno('POST', `/emails/${quote.id}/assist`, { action: 'prompt', promptId: prompt.id })).body;
-  const sent = await bruno('POST', `/emails/${quote.id}/send`, {
+  const sent = await sendAndLeave(bruno, quote.id, {
     proposalId: draft.id,
     html: draft.html.replace('[À COMPLÉTER : montant]', '1200 euros'),
     to: ['claire@client.example'],
-    markAs: 'sent',
   });
   assert.deepEqual(sent.body, { ok: true, wasEdited: true });
+  assert.equal((await bruno('POST', `/emails/${quote.id}/status`, { status: 'sent' })).status, 200);
   assert.equal(stack.outbox[0]!.from, 'me@corp.example', 'sent in the name of the shared mailbox');
 
-  assert.equal((await subjects(chloe)).length, 3, 'marked replied as he sent it, it left everyone\'s list');
+  assert.equal((await subjects(chloe)).length, 3, 'put in their camp once he sent it, it left everyone\'s list');
   const seenByChloe = (await chloe('GET', `/emails/${quote.id}`)).body;
   assert.deepEqual([seenByChloe.status, seenByChloe.reply.by, seenByChloe.shared], ['sent', 'bruno@acme.example', true]);
 });
 
 test('a colleague may answer it again: a replied email takes further replies', async () => {
-  assert.equal((await chloe('POST', `/emails/${quote.id}/send`, { html: '<p>bis</p>', to: ['claire@client.example'] })).status, 200);
+  assert.equal((await sendAndLeave(chloe, quote.id, { html: '<p>bis</p>', to: ['claire@client.example'] })).status, 200);
   assert.equal((await chloe('GET', `/emails/${quote.id}`)).body.status, 'sent', 'which leaves it where it stood');
 });
 

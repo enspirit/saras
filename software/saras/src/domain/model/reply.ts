@@ -1,4 +1,4 @@
-// A proposal the AI wrote, and a reply: sent from the mailbox, or kept as a draft.
+// A proposal the AI wrote, and a reply: sent from the mailbox, leaving, or kept as a draft.
 import type { Assistance } from '../../../shared/reply.ts';
 import type { Email } from './email.ts';
 
@@ -45,6 +45,4 @@ export interface ReplyRequest {
   bcc: string[];
   /** The proposal the reply started from, when there was one. */
   proposalId: number;
-  /** The step the member puts the thread in as they send ("Send and mark as…"); nothing when they say none: the thread then stands where it stood. */
-  markAs?: unknown;
 }

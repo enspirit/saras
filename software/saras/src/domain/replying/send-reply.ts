@@ -1,75 +1,35 @@
-// SendReply — a member sends their reply from the mailbox the email arrived in.
+// SendReply — a member sends their reply from the mailbox the email arrived in. Nothing leaves yet:
+// the reply is leaving, for the delay of the installation, and the draft of the email becomes it
+// (decision 0060). The mailbox is asked nothing here: handing it over is DeliverReply's, or
+// SendReplyNow's when who sent it does not wait.
 //
-//   fetch    the email, held so that no other sending of it is under way
+//   fetch    the email, and whether a reply to it is leaving
 //   decide   may it be sent                                         (pure: mayHandOver)
-//   execute  the mailbox sends it; what is recorded is worked out   (pure: handOverRecord)
-//            and kept, the draft of the email becoming the reply sent
-import { errorMessage } from '../../tooling/errors.ts';
-import { htmlToText } from '../../tooling/text.ts';
-import { rowToEmail } from '../emails/computations/emails.ts';
-import { handOverRecord, mayHandOver, mayMarkAs } from './computations/replying.ts';
-import { replySubject } from './computations/reply.ts';
+//   execute  it is recorded as the draft is, then leaves later, with the Message-ID it will carry
+import type { ReplyLeaving } from '../../../shared/reply.ts';
+import { handOverRecord, mayHandOver } from './computations/replying.ts';
 import { newMessageId } from './new-message-id.ts';
-import { Refusal, accepted } from '../refusal.ts';
-import type { MailProvider, SentAs } from '../model/mailbox.ts';
-import type { OutgoingReply, ReplyRequest } from '../model/reply.ts';
-import { emailFor, sortByMember } from '../emails/state/emails.ts';
-import { keepSent } from '../emails/state/sent-replies.ts';
-import type { OwnedEmailRow } from '../emails/state/emails.ts';
-import { mailboxById } from '../mailboxes/state/mailboxes.ts';
+import { accepted } from '../refusal.ts';
+import type { ReplyRequest } from '../model/reply.ts';
+import { emailFor } from '../emails/state/emails.ts';
+import { isLeaving, leaveLater } from '../emails/state/leaving-replies.ts';
 import { proposalOf, recordReply } from '../emails/state/proposals.ts';
 import { operation } from '../operation.ts';
-import type { Actor, Untransacted } from '../world.ts';
+import type { Actor } from '../world.ts';
 import { writtenSoFar } from './proposal.ts';
-
-/** Has the mailbox send the reply, and tells what the sent message carries. A failure of the mailbox is told as such. */
-async function sentBy(provider: MailProvider, reply: OutgoingReply): Promise<SentAs> {
-  try {
-    return await provider.send(reply);
-  } catch (e) {
-    throw new Refusal('upstream', 'reply.sendFailed', { detail: errorMessage(e) });
-  }
-}
-
-/** Sends, then records what was sent, by whom, and whether the proposal was edited: no transaction is held while the mailbox is asked. */
-async function sendAndRecord({ db, mail }: Untransacted, actor: Actor, row: OwnedEmailRow, request: ReplyRequest, html: string): Promise<{ wasEdited: boolean }> {
-  const { to, cc, bcc } = request;
-  const { proposal, mailbox } = await db.transaction(async (tx) => ({
-    proposal: request.proposalId ? await proposalOf(tx, row.id, request.proposalId) : undefined,
-    mailbox: await mailboxById(tx, row.account_id),
-  }));
-  // The Message-ID is the reply's own: a sent reply is kept as an email that carries it, so the folder the mailbox keeps it in gives it back as the same.
-  const reply = { email: rowToEmail(row), to, cc, bcc, html, language: actor.member.language, messageId: newMessageId(mailbox.email) };
-  const sentAs = await sentBy(mail.providerFor(mailbox), reply);
-  const record = handOverRecord(html, proposal);
-  // The reply is recorded and kept as an email of its thread. The thread stands where it stood, unless the member said where to put it.
-  await db.transaction(async (tx) => {
-    await keepSent(tx, { mailbox, row, to, cc, bcc, subject: replySubject(row.subject), text: htmlToText(html), html, sentAs, sentAt: new Date() });
-    await recordReply(tx, { emailId: row.id, memberId: actor.member.id, mode: 'sent', to, cc, bcc, html, ...record });
-    if (request.markAs) await sortByMember(tx, row.id, String(request.markAs));
-  });
-  return { wasEdited: record.edited };
-}
-
-async function send(world: Untransacted, actor: Actor, request: ReplyRequest): Promise<{ wasEdited: boolean }> {
-  const html = writtenSoFar(request.html);
-  accepted(mayMarkAs(request.markAs));
-  const email = (id: unknown): Promise<OwnedEmailRow> => world.db.transaction((tx) => emailFor(tx, actor, id));
-  const asked = await email(request.emailId);
-  // One sending at a time per email, whichever server is asked, so that a double click cannot send twice.
-  const release = await world.db.holdIfFree(`hand-over:${asked.id}`);
-  try {
-    // Read again once it is held: a sending that has just ended may have moved its thread. Not held, a reply is on its way.
-    const row = release ? await email(asked.id) : asked;
-    accepted(mayHandOver({ status: row.status, inFlight: !release, html, to: request.to, cc: request.cc, bcc: request.bcc }));
-    return await sendAndRecord(world, actor, row, request, html);
-  } finally {
-    await release?.();
-  }
-}
 
 export const sendReply = operation({
   name: 'SendReply',
-  transactionPolicy: 'within_call',
-  call: (world, actor: Actor, request: ReplyRequest): Promise<{ wasEdited: boolean }> => send(world, actor, request),
+  call: async ({ db, config }, actor: Actor, request: ReplyRequest): Promise<Omit<ReplyLeaving, 'ok'>> => {
+    const html = writtenSoFar(request.html);
+    const { to, cc, bcc } = request;
+    const row = await emailFor(db, actor, request.emailId);
+    accepted(mayHandOver({ status: row.status, leaving: await isLeaving(db, row.id), html, to, cc, bcc }));
+    const proposal = request.proposalId ? await proposalOf(db, row.id, request.proposalId) : undefined;
+    const record = handOverRecord(html, proposal);
+    await recordReply(db, { emailId: row.id, memberId: actor.member.id, mode: 'draft', to, cc, bcc, html, ...record });
+    // The Message-ID is the reply's own, made once: the email kept for it when it left carries it, and the folder the mailbox keeps it in gives it back as the same.
+    const leavesAt = await leaveLater(db, row.id, newMessageId(row.account_email), config.sendDelaySeconds);
+    return { wasEdited: record.edited, leavesAt: leavesAt.toISOString() };
+  },
 });

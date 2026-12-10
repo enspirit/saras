@@ -3,7 +3,7 @@
 // the first change), and a member drops it, with the proposal it started from (decision 0053).
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { createClient, installTemplates, signUp } from '../support/client.ts';
+import { createClient, installTemplates, sendAndLeave, signUp } from '../support/client.ts';
 import { connectInbox } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
@@ -96,7 +96,7 @@ test('a proposal written after one was set aside is put forward, and the one set
 });
 
 test('once the reply is sent, what the AI proposed for the email is set aside: the reply area opens empty for what is written next', async () => {
-  const sent = await me('POST', `/emails/${quote.id}/send`, { html: '<p>Voici notre devis.</p>', to: ['claire@client.example'] });
+  const sent = await sendAndLeave(me, quote.id, { html: '<p>Voici notre devis.</p>', to: ['claire@client.example'] });
   assert.equal(sent.status, 200);
   assert.deepEqual(await proposalsOf(quote.id), [{ aside: true }, { aside: true }]);
   const email = await read(quote.id);
@@ -104,7 +104,7 @@ test('once the reply is sent, what the AI proposed for the email is set aside: t
 });
 
 test('discarding leaves a reply sent as it was', async () => {
-  assert.equal((await me('POST', `/emails/${meeting.id}/send`, { html: '<p>Jeudi me convient.</p>', to: ['sophie@client.example'] })).status, 200);
+  assert.equal((await sendAndLeave(me, meeting.id, { html: '<p>Jeudi me convient.</p>', to: ['sophie@client.example'] })).status, 200);
   assert.equal((await me('POST', `/emails/${meeting.id}/discard-draft`)).status, 200);
   assert.equal((await read(meeting.id)).reply.mode, 'sent');
   assert.equal((await me('POST', '/emails/999999/discard-draft')).body.code, 'emails.notFound');

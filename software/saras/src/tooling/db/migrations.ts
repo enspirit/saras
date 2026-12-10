@@ -29,6 +29,7 @@ import { aDraftWaitsInSaras } from './migrations/0021-a-draft-waits-in-saras.ts'
 import { aBoardSaysHowItIsShown } from './migrations/0022-a-board-says-how-it-is-shown.ts';
 import { aProposalCanBeSetAside } from './migrations/0023-a-proposal-can-be-set-aside.ts';
 import { aReplyHasBlindCopies } from './migrations/0024-a-reply-has-blind-copies.ts';
+import { aReplyLeavesAfterAMoment } from './migrations/0025-a-reply-leaves-after-a-moment.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -62,4 +63,5 @@ export const MIGRATIONS: Migration[] = [
   aBoardSaysHowItIsShown,
   aProposalCanBeSetAside,
   aReplyHasBlindCopies,
+  aReplyLeavesAfterAMoment,
 ];
