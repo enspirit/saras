@@ -2,6 +2,7 @@ import { Avatar } from '../atoms/avatar.ts';
 import { Chip } from '../atoms/chip.ts';
 import { Heading } from '../atoms/text.ts';
 import { h } from '../dom.ts';
+import { played } from '../motion.ts';
 import type { Child } from '../dom.ts';
 
 export interface ReadingOptions {
@@ -32,6 +33,15 @@ function remembered(body: HTMLElement, place = '', reveal?: HTMLElement | null):
 /** An open thread: its header, the tool bar that goes with it, and its content, which scrolls as one. */
 export const Reading = ({ header, toolbar, place, reveal }: ReadingOptions, ...content: Child[]): HTMLDivElement =>
   h('div', { class: 'reading' }, header, toolbar, remembered(h('div', { class: 'reading__body' }, content), place, reveal));
+
+/** The thread read leaves the pane, its list no longer showing it: it fades. */
+export const readingLeaving = (reading: Child): Promise<void> => played(reading instanceof Element ? reading : null, 'reading--leaving');
+
+/** The thread that takes the place of one that left: it comes up from under, as its card does in the list. */
+export function readingArriving(reading: Child): Child {
+  if (reading instanceof Element) reading.classList.add('reading--arriving');
+  return reading;
+}
 
 /** The top of a thread's reading pane: its subject and the decisions that move it, on one line. */
 export function ThreadTitle({ subject, actions }: { subject: string; actions?: Child }): HTMLElement {

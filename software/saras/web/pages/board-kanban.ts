@@ -1,6 +1,6 @@
 // A board shown as a kanban, when its definition says so: its threads as cards in the columns of the workflow, one per step. A
 // card is dragged to say where its thread stands, from any column to any other: the same move a
-// member makes with the buttons of the reading pane. A card opened shows its thread over the kanban.
+// member makes on the path of the reading pane. A card opened shows its thread over the kanban, which a reply leaves open.
 // What its cards show, and whether a reply is written from it, are its definition's to say, as in a list.
 
 import type { Box, ThreadSummary } from '../../shared/email.ts';
@@ -14,6 +14,7 @@ import { showPage } from '../navigation.ts';
 import { messageOf, toast } from './actions.ts';
 import type { Open } from './board-addresses.ts';
 import { boardControls, fetchButton, lastFetchOf } from './board-parts.ts';
+import { readBoardOnScreen } from './board-threads.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, boardOfStep, hrefOf, readingFrom } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
@@ -22,8 +23,8 @@ import { threadDetail } from './thread-reading.ts';
 import { showAt } from './thread-shown.ts';
 import { shell } from './shell.ts';
 import { Button } from '../ui/atoms/button.ts';
-import { ThreadCard } from '../ui/molecules/thread-card.ts';
-import { KanbanColumn, KanbanView } from '../ui/organisms/kanban.ts';
+import { ThreadCard, cardLeaving } from '../ui/molecules/thread-card.ts';
+import { KanbanColumn, KanbanView, panelClosed } from '../ui/organisms/kanban.ts';
 
 /** How many cards a column shows before the way to show more. */
 const SHOWN_AT_FIRST = 20;
@@ -36,19 +37,36 @@ interface OnScreen {
   /** The mailboxes the member sees: a card names its shared mailbox when there are several. */
   mailboxes: Mailbox[];
   dragged: { thread: ThreadSummary; from: Box } | null;
+  /** The cards on screen, by their thread. */
+  cards: Map<number, HTMLElement>;
   waiting: boolean;
 }
 
 let refresh: ReturnType<typeof setTimeout> | undefined;
 
 /** One thread as a card, as a list shows it: opening it shows it in a panel over the kanban. */
-const cardOf = (e: ThreadSummary, from: Box, screen: OnScreen): HTMLButtonElement =>
-  ThreadCard({
+function cardOf(e: ThreadSummary, from: Box, screen: OnScreen): HTMLButtonElement {
+  const card = ThreadCard({
     ...entryOfThread(e, { mailboxes: screen.mailboxes, attributes: attributesShownBy(screen.board) }),
     raised: true,
     onClick: () => (location.hash = hrefOf(screen.board, '', e.id)),
     drag: { onStart: () => (screen.dragged = { thread: e, from }), onEnd: () => (screen.dragged = null) },
   });
+  screen.cards.set(e.id, card);
+  return card;
+}
+
+/**
+ * The thread open was moved. It stays open while the board still shows it: its card is where it now stands. When the board no longer does,
+ * its panel closes and its card leaves the kanban before the reader's eyes.
+ */
+async function movedOn(screen: OnScreen, threadId: number, kanban?: HTMLElement): Promise<void> {
+  const read = await readBoardOnScreen(screen.board.definition.origin).catch(() => null);
+  if (!read || read.threads.some((e) => e.id === threadId)) return showPage();
+  if (kanban) await panelClosed(kanban);
+  await cardLeaving(screen.cards.get(threadId));
+  showAt(hrefOf(screen.board));
+}
 
 /** Puts the thread where it was dropped, named by the latest email it received, then shows the board again as it now is. */
 async function move(thread: ThreadSummary, to: Box): Promise<void> {
@@ -84,22 +102,24 @@ function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnSc
   return built;
 }
 
-/** A board as a kanban: its threads in the columns of the steps, with the board's controls. A decision about the thread open closes it: the card is where it now stands. */
+/** A board as a kanban: its threads in the columns of the steps, with the board's controls. A move of the thread open that takes it off the board closes it. Another move, or a reply, leaves it open. */
 export async function showBoardKanban({ board, threads }: BoardRead, { threadId, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
-  const close = (): void => showAt(hrefOf(board));
-  const open = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, '', threadId), { moved: close, replied: close, kept: () => {} }) : null;
   // While a thread is open, the board is not read again under it: its cards say what waits once the thread is closed.
-  const screen: OnScreen = { board, mailboxes, dragged: null, waiting: Boolean(open) };
+  const screen: OnScreen = { board, mailboxes, dragged: null, cards: new Map(), waiting: Boolean(threadId) };
+  let kanban: HTMLElement | undefined;
+  const moved = (): void => void movedOn(screen, threadId ?? 0, kanban);
+  const open = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, '', threadId), { moved, replied: showPage, kept: () => {} }) : null;
   const columns = STEPS.map((step) => columnOf(step.key, boardOfStep(step).title, threads.filter((e) => e.status === step.key), screen));
   const lastFetch = lastFetchOf(mailboxes);
-  shell(KanbanView({
+  kanban = KanbanView({
     title: board.title, count: board.count || null,
     meta: lastFetch ? t('mailbox.fetchedAt', { time: fmtWhen(lastFetch) }) : undefined,
     action: [fetchButton(mailboxes), boardControls(board)],
     columns,
     detail: open,
-    onClose: () => (location.hash = hrefOf(board)),
-  }));
+    onClose: () => (location.hash = hrefOf(board)), closeLabel: t('boards.closeThread'),
+  });
+  shell(kanban);
   refreshLater(screen);
 }
 

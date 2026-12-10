@@ -1,6 +1,8 @@
+import { Button } from '../atoms/button.ts';
 import { Heading } from '../atoms/text.ts';
 import { h } from '../dom.ts';
 import type { Child } from '../dom.ts';
+import { played } from '../motion.ts';
 
 /** Where a dragged card may be dropped, and what dropping it does. */
 export interface KanbanDrop {
@@ -61,14 +63,17 @@ export interface KanbanViewOptions {
   action?: Child;
   /** KanbanColumn nodes. */
   columns: Node[];
-  /** An email open in a panel over the kanban (a Reading), and how to close it: a click beside it, or Escape. */
+  /** A thread open in a panel over the kanban (a Reading), and how to close it: its cross, a click beside it, or Escape. */
   detail?: Child;
   onClose?: () => void;
+  /** What the cross of the panel says. */
+  closeLabel?: string;
 }
 
-/** The panel over the kanban, beside a veil that closes it when clicked; Escape closes it too. */
-function panelOver(detail: Child, onClose: () => void): HTMLElement[] {
-  const panel = h('aside', { class: 'kanban__panel' }, detail);
+/** The panel over the kanban, with the cross that closes it at its top right, beside a veil that closes it when clicked; Escape closes it too. */
+function panelOver(detail: Child, onClose: () => void, closeLabel = ''): HTMLElement[] {
+  const cross = h('div', { class: 'kanban__close' }, Button(closeLabel, { variant: 'ghost', icon: 'x', iconOnly: true, onClick: onClose }));
+  const panel = h('aside', { class: 'kanban__panel' }, detail, cross);
   const onKey = (event: KeyboardEvent): void => {
     if (!panel.isConnected) return document.removeEventListener('keydown', onKey);
     if (event.key === 'Escape' && !document.querySelector('dialog[open]')) onClose();
@@ -77,8 +82,17 @@ function panelOver(detail: Child, onClose: () => void): HTMLElement[] {
   return [h('div', { class: 'kanban__veil', onclick: onClose }), panel];
 }
 
+/** The panel over a kanban closes: it slides away with its veil, and the cards are all there again. */
+export async function panelClosed(kanban: HTMLElement): Promise<void> {
+  const veil = kanban.querySelector(':scope > .kanban__veil');
+  const panel = kanban.querySelector(':scope > .kanban__panel');
+  await Promise.all([played(veil, 'kanban__veil--closing'), played(panel, 'kanban__panel--closing')]);
+  veil?.remove();
+  panel?.remove();
+}
+
 /** A board seen as a kanban: its emails as cards, in the columns of the mail process. */
-export function KanbanView({ title, count, meta, action, columns, detail, onClose }: KanbanViewOptions): HTMLDivElement {
+export function KanbanView({ title, count, meta, action, columns, detail, onClose, closeLabel }: KanbanViewOptions): HTMLDivElement {
   return h('div', { class: 'kanban' },
     h('div', { class: 'kanban__head' },
       Heading(2, title),
@@ -87,6 +101,6 @@ export function KanbanView({ title, count, meta, action, columns, detail, onClos
       h('div', { class: 'kanban__action' }, action),
     ),
     h('div', { class: 'kanban__columns' }, columns),
-    detail && onClose ? panelOver(detail, onClose) : null,
+    detail && onClose ? panelOver(detail, onClose, closeLabel) : null,
   );
 }

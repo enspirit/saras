@@ -23,11 +23,12 @@ import { showPage } from '../navigation.ts';
 import { shell } from './shell.ts';
 import type { Child } from '../ui/dom.ts';
 import { Slot } from '../ui/atoms/slot.ts';
-import { ThreadCard, TickableThreadCard } from '../ui/molecules/thread-card.ts';
+import { ThreadCard, TickableThreadCard, cardLeaving } from '../ui/molecules/thread-card.ts';
 import type { ThreadCardEntry } from '../ui/molecules/thread-card.ts';
 import { EmptyState } from '../ui/molecules/empty-state.ts';
 import { Actions } from '../ui/molecules/form.ts';
 import { MailboxView } from '../ui/organisms/mailbox.ts';
+import { readingArriving, readingLeaving } from '../ui/organisms/reading.ts';
 
 /** A board on screen as a list. */
 interface ListShown {
@@ -38,6 +39,8 @@ interface ListShown {
   threads: ThreadSummary[];
   /** The thread open beside the list, when one is. */
   selectedId: number | null;
+  /** The lines on screen, by their thread. */
+  cards: Map<number, HTMLElement>;
 }
 
 const searchOf = (shown: ListShown): string => shown.view.search ?? '';
@@ -63,7 +66,8 @@ function redraw(shown: ListShown, places: ReturnType<typeof slots>, mailboxes: M
   const listed: Listed = { view, ids: threads.map((e) => e.emailId), total: view.search ? null : board.count, redraw: () => redraw(shown, places, mailboxes) };
   const own = ticksOf(view);
   const tick = (e: ThreadSummary, index: number) => ({ checked: own.all || own.ids.has(e.emailId), label: t('mailbox.selection.tick'), shown: anyTicked(view), onToggle: (range: boolean) => toggle(listed, index, range) });
-  const line = (e: ThreadSummary, index: number) => (bulk ? TickableThreadCard(entryOf(e, shown, mailboxes), tick(e, index)) : ThreadCard(entryOf(e, shown, mailboxes)));
+  const card = (e: ThreadSummary, index: number) => (bulk ? TickableThreadCard(entryOf(e, shown, mailboxes), tick(e, index)) : ThreadCard(entryOf(e, shown, mailboxes)));
+  const line = (e: ThreadSummary, index: number) => shown.cards.set(e.id, card(e, index)).get(e.id)!;
   places.count.show(countOf(shown));
   places.scope.show(searchScope({ view, title: board.title }));
   places.bar.show(bulk ? selectionBar(listed) : null);
@@ -114,17 +118,36 @@ async function relisted(shown: ListShown, redrawn: () => void): Promise<void> {
   redrawn();
 }
 
-/** In a list, a thread moved gives way to the next one, which the reader goes on with; one replied to stays open; a draft kept or dropped is said by its card. */
-const afterIn = (shown: ListShown, kept: () => void): After => ({ moved: () => showAt(nextIn(shown)), replied: showPage, kept });
+/** Whether the thread shown next takes the place of one that left the list. */
+let takesOver = false;
+
+/**
+ * A thread moved stays open while its list still shows it. When the list no longer does, it gives way to the next one, and the reader sees it go:
+ * its line leaves the list and the thread fades, then the next one comes up in its place.
+ */
+async function movedOn(shown: ListShown, detail: () => Child): Promise<void> {
+  const next = nextIn(shown);
+  const threads = await reread(shown, searchOf(shown), true);
+  takesOver = Boolean(threads && !threads.some((e) => e.id === shown.selectedId));
+  if (!takesOver) return showPage();
+  await Promise.all([cardLeaving(shown.cards.get(shown.selectedId ?? 0)), readingLeaving(detail())]);
+  showAt(next);
+}
+
+/** In a list, a thread moved out of it gives way to the next one, which the reader goes on with; one moved within it, or replied to, stays open; a draft kept or dropped is said by its card. */
+const afterIn = (shown: ListShown, kept: () => void, detail: () => Child): After => ({ moved: () => void movedOn(shown, detail), replied: showPage, kept });
 
 /** Shows a board as a list, with the thread the address names open beside it. Searching and ticking change the list only: a thread open, a reply being written, stay as they are. */
 export async function showBoardList({ board, threads }: BoardRead, { threadId, search, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
-  const shown: ListShown = { board, view: viewOf(board, search), threads, selectedId: threadId };
+  const shown: ListShown = { board, view: viewOf(board, search), threads, selectedId: threadId, cards: new Map() };
   const lastFetch = lastFetchOf(mailboxes);
   const here = (): string => hrefOf(board, searchOf(shown));
   const places = slots();
   const again = (): void => redraw(shown, places, mailboxes);
-  const detail = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, search, threadId), afterIn(shown, () => void relisted(shown, again))) : null;
+  const after = afterIn(shown, () => void relisted(shown, again), () => detail);
+  const detail: Child = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, search, threadId), after) : null;
+  if (takesOver) readingArriving(detail);
+  takesOver = false;
   shell(MailboxView({
     place: here, title: board.title, count: places.count.element,
     meta: lastFetch ? t('mailbox.fetchedAt', { time: fmtWhen(lastFetch) }) : undefined,

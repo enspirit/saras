@@ -64,3 +64,12 @@
   background: var(--color-bg);
   box-shadow: var(--shadow-3);
 }
+/* The cross that closes it, at its top right: the header of the thread leaves it its room. */
+.kanban__close { position: absolute; top: var(--space-1); right: var(--space-2); }
+.kanban__panel .reading-head { padding-right: calc(var(--control-md) + var(--space-3)); }
+/* Closed after a move, it slides away with its veil. */
+.kanban__veil--closing { animation: kanban-veil-closing var(--duration-base) var(--ease) forwards; }
+.kanban__panel--closing { animation: kanban-panel-closing var(--duration-base) var(--ease) forwards; }
+@keyframes kanban-veil-closing { to { opacity: 0; } }
+@keyframes kanban-panel-closing { to { opacity: 0; transform: translateX(var(--space-8)); } }
+@media (prefers-reduced-motion: reduce) { .kanban__veil--closing, .kanban__panel--closing { animation: none; } }
