@@ -1,0 +1,12 @@
+/* ---- Way mark: whose an email is, by its glyph in a disc ----
+   They wrote it: solid, a disc of ink. We wrote it: hollow, a ring. No colour says it: the colours are
+   the values' and the steps', the accent says what is current, and the AI has its own. */
+.way-mark {
+  flex: none; display: inline-grid; place-items: center;
+  box-sizing: border-box; width: var(--space-5); height: var(--space-5);
+  border: calc(var(--border-width) * 1.5) solid var(--color-text); border-radius: var(--radius-pill);
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+.way-mark > .icon { font-size: calc(var(--icon-sm) - 2px); }
+.way-mark--ours { background: var(--color-surface); color: var(--color-text); }

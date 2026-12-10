@@ -9,8 +9,8 @@
   overflow: clip;
 }
 .thread-messages > * + * { border-top: calc(2 * var(--border-width)) solid var(--color-border); }
-/* Written by a member: it steps back on a sunken ground, under the arrow of an email sent. */
-.thread-message--sent { background: var(--color-surface-sunken); }
+/* Written by us: it steps back from the edge of the sheet, behind a hairline, as an answer does in a conversation. */
+.thread-message--sent { margin-left: var(--space-8); border-left: var(--border-width) solid var(--color-border); }
 
 /* ---- One email: its row, which stays where it is once unfolded ---- */
 .thread-message__head { display: flex; align-items: flex-start; }
@@ -27,8 +27,7 @@
   cursor: pointer;
 }
 /* The glyph stands on the first line, whatever the row holds under it. */
-.thread-message__way { display: inline-flex; align-items: center; height: 1lh; color: var(--color-text-muted); }
-.thread-message--sent .thread-message__way { color: var(--color-accent); }
+.thread-message__way { display: inline-flex; align-items: center; height: 1lh; }
 .thread-message__who { display: grid; min-width: 0; }
 .thread-message__line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .thread-message__line > strong { font-weight: var(--weight-strong); }
@@ -106,4 +105,5 @@
 @container (max-width: 520px) {
   .thread-message__row { grid-template-columns: var(--space-5) minmax(0, 1fr); }
   .thread-message__when { grid-column: 2; }
+  .thread-message--sent { margin-left: var(--space-4); }
 }

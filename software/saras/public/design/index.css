@@ -24,6 +24,7 @@
 @import url("atoms/input.css") layer(atoms);
 @import url("atoms/badge.css") layer(atoms);
 @import url("atoms/thread-state.css") layer(atoms);
+@import url("atoms/way-mark.css") layer(atoms);
 @import url("atoms/notice.css") layer(atoms);
 @import url("atoms/text.css") layer(atoms);
 @import url("atoms/brand-mark.css") layer(atoms);

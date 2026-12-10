@@ -1,5 +1,6 @@
-// The emails of a thread on one sheet, each a row: an envelope when it was received, the arrow of
-// an email sent when the mailbox wrote it; who wrote it, then what it starts with; when; what can
+// The emails of a thread on one sheet, each a row: an envelope in a disc of ink when it was received;
+// the arrow of an email sent, in a ring, when the mailbox wrote it, and the row then steps back from
+// the edge of the sheet (decision 0059); who wrote it, then what it starts with; when; what can
 // be done with it; a chevron. Unfolded, nothing moves: the address takes the place of the first
 // words, a second line says to whom, the date is said whole, and the email follows under the name
 // (decision 0051). A reply that waits, or is being written, is a row too, under the email it answers;
@@ -9,6 +10,7 @@ import { Icon } from '../atoms/icon.ts';
 import type { IconName } from '../atoms/icon.ts';
 import { ThreadState } from '../atoms/thread-state.ts';
 import type { ThreadStateIs } from '../atoms/thread-state.ts';
+import { WayMark } from '../atoms/way-mark.ts';
 import { cx, h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 
@@ -27,7 +29,7 @@ export interface ThreadMessageRow {
   snippet: string;
   /** When it was written, in short. */
   when: string;
-  /** Sent by the mailbox, from saras or a mail client: it steps back, under the arrow of an email sent. */
+  /** Sent by the mailbox, from saras or a mail client: it steps back, under the arrow of an email sent, in a ring. */
   sent: boolean;
   /** What its glyph says: that it was received, or sent. */
   way: string;
@@ -69,7 +71,7 @@ const WhoOf = (row: ThreadMessageRow, unfolded?: ThreadMessageUnfolded): HTMLSpa
 /** The row itself: a click unfolds the email, or folds it; a row that stays as it is is no button. */
 function RowOf(row: ThreadMessageRow, unfolded?: ThreadMessageUnfolded): HTMLElement {
   const said = [
-    h('span', { class: 'thread-message__way', role: 'img', 'aria-label': row.way, title: row.way }, Icon(row.glyph ?? (row.sent ? 'send' : 'mail'), { size: 'small' })),
+    h('span', { class: 'thread-message__way' }, WayMark(row.glyph ?? (row.sent ? 'send' : 'mail'), { ours: row.sent, label: row.way })),
     WhoOf(row, unfolded),
     h('span', { class: 'thread-message__when' }, unfolded ? unfolded.when : row.when),
   ];

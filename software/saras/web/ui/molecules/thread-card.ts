@@ -4,6 +4,7 @@
 // or sent, the shared mailbox it is in where that tells it apart, and how many emails it holds.
 import { Icon } from '../atoms/icon.ts';
 import { ThreadState } from '../atoms/thread-state.ts';
+import { WayMark } from '../atoms/way-mark.ts';
 import type { ThreadStateIs } from '../atoms/thread-state.ts';
 import { played } from '../motion.ts';
 import { cx, h } from '../dom.ts';
@@ -53,11 +54,11 @@ function marked(text: string, words: string[] = []): Child {
   return text.split(pattern).map((part, index) => (index % 2 ? h('mark', { class: 'thread-card__mark' }, part) : part));
 }
 
-/** When it began, an arrow, then when its last email was written, after an envelope when it was received and an arrow of sending when it was sent. A conversation of one email says that one alone. */
+/** When it began, an arrow, then when its last email was written, after an envelope in a disc of ink when it was received and the arrow of an email sent, in a ring, when it was sent. A conversation of one email says that one alone. */
 const DatesOf = ({ started, last, sent, title }: ThreadCardEntry['dates']): HTMLElement =>
   h('span', { class: 'thread-card__dates', role: 'img', title, 'aria-label': title },
     started && [started, Icon('arrow-right', { size: 'small' })],
-    Icon(sent ? 'send' : 'mail', { size: 'small' }),
+    WayMark(sent ? 'send' : 'mail', { ours: sent }),
     last,
   );
 
