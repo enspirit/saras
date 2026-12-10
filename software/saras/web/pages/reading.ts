@@ -6,8 +6,8 @@ import type { Reply } from '../../shared/reply.ts';
 import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
 import { fmtWhen } from '../i18n/dates.ts';
-import { ActionButton } from './actions.ts';
-import { movesOf, nameOfStep } from './marks.ts';
+import { guard } from './actions.ts';
+import { nameOfStep, pathOf } from './marks.ts';
 import { called } from './people.ts';
 import { draftSettled } from './keeping-a-draft.ts';
 import { me } from '../session.ts';
@@ -17,6 +17,7 @@ import type { Child } from '../ui/dom.ts';
 import { Message, MessageAsWritten } from '../ui/molecules/message.ts';
 import { MessageText } from '../ui/molecules/message-text.ts';
 import { Panel } from '../ui/molecules/panel.ts';
+import { WorkflowPath } from '../ui/molecules/workflow-path.ts';
 import { linesSaid } from '../ui/text-parts.ts';
 
 /** After a decision about the email: says so, and shows what its list says follows. */
@@ -29,10 +30,17 @@ const deciding = (decide: (emailId: number) => Promise<unknown>, email: EmailWit
   done(message);
 };
 
-/** Where the thread of the email stands is a member's to say, with these buttons and nothing else: the moves its step offers. */
+/** The path of the workflow, in the reader's words. */
+const pathWords = () => ({ label: t('attributes.status'), menuLabel: t('workflow.everyStep'), groups: { back: t('workflow.goBack'), forward: t('workflow.moveForward'), other: t('workflow.otherSteps') } });
+
+/**
+ * Where the thread of the email stands, and the way to every other step: the path of the workflow, a member's to walk and nobody else's
+ * (decision 0058). Nothing for an email that stands in no step.
+ */
 export function decisions(email: EmailWithItsReply, done: Done): Child {
-  const moveTo = (to: string) => deciding((id: number) => markEmail(id, to), email, t('composer.marked', { label: nameOfStep(to) }), done);
-  return movesOf(email.status).map(({ to, label, icon }) => ActionButton(label, '…', moveTo(to), { variant: 'ghost', size: 'small', icon }));
+  const moveTo = (to: string) => guard(deciding((id: number) => markEmail(id, to), email, t('composer.marked', { label: nameOfStep(to) }), done))();
+  const steps = pathOf(email.status);
+  return steps.length > 0 && WorkflowPath({ steps, ...pathWords(), onMove: moveTo });
 }
 
 /** A reply kept as a draft: by whom, to whom, and whether the proposal was changed. */
