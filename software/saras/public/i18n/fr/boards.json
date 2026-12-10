@@ -41,6 +41,7 @@
   "matchesHint": "Suit les conditions à mesure que vous les changez. Rien n’est encore enregistré.",
   "moreMatches": "{count, plural, one {et # autre} other {et # autres}}",
   "movesNothing": "Un tableau ne déplace rien.",
+  "closeThread": "Fermer",
   "showMore": "Afficher {count} de plus",
   "columnEmpty": "Aucune conversation ici."
 }

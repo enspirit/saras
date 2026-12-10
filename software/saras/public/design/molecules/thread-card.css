@@ -65,3 +65,16 @@
 .thread-card-row--ticking > .thread-card__tick, .thread-card-row--ticked > .thread-card__tick { opacity: 1; }
 .thread-card-row--ticked { background: color-mix(in srgb, var(--color-accent-soft) 60%, var(--color-surface)); }
 .thread-card-row:has(> .thread-card[aria-current="true"]) { background: var(--color-accent-soft); }
+
+/* A conversation that leaves its list, moved to a step the list does not show: it slides away, then gives its place to the next ones. */
+.thread-card--leaving {
+  --thread-card-height: auto;
+  overflow: hidden;
+  animation: thread-card-leaving calc(2 * var(--duration-base)) var(--ease) forwards;
+}
+@keyframes thread-card-leaving {
+  0% { height: var(--thread-card-height); opacity: 1; }
+  50% { height: var(--thread-card-height); opacity: 0; transform: translateX(var(--space-6)); }
+  100% { height: 0; padding-block: 0; border-width: 0; opacity: 0; transform: translateX(var(--space-6)); }
+}
+@media (prefers-reduced-motion: reduce) { .thread-card--leaving { animation: none; } }

@@ -41,6 +41,7 @@
   "matchesHint": "Follows the conditions as you change them. Nothing is saved yet.",
   "moreMatches": "{count, plural, one {and # more} other {and # more}}",
   "movesNothing": "A board moves nothing.",
+  "closeThread": "Close",
   "showMore": "Show {count} more",
   "columnEmpty": "No conversation here."
 }

@@ -5,6 +5,7 @@
 import { Icon } from '../atoms/icon.ts';
 import { ThreadState } from '../atoms/thread-state.ts';
 import type { ThreadStateIs } from '../atoms/thread-state.ts';
+import { played } from '../motion.ts';
 import { cx, h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 
@@ -89,6 +90,12 @@ export function TickableThreadCard(entry: ThreadCardEntry, tick: ThreadTick): HT
   box.addEventListener('click', (event) => tick.onToggle(event.shiftKey));
   const state = tick.checked ? 'thread-card-row thread-card-row--ticked' : tick.shown ? 'thread-card-row thread-card-row--ticking' : 'thread-card-row';
   return h('div', { class: state }, box, ThreadCard(entry));
+}
+
+/** A card, or the row of one that is ticked, leaves its list: it slides away, then the ones under it take its place. */
+export function cardLeaving(card: HTMLElement | null | undefined): Promise<void> {
+  card?.style.setProperty('--thread-card-height', `${card.offsetHeight}px`);
+  return played(card, 'thread-card--leaving');
 }
 
 /** Lets a card be dragged: it fades while it is, and says when the drag starts and ends. */
