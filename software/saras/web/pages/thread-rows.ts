@@ -80,7 +80,7 @@ const myName = (): string => called(me().name, me().email);
 /** The first words of a text written as HTML, its paragraphs apart. */
 const wordsOf = (html: string): string => [...RichText(html).childNodes].map((node) => node.textContent).join(' ');
 
-/** What waits for an email, for a member to finish it, as a row that steps back as a sent one does: a click resumes it in the reply area, where it waits. */
+/** What waits for an email, for a member to finish it, as a row of ours, hollow as a sent one is: a click resumes it in the reply area, where it waits. */
 function waitingRow(email: EmailWithItsReply, shown: Shown, said: Required<Pick<ThreadMessageRow, 'who' | 'snippet' | 'when' | 'glyph' | 'state'>>): HTMLElement {
   const resume = (): void => showAt(email.id === shown.latest.id ? goingOn(shown) : answering(shown, email.id));
   return ThreadMessage({ ...said, sent: true, way: said.state.label, onClick: resume, action: { icon: 'pencil', label: t('reading.resume'), onClick: resume } });

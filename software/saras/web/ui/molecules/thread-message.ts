@@ -1,6 +1,5 @@
 // The emails of a thread on one sheet, each a row: an envelope in a disc of ink when it was received;
-// the arrow of an email sent, in a ring, when the mailbox wrote it, and the row then steps back from
-// the edge of the sheet (decision 0059); who wrote it, then what it starts with; when; what can
+// the arrow of an email sent, in a ring, when the mailbox wrote it (decision 0059); who wrote it, then what it starts with; when; what can
 // be done with it; a chevron. Unfolded, nothing moves: the address takes the place of the first
 // words, a second line says to whom, the date is said whole, and the email follows under the name
 // (decision 0051). A reply that waits, or is being written, is a row too, under the email it answers;
@@ -29,7 +28,7 @@ export interface ThreadMessageRow {
   snippet: string;
   /** When it was written, in short. */
   when: string;
-  /** Sent by the mailbox, from saras or a mail client: it steps back, under the arrow of an email sent, in a ring. */
+  /** Sent by the mailbox, from saras or a mail client: under the arrow of an email sent, in a ring. */
   sent: boolean;
   /** What its glyph says: that it was received, or sent. */
   way: string;

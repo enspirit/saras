@@ -9,8 +9,6 @@
   overflow: clip;
 }
 .thread-messages > * + * { border-top: calc(2 * var(--border-width)) solid var(--color-border); }
-/* Written by us: it steps back from the edge of the sheet, behind a hairline, as an answer does in a conversation. */
-.thread-message--sent { margin-left: var(--space-8); border-left: var(--border-width) solid var(--color-border); }
 
 /* ---- One email: its row, which stays where it is once unfolded ---- */
 .thread-message__head { display: flex; align-items: flex-start; }
@@ -105,5 +103,4 @@
 @container (max-width: 520px) {
   .thread-message__row { grid-template-columns: var(--space-5) minmax(0, 1fr); }
   .thread-message__when { grid-column: 2; }
-  .thread-message--sent { margin-left: var(--space-4); }
 }
