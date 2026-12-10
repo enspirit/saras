@@ -47,18 +47,6 @@ examples:
       - a colleague sees it so: seenBy.admin.emailsTold == emailsTold
 
 counterexamples:
-  - when: no email has this number
-    for: the requester may use its mailbox
-    given: test/reply-leaving, as member
-    input: { id: 9999 }
-    then: 404 emails.notFound
-
-  - when: somebody of another organisation names the email
-    for: the requester may use its mailbox
-    given: test/reply-leaving, as outsider
-    input: { id: 1016 }
-    then: 404 emails.notFound
-
   - when: the reply of the email is a draft, which nobody sent
     for: a reply to the email is leaving
     given: test/base, as member

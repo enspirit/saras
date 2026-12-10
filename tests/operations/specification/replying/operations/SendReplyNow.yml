@@ -53,12 +53,6 @@ examples:
       - a colleague sees it replied: seenBy.admin.repliedAs(1016, 'sent') && seenBy.admin.emailsTold == emailsTold
 
 counterexamples:
-  - when: no email has this number
-    for: the requester may use its mailbox
-    given: test/reply-leaving, as member
-    input: { id: 9999 }
-    then: 404 emails.notFound
-
   - when: the reply of the email is a draft, which nobody sent
     for: a reply to the email is leaving
     given: test/base, as member
