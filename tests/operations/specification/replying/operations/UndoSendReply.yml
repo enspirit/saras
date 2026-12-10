@@ -19,7 +19,7 @@ ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use its mailbox
   - ( ) the requester is who sent it
-  - ( ) the mailbox is not being asked to send it: a reply that is being delivered has left
+  - ( ) the mailbox is not being asked to send it, a reply that is being delivered having left
 ReqPost:
   - ( ) nothing is sent, and nothing reaches the mailbox
   - (+) the reply that was leaving is the draft, what it says, to whom and whether it was edited as they were, and every other reply is as it was: >-

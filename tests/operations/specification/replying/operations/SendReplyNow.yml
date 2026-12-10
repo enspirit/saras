@@ -31,10 +31,10 @@ ReqPost:
   - (+) the reply sent is kept as one email more, sent from the mailbox, in the thread of the email it answers
   - (+) an email outside the thread of the reply is as it was
   - (+) no proposal is put forward for the email any more, the reply area opening empty for what is written next
-  - ( ) the mailbox is asked once: a reply marked as handed to it is never handed again
+  - ( ) the mailbox is asked once, a reply marked as handed to it being never handed again
   - ( ) when the mailbox refuses it, the member is told, and the reply is a draft again, as it was written
-  - ( ) when its thread was put meanwhile where no reply is written, the mailbox is not asked: the member is told, and the reply is a draft again
-  - (x) whether the proposal was edited is told as it was recorded when the reply was sent: >-
+  - ( ) when its thread was put meanwhile where no reply is written, the mailbox is not asked, the member is told, and the reply is a draft again
+  - (+) whether the proposal was edited is told as it was recorded when the reply was sent: >-
       any(old.db.replies, r ~> r.email_id == input.id && r.mode == 'leaving' && r.was_edited == output.wasEdited)
   - (x) no email moves
   - (x) another organisation is told nothing of it

@@ -19,7 +19,7 @@ output: ReplyDelivered
 # The software is told nothing through the front door: what it does is seen by an administrator of
 # the organisation of the mailbox, and in the database.
 DomPre:
-  - (x) a reply to the email is leaving: seenBy.admin.repliedAs(input.id, 'leaving')
+  - (x) a reply to the email is leaving, as a member of its mailbox sees: seenBy.admin.repliedAs(input.id, 'leaving')
 DomPost:
   - (x) the email is replied, and its reply is sent: seenBy.admin.repliedAs(input.id, 'sent')
 ReqPre:
@@ -36,13 +36,13 @@ ReqPost:
   - (+) the reply sent is kept as one email more, sent from the mailbox, in the thread of the email it answers
   - (+) an email outside the thread of the reply is as it was
   - (+) no proposal is put forward for the email any more, the reply area opening empty for what is written next
-  - ( ) the mailbox is asked once: a reply marked as handed to it is never handed again
-  - ( ) when the mailbox refuses it, nothing is sent: the reply is a draft again, as it was written, and tells why it did not leave
-  - ( ) when its thread was put meanwhile where no reply is written, the mailbox is not asked: the reply is a draft again, and tells why
-  - ( ) a reply found marked as handed and not sent, a server having stopped meanwhile, is not handed again: it is a draft again, and tells that it may have left
+  - ( ) the mailbox is asked once, a reply marked as handed to it being never handed again
+  - ( ) when the mailbox refuses it, nothing is sent, and the reply is a draft again, as it was written, which tells why it did not leave
+  - ( ) when its thread was put meanwhile where no reply is written, the mailbox is not asked, and the reply is a draft again, which tells why
+  - ( ) a reply found marked as handed and not sent, a server having stopped meanwhile, is not handed again, and is a draft again, which tells that it may have left
   - (x) it is told that it left, and no problem: output.left && output.problem == null
-  - (x) no email moves: all(seenBy.admin.emails, e ~> e.status == old.seenBy.admin.email(e.id).status)
-  - ( ) nothing of the reply is told to the software, nor logged: an email, a member and a mailbox are numbers there
+  - (x) no email moves, as a member of its mailbox sees: all(seenBy.admin.emails, e ~> e.status == old.seenBy.admin.email(e.id).status)
+  - ( ) nothing of the reply is told to the software, nor logged, where an email, a member and a mailbox are numbers
 
 ReqTrig:
   - when the time a reply leaves at is up, which SendReply set
@@ -63,13 +63,13 @@ examples:
 
 counterexamples:
   - when: no email has this number
-    for: a reply to the email is leaving
+    for: a reply to the email is leaving, as a member of its mailbox sees
     given: test/reply-leaving, as software
     input: { id: 9999 }
     then: 404 emails.notFound
 
   - when: the reply of the email is a draft, which nobody sent
-    for: a reply to the email is leaving
+    for: a reply to the email is leaving, as a member of its mailbox sees
     given: test/base, as software
     input: { id: 1016 }
     then: 409 reply.notLeaving
