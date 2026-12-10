@@ -11,15 +11,22 @@
 .value-editor:focus-within { border-color: var(--color-accent); }
 .value-editor__item { position: relative; display: inline-flex; }
 .value-editor__item > span { min-height: var(--control-sm); padding: 0 var(--space-1) 0 var(--space-2); font-size: var(--text-sm); }
-.value-editor__dot {
-  flex: none;
-  width: var(--space-3); height: var(--space-3);
+/* The name of a value under its dot: the whole of it opens its colours. */
+.value-editor__color {
+  display: inline-flex; align-items: center; align-self: stretch; gap: var(--space-1);
   padding: 0;
   border: 0; border-radius: var(--radius-pill);
-  background: var(--value-swatch);
+  background: transparent; color: inherit;
+  font: inherit;
   cursor: pointer;
 }
-.value-editor__dot:hover { box-shadow: 0 0 0 var(--focus-width) color-mix(in srgb, var(--value-swatch) 30%, transparent); }
+.value-editor__color::before {
+  content: ""; flex: none;
+  width: var(--space-3); height: var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--value-swatch);
+}
+.value-editor__color:hover::before { box-shadow: 0 0 0 var(--focus-width) color-mix(in srgb, var(--value-swatch) 30%, transparent); }
 .value-editor__remove {
   display: inline-flex; align-items: center; justify-content: center;
   width: var(--space-5); height: var(--space-5);
