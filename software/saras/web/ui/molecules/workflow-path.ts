@@ -19,7 +19,7 @@ export interface PathEntry {
   way: 'here' | 'back' | 'forward';
   /** Whether the path shows it: one it does not show is in the menu alone, or apart when the thread stands in it. */
   shown: boolean;
-  /** What the natural move that leads to it says, when one does: such a step is raised, and this is its tooltip. */
+  /** What the natural move that leads to it says, when one does: the tooltip of the step, and what marks it in the menu. */
   move?: string;
 }
 
@@ -45,12 +45,10 @@ const arrowOf = (entry: PathEntry): IconName => (entry.way === 'back' ? 'undo' :
 const Here = (entry: PathEntry, mark?: Child): HTMLSpanElement =>
   h('span', { class: cx('workflow-path__step', 'workflow-path__step--here', toneClass(entry.tone)), 'aria-current': 'step' }, entry.icon && Icon(entry.icon, { size: 'small' }), entry.name, mark);
 
-/** A step on the line: the current one filled; one a natural move leads to, with its arrow and what the move says; any other, by its name. */
+/** A step on the line: the current one filled; any other by its name, alike, with what a natural move to it says as its tooltip. */
 function StepOnLine(entry: PathEntry, move: (key: string) => void): HTMLElement {
   if (entry.way === 'here') return Here(entry);
-  const natural = entry.move !== undefined;
-  return h('button', { class: cx('workflow-path__step', natural && `workflow-path__step--${entry.way}`), type: 'button', title: entry.move, 'aria-label': entry.move, onclick: () => move(entry.key) },
-    natural && Icon(arrowOf(entry), { size: 'small' }), entry.name);
+  return h('button', { class: 'workflow-path__step', type: 'button', title: entry.move, 'aria-label': entry.move, onclick: () => move(entry.key) }, entry.name);
 }
 
 /** A step in the menu: the current one filled and ticked; one a natural move leads to, in strong letters with its arrow; any other, quieter. */

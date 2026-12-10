@@ -1,7 +1,7 @@
 /* ---- Workflow path: where a thread stands in the workflow, and the way to every other step ----
-   With room, a line that never breaks: the steps in their order, the current one filled with its colour; a step a
-   natural move leads forward to is raised as a button, one it leads back to carries the undo arrow. Without room,
-   the current step alone, as a button. Both open the whole workflow as a menu. */
+   With room, a line that never breaks: the steps in their order, the current one filled with its colour, every other
+   one alike: what is on its left goes back, what is on its right moves on. Without room, the current step alone, as
+   a button. Both open the whole workflow as a menu. */
 .workflow-path { flex: none; display: inline-flex; max-width: 100%; }
 .workflow-path__line { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
 .workflow-path--folded > .workflow-path__line { display: none; }
@@ -26,14 +26,6 @@
   transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
 }
 .workflow-path__step:hover { background: var(--color-hover); color: var(--color-text); }
-.workflow-path__step--back { color: var(--color-text-soft); }
-.workflow-path__step--forward, .workflow-path__step--forward:hover {
-  border-color: var(--color-border-strong);
-  background: var(--color-surface); color: var(--color-text);
-  font-weight: var(--weight-strong);
-  box-shadow: var(--shadow-1);
-}
-.workflow-path__step--forward > .icon { color: var(--color-accent); }
 .workflow-path__step--more { padding: 0 var(--space-1); }
 .workflow-path__step--here, .workflow-path__step--here:hover { background: var(--value-soft); color: var(--value); font-weight: var(--weight-strong); cursor: default; }
 
