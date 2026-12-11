@@ -48,10 +48,10 @@ const waiting = (): HTMLElement => ThreadMessage({
   state: { label: t('reading.draft'), is: 'draft' }, onClick: () => {}, action: { icon: 'pencil', label: t('reading.resume'), onClick: () => {} },
 });
 
-/** A reply sent that has not left yet, under the email it answers: it counts the seconds left, and who sent it may take it back or have it leave at once. */
+/** A reply sent that has not left yet, under the email it answers: it counts the seconds left, and who sent it may take it back or have it leave at once. Send now shows it hurried, then gone, as a move of its thread does. */
 function leaving(): HTMLElement {
-  const { state, line } = ThreadLeaving({ until: Date.now() + 8000, whole: 10_000, words: (seconds) => (seconds > 0 ? t('reading.leavingIn', { seconds }) : t('reading.leavingNow')), due: () => {} });
-  const decisions = [Button(t('reading.undoSend'), { size: 'small', icon: 'undo' }), Button(t('reading.sendNow'), { variant: 'ghost', size: 'small', icon: 'send' })];
+  const { state, line, hurried, gone } = ThreadLeaving({ until: Date.now() + 8000, whole: 10_000, words: (seconds) => (seconds > 0 ? t('reading.leavingIn', { seconds }) : t('reading.leavingNow')), due: () => {} });
+  const decisions = [Button(t('reading.undoSend'), { size: 'small', icon: 'undo' }), Button(t('reading.sendNow'), { variant: 'ghost', size: 'small', icon: 'send', onClick: () => (hurried(t('reading.leavingNow')), setTimeout(() => void gone(t('reading.sent')), 1000)) })];
   return ThreadMessage({ who: US.name, snippet: t('styleguide.sample.reply'), when: '', sent: true, glyph: 'timer', leaving: true, way: t('reading.leaving'), state, line, control: decisions });
 }
 
