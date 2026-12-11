@@ -42,7 +42,7 @@
       "writingFetchHint": "The content of the latest email of each open conversation is sent to the AI, at most ten per fetch and mailbox."
     },
     "welcome": {
-      "sortIt": "This is your first email here, a new one. Say where it stands with the buttons above: “Open” opens the reply area.",
+      "sortIt": "This is your first email here, a new one. Reply to it below, or say where it stands with the buttons above.",
       "writingIntro": "For an open conversation, when does the AI write a proposal of reply?",
       "writingFetchHint": "A proposal waits for me in each conversation I open. Their content is sent to the AI without anyone asking."
     }
@@ -90,7 +90,7 @@
       "writingFetchHint": "The content of the latest email of each conversation to do is sent to the AI, at most ten per fetch and mailbox."
     },
     "welcome": {
-      "sortIt": "This is your first email here, to clarify. Say where it stands with the buttons above: “Mark as To do” opens the reply area.",
+      "sortIt": "This is your first email here, to clarify. Reply to it below, or say where it stands with the buttons above.",
       "writingIntro": "For a conversation to do, when does the AI write a proposal of reply?",
       "writingFetchHint": "A proposal waits for me in each conversation I mark as to do. Their content is sent to the AI without anyone asking."
     }

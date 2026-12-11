@@ -23,7 +23,7 @@ export async function connectInbox(as: ApiClient, credentials: Stack['imapAccoun
   return id;
 }
 
-/** A member says emails are in our camp, as one does before replying: no reply is written from To sort. */
+/** A member says emails are in our camp, as one does who takes them up: where a proposal is written for them. */
 export async function sayToReply(as: ApiClient, ...ids: number[]): Promise<void> {
   assert.equal((await as('POST', '/emails/selection/status', { selection: { ids }, status: 'todo' })).status, 200);
 }
