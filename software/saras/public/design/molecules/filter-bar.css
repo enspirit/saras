@@ -1,12 +1,13 @@
-/* ---- Filter bar: quick filters over what they filter, and what is done with them at the end ---- */
-.filter-bar {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4);
-  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
-  border-bottom: var(--border-width) solid var(--color-line);
-  background: var(--color-surface);
-}
-.filter-bar__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
-/* A list to choose from is as wide as what it says, and as low as the choices beside it. */
-.filter-bar__controls .input { width: auto; max-width: 100%; min-height: var(--control-sm); padding-block: var(--space-1); font-size: var(--text-sm); }
-.filter-bar__actions { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
+/* ---- Filter bar: quick filters on one line, beside the title of what they filter. Its buttons and their menus are those of
+   the attribute bar (attribute-bar.css): a filter is chosen as a value is given. ---- */
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); min-width: 0; }
+.filter-bar .attribute-prop__button > .icon { color: var(--color-text-muted); }
+/* What is done with what is filtered, after a hairline: small, as the filters are. */
+.filter-bar__actions { display: inline-flex; align-items: center; gap: var(--space-1); margin-left: var(--space-1); padding-left: var(--space-2); border-left: var(--border-width) solid var(--color-line); }
 .filter-bar__actions:empty { display: none; }
+
+/* The conditions that apply, said and not pressed. */
+.filter-bar--said { gap: var(--space-1) var(--space-3); }
+.filter-bar__said { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-height: var(--control-sm); font-size: var(--text-sm); color: var(--color-text-muted); }
+.filter-bar__said + .filter-bar__said { padding-left: var(--space-3); border-left: var(--border-width) solid var(--color-line); }
+.filter-bar__verb { color: var(--color-text-muted); }

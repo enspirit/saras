@@ -34,7 +34,7 @@ export interface AttributeEntry {
 }
 
 /** The cross that clears a value. */
-const ClearButton = (label: string, clear: () => void): HTMLButtonElement =>
+export const ClearButton = (label: string, clear: () => void): HTMLButtonElement =>
   h('button', { class: 'clear-value', type: 'button', 'aria-label': label, title: label, onclick: clear }, Icon('x', { size: 'small' }));
 
 /** One value to choose; the row of the one it has is tinted with its colour, and ends with a cross that clears it. */

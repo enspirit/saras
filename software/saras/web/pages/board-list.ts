@@ -10,6 +10,7 @@ import { fmtWhen } from '../i18n/dates.ts';
 import type { Open } from './board-addresses.ts';
 import { boardControls, emptyList, fetchButton, lastFetchOf, searchField, searchScope } from './board-parts.ts';
 import { readBoardOnScreen } from './board-threads.ts';
+import { conditionsSaid } from './filter-said.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, hrefOf, readingFrom, viewOf } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
@@ -152,7 +153,7 @@ export async function showBoardList({ board, threads }: BoardRead, { threadId, s
     place: here, title: board.title, count: places.count.element,
     meta: lastFetch ? t('mailbox.fetchedAt', { time: fmtWhen(lastFetch) }) : undefined,
     action: [fetchButton(mailboxes), boardControls(board)],
-    tools: [searchField(search, (text) => void searched(shown, text, again)), places.scope.element, places.bar.element],
+    tools: [conditionsSaid(board, mailboxes), searchField(search, (text) => void searched(shown, text, again)), places.scope.element, places.bar.element],
     empty: null, backHref: here(), backLabel: t('mailbox.back'),
     idle: places.idle.element, detail, items: [places.items.element],
   }));

@@ -18,6 +18,7 @@ import { readBoardOnScreen } from './board-threads.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, boardOfStep, hrefOf, readingFrom } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
+import { conditionsSaid } from './filter-said.ts';
 import { processFilters } from './process-filters.ts';
 import { entryOfThread } from './thread-entry.ts';
 import { threadDetail } from './thread-reading.ts';
@@ -116,7 +117,7 @@ export async function showBoardKanban({ board, threads, counts }: BoardRead, { t
     title: board.title, count: board.count || null,
     meta: lastFetch ? t('mailbox.fetchedAt', { time: fmtWhen(lastFetch) }) : undefined,
     action: [fetchButton(mailboxes), boardControls(board)],
-    filters: processFilters(board, mailboxes),
+    filters: 'board' in board.definition.origin ? conditionsSaid(board, mailboxes) : processFilters(board, mailboxes),
     columns,
     detail: open,
     onClose: () => (location.hash = hrefOf(board)), closeLabel: t('boards.closeThread'),

@@ -61,7 +61,7 @@ export interface KanbanViewOptions {
   meta?: string;
   /** Controls at the end of the head: the way back to the list, the board's rules, fetching. */
   action?: Child;
-  /** Between the head and the columns: what filters the cards (a FilterBar). */
+  /** Beside the title, on its line: what filters the cards (a FilterBar), or what says the conditions that apply (a FilterSummary). */
   filters?: Child;
   /** KanbanColumn nodes. */
   columns: Node[];
@@ -99,10 +99,10 @@ export function KanbanView({ title, count, meta, action, filters, columns, detai
     h('div', { class: 'kanban__head' },
       Heading(2, title),
       count != null && count !== '' && h('span', { class: 'kanban__count' }, count),
+      filters && h('div', { class: 'kanban__filters' }, filters),
       meta && h('span', { class: 'kanban__meta' }, meta),
       h('div', { class: 'kanban__action' }, action),
     ),
-    filters,
     h('div', { class: 'kanban__columns' }, columns),
     detail && onClose ? panelOver(detail, onClose, closeLabel) : null,
   );

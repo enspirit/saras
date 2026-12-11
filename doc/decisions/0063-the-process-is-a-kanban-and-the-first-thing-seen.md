@@ -14,7 +14,7 @@ The board of every step at once existed already ([0057](0057-every-list-of-threa
 - **It is the first entry of the menu, named *Your process*, and where one starts**: an address that names no page leads to it (`home`, `web/navigation.ts`). It is at `#/process`.
 - **The steps are its children**: set in under it along a line, always shown, each with its count. The heading they stood under is gone: the entry says it.
 - **Searched, it is a list.** A kanban is not searched; the search that goes beyond a step still leads to every step at once, at the same address with what is searched. `#/search`, where it was, still leads there.
-- **It is filtered where it is seen, by a filter that is a board's.** A bar over the columns says a mailbox, a value of each attribute of the organisation, and who wrote last. What it says is a `BoardFilter`, kept in the address (`?filter=`) and read by the server (ReadProcess): the definition of the process carries it, and no screen filters cards itself.
+- **It is filtered where it is seen, by a filter that is a board's.** On the line of its title, so that they take no height of their own, filters say the mailboxes, the values of each attribute of the organisation, and who wrote last: each a button with the menu of values an attribute of an email has, several of which may be chosen. What it says is a `BoardFilter`, kept in the address (`?filter=`) and read by the server (ReadProcess): the definition of the process carries it, and no screen filters cards itself.
 - **What is filtered is kept as a board in one step.** *Keep as a board* opens the form of a new board with the same filter, as a kanban: only its name is missing. A member learns what a board is by having made the filter of one.
 - **Who wrote last is a condition of a board** (`lastWord`: `theirs` or `ours`), said of the newest email of a thread. It is what tells a thread that waits in the wrong camp: in their camp, and they wrote last.
 - **The process is read a step at a time**: for each step, how many threads the filter keeps there, and the hundred most recent. A long past of solved and archived threads takes no room from what is to sort.
@@ -27,13 +27,14 @@ The board of every step at once existed already ([0057](0057-every-list-of-threa
 - **A tour that explains the workflow.** Rejected for what a screen can show by itself: fourteen cards in *To sort* and four empty columns say what is to be done.
 - **Filter the cards in the browser.** Rejected: the kanban would filter what it happened to read, and the board kept from it would show other threads than the ones seen.
 - **Ask for the name of the board in the bar, and make it at once.** Not taken: the form shows the conditions as a board says them and what they match, which is where one learns to change them; it costs one screen.
-- **Several values of an attribute in the bar.** Not taken: one value is one click, and a board says several.
+- **Lists of the browser (`select`), one value each, in a bar of their own.** Built first, and rejected: they looked like nothing else in the interface, said one value where a board says several, and took a line of the screen.
 - **The kanban on a small screen too.** Rejected: one column fits, and a column alone is the list of a step, which the bar already leads to.
 
 ## Consequences
 
 - A kanban a member kept still reads the 200 most recent threads of every step at once (ReadThreadsOfBoard): only the process is read a step at a time.
-- The bar says one value of an attribute, and no sender, keyword or date: the form of a board does.
+- The filters say no sender, keyword or date, and nothing a thread must not be: the form of a board does.
+- A board a member kept says its conditions where the process has its filters, as a reminder, and they are changed in its form: filtering a kept board further, for a moment, is not done.
 - The getting-started path still ends in the first email to sort, not on the kanban.
 - The addresses of the steps do not change.
 
