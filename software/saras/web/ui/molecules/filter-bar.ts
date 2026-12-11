@@ -1,4 +1,3 @@
-import { Icon } from '../atoms/icon.ts';
 import { toneClass } from '../atoms/value-chip.ts';
 import type { Tone } from '../atoms/value-chip.ts';
 import { cx, h } from '../dom.ts';
@@ -17,15 +16,15 @@ export interface FilterChoice {
   onToggle: () => void;
 }
 
-/** One filter, as a button: its name and the values chosen, any of which will do; its menu holds the values to choose from. Set, the cross after it takes it away; not set, it is its name alone, offered. */
+/** One filter that is set, as a button: its name and the values chosen, any of which will do; its menu holds the values to choose from, and the cross after it takes the filter away. */
 export interface FilterEntry {
   name: string;
-  /** The values chosen, as they are shown; none when it is not set. */
-  value?: Child;
+  /** The values chosen, as they are shown. */
+  value: Child;
   choices: FilterChoice[];
-  /** What its cross says, and what it does: the filter is no longer set. A filter that is not set has no cross. */
+  /** What its cross says, and what it does: the filter is no longer set. */
   clearLabel: string;
-  onClear?: () => void;
+  onClear: () => void;
 }
 
 /** A condition that applies, said and not changed: what it is on, how (unless it simply is), and its values. */
@@ -42,8 +41,8 @@ const ChoiceRow = ({ label, chosen, tone, removeLabel, onToggle }: FilterChoice)
 
 /** One filter: its button, as an attribute of an email is one in its bar, then the cross that takes it away, as one thing. */
 function Filter({ name, value, choices, clearLabel, onClear }: FilterEntry): HTMLSpanElement {
-  const button = h('button', { class: 'attribute-prop__button', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, h('span', { class: 'attribute-prop__name' }, name), value ?? Icon('chevron-down', { size: 'small' }));
-  const wrap = h('span', { class: cx('attribute-prop filter-bar__filter', !onClear && 'filter-bar__filter--offered') }, button, onClear && ClearButton(clearLabel, onClear));
+  const button = h('button', { class: 'attribute-prop__button', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, h('span', { class: 'attribute-prop__name' }, name), value);
+  const wrap = h('span', { class: 'attribute-prop filter-bar__filter' }, button, ClearButton(clearLabel, onClear));
   button.addEventListener('click', popover(wrap, button, () => h('div', { class: 'value-menu', role: 'dialog', 'aria-label': name }, h('div', { class: 'value-menu__choices' }, choices.map(ChoiceRow)))));
   return wrap;
 }
@@ -52,7 +51,7 @@ export interface FilterBarOptions {
   label: string;
   /** Before the filters, one that is always there and is not a menu: a few choices side by side. */
   first?: Child;
-  /** The filters on the line: those that are set, and those offered there, which are few: the bar stays one line, however many things can be filtered on. */
+  /** The filters that are set, and no other: the bar is as long as what is filtered, however many things can be filtered on. */
   entries: FilterEntry[];
   /** After them, the way to set another: a menu of what else can be filtered on. */
   add: Child;

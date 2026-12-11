@@ -54,6 +54,8 @@
   "filter": "Filter",
   "filterMore": "More filters",
   "filterEitherWord": "All",
+  "filterTheirs": "They wrote",
+  "filterOurs": "We wrote",
   "filterClearAll": "Clear all",
   "filterRemove": "Remove the filter on {name}"
 }
