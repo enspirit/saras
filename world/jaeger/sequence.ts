@@ -26,18 +26,26 @@ const RANK: Record<string, number> = { Member: 0, Clock: 1, saras: 2, Storage: 3
 
 interface Event { at: number; text: string; participants: Map<string, string> }
 
-/** The names of the operations a span ran, below it, in the order they ran. */
-function operationsUnder(spans: Span[], root: Span): string[] {
+/** The operations a span ran, below it, in the order they ran: each with its outcome, and the refusal's code if it was refused. */
+function operationsUnder(spans: Span[], root: Span): { name: string; outcome: string; code?: string }[] {
   const below = new Set<string>([root.spanID]);
-  const names: string[] = [];
+  const ran: { name: string; outcome: string; code?: string }[] = [];
   for (const span of [...spans].sort((a, b) => a.startTime - b.startTime)) {
     const parent = parentOf(span);
     if (parent && below.has(parent)) {
       below.add(span.spanID);
-      if (span.operationName === 'operation') names.push(String(tagsOf(span).operation ?? ''));
+      const tags = tagsOf(span);
+      if (span.operationName === 'operation') ran.push({ name: String(tags.operation ?? ''), outcome: String(tags.outcome ?? 'ok'), code: tags.code === undefined ? undefined : String(tags.code) });
     }
   }
-  return [...new Set(names.filter(Boolean))];
+  return ran.filter((operation) => operation.name);
+}
+
+/** What a reply says at the operations level: the answer, the operations' outcome (a refusal by its code), and how long it took. */
+function outcomeText(status: unknown, ran: { outcome: string; code?: string }[], span: Span): string {
+  const refused = ran.find((operation) => operation.outcome !== 'ok');
+  const outcome = refused ? (refused.outcome === 'refused' ? `refused: ${refused.code ?? ''}` : refused.outcome) : 'ok';
+  return `${status ?? ''} ${outcome} ${Math.round(span.duration / 1000)} ms`.trim();
 }
 
 /** The events of a trace, each at the time it happened, for the level asked. */
@@ -59,16 +67,13 @@ function eventsOf(trace: Trace, drop: Set<string>, level: Level): Event[] {
       participants.set(who, label);
       events.push({ at: start, text: `${label === 'saras' ? 'Member' : who}->>saras: ${text}`, participants }, { at: end, text: `saras-->>${who}: ${reply}`, participants });
     };
-    if (span.operationName === 'api') {
-      const operations = level === 'operations' ? operationsUnder(kept, span) : [];
-      const text = level === 'operations' && operations.length ? operations.join(', ') : `${tags.method ?? ''} ${tags.route ?? ''}`;
-      participants.set('Member', 'Member');
-      events.push({ at: start, text: `Member->>saras: ${text}`, participants }, { at: end, text: `saras-->>Member: ${tags.status ?? tags.outcome ?? ''}`, participants });
-    } else if (span.operationName === 'job') {
-      const operations = level === 'operations' ? operationsUnder(kept, span) : [];
-      participants.set('Clock', 'Clock');
-      const text = level === 'operations' && operations.length ? operations.join(', ') : `job ${tags.job ?? ''}`;
-      events.push({ at: start, text: `Clock->>saras: ${text}`, participants }, { at: end, text: `saras-->>Clock: ${tags.outcome ?? ''}`, participants });
+    if (span.operationName === 'api' || span.operationName === 'job') {
+      const ran = level === 'operations' ? operationsUnder(kept, span) : [];
+      const who = span.operationName === 'api' ? 'Member' : 'Clock';
+      participants.set(who, who);
+      const asking = ran.length ? ran.map((operation) => operation.name).join(', ') : span.operationName === 'api' ? `${tags.method ?? ''} ${tags.route ?? ''}` : `job ${tags.job ?? ''}`;
+      const answer = level === 'operations' ? outcomeText(tags.status, ran, span) : String(tags.status ?? tags.outcome ?? '');
+      events.push({ at: start, text: `${who}->>saras: ${asking}`, participants }, { at: end, text: `saras-->>${who}: ${answer}`, participants });
     } else if (level === 'detail' && span.operationName === 'operation') {
       events.push({ at: start, text: `Note over saras: ${tags.operation ?? ''} (${tags.trigger ?? ''})`, participants });
     } else if (level === 'detail' && span.operationName === 'service') {

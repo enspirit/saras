@@ -35,7 +35,7 @@ on the database) and `service:<name>` (a component, as its service is named). A 
 
 The chart draws each exchange in order: a member's request (`Member`), the clock's job (`Clock`), the server (`saras`), its storage
 (`Storage`, the statements it ran), and each component it called (`LLM`, `Google`, `Microsoft`, `IMAP`), in that natural order from left to
-right. `--level operations` draws each request or job as one arrow labelled with the operations it ran, and leaves the calls under them out.
+right. `--level operations` draws each request or job as one arrow labelled with the operations it ran, and leaves the calls under them out. Its reply gives the answer, the operations' outcome (a refusal by its code) and the time it took.
 
 Jaeger draws the tree of one trace and its timings; these tools draw the exchanges of many, and give them as JSON when a reviewer wants the
 attributes themselves.
