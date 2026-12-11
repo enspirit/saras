@@ -1,3 +1,4 @@
+import { Button } from '../atoms/button.ts';
 import { h } from '../dom.ts';
 import type { RecipientFieldHandle } from './recipient-field.ts';
 
@@ -23,7 +24,7 @@ export interface RecipientLinesHandle {
 export function RecipientLines(first: RecipientFieldHandle, offered: OfferedLine[]): RecipientLinesHandle {
   const opened = new Set<OfferedLine>();
   const open = (line: OfferedLine): void => (opened.add(line), show(), line.field.focus());
-  const offers = offered.map((line) => h('button', { class: 'recipient-lines__offer', type: 'button', title: line.title, 'aria-label': line.title, onclick: () => open(line) }, line.offer));
+  const offers = offered.map((line) => Button(line.offer, { variant: 'ghost', size: 'small', title: line.title, onClick: () => open(line) }));
   // A line once shown stays, even emptied: it does not close under the hands that empty it.
   const show = (): void => offered.forEach((line, place) => {
     if (line.field.getValues().length) opened.add(line);

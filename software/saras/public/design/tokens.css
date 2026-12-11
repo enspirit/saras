@@ -157,13 +157,12 @@
   --space-7: 32px;
   --space-8: 40px;
 
-  /* Sizes: the height of a control, and of an icon, in three steps. */
-  --control-sm: 28px;
-  --control-md: 36px;
-  --control-lg: 44px;
-  --icon-sm: 14px;
-  --icon-md: 16px;
-  --icon-lg: 20px;
+  /* Controls: whatever is pressed or typed in. One height in three steps, and a fourth for what a chip holds; a padding for each;
+     one radius, and a smaller one for what a control holds (a segment, a row of a menu, a cross), set in from its frame. */
+  --control-xs: 20px; --control-sm: 28px; --control-md: 36px; --control-lg: 44px;
+  --control-pad-sm: var(--space-3); --control-pad-md: var(--space-4); --control-pad-lg: var(--space-5);
+  --control-radius: var(--radius-md); --control-radius-inner: var(--radius-sm); --control-inset: 3px;
+  --icon-sm: 14px; --icon-md: 16px; --icon-lg: 20px;
 
   /* Shape */
   --radius-md: var(--brand-radius);

@@ -2,6 +2,7 @@ import { Icon } from './icon.ts';
 import type { IconName, Size } from './icon.ts';
 import { Spinner } from './spinner.ts';
 import { cx, h } from '../dom.ts';
+import type { Child } from '../dom.ts';
 
 /**
  * 'danger' marks a destructive action among others; 'destructive' is the same action about to
@@ -22,12 +23,25 @@ export interface ButtonOptions {
   /** Without frame nor rounding: for a button that is one part of a joined control. */
   flush?: boolean;
   title?: string;
+  /** What follows the label: the value the button has (its label is then the name of it, quieter), the chevron of what it opens. */
+  trailing?: Child;
+  /** What it opens under itself, when it opens something: it then says whether that is open. */
+  opens?: 'menu' | 'dialog';
   onClick?: (event: MouseEvent) => void;
 }
 
-export function Button(label: string, { variant = 'default', size = 'medium', icon, iconOnly = false, type = 'button', block = false, flush = false, title, onClick }: ButtonOptions = {}): HTMLButtonElement {
+export function Button(label: string, { variant = 'default', size = 'medium', icon, iconOnly = false, type = 'button', block = false, flush = false, title, trailing, opens, onClick }: ButtonOptions = {}): HTMLButtonElement {
   const className = cx('btn', variant !== 'default' && `btn--${variant}`, size !== 'medium' && `btn--${size}`, iconOnly && 'btn--icon-only', block && 'btn--block', flush && 'btn--flush');
-  return h('button', { class: className, type, title: title ?? (iconOnly ? label : undefined), 'aria-label': iconOnly ? label : null, onclick: onClick }, icon && Icon(icon), !iconOnly && label);
+  const named = trailing && !iconOnly ? h('span', { class: 'btn__name' }, label) : !iconOnly && label;
+  return h('button', { class: className, type, title: title ?? (iconOnly ? label : undefined), 'aria-label': iconOnly ? label : null, 'aria-haspopup': opens, 'aria-expanded': opens && 'false', onclick: onClick },
+    icon && Icon(icon, { size: size === 'small' ? 'small' : 'medium' }), named, trailing);
+}
+
+/** The cross that takes something away or clears it: the one there is. Tiny, it is what a chip holds, in the chip's colour; flush, a part of a joined control. */
+export function ClearButton(label: string, onClick: () => void, { tiny = false, flush = false }: { tiny?: boolean; flush?: boolean } = {}): HTMLButtonElement {
+  const button = Button(label, { variant: 'ghost', size: 'small', icon: 'x', iconOnly: true, flush, onClick });
+  if (tiny) button.className += ' btn--tiny';
+  return button;
 }
 
 /** Puts a button in its busy state (a spinner in place of its icon, no click) or takes it out of it. */

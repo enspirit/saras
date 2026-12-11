@@ -1,0 +1,74 @@
+// The controls side by side, at each height: what is pressed or typed in shares one height, one radius and one padding, and this card
+// is where it is seen. Then what is built from them and nothing else: the filters of a kanban, the attributes of a thread, a menu.
+
+import { t } from '../i18n.ts';
+import { Button, ClearButton } from '../ui/atoms/button.ts';
+import { Text } from '../ui/atoms/text.ts';
+import { ValueChip } from '../ui/atoms/value-chip.ts';
+import type { Tone } from '../ui/atoms/value-chip.ts';
+import { AttributeBar } from '../ui/molecules/attribute-bar.ts';
+import { Card, CardSection } from '../ui/molecules/card.ts';
+import { Block } from '../ui/molecules/field.ts';
+import { FilterBar } from '../ui/molecules/filter-bar.ts';
+import { Actions } from '../ui/molecules/form.ts';
+import { Joined } from '../ui/molecules/joined.ts';
+import { GroupedMenu, Menu, MenuGroup, MenuItem } from '../ui/molecules/menu.ts';
+import { SearchField } from '../ui/molecules/search-field.ts';
+import { Segmented } from '../ui/molecules/segmented.ts';
+
+interface Sample { key: string; name: string; tone: Tone }
+/** Read when the card is made: the words are loaded by then. */
+const values = (): Sample[] => [{ key: 'high', name: t('styleguide.control.high'), tone: 'red' }, { key: 'normal', name: t('styleguide.control.normal'), tone: 'grey' }, { key: 'low', name: t('styleguide.control.low'), tone: 'blue' }];
+const chip = (value: Sample, small = false): HTMLElement => ValueChip(value.name, { color: value.tone, small });
+const nothing = (): void => {};
+
+const sampleSwitch = (small: boolean): HTMLElement =>
+  Segmented([{ value: 'all', label: t('styleguide.control.all') }, { value: 'theirs', label: t('styleguide.control.theirs') }, { value: 'ours', label: t('styleguide.control.ours') }], { current: 'theirs', label: t('styleguide.control.switch'), small, onChoose: nothing });
+
+const sampleMenu = (size: 'small' | 'medium'): HTMLElement =>
+  GroupedMenu(t('styleguide.control.menu'), [{ title: t('styleguide.control.priority'), choices: values().map((value) => ({ label: chip(value), onPick: nothing })) }], { variant: 'ghost', size });
+
+/** Every control at one height, on one line: they are as tall as each other, and round alike. */
+const lineOf = (size: 'small' | 'medium'): HTMLElement => Actions(
+  Button(t('styleguide.control.button'), { size }),
+  Button(t('styleguide.control.quiet'), { variant: 'ghost', size }),
+  sampleSwitch(size === 'small'),
+  Joined([Button(t('styleguide.control.priority'), { variant: 'ghost', size, flush: true, trailing: chip(values()[0]!, true) }), ClearButton(t('styleguide.control.clear'), nothing, { flush: true })], { small: size === 'small' }),
+  sampleMenu(size),
+  Button(t('styleguide.control.glyph'), { variant: 'ghost', size, icon: 'settings', iconOnly: true }),
+  size === 'small' && SearchField({ label: t('styleguide.control.search'), clearLabel: t('styleguide.control.clear'), value: t('styleguide.control.typed'), onSearch: nothing }),
+);
+
+const sampleFilters = (): HTMLElement => FilterBar({
+  label: t('styleguide.control.filters'),
+  first: sampleSwitch(false),
+  entries: [{ name: t('styleguide.control.priority'), value: chip(values()[0]!, true), clearLabel: t('styleguide.control.clear'), onClear: nothing, choices: values().map((value, place) => ({ label: chip(value), chosen: place === 0, tone: value.tone, removeLabel: t('styleguide.control.clear'), onToggle: nothing })) }],
+  add: sampleMenu('medium'),
+  actions: [Button(t('styleguide.control.clearAll'), { variant: 'ghost' }), Button(t('styleguide.control.keep'))],
+});
+
+const sampleAttributes = (): HTMLElement => AttributeBar([
+  { name: t('styleguide.control.priority'), value: chip(values()[0]!), clearLabel: t('styleguide.control.clear'), addLabel: t('styleguide.control.add'), onPick: nothing, onClear: nothing, onAdd: nothing, choices: values().map((value, place) => ({ key: value.key, label: chip(value), chosen: place === 0, tone: value.tone })) },
+  { name: t('styleguide.control.who'), value: null, clearLabel: t('styleguide.control.clear'), addLabel: t('styleguide.control.add'), onPick: nothing, onClear: nothing, choices: [] },
+], t('styleguide.control.attributes'));
+
+/** A menu as it stands once open: the name of a group, a choice in force that can be taken back, one that is ticked, one that says more, a move. */
+const sampleOpenMenu = (): HTMLElement => Menu([
+  MenuGroup(t('styleguide.control.priority')),
+  MenuItem({ label: chip(values()[0]!), current: true, tone: 'red', clearLabel: t('styleguide.control.clear'), onClear: nothing, onPick: nothing }),
+  MenuItem({ label: chip(values()[1]!), onPick: nothing }),
+  MenuGroup(t('styleguide.control.menu')),
+  MenuItem({ label: t('styleguide.control.button'), hint: t('styleguide.control.hint'), current: true, onPick: nothing }),
+  MenuItem({ label: t('styleguide.control.quiet'), icon: 'archive', weight: 'quiet', onPick: nothing }),
+  MenuItem({ label: t('styleguide.control.move'), icon: 'send', weight: 'strong', mark: 'arrow-right', onPick: nothing }),
+]);
+
+export const controlsCard = (): HTMLDivElement =>
+  Card({ title: t('styleguide.controlsAlike') },
+    Block(Text({ muted: true }, t('styleguide.control.rule'))),
+    CardSection(t('styleguide.control.medium'), lineOf('medium')),
+    CardSection(t('styleguide.control.small'), lineOf('small')),
+    CardSection(t('styleguide.control.filters'), sampleFilters()),
+    CardSection(t('styleguide.control.attributes'), sampleAttributes()),
+    CardSection(t('styleguide.control.openMenu'), sampleOpenMenu()),
+  );

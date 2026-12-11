@@ -6,11 +6,11 @@
   --btn-height: var(--control-md);
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
   min-height: var(--btn-height);
-  padding: 0 var(--space-4);
+  padding: 0 var(--control-pad-md);
   background: var(--btn-bg);
   color: var(--btn-text);
   border: var(--border-width) solid var(--btn-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--control-radius);
   font-weight: var(--weight-medium);
   cursor: pointer;
   text-decoration: none;
@@ -19,8 +19,10 @@
 }
 .btn:hover { --btn-bg: var(--color-hover); --btn-border: var(--color-border-strong); }
 .btn:active { transform: translateY(1px); }
-.btn--small { --btn-height: var(--control-sm); padding: 0 var(--space-3); font-size: var(--text-sm); }
-.btn--large { --btn-height: var(--control-lg); padding: 0 var(--space-5); }
+.btn--small { --btn-height: var(--control-sm); padding: 0 var(--control-pad-sm); font-size: var(--text-sm); }
+.btn--large { --btn-height: var(--control-lg); padding: 0 var(--control-pad-lg); }
+/* What it opens is open: it stays as under the pointer. */
+.btn[aria-expanded="true"] { --btn-bg: var(--color-hover); }
 .btn--primary {
   --btn-bg: var(--color-accent);
   --btn-text: var(--color-on-accent);
@@ -38,7 +40,7 @@
 }
 .btn--destructive:hover { --btn-bg: var(--color-danger); --btn-border: var(--color-danger); filter: brightness(0.92); }
 .btn--ghost { --btn-bg: transparent; --btn-text: var(--color-text-soft); --btn-border: transparent; }
-.btn--ghost:hover { --btn-bg: var(--color-hover); --btn-text: var(--color-text); --btn-border: transparent; }
+.btn--ghost:hover, .btn--ghost[aria-expanded="true"] { --btn-bg: var(--color-hover); --btn-text: var(--color-text); --btn-border: transparent; }
 .btn--link {
   --btn-bg: transparent;
   --btn-text: var(--color-accent);
@@ -49,8 +51,17 @@
 .btn--link:hover { --btn-bg: transparent; --btn-border: transparent; text-decoration: underline; }
 .btn--icon-only { width: var(--btn-height); padding: 0; }
 .btn--block { width: 100%; }
-/* Flush: part of a joined control, which draws the frame itself. */
+/* Flush: part of a joined control, which draws the frame itself. A glyph alone is then narrower than it is tall. */
 .btn--flush { border: 0; border-radius: 0; min-height: 0; align-self: stretch; }
+.btn--flush:not(.btn--icon-only) { padding: 0 var(--control-pad-sm); }
+.btn--flush:not(.btn--icon-only):has(+ .btn--flush) { padding-right: var(--space-1); }
+.btn--flush.btn--icon-only { width: var(--control-sm); }
+.btn--flush:focus-visible { outline-offset: calc(var(--focus-width) * -1); }
+/* What follows the label: the value it has, the chevron of what it opens. Its name is then quieter than its value. */
+.btn__name { color: var(--color-text-muted); }
+/* Tiny: the cross of what a chip holds, in the chip's own colour. */
+.btn--tiny, .btn--tiny:hover { --btn-height: var(--control-xs); --btn-bg: transparent; --btn-border: transparent; border-radius: var(--radius-pill); color: inherit; }
+.btn--tiny:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
 /* AI: an action that calls the AI, in the AI colour. Strong: it sends the email received to the AI. */
 .btn--ai { --btn-text: var(--color-ai-ink); --btn-border: var(--color-ai-border); }
 .btn--ai:hover { --btn-bg: var(--color-ai); --btn-border: var(--color-ai-ink); }
@@ -69,7 +80,7 @@
   --btn-height: var(--control-sm);
   min-width: var(--control-sm);
   padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--control-radius-inner);
   font-size: var(--text-sm);
   font-weight: var(--weight-strong);
 }
