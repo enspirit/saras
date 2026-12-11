@@ -14,7 +14,7 @@ import { showPage } from '../navigation.ts';
 import { messageOf, toast } from './actions.ts';
 import type { Open } from './board-addresses.ts';
 import { boardControls, fetchButton, lastFetchOf } from './board-parts.ts';
-import { readBoardOnScreen } from './board-threads.ts';
+import { openFrom, readBoardOnScreen } from './board-threads.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, boardOfStep, hrefOf, readingFrom } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
@@ -22,7 +22,7 @@ import { conditionsSaid } from './filter-said.ts';
 import { processFilters } from './process-filters.ts';
 import { entryOfThread } from './thread-entry.ts';
 import { threadDetail } from './thread-reading.ts';
-import { showAt } from './thread-shown.ts';
+import { showAt, threadComing } from './thread-shown.ts';
 import { shell } from './shell.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { ThreadCard, cardLeaving } from '../ui/molecules/thread-card.ts';
@@ -37,6 +37,8 @@ const REFRESH_MS = 60_000;
 /** The kanban on screen: its board, the card being dragged, and whether a thread is open over it. */
 interface OnScreen {
   board: BoardOnScreen;
+  /** The board as it was read, handed to the page a card opens. */
+  read: BoardRead;
   /** The mailboxes the member sees: a card names its shared mailbox when there are several. */
   mailboxes: Mailbox[];
   dragged: { thread: ThreadSummary; from: Box } | null;
@@ -52,7 +54,8 @@ function cardOf(e: ThreadSummary, from: Box, screen: OnScreen): HTMLButtonElemen
   const card = ThreadCard({
     ...entryOfThread(e, { mailboxes: screen.mailboxes, attributes: attributesShownBy(screen.board) }),
     raised: true,
-    onClick: () => (location.hash = hrefOf(screen.board, '', e.id)),
+    onClick: () => openFrom(screen.read, hrefOf(screen.board, '', e.id)),
+    onComing: () => threadComing(e.id, e.emailId),
     drag: { onStart: () => (screen.dragged = { thread: e, from }), onEnd: () => (screen.dragged = null) },
   });
   screen.cards.set(e.id, card);
@@ -106,9 +109,9 @@ function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnSc
 }
 
 /** A board as a kanban: its threads in the columns of the steps, with the board's controls. A move of the thread open that takes it off the board closes it. Another move, or a reply, leaves it open. */
-export async function showBoardKanban({ board, threads, counts }: BoardRead, { threadId, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
+export async function showBoardKanban({ board, threads, counts, readAt }: BoardRead, { threadId, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
   // While a thread is open, the board is not read again under it: its cards say what waits once the thread is closed.
-  const screen: OnScreen = { board, mailboxes, dragged: null, cards: new Map(), waiting: Boolean(threadId) };
+  const screen: OnScreen = { board, read: { board, threads, counts, readAt }, mailboxes, dragged: null, cards: new Map(), waiting: Boolean(threadId) };
   let kanban: HTMLElement | undefined;
   const moved = (): void => void movedOn(screen, threadId ?? 0, kanban);
   const open = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, '', threadId), { moved, replied: showPage, kept: () => {} }) : null;

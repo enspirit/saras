@@ -6,7 +6,8 @@
 // the way back undoes it, and a link opens the thread as it was sent.
 
 import type { EmailSummary, EmailWithItsReply } from '../../shared/email.ts';
-import { readEmail } from '../api/emails.ts';
+import { emailAhead, readEmail } from '../api/emails.ts';
+import { threadAhead } from '../api/threads.ts';
 import { route, showPage } from '../navigation.ts';
 
 /** What the address says after its `?`: the reply being written, and that every email of the thread is a row. */
@@ -69,23 +70,50 @@ export const showAt = (href: string): void => {
 const hrefTo = (hrefOf: HrefOf, { open, answered, toAll, whole }: Required<Otherwise>): string =>
   hrefOf(open, { ...(answered ? { [ANSWERED]: String(answered) } : {}), ...(answered && toAll ? { [TO]: ALL } : {}), ...(whole ? { [WHOLE]: '1' } : {}) });
 
+/** What an address says of the emails of a thread: those unfolded, the latest received, the one answered, and all of those read whole. */
+interface Named {
+  open: Set<number>;
+  latest: number;
+  atEnd: boolean;
+  answered: number | null;
+  whole: number[];
+}
+
 /**
- * A thread as the address shows it. The emails unfolded are those named, else the latest: an empty list is every email folded, and stays so.
+ * What the address says of a thread's emails. Those unfolded are those named, else the latest: an empty list is every email folded, and stays so.
  * The email answered is the latest received when the reply goes on with the thread, else the one the address names, when it is one received:
  * a sent reply is not an answer to itself, unless the thread holds nothing else.
  * Read whole: the latest received, the email answered, those unfolded, and those a draft waits for or a reply is leaving for, whose first words their row says.
  */
-export async function shownOf(emails: EmailSummary[], opened: number[] | null, { hrefOf, replies }: ReadFrom): Promise<Shown> {
+function namedIn(emails: EmailSummary[], opened: number[] | null, query: URLSearchParams): Named {
   const last = emails[emails.length - 1]!;
   const open = new Set(opened ?? [last.id]);
   const received = emails.filter((e) => !e.sent);
   const latest = (received[received.length - 1] ?? last).id;
-  const { query } = route();
   const [atEnd, named] = [query.get(ANSWERED) === AT_END, Number(query.get(ANSWERED))];
   const answered = atEnd ? latest : (emails.find((e) => e.id === named && (!e.sent || e.id === latest))?.id ?? null);
   const drafted = emails.filter((e) => e.replyMode === 'draft' || e.replyMode === 'leaving').map((e) => e.id);
-  const loaded = await Promise.all([...new Set([latest, ...(answered ? [answered] : []), ...drafted, ...open])].map((id) => readEmail(id)));
+  return { open, latest, atEnd, answered, whole: [...new Set([latest, ...(answered ? [answered] : []), ...drafted, ...open])] };
+}
+
+/** A thread as the address shows it: its emails, and those the address has read whole. */
+export async function shownOf(emails: EmailSummary[], opened: number[] | null, { hrefOf, replies }: ReadFrom): Promise<Shown> {
+  const { query } = route();
+  const { open, latest, atEnd, answered, whole } = namedIn(emails, opened, query);
+  const loaded = await Promise.all(whole.map((id) => readEmail(id)));
   const full = new Map(loaded.map((e) => [e.id, e] as const));
   const now = { open: [...open], answered: atEnd ? AT_END : answered, toAll: query.get(TO) === ALL, whole: query.has(WHOLE) };
   return { emails, open, full, latest: full.get(latest)!, answered: answered ? full.get(answered)! : null, atEnd, toAll: now.toAll, whole: now.whole, replies, at: (otherwise) => hrefTo(hrefOf, { ...now, ...otherwise }) };
+}
+
+/** What is asked ahead says its failure to the page that reads it, not here. */
+const unsaid = (): void => {};
+
+/**
+ * A thread is about to be shown: it is asked of the server now, with the emails its page will read whole, so that the page finds them read (../ahead.ts).
+ * `latest`, the latest email it received when a card says it, is asked with the thread rather than after it. Without more, the thread is read as a card opens it.
+ */
+export function threadComing(threadId: number, latest?: number, opened: number[] | null = null, query: URLSearchParams = new URLSearchParams()): void {
+  if (latest) void emailAhead(latest).catch(unsaid);
+  void threadAhead(threadId).then((emails) => emails.length && namedIn(emails, opened, query).whole.forEach((id) => void emailAhead(id).catch(unsaid)), unsaid);
 }

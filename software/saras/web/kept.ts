@@ -5,6 +5,8 @@
 // a few minutes at most: what a colleague changed, or what the server did by itself, is seen after
 // that, or on a reload.
 
+import { forgetAhead } from './ahead.ts';
+
 /** What is kept: each is a list the server gives of the organisation the browser acts in. */
 export type Kept = 'attributes' | 'prompts' | 'mailboxes';
 
@@ -36,8 +38,9 @@ export function kept<T>(name: Kept, ask: () => Promise<T>, now: () => number = D
   };
 }
 
-/** Forgets what was kept: the next page that needs it asks the server. */
+/** Forgets what was kept: the next page that needs it asks the server. With everything goes what was read ahead (./ahead.ts). */
 export function forget(forgotten: Forgotten): void {
+  if (forgotten === 'everything') forgetAhead();
   if (forgotten === 'everything') held.clear();
   else for (const name of forgotten) held.delete(name);
 }

@@ -5,6 +5,7 @@
 //
 // The server has the same notion (src/domain/operation.ts), and the two share only the name.
 // Every change a member makes goes through `run`: what all of them need, once, is written here.
+import { forgetAhead } from './ahead.ts';
 import { forget } from './kept.ts';
 import type { Forgotten } from './kept.ts';
 
@@ -22,11 +23,13 @@ export const operation = <Given extends unknown[], Result>(declared: Operation<G
 /**
  * Runs an operation. What it says it changes is forgotten whether the server did it or refused:
  * a request that failed half-way may have been done, and asking again costs one reading.
+ * What was read ahead (./ahead.ts) is forgotten whatever the operation: it is the day's work, which any of them may change.
  */
 export async function run<Given extends unknown[], Result>(operation: Operation<Given, Result>, ...given: Given): Promise<Result> {
   try {
     return await operation.call(...given);
   } finally {
+    forgetAhead();
     if (operation.forgets) forget(operation.forgets);
   }
 }
