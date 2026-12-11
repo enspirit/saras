@@ -11,7 +11,7 @@ export type BoardOrigin = { board: number } | { step: StepKey | 'all' };
 
 /** What a member does from a board. Moving a thread from a step to another is theirs wherever they read it. */
 export interface BoardBehavior {
-  /** Whether a reply is written from it; where not, its threads are only sorted. The step of a thread still has its say (`repliesAt`). */
+  /** Whether a reply is written from it; where not, its threads are only moved. The step of a thread still has its say (`repliesAt`). */
   reply: boolean;
   /** Whether several of its threads are ticked, to act on them at once. */
   bulk: boolean;

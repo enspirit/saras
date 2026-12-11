@@ -63,8 +63,8 @@ export interface After {
   kept: () => void;
 }
 
-/** What a thread to sort says on the getting-started path, where no reply area says what to do first. */
-const firstWords = ({ latest, replies }: Shown): Child => route().query.has('welcome') && !replies(latest.status) && Block(Notice('info', t('welcome.sortIt')));
+/** What a thread to sort says on the getting-started path, while no reply area says what to do first: it is replied to, or sorted (decision 0068). */
+const firstWords = ({ latest, answered }: Shown): Child => route().query.has('welcome') && !answered && latest.status === FIRST_STEP && Block(Notice('info', t('welcome.sortIt')));
 
 /**
  * What follows a draft discarded: the reply area is closed. When something was written, a word takes the discard back for a moment:
@@ -112,7 +112,7 @@ const leavesIn = (threadId: number, shown: Shown, replied: () => void): Leaves =
 
 /**
  * A thread, read from a board: its top and its sheet, with the reply being written when the address names the email it answers.
- * `after` is what follows a move or a reply; on the getting-started path, a move is followed: the first email is sorted, then replied to.
+ * `after` is what follows a move or a reply; on the getting-started path, a move is followed: the reader stays with the first email wherever they put it.
  * Shown again, the thread is scrolled back to where it was, and the reply being written is in view; so is the reply just sent.
  */
 export async function threadDetail(threadId: number, opened: number[] | null, prompts: Prompt[], from: ReadFrom, after: After): Promise<Child> {

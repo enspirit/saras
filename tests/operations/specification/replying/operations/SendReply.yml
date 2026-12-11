@@ -16,8 +16,8 @@ output: ReplyLeaving
 # leaves is DeliverReply's to say, which the state this one leaves triggers (decision 0027).
 
 DomPre:
-  - (x) the email does not stand where no reply is written, which the workflow says - to sort, solved or archived: >-
-      !stands(input.id, 'sort') && !stands(input.id, 'none') && !stands(input.id, 'ignored')
+  - (x) the email does not stand where no reply is written, which the workflow says - solved or archived: >-
+      !stands(input.id, 'none') && !stands(input.id, 'ignored')
 DomPost:
   - (x) the email is replied, and its reply is leaving: repliedAs(input.id, 'leaving')
 ReqPre:
@@ -58,6 +58,15 @@ examples:
       - the boxes count what they counted: boxes == old.boxes && threadBoxes == old.threadBoxes
       - a colleague sees it leaving: seenBy.admin.repliedAs(1007, 'leaving') && seenBy.admin.emailsTold == emailsTold
       - (+) its thread holds no email more: count(db.emails) == count(old.db.emails)
+
+  - when: a member sends a reply to an email nobody sorted, and it stays to sort
+    given: test/base, as member
+    input: { id: 1002, html: "<p>Yes, the 12th and 13th of March are free.</p>", to: [sam@whitfield.example], cc: [] }
+    then: 200
+    and:
+      - it was to sort, and is still: old.stands(1002, 'sort') && stands(1002, 'sort')
+      - it had no reply, and has one that is leaving: old.email(1002).replyMode == null && repliedAs(1002, 'leaving')
+      - the boxes count what they counted: boxes == old.boxes && threadBoxes == old.threadBoxes
 
   - when: a member sends the reply he kept as a draft, finished
     given: test/base, as member
@@ -153,20 +162,14 @@ counterexamples:
     input: { id: 1013, html: "<p>Yes.</p>", to: [sophie@leroy-conseil.example], cc: [], bcc: [sam@whitfield] }
     then: 400 reply.invalidAddress
 
-  - when: a member sends a reply to an email nobody sorted, and no reply is written from To sort
-    for: the email does not stand where no reply is written, which the workflow says - to sort, solved or archived
-    given: test/base, as member
-    input: { id: 1002, html: "<p>Yes, the 12th and 13th of March are free.</p>", to: [sam@whitfield.example], cc: [] }
-    then: 409 emails.notReplyable
-
   - when: an administrator sends a reply to an email she solved, and no reply is written from Solved
-    for: the email does not stand where no reply is written, which the workflow says - to sort, solved or archived
+    for: the email does not stand where no reply is written, which the workflow says - solved or archived
     given: test/base, as admin
     input: { id: 1012, html: "<p>Bon retour !</p>", to: [paul@girard.example], cc: [bureau@girard.example] }
     then: 409 emails.notReplyable
 
   - when: an administrator sends a reply to an email a member archived, and no reply is written from Archived
-    for: the email does not stand where no reply is written, which the workflow says - to sort, solved or archived
+    for: the email does not stand where no reply is written, which the workflow says - solved or archived
     given: test/base, as coadmin
     input: { id: 1020, html: "<p>Here is the signed quote.</p>", to: [claire@northwind.example] }
     then: 409 emails.notReplyable

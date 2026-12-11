@@ -166,7 +166,7 @@ A thread is read as its emails, the rows of one sheet (`ThreadMessages`), each u
 
 The reply area is closed until asked. Where a reply is written, the sheet ends with **Reply** (`ThreadFoot`), and with **Reply all** when the latest email received went to others too; each email received has a **Reply** button on its row. **Reply**, at the end, goes on with the thread: the reply is written there, under the last email even when it is ours, and answers the latest email received; *Reply all* opens it addressed to everyone that email went to. **Reply**, on a row, answers that very email, under it, and the emails written since follow the reply. Either way the reply is a row: a pencil, the member's name and *Your reply to …*; its page is the reply area, with the member in its editor, except where a finger points, where that would raise the keyboard over the email. One reply is written at a time, and stays until it is sent or discarded. Once the thread is left, what was written waits as a row where it would be written, at the end for the latest email, under its email for an earlier one: a pencil, whose draft it is, the mark *Draft*, its first words, when it was kept; so does the proposal the AI prepared for the latest email, under the AI's mark. A click on either resumes it. A reply sent leaves the thread where it stands, shown again as one just opened: the reply area closed, and the reply, now the last email of the thread, unfolded and in view, in place of the email it answered. Shown again, a thread is scrolled back to where it was.
 
-A thread in **To sort**, **Solved** or **Archived** has no reply area: it is put in our camp first. A draft kept for one of its emails shows there as a panel under that email: by whom and when, To, Cc, Bcc, and whether the proposal was edited.
+A thread in **Solved** or **Archived** has no reply area: it is put in our camp first. One in **To sort** has it, as one in either camp ([decision 0068](decisions/0068-a-reply-is-written-from-to-sort-too.md)). A draft kept for one of its emails shows there as a panel under that email: by whom and when, To, Cc, Bcc, and whether the proposal was edited.
 
 ### 6.3 Boxes (US-20 to US-24)
 
@@ -197,7 +197,7 @@ Getting started is a path, shown at the top of each of its screens (US-08). It i
 3. **AI key**, only when no key is available and the person is an administrator: the organisation's OpenRouter key, with a link to where one is created, or *Later*.
 4. **Prompt** (administrators): the organisation's one default prompt, to read and adjust, with the other ready-made prompts beside it to add in one click.
 5. **Writing** (administrators): when the AI writes a proposal of reply, as one choice of two, each saying what the AI is sent. *When I ask*; *At fetch, to review here*. Neither sends anything. Applying one prepares proposals for what the first fetch brought in, if asked.
-6. **A first email.** The first email, open, to sort: a line says to put it in our camp, and then, in the reply area, what to try.
+6. **A first email.** The first email, open, to sort: a line says to reply to it or to say where it stands, and then, in the reply area, what to try.
 
 Once connected, **Connected accounts** is a table: mailbox, folder watched, last fetched, in our camp. *Fetch now* is labelled; changing the folder and disconnecting are icon buttons. A connection error shows as a callout above the table.
 

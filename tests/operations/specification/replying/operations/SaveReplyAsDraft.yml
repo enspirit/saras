@@ -12,8 +12,8 @@ output: HandedOver
 # The record of the reply.
 
 DomPre:
-  - (x) the email does not stand where no reply is written, which the workflow says - to sort, solved or archived: >-
-      !stands(input.id, 'sort') && !stands(input.id, 'none') && !stands(input.id, 'ignored')
+  - (x) the email does not stand where no reply is written, which the workflow says - solved or archived: >-
+      !stands(input.id, 'none') && !stands(input.id, 'ignored')
 DomPost:
   - (x) the email is replied, as a draft, and stands where it stood: repliedAs(input.id, 'draft') && stands(input.id, old.email(input.id).status)
 ReqPre:
@@ -51,6 +51,14 @@ examples:
       - it is replied still, as a draft: stands(1017, 'sent') && repliedAs(1017, 'draft')
       - (+) the reply sent before is kept as it was, with the draft: count(repliesKept) == count(old.repliesKept) + 1
       - the boxes count what they counted: boxes == old.boxes
+
+  - when: a member keeps a reply to an email nobody sorted, as a draft
+    given: test/base, as member
+    input: { id: 1003, html: "<p>Bien reçu, nous regardons vos deux remarques.</p>", to: [olivier@renard-avocats.example], cc: [] }
+    then: 200
+    and:
+      - it was to sort, and is still: old.stands(1003, 'sort') && stands(1003, 'sort')
+      - it is replied, as a draft: repliedAs(1003, 'draft')
 
   - when: a member keeps a reply to an email in our camp, as a draft
     given: test/base, as member
@@ -117,14 +125,8 @@ counterexamples:
     input: { id: 1013, html: "<p> </p>", to: [sophie@leroy-conseil.example], cc: [] }
     then: 400 reply.empty
 
-  - when: a member keeps a reply to an email nobody sorted, and no reply is written from To sort
-    for: the email does not stand where no reply is written, which the workflow says - to sort, solved or archived
-    given: test/base, as member
-    input: { id: 1003, html: "<p>Bien reçu, nous regardons vos deux remarques.</p>", to: [olivier@renard-avocats.example], cc: [] }
-    then: 409 emails.notReplyable
-
   - when: an administrator keeps a reply to an email of a thread that was solved, and no reply is written from Solved
-    for: the email does not stand where no reply is written, which the workflow says - to sort, solved or archived
+    for: the email does not stand where no reply is written, which the workflow says - solved or archived
     given: test/base, as coadmin
     input: { id: 1018, html: "<p>Line 3 bills the two extra days.</p>", to: [accounts@northwind.example], cc: [claire@northwind.example] }
     then: 409 emails.notReplyable

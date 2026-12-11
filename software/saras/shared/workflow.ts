@@ -1,5 +1,5 @@
 // The workflow of a thread (decisions 0041 and 0050): the steps it stands in, named by whose turn it is (ours, theirs) and not by
-// what was written, whether a reply can be written in each, and the moves a member makes between them. The keys are older than
+// what was written, whether a reply can be written in each (in all but those that put a thread away: decision 0068), and the moves a member makes between them. The keys are older than
 // the names: `todo` is our camp, `sent` theirs, `none` solved, `ignored` archived. One workflow, the same for every organisation. A thread starts in the first step and moves only when a member
 // says so: nothing forbids a move, the moves named here are the natural ones, offered as buttons on a thread; the list of threads
 // offers every other step too, for those ticked.
@@ -30,7 +30,7 @@ export interface Move {
 }
 
 export const STEPS: Step[] = [
-  { key: 'sort', label: 'To sort', color: 'blue', replyable: false, icon: 'tag', shown: true },
+  { key: 'sort', label: 'To sort', color: 'blue', replyable: true, icon: 'tag', shown: true },
   { key: 'todo', label: 'In our camp', color: 'purple', replyable: true, icon: 'inbox', shown: true },
   { key: 'sent', label: 'In their camp', color: 'green', replyable: true, icon: 'timer', shown: true },
   { key: 'none', label: 'Solved', color: 'grey', replyable: false, icon: 'mail-check', shown: true },

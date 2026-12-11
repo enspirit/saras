@@ -39,7 +39,7 @@ before(async () => {
   const toSort: { id: number; subject: string }[] = (await me('GET', '/emails?box=sort')).body.emails;
   assert.equal(toSort.length, 4);
   todo = [/devis/, /rendez-vous/].map((subject) => toSort.find((email) => subject.test(email.subject))!);
-  // No reply is written from To sort: a member says first that these are in our camp.
+  // A member says that these are in our camp: where a proposal is written, and where most replies are.
   assert.equal((await me('POST', '/emails/selection/status', { selection: { ids: todo.map((email) => email.id) }, status: 'todo' })).status, 200);
 });
 after(() => stack.stop());
@@ -177,16 +177,20 @@ test('a draft is sent from saras, and becomes the reply sent', async () => {
   assert.deepEqual([after.status, after.reply.mode], ['todo', 'sent'], 'and the thread stands where it stood');
 });
 
-test('an email replied to takes a further reply, and each reply is recorded; from a thread to sort, solved or archived, none', async () => {
+test('an email replied to takes a further reply, and each reply is recorded; so does one to sort; from a thread solved or archived, none', async () => {
   const before = stack.outbox.length;
   const again = await sendAndLeave(me, todo[0]!.id, { html: '<p>bis</p>', to: ['claire@client.example'] });
   assert.equal(again.status, 200);
   assert.equal(stack.outbox.length, before + 1);
   assert.equal((await me('GET', `/emails/${todo[0]!.id}`)).body.status, 'todo');
   assert.deepEqual(await stack.db.query(`SELECT count(*)::int AS n FROM replies WHERE email_id = $1 AND mode = 'sent'`, [todo[0]!.id]), [{ n: 2 }]);
-  for (const status of ['sort', 'none', 'ignored']) {
+  await me('POST', `/emails/${todo[0]!.id}/status`, { status: 'sort' });
+  assert.equal((await sendAndLeave(me, todo[0]!.id, { html: '<p>ter</p>', to: ['claire@client.example'] })).status, 200);
+  assert.equal(stack.outbox.length, before + 2, 'a reply leaves from To sort, where the thread stays');
+  assert.equal((await me('GET', `/emails/${todo[0]!.id}`)).body.status, 'sort');
+  for (const status of ['none', 'ignored']) {
     await me('POST', `/emails/${todo[0]!.id}/status`, { status });
-    assert.equal((await me('POST', `/emails/${todo[0]!.id}/send`, { html: '<p>ter</p>', to: ['claire@client.example'] })).body.code, 'emails.notReplyable');
+    assert.equal((await me('POST', `/emails/${todo[0]!.id}/send`, { html: '<p>quater</p>', to: ['claire@client.example'] })).body.code, 'emails.notReplyable');
   }
-  assert.equal(stack.outbox.length, before + 1, 'nothing more left');
+  assert.equal(stack.outbox.length, before + 2, 'nothing more left');
 });

@@ -12,7 +12,7 @@ import { boardHref, editHref, openAt, originAt } from '../../web/pages/board-add
 test('the workflow gives a board for each step: its threads, as a list, and a reply where the step lets one be', () => {
   const said = STEPS.map((step) => ({ ...definitionOfStep(step), display: undefined }));
   assert.deepEqual(said, [
-    { origin: { step: 'sort' }, filter: { attributes: { status: ['sort'] } }, mode: 'list', behavior: { reply: false, bulk: false }, display: undefined },
+    { origin: { step: 'sort' }, filter: { attributes: { status: ['sort'] } }, mode: 'list', behavior: { reply: true, bulk: false }, display: undefined },
     { origin: { step: 'todo' }, filter: { attributes: { status: ['todo'] } }, mode: 'list', behavior: { reply: true, bulk: false }, display: undefined },
     { origin: { step: 'sent' }, filter: { attributes: { status: ['sent'] } }, mode: 'list', behavior: { reply: true, bulk: false }, display: undefined },
     { origin: { step: 'none' }, filter: { attributes: { status: ['none'] } }, mode: 'list', behavior: { reply: false, bulk: false }, display: undefined },
@@ -44,7 +44,8 @@ test('a board a member kept says its filter and its mode; a reply is written fro
 test('a reply is written where the board lets one be and the step does too', () => {
   const cases: [board: string, reply: boolean, status: string, replies: boolean][] = [
     ['a board that replies, a step that does', true, 'todo', true],
-    ['a board that replies, a step that does not', true, 'sort', false],
+    ['a board that replies, a step that does not', true, 'none', false],
+    ['a board that replies, the step a thread starts in', true, 'sort', true],
     ['a board that only sorts, a step that replies', false, 'todo', false],
     ['a board that only sorts, a step that does not', false, 'none', false],
     ['a step the workflow does not have', true, 'elsewhere', false],
@@ -55,7 +56,8 @@ test('a reply is written where the board lets one be and the step does too', () 
   }
   for (const step of STEPS) assert.equal(repliesAt(definitionOfStep(step), step.key), step.replyable, step.key);
   assert.equal(repliesAt(definitionOfEveryStep(), 'todo'), true);
-  assert.equal(repliesAt(definitionOfEveryStep(), 'sort'), false);
+  assert.equal(repliesAt(definitionOfEveryStep(), 'sort'), true);
+  assert.equal(repliesAt(definitionOfEveryStep(), 'none'), false);
 });
 
 test('a card shows the values of the attributes its board says: the organisation\'s own, those named, or none', () => {
