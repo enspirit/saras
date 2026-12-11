@@ -18,12 +18,13 @@ import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Person } from '../ui/molecules/person.ts';
 import { Table } from '../ui/molecules/table.ts';
 import { Page } from '../ui/organisms/page.ts';
+import { run } from '../operation.ts';
 
 /** AppointAdministrator or RemoveAdministratorRole, whichever applies to this member. */
 const roleButton = (u: Member, self: boolean): HTMLButtonElement => {
   const admin = u.role === 'admin';
   return ActionButton(admin ? t('members.demote') : t('members.promote'), '…', async () => {
-    await (admin ? removeAdministratorRole(u.id) : appointAdministrator(u.id));
+    await (admin ? run(removeAdministratorRole, u.id) : run(appointAdministrator, u.id));
     // One's own role decides what the application shows: start over.
     if (self) return start();
     void membersPage();
@@ -33,20 +34,20 @@ const roleButton = (u: Member, self: boolean): HTMLButtonElement => {
 /** DeleteMember, once confirmed. */
 const deleteButton = (u: Member): HTMLButtonElement => ActionButton(t('members.delete'), '…', async () => {
   if (!(await confirmAction(t('members.confirmDelete', { email: u.email }), t('members.delete')))) return;
-  await deleteMember(u.id);
+  await run(deleteMember, u.id);
   void membersPage();
 }, { variant: 'danger', size: 'small', icon: 'trash', iconOnly: true });
 
 /** CreatePasswordResetLink, for a member who lost their password: the link is shown once, to hand to them. */
 const newPasswordButton = (u: Member): HTMLButtonElement => ActionButton(t('members.newPassword'), '…', async () => {
-  const { link, validMinutes } = await createPasswordResetLink(u.id);
+  const { link, validMinutes } = await run(createPasswordResetLink, u.id);
   void membersPage(LinkToHandOver(link, tRich('members.newPasswordReady', { email: u.email, minutes: validMinutes }, { strong: Strong })));
 }, { variant: 'ghost', size: 'small', icon: 'key', iconOnly: true });
 
 /** ResetSecondFactor, once confirmed, for a member who lost their authenticator app. */
 const secondFactorButton = (u: Member): HTMLButtonElement => ActionButton(t('members.resetSecondFactor'), '…', async () => {
   if (!(await confirmAction(t('members.confirmResetSecondFactor', { email: u.email }), t('members.resetSecondFactor')))) return;
-  await resetSecondFactor(u.id);
+  await run(resetSecondFactor, u.id);
   void membersPage();
 }, { variant: 'ghost', size: 'small', icon: 'shield-check', iconOnly: true });
 

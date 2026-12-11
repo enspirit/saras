@@ -14,6 +14,7 @@ import { Button } from '../ui/atoms/button.ts';
 import { Input } from '../ui/atoms/input.ts';
 import { Notice } from '../ui/atoms/notice.ts';
 import { Field } from '../ui/molecules/field.ts';
+import { run } from '../operation.ts';
 
 /** Leaves the invitation: drops the token from the address bar and the history, and starts over. */
 const leaveInvitation = (): Promise<void> => {
@@ -30,7 +31,7 @@ function acceptForm(token: string, address: string, name: HTMLInputElement): HTM
   const password = passwordField({ minLength: 10, autocomplete: 'new-password' });
   const submit = Button(t('auth.createAccount'), { variant: 'primary', size: 'large', type: 'submit', block: true });
   return SubmitForm(submit, '…', async () => {
-    const admitted = await acceptInvitation({ token, password: password.input.value, name: name.value, language: language() });
+    const admitted = await run(acceptInvitation, { token, password: password.input.value, name: name.value, language: language() });
     history.replaceState(null, '', '/#/mailboxes');
     await continueSigningIn(admitted, { next: start, again: () => void start() });
   },

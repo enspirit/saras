@@ -12,6 +12,7 @@ import { ThreadLeaving } from '../ui/molecules/thread-leaving.ts';
 import { ThreadMessage } from '../ui/molecules/thread-message.ts';
 import { ActionButton } from './actions.ts';
 import { called } from './people.ts';
+import { run } from '../operation.ts';
 
 /** What follows what becomes of a reply that is leaving. */
 export interface Leaves {
@@ -40,12 +41,12 @@ function readAgain(key: string, shown: () => boolean, left: () => void): void {
 /** Undo and Send now, for who sent it. Whatever the server answers to the second, and when it refuses the first, the thread is read again: the reply left, or is a draft that says why not. */
 function decisionsOf(email: EmailWithItsReply, { undone, left }: Leaves): Child {
   const undo = async (): Promise<void> => {
-    await undoSendReply(email.id).catch((e: unknown) => (left(), Promise.reject(e)));
+    await run(undoSendReply, email.id).catch((e: unknown) => (left(), Promise.reject(e)));
     undone(email);
   };
   return [
     ActionButton(t('reading.undoSend'), t('reading.undoingSend'), undo, { size: 'small', icon: 'undo' }),
-    ActionButton(t('reading.sendNow'), t('composer.sending'), () => sendReplyNow(email.id).finally(left), { variant: 'ghost', size: 'small', icon: 'send' }),
+    ActionButton(t('reading.sendNow'), t('composer.sending'), () => run(sendReplyNow, email.id).finally(left), { variant: 'ghost', size: 'small', icon: 'send' }),
   ];
 }
 

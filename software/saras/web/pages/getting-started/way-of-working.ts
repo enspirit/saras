@@ -17,6 +17,7 @@ import { Text } from '../../ui/atoms/text.ts';
 import { Actions } from '../../ui/molecules/form.ts';
 import { PageHeader } from '../../ui/molecules/page-header.ts';
 import { Page } from '../../ui/organisms/page.ts';
+import { run } from '../../operation.ts';
 
 /** Without a key the AI can do nothing: only what needs none can be chosen, and the rest says why. */
 const withAi = (hint: string) => (me().hasKey ? { hint } : { hint: t('welcome.needsKey'), disabled: true });
@@ -30,9 +31,9 @@ const writingChoice = (): ChoicesHandle =>
 
 /** ChooseWriting, then a fetch: the mailbox holds its emails, each to sort, before the first one is opened. */
 async function apply(writing: string): Promise<void> {
-  await changeOrganizationSettings({ writing });
+  await run(changeOrganizationSettings, { writing });
   await refreshMe();
-  for (const mailbox of await readMailboxes()) if (mailbox.folder) await fetchMailbox(mailbox.id);
+  for (const mailbox of await readMailboxes()) if (mailbox.folder) await run(fetchMailbox, mailbox.id);
   leaveStep('work');
 }
 

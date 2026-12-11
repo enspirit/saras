@@ -12,6 +12,7 @@ import { chipFor, chipOf } from './attribute-values.ts';
 import type { Child } from '../ui/dom.ts';
 import { AttributeBar } from '../ui/molecules/attribute-bar.ts';
 import type { AttributeEntry } from '../ui/molecules/attribute-bar.ts';
+import { run } from '../operation.ts';
 
 /** The value an email has for an attribute, if any. */
 const valueOf = (email: EmailWithItsReply, attribute: Attribute): ValueOfEmail | undefined => email.attributes[attribute.key];
@@ -19,7 +20,7 @@ const valueOf = (email: EmailWithItsReply, attribute: Attribute): ValueOfEmail |
 /** SetEmailAttribute: the email on screen is brought up to date. */
 async function setByHand(email: EmailWithItsReply, attribute: Attribute, value: string, shown: () => void): Promise<void> {
   try {
-    await setEmailAttribute(email.id, attribute.key, value || null);
+    await run(setEmailAttribute, email.id, attribute.key, value || null);
     if (value) email.attributes[attribute.key] = { value };
     else delete email.attributes[attribute.key];
     shown();
@@ -38,7 +39,7 @@ async function addValue(email: EmailWithItsReply, attribute: Attribute, label: s
   if (known) return setByHand(email, attribute, known.key, shown);
   try {
     const values = [...attribute.values.map((v) => ({ label: v.label, color: v.color ?? 'grey' })), { label, color: nextColor(attribute) }];
-    Object.assign(attribute, await editAttribute(attribute.key, { name: attribute.name, kind: attribute.kind, values }));
+    Object.assign(attribute, await run(editAttribute, attribute.key, { name: attribute.name, kind: attribute.kind, values }));
     // The server keeps so many values and no more: the one typed may not be among those it answers.
     const added = attribute.values.find((v) => v.label === label);
     if (!added) return toast(t('attributes.valueNotAdded', { name: attributeName(attribute) }), true);

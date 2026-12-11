@@ -9,6 +9,7 @@ import { Button } from '../ui/atoms/button.ts';
 import { Input } from '../ui/atoms/input.ts';
 import { Notice } from '../ui/atoms/notice.ts';
 import { Field } from '../ui/molecules/field.ts';
+import { run } from '../operation.ts';
 
 /** Leaves for the sign-in page, dropping any link from the address bar and the history. */
 const toSignIn = (): Promise<void> => {
@@ -22,7 +23,7 @@ function requestForm(typedEmail: string): HTMLFormElement {
   const email = Input({ type: 'email', required: true, autocomplete: 'username', value: typedEmail });
   const submit = Button(t('lostPassword.send'), { variant: 'primary', size: 'large', type: 'submit', block: true });
   const form = SubmitForm(submit, '…', async () => {
-    await requestPasswordReset(email.value);
+    await run(requestPasswordReset, email.value);
     form.replaceWith(Notice('ok', t('lostPassword.sent', { email: email.value })));
   }, Field(t('auth.email'), email), submit);
   return form;
@@ -40,7 +41,7 @@ function newPasswordForm(token: string, address: string): HTMLFormElement {
   const password = passwordField({ minLength: 10, autocomplete: 'new-password' });
   const submit = Button(t('lostPassword.choose'), { variant: 'primary', size: 'large', type: 'submit', block: true });
   return SubmitForm(submit, '…', async () => {
-    await resetPassword(token, password.input.value);
+    await run(resetPassword, token, password.input.value);
     toast(t('lostPassword.chosen'));
     await toSignIn();
   },

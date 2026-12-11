@@ -15,13 +15,14 @@ import type { Child } from '../ui/dom.ts';
 import { Card } from '../ui/molecules/card.ts';
 import { Field } from '../ui/molecules/field.ts';
 import { Actions } from '../ui/molecules/form.ts';
+import { run } from '../operation.ts';
 
 /** RenameOrganization. */
 function organisationForm(org: Organization): HTMLFormElement {
   const name = Input({ required: true, value: org.name });
   const save = Button(t('common.save'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
-    await changeOrganizationSettings({ name: name.value });
+    await run(changeOrganizationSettings, { name: name.value });
     toast(t('settings.saved'));
     showPage();
   }, Field(t('organization.name'), name), Actions(save));
@@ -33,7 +34,7 @@ const deleteOrganisationForm = (org: Organization): Child => LeavingForm({
   label: t('organization.delete'),
   confirm: t('organization.confirmDelete', { organization: org.name }),
   done: t('organization.deleted'),
-  leave: deleteOrganization,
+  leave: (password, name) => run(deleteOrganization, password, name),
   nameLabel: t('organization.deleteName'),
 });
 

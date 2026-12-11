@@ -14,6 +14,7 @@ import { Notice } from '../ui/atoms/notice.ts';
 import { Link } from '../ui/atoms/text.ts';
 import { AiHelp, AiHelpOff } from '../ui/molecules/ai-help.ts';
 import { PromptPick } from '../ui/molecules/prompt-pick.ts';
+import { run } from '../operation.ts';
 
 /** A kind of help: what is written goes in, a proposal comes back. */
 type Help = (emailId: number, html: string) => Promise<Proposal>;
@@ -51,9 +52,9 @@ const aiNotSetUp = (): HTMLDivElement => AiHelpOff({
 export function replyHelp(reply: ReplyInProgress, prompts: Prompt[]): HTMLDivElement {
   if (!me().hasKey) return aiNotSetUp();
   const pick = promptPick(reply.email, prompts);
-  const typos = ActionButton(t('composer.typos'), t('composer.working'), asking(reply, checkTypos), { variant: 'ai', size: 'small', icon: 'spell-check', title: t('composer.typosTitle') });
-  const style = ActionButton(t('composer.style'), t('composer.working'), asking(reply, improveStyle), { variant: 'ai', size: 'small', icon: 'pen-line', title: t('composer.styleTitle') });
-  const withPrompt: Help = (emailId, html) => writeWithPrompt(emailId, html, Number(pick?.select.value));
+  const typos = ActionButton(t('composer.typos'), t('composer.working'), asking(reply, (emailId, html) => run(checkTypos, emailId, html)), { variant: 'ai', size: 'small', icon: 'spell-check', title: t('composer.typosTitle') });
+  const style = ActionButton(t('composer.style'), t('composer.working'), asking(reply, (emailId, html) => run(improveStyle, emailId, html)), { variant: 'ai', size: 'small', icon: 'pen-line', title: t('composer.styleTitle') });
+  const withPrompt: Help = (emailId, html) => run(writeWithPrompt, emailId, html, Number(pick?.select.value));
   pick?.button.addEventListener('click', busy(pick.button, t('composer.working'), asking(reply, withPrompt)));
   return AiHelp({ label: t('composer.help'), note: t('composer.helpNote') }, typos, style, pick ? pick.element : noPrompt());
 }

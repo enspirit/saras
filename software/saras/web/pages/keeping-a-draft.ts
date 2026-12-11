@@ -18,6 +18,7 @@ import type { ReplyInProgress } from './reply-in-progress.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { DraftStatus } from '../ui/molecules/draft-status.ts';
 import type { DraftStatusHandle } from '../ui/molecules/draft-status.ts';
+import { run } from '../operation.ts';
 
 /** How long after the last change the reply is kept, in milliseconds. */
 const A_MOMENT = 800;
@@ -89,7 +90,7 @@ async function keep(k: Keeper): Promise<void> {
   if (!written.html && !k.waits) return void (k.kept = now);
   k.status.say('saving', t('composer.draftSaving'));
   try {
-    await (written.html ? saveReplyAsDraft(k.reply.email.id, written) : discardDraft(k.reply.email.id));
+    await (written.html ? run(saveReplyAsDraft, k.reply.email.id, written) : run(discardDraft, k.reply.email.id));
     settled(k, now, written.html !== '');
     if (written.html) k.status.say('saved', t('composer.draftSaved', { when: fmtWhen(new Date().toISOString()) }));
     else k.status.clear();
@@ -117,12 +118,12 @@ function changed(k: Keeper): void {
 async function discard(k: Keeper): Promise<void> {
   clearTimeout(k.timer);
   const written = replyToHandOver(k.reply);
-  const dropped = k.last.then(() => (k.waits || written.html ? discardDraft(k.reply.email.id) : undefined));
+  const dropped = k.last.then(() => (k.waits || written.html ? run(discardDraft, k.reply.email.id) : undefined));
   k.last = dropped.then(() => undefined, () => undefined);
   await dropped;
   k.stopped = true;
   settled(k, asWritten(k), false);
-  k.dropped(written.html ? () => saveReplyAsDraft(k.reply.email.id, written) : undefined);
+  k.dropped(written.html ? () => run(saveReplyAsDraft, k.reply.email.id, written) : undefined);
 }
 
 /** What the reply area says of the draft it opens on: when it was kept and, in a shared mailbox, by whom when it was someone else. */

@@ -18,6 +18,7 @@ import { PageHeader } from '../ui/molecules/page-header.ts';
 import { ValueEditor } from '../ui/molecules/value-editor.ts';
 import type { ValueEditorHandle } from '../ui/molecules/value-editor.ts';
 import { Page } from '../ui/organisms/page.ts';
+import { run } from '../operation.ts';
 
 const KIND_LABEL: Record<AttributeKind, string> = { choice: 'attributes.kindChoice', member: 'attributes.kindMember' };
 
@@ -59,7 +60,7 @@ const written = (f: AttributeFields): AttributeGiven => ({ name: f.name.value, k
 /** DeleteAttribute, once confirmed. */
 const deleteButton = (attribute: Attribute): HTMLButtonElement => ActionButton(t('attributes.delete'), '…', async () => {
   if (!(await confirmAction(t('attributes.confirmDelete', { name: attribute.name }), t('attributes.delete')))) return;
-  await deleteAttribute(attribute.key);
+  await run(deleteAttribute, attribute.key);
   location.hash = '#/attributes';
 }, { variant: 'danger' });
 
@@ -75,7 +76,7 @@ function attributeForm(attribute: Attribute | null): HTMLFormElement {
   const f = attributeFields(attribute);
   const save = Button(attribute ? t('common.save') : t('attributes.create'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
-    await (attribute ? editAttribute(attribute.key, written(f)) : createAttribute(written(f)));
+    await (attribute ? run(editAttribute, attribute.key, written(f)) : run(createAttribute, written(f)));
     toast(t('attributes.saved'));
     location.hash = '#/attributes';
   },

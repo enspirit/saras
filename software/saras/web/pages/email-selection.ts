@@ -15,6 +15,7 @@ import { Button } from '../ui/atoms/button.ts';
 import type { Child } from '../ui/dom.ts';
 import { GroupedMenu, SelectionBar } from '../ui/molecules/selection-bar.ts';
 import type { Ticked } from '../ui/molecules/selection-bar.ts';
+import { run } from '../operation.ts';
 
 /** What is ticked in the list on screen; `all`: every email of its view, however many, rather than those ticked. */
 interface Ticks { key: string; ids: Set<number>; all: boolean; last: number | null }
@@ -81,8 +82,8 @@ const setMenu = (listed: Listed): HTMLElement =>
   GroupedMenu(t('mailbox.selection.set'), session.attributes.filter((a) => a.key !== STATUS).map((attribute) => ({
     title: attributeName(attribute),
     choices: [
-      ...attribute.values.map((value) => ({ label: chipOf(attribute, value, true), onPick: () => void apply(listed, (s) => setOnSelection(s, attribute.key, value.key)) })),
-      { label: noValueChip(true), onPick: () => void apply(listed, (s) => setOnSelection(s, attribute.key, null)) },
+      ...attribute.values.map((value) => ({ label: chipOf(attribute, value, true), onPick: () => void apply(listed, (s) => run(setOnSelection, s, attribute.key, value.key)) })),
+      { label: noValueChip(true), onPick: () => void apply(listed, (s) => run(setOnSelection, s, attribute.key, null)) },
     ],
   })));
 
@@ -93,7 +94,7 @@ const setMenu = (listed: Listed): HTMLElement =>
 export const selectionActions = (listed: Listed): Child[] => {
   const box = listed.view.board || listed.view.box === 'all' ? undefined : listed.view.box;
   const moves = box ? movesOf(box) : [];
-  const moveTo = (to: string) => apply(listed, (s) => correctSelection(s, to as EmailStatus));
+  const moveTo = (to: string) => apply(listed, (s) => run(correctSelection, s, to as EmailStatus));
   const others = steps().filter((value) => value.key !== box && !moves.some((move) => move.to === value.key));
   return [
     moves.map(({ to, label, icon }) => ActionButton(label, '…', () => moveTo(to), { variant: 'ghost', size: 'small', icon })),

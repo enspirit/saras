@@ -17,12 +17,13 @@ import { Block } from '../../ui/molecules/field.ts';
 import { Actions } from '../../ui/molecules/form.ts';
 import { PageHeader } from '../../ui/molecules/page-header.ts';
 import { Columns, Page } from '../../ui/organisms/page.ts';
+import { run } from '../../operation.ts';
 
 /** EditPrompt on the organisation's first prompt (CreatePrompt when it has none), then on with the path. */
 function firstPromptForm(first: Prompt | undefined, { fields, content }: PromptFields): HTMLFormElement {
   const next = Button(t('welcome.continue'), { variant: 'primary', type: 'submit' });
   return SubmitForm(next, '…', async () => {
-    await (first ? editPrompt(first.id, content()) : createPrompt(content()));
+    await (first ? run(editPrompt, first.id, content()) : run(createPrompt, content()));
     leaveStep('prompt');
   },
     fields,

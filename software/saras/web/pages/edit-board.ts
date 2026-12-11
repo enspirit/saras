@@ -29,6 +29,7 @@ import { Actions } from '../ui/molecules/form.ts';
 import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Live, PartTitle, SplitPanel } from '../ui/molecules/split-panel.ts';
 import { Page } from '../ui/organisms/page.ts';
+import { run } from '../operation.ts';
 
 /** One thread the conditions keep, as the board will show it, with its values for the organisation's attributes. */
 const match = (thread: ThreadSummary, among: Among): HTMLElement => ThreadCard(entryOfThread(thread, among));
@@ -57,7 +58,7 @@ function preview(among: Among): { element: HTMLElement; show(filter: BoardFilter
 /** DeleteBoard, once confirmed: the emails it showed stay where they are. */
 const deleteButton = (board: Board): HTMLButtonElement => ActionButton(t('boards.delete'), '…', async () => {
   if (!(await confirmAction(t('boards.confirmDelete', { name: board.name }), t('boards.delete')))) return;
-  await deleteBoard(board.id);
+  await run(deleteBoard, board.id);
   await refreshBoards();
   location.hash = '#/';
 }, { variant: 'danger' });
@@ -81,7 +82,7 @@ const saidOf = (board: Board | null, mode: BoardMode): Said => ({
 function boardForm(board: Board | null, { name, shared, mode }: Said, conditions: HTMLElement, given: () => BoardGiven): HTMLFormElement {
   const save = Button(board ? t('common.save') : t('boards.create'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
-    const saved = await (board ? editBoard(board.id, given()) : createBoard(given()));
+    const saved = await (board ? run(editBoard, board.id, given()) : run(createBoard, given()));
     toast(t('boards.saved'));
     location.hash = boardHref({ board: saved.id });
   },

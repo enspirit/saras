@@ -22,11 +22,12 @@ import { Block } from '../ui/molecules/field.ts';
 import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Table } from '../ui/molecules/table.ts';
 import { Page } from '../ui/organisms/page.ts';
+import { run } from '../operation.ts';
 
 /** DeletePrompt, once confirmed. */
 const deleteButton = (p: Prompt): HTMLButtonElement => ActionButton(t('common.delete'), '…', async () => {
   if (!(await confirmAction(t('prompts.confirmDelete', { name: p.name }), t('common.delete')))) return;
-  await deletePrompt(p.id);
+  await run(deletePrompt, p.id);
   void promptsPage();
 }, { variant: 'danger', size: 'small', icon: 'trash', iconOnly: true });
 

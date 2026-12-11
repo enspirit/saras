@@ -19,6 +19,7 @@ import { Facts } from '../ui/molecules/facts.ts';
 import { Field } from '../ui/molecules/field.ts';
 import { Actions } from '../ui/molecules/form.ts';
 import { PartTitle, SplitPanel, Standings } from '../ui/molecules/split-panel.ts';
+import { run } from '../operation.ts';
 
 /** When the AI writes is named as in getting started. */
 const WRITING_LABEL = { none: 'welcome.writingNone', fetch: 'welcome.writingFetch' };
@@ -35,7 +36,7 @@ const whatItDoes = ({ writing }: Organization): Child => [
 ];
 
 const removeKeyButton = (): HTMLButtonElement => ActionButton(t('organization.deleteKey'), '…', async () => {
-  await removeOrganizationKey();
+  await run(removeOrganizationKey);
   toast(t('settings.keyDeleted'));
   showPage();
 }, { variant: 'danger' });
@@ -46,7 +47,7 @@ function aiForm(org: Organization, inForce: string): HTMLFormElement {
   const key = Input({ type: 'password', autocomplete: 'off', placeholder: org.hasKey ? t('settings.keySaved') : 'sk-or-…' });
   const save = Button(t('common.save'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
-    await changeOrganizationSettings({ model: model.value, ...(key.value ? { openrouterKey: key.value } : {}) });
+    await run(changeOrganizationSettings, { model: model.value, ...(key.value ? { openrouterKey: key.value } : {}) });
     toast(t('settings.saved'));
     showPage();
   },
