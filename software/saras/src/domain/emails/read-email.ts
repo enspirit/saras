@@ -3,6 +3,7 @@
 // proposal the reply area opens on.
 import type { ValueOfEmail } from '../../../shared/attribute.ts';
 import type { EmailWithItsReply } from '../../../shared/email.ts';
+import type { RuleKind } from '../../../shared/rule.ts';
 import type { Config } from '../../tooling/config.ts';
 import { holdsHostedImages } from '../../tooling/received-html.ts';
 import { isPastRetention, rowToEmail } from './computations/emails.ts';
@@ -36,6 +37,7 @@ export const readEmail = operation({
     return {
       ...email,
       ...shownAs(row, config),
+      sortedBy: row.status_rule as RuleKind | null,
       suggestedPromptId: suited?.id ?? null,
       attributes,
       recipients: replyRecipients(email, row.account_email, false),

@@ -12,6 +12,7 @@ import { accessLog } from './access-log.ts';
 import { ADMINISTRATION } from './administration.ts';
 import { ATTRIBUTES } from './attributes.ts';
 import { BOARDS } from './boards.ts';
+import { RULES } from './rules.ts';
 import { EMAILS } from './emails.ts';
 import { MAILBOXES } from './mailboxes.ts';
 import { MEMBERS } from './members.ts';
@@ -30,7 +31,7 @@ import { readSpecification } from '../specification.ts';
 import type { Specification, Specified } from '../specification.ts';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../../../public', import.meta.url));
-export const ROUTES: Route[] = [...ACCESS, ...SETTINGS, ...MAILBOXES, ...PROMPTS, ...MEMBERS, ...EMAILS, ...THREADS, ...REPLYING, ...BOARDS, ...ATTRIBUTES, ...ADMINISTRATION, ...SOFTWARE];
+export const ROUTES: Route[] = [...ACCESS, ...SETTINGS, ...MAILBOXES, ...PROMPTS, ...MEMBERS, ...EMAILS, ...THREADS, ...REPLYING, ...BOARDS, ...RULES, ...ATTRIBUTES, ...ADMINISTRATION, ...SOFTWARE];
 
 /** A route where it is mounted: its method and path, and the check of what it is given, for an operation of the specification. */
 type Mounted = Route & Pick<Specified, 'method' | 'path'> & { check?: Check };

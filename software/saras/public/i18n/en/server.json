@@ -123,6 +123,12 @@
     "sharedByAdministrators": "Only administrators share a board with the organisation.",
     "notYours": "A shared board is managed by administrators."
   },
+  "rules": {
+    "notFound": "No such sender in the rules.",
+    "invalidPattern": "A sender is an address, a domain (@example.com) or a pattern with *.",
+    "invalidGives": "A sender is given a step of the workflow, and not the one to sort.",
+    "everyMailboxByAdministrators": "Only administrators say what a sender is given in every mailbox."
+  },
   "attributes": {
     "notFound": "Attribute not found.",
     "nameRequired": "An attribute needs a name.",

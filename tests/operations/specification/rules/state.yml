@@ -1,0 +1,11 @@
+# Held by rules.
+- name: senders
+  description: >-
+    The lines of the senders who looks sees: those that hold for every mailbox
+    of their organisation, and those of the mailboxes they may use. In the
+    database, as they are kept, whoever sees them: that no other is touched.
+  item: sender(id)
+  web: GET /api/senders -> SenderLines
+  db:
+    table: sender_lines
+    attributes: [org_id, {account_id: mailbox}, pattern, {gives_json: gives}]

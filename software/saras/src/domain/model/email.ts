@@ -80,6 +80,8 @@ export interface EmailRow {
   thread_ref: number;
   /** Where its thread stands: not a column of `emails`, but of `threads`, which the queries of an email join (state/emails.ts). */
   status: EmailStatus;
+  /** The rule that put its thread where it stands, by its kind; none once a member moved it, or when nothing did (decision 0071). */
+  status_rule: string | null;
   /** The values its thread has for the organisation's own attributes, by the key of each: a column of `threads`, as where it stands. */
   attributes_json: string;
   /** The few headers that tell automated mail, as fetched; '{}' for an email fetched before they were kept, or sent from saras. Kept for the rules to come: nothing reads them now (decision 0043). */

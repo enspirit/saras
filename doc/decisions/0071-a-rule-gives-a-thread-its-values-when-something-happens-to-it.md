@@ -1,6 +1,6 @@
 # 0071 — A rule gives a thread its values when something happens to it
 
-> **Proposed, and not built**: this record is the design put to the product owner. What it says in the present is what would be true once its first slice is in.
+> **Built as far as its first slice**: a sender is given a step from the threads to sort. [In what order it is built](#in-what-order-it-is-built) says what is still to come, and what this record says of it is the design, not the code.
 >
 > **Partly supersedes [0041](0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md) and [0043](0043-nothing-sorts-an-email-but-a-member.md)**: a rule of the organisation sorts too, as 0043 said it would come back: as an addition, told as the rule's, and never against a member.
 
@@ -19,8 +19,8 @@ The first need is the smallest: from the threads to sort, a member says that wha
 - **A rule is the organisation's, and is data**: when it is looked at (its events), and a kind, which says what it gives a thread, values by the key of their attribute. There are few of them, one per kind at first: an organisation does not collect rules.
 - **"Stands in" is an attribute like the others** ([0044](0044-an-attribute-says-something-of-a-thread.md)), so a move is a value given: `gives: { status: 'ignored' }` archives, `gives: { status: 'ignored', 12: 'newsletter' }` archives and says the topic. Nothing in the engine knows a move from a value.
 - **A kind is a pure function of what the thread is, facing the event**: it answers values, or nothing. A kind is added without the engine changing.
-- **The first kind is `senders`, and it is a table**: each line a pattern, what it gives, and the mailboxes it holds for, every mailbox of the organisation when it names none. A pattern is an address (`ann@client.example`), a domain (`@client.example`) or a glob (`*@*.client.example`), read without regard to case. The organisation has this rule from the start, as it has "Stands in": nobody creates it, and a member only adds a line to it, changes one or takes one away.
-- **Of the lines that match, the most precise speaks**: an address before a domain, a domain before a glob, a line for the mailbox before a line for all. Nobody orders the lines, and nobody has to know which one runs first.
+- **The first kind is `senders`, and it is a table**: each line a pattern, what it gives, and the mailbox it holds for, every mailbox of the organisation when it names none; one line per pattern and mailbox. A pattern is an address (`ann@client.example`), a domain (`@client.example`) or a glob (`*@*.client.example`), read without regard to case. The organisation has this rule from the start, as it has "Stands in": nobody creates it, and a member only adds a line to it, changes one or takes one away.
+- **Of the lines that match, the most precise speaks**: an address before a domain, a domain before a glob; then a line for the mailbox before a line for all, the longer glob, the older line. Nobody orders the lines, and nobody has to know which one runs first.
 - **The next kind is `elo`**: an expression given the same facts as `_`, which answers values or nothing.
 
 ### When it is looked at
@@ -28,7 +28,7 @@ The first need is the smallest: from the threads to sort, a member says that wha
 - **An event is something that happens to a thread**: it starts (`started`), somebody else writes in it (`heard`), we answer in it (`answered`). A rule names the events it is looked at on. Only `started` exists at first: it is where no member has said anything yet.
 - **The rules are looked at in one order, the senders first, and the first that gives an attribute a value gives it**: a later rule gives the other attributes it names, and not that one.
 - **A member's word is never undone by a rule.** A rule gives a value only where the thread has none, or has one a rule gave; for "Stands in", having none is standing to sort. On `started` this is always so. It is what will hold the events that come after.
-- **What a rule gave says so.** The thread keeps, for each attribute, which rule gave its value (`{ value, rule }`), and the interface tells it: *Archived by a rule*, with the way to the rule. A value a member gives after it is the member's, and says nothing of a rule.
+- **What a rule gave says so.** The thread keeps, for each attribute, which rule gave its value (`{ value, rule }`; of where it stands, `threads.status_rule`), and the interface tells it: *Archived by a rule*, with the way to the rule. A value a member gives after it is the member's, and says nothing of a rule.
 
 ### Sync and async
 
@@ -38,12 +38,12 @@ The first need is the smallest: from the threads to sort, a member says that wha
 
 ### Who writes one
 
-- **A member adds a line from a thread they read, for the mailbox of that thread.** It is what they could do by hand each time. An administrator writes lines for every mailbox, and changes or removes any; a member, those of the mailboxes they may use.
+- **A member adds a line from a thread they read, for the mailbox of that thread.** It is what they could do by hand each time. An administrator writes lines for every mailbox, and changes or removes any they see; a member, those of the mailboxes they may use. Nobody sees the line of a mailbox they may not use.
 - **A rule changes nothing that is kept.** It applies from the next fetch. The thread a member wrote it from is moved by that member, as a move of theirs; the other threads to sort from the same sender are offered as a selection, which is theirs to move too.
 
 ## In what order it is built
 
-1. **A sender is archived from the threads to sort.** The module `rules` (SortSender, which adds a line or replaces the one of its pattern and mailboxes, ForgetSender and ListSenders, each specified), the table of the lines, the kind `senders`, the event `started`, the fetch that looks at it, the value that says a rule gave it, the entry *Always archive what … writes* on a thread to sort (this address, or everyone at its domain), and a page of the senders where a line is removed.
+1. **A sender is archived from the threads to sort. Done.** The module `rules` ([SortSender](../../tests/operations/specification/rules/operations/SortSender.yml), which adds a line or replaces the one of its pattern and mailbox, [ForgetSender](../../tests/operations/specification/rules/operations/ForgetSender.yml) and [ListSenders](../../tests/operations/specification/rules/observations/ListSenders.yml), each specified), the table of the lines, the kind `senders`, the event `started`, the fetch that looks at it, the value that says a rule gave it, the entry *Always archive what … writes* on a thread to sort (this address, or everyone at its domain), and a page of the senders where a line is removed.
 2. **Any attribute, and the table.** A line gives any value; the page of the senders is where a line is written and changed, globs included; what is still to sort from a sender is moved with its line.
 3. **The other events**, `heard` and `answered`, which is when a member's word first meets a rule.
 4. **The kind `elo`**: `src/tooling/elo.ts` as it was before 0043 (checked against the type of `_`, compiled once, run in a context of its own under a time limit), an expression that answers values or nothing, shown on the page of its attribute.

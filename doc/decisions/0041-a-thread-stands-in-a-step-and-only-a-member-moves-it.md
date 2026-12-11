@@ -1,5 +1,7 @@
 # 0041 — A thread stands in a step, and only a member moves it
 
+> **Partly superseded by [0071](0071-a-rule-gives-a-thread-its-values-when-something-happens-to-it.md)**: a thread starts to sort unless a line of the senders says where it starts. Once it is kept, only a member moves it.
+
 ## Context
 
 Where an email stands was one value on each email, out of four. Two things were wrong with it:
