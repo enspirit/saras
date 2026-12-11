@@ -7,6 +7,7 @@ import { isSignedOut } from './api.ts';
 import { chooseLanguage, readMe } from './api/settings.ts';
 import { initI18n, language, t } from './i18n.ts';
 import type { Profile } from '../shared/member.ts';
+import { forgetAhead } from './ahead.ts';
 import { forget } from './kept.ts';
 import { home, invitationToken, passwordResetToken, route, wireNavigation } from './navigation.ts';
 import { attributesPage } from './pages/attributes.ts';
@@ -113,7 +114,10 @@ async function followTheBrowser(): Promise<void> {
   if (now && now.organization.id !== shown) await startApplication();
 }
 
-wireNavigation({ showPage: showPageOfAddress, start: startApplication });
+/** A page asked to be shown again reads everything again: nothing held for the page that follows an address answers it (./ahead.ts). */
+const showPageAgain = (): void => (forgetAhead(), showPageOfAddress());
+
+wireNavigation({ showPage: showPageAgain, start: startApplication });
 document.addEventListener('visibilitychange', () => void (document.hidden ? draftSettled() : followTheBrowser()));
 window.addEventListener('hashchange', () => (invitationToken() || passwordResetToken() ? startApplication() : session.me && showPageOfAddress()));
 

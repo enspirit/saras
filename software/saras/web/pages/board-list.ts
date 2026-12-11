@@ -9,7 +9,7 @@ import { t } from '../i18n.ts';
 import { fmtWhen } from '../i18n/dates.ts';
 import type { Open } from './board-addresses.ts';
 import { boardControls, emptyList, fetchButton, lastFetchOf, searchField, searchScope } from './board-parts.ts';
-import { readBoardOnScreen } from './board-threads.ts';
+import { openFrom, readBoardOnScreen } from './board-threads.ts';
 import { conditionsSaid } from './filter-said.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, hrefOf, readingFrom, viewOf } from './boards-on-screen.ts';
@@ -18,7 +18,7 @@ import { anyTicked, selectionActions, selectedLabel, selectionBar, selectAllOffe
 import type { Listed } from './email-selection.ts';
 import { entryOfThread } from './thread-entry.ts';
 import { threadDetail } from './thread-reading.ts';
-import { showAt } from './thread-shown.ts';
+import { showAt, threadComing } from './thread-shown.ts';
 import type { After } from './thread-reading.ts';
 import { showPage } from '../navigation.ts';
 import { shell } from './shell.ts';
@@ -38,6 +38,8 @@ interface ListShown {
   view: View;
   /** Its lines: the threads of the board, as searched. */
   threads: ThreadSummary[];
+  /** When the server said them. */
+  readAt: number;
   /** The thread open beside the list, when one is. */
   selectedId: number | null;
   /** The lines on screen, by their thread. */
@@ -50,7 +52,9 @@ const searchOf = (shown: ListShown): string => shown.view.search ?? '';
 const entryOf = (e: ThreadSummary, shown: ListShown, mailboxes: Mailbox[]): ThreadCardEntry => ({
   ...entryOfThread(e, { mailboxes, attributes: attributesShownBy(shown.board) }),
   current: e.id === shown.selectedId,
-  onClick: () => (location.hash = hrefOf(shown.board, searchOf(shown), e.id)),
+  onClick: () => openFrom(shown, hrefOf(shown.board, searchOf(shown), e.id), searchOf(shown)),
+  // The thread open is read already: nothing is asked ahead for the card the pointer is left on.
+  onComing: e.id === shown.selectedId ? undefined : () => threadComing(e.id, e.emailId),
   marks: searchOf(shown).split(/\s+/).filter(Boolean),
 });
 
@@ -101,7 +105,7 @@ async function searched(shown: ListShown, text: string, redrawn: () => void): Pr
   history.replaceState(null, '', hrefOf(shown.board, text));
   const threads = await reread(shown, text);
   if (!threads) return;
-  Object.assign(shown, { view: { ...shown.view, search: text }, threads });
+  Object.assign(shown, { view: { ...shown.view, search: text }, threads, readAt: Date.now() });
   redrawn();
 }
 
@@ -115,7 +119,7 @@ function nextIn(shown: ListShown): string {
 async function relisted(shown: ListShown, redrawn: () => void): Promise<void> {
   const threads = await reread(shown, searchOf(shown), true);
   if (!threads) return;
-  shown.threads = threads;
+  Object.assign(shown, { threads, readAt: Date.now() });
   redrawn();
 }
 
@@ -139,8 +143,8 @@ async function movedOn(shown: ListShown, detail: () => Child): Promise<void> {
 const afterIn = (shown: ListShown, kept: () => void, detail: () => Child): After => ({ moved: () => void movedOn(shown, detail), replied: showPage, kept });
 
 /** Shows a board as a list, with the thread the address names open beside it. Searching and ticking change the list only: a thread open, a reply being written, stay as they are. */
-export async function showBoardList({ board, threads }: BoardRead, { threadId, search, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
-  const shown: ListShown = { board, view: viewOf(board, search), threads, selectedId: threadId, cards: new Map() };
+export async function showBoardList({ board, threads, readAt }: BoardRead, { threadId, search, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
+  const shown: ListShown = { board, view: viewOf(board, search), threads, readAt, selectedId: threadId, cards: new Map() };
   const lastFetch = lastFetchOf(mailboxes);
   const here = (): string => hrefOf(board, searchOf(shown));
   const places = slots();

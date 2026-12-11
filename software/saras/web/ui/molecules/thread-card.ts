@@ -30,6 +30,8 @@ export interface ThreadCardEntry {
   /** As a card of a kanban, raised on its column; a line of a list otherwise. */
   raised?: boolean;
   onClick?: () => void;
+  /** Told when the conversation is about to be opened: the pointer rests on it, or presses it. What opening it needs can be asked for by then. */
+  onComing?: () => void;
   /** Words searched: marked where the names, the title and the snippet hold them. */
   marks?: string[];
   /** When the card can be dragged to another column: told when the drag starts and ends. */
@@ -73,7 +75,7 @@ const FootOf = ({ dates, shared, count }: ThreadCardEntry): HTMLElement =>
   );
 
 export function ThreadCard(entry: ThreadCardEntry): HTMLButtonElement {
-  const { party, title, state, snippet, tags = [], current, raised, onClick, marks, drag } = entry;
+  const { party, title, state, snippet, tags = [], current, raised, onClick, onComing, marks, drag } = entry;
   const chips = tags.flat(Infinity as 1).filter(Boolean);
   const card = h('button', { class: cx('thread-card', raised && 'thread-card--raised'), type: 'button', 'aria-current': current ? 'true' : null, onclick: onClick, draggable: drag ? 'true' : null },
     h('span', { class: 'thread-card__head' }, h('span', { class: 'thread-card__party' }, marked(party, marks)), ThreadState(state.label, state.is)),
@@ -82,6 +84,7 @@ export function ThreadCard(entry: ThreadCardEntry): HTMLButtonElement {
     chips.length > 0 && h('span', { class: 'thread-card__tags' }, chips),
     FootOf(entry),
   );
+  if (onComing) expected(card, onComing);
   return drag ? draggable(card, title, drag) : card;
 }
 
@@ -97,6 +100,17 @@ export function TickableThreadCard(entry: ThreadCardEntry, tick: ThreadTick): HT
 export function cardLeaving(card: HTMLElement | null | undefined): Promise<void> {
   card?.style.setProperty('--thread-card-height', `${card.offsetHeight}px`);
   return played(card, 'thread-card--leaving');
+}
+
+/** How long a pointer rests on a card before it is taken as about to open it, in milliseconds: one that only crosses the list says nothing. */
+const RESTS_AFTER = 80;
+
+/** Says that a card is about to be opened: a pointer rests on it, or presses it, which comes before the click. Once pressed, it is not said again for resting. */
+function expected(card: HTMLButtonElement, coming: () => void): void {
+  let resting: ReturnType<typeof setTimeout> | undefined;
+  card.addEventListener('pointerenter', () => (resting = setTimeout(coming, RESTS_AFTER)));
+  card.addEventListener('pointerleave', () => clearTimeout(resting));
+  card.addEventListener('pointerdown', () => (clearTimeout(resting), coming()));
 }
 
 /** Lets a card be dragged: it fades while it is, and says when the drag starts and ends. */
