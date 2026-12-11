@@ -1,0 +1,71 @@
+# 0071 — A rule gives a thread its values when something happens to it
+
+> **Proposed, and not built**: this record is the design put to the product owner. What it says in the present is what would be true once its first slice is in.
+>
+> **Partly supersedes [0041](0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md) and [0043](0043-nothing-sorts-an-email-but-a-member.md)**: a rule of the organisation sorts too, as 0043 said it would come back: as an addition, told as the rule's, and never against a member.
+
+## Context
+
+Since [0043](0043-nothing-sorts-an-email-but-a-member.md) every email fetched starts a thread to sort, and a member gives it everything it has. A newsletter is archived by hand each week, and the mail of a known customer is given its topic by hand each time.
+
+What went with 0043 was not the idea of a rule but its shape: one Elo program per attribute, written by an administrator in an editor, run on every event of a thread, whose result nobody could explain while looking at a box. It also said what would bring rules back, and how.
+
+The first need is the smallest: from the threads to sort, a member says that what this sender writes is archived, from now on. The needs that follow are known: other attributes given the same way, a list of addresses and domains, an expression in Elo for what a list cannot say, and one day something slow, asked of a service.
+
+## Decision
+
+### What a rule is
+
+- **A rule is the organisation's, and is data**: when it is looked at (its events), of which threads (its condition), and what it gives (values, by the key of their attribute). `{ on, mailboxes?, condition, gives }`, kept in a table of its own, in an order.
+- **"Stands in" is an attribute like the others** ([0044](0044-an-attribute-says-something-of-a-thread.md)), so a move is a value given: `gives: { status: 'ignored' }` archives, `gives: { status: 'ignored', 12: 'newsletter' }` archives and says the topic. Nothing in the engine knows a move from a value.
+- **A condition has a kind**, and a kind is a pure function of what the thread is, facing the event: it says whether the rule speaks. The first kind is `sender`: an address (`ann@client.example`), a domain (`@client.example`) or a pattern (`*@*.client.example`), read without regard to case. The next is `elo`: an expression given the same facts as `_`. A kind is added without the engine changing.
+- **A rule may name mailboxes**; it is then looked at for the threads of those alone. With none named, for every mailbox of the organisation.
+
+### When it is looked at
+
+- **An event is something that happens to a thread**: it starts (`started`), somebody else writes in it (`heard`), we answer in it (`answered`). A rule names the events it is looked at on. Only `started` exists at first: it is where no member has said anything yet.
+- **The rules are looked at in their order, and the first that gives an attribute a value gives it**: a later rule gives the other attributes it names, and not that one.
+- **A member's word is never undone by a rule.** A rule gives a value only where the thread has none, or has one a rule gave; for "Stands in", having none is standing to sort. On `started` this is always so. It is what will hold the events that come after.
+- **What a rule gave says so.** The thread keeps, for each attribute, which rule gave its value (`{ value, rule }`), and the interface tells it: *Archived by a rule*, with the way to the rule. A value a member gives after it is the member's, and says nothing of a rule.
+
+### Sync and async
+
+- **Whether a rule is sync or async follows from the kind of its condition**, and is not a setting: a kind that computes from what saras holds, in bounded time, is sync (`sender`, `elo` under its time limit); a kind that asks something outside is async.
+- **Sync rules are looked at where the fetch places emails in threads** (`keepArrived`): the rules are read once for the batch, decided in memory, and the values are written by the statement that starts the threads. No statement per email ([0061](0061-a-folder-is-read-two-ways.md)), and a thread never shows to sort before its rule moved it. A fetch forward from a mark, backward, or from the top makes no difference: a thread already kept does not start again, so a rule is not applied twice.
+- **Async rules will be work left in the state**, as proposals to write are: the fetch notes that a thread awaits a rule, and a job of the software, one server at a time, does it and notes it done. Running the sync rules the same way is then a choice of the same mechanism, not another one.
+
+### Who writes one
+
+- **A member writes a rule from a thread they read, for the mailbox of that thread.** It is what they could do by hand each time. An administrator writes rules for every mailbox, and changes or deletes any; a member, those they wrote.
+- **A rule changes nothing that is kept.** It applies from the next fetch. The thread a member wrote it from is moved by that member, as a move of theirs; the other threads to sort from the same sender are offered as a selection, which is theirs to move too.
+
+## In what order it is built
+
+1. **A sender is archived from the threads to sort.** The module `rules` (CreateRule, DeleteRule, ListRules, each specified), its table, the kind `sender`, the event `started`, the fetch that looks at them, the value that says its rule, the entry *Always archive what … writes* on a thread to sort (this address, or everyone at its domain), and a page of the rules where one is deleted.
+2. **Any attribute, and the list.** A rule gives any value; the page of the rules is the list of addresses, domains and patterns, each with its values, edited and ordered there (EditRule, ArrangeRules); what is still to sort from a sender is moved with the rule.
+3. **The other events**, `heard` and `answered`, which is when a member's word first meets a rule.
+4. **The kind `elo`**: `src/tooling/elo.ts` as it was before 0043 (checked against the type of `_`, compiled once, run in a context of its own under a time limit), an expression that answers values or nothing, shown on the page of its attribute.
+5. **Async**: the work left in the state, its job, and a first kind that needs it.
+
+## Alternatives
+
+- **One Elo expression per attribute, as before 0043.** Rejected as the model, kept as a kind: a list of senders is what most rules are, and a member adds to a list with a button where only an administrator writes a program. An expression on an attribute is a rule of kind `elo` that gives that attribute.
+- **A condition that is the filter of a board** ([0057](0057-every-list-of-threads-is-a-board-said-by-its-definition.md)): "what this board would show is given these values". Tempting, the form and the trial exist. Rejected: a filter is SQL over what a member may see, its sender is a part of a name, and Elo could not be one of its kinds. A rule made from a board may still come, as a kind.
+- **A list of senders as one rule holding many entries.** Rejected: each entry has its own values and its own mailboxes, which is what a rule is. The list is a page, not a thing kept.
+- **Events kept in a table from the start, and every rule run from it by a job.** Rejected for now: a thread would show to sort, then leave, and the first slice would be a queue. The table comes with the first async kind, and the sync rules may move to it then.
+- **Rules that also apply to what is kept, when written.** Rejected: a write that moves hundreds of threads nobody looked at. What is kept is moved by a member, with a selection.
+
+## Consequences
+
+- A thread may be archived that no member saw. It is said on the thread, and the box of the archived threads is where it is found; no proposal is written for it, the AI being given only what stands in our camp ([0041](0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md)).
+- A rule of kind `sender` keeps the address of a correspondent among the settings of the organisation, as the filter of a board does, and past the retention of the mail it was written from. No log names it: a rule is a number in a log ([0012](0012-the-server-logs-json-lines-and-never-what-it-protects.md)).
+- A value of a thread is `{ value }` or `{ value, rule }`; where a thread stands needs the same of its step, a column beside it. A rule deleted leaves what it gave, told as given by a rule that is gone.
+- A member can keep mail of a shared mailbox from the others' threads to sort. It is what archiving by hand does already, and the rule is listed with who wrote it.
+- The headers kept since 0043 that tell automated mail are what the kind `elo` reads first.
+- The AI still does not sort ([0011](0011-the-ai-does-not-sort.md)). An async kind that asks the LLM would be a decision of its own.
+
+## What would reverse it
+
+- Members who cannot say why a thread stands where it does, with the rule named on it: then rules give values and no longer move, and "Stands in" is a member's alone again.
+- Rules that are nearly all expressions: then the list of senders is a recipe of the kind `elo`, and the kinds go.
+- A fetch slowed by its rules: then sync rules are run by the job of the async ones, and a thread to sort may leave a moment after it arrived.
