@@ -8,7 +8,7 @@ saras answered email and wrote none: a member who had to write to someone first 
 
 **A member writes a new email as they write a reply, and it begins a thread once it left, in the first step of the workflow unless they say another.**
 
-- **A page, *New email***, reached from the navigation and from the head of each column of a kanban: from which mailbox when the member has several, To, Cc, Bcc, a subject, the same editor. Written from a column, it begins in the step of that column.
+- **A page, *New email***, reached from the navigation and from the menu at the top right of each column of a kanban, where what is done in a step is offered: from which mailbox when the member has several, To, Cc, Bcc, a subject, the same editor. Written from a column, it begins in the step of that column.
 - **It is written, sent, then sorted, as a reply is.** The path at the top right says where the thread will stand, and takes another step while the email is written or leaving; a step picked while it is leaving has it leave first ([0067](0067-a-thread-is-moved-once-what-was-sent-has-left.md)). Sent, it waits the same ten seconds, with *Undo* and *Send now*; once it left, the page is the thread.
 - **A module of its own, `composing`**, with its operations (SaveNewEmailAsDraft, SendNewEmail, UndoSendNewEmail, SendNewEmailNow, DiscardNewEmail, and DeliverNewEmail and DeliverDueNewEmails for the software) and one observation, ReadNewEmail. They are not those of a reply: a reply is of an email, and this is of none.
 - **A member has one new email at a time, in an organisation**, kept in `new_emails` while it is written or leaving, and theirs alone: a colleague does not see it. It is no thread yet: no board holds it, and nothing of it is in a mailbox.

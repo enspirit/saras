@@ -22,7 +22,7 @@ export interface KanbanColumnOptions {
   /** Under the cards: the way to show more of them. */
   more?: Child;
   drop?: KanbanDrop;
-  /** At the end of its head: what begins something in this step, a new email. */
+  /** At the end of its head: the menu of what is done in this step, where a new email begins. */
   action?: Child;
 }
 
