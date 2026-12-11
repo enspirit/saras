@@ -9,6 +9,9 @@
   color: var(--color-surface);
 }
 .way-mark > .icon { font-size: calc(var(--icon-sm) - 2px); }
+/* The arrow of an email sent is drawn in the middle of its square, and its point then stands nearer the ring than its two
+   other corners: it is set back from where it points, so that it is in the middle of the disc to the eye. */
+.way-mark > .icon--send { transform: translate(-8%, 8%); }
 .way-mark--ours { background: var(--color-surface); color: var(--color-text); }
 /* Not done yet: a reply that is leaving. */
 .way-mark--dashed { border-style: dashed; }

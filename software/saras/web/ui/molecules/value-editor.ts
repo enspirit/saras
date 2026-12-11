@@ -1,4 +1,5 @@
 import { NOT_A_CREDENTIAL } from '../atoms/input.ts';
+import { ClearButton } from '../atoms/button.ts';
 import { Icon } from '../atoms/icon.ts';
 import { ValueChip, toneClass } from '../atoms/value-chip.ts';
 import type { Tone } from '../atoms/value-chip.ts';
@@ -43,7 +44,7 @@ function EditedChip(value: EditedValue, options: ValueEditorOptions, values: Edi
   const { colorLabel, removeLabel, fixed } = options;
   const colour = h('button', { class: 'value-editor__color', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': colorLabel(value.label), title: colorLabel(value.label) }, value.label);
   const remove = (): void => void (values.splice(values.indexOf(value), 1), changed());
-  const removal = !fixed && h('button', { class: 'value-editor__remove', type: 'button', 'aria-label': removeLabel(value.label), title: removeLabel(value.label), onclick: remove }, Icon('x', { size: 'small' }));
+  const removal = !fixed && ClearButton(removeLabel(value.label), remove, { tiny: true });
   const chip = ValueChip([colour, removal], { color: value.color, plain: true });
   const item = h('span', { class: 'value-editor__item' }, chip);
   colour.addEventListener('click', popover(item, colour, (close) => Palette(value, options, (color) => (close(), (value.color = color), changed()))));

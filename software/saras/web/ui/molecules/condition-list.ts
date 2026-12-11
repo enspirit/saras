@@ -1,9 +1,9 @@
-import { Button } from '../atoms/button.ts';
-import { Icon } from '../atoms/icon.ts';
+import { Button, ClearButton } from '../atoms/button.ts';
 import { ValueChip } from '../atoms/value-chip.ts';
 import type { Tone } from '../atoms/value-chip.ts';
 import { h } from '../dom.ts';
 import { popover } from '../popover.ts';
+import { Menu, MenuGroup, MenuItem } from './menu.ts';
 
 /** One value that can be picked: what it is called, and its colour when it has one. */
 export interface PickOption {
@@ -29,8 +29,7 @@ export interface ValuePickerOptions {
 
 /** The values not picked yet, to pick one more from. */
 const PickMenu = (left: PickOption[], pick: (key: string) => void): HTMLDivElement =>
-  h('div', { class: 'pick-menu', role: 'menu' }, left.map((option) =>
-    h('button', { class: 'pick-menu__item', type: 'button', role: 'menuitem', onclick: () => pick(option.key) }, ValueChip(option.label, { color: option.color, plain: !option.color }))));
+  Menu(left.map((option) => MenuItem({ label: ValueChip(option.label, { color: option.color, plain: !option.color }), onPick: () => pick(option.key) })));
 
 /** A few values picked among those there are: each a chip that can be taken away, and a way to add one more. */
 export function ValuePicker({ options, picked, addLabel, removeLabel, onChange }: ValuePickerOptions): ValuePickerHandle {
@@ -38,11 +37,11 @@ export function ValuePicker({ options, picked, addLabel, removeLabel, onChange }
   const element = h('span', { class: 'value-picker' });
   const change = (make: () => void) => (): void => (make(), render(), onChange?.());
   const chip = (o: PickOption): HTMLSpanElement => ValueChip([o.label,
-    h('button', { class: 'value-picker__remove', type: 'button', 'aria-label': removeLabel(o.label), title: removeLabel(o.label), onclick: change(() => chosen.delete(o.key)) }, Icon('x', { size: 'small' })),
+    ClearButton(removeLabel(o.label), change(() => chosen.delete(o.key)), { tiny: true }),
   ], { color: o.color, plain: !o.color });
   function render(): void {
     const left = options.filter((o) => !chosen.has(o.key));
-    const add = h('button', { class: 'value-picker__add', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false' }, addLabel);
+    const add = Button(addLabel, { variant: 'ghost', size: 'small', icon: 'plus', opens: 'menu' });
     const anchor = h('span', { class: 'value-picker__anchor' }, add);
     add.addEventListener('click', popover(anchor, add, () => PickMenu(left, (key) => change(() => chosen.add(key))())));
     element.replaceChildren(...options.filter((o) => chosen.has(o.key)).map(chip), ...(left.length ? [anchor] : []));
@@ -88,10 +87,7 @@ const Row = ({ name, verb, control }: Condition, removeLabel: string, remove: ()
 /** What a condition can still be put on, under the group of each. */
 function AddMenu(absent: Condition[], add: (key: string) => void): HTMLDivElement {
   const groups = [...new Set(absent.map((c) => c.group))];
-  return h('div', { class: 'pick-menu', role: 'menu' }, groups.map((group) => [
-    h('span', { class: 'pick-menu__group' }, group),
-    absent.filter((c) => c.group === group).map((c) => h('button', { class: 'pick-menu__item', type: 'button', role: 'menuitem', onclick: () => add(c.key) }, c.name)),
-  ]));
+  return Menu(groups.map((group) => [MenuGroup(group), absent.filter((c) => c.group === group).map((c) => MenuItem({ label: c.name, onPick: () => add(c.key) }))]));
 }
 
 /** Conditions that must all hold, as a list one adds to: only those given are there, the others are offered. */

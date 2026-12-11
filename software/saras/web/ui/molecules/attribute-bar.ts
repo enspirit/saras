@@ -1,9 +1,9 @@
-import { Icon } from '../atoms/icon.ts';
-import { toneClass } from '../atoms/value-chip.ts';
+import { Button } from '../atoms/button.ts';
 import type { Tone } from '../atoms/value-chip.ts';
-import { cx, h } from '../dom.ts';
+import { h } from '../dom.ts';
 import type { Child } from '../dom.ts';
-import { popover } from '../popover.ts';
+import { Menu, MenuAdd, MenuItem, opening } from './menu.ts';
+import type { MenuChoice } from './menu.ts';
 
 export interface AttributeChoice {
   key: string;
@@ -33,40 +33,19 @@ export interface AttributeEntry {
   addLabel: string;
 }
 
-/** The cross that clears a value. */
-export const ClearButton = (label: string, clear: () => void): HTMLButtonElement =>
-  h('button', { class: 'clear-value', type: 'button', 'aria-label': label, title: label, onclick: clear }, Icon('x', { size: 'small' }));
-
-/** One value to choose; the row of the one it has is tinted with its colour, and ends with a cross that clears it. */
-const ChoiceRow = (choice: AttributeChoice, { clearLabel, onPick, onClear }: AttributeEntry, close: () => void): HTMLDivElement =>
-  h('div', { class: cx('value-menu__row', choice.chosen && 'value-menu__row--chosen', choice.chosen && toneClass(choice.tone)) },
-    h('button', { class: 'value-menu__choice', type: 'button', 'aria-pressed': String(choice.chosen), onclick: () => (close(), onPick(choice.key)) }, choice.label),
-    choice.chosen && ClearButton(clearLabel, onClear));
-
-/** The last row of the menu: a value typed, added on Enter. */
-function AddRow(label: string, add: (label: string) => void, close: () => void): HTMLFormElement {
-  const input = h('input', { class: 'value-menu__input', type: 'text', placeholder: label, 'aria-label': label, maxlength: '60' });
-  const submit = (event: Event): void => {
-    event.preventDefault();
-    const typed = input.value.trim();
-    if (typed) (close(), add(typed));
-  };
-  return h('form', { class: 'value-menu__add', onsubmit: submit }, Icon('plus', { size: 'small' }), input);
-}
+/** One value to choose: the one it has is tinted with its colour, and ends with a cross that clears it, the menu staying open. */
+const choiceOf = (choice: AttributeChoice, { clearLabel, onPick, onClear }: AttributeEntry, close: () => void): MenuChoice =>
+  ({ label: choice.label, current: choice.chosen, tone: choice.tone, clearLabel, onClear, onPick: () => (close(), onPick(choice.key)) });
 
 /** The values to choose from, and a field to add one when it may be. */
 const ValueMenu = (entry: AttributeEntry, close: () => void): HTMLDivElement =>
-  h('div', { class: 'value-menu', role: 'dialog', 'aria-label': entry.name },
-    h('div', { class: 'value-menu__choices' }, entry.choices.map((choice) => ChoiceRow(choice, entry, close))),
-    entry.onAdd && AddRow(entry.addLabel, entry.onAdd, close));
+  Menu(entry.choices.map((choice) => MenuItem(choiceOf(choice, entry, close))), { label: entry.name, role: 'dialog', foot: entry.onAdd && MenuAdd(entry.addLabel, (typed) => (close(), entry.onAdd?.(typed))) });
 
-/** One attribute as a button: its name and its value. */
+/** One attribute as a button of the bar: its name and its value, or a plus while it has none. */
 function AttributeProp(entry: AttributeEntry): HTMLSpanElement {
   const { name, value } = entry;
-  const button = h('button', { class: cx('attribute-prop__button', !value && 'attribute-prop__button--unset'), type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' },
-    !value && Icon('plus', { size: 'small' }), h('span', { class: 'attribute-prop__name' }, name), value);
-  const wrap = h('span', { class: 'attribute-prop' }, button);
-  button.addEventListener('click', popover(wrap, button, (close) => ValueMenu(entry, close)));
+  const button = Button(name, { variant: 'ghost', size: 'small', icon: value ? undefined : 'plus', trailing: value, opens: 'dialog' });
+  const wrap = opening(h('span', { class: 'attribute-prop' }, button), button, (close) => ValueMenu(entry, close));
   // Drawn again with its menu open: the focus the old bar had is put back on the button first.
   if (entry.open) requestAnimationFrame(() => (button.focus(), button.click()));
   return wrap;

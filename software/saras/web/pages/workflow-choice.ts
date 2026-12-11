@@ -8,7 +8,7 @@ import { dialectOf, isAdmin, me, refreshMe } from '../session.ts';
 import { STEPS, WORKFLOWS } from '../../shared/workflow.ts';
 import type { WorkflowKey } from '../../shared/workflow.ts';
 import type { Child } from '../ui/dom.ts';
-import { GroupedMenu } from '../ui/molecules/selection-bar.ts';
+import { GroupedMenu } from '../ui/molecules/menu.ts';
 import { messageOf, toast } from './actions.ts';
 
 /** The steps the path of a thread shows, as a workflow names them. */

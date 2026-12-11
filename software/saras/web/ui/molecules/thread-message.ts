@@ -91,8 +91,11 @@ function ActionOf({ icon, label, onClick, pressed }: ThreadMessageAction, unfold
 }
 
 /** The chevron, for the pointer: the row says the same to a keyboard and to a screen reader. */
-const FoldOf = (unfolded: boolean, onClick: () => void): HTMLButtonElement =>
-  h('button', { class: 'thread-message__fold', type: 'button', tabindex: '-1', 'aria-hidden': 'true', onclick: onClick }, Icon(unfolded ? 'chevron-down' : 'chevron-right', { size: 'small' }));
+function FoldOf(unfolded: boolean, onClick: () => void): HTMLSpanElement {
+  const button = Button('', { variant: 'ghost', size: 'small', icon: unfolded ? 'chevron-down' : 'chevron-right', iconOnly: true, onClick });
+  button.tabIndex = -1;
+  return h('span', { class: 'thread-message__fold', 'aria-hidden': 'true' }, button);
+}
 
 /** One email of a thread: its row and, once unfolded, its files and the email under the name. */
 export function ThreadMessage(row: ThreadMessageRow, unfolded?: ThreadMessageUnfolded): HTMLElement {

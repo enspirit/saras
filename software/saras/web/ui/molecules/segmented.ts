@@ -1,4 +1,4 @@
-import { h } from '../dom.ts';
+import { cx, h } from '../dom.ts';
 
 export interface SegmentedOption {
   value: string;
@@ -14,15 +14,15 @@ export interface SegmentedHandle {
 }
 
 /** A few choices side by side whose pressed one changes while they stand: the one chosen keeps the keyboard. */
-export function SegmentedChoice(options: SegmentedOption[], { label, onChoose }: { label: string; onChoose: (value: string) => void }): SegmentedHandle {
+export function SegmentedChoice(options: SegmentedOption[], { label, small = false, onChoose }: { label?: string; small?: boolean; onChoose: (value: string) => void }): SegmentedHandle {
   const buttons = options.map((o) => h('button', { type: 'button', class: 'segmented__option', 'aria-pressed': 'false', lang: o.lang, onclick: () => onChoose(o.value) }, o.label));
   const press = (value: string): void => options.forEach((o, place) => buttons[place]!.setAttribute('aria-pressed', String(o.value === value)));
-  return { element: h('div', { class: 'segmented', role: 'group', 'aria-label': label }, buttons), press };
+  return { element: h('div', { class: cx('segmented', small && 'segmented--small'), role: 'group', 'aria-label': label }, buttons), press };
 }
 
 /** A few choices side by side, the current one pressed (aria-pressed): a language, a view. */
-export function Segmented(options: SegmentedOption[], { current, label, onChoose }: { current: string; label: string; onChoose: (value: string) => void }): HTMLDivElement {
-  const choice = SegmentedChoice(options, { label, onChoose });
+export function Segmented(options: SegmentedOption[], { current, label, small, onChoose }: { current: string; label: string; small?: boolean; onChoose: (value: string) => void }): HTMLDivElement {
+  const choice = SegmentedChoice(options, { label, small, onChoose });
   choice.press(current);
   return choice.element;
 }

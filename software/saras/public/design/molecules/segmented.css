@@ -1,15 +1,17 @@
-/* ---- Segmented: a few choices side by side, the current one pressed ---- */
+/* ---- Segmented: a few choices side by side, the current one pressed. A control as any other: its height, its radius;
+   its segments are set in from its frame, with the radius of what a control holds ---- */
 .segmented {
-  display: inline-flex; gap: var(--space-1); padding: var(--space-1);
-  border: var(--border-width) solid var(--color-border); border-radius: var(--radius-pill);
+  display: inline-flex; align-items: stretch; gap: calc(var(--control-inset) - var(--border-width));
+  height: var(--control-md); padding: calc(var(--control-inset) - var(--border-width));
+  border: var(--border-width) solid var(--color-border); border-radius: var(--control-radius);
   background: var(--color-surface-sunken);
 }
+.segmented--small { height: var(--control-sm); font-size: var(--text-sm); }
 .segmented__option {
-  padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius-pill);
+  padding: 0 var(--control-pad-sm); border: 0; border-radius: var(--control-radius-inner);
   background: transparent; color: var(--color-text-muted);
-  font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-tight);
+  font: inherit; font-weight: var(--weight-medium); line-height: var(--leading-tight);
   cursor: pointer; white-space: nowrap;
 }
 .segmented__option:hover { color: var(--color-text); }
-.segmented__option:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
-.segmented__option[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); font-weight: var(--weight-strong); box-shadow: var(--shadow-1); }
+.segmented__option[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-1); }

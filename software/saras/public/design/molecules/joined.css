@@ -1,0 +1,11 @@
+/* ---- Joined: controls that are one thing, in one frame. The frame is a control's: its height, its radius, its edge;
+   its parts are flush buttons, which fill it ---- */
+.joined {
+  position: relative; display: inline-flex; align-items: stretch;
+  height: var(--control-md);
+  border: var(--border-width) solid var(--color-border); border-radius: var(--control-radius);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.joined:hover { border-color: var(--color-border-strong); }
+.joined--small { height: var(--control-sm); }
