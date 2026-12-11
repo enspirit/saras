@@ -7,7 +7,8 @@ description: |
   Everything lives in an **organisation**, and nothing crosses from one to another. Its members
   connect mailboxes, their own or shared, and watch one folder of each. An email fetched starts a
   thread, which is to sort, or joins the one it answers; a thread stands where a member puts it,
-  and nothing else moves it: no rule and no AI sorts the mail. A member writes the reply, in full
+  and nothing else moves it: no AI sorts the mail, and the one rule there is says where the threads
+  of a sender start, as a member asked. A member writes the reply, in full
   or as notes, and may ask the AI to check its typos, improve its style, or write it with a
   prompt an administrator prepared. Nothing is sent without a member sending it.
 
@@ -22,6 +23,8 @@ description: |
     answers or in one of its own, to sort; the replies sent from the mailbox join their thread;
     and, where the organisation chose it, a [proposal is written](#op-PrepareProposals) for each
     thread a member put in our camp.
+  - **Senders**: a member [says what the threads a sender starts are given](#op-SortSender) from the
+    next fetch on, and [takes that back](#op-ForgetSender).
   - **Sorting**: a member [moves a thread](#op-MoveEmail), or [several at once](#op-BulkMoveEmail),
     and [says what a thread is](#op-SetEmailAttribute) for an attribute of the organisation.
   - **Answering**: a member [writes with a prompt](#op-WriteWithPrompt),
@@ -93,6 +96,8 @@ description: |
     in. Once it left it is an email like any other, and nothing else is kept of it.
   - **Files to send**: what a member attached to a reply or to a new email, whole, until that
     left or was discarded. Nothing is kept of the content of a file after that, nor ever of one received.
+  - **The senders**, the one rule of the organisation: a line per pattern of an address and mailbox,
+    with the step the threads it starts are given.
   - **Prompts**, ways of replying; **attributes**, what the organisation wants to know of each
     email, and the value a member gave each email for each; **boards**,
     named views of emails, personal or shared, in the order each member gives them.
@@ -148,6 +153,12 @@ modules:
     description: >-
       Sorting: what the thread of an email is given, where it stands and its
       value for an attribute, as a member says it of one email or of several at once.
+
+  - name: rules
+    description: >-
+      The rules of the organisation: what gives a thread its values when it
+      starts, without a member. The senders are the one there is: a table of
+      lines, each a pattern of an address and what its threads are given.
 
   - name: replying
     description: >-

@@ -1,5 +1,7 @@
 # 0043 — Nothing sorts an email but a member
 
+> **Partly superseded by [0071](0071-a-rule-gives-a-thread-its-values-when-something-happens-to-it.md)**: a rule of the organisation sorts again, as [what would reverse it](#what-would-reverse-it) said it would: the senders, a table of lines, which gives a thread that starts where it stands, tells it as a rule's, and never undoes a member. No Elo yet, no editor, and nothing run on what is kept.
+>
 > **Partly supersedes [0011](0011-the-ai-does-not-sort.md)** and what [0009](0009-the-prompt-that-suits-follows-from-attributes.md) and [0014](0014-the-priority-is-an-attribute-of-the-organisation.md) say of rules: the AI still does not sort, and neither does a rule.
 
 ## Context

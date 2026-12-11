@@ -1,0 +1,124 @@
+name: SortSender
+agent: Member
+entry: POST /api/senders
+description: >-
+  A member says what the threads a sender starts are given from now on: a line
+  of the senders, the rule every organisation has, is added, or the one of
+  this pattern and this mailbox says something else. A pattern is an address,
+  a domain or a glob, kept without regard to case. With a mailbox, the line
+  holds for that one; without, for every mailbox of the organisation, which is
+  an administrator's to say. Nothing that is kept moves: a line speaks at the
+  next fetch, of the threads that start then (decision 0071).
+input: SenderGiven
+output: SenderLine
+
+DomPre:
+  - ( ) the sender is not given this yet
+DomPost:
+  - (x) the sender is given it, in this mailbox or in every one: >-
+      lineOf(input.pattern, input.mailbox | null).gives == input.gives
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the mailbox named is one the member may use
+  - (x) only an administrator speaks for every mailbox
+  - ( ) the pattern says who - it holds an @, with something after it, and no space
+ReqPost:
+  - (x) the line told is the one kept, and the member manages it: >-
+      output == lineOf(input.pattern, input.mailbox | null) && output.canManage
+  - (x) it is one line more, or the same line when the sender had one there: >-
+      count(senders) == count(old.senders) + (if old.speaksOf(input.pattern, input.mailbox | null) then 0 else 1)
+  - (x) every other line is as it was: >-
+      all(old.senders, was ~> was.id == output.id || sender(was.id) == was)
+  - (x) no thread moves and no email changes: emails == old.emails && threadBoxes == old.threadBoxes
+  - (+) no line of another organisation is touched: >-
+      filter(db.senders, l ~> l.org_id != 1001) == filter(old.db.senders, l ~> l.org_id != 1001)
+      || world.requester.name == 'outsider'
+
+examples:
+  - when: a member has what an address writes to the shared mailbox archived
+    given: test/base, as member
+    input: { pattern: promo@supplies.example, mailbox: 1001, gives: { status: ignored } }
+    then: 200
+    and:
+      - it is the first line of the organisation: >-
+          count(old.senders) == 0 && output == {id: 5001, pattern: 'promo@supplies.example', mailbox: 1001, gives: {status: 'ignored'}, canManage: true}
+      - who else may use the mailbox sees it: seenBy.admin.seesSender(output.id)
+      - nobody of another organisation does: "!seenBy.outsider.seesSender(output.id)"
+      - the thread this sender started before stands where it stood: email(1004).status == 'none'
+
+  - when: a member writes an address in capitals
+    given: test/base, as member
+    input: { pattern: Promo@Supplies.Example, mailbox: 1001, gives: { status: ignored } }
+    then: 200
+    and:
+      - it is kept in lower case: output.pattern == 'promo@supplies.example'
+
+  - when: an administrator has everyone at a domain solved, in every mailbox
+    given: test/base, as admin
+    input: { pattern: "@hosting.example", gives: { status: none } }
+    then: 200
+    and:
+      - the line names no mailbox: output.mailbox == null && output.gives.status == 'none'
+      - a member sees it, and does not manage it: >-
+          seenBy.member.seesSender(output.id) && !seenBy.member.sender(output.id).canManage
+
+  - when: a member says something else of a sender who has a line in the mailbox
+    given: test/senders, as member
+    input: { pattern: newsletter@news.example, mailbox: 1001, gives: { status: none } }
+    then: 200
+    and:
+      - the line is the one there was, and gives what is said now: >-
+          output.id == 1001 && output.gives.status == 'none' && old.sender(1001).gives.status == 'ignored'
+      - there are as many lines: count(senders) == count(old.senders)
+
+  - when: an administrator speaks in one mailbox of a domain that has a line for every one
+    given: test/senders, as admin
+    input: { pattern: "@northwind.example", mailbox: 1001, gives: { status: todo } }
+    then: 200
+    and:
+      - it is another line, and the one for every mailbox is as it was: >-
+          output.id == 5001 && sender(1002) == old.sender(1002)
+
+  - when: the administrator of Bureau Sud writes a glob
+    given: test/senders, as outsider
+    input: { pattern: "*@*.rail.example", gives: { status: ignored } }
+    then: 200
+    and:
+      - Atelier Nord sees what it saw: seenBy.admin.senders == old.seenBy.admin.senders
+
+counterexamples:
+  - when: the pattern is blank
+    for: SenderGiven
+    given: test/base, as member
+    input: { pattern: "  ", mailbox: 1001, gives: { status: ignored } }
+    then: 400 rules.invalidPattern
+
+  - when: what is given is to sort
+    for: SenderGiven
+    given: test/base, as member
+    input: { pattern: promo@supplies.example, mailbox: 1001, gives: { status: sort } }
+    then: 400 rules.invalidGives
+
+  - when: the pattern names nobody
+    for: the pattern says who - it holds an @, with something after it, and no space
+    given: test/base, as member
+    input: { pattern: supplies.example, mailbox: 1001, gives: { status: ignored } }
+    then: 400 rules.invalidPattern
+
+  - when: the mailbox is of another organisation
+    for: the mailbox named is one the member may use
+    given: test/base, as outsider
+    input: { pattern: promo@supplies.example, mailbox: 1001, gives: { status: ignored } }
+    then: 404 mailboxes.notFound
+
+  - when: no mailbox has this number
+    for: the mailbox named is one the member may use
+    given: test/base, as member
+    input: { pattern: promo@supplies.example, mailbox: 4242, gives: { status: ignored } }
+    then: 404 mailboxes.notFound
+
+  - when: a member speaks for every mailbox
+    for: only an administrator speaks for every mailbox
+    given: test/base, as member
+    input: { pattern: promo@supplies.example, gives: { status: ignored } }
+    then: 403 rules.everyMailboxByAdministrators

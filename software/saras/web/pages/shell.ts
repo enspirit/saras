@@ -32,6 +32,8 @@ const CONFIGURATION: { path: string; label: string; icon: IconName; admin?: bool
   { path: 'mailboxes', label: 'nav.mailboxes', icon: 'plug' },
   // Attributes first: sorting comes before writing, and which prompt is suggested depends on it.
   { path: 'attributes', label: 'nav.attributes', icon: 'list', admin: true },
+  // What sorts without us, which every member reads: a line is theirs to write from a conversation to sort.
+  { path: 'rules', label: 'nav.rules', icon: 'play' },
   { path: 'prompts', label: 'nav.prompts', icon: 'file-text', admin: true },
   { path: 'members', label: 'nav.members', icon: 'users', admin: true },
   { path: 'settings', label: 'nav.settings', icon: 'settings' },

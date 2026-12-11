@@ -2,6 +2,7 @@
 import type { ValueOfEmail } from './attribute.ts';
 import type { FileToSend } from './file-to-send.ts';
 import type { Proposal, Reply, ReplyMode } from './reply.ts';
+import type { RuleKind } from './rule.ts';
 import type { StepKey } from './workflow.ts';
 
 /** Where an email stands: the step of the workflow its thread stands in (workflow.ts). */
@@ -128,6 +129,8 @@ export interface EmailWithItsReply {
   /** Where its thread stands, and the thread itself. */
   status: EmailStatus;
   thread: number;
+  /** The rule that put its thread where it stands, by its kind: none once a member moved it, or when nothing did (decision 0071). */
+  sortedBy: RuleKind | null;
   /** Whether it was sent from the mailbox rather than received. */
   sent: boolean;
   /** The prompt that suits it best, by its attributes: the one offered first to who writes. None when no prompt names an attribute it has. */

@@ -6,6 +6,9 @@ import type { IncomingEmail, ThreadHeaders } from '../../model/email.ts';
 import { htmlToKeep, textToKeep } from '../computations/emails.ts';
 import { NOTHING_ANSWERED, answeredBy, placedIn, soughtBy } from '../computations/threads.ts';
 import type { Answered, Placed, ThreadsFound } from '../computations/threads.ts';
+import { startingBy } from '../../rules/computations/started.ts';
+import type { Starting } from '../../rules/computations/started.ts';
+import { linesHoldingFor } from '../../rules/state/senders.ts';
 
 /**
  * Of the messages a mailbox listed in a folder, those saras keeps already, by the mailbox's own identifiers: of what it sent, in whatever
@@ -48,13 +51,16 @@ async function threadsSought(db: Sql, mailboxId: number, emails: ThreadHeaders[]
   return { byMessage: by('message'), byKey: by('key') };
 }
 
-/** The threads these keys start, in one statement: each stands in the first step (the default of the table). */
-async function threadsStarted(db: Sql, mailboxId: number, keys: string[]): Promise<Map<string, number>> {
-  if (!keys.length) return new Map();
+/**
+ * The threads these keys start, in one statement: each stands where the rule that speaks of it says, with that rule's name, or in
+ * the first step (the default of the table). A thread another fetch started meanwhile stands where it stood.
+ */
+async function threadsStarted(db: Sql, mailboxId: number, starting: Starting[]): Promise<Map<string, number>> {
+  if (!starting.length) return new Map();
   const rows = await db.query<{ id: number; key: string }>(
-    `INSERT INTO threads (account_id, key) SELECT $1, k FROM unnest($2::text[]) AS k
+    `INSERT INTO threads (account_id, key, status, status_rule) SELECT $1, x.key, COALESCE(x.status, 'sort'), x.rule FROM unnest($2::text[], $3::text[], $4::text[]) AS x(key, status, rule)
      ON CONFLICT (account_id, key) DO UPDATE SET key = EXCLUDED.key RETURNING id, key`,
-    [mailboxId, [...new Set(keys)]],
+    [mailboxId, starting.map((s) => s.key), starting.map((s) => s.status ?? null), starting.map((s) => s.rule ?? null)],
   );
   return new Map(rows.map((row) => [row.key, Number(row.id)]));
 }
@@ -88,14 +94,17 @@ const oldestFirst = (emails: IncomingEmail[]): IncomingEmail[] => [...emails].so
 
 /**
  * Keeps a batch of emails a mailbox handed over, each in its thread: the one it joins, else one it starts, to sort. A sent one starts
- * none, and is not kept when it joins none. Says what those that started a thread answer, which saras does not hold. Four statements,
- * whatever the number of emails.
+ * none, and is not kept when it joins none. A thread that starts is given what the rules of the organisation say of the email that
+ * starts it (decision 0071). Says what those that started a thread answer, which saras does not hold. Five statements, whatever the
+ * number of emails.
  */
 export async function keepArrived(db: Sql, mailboxId: number, folder: string, arrived: IncomingEmail[], sent = false): Promise<Answered> {
   if (!arrived.length) return NOTHING_ANSWERED;
   const emails = oldestFirst(arrived);
   const placed: Placed[] = placedIn(emails, await threadsSought(db, mailboxId, emails));
-  const started = sent ? new Map<string, number>() : await threadsStarted(db, mailboxId, placed.flatMap((p) => (p.key === undefined ? [] : [p.key])));
+  // The lines of the senders are read where a thread starts, and not for a batch that starts none.
+  const starts = !sent && placed.some((p) => p.key !== undefined);
+  const started = starts ? await threadsStarted(db, mailboxId, startingBy(emails, placed, mailboxId, await linesHoldingFor(db, mailboxId))) : new Map<string, number>();
   const threadOf = (p: Placed): number | undefined => p.id ?? started.get(p.key);
   const rows = emails.flatMap((email, i) => (threadOf(placed[i]!) === undefined ? [] : [rowOf(email, threadOf(placed[i]!)!)]));
   if (rows.length) {
