@@ -14,15 +14,15 @@ import { HOST_WAIT_MAX_MS, HOST_WAIT_MS, saysStop, waitUntil } from '../../src/t
 const NOW = Date.parse('2026-12-10T12:00:00Z');
 const ago = (ms: number): Date => new Date(NOW - ms);
 
-test('the reading backward of a folder starts again after a day, after an hour where its mark is not proven, when a member asks, when only what is unread is fetched, and when what is wanted of what was sent may have changed', () => {
-  const quiet = { asked: false, always: false, wanted: false, proven: true, now: NOW };
+test('the reading backward of a folder starts again after a day, after an hour where its mark is not proven, when a member has it read from its top, when only what is unread is fetched, and when what is wanted of what was sent may have changed', () => {
+  const quiet = { top: false, always: false, wanted: false, proven: true, now: NOW };
   const cases: [string, Date, Partial<typeof quiet>, boolean][] = [
     ['read from its top an hour ago', ago(3_600_000), {}, false],
     ['just under an hour ago, its mark not proven', ago(UNPROVEN_EVERY_MS - 1), { proven: false }, false],
     ['an hour ago, its mark not proven', ago(UNPROVEN_EVERY_MS), { proven: false }, true],
     ['just under a day ago', ago(WHOLE_EVERY_MS - 1), {}, false],
     ['a day ago', ago(WHOLE_EVERY_MS), {}, true],
-    ['a member asks', ago(1), { asked: true }, true],
+    ['a member has it read from its top', ago(1), { top: true }, true],
     ['only what is unread is fetched', ago(1), { always: true }, true],
     ['what is wanted may have changed', ago(1), { wanted: true }, true],
   ];

@@ -6,6 +6,7 @@ import { connectMailboxByHostSignIn } from '../../domain/mailboxes/connect-mailb
 import { connectMailboxByServers } from '../../domain/mailboxes/connect-mailbox-by-servers.ts';
 import { changeMailboxServers } from '../../domain/mailboxes/change-mailbox-servers.ts';
 import { disconnectMailbox } from '../../domain/mailboxes/disconnect-mailbox.ts';
+import { fetchMailboxFromTheTop } from '../../domain/mailboxes/fetch-mailbox-from-the-top.ts';
 import { fetchMailboxNow } from '../../domain/mailboxes/fetch-mailbox-now.ts';
 import { nameMailbox } from '../../domain/mailboxes/name-mailbox.ts';
 import { listMailFolders } from '../../domain/mailboxes/list-mail-folders.ts';
@@ -63,6 +64,7 @@ const disconnect: Handle = async ({ world }, req, res) => {
 };
 
 const fetchNow: Handle = async ({ world }, req, res) => void res.json(await run(world, fetchMailboxNow, actorOf(req), req.params.id));
+const fetchFromTheTop: Handle = async ({ world }, req, res) => void res.json(await run(world, fetchMailboxFromTheTop, actorOf(req), req.params.id));
 
 const signInAtHost: Handle = async ({ world }, req, res) =>
   res.redirect(await run(world, beginHostSignIn, actorOf(req), req.user.sid, String(req.params.kind), req.query.shared === '1', req.query.renew));
@@ -94,6 +96,7 @@ export const MAILBOXES: Route[] = [
   { method: 'put', path: '/mailboxes/:id/shared', handle: share },
   { method: 'delete', path: '/mailboxes/:id', handle: disconnect },
   { method: 'post', path: '/mailboxes/:id/fetch', handle: fetchNow },
+  { method: 'post', path: '/mailboxes/:id/fetch-from-the-top', handle: fetchFromTheTop },
   { method: 'get', path: '/oauth/:kind/start', handle: signInAtHost },
   { method: 'get', path: '/oauth/:kind/callback', handle: backFromHost },
 ];

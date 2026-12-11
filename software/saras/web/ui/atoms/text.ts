@@ -21,7 +21,8 @@ export const Link = (label: string, href: string): HTMLAnchorElement => (/^https
 
 export const Heading = (level: 1 | 2 | 3, ...children: Child[]): HTMLHeadingElement => h(`h${level}`, {}, children);
 
-export const List = (items: Child[]): HTMLUListElement => h('ul', {}, items.map((item) => h('li', {}, item)));
+/** A list of points; muted where it goes on a muted paragraph. */
+export const List = (items: Child[], { muted = false }: { muted?: boolean } = {}): HTMLUListElement => h('ul', { class: muted ? 'text--muted' : null }, items.map((item) => h('li', {}, item)));
 
 /** Preformatted plain text that wraps: mail bodies, drafts. */
 export const Prose = (text: string): HTMLPreElement => h('pre', { class: 'prose' }, text);

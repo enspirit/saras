@@ -2,6 +2,8 @@
 
 > **Amends [0042](0042-a-sent-reply-is-an-email-of-its-thread.md)**: of the Sent folder, a fetch no longer reads the headers of everything sent since the days the mailbox looks back. It reads Sent as it reads the watched folder, and looks back only when what is wanted of it may have changed.
 
+> **Amended by [0065](0065-a-member-who-asks-reads-no-more-than-the-clock.md)**: a member who has the mailbox fetched no longer starts the reading backward again from the top; who manages it asks for that by name.
+
 > **Accepted by the product owner**, and built. What is not done yet is said under *What is left*. How a fetch runs with this decision, step by step, with its diagrams: [fetching a mailbox](../6-fetching.md).
 
 ## Context

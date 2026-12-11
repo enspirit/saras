@@ -20,8 +20,8 @@ export interface Fetching {
   db: Units;
   reader: Reader;
   account: AccountRow;
-  /** A member asked for it. */
-  asked: boolean;
+  /** A member has its folders read from their top. */
+  top: boolean;
   since: Date;
   budget: number;
 }
@@ -124,7 +124,7 @@ async function forward(f: Fetching, folder: string, window: Window, r: Reading &
 
 /** Whether the reading backward starts again from the top, and the folder as it is known then. */
 async function again(f: Fetching, folder: string, as: As, r: Reading & { known: FolderKnown }): Promise<void> {
-  if (!startsAgain(r.known, { asked: f.asked, always: everyFetch(f, as), wanted: Boolean(as.wanted), proven: f.reader.proven, now: Date.now() })) return;
+  if (!startsAgain(r.known, { top: f.top, always: everyFetch(f, as), wanted: Boolean(as.wanted), proven: f.reader.proven, now: Date.now() })) return;
   r.known = await fromTheTop(f.reader, folder, r.known);
   r.restarted = !everyFetch(f, as);
 }

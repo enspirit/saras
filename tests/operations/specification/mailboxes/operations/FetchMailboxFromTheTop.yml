@@ -1,0 +1,67 @@
+name: FetchMailboxFromTheTop
+agent: Member
+entry: POST /api/mailboxes/:id/fetch-from-the-top
+description: >-
+  The one who manages a mailbox has saras read its folders again from their
+  top, the days chosen for the mailbox, whatever saras knows of them already,
+  and waits for it: what a mark cannot see is brought now, which the software
+  brings on its own within the day. An email moved late into the folder
+  watched, with its old date; a reply the mailbox sent that joined no thread
+  when its mark passed it; a message its host did not hand over. For the rest
+  it is a fetch as a member asks for one (FetchMailboxNow), and no email kept
+  is fetched twice (decision 0065).
+input: MailboxNamed
+output: FetchResult
+
+DomPre:
+  - (x) the mailbox watches a folder: "!seesMailbox(input.id) || mailbox(input.id).folder != null"
+DomPost:
+  - (+) the folder watched is read from its top, and says so: >-
+      let known = db.folder_mark(input.id, mailbox(input.id).folder), was = old.db.folder_mark(input.id, mailbox(input.id).folder)
+      in output.error != null
+        || (known != null && (was == null || known.whole_at != was.whole_at) && (known.behind != null) == (output.toCome > 0))
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester may use the mailbox
+  - (x) the requester manages the mailbox
+ReqPost:
+  - (x) what it did not keep of the folder is kept, and nothing else: count(emails) == count(old.emails) + output.fetched
+  - (+) no other email is kept, for anybody: count(db.emails) == count(old.db.emails) + output.fetched
+  - (x) an email already kept is left as it is: all(old.emails, was ~> email(was.id) == was)
+  - (x) no thread moves: all(old.emails, was ~> email(was.id).status == was.status) && (output.fetched > 0 || threadBoxes == old.threadBoxes)
+  - ( ) the folder the mailbox keeps what it sent in is read from its top too
+  - ( ) no further back than the days chosen for the mailbox, no more at a time than the number the server is set up for, and what is left comes on its own, as FetchMailbox says
+  - ( ) a fetch of the mailbox under way is waited for, and not shared - what it leaves is read from the top all the same
+  - ( ) the minute saras leaves between two fetches of a mailbox does not hold it - a host that said stop does, and the member is told until when, the host not being asked
+  - (x) how many that leaves for later fetches is told: output.toCome >= 0
+  - (x) what went wrong, fetching or preparing, is told and kept as the mailbox's last error: >-
+      mailbox(input.id).lastError == output.error
+  - (x) when it was fetched is kept: >-
+      mailbox(input.id).lastSyncAt != null
+      && mailbox(input.id).lastSyncAt != old.mailbox(input.id).lastSyncAt
+  - (+) nothing kept of any other mailbox changes: >-
+      without(db.mailboxes, input.id) == without(old.db.mailboxes, input.id)
+examples:
+  - when: an administrator has the shared mailbox read from the top, and nothing arrived since
+    given: test/base, as admin
+    input: { id: 1001 }
+    then: 200
+    and:
+      - nothing is brought in: output.fetched == 0 && output.toCome == 0 && output.error == null
+      - what was kept is as it was: emails == old.emails
+      - (+) nothing kept of an email changes, for anybody, nor the record of a reply: >-
+          db.emails == old.db.emails && db.replies == old.db.replies
+
+  - when: an administrator has a mailbox that was never fetched read from the top
+    given: test/unfetched, as admin
+    input: { id: 1001 }
+    then: 200
+    and:
+      - the twenty emails of the stack's inbox are brought in: output.fetched == 20 && output.toCome == 0 && output.error == null
+
+counterexamples:
+  - when: no mailbox has this number
+    for: the requester may use the mailbox
+    given: test/base, as admin
+    input: { id: 4242 }
+    then: 404 mailboxes.notFound

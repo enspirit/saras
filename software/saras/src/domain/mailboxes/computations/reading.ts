@@ -17,10 +17,13 @@ export const PAUSE_MS = 60_000;
 /** How many lists of what is behind a fetch asks for at most: a window too large for them is listed over several fetches. */
 export const PAGES = 4;
 
-/** Why the reading backward of a folder may start again from its top, besides the day that passed. */
+/** Who has a mailbox fetched: the software; a member, whom the minute saras leaves between two fetches does not hold; or a member who has its folders read from their top (decision 0065). */
+export type By = 'software' | 'member' | 'top';
+
+/** Why the reading backward of a folder may start again from its top, besides the day that passed: never because a member has the mailbox fetched (decision 0065). */
 export interface Again {
-  /** A member asked for the fetch. */
-  asked: boolean;
+  /** A member has the folders of the mailbox read from their top: FetchMailboxFromTheTop. */
+  top: boolean;
   /** The folder is the one watched, of a mailbox that fetches only what is unread: its host filters, at every fetch. */
   always: boolean;
   /** The folder is the one of what was sent, and what is wanted of it may have changed. */
@@ -31,8 +34,8 @@ export interface Again {
 }
 
 /** Whether the reading backward of a folder starts again from its top. */
-export const startsAgain = (known: Pick<FolderKnown, 'wholeAt'>, { asked, always, wanted, proven, now }: Again): boolean =>
-  asked || always || wanted || now - known.wholeAt.getTime() >= (proven ? WHOLE_EVERY_MS : UNPROVEN_EVERY_MS);
+export const startsAgain = (known: Pick<FolderKnown, 'wholeAt'>, { top, always, wanted, proven, now }: Again): boolean =>
+  top || always || wanted || now - known.wholeAt.getTime() >= (proven ? WHOLE_EVERY_MS : UNPROVEN_EVERY_MS);
 
 /** Of what a host listed, what is to be read: what is not kept, in its order, as many as the fetch may still bring; and how many that leaves. */
 export function toRead(listed: string[], kept: Set<string>, budget: number): { ids: string[]; left: number } {

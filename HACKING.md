@@ -119,7 +119,7 @@ No stack talks to Google or Microsoft: that their lists filter and order as docu
 1. **Connected thirty days back**, a mailbox that holds more than a hundred emails of those days: the fifty most recent are shown at once, the rest within minutes, fifty a minute, and the count of the mailbox ends at what the host shows.
 2. **An arrival**: an email sent to it is brought by the next fetch, once.
 3. **A member writes first** from a mail client, and is answered: the answer arrives, and what the member wrote joins its thread at that fetch. A log line `what was sent could not be asked for by what it answers` says that the host did not answer the question, and that the folder was read from its top instead.
-4. **An email moved late into the watched folder**, received days ago: it is brought within the hour, and at once when a member presses Fetch.
+4. **An email moved late into the watched folder**, received days ago: it is brought within the hour, and at once when who manages the mailbox presses *Fetch everything again* on its page: a member who presses Fetch reads no more than the clock ([decision 0065](doc/decisions/0065-a-member-who-asks-reads-no-more-than-the-clock.md)).
 5. **An email marked unread again**, in a mailbox that fetches only what is unread: brought by the next fetch.
 6. **A burst**: more than fifty emails at once, by a rule or a move. They come oldest first, fifty a minute, none twice.
 
