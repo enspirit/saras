@@ -22,8 +22,8 @@ and shows each trace as a tree with a timing waterfall.
 ```sh
 emb up                                                      # starts it with the development stack
 node world/jaeger/sequence.ts --since 10m                   # every exchange of the last ten minutes, as a Mermaid chart
-node world/jaeger/sequence.ts --since 1h --level operations # what members and the clock asked of the server, on the arrows
-node world/jaeger/sequence.ts --since 1h --drop probe,job,state,service:llm
+node world/jaeger/sequence.ts --since 1h --level systemic   # only the verbs: who asks whom to do what
+node world/jaeger/sequence.ts --since 1h --drop probe,job,accidental  # without the health check, the clock's jobs and bookkeeping
 node world/jaeger/sequence.ts --recent                      # the latest traces, to pick one
 node world/jaeger/sequence.ts <traceId>                     # one trace
 node world/jaeger/traces.ts --since 10m --drop probe,job    # the same traces as JSON
@@ -35,7 +35,10 @@ on the database) and `service:<name>` (a component, as its service is named). A 
 
 The chart draws each exchange in order: a member's request (`Member`), the clock's job (`Clock`), the server (`saras`), its storage
 (`Storage`, the statements it ran), and each component it called (`LLM`, `Google`, `Microsoft`, `IMAP`), in that natural order from left to
-right. `--level operations` draws each request or job as one arrow labelled with the operations it ran, and leaves the calls under them out. Its reply gives the answer, the operations' outcome (a refusal by its code) and the time it took.
+right. Two levels. `detail` (the default) draws every exchange, with its results, timings and the rows of each statement. `systemic`
+draws only the verbs: `Member->>saras: MoveEmail`, `saras->>Storage: Write(emails)`, `saras->>LLM: chat`. A reply is drawn only when it
+matters, a refusal or a failure, as `refused <code>`. A component is never asked by a reply, and the calls of the protocols (IMAP, HTTP)
+are not drawn at systemic level.
 
 Jaeger draws the tree of one trace and its timings; these tools draw the exchanges of many, and give them as JSON when a reviewer wants the
 attributes themselves.

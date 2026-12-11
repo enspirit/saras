@@ -17,12 +17,19 @@ const ACCIDENTAL_TABLES = ['scheduled_tasks', 'schema_migrations'];
 const ACCIDENTAL_COLUMNS = ['provider_id', 'message_id', 'key'];
 
 /** Words that follow FROM, INTO, UPDATE or JOIN and name no table. */
-const NOT_TABLES = new Set(['unnest', 'jsonb_to_recordset', 'values', 'lateral', 'select', 'only']);
+const NOT_TABLES = new Set(['unnest', 'jsonb_to_recordset', 'values', 'lateral', 'select', 'only', 'set']);
 
 const CHANGES = /\b(insert\s+into|update\s+\w+\s+set|delete\s+from|create|alter|drop|truncate)\b/i;
 
+/** What a statement asks of the state, as a verb of the chart: read, write (insert), set (update), delete. */
+export type Op = 'read' | 'write' | 'set' | 'delete';
+
+export const opOf = (sql: string): Op =>
+  /\binsert\s+into\b/i.test(sql) ? 'write' : /\bupdate\s+\w+\s+set\b/i.test(sql) ? 'set' : /\bdelete\s+from\b/i.test(sql) ? 'delete' : 'read';
+
 export interface Access {
   verb: 'read' | 'changed';
+  op: Op;
   kind: 'essential' | 'accidental';
   tables: string[];
   columns: string[];
@@ -30,7 +37,7 @@ export interface Access {
 
 /** The tables a statement names, in the order they are named, each once. */
 export function tablesOf(sql: string): string[] {
-  const named = [...sql.matchAll(/\b(?:from|into|update|join)\s+([a-z_]+)(?!\s*\()/gi)].map((match) => match[1]!.toLowerCase());
+  const named = [...sql.matchAll(/\b(?:from|into|update|join)\s+([a-z_]+)\b(?!\()/gi)].map((match) => match[1]!.toLowerCase());
   return [...new Set(named.filter((name) => !NOT_TABLES.has(name)))];
 }
 
@@ -41,5 +48,5 @@ export function accessOf(sql: string): Access {
   const tables = tablesOf(sql);
   const columns = [...new Set([...tables.flatMap((table) => ESSENTIAL[table] ?? []), ...ACCIDENTAL_COLUMNS].filter((column) => wordIn(sql, column)))];
   const accidental = tables.some((table) => ACCIDENTAL_TABLES.includes(table)) || ACCIDENTAL_COLUMNS.some((column) => columns.includes(column));
-  return { verb: CHANGES.test(sql) ? 'changed' : 'read', kind: accidental ? 'accidental' : 'essential', tables, columns };
+  return { verb: CHANGES.test(sql) ? 'changed' : 'read', op: opOf(sql), kind: accidental ? 'accidental' : 'essential', tables, columns };
 }

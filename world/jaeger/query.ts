@@ -1,7 +1,8 @@
 // The traces of the stack, from Jaeger, and the filters every tool here applies to them (decision 0062): what is left out of a trace,
 // by what started it. Shared by sequence.ts (the chart) and traces.ts (the JSON), so that both show the same exchanges.
 //
-// `drop` names what is left out: `probe` (the health check), `job` (the clock's jobs), `state` (the statements of the database) and
+// `drop` names what is left out: `probe` (the health check), `job` (the clock's jobs), `state` (the statements of the database),
+// `accidental` (the statements on the server's own bookkeeping: its clock, its migrations, how a host names what it holds) and
 // `service:<name>` (a component, as its service is named: `service:llm`, `service:mail-host:google`).
 
 export const BASE = process.env.JAEGER_URL ?? 'http://localhost:7260';
@@ -26,7 +27,7 @@ export function keptSpans(trace: Trace, drop: Set<string>): Span[] {
     (root.operationName === 'api' && Boolean(tagsOf(root).probe) && drop.has('probe')) || (root.operationName === 'job' && drop.has('job'));
   return trace.spans.filter((span) => {
     if (droppedRoot(rootOf(trace, span))) return false;
-    if (span.operationName === 'state' && drop.has('state')) return false;
+    if (span.operationName === 'state' && (drop.has('state') || (drop.has('accidental') && tagsOf(span).kind === 'accidental'))) return false;
     const component = String(tagsOf(span).service ?? '');
     return !(span.operationName === 'service' && drop.has(`service:${component}`));
   });

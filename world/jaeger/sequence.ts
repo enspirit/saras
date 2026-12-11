@@ -3,7 +3,7 @@
 //
 //   node world/jaeger/sequence.ts --since 10m                    the exchanges of the last ten minutes
 //   node world/jaeger/sequence.ts --since 2026-12-11T13:00Z      since that instant
-//   node world/jaeger/sequence.ts --since 1h --level operations  the members' operations, not the calls under them
+//   node world/jaeger/sequence.ts --since 1h --level systemic    the verbs alone: who asks whom to do what
 //   node world/jaeger/sequence.ts --since 1h --drop probe,job,state,service:llm
 //   node world/jaeger/sequence.ts <traceId>                      one trace; --recent lists the latest ones
 //
@@ -11,8 +11,8 @@
 import { dropOf, instantOf, keptSpans, parentOf, serviceOf, tagsOf, tracesSince, traceById, BASE, fetchJson } from './query.ts';
 import type { Span, Trace } from './query.ts';
 
-/** What the chart draws: `detail` is every exchange, `operations` what members and the clock asked of the server. */
-export type Level = 'detail' | 'operations';
+/** What the chart draws: `detail` is every exchange, with its results and timings; `systemic` is the verbs alone, a component asking another. */
+export type Level = 'detail' | 'systemic';
 
 /** A component of the stack, as the chart names it. */
 const componentOf = (service: string): { id: string; label: string } => {
@@ -48,9 +48,20 @@ function outcomeText(status: unknown, ran: { outcome: string; code?: string }[],
   return `${status ?? ''} ${outcome} ${Math.round(span.duration / 1000)} ms`.trim();
 }
 
-/** The events of a trace, each at the time it happened, for the level asked. */
+/** The verb of a statement on the state, as the chart writes it: `Read(accounts)`, `Set(folder_marks.mark, behind)`. */
+const verbOfStatement = (tags: Record<string, unknown>): string => {
+  const op = String(tags.op ?? (tags.verb === 'read' ? 'read' : 'write'));
+  const name = op.charAt(0).toUpperCase() + op.slice(1);
+  const tables = String(tags.tables ?? '');
+  const columns = String(tags.columns ?? '');
+  const target = columns && tables ? `${tables}.${columns}` : tables;
+  return target ? `${name}(${target})` : name;
+};
+
+/** The events of a trace, each at the time it happened, for the level asked. At `systemic`, only the verbs, and a reply only when it matters. */
 function eventsOf(trace: Trace, drop: Set<string>, level: Level): Event[] {
   const kept = keptSpans(trace, drop);
+  const systemic = level === 'systemic';
   const answerOf = (span: Span): string => {
     const child = trace.spans.find((other) => parentOf(other) === span.spanID && serviceOf(trace, other) !== 'saras');
     const tags = child ? tagsOf(child) : tagsOf(span);
@@ -63,26 +74,31 @@ function eventsOf(trace: Trace, drop: Set<string>, level: Level): Event[] {
     const start = span.startTime;
     const end = span.startTime + span.duration;
     const participants = new Map<string, string>([['saras', 'saras']]);
-    const asked = (who: string, label: string, text: string, reply: string): void => {
-      participants.set(who, label);
-      events.push({ at: start, text: `${label === 'saras' ? 'Member' : who}->>saras: ${text}`, participants }, { at: end, text: `saras-->>${who}: ${reply}`, participants });
-    };
     if (span.operationName === 'api' || span.operationName === 'job') {
-      const ran = level === 'operations' ? operationsUnder(kept, span) : [];
+      const ran = operationsUnder(kept, span);
       const who = span.operationName === 'api' ? 'Member' : 'Clock';
       participants.set(who, who);
       const asking = ran.length ? ran.map((operation) => operation.name).join(', ') : span.operationName === 'api' ? `${tags.method ?? ''} ${tags.route ?? ''}` : `job ${tags.job ?? ''}`;
-      const answer = level === 'operations' ? outcomeText(tags.status, ran, span) : String(tags.status ?? tags.outcome ?? '');
-      events.push({ at: start, text: `${who}->>saras: ${asking}`, participants }, { at: end, text: `saras-->>${who}: ${answer}`, participants });
-    } else if (level === 'detail' && span.operationName === 'operation') {
+      events.push({ at: start, text: `${who}->>saras: ${asking}`, participants });
+      const refused = ran.find((operation) => operation.outcome !== 'ok');
+      if (systemic) {
+        if (refused) events.push({ at: end, text: `saras-->>${who}: ${refused.outcome === 'refused' ? `refused ${refused.code ?? ''}` : refused.outcome}`, participants });
+      } else {
+        events.push({ at: end, text: `saras-->>${who}: ${outcomeText(tags.status, ran, span)}`, participants });
+      }
+    } else if (!systemic && span.operationName === 'operation') {
       events.push({ at: start, text: `Note over saras: ${tags.operation ?? ''} (${tags.trigger ?? ''})`, participants });
-    } else if (level === 'detail' && span.operationName === 'service') {
+    } else if (span.operationName === 'service') {
       const { id, label } = componentOf(String(tags.service ?? ''));
-      asked(id, label, String(tags.call ?? ''), answerOf(span));
-    } else if (level === 'detail' && span.operationName === 'state') {
+      participants.set(id, label);
+      events.push({ at: start, text: `saras->>${id}: ${tags.call ?? ''}${systemic ? '()' : ''}`, participants });
+      if (!systemic) events.push({ at: end, text: `${id}-->>saras: ${answerOf(span)}`, participants });
+      else if (tags.outcome === 'failed') events.push({ at: end, text: `${id}-->>saras: failed`, participants });
+    } else if (span.operationName === 'state') {
       participants.set('Storage', 'Storage');
       const rows = Number(tags.rows ?? 0);
-      events.push({ at: start, text: `saras->>Storage: ${tags.verb ?? ''} ${tags.tables ?? ''}`, participants }, { at: end, text: `Storage-->>saras: ${rows} ${rows === 1 ? 'row' : 'rows'}`, participants });
+      events.push({ at: start, text: `saras->>Storage: ${systemic ? verbOfStatement(tags) : `${tags.verb ?? ''} ${tags.tables ?? ''}`}`, participants });
+      if (!systemic) events.push({ at: end, text: `Storage-->>saras: ${rows} ${rows === 1 ? 'row' : 'rows'}`, participants });
     }
   }
   return events;
