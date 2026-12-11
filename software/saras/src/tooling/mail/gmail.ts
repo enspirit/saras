@@ -4,7 +4,8 @@ import type { OutgoingReply } from '../../domain/model/reply.ts';
 import { failure } from '../errors.ts';
 import type { Fetch } from '../fetch.ts';
 import { readerOf } from './gmail/reader.ts';
-import { buildRawReply } from './mime.ts';
+import type { OutgoingNewEmail } from '../../domain/model/new-email.ts';
+import { buildRawNewEmail, buildRawReply } from './mime.ts';
 import { HostSaysWait, saysStop, waitUntil } from './wait.ts';
 
 const API = 'https://gmail.googleapis.com/gmail/v1/users/me';
@@ -51,6 +52,13 @@ async function send(api: Api, account: Sender, reply: OutgoingReply): Promise<Se
   return { messageId: reply.messageId, providerId: sent?.id || undefined };
 }
 
+/** An email that answers none: Gmail puts it in a thread of its own, and says which. */
+async function begin(api: Api, account: Sender, email: OutgoingNewEmail): Promise<SentAs> {
+  const raw = await buildRawNewEmail({ account, ...email }, { namingBcc: true });
+  const sent = await api<{ id?: string; threadId?: string }>('/messages/send', { method: 'POST', body: JSON.stringify({ raw: raw.toString('base64url') }) });
+  return { messageId: email.messageId, providerId: sent?.id || undefined, threadId: sent?.threadId || undefined };
+}
+
 export function createGmailProvider(account: Sender, access: HostAccess): MailProvider {
   const api = apiWith(access);
   return {
@@ -58,5 +66,6 @@ export function createGmailProvider(account: Sender, access: HostAccess): MailPr
     listFolders: () => listFolders(api),
     reading: (fn) => fn(readerOf(api, access)),
     send: (reply) => send(api, account, reply),
+    begin: (email) => begin(api, account, email),
   };
 }

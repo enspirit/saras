@@ -97,6 +97,16 @@
     "mayHaveLeft": "Le serveur s’est arrêté pendant l’envoi de cette réponse : elle est peut-être partie. Vérifiez les messages envoyés de la boîte avant de l’envoyer à nouveau.",
     "notDelivered": "La boîte mail n’a pas envoyé cette réponse."
   },
+  "newEmail": {
+    "empty": "Rien n’est encore écrit dans cet email.",
+    "noSubject": "Un nouvel email a besoin d’un objet.",
+    "leaving": "Votre nouvel email est en cours d’envoi : annulez l’envoi d’abord, ou attendez qu’il soit parti.",
+    "notLeaving": "Aucun nouvel email n’est en cours d’envoi : il est déjà parti, ou l’envoi a été annulé.",
+    "left": "Trop tard : cet email est en train de partir.",
+    "notFound": "Aucun nouvel email ne porte ce numéro.",
+    "notDelivered": "La boîte mail n’a pas envoyé cet email.",
+    "mayHaveLeft": "Le serveur s’est arrêté pendant l’envoi de cet email : il est peut-être parti. Vérifiez les messages envoyés de la boîte avant de l’envoyer à nouveau."
+  },
   "llm": {
     "noKey": "Aucune clé OpenRouter configurée. Ajoutez-la dans Réglages.",
     "unreachable": "OpenRouter injoignable ({detail}).",

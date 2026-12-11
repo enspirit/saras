@@ -1,0 +1,33 @@
+# Composing: an email that answers none, which begins a thread once it left.
+
+# A new email as a member hands it over: the mailbox it leaves from, its subject,
+# what they wrote, to whom, in copy and in blind copy, and the step its thread
+# begins in, the first of the workflow when none is said.
+NewEmailGiven = { mailboxId: Int, subject :? String, html :? String, to :? [String], cc :? [String], bcc :? [String], step :? String }
+
+# The new email a member is writing, as they alone are told it: a draft, or leaving.
+NewEmail = {
+  mailboxId: Int,
+  subject: String,
+  html: String,
+  to: [String],
+  cc: [String],
+  bcc: [String],
+  step: String,
+  mode: String,
+  savedAt: String,
+  leavesAt: String|Null,
+  notSent: String|Null
+}
+
+# What a member is told when they ask for the new email they write: none when they write none.
+NewEmailTold = { newEmail: NewEmail|Null }
+
+# What sending a new email tells back: it is leaving, and when it leaves.
+NewEmailLeaving = { ok: Bool, leavesAt: String }
+
+# What having a new email leave now tells back: the email it is, the first of the thread it began, and that thread.
+NewEmailLeft = { ok: Bool, emailId: Int, threadId: Int }
+
+# A new email, named by its number: what the software delivers one by.
+NewEmailNamed = { id: Int }

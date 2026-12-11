@@ -9,6 +9,8 @@
 }
 .shell__brand { padding: 0 var(--space-3); }
 .shell__group { display: grid; gap: 2px; }
+/* What begins something new stands apart, above the process. */
+.shell__compose { margin-bottom: var(--space-2); }
 /* The process and what sets it up are one entry: the cog is inside it, on the ground the entry has when it is the page shown or
    under the pointer, and the entry itself has none of its own. Its name takes the room, and gives way. */
 .shell__process { display: flex; align-items: center; min-width: 0; border-radius: var(--radius-sm); }

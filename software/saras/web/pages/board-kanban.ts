@@ -102,6 +102,7 @@ function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnSc
       title: label, count, empty: t('boards.columnEmpty'), more,
       cards: emails.slice(0, shown).map((e) => cardOf(e, box, screen)),
       drop: dropOn(box, screen),
+      action: Button(t('newEmail.beginHere', { step: label }), { variant: 'ghost', size: 'small', icon: 'pen-line', iconOnly: true, onClick: () => void (location.hash = `#/new-email?step=${box}`) }),
     });
   };
   let built = column(SHOWN_AT_FIRST);

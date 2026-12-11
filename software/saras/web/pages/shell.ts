@@ -77,6 +77,7 @@ export function shell(content: Child): void {
   showScreen(
     AppShell({
       brand: session.brand,
+      compose: item('new-email', t('nav.newEmail'), 'pen-line'),
       // The process says how many threads no step holds: its steps do, each for itself. Its entry has a name of its own, which may be
       // shorter than its title: the menu has less room than the head of the kanban, and a cog beside the entry.
       process: { entry: { ...entryOf(boardOfEveryStep()), label: t('nav.processEntry'), count: undefined }, steps: boardsOfWorkflow().map(entryOf), settings: workflowChoice() },

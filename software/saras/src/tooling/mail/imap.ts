@@ -4,7 +4,7 @@ import { attachment } from './imap/attachments.ts';
 import { smtpVerified, withFolder } from './imap/connection.ts';
 import { listFolders } from './imap/folders.ts';
 import { reading } from './imap/reader.ts';
-import { send } from './imap/replies.ts';
+import { begin, send } from './imap/replies.ts';
 
 /** Both servers let us in. */
 async function verify(cfg: ImapCredentials): Promise<void> {
@@ -17,5 +17,6 @@ export const createImapProvider = (account: Sender, cfg: ImapCredentials): MailP
   listFolders: () => listFolders(cfg),
   reading: (fn) => reading(cfg, fn),
   send: (reply) => send(account, cfg, reply),
+  begin: (email) => begin(account, cfg, email),
   attachment: (email, index) => attachment(cfg, email, index),
 });

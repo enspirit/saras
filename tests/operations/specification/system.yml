@@ -31,6 +31,10 @@ description: |
     What they write is
     [kept as a draft](#op-SaveReplyAsDraft) meanwhile, which waits in saras to be finished and sent,
     or to be [discarded](#op-DiscardDraft).
+  - **Writing first**: a member [sends an email that answers none](#op-SendNewEmail), from a
+    mailbox they may use, [kept as their draft](#op-SaveNewEmailAsDraft) while they write it. It
+    leaves as a reply does, [taken back](#op-UndoSendNewEmail) or [hurried](#op-SendNewEmailNow)
+    meanwhile, and begins a thread once it left, to sort unless its writer said another step.
   - **The software's own jobs**: the software, an agent like the others, runs on the server's
     clock, or when it is asked with its token: it [expires sessions](#op-ExpireSessions),
     [erases what is past retention](#op-ErasePastRetention),
@@ -38,7 +42,8 @@ description: |
     [fetches a mailbox that is left to be fetched](#op-FetchMailbox),
     [fetches again the mailboxes of which something is left behind](#op-FetchWhatIsLeft),
     [hands over a reply whose time is up](#op-DeliverReply), and
-    [every reply that is due](#op-DeliverDueReplies): an operation that leaves
+    [every reply that is due](#op-DeliverDueReplies), and the same of
+    [a new email](#op-DeliverNewEmail) and of [every one that is due](#op-DeliverDueNewEmails): an operation that leaves
     work to be done says so in the state it leaves, and that state is what triggers the software.
     Its jobs run on one server at a time, however many share the database.
 
@@ -83,6 +88,9 @@ description: |
     answer: sent from the mailbox, kept as a draft, or leaving for the few seconds a member may
     still take it back; one at most by email that is not sent, to whom, by whom, whether the
     proposal was edited and why.
+  - **New emails**, those that answer none, while they are written: one at most per member, a
+    draft of theirs alone or leaving; from which mailbox, to whom, and the step its thread begins
+    in. Once it left it is an email like any other, and nothing else is kept of it.
   - **Prompts**, ways of replying; **attributes**, what the organisation wants to know of each
     email, and the value a member gave each email for each; **boards**,
     named views of emails, personal or shared, in the order each member gives them.
@@ -143,6 +151,12 @@ modules:
     description: >-
       Replying: the help asked of the AI, and a reply sent from the mailbox,
       taken back before it left, or kept in saras as a draft.
+
+  - name: composing
+    description: >-
+      Composing: an email that answers none, written from a mailbox, kept as
+      its writer's draft, sent and taken back as a reply is, which begins a
+      thread once it left.
 
   - name: settings
     description: >-
