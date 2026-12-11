@@ -27,6 +27,7 @@ import { shell } from './shell.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { ThreadCard, cardLeaving } from '../ui/molecules/thread-card.ts';
 import { KanbanColumn, KanbanView, panelClosed } from '../ui/organisms/kanban.ts';
+import { run } from '../operation.ts';
 
 /** How many cards a column shows before the way to show more. */
 const SHOWN_AT_FIRST = 20;
@@ -73,7 +74,7 @@ async function movedOn(screen: OnScreen, threadId: number, kanban?: HTMLElement)
 /** Puts the thread where it was dropped, named by the latest email it received, then shows the board again as it now is. */
 async function move(thread: ThreadSummary, to: Box): Promise<void> {
   try {
-    await markEmail(thread.emailId, to);
+    await run(markEmail, thread.emailId, to);
   } catch (e) {
     toast(messageOf(e), true);
   }

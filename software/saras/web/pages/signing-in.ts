@@ -12,6 +12,7 @@ import { Button } from '../ui/atoms/button.ts';
 import { Input } from '../ui/atoms/input.ts';
 import type { Child } from '../ui/dom.ts';
 import { Field } from '../ui/molecules/field.ts';
+import { run } from '../operation.ts';
 
 interface SignInFields {
   email: HTMLInputElement;
@@ -32,7 +33,7 @@ function signInForm(signup: boolean, { email, password, organization, name }: Si
   const submit = Button(signup ? t('auth.createAccount') : t('auth.signIn'), { variant: 'primary', size: 'large', type: 'submit', block: true });
   return SubmitForm(submit, '…', async () => {
     const details = { email: email.value, password: password.input.value, organization: organization.value, name: name.value, language: language() };
-    const admitted = await (signup ? createOrganization(details) : signIn(details));
+    const admitted = await (signup ? run(createOrganization, details) : run(signIn, details));
     if (signup) location.hash = '#/mailboxes';
     await continueSigningIn(admitted, { next: start, again: () => void signingInPage('login', email.value) });
   },

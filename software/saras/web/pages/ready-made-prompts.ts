@@ -8,12 +8,13 @@ import { Badge } from '../ui/atoms/badge.ts';
 import { Strong, Text } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
 import { Table } from '../ui/molecules/table.ts';
+import { run } from '../operation.ts';
 
 /** Ready-made prompts not yet added, each with its button. `onAdded` is called after one was. */
 export function ReadyMadePrompts(templates: ReadyMadePrompt[], onAdded?: () => void): Child {
   return Table({ columns: [t('prompts.templates')], actions: t('common.actions') }, templates.map((template) => {
     const add: HTMLButtonElement = ActionButton(t('prompts.addTemplate'), '…', async () => {
-      await addReadyMadePrompt(template);
+      await run(addReadyMadePrompt, template);
       if (onAdded) return onAdded();
       add.replaceWith(Badge(t('prompts.added'), 'ok'));
     }, { size: 'small', icon: 'plus' });

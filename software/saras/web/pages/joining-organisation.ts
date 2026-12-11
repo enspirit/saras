@@ -14,6 +14,7 @@ import { Button } from '../ui/atoms/button.ts';
 import { Input } from '../ui/atoms/input.ts';
 import { Notice } from '../ui/atoms/notice.ts';
 import { Field } from '../ui/molecules/field.ts';
+import { run } from '../operation.ts';
 
 /** What the page is told: the link, what it is for, and how to show the page of the link again. */
 interface Joining {
@@ -24,7 +25,7 @@ interface Joining {
 
 /** JoinOrganization, then the application starts in the organisation joined, the token gone from the address bar. */
 async function join({ token, invitation }: Joining): Promise<void> {
-  await joinOrganization(token);
+  await run(joinOrganization, token);
   history.replaceState(null, '', '/#/');
   toast(t('invitation.joined', { organization: invitation.organization }));
   await start();
@@ -35,7 +36,7 @@ function signInForm(joining: Joining): HTMLFormElement {
   const password = passwordField({ minLength: 1, autocomplete: 'current-password' });
   const submit = Button(t('invitation.signInToJoin'), { variant: 'primary', size: 'large', type: 'submit', block: true });
   return SubmitForm(submit, '…', async () => {
-    const admitted = await signIn({ email: joining.invitation.email, password: password.input.value, organization: '', name: '', language: language() });
+    const admitted = await run(signIn, { email: joining.invitation.email, password: password.input.value, organization: '', name: '', language: language() });
     await continueSigningIn(admitted, { next: () => join(joining), again: joining.again });
   },
     Field(t('auth.email'), Input({ type: 'email', value: joining.invitation.email, disabled: true, autocomplete: 'username' })),
@@ -48,7 +49,7 @@ function signInForm(joining: Joining): HTMLFormElement {
 const forAnother = ({ invitation, again }: Joining, signedInAs: string) => [
   Notice('warn', t('invitation.forAnother', { email: invitation.email, me: signedInAs })),
   ActionButton(t('nav.signOut'), '…', async () => {
-    await signOut();
+    await run(signOut);
     again();
   }),
 ];

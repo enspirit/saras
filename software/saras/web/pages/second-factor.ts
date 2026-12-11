@@ -13,6 +13,7 @@ import type { Child } from '../ui/dom.ts';
 import { CodeList } from '../ui/molecules/code-list.ts';
 import { Block, Field } from '../ui/molecules/field.ts';
 import { QrCode } from '../ui/molecules/qr-code.ts';
+import { run } from '../operation.ts';
 
 /** Where a sign-in goes on: `next` once in, `again` to start over with the password. */
 export interface Onwards {
@@ -40,7 +41,7 @@ function codeForm(asked: SecondFactorAsked, onwards: Onwards): { form: HTMLFormE
   const code = Input({ required: true, inputMode: 'numeric', autocomplete: 'one-time-code', placeholder: '123 456' });
   const submit = Button(t('secondFactor.confirm'), { variant: 'primary', size: 'large', type: 'submit', block: true });
   const form = SubmitForm(submit, '…', async () => {
-    const { recoveryCodes } = await giveSecondFactor(code.value);
+    const { recoveryCodes } = await run(giveSecondFactor, code.value);
     await (recoveryCodes ? recoveryCodesPage(recoveryCodes, onwards) : onwards.next());
   },
     asked.step === 'enrol' && settingUp(asked),

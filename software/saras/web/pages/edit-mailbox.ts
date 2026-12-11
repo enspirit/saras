@@ -17,13 +17,14 @@ import { Block, CheckField, Field } from '../ui/molecules/field.ts';
 import { Actions, FormRow } from '../ui/molecules/form.ts';
 import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Page } from '../ui/organisms/page.ts';
+import { run } from '../operation.ts';
 
 /** NameMailbox: the name replies show to recipients. */
 function nameCard(mailbox: Mailbox): HTMLDivElement {
   const name = Input({ value: mailbox.displayName, maxLength: 200, placeholder: mailbox.email });
   const save = Button(t('common.save'), { variant: 'primary', type: 'submit' });
   return Card({ title: t('mailboxes.nameTitle'), form: true }, SubmitForm(save, '…', async () => {
-    await nameMailbox(mailbox.id, name.value);
+    await run(nameMailbox, mailbox.id, name.value);
     toast(t('mailboxes.nameSaved'));
   }, Field(t('mailboxes.name'), name, { hint: t('mailboxes.nameHint') }), Actions(save)));
 }
@@ -71,7 +72,7 @@ function serversCard(mailbox: Mailbox, servers: MailboxServers): HTMLDivElement 
   const f = serverFields(servers);
   const save = Button(t('mailboxes.testAndSave'), { variant: 'primary', type: 'submit' });
   return Card({ title: t('mailboxes.accessTitle'), form: true }, SubmitForm(save, t('mailboxes.connecting'), async () => {
-    await changeMailboxServers(mailbox.id, written(f));
+    await run(changeMailboxServers, mailbox.id, written(f));
     toast(t('mailboxes.serversSaved'));
     goTo('#/mailboxes');
   },
@@ -98,7 +99,7 @@ const sharingCard = (mailbox: Mailbox): HTMLDivElement =>
     Block(Text({ muted: true }, t('mailboxes.shareIntro', { organization: me().organization.name }))),
     Actions(ActionButton(t('mailboxes.share'), '…', async () => {
       if (!(await confirmAction(t('mailboxes.confirmShare', { email: mailbox.email }), t('mailboxes.share'), false))) return;
-      await shareMailbox(mailbox.id);
+      await run(shareMailbox, mailbox.id);
       toast(t('mailboxes.sharedNow'));
       goTo('#/mailboxes');
     }, { icon: 'users' })));

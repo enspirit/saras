@@ -15,12 +15,13 @@ import { Field } from '../../ui/molecules/field.ts';
 import { Actions } from '../../ui/molecules/form.ts';
 import { PageHeader } from '../../ui/molecules/page-header.ts';
 import { Page } from '../../ui/organisms/page.ts';
+import { run } from '../../operation.ts';
 
 /** SetOrganizationKey, then on with the path. */
 function keyForm(key: HTMLInputElement): HTMLFormElement {
   const save = Button(t('mailboxes.keySave'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
-    await setOrganizationKey(key.value);
+    await run(setOrganizationKey, key.value);
     await refreshMe();
     leaveStep('key');
   },

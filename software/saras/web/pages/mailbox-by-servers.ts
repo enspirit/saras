@@ -15,6 +15,7 @@ import { Muted, Small, Text } from '../ui/atoms/text.ts';
 import { CardSection } from '../ui/molecules/card.ts';
 import { Block, CheckField, Field } from '../ui/molecules/field.ts';
 import { Actions, FormRow } from '../ui/molecules/form.ts';
+import { run } from '../operation.ts';
 
 interface ServerFields {
   email: HTMLInputElement;
@@ -107,7 +108,7 @@ const serverSettings = (f: ServerFields, status: HTMLElement): HTMLDivElement =>
 function serversForm(f: ServerFields, status: HTMLElement, shared: () => boolean): HTMLFormElement {
   const connect = Button(t('mailboxes.connect'), { variant: 'primary', type: 'submit' });
   return SubmitForm(connect, t('mailboxes.connecting'), async () => {
-    await connectMailboxByServers(written(f, shared()));
+    await run(connectMailboxByServers, written(f, shared()));
     toast(t('mailboxes.connected'));
     goTo('#/mailboxes');
   },

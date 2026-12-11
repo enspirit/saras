@@ -17,6 +17,7 @@ import type { IconName } from '../ui/atoms/icon.ts';
 import type { Child } from '../ui/dom.ts';
 import { EmptyState } from '../ui/molecules/empty-state.ts';
 import { SearchField, SearchScope } from '../ui/molecules/search-field.ts';
+import { run } from '../operation.ts';
 
 /** FetchMailbox, for every mailbox in turn: says what came in, or what went wrong where. */
 async function fetchMailboxes(mailboxes: Mailbox[]): Promise<void> {
@@ -24,7 +25,7 @@ async function fetchMailboxes(mailboxes: Mailbox[]): Promise<void> {
   const all = { fetched: 0, toCome: 0 };
   const errors: string[] = [];
   for (const a of mailboxes) {
-    const r = await fetchMailbox(a.id);
+    const r = await run(fetchMailbox, a.id);
     all.fetched += r.fetched;
     all.toCome += r.toCome;
     if (r.error) errors.push(t('mailbox.accountError', { account: a.email, error: problemText(r.error) }));

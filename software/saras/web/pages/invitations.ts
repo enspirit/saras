@@ -17,6 +17,7 @@ import { Card } from '../ui/molecules/card.ts';
 import { Block, Field } from '../ui/molecules/field.ts';
 import { Actions, FormRow } from '../ui/molecules/form.ts';
 import { Table } from '../ui/molecules/table.ts';
+import { run } from '../operation.ts';
 
 /** Copies a link that is shown once. */
 const copyButton = (address: string, link: HTMLInputElement): HTMLButtonElement =>
@@ -55,7 +56,7 @@ export function InviteCard(onInvited: (invitation: NewInvitation) => unknown): I
   const role = Select([{ value: 'user', label: t('role.user') }, { value: 'admin', label: t('role.admin') }]);
   const invite = Button(t('members.createLink'), { variant: 'primary', type: 'submit' });
   const element = Card({ title: t('members.invite'), form: true },
-    SubmitForm(invite, '…', async () => onInvited(await inviteMember(email.value, role.value)),
+    SubmitForm(invite, '…', async () => onInvited(await run(inviteMember, email.value, role.value)),
       FormRow(Field(t('members.email'), email), Field(t('members.role'), role, { size: 'narrow' })),
       Block(Text({ muted: true, small: true }, t('members.roleHint'))),
       Actions(invite, Button(t('common.cancel'), { onClick: () => (element.hidden = true) })),
@@ -76,7 +77,7 @@ export const PendingInvitations = (invitations: Invitation[], onRevoked: () => u
     Badge(roleLabel(i.role), i.role === 'admin' ? 'accent' : 'neutral'),
     i.expired ? Badge(t('members.expired'), 'warn') : fmtDay(i.expiresAt),
     ActionButton(t('members.revoke'), '…', async () => {
-      await revokeInvitation(i.id);
+      await run(revokeInvitation, i.id);
       onRevoked();
     }, { variant: 'ghost', size: 'small' }),
   ]));

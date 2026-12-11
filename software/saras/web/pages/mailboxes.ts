@@ -22,13 +22,14 @@ import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Person } from '../ui/molecules/person.ts';
 import { Table } from '../ui/molecules/table.ts';
 import { Page } from '../ui/organisms/page.ts';
+import { run } from '../operation.ts';
 
 /** Kinds of mailbox are product names: the same in every language. */
 const KIND: Record<Mailbox['kind'], string> = { imap: 'IMAP / SMTP', google: 'Google', microsoft: 'Microsoft' };
 
 /** FetchMailbox, now: says what came in or what went wrong. */
 const fetchButton = (a: Mailbox): HTMLButtonElement => ActionButton(t('mailboxes.syncNow'), t('mailbox.refreshing'), async () => {
-  const r = await fetchMailbox(a.id);
+  const r = await run(fetchMailbox, a.id);
   if (r.error) toast(problemText(r.error), true);
   else sayFetched(r);
   void mailboxesPage();
@@ -37,7 +38,7 @@ const fetchButton = (a: Mailbox): HTMLButtonElement => ActionButton(t('mailboxes
 /** DisconnectMailbox, once confirmed. */
 const disconnectButton = (a: Mailbox): HTMLButtonElement => ActionButton(t('mailboxes.disconnect'), '…', async () => {
   if (!(await confirmAction(t('mailboxes.confirmDisconnect', { email: a.email }), t('mailboxes.disconnect')))) return;
-  await disconnectMailbox(a.id);
+  await run(disconnectMailbox, a.id);
   void mailboxesPage();
 }, { variant: 'danger', size: 'small', icon: 'trash', iconOnly: true });
 

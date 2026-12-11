@@ -19,6 +19,7 @@ import { Block, Field } from '../ui/molecules/field.ts';
 import { Actions } from '../ui/molecules/form.ts';
 import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Page } from '../ui/organisms/page.ts';
+import { run } from '../operation.ts';
 
 export interface PromptFields {
   name: HTMLInputElement;
@@ -57,7 +58,7 @@ const backToPrompts = (): void => void (location.hash === '#/prompts' ? showPage
 function promptForm(prompt: Prompt | null, { fields, content }: PromptFields): HTMLFormElement {
   const save = Button(prompt ? t('common.save') : t('prompts.create'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
-    await (prompt ? editPrompt(prompt.id, content()) : createPrompt(content()));
+    await (prompt ? run(editPrompt, prompt.id, content()) : run(createPrompt, content()));
     toast(t('prompts.saved'));
     backToPrompts();
   },

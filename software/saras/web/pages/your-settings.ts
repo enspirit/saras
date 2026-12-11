@@ -16,6 +16,7 @@ import type { Child } from '../ui/dom.ts';
 import { Card } from '../ui/molecules/card.ts';
 import { Field } from '../ui/molecules/field.ts';
 import { Actions } from '../ui/molecules/form.ts';
+import { run } from '../operation.ts';
 
 /** SetOwnName and SetSignature, in one form. */
 function ownSettingsForm(who: Profile): HTMLFormElement {
@@ -23,7 +24,7 @@ function ownSettingsForm(who: Profile): HTMLFormElement {
   const signature = Textarea({ rows: 3, placeholder: t('settings.signaturePlaceholder'), value: who.signature });
   const save = Button(t('common.save'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
-    await changeOwnSettings({ name: name.value, signature: signature.value });
+    await run(changeOwnSettings, { name: name.value, signature: signature.value });
     toast(t('settings.saved'));
     showPage();
   },
@@ -39,7 +40,7 @@ function passwordForm(): HTMLFormElement {
   const next = Input({ type: 'password', required: true, minLength: 10, autocomplete: 'new-password' });
   const change = Button(t('settings.changePassword'), { type: 'submit' });
   return SubmitForm(change, '…', async () => {
-    await changePassword(current.value, next.value);
+    await run(changePassword, current.value, next.value);
     toast(t('settings.passwordChanged'));
     showPage();
   },
@@ -55,7 +56,7 @@ const deleteAccountForm = (who: Profile): Child => LeavingForm({
   label: t('settings.deleteAccount'),
   confirm: t('settings.confirmDeleteAccount', { email: who.email }),
   done: t('settings.accountDeleted'),
-  leave: (password) => deleteOwnAccount(password),
+  leave: (password) => run(deleteOwnAccount, password),
 });
 
 /** One's own settings. */

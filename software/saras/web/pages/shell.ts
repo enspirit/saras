@@ -23,6 +23,7 @@ import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Sortable } from '../ui/molecules/sortable.ts';
 import { AppShell } from '../ui/organisms/app-shell.ts';
 import { Page } from '../ui/organisms/page.ts';
+import { run } from '../operation.ts';
 
 /** `label` is a translation key. */
 const CONFIGURATION: { path: string; label: string; icon: IconName; admin?: boolean; operator?: boolean }[] = [
@@ -42,7 +43,7 @@ const CONFIGURATION: { path: string; label: string; icon: IconName; admin?: bool
 async function arrange(ids: number[]): Promise<void> {
   session.boards = ids.flatMap((id) => session.boards.find((b) => b.id === id) ?? []);
   try {
-    await arrangeBoards(ids);
+    await run(arrangeBoards, ids);
   } catch (e) {
     toast(messageOf(e), true);
     await refreshBoards();
@@ -62,7 +63,7 @@ function boardEntries(): Child[] {
 
 const pagesOfUser = () => CONFIGURATION.filter((p) => (!p.admin || isAdmin()) && (!p.operator || isOperator()));
 const signOutButton = (options: ButtonOptions): HTMLButtonElement => ActionButton(t('nav.signOut'), '…', async () => {
-  await signOut();
+  await run(signOut);
   location.hash = '';
   await start();
 }, options);

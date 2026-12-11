@@ -20,6 +20,7 @@ import { Notice } from '../ui/atoms/notice.ts';
 import type { Child } from '../ui/dom.ts';
 import { Block } from '../ui/molecules/field.ts';
 import { ReplyArea } from '../ui/organisms/reply-area.ts';
+import { run } from '../operation.ts';
 
 /** What the surroundings of the thread do about a reply: once it was sent, each time who wrote what waits for the email changed, and once it was discarded. */
 export interface Follows {
@@ -35,7 +36,7 @@ export interface Follows {
 async function send(reply: ReplyInProgress, keeper: DraftKeeper, sent: Follows['sent']): Promise<void> {
   await keeper.settle();
   try {
-    await sendReply(reply.email.id, replyToHandOver(reply));
+    await run(sendReply, reply.email.id, replyToHandOver(reply));
   } catch (e) {
     keeper.resume();
     throw e;

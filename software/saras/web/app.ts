@@ -6,6 +6,8 @@
 import { isSignedOut } from './api.ts';
 import { chooseLanguage, readMe } from './api/settings.ts';
 import { initI18n, language, t } from './i18n.ts';
+import type { Profile } from '../shared/member.ts';
+import { forget } from './kept.ts';
 import { home, invitationToken, passwordResetToken, route, wireNavigation } from './navigation.ts';
 import { attributesPage } from './pages/attributes.ts';
 import { boardPage } from './pages/board-page.ts';
@@ -31,6 +33,15 @@ import { administrationPage } from './pages/administration.ts';
 import { isAdmin, isOperator, needsKey, refreshAttributes, refreshBoards, refreshMe, session } from './session.ts';
 import { loadBrand } from './ui/brand.ts';
 import { Loading } from './ui/molecules/loading.ts';
+import { run } from './operation.ts';
+
+/** Who is signed in, and what every page needs of their organisation. Nothing the browser kept outlives the question: who is signed in, or where they act, may not be who was. */
+async function whoIsSignedIn(): Promise<Profile> {
+  forget('everything');
+  const who = await refreshMe();
+  await Promise.all([refreshBoards(), refreshAttributes()]);
+  return who;
+}
 
 /** Asks who is signed in, then shows the page of the address, or the sign-in page. */
 async function startApplication(): Promise<void> {
@@ -41,10 +52,9 @@ async function startApplication(): Promise<void> {
   // Nothing on screen yet: say that something is coming rather than show a blank page.
   if (screenIsBlank()) showScreen(Loading(t('common.loading')));
   try {
-    const who = await refreshMe();
-    await Promise.all([refreshBoards(), refreshAttributes()]);
+    const who = await whoIsSignedIn();
     // The server writes on the user's behalf (reply quoting): keep it told of their language.
-    if (who.language !== language()) void chooseLanguage(language()).catch(() => {});
+    if (who.language !== language()) void run(chooseLanguage, language()).catch(() => {});
   } catch (e) {
     if (!isSignedOut(e)) toast(messageOf(e), true);
     session.me = null;

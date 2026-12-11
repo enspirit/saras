@@ -19,6 +19,7 @@ import { MessageText } from '../ui/molecules/message-text.ts';
 import { Panel } from '../ui/molecules/panel.ts';
 import { WorkflowPath } from '../ui/molecules/workflow-path.ts';
 import { linesSaid } from '../ui/text-parts.ts';
+import { run } from '../operation.ts';
 
 /** After a decision about the email: says so, and shows what its list says follows. */
 export type Done = (message: string) => void;
@@ -38,7 +39,7 @@ const pathWords = () => ({ label: t('attributes.status'), menuLabel: t('workflow
  * (decision 0058). Nothing for an email that stands in no step.
  */
 export function decisions(email: EmailWithItsReply, done: Done): Child {
-  const moveTo = (to: string) => guard(deciding((id: number) => markEmail(id, to), email, t('composer.marked', { label: nameOfStep(to) }), done))();
+  const moveTo = (to: string) => guard(deciding((id: number) => run(markEmail, id, to), email, t('composer.marked', { label: nameOfStep(to) }), done))();
   const steps = pathOf(email.status);
   return steps.length > 0 && WorkflowPath({ steps, ...pathWords(), onMove: moveTo });
 }

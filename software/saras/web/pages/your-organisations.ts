@@ -17,6 +17,7 @@ import { Card } from '../ui/molecules/card.ts';
 import { Block, Field } from '../ui/molecules/field.ts';
 import { Actions } from '../ui/molecules/form.ts';
 import { Table } from '../ui/molecules/table.ts';
+import { run } from '../operation.ts';
 
 /** The application starts over in another organisation: its boxes, its boards and what the person may do there. */
 async function startIn(hash: string, said: string): Promise<void> {
@@ -27,7 +28,7 @@ async function startIn(hash: string, said: string): Promise<void> {
 
 /** ChooseOrganization. */
 const workHere = (one: OrganizationOfMine): HTMLButtonElement => ActionButton(t('organization.workHere'), '…', async () => {
-  await chooseOrganization(one.id);
+  await run(chooseOrganization, one.id);
   await startIn('#/', t('organization.nowIn', { organization: one.name }));
 }, { size: 'small' });
 
@@ -42,7 +43,7 @@ function startForm(): HTMLFormElement {
   const name = Input({ required: true, autocomplete: 'organization' });
   const submit = Button(t('organization.start'), { type: 'submit' });
   return SubmitForm(submit, '…', async () => {
-    await startOrganization(name.value);
+    await run(startOrganization, name.value);
     await startIn('#/mailboxes', t('organization.started', { organization: name.value.trim() }));
   }, Block(Text({ muted: true }, t('organization.startText'))), Field(t('organization.name'), name), Actions(submit));
 }
@@ -53,7 +54,7 @@ const leaveForm = (who: Profile): Child => LeavingForm({
   label: t('organization.leave'),
   confirm: t('organization.confirmLeave', { organization: who.organization.name }),
   done: t('organization.left'),
-  leave: (password) => leaveOrganization(password),
+  leave: (password) => run(leaveOrganization, password),
 });
 
 /** One's organisations. Another is started where the installation lets one be, and one is left by who is a member of several. */

@@ -21,17 +21,18 @@ import { CheckField, Field } from '../ui/molecules/field.ts';
 import { Actions } from '../ui/molecules/form.ts';
 import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Page } from '../ui/organisms/page.ts';
+import { run } from '../operation.ts';
 
 /** ChooseWatchedFolder. A change goes back to the mailboxes; the first choice goes on with the path. */
 async function watchFolder(account: Mailbox, folder: string, what: WhatIsFetched): Promise<void> {
-  await chooseWatchedFolder(account.id, folder, what);
+  await run(chooseWatchedFolder, account.id, folder, what);
   if (account.folder !== null) {
     toast(t('mailboxes.folderChosen'));
     return goTo(`#/mailboxes/edit/${account.id}`);
   }
   // The first choice goes on with the path. The button waits for the first fetch, so that
   // the newcomer arrives on their emails and not on an empty box.
-  const fetched = await fetchMailbox(account.id);
+  const fetched = await run(fetchMailbox, account.id);
   if (fetched.error) toast(problemText(fetched.error), true);
   else sayFetched(fetched);
   leaveStep('folder');
