@@ -15,7 +15,6 @@
 import type { EmailWithItsReply } from '../../shared/email.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import { readEmail } from '../api/emails.ts';
-import { readThread } from '../api/threads.ts';
 import { route } from '../navigation.ts';
 import { messageOf, toast } from './actions.ts';
 import { attributesOfEmail } from './email-attributes.ts';
@@ -26,7 +25,7 @@ import type { Leaves } from './reply-leaving.ts';
 import { replyArea, tookBack } from './replying.ts';
 import type { Follows } from './replying.ts';
 import { replyRow, resumingAt, sheetOf } from './thread-rows.ts';
-import { ANSWERED, showAt, shownOf } from './thread-shown.ts';
+import { ANSWERED, showAt, shownOf, threadRead } from './thread-shown.ts';
 import type { ReadFrom, Shown } from './thread-shown.ts';
 import { boardHref } from './board-addresses.ts';
 import { definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
@@ -116,7 +115,7 @@ const leavesIn = (threadId: number, shown: Shown, replied: () => void): Leaves =
  * Shown again, the thread is scrolled back to where it was, and the reply being written is in view; so is the reply just sent.
  */
 export async function threadDetail(threadId: number, opened: number[] | null, prompts: Prompt[], from: ReadFrom, after: After): Promise<Child> {
-  const emails = await readThread(threadId);
+  const emails = await threadRead(threadId);
   if (!emails.length) return null;
   const shown = await shownOf(emails, opened, from);
   const then = (what: () => void): Done => (message) => (toast(message), what());
