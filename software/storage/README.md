@@ -13,6 +13,7 @@ Its seeds, by id, its tasks, and the pages of the schema. Nothing else.
 | Seed | Is | Load it with |
 | --- | --- | --- |
 | `demo` | One organisation, **Brightwater Consulting**: its administrator, the **Topic** and **Who** attributes a member gives an email, beside the **Priority** it started with, two boards, a prompt. Not its mailbox, whose access a seed cannot carry (see Status). A slice: everything in it has an id from 900001 on. | `emb run demo`: added to whatever the database holds, or put back as it was, then its mailbox connected, and a few of its emails sorted as a member would |
+| `demo-en`, `demo-fr` | The organisation of the demo in one language, to show saras to somebody: `demo-en` is the organisation of `demo`, and `demo-fr` is **Eauvive Conseil**, with everything of it in French (**Priorité**, **Sujet**, **Qui**, its boards, its prompt). Each has the ids of `demo` and its account: a demo takes the place of another, since the stack has one mailbox. | `S=demo-en emb run demo`, `S=demo-fr emb run demo`: the same, and the mailbox then holds the conversations of that demo only, in its language ([`scripts/demo/demos.ts`](../saras/scripts/demo/demos.ts)) |
 | `empty` | Every table, with no row. The root every other seed inherits. | `emb run storage:db.seed`: **empties the database** |
 | `test/base` | The Background of the [operations suite](../../tests/operations/README.md), which says what it holds: two organisations, their members, a mailbox with its emails fetched and what a fetch keeps of its folders, boards, prompts, attributes, an invitation and a link to a new password. Its hook gives the two tokens the suite knows, opens a session for each of its four people under a token the suite knows too, dates the emails from the day it is installed, and the last reading of its folders from their top, and numbers from 5001 what is made after it. | The suite, before every case: **empties the database** |
 | `test/unfetched`, `test/unconnected` | `test/base` with no email fetched; with no mailbox. They hold the tables they empty and nothing else. | The same |
@@ -22,11 +23,12 @@ Its seeds, by id, its tasks, and the pages of the schema. Nothing else.
 | `test/second-factor`, `test/signing-in-at-a-host`, `test/renewing-at-a-host` | `test/base` with what no case can leave by a call: a second factor for one member, his recovery codes and three sign-ins that wait for one, the secrets sealed as a mailbox's access is; two sessions that remember a sign-in begun at a mail host; a mailbox at Google, with the access the mail host of the stack gave to it, and its owner's session remembering a sign-in begun to renew it. Each is a hook and holds no row. | The same |
 | `test/in-several`, `test/last-in-the-other` | `test/base` with people of both organisations: two who are members of each, a third who has an account in one and is invited to the other; and the same, where one of them last acted in the organisation they joined. Each is a hook and holds no row. | The same |
 
-Sign in to the demo with `demo@saras.example` and `saras-demo-password`.
+Sign in to a demo, whichever it is, with `demo@saras.example` and `saras-demo-password`.
 
 ```sh
 emb run demo                   # the demo: this seed, then the mailbox of the stack connected to it
-emb run storage:demo.rebuild   # rebuild data/demo by setting the organisation up through the API
+S=demo-fr emb run demo         # the demo in French alone, in the place of the one that was there (S=demo-en: in English)
+emb run storage:demo.rebuild   # rebuild data/demo, data/demo-en and data/demo-fr by setting each organisation up through the API
 emb run storage:test.rebuild   # rebuild data/test/base by arriving at the suite's Background through the API
 emb run storage:db.repl        # psql on the stack's database
 K8S_NAMESPACE=<ns> emb run storage:db.pfw   # the PostgreSQL of a saras release on Kubernetes, on localhost:5432: SARAS_POSTGRES_SERVICE names its Service (saras-postgresql by default). Prints no password
@@ -49,7 +51,7 @@ The stack without containers has no dbagent: [`world/local`](../../world/local/)
 | --- | --- |
 | `enspirit/dbagent` | The image, pinned in `docker-compose.base.yml`. It reads `data/`, mounted, and holds SchemaSpy, which writes in `schema/`, mounted by `docker-compose.devel.yml`. |
 | PostgreSQL | The stack's database. |
-| [`software/saras`](../saras/) | The schema, which it migrates when it starts. And the way to the demo's state: `scripts/demo-organisation.ts` sets the organisation up through the API, which is what `demo.rebuild` flushes. |
+| [`software/saras`](../saras/) | The schema, which it migrates when it starts. And the way to the demo's state: `scripts/demo-organisation.ts` sets the organisation of a demo up through the API, which is what `demo.rebuild` flushes. |
 | [`tests/operations`](../../tests/operations/) | The way to the state of `test/base`: `backgrounds/base.ts` arrives at it through the API, which is what `test.rebuild` flushes. |
 | [`world/mailbox`](../../world/mailbox/) | The mailbox `test/base` has connected and fetched. |
 
@@ -63,11 +65,11 @@ The stack without containers has no dbagent: [`world/local`](../../world/local/)
 
 ## Harness
 
-`emb run storage:demo.rebuild` is also its test: in a stack of its own, it installs `empty`, applies `demo` twice, and signs in as the demo account. CI runs `emb run demo` on `main`, on a development stack it starts for it (the script of the demo is not in the image that ships): it fails the day the seed no longer fits the schema, and no image is published that day. The seeds under `test/` are held by the operations suite, which installs one before every case.
+`emb run storage:demo.rebuild` is also its test: in a stack of its own, it installs `empty`, applies each seed of a demo twice, and signs in as the demo account. CI runs `emb run demo` on `main`, for each of the three demos in turn, on a development stack it starts for it (the script of the demo is not in the image that ships): it fails the day the seed no longer fits the schema, and no image is published that day. The seeds under `test/` are held by the operations suite, which installs one before every case.
 
 ## Status
 
-> **In flight:** `test/base/00042-folder_marks.json` was flushed alone, from a fetch of `test/unfetched` on [the stack of processes](../../world/local/), with [decision 0061](../../doc/decisions/0061-a-folder-is-read-two-ways.md): `emb run storage:test.rebuild` was not run since, and is to be.
+> **In flight:** the rows of `demo-en` and `demo-fr` were written from those of `demo`, the names of `demo-fr` put in French as `scripts/demo/demos.ts` says them, on a machine without Docker: `emb run storage:demo.rebuild` was not run since, and is to be. `test/base/00042-folder_marks.json` was flushed alone, from a fetch of `test/unfetched` on [the stack of processes](../../world/local/), with [decision 0061](../../doc/decisions/0061-a-folder-is-read-two-ways.md): `emb run storage:test.rebuild` was not run since, and is to be.
 
 - **The demo's mailbox is not in the seed.** The access to a mailbox is sealed with the server's `APP_SECRET`: a seed could carry it for one secret only. So the seed holds the organisation, and `emb run demo` connects the mailbox of the stack through the API, whatever the secret.
 - **What the seed carries that looks like a credential**, and is one only for the demo: the hash of the published demo password.

@@ -34,7 +34,7 @@ emb run build           # bundle the browser code
 emb run test            # unit and integration tests: needs a checkout, not a stack
 
 emb up                  # the stack, in Docker
-emb run demo            # the demo organisation and its mailbox, on the stack
+emb run demo            # the demo organisation and its mailbox, on the stack (S=demo-en, S=demo-fr: in one language)
 emb run test:postgres   # the integration tests on the stack's PostgreSQL
 emb run test:operations # the operations' specification, on the development stack (its database is disposable) or the stack under the suites
 emb run test:operations:local # the same without Docker: on processes started for the run, and your PostgreSQL server
@@ -83,6 +83,19 @@ It is on http://localhost:7240 (`QA_PORT`), and reads [`software/saras/env/qa.en
 ## The demo and the seeds
 
 `emb run demo` applies the `demo` seed (one organisation, added to whatever the database holds), makes the mailbox of the stack anew, and connects it through the API. The stack has one mailbox, and a mailbox is connected once ([decision 0030](doc/decisions/0030-a-mailbox-is-connected-once-on-the-installation.md)): where another organisation holds it, as Atelier Nord does once the operations suite has run, the demo says so and stops, its organisation applied without a mailbox. It is safe on a database you care about; **installing** a seed is not: `emb run storage:db.seed` empties every table, and asks for a word to be typed.
+
+Three demos take each other's place, under the same account. `emb run demo` is the one of threads of every shape, in two languages, for who works on the interface ([`DESIGN.md`](DESIGN.md)). `S=demo-en emb run demo` and `S=demo-fr emb run demo` are in English and in French alone, to show saras to somebody: the mailbox is emptied of its sample emails, which are in two languages, and given sixteen conversations, the same in both ([`scripts/demo/conversations/english.ts`](software/saras/scripts/demo/conversations/english.ts), which says what each is there to show). They are told to show that where a thread stands and who wrote last in it are two things:
+
+| To show | The thread, in English and in French | Stands in |
+| --- | --- | --- |
+| We answered, and the work is still ours | *Access for two new colleagues*; *Accès pour deux nouveaux collègues* | In our camp, we wrote last |
+| We answered with a question, and nobody said it is their turn: to move to their camp | *Dates for the January workshop*; *Dates pour l’atelier de janvier* | In our camp, we wrote last |
+| They answered our question, and it came back to us | *Purchase order for the March audit*; *Bon de commande pour l’audit de mars* | In our camp, they wrote last |
+| We wait for their answer | *Slides from last week’s session*; *Supports de la séance de la semaine dernière* | In their camp, we wrote last |
+| They wrote that they will come back to us: still their turn | *A workshop for your new team leads*; *Un atelier pour vos nouveaux chefs d’équipe* | In their camp, they wrote last |
+| They answered this morning and it waits in the wrong camp: to bring back to ours | *Service contract: two remarks*; *Contrat de prestation : deux remarques* | In their camp, they wrote last |
+
+Five more are to sort, of which a newsletter, two are solved and two archived, each with either side writing last; nine have a topic, three of them a high priority, and a reply waits as a draft. The interface is in the language of the browser, whatever the demo: choose French in Settings to see the French one in French.
 
 A seed is not written by hand: `emb run storage:demo.rebuild` sets the organisation up through the API in a stack of its own and flushes it. See [`software/storage`](software/storage/README.md).
 

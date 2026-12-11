@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
-# The demo, wholly on this machine: `emb run demo`, on a stack that is up.
+# A demo, wholly on this machine: `emb run demo`, on a stack that is up. Which
+# one is the seed the task was given, and this script after it: `demo`, threads
+# of every shape in two languages, when S names none; `S=demo-en` and
+# `S=demo-fr`, a demo in English and one in French alone.
 #
-# The demo organisation is a seed (software/storage/data/demo), which the task
-# applies before calling this script. What is left is its mailbox: the one of
-# the stack (world/mailbox), made anew so that it holds its sample emails as
+# The organisation of a demo is a seed (software/storage/data/demo*), which the
+# task applies before calling this script. What is left is its mailbox: the one
+# of the stack (world/mailbox), made anew so that it holds its sample emails as
 # they were, then connected to the organisation through saras's API, given the
-# conversations of the demo, fetched and sorted (scripts/demo/mailbox.ts).
+# conversations of that demo, fetched and sorted (scripts/demo/mailbox.ts).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+demo="${1:-demo}"
 
 # Made anew rather than restarted: it lives in the network of the saras
 # container, and one that was started before saras was last made anew is no
@@ -18,11 +22,11 @@ for _ in $(seq 30); do
   sleep 1
 done
 
-docker compose exec -T saras node scripts/demo-mailbox.ts http://127.0.0.1:3000
+docker compose exec -T saras node scripts/demo-mailbox.ts http://127.0.0.1:3000 "$demo"
 
 cat <<TXT
 
-saras demo — ${BASE_URL:-http://localhost:${SARAS_PORT:-7230}}
+saras $demo — ${BASE_URL:-http://localhost:${SARAS_PORT:-7230}}
 
   Sign in with   demo@saras.example
   Password       saras-demo-password
@@ -30,5 +34,6 @@ saras demo — ${BASE_URL:-http://localhost:${SARAS_PORT:-7230}}
   The mailbox holds sample emails. Replies you send are handed to the mailbox of
   the stack and go nowhere; \`emb logs mailbox\` shows them. Nothing leaves this
   machine, unless a key in .env lets the AI write.
-  \`emb run demo\` again puts the demo back as it was.
+  \`emb run demo\` again puts the demo back as it was; S=demo-en and S=demo-fr
+  give the demo in English and the one in French in its place.
 TXT
