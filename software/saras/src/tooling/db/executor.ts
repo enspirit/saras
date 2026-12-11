@@ -16,9 +16,9 @@ async function observed(executor: Executor, sql: string, params: unknown[]): Pro
   const ids = spanIds();
   const started = Date.now();
   const result = await executor.execute(sql, params);
-  const { verb, tables, columns, kind } = accessOf(sql);
+  const { verb, op, tables, columns, kind } = accessOf(sql);
   const rows = result.rows.length || result.affected;
-  exportSpan('state', ids, { verb, tables: tables.join(','), columns: columns.join(','), kind, rows }, started, false);
+  exportSpan('state', ids, { verb, op, tables: tables.join(','), columns: columns.join(','), kind, rows }, started, false);
   if (logs('trace')) log.trace(verb === 'read' ? 'state.read' : 'state.changed', { tables, columns, kind, rows, ms: Date.now() - started });
   return result;
 }
