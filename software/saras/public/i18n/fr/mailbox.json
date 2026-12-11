@@ -32,8 +32,8 @@
   "whatIs": "À quoi sert « {name} » ?",
   "thread": {
     "count": "{count, plural, one {# email} other {# emails}}",
-    "theirs": "Ils ont écrit en dernier",
-    "ours": "Nous avons écrit en dernier",
+    "theirs": "Ils ont écrit",
+    "ours": "Nous avons écrit",
     "drafting": "Nous rédigeons",
     "sending": "Envoi en cours",
     "proposed": "L’IA a rédigé un brouillon",
