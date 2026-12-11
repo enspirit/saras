@@ -36,7 +36,6 @@
     "ours": "We wrote last",
     "drafting": "We are drafting",
     "proposed": "The AI wrote a draft",
-    "wrote": "{name}:",
     "lastReceived": "Started {started}. Last email received {last}.",
     "lastSent": "Started {started}. Last email sent {last}.",
     "oneReceived": "One email, received {when}.",
