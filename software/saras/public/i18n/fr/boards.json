@@ -43,5 +43,17 @@
   "movesNothing": "Un tableau ne déplace rien.",
   "closeThread": "Fermer",
   "showMore": "Afficher {count} de plus",
-  "columnEmpty": "Aucune conversation ici."
+  "columnEmpty": "Aucune conversation ici.",
+  "lastWord": "Dernier mot",
+  "lastWordTheirs": "quelqu’un d’autre",
+  "lastWordOurs": "nous",
+  "filters": "Filtrer le processus",
+  "keep": "Garder comme tableau",
+  "keepHint": "Fait un tableau de ce qui est filtré ici : il reste dans le menu, sous le nom que vous lui donnez.",
+  "conditionsSaid": "Ce que ce tableau affiche",
+  "filter": "Filtrer",
+  "filterMore": "Plus de filtres",
+  "filterEitherWord": "Toutes",
+  "filterClearAll": "Tout effacer",
+  "filterRemove": "Retirer le filtre sur {name}"
 }

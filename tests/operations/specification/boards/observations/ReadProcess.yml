@@ -1,0 +1,91 @@
+name: ReadProcess
+agent: Member
+entry: POST /api/boards/process
+description: >-
+  Tells a member the process as they filter it: for each step of the workflow,
+  how many threads stand in it that hold an email received the filter keeps, and
+  the most recent of them. It is what the kanban of the process shows, a column
+  per step; with no condition, every thread they may see. Nothing is kept.
+input: FilterGiven
+output: ThreadsOfBox
+
+ReqPre:
+  - (x) the requester is signed in
+ReqPost:
+  - (x) no step counts more threads than stand in it for the member: >-
+      output.counts.sort <= old.threadBoxes.sort && output.counts.todo <= old.threadBoxes.todo
+      && output.counts.sent <= old.threadBoxes.sent && output.counts.none <= old.threadBoxes.none
+      && output.counts.ignored <= old.threadBoxes.ignored
+  - (x) the threads told of each step are as many as it counts, up to a hundred: >-
+      count(filter(output.threads, t ~> t.status == 'sort')) == min(output.counts.sort, 100)
+      && count(filter(output.threads, t ~> t.status == 'todo')) == min(output.counts.todo, 100)
+      && count(filter(output.threads, t ~> t.status == 'sent')) == min(output.counts.sent, 100)
+      && count(filter(output.threads, t ~> t.status == 'none')) == min(output.counts.none, 100)
+      && count(filter(output.threads, t ~> t.status == 'ignored')) == min(output.counts.ignored, 100)
+  - (x) each thread is told by the newest email received in it, one the member sees, and stands where that email does: >-
+      all(output.threads, t ~> old.email(t.emailId).status == t.status)
+  - (x) nothing is kept, and nothing changes: nothingChanged
+  - ( ) the steps are told in the order of the workflow, and the threads of each the most recent first
+  - ( ) every condition given must hold, and within one made of several values, any of them
+  - ( ) the filter is read reduced to the conditions we know
+  - ( ) a thread is counted once, when an email received in it meets the filter, whatever its other emails are
+  - ( ) who wrote last in a thread is who wrote its newest email, ours when the mailbox sent it or when it is written from the address of a mailbox of the organisation
+  - ( ) only the threads of mailboxes the member may use are counted
+
+examples:
+  - when: the filter has no condition
+    given: test/base, as admin
+    input: { filter: {} }
+    then: 200
+    and:
+      - every thread they may see, in the step it stands in: >-
+          output.counts == old.threadBoxes && count(output.threads) == old.threadsCounted
+      - the steps in the order of the workflow: >-
+          unique(map(output.threads, t ~> t.status)) == ['sort', 'todo', 'sent', 'none', 'ignored']
+
+  - when: a member reads it
+    given: test/base, as member
+    input: { filter: {} }
+    then: 200
+    and:
+      - the threads of the mailboxes they may use: output.counts == old.threadBoxes
+
+  - when: the threads they wrote last in are asked for
+    given: test/base, as admin
+    input: { filter: { lastWord: theirs } }
+    then: 200
+    and:
+      - none of them ends with an email of ours: >-
+          count(output.threads) > 0 && all(output.threads, t ~> !t.lastIsOurs)
+
+  - when: the threads we wrote last in are asked for
+    given: test/base, as admin
+    input: { filter: { lastWord: ours } }
+    then: 200
+    and:
+      - each of them ends with an email of ours: >-
+          count(output.threads) > 0 && all(output.threads, t ~> t.lastIsOurs)
+
+  - when: a value of an attribute is asked for
+    given: test/base, as admin
+    input: { filter: { attributes: { "1002": ["2"] } } }
+    then: 200
+    and:
+      - the three threads whose Topic is Sales, each in its step: >-
+          count(output.threads) == 3 && all(output.threads, t ~> fetch(t.attributes, '1002').value == '2')
+          && output.counts.sort + output.counts.todo + output.counts.sent + output.counts.none + output.counts.ignored == 3
+
+  - when: a mailbox is asked for that is nobody's
+    given: test/base, as admin
+    input: { filter: { mailbox: [9999] } }
+    then: 200
+    and:
+      - no thread, in any step: >-
+          output.threads == [] && output.counts == { sort: 0, todo: 0, sent: 0, none: 0, ignored: 0 }
+
+counterexamples:
+  - when: who wrote last is neither
+    for: FilterGiven
+    given: test/base, as admin
+    input: { filter: { lastWord: nobody } }
+    then: 400 request.invalid

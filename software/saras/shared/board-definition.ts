@@ -1,5 +1,5 @@
 // What a screen of threads is, said as data. Every list of threads is a board: one a member kept (board.ts), or one the
-// workflow gives (workflow.ts): a step, or every step at once. Which threads it shows, how it shows them, what a member
+// workflow gives (workflow.ts): a step, or every step at once, the process. Which threads it shows, how it shows them, what a member
 // does from it and what its cards say are read from its definition, and from nowhere else (decision 0057).
 import { STATUS } from './attribute.ts';
 import type { Board, BoardFilter, BoardMode } from './board.ts';
@@ -53,11 +53,15 @@ export const definitionOfStep = (step: Step): BoardDefinition => ({
   display: EVERY_ATTRIBUTE,
 });
 
-/** The definition the workflow gives for every step at once: where a search goes beyond the step it was made in. */
-export const definitionOfEveryStep = (steps: Step[] = STEPS): BoardDefinition => ({
+/**
+ * The definition the workflow gives for every step at once, the process: a kanban, a column per step, of the threads the filter
+ * a member says there keeps, every one until they say one. Searched, it is a list, as a kanban is not searched: where a search
+ * goes beyond the step it was made in.
+ */
+export const definitionOfEveryStep = (searched = false, filter: BoardFilter = {}, steps: Step[] = STEPS): BoardDefinition => ({
   origin: { step: 'all' },
-  filter: {},
-  mode: 'list',
+  filter,
+  mode: searched ? 'list' : 'kanban',
   behavior: { reply: steps.some((step) => step.replyable), bulk: false },
   display: EVERY_ATTRIBUTE,
 });

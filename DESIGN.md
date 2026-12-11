@@ -35,7 +35,7 @@ It refuses to start when something already listens on its port, and says so: `PO
 | **The style guide** | http://localhost:3000/styleguide.html | Every token, atom, molecule and organism, in its variants and states, with the brand in place. It is built from the same code as the application and needs no sign-in: the page to keep open while changing a token or a component. |
 | **The interface** | http://localhost:3000 | The demo: about a hundred emails in thirty-nine threads, attributes with their coloured values, two boards, the reply area. The threads are there to look at every shape one takes: section 2.1. |
 
-Each page of the interface has an address, which a refresh keeps: `#/inbox`, `#/no-reply`, `#/replied`, `#/ignored`, `#/search`, `#/attributes`, `#/prompts`, `#/members`, `#/mailboxes`, `#/settings`, `#/welcome` (getting started), and the boards from the navigation. Sign out to see the sign-in screen. What each screen is meant to be is in [the design, section 6](doc/4-design.md#6-screens).
+Each page of the interface has an address, which a refresh keeps: `#/process` (the kanban of every step, where one starts), `#/inbox`, `#/no-reply`, `#/replied`, `#/ignored`, `#/attributes`, `#/prompts`, `#/members`, `#/mailboxes`, `#/settings`, `#/welcome` (getting started), and the boards from the navigation. Sign out to see the sign-in screen. What each screen is meant to be is in [the design, section 6](doc/4-design.md#6-screens).
 
 ### 2.1 The threads of the demo
 

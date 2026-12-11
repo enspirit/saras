@@ -28,7 +28,7 @@ async function startIn(hash: string, said: string): Promise<void> {
 /** ChooseOrganization. */
 const workHere = (one: OrganizationOfMine): HTMLButtonElement => ActionButton(t('organization.workHere'), '…', async () => {
   await chooseOrganization(one.id);
-  await startIn('#/inbox', t('organization.nowIn', { organization: one.name }));
+  await startIn('#/', t('organization.nowIn', { organization: one.name }));
 }, { size: 'small' });
 
 const organisationRow = (who: Profile, one: OrganizationOfMine): Child[] => [

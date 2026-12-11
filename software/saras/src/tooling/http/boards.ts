@@ -6,6 +6,7 @@ import { createBoard } from '../../domain/boards/create-board.ts';
 import { deleteBoard } from '../../domain/boards/delete-board.ts';
 import { editBoard } from '../../domain/boards/edit-board.ts';
 import { listBoards } from '../../domain/boards/list-boards.ts';
+import { readProcess } from '../../domain/boards/read-process.ts';
 import { readThreadsOfBoard } from '../../domain/boards/read-threads-of-board.ts';
 import { tryBoardFilter } from '../../domain/boards/try-board-filter.ts';
 import { run } from '../../domain/operation.ts';
@@ -19,6 +20,8 @@ const list: Handle = async ({ world }, req, res) => void res.json(await run(worl
 const threads: Handle<Named & { search?: string }> = async ({ world }, req, res, { id, search }) => void res.json(await run(world, readThreadsOfBoard, actorOf(req), id, search));
 
 const tryIt: Handle<{ filter: BoardFilter }> = async ({ world }, req, res, { filter }) => void res.json(await run(world, tryBoardFilter, actorOf(req), filter));
+
+const process: Handle<{ filter: BoardFilter }> = async ({ world }, req, res, { filter }) => void res.json(await run(world, readProcess, actorOf(req), filter));
 
 const create: Handle<BoardGiven> = async ({ world }, req, res, board) => void res.status(201).json(await run(world, createBoard, actorOf(req), board));
 
@@ -34,11 +37,12 @@ const remove: Handle<Named> = async ({ world }, req, res, { id }) => {
   done(res);
 };
 
-// /boards/try and /boards/order before /boards/:id, which would take them.
+// /boards/try, /boards/process and /boards/order before /boards/:id, which would take them.
 export const BOARDS: Route[] = [
   { operation: 'ListBoards', handle: list },
   { operation: 'CreateBoard', handle: create },
   { operation: 'TryBoardFilter', handle: tryIt },
+  { operation: 'ReadProcess', handle: process },
   { operation: 'ReadThreadsOfBoard', handle: threads },
   { operation: 'ArrangeBoards', handle: arrange },
   { operation: 'EditBoard', handle: edit },
