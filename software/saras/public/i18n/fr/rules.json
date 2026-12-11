@@ -8,9 +8,7 @@
   "none": "Rien n’est encore dit d’un expéditeur. Ouvrez une conversation à trier, puis le menu de ses étapes : vous pouvez faire archiver désormais ce que son expéditeur écrit.",
   "forget": "Oublier cet expéditeur",
   "confirmForget": "Oublier ce qui est dit de {sender} ? Ce qu’il écrit recommence des conversations à trier. Celles déjà triées restent où elles sont.",
-  "fromNowOn": "Désormais",
-  "archiveAddress": "Archiver ce qu’écrit {sender}",
-  "archiveDomain": "Archiver ce qu’écrit tout {domain}",
+  "fromNowOn": "Toujours archiver",
   "archivedFromNowOn": "Archivée, comme ce que {sender} commencera désormais.",
   "sortedBySenders": "Une règle a mis cette conversation ici : ce qui est dit de son expéditeur.",
   "seeSenders": "Voir les expéditeurs"

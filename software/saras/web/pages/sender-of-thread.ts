@@ -26,7 +26,7 @@ async function archiveFromNowOn(email: EmailWithItsReply, pattern: string): Prom
 }
 
 /**
- * The choices a conversation to sort adds to the menu of its path: this address, then everyone at its domain. Each writes the line,
+ * The choices a conversation to sort adds to the menu of its path, under what they do: this address, then everyone at its domain, each said by its pattern alone. Each writes the line,
  * then has the conversation archived as a move of the member, which `move` makes and says.
  */
 export function fromNowOn(email: EmailWithItsReply, move: (to: string, message: string) => Promise<void>): { title: string; choices: PathChoice[] } | undefined {
@@ -42,7 +42,7 @@ export function fromNowOn(email: EmailWithItsReply, move: (to: string, message: 
       await move(ARCHIVED, t('rules.archivedFromNowOn', { sender: pattern }));
     },
   });
-  return { title: t('rules.fromNowOn'), choices: [choice(address, t('rules.archiveAddress', { sender: address })), choice(domain, t('rules.archiveDomain', { domain }))] };
+  return { title: t('rules.fromNowOn'), choices: [choice(address, address), choice(domain, domain)] };
 }
 
 /** What a conversation says when a rule put it where it stands, with the way to the rule; nothing once a member moved it. */

@@ -8,9 +8,7 @@
   "none": "Nothing is said of any sender yet. Open a conversation to sort, then the menu of its steps: you can have what its sender writes archived from now on.",
   "forget": "Forget this sender",
   "confirmForget": "Forget what is said of {sender}? What it writes starts conversations to sort again. Those already sorted stay where they are.",
-  "fromNowOn": "From now on",
-  "archiveAddress": "Archive what {sender} writes",
-  "archiveDomain": "Archive what everyone at {domain} writes",
+  "fromNowOn": "Always archive",
   "archivedFromNowOn": "Archived, and so is what {sender} starts from now on.",
   "sortedBySenders": "A rule put this conversation here: what is said of its sender.",
   "seeSenders": "See the senders"
