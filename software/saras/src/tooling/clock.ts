@@ -7,6 +7,10 @@ import { errorMessage } from './errors.ts';
 import { log } from './log.ts';
 import { span } from './events.ts';
 
+/** An interval as a reader says it: `10 min`, `1 h`, `15 s`. The clock keeps an interval, not a time of day: a job is due one interval after its last turn. */
+export const intervalOf = (seconds: number): string =>
+  seconds % 3_600 === 0 && seconds > 0 ? `${seconds / 3_600} h` : seconds % 60 === 0 && seconds > 0 ? `${seconds / 60} min` : `${seconds} s`;
+
 export interface Job {
   name: string;
   everySeconds: number;
@@ -32,7 +36,7 @@ export const takesTurn = async (db: Db, job: Job): Promise<boolean> => (await db
 async function inTurn(db: Db, job: Job): Promise<void> {
   // A job that failed is told by its own `job.ended` line, and waits for its next turn: the failure is not thrown on.
   const due = await takesTurn(db, job).catch((e: unknown) => (log.error('clock.failed', { job: job.name, error: errorMessage(e) }), false));
-  if (due) await span('job', { job: job.name }, () => job.run(), 'debug', 'error').catch(() => {});
+  if (due) await span('job', { job: job.name, every: intervalOf(job.everySeconds) }, () => job.run(), 'debug', 'error').catch(() => {});
 }
 
 // Asked for, a run is a turn taken now, whatever the clock had due: one statement, so that the asks
@@ -48,7 +52,7 @@ const TAKE_NOW = `
  */
 export async function runNow(db: Db, job: Job): Promise<void> {
   await db.query(TAKE_NOW, [job.name, job.everySeconds]);
-  await span('job', { job: job.name, asked: true }, () => job.run(), 'debug', 'error');
+  await span('job', { job: job.name, every: intervalOf(job.everySeconds), asked: true }, () => job.run(), 'debug', 'error');
 }
 
 /** Runs each job whose turn this server took. What fails is logged, and waits for its next turn. */

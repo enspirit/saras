@@ -13,8 +13,8 @@ The log of the server said things in sentences (`task done`, `request answered`,
 | Event | What it is | Started | Ended |
 | --- | --- | --- | --- |
 | `api.started`, `api.ended` | A request of a member or of the software, from the route to its answer. `req` is its id, the gateway's `x-request-id` when it gave one | trace | info for an API answer; debug for the interface's files and the health check; warn for a failure of the server |
-| `operation.started`, `operation.ended` | An operation run by the server: its name in the specification, a `run` id, and its `cause`: `request`, `job`, or `internal` | trace | debug; a refusal debug, a failure warn |
-| `job.started`, `job.ended` | A job of the clock: its name, whether it was `asked`. A failed job is an error | trace | debug; error when failed |
+| `operation.started`, `operation.ended` | An operation run by the server: its name in the specification, a `run` id, and its `trigger`: `request`, `job`, or `server` (the server acting on its own) | trace | debug; a refusal debug, a failure warn |
+| `job.started`, `job.ended` | A job of the clock: its name, its `every` interval (`10 min`, `1 h`: the clock keeps an interval, not a time of day), whether it was `asked`. A failed job is an error | trace | debug; error when failed |
 | `fetch.started`, `fetch.ended` | One fetch of a mailbox: its `mailbox` number, and whether a member `asked` | trace | debug |
 | `service.started`, `service.ended` | The server asking a world component: `service` (`mail-host:imap`, `mail-host:google`, `mail-host:microsoft`, `llm`), and `call` | trace | debug; a failure warn |
 | `state.read`, `state.changed` | A statement on the database: its verb, its tables, the state columns it names, how many rows, and whether it is `essential` or `accidental` state | trace (one line, no pair) | |

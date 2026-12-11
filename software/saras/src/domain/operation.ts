@@ -54,9 +54,9 @@ export function run<Given extends unknown[], Result>(world: World, operation: Ru
 export function run<Given extends unknown[], Result>(world: Transactable | World, operation: Runnable<Given, Result>, ...given: Given): Promise<Result> {
   // Who asked for it: a request of a member or of the software, a job of the clock, or the server itself.
   const { req, job, probe } = current();
-  const cause = req !== undefined ? 'request' : job !== undefined ? 'job' : 'internal';
+  const trigger = req !== undefined ? 'request' : job !== undefined ? 'job' : 'server';
   // What the health check runs is trace: it is asked every few seconds (decision 0062).
-  return span('operation', { operation: operation.name, run: randomUUID(), cause }, () => performed(world, operation, ...given).catch(refusedWhenAlreadyKept), probe ? 'trace' : 'debug');
+  return span('operation', { operation: operation.name, run: randomUUID(), trigger }, () => performed(world, operation, ...given).catch(refusedWhenAlreadyKept), probe ? 'trace' : 'debug');
 }
 
 function performed<Given extends unknown[], Result>(world: Transactable | World, operation: Runnable<Given, Result>, ...given: Given): Promise<Result> {
