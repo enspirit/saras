@@ -1,0 +1,56 @@
+name: ChooseWorkflow
+agent: Administrator
+entry: PUT /api/organization
+description: >-
+  An administrator chooses the workflow the threads of the organisation are
+  shown in: the words of its steps and of its moves, out of those saras offers.
+  The steps are the same under each, and where a thread stands does not change.
+input: WorkflowGiven
+output: Done
+
+DomPre:
+  - ( ) the threads are shown in the workflow they were
+DomPost:
+  - (x) the threads are shown in the workflow chosen: myOrganization.workflow == input.workflow
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester is an administrator
+ReqPost:
+  - (x) every member of the organisation is told: seenBy.member.myOrganization.workflow == input.workflow
+  - (x) nothing else of the organisation changes: >-
+      me == merge(old.me, {
+        organization: merge(old.me.organization, { workflow: me.organization.workflow })
+      })
+  - (x) nothing of another organisation changes
+  - (x) no email is touched by choosing, and each stands where it stood: emails == old.emails
+
+examples:
+  - when: an administrator has the threads shown as a support desk does
+    given: test/base, as admin
+    input: { workflow: desk }
+    then: 200
+    and:
+      - they were shown in two camps: old.myOrganization.workflow == 'camps'
+
+  - when: an administrator has them shown as tasks
+    given: test/base, as coadmin
+    input: { workflow: tasks }
+    then: 200
+
+  - when: an administrator chooses what is already so, the two camps
+    given: test/base, as admin
+    input: { workflow: camps }
+    then: 200
+
+counterexamples:
+  - when: what is asked is a workflow saras does not offer
+    for: WorkflowGiven
+    given: test/base, as admin
+    input: { workflow: pipeline }
+    then: 400 organization.invalidWorkflow
+
+  - when: what is given says nothing
+    for: WorkflowGiven
+    given: test/base, as admin
+    input: { workflow: ~ }
+    then: 400 organization.invalidWorkflow

@@ -5,9 +5,12 @@ import type { Attribute } from '../shared/attribute.ts';
 import type { Board } from '../shared/board.ts';
 import type { Box } from '../shared/email.ts';
 import type { Profile } from '../shared/member.ts';
+import { WORKFLOW_KEYS } from '../shared/workflow.ts';
+import type { WorkflowKey } from '../shared/workflow.ts';
 import { readAttributes } from './api/attributes.ts';
 import { readBoards } from './api/boards.ts';
 import { readMe } from './api/settings.ts';
+import { speak } from './i18n.ts';
 import type { Brand } from './ui/brand.ts';
 
 export const session: { me: Profile | null; counts: Partial<Record<Box, number>>; boards: Board[]; attributes: Attribute[]; brand: Brand } = {
@@ -29,9 +32,13 @@ export const isOperator = (): boolean => session.me?.operator === true;
 /** Whether the path still has to ask for the AI's key: no key is available, and this person may give the organisation's. */
 export const needsKey = (): boolean => isAdmin() && !me().hasKey;
 
-/** Asks the server again who is signed in, and remembers the answer. */
+/** The dialect a workflow is said in (i18n.ts): its words for the steps and the moves, under `workflows`. The first workflow is said as the interface says it. */
+export const dialectOf = (workflow: WorkflowKey): string => (workflow === WORKFLOW_KEYS[0] ? '' : `workflows.${workflow}`);
+
+/** Asks the server again who is signed in, and remembers the answer. The interface then speaks of the workflow of their organisation. */
 export async function refreshMe(): Promise<Profile> {
   session.me = await readMe();
+  speak(dialectOf(session.me.organization.workflow));
   return session.me;
 }
 

@@ -28,6 +28,8 @@ let catalogue: Catalogue = { default: 'en', languages: [{ tag: 'en', name: 'en' 
 let current = 'en';
 let messages: Record<string, string> = {};
 let fallback: Record<string, string> = {};
+// The prefix of the dialect spoken, with its dot; empty when none is.
+let dialect = '';
 
 async function loadJson<T>(path: string): Promise<T | null> {
   try {
@@ -64,8 +66,19 @@ export async function initI18n(): Promise<void> {
   document.documentElement.lang = current;
 }
 
-/** The message of a key: in the current language, else in the default one, else the key itself. */
-const template = (key: string): string => messages[key] ?? fallback[key] ?? key;
+/**
+ * Speaks a dialect: its messages are those kept under its prefix, by the keys of the messages they
+ * stand for (`<prefix>.<key>`). A message the dialect does not say is said as usual. Without a prefix, none is spoken.
+ */
+export function speak(prefix = ''): void {
+  dialect = prefix && `${prefix}.`;
+}
+
+/** The message of a key as a dialect says it, when it does. */
+const inDialect = (prefix: string, key: string): string | undefined => (prefix ? (messages[prefix + key] ?? fallback[prefix + key]) : undefined);
+
+/** The message of a key: in the dialect spoken, else in the current language, else in the default one, else the key itself. */
+const template = (key: string, prefix = dialect): string => inDialect(prefix, key) ?? messages[key] ?? fallback[key] ?? key;
 
 /** Whether a key has a message, in the current language or the default one. */
 export const hasMessage = (key: string): boolean => key in messages || key in fallback;
@@ -74,6 +87,9 @@ export const hasMessage = (key: string): boolean => key in messages || key in fa
 export function t(key: string, params?: Params): string {
   return format(template(key), params, current);
 }
+
+/** Translates a key as a dialect says it, whichever is spoken. */
+export const tIn = (prefix: string, key: string, params?: Params): string => format(template(key, prefix && `${prefix}.`), params, current);
 
 /**
  * Translates a key whose message holds `<tag>…</tag>` parts, each rendered by the function

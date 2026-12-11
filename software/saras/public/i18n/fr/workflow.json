@@ -8,5 +8,12 @@
   "otherSteps": "Autres étapes",
   "goBack": "Revenir en arrière",
   "moveForward": "Avancer",
-  "everyStep": "Toutes les étapes"
+  "everyStep": "Toutes les étapes",
+  "choose": "Choisir le workflow",
+  "chooseAbout": "Les mêmes étapes, dites autrement",
+  "name": {
+    "camps": "Deux camps",
+    "desk": "Support client",
+    "tasks": "Tâches"
+  }
 }
