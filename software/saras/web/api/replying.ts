@@ -1,5 +1,6 @@
-// Replying: the three kinds of AI help, sending, taking back or hurrying what was sent, keeping as a draft and dropping it. One function per
+// Replying: the three kinds of AI help, sending, taking back or hurrying what was sent, keeping as a draft and dropping it, attaching a file and taking one away. One function per
 // operation of tests/operations.
+import type { FileAttached, FileInBase64 } from '../../shared/file-to-send.ts';
 import type { Proposal, ReplyLeaving } from '../../shared/reply.ts';
 import { api } from '../api.ts';
 import { operation } from '../operation.ts';
@@ -22,3 +23,5 @@ export const undoSendReply = operation({ name: 'UndoSendReply', call: (emailId: 
 export const sendReplyNow = operation({ name: 'SendReplyNow', call: (emailId: number) => api('POST', `/emails/${emailId}/send-now`) });
 export const saveReplyAsDraft = operation({ name: 'SaveReplyAsDraft', call: (emailId: number, reply: ReplyToHandOver) => api('POST', `/emails/${emailId}/save-as-draft`, reply) });
 export const discardDraft = operation({ name: 'DiscardDraft', call: (emailId: number) => api('POST', `/emails/${emailId}/discard-draft`) });
+export const attachFileToReply = operation({ name: 'AttachFileToReply', call: (emailId: number, file: FileInBase64) => api<FileAttached>('POST', `/emails/${emailId}/attach-file`, file) });
+export const removeFileFromReply = operation({ name: 'RemoveFileFromReply', call: (emailId: number, fileId: number) => api('POST', `/emails/${emailId}/remove-file`, { fileId }) });

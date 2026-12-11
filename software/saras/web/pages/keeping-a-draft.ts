@@ -87,12 +87,14 @@ async function keep(k: Keeper): Promise<void> {
   const written = replyToHandOver(k.reply);
   const now = JSON.stringify(written);
   if (k.stopped || now === k.kept || !k.reply.editor.element.isConnected) return;
-  if (!written.html && !k.waits) return void (k.kept = now);
+  // A reply a file waits for is a draft, whatever is written of it (decision 0073).
+  const some = written.html !== '' || k.reply.files() > 0;
+  if (!some && !k.waits) return void (k.kept = now);
   k.status.say('saving', t('composer.draftSaving'));
   try {
-    await (written.html ? run(saveReplyAsDraft, k.reply.email.id, written) : run(discardDraft, k.reply.email.id));
-    settled(k, now, written.html !== '');
-    if (written.html) k.status.say('saved', t('composer.draftSaved', { when: fmtWhen(new Date().toISOString()) }));
+    await (some ? run(saveReplyAsDraft, k.reply.email.id, written) : run(discardDraft, k.reply.email.id));
+    settled(k, now, some);
+    if (some) k.status.say('saved', t('composer.draftSaved', { when: fmtWhen(new Date().toISOString()) }));
     else k.status.clear();
   } catch (e) {
     notKept(k, e);
@@ -118,7 +120,7 @@ function changed(k: Keeper): void {
 async function discard(k: Keeper): Promise<void> {
   clearTimeout(k.timer);
   const written = replyToHandOver(k.reply);
-  const dropped = k.last.then(() => (k.waits || written.html ? run(discardDraft, k.reply.email.id) : undefined));
+  const dropped = k.last.then(() => (k.waits || written.html || k.reply.files() ? run(discardDraft, k.reply.email.id) : undefined));
   k.last = dropped.then(() => undefined, () => undefined);
   await dropped;
   k.stopped = true;

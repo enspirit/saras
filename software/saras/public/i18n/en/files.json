@@ -1,0 +1,5 @@
+{
+  "attach": "Attach",
+  "remove": "Remove {name}",
+  "sentWith": "{count, plural, one {# file attached} other {# files attached}}"
+}

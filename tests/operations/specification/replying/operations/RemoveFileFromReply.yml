@@ -1,0 +1,58 @@
+name: RemoveFileFromReply
+agent: Member
+entry: POST /api/emails/:id/remove-file
+description: >-
+  A member takes away a file that waited to be sent with the reply to an email:
+  nothing of it is kept. Whoever may use the mailbox takes it away, as they
+  resume the reply. While the reply is leaving it is taken back first. Nothing
+  reaches the mailbox, and nothing moves.
+input: FileOfReplyNamed
+output: Done
+# The files that wait for the reply to the email: one fewer.
+
+DomPost:
+  - (+) the file waits no more: "!any(db.files_to_send, f ~> f.id == input.fileId)"
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester may use its mailbox
+  - (x) no reply to it is leaving
+  - (+) the file waits for the reply to this email: any(db.files_to_send, f ~> f.id == input.fileId && f.email_id == input.id)
+ReqPost:
+  - (+) one file fewer waits, and the others are as they were: >-
+      count(db.files_to_send) == count(old.db.files_to_send) - 1 && among(db.files_to_send, old.db.files_to_send)
+  - (+) no reply is recorded, and every email is as it was: db.replies == old.db.replies && db.emails == old.db.emails
+  - ( ) nothing is sent, and nothing reaches the mailbox
+  - (x) another organisation is told nothing of it
+
+examples:
+  - when: a member takes away the file he attached
+    given: test/files-to-send, as member
+    input: { id: 1016, fileId: 1002 }
+    then: 200
+    and:
+      - (+) it waited, and waits no more: any(old.db.files_to_send, f ~> f.id == 1002) && !any(db.files_to_send, f ~> f.id == 1002)
+      - (+) the draft it went with is as it was: db.replies == old.db.replies
+
+  - when: a colleague takes it away, the reply being the team's
+    given: test/files-to-send, as admin
+    input: { id: 1016, fileId: 1002 }
+    then: 200
+
+counterexamples:
+  - when: the file waits for another email
+    for: the file waits for the reply to this email
+    given: test/files-to-send, as member
+    input: { id: 1011, fileId: 1002 }
+    then: 404 files.notFound
+
+  - when: the file is the one a member attached to his new email, and no reply's
+    for: the file waits for the reply to this email
+    given: test/files-to-send, as member
+    input: { id: 1016, fileId: 1001 }
+    then: 404 files.notFound
+
+  - when: the reply to the email was sent, and is leaving
+    for: no reply to it is leaving
+    given: test/reply-leaving, as member
+    input: { id: 1016, fileId: 1002 }
+    then: 409 reply.leaving

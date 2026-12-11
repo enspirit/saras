@@ -35,6 +35,8 @@ export interface ReplyInProgress {
   notedEdited: boolean | null;
   /** Told each time the reply changed, whoever changed it: the member, the AI, or what puts a text back. */
   changed: () => void;
+  /** How many files wait to be sent with it: with one, a reply emptied of its text is a draft still. */
+  files: () => number;
 }
 
 /** What a reply holds besides to whom: its text, and what the AI last did to it. */
@@ -91,6 +93,7 @@ export function startReply(email: EmailWithItsReply): ReplyInProgress {
     before: null,
     notedEdited: null,
     changed: () => {},
+    files: () => 0,
   };
   reply.editor.onChange(() => syncReply(reply));
   for (const field of [reply.to, reply.cc, reply.bcc]) field.onChange(() => reply.changed());
@@ -135,7 +138,7 @@ export function showProposal(reply: ReplyInProgress, proposal: Proposal, replace
 }
 
 /** The draft kept for an email: a reply saved and not sent, whose text is still kept. */
-export const draftOf = (email: EmailWithItsReply): Reply | null => (email.reply?.mode === 'draft' && email.reply.finalHtml ? email.reply : null);
+export const draftOf = (email: EmailWithItsReply): Reply | null => (email.reply?.mode === 'draft' && (email.reply.finalHtml || email.filesToSend.length) ? email.reply : null);
 
 /** Opens the reply on its draft, as it was left: its text, to whom, and the proposal it started from. */
 export function resumeDraft(reply: ReplyInProgress, draft: Reply): void {

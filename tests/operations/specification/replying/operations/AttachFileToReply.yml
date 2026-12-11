@@ -1,0 +1,91 @@
+name: AttachFileToReply
+agent: Member
+entry: POST /api/emails/:id/attach-file
+description: >-
+  A member attaches a file to the reply they write to an email: it waits in
+  saras, whole, until that reply left or what waits for the email is discarded,
+  and nothing is kept of its content after that. It is the email's: in a shared
+  mailbox a colleague who resumes the reply finds it. The file is given in
+  base64. Nothing reaches the mailbox, nothing of it is ever sent to the AI, and
+  nothing moves.
+input: FileGivenForReply
+output: FileAttached
+# The files that wait for the reply to the email: one more.
+
+DomPost:
+  - (+) the file waits for the reply to the email: >-
+      any(db.files_to_send, f ~> f.id == output.file.id && f.email_id == input.id && f.user_id == null)
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester may use its mailbox
+  - ( ) a reply is written from the step its thread stands in
+  - (x) no reply to it is leaving
+  - ( ) the file has a name
+  - ( ) its content is base64, and holds something
+  - ( ) no more than twenty files wait, and with it they are no more than 15 MB, which is what a message carries
+ReqPost:
+  - (x) the requester is told its name, its type and its size, and never its content: >-
+      output.file.name == input.name && output.file.size > 0
+  - ( ) a type that is none is that of bytes nobody named
+  - (+) one file more waits, and those that waited are as they were: >-
+      count(db.files_to_send) == count(old.db.files_to_send) + 1 && among(old.db.files_to_send, db.files_to_send)
+  - (+) no reply is recorded, and every email is as it was: db.replies == old.db.replies && db.emails == old.db.emails
+  - ( ) nothing is sent, and nothing reaches the mailbox
+  - ( ) nothing of a file is sent to the AI, whatever help is asked for the reply
+  - (x) another organisation is told nothing of it
+
+examples:
+  - when: a member attaches a file to the reply he is writing
+    given: test/base, as member
+    input: { id: 1016, name: "quote.txt", type: "text/plain", content: "SGVsbG8=" }
+    then: 201
+    and:
+      - he is told the file, five bytes of text: output.file.name == 'quote.txt' && output.file.type == 'text/plain' && output.file.size == 5
+      - (+) it is the first thing the case makes, and the email's: withId(db.files_to_send, 5001).email_id == 1016
+      - the email stands where it stood: stands(1016, 'todo')
+
+  - when: a member attaches a file before anything is written, to an email that has no draft
+    given: test/base, as member
+    input: { id: 1011, name: "plan.bin", content: "AAEC" }
+    then: 201
+    and:
+      - its type is that of bytes nobody named: output.file.type == 'application/octet-stream' && output.file.size == 3
+      - (+) no reply is recorded for it: db.replies == old.db.replies
+
+  - when: a colleague attaches a second file to the same reply, in a shared mailbox
+    given: test/files-to-send, as admin
+    input: { id: 1016, name: "terms.txt", type: "text/plain", content: "SGVsbG8=" }
+    then: 201
+    and:
+      - (+) two files wait for it: count(filter(db.files_to_send, f ~> f.email_id == 1016)) == 2
+
+counterexamples:
+  - when: no email has this number
+    for: the requester may use its mailbox
+    given: test/base, as member
+    input: { id: 9999, name: "quote.txt", content: "SGVsbG8=" }
+    then: 404 emails.notFound
+
+  - when: the reply to the email was sent, and is leaving
+    for: no reply to it is leaving
+    given: test/reply-leaving, as member
+    input: { id: 1016, name: "quote.txt", content: "SGVsbG8=" }
+    then: 409 reply.leaving
+
+  - when: the file has no name
+    for: the file has a name
+    given: test/base, as member
+    input: { id: 1016, name: " ", content: "SGVsbG8=" }
+    then: 400 files.nameRequired
+
+  - when: the file is empty
+    for: its content is base64, and holds something
+    given: test/base, as member
+    input: { id: 1016, name: "quote.txt", content: "" }
+    then: 400 files.empty
+
+  - when: what is given is not base64
+    for: its content is base64, and holds something
+    given: test/base, as member
+    input: { id: 1016, name: "quote.txt", content: "not base64!" }
+    then: 400 files.empty

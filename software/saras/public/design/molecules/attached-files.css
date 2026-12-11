@@ -1,0 +1,3 @@
+/* ---- AttachedFiles: the files that wait to be sent with what is written, a chip each ---- */
+.attached-files { display: flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-2) var(--space-3); }
+.attached-files[hidden] { display: none; }

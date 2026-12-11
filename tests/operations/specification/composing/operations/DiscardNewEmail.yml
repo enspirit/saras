@@ -9,6 +9,7 @@ output: Done
 # The new email of the requester: none.
 
 DomPost:
+  - (x) no file waits for one: count(newEmailFiles) == 0
   - (x) the requester has no new email: newEmail == null
 ReqPre:
   - (x) the requester is signed in
@@ -34,6 +35,13 @@ examples:
     and:
       - she had none, and has none: old.newEmail == null && newEmail == null
       - (+) the draft of her colleague is as it was: db.new_emails == old.db.new_emails
+
+  - when: a member discards a new email a file was attached to, and the file goes with it
+    given: test/files-to-send, as member
+    then: 200
+    and:
+      - he had a file waiting, and has none: count(old.newEmailFiles) == 1 && count(newEmailFiles) == 0
+      - (+) the file of the reply is as it was: any(db.files_to_send, f ~> f.id == 1002)
 
 counterexamples:
   - when: the new email of the member is leaving

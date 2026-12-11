@@ -52,7 +52,7 @@ export const forgetValue = async (db: Sql, emailId: number, key: string): Promis
 /**
  * Erases the content of the emails older than this many days: their proposals, the text of the
  * replies sent to them, then their own text and HTML. What waits to be sent for one is not theirs
- * to lose: a draft goes when it is itself that old, and a reply that is leaving leaves as it was
+ * to lose: a draft goes when it is itself that old, as the files attached to it do (files-to-send.ts), and a reply that is leaving leaves as it was
  * written. Returns how many emails lost their text.
  */
 export async function eraseContentOlderThan(db: Sql, days: number): Promise<number> {

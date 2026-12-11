@@ -1,8 +1,10 @@
-// Routes: writing an email that answers none, keeping it as a draft, sending it, taking it back or hurrying it, and dropping it.
+// Routes: writing an email that answers none, keeping it as a draft, sending it, taking it back or hurrying it, dropping it, and the files attached to it.
 // The operations are in domain/composing: a route translates the request and calls one.
 import type { Request } from 'express';
+import { attachFileToNewEmail } from '../../domain/composing/attach-file-to-new-email.ts';
 import { discardNewEmail } from '../../domain/composing/discard-new-email.ts';
 import { readNewEmail } from '../../domain/composing/read-new-email.ts';
+import { removeFileFromNewEmail } from '../../domain/composing/remove-file-from-new-email.ts';
 import { saveNewEmailAsDraft } from '../../domain/composing/save-new-email-as-draft.ts';
 import { sendNewEmail } from '../../domain/composing/send-new-email.ts';
 import { sendNewEmailNow } from '../../domain/composing/send-new-email-now.ts';
@@ -27,7 +29,7 @@ const newEmailGiven = (req: Request): NewEmailGiven => ({
   step: req.body.step,
 });
 
-const read: Handle = async ({ world }, req, res) => void res.json({ newEmail: await run(world, readNewEmail, actorOf(req)) });
+const read: Handle = async ({ world }, req, res) => void res.json(await run(world, readNewEmail, actorOf(req)));
 
 const saveAsDraft: Handle = async ({ world }, req, res) => {
   await run(world, saveNewEmailAsDraft, actorOf(req), newEmailGiven(req));
@@ -53,6 +55,16 @@ const discard: Handle = async ({ world }, req, res) => {
   done(res);
 };
 
+const attachFile: Handle = async ({ world }, req, res) => {
+  const { name, type, content } = req.body;
+  res.status(201).json({ ok: true, file: await run(world, attachFileToNewEmail, actorOf(req), { name, type, content }) });
+};
+
+const removeFile: Handle = async ({ world }, req, res) => {
+  await run(world, removeFileFromNewEmail, actorOf(req), req.body.fileId);
+  done(res);
+};
+
 export const COMPOSING: Route[] = [
   { operation: 'ReadNewEmail', handle: read },
   { operation: 'SaveNewEmailAsDraft', handle: saveAsDraft },
@@ -60,4 +72,6 @@ export const COMPOSING: Route[] = [
   { operation: 'UndoSendNewEmail', handle: undoSend },
   { operation: 'SendNewEmailNow', handle: sendNow },
   { operation: 'DiscardNewEmail', handle: discard },
+  { operation: 'AttachFileToNewEmail', handle: attachFile },
+  { operation: 'RemoveFileFromNewEmail', handle: removeFile },
 ];

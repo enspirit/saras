@@ -2,6 +2,7 @@
 // may contain, the mailbox it leaves from, which the member must be able to use, and the step its thread begins
 // in, the first of the workflow unless another is said (decision 0072).
 import { FIRST_STEP, isStep } from '../../../shared/workflow.ts';
+import type { FilesHolder } from '../model/file-to-send.ts';
 import type { NewEmailGiven } from '../model/new-email.ts';
 import { mailboxFor } from '../mailboxes/state/mailboxes.ts';
 import { writtenSoFar } from '../replying/proposal.ts';
@@ -15,3 +16,6 @@ export async function writtenBy(db: Sql, actor: Actor, given: NewEmailGiven): Pr
   const { subject, to, cc, bcc } = given;
   return { mailboxId: mailbox.id, subject, html: writtenSoFar(given.html), to, cc, bcc, step: isStep(given.step) ? given.step : FIRST_STEP };
 }
+
+/** What holds the files of the new email a member writes: the member, in the organisation they act in. */
+export const filesOf = ({ member, organization }: Actor): FilesHolder => ({ organization: organization.id, member: member.id });

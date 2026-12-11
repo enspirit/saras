@@ -22,6 +22,7 @@ ReqPre:
   - ( ) the requester is the software, by its token
   - ( ) no other server is delivering it
 ReqPost:
+  - ( ) the files that waited for it leave with it, the email kept says the name, type and size of each, and nothing is kept of their content
   - (x) it is told that it left, and no problem: output.left && output.problem == null
   - (+) it is kept as one email more, sent from the mailbox, alone in a thread that stands where it was written for: >-
       let was = withId(old.db.new_emails, input.id),

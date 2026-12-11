@@ -7,7 +7,8 @@
 import type { Mailbox } from '../../shared/mailbox.ts';
 import type { NewEmail, NewEmailLeft } from '../../shared/new-email.ts';
 import { FIRST_STEP, isStep, stepOf } from '../../shared/workflow.ts';
-import { readNewEmail, sendNewEmail } from '../api/composing.ts';
+import type { FileToSend } from '../../shared/file-to-send.ts';
+import { attachFileToNewEmail, readNewEmail, removeFileFromNewEmail, sendNewEmail } from '../api/composing.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
@@ -16,6 +17,7 @@ import { run } from '../operation.ts';
 import { me } from '../session.ts';
 import { ActionButton, guard, toast } from './actions.ts';
 import { boardOfEveryStep, boardOfStep, hrefOf } from './boards-on-screen.ts';
+import { filesAttached } from './files-attached.ts';
 import { nameOfStep, pathOf } from './marks.ts';
 import { keepNewEmail } from './new-email-kept.ts';
 import { leaveNow, newEmailLeavingRow } from './new-email-leaving.ts';
@@ -70,8 +72,10 @@ function notices(draft: NewEmail | null): Child {
 }
 
 /** The new email being written: the path says where its thread begins, and a step picked there is kept with the draft. */
-function writing(draft: NewEmail | null, mailboxes: Mailbox[], step: string): HTMLElement {
+function writing(draft: NewEmail | null, waiting: FileToSend[], mailboxes: Mailbox[], step: string): HTMLElement {
   const w = startWriting(draft, mailboxes, step);
+  const files = filesAttached(waiting, { attach: (file) => run(attachFileToNewEmail, file), remove: (id) => run(removeFileFromNewEmail, id) });
+  w.files = files.count;
   const keeper = keepNewEmail(w, draft, () => showAt(whereBegun(w.step)));
   // The path is made anew where it stands each time a step is picked: it measures the room it has by itself.
   const begin = (key: string): void => {
@@ -83,7 +87,7 @@ function writing(draft: NewEmail | null, mailboxes: Mailbox[], step: string): HT
   };
   let path = pathFrom(step, begin) as HTMLElement;
   const sendButton = ActionButton(t('composer.send'), t('composer.sending'), () => send(w, keeper), { variant: 'primary', icon: 'send' });
-  const area = ReplyArea({ label: t('newEmail.title'), notice: notices(draft), recipients: headOf(w), write: w.editor.element, help: null, actions: [sendButton, keeper.status], aside: keeper.discard });
+  const area = ReplyArea({ label: t('newEmail.title'), notice: notices(draft), recipients: headOf(w), write: w.editor.element, files: files.element, help: null, actions: [sendButton, files.button, keeper.status], aside: keeper.discard });
   if (!matchMedia('(pointer: coarse)').matches) requestAnimationFrame(() => (draft ? w.editor.focus() : w.to.focus()));
   const row = { who: called(me().name, me().email), snippet: '', when: '', sent: true, glyph: 'pencil' as const, way: t('reading.beingWritten') };
   return sheet(path, ThreadMessage(row, { address: t('newEmail.beginsThread'), when: '', body: area, flush: true }));
@@ -107,15 +111,15 @@ const sortedAs = (leaving: NewEmail) => guard(async (to: string): Promise<void> 
 });
 
 /** The new email that is leaving: its row counts, and the path sorts the thread it begins. */
-const leavingSheet = (leaving: NewEmail): HTMLElement => sheet(pathFrom(leaving.step, sortedAs(leaving)), newEmailLeavingRow(leaving, leavesOf(leaving.step)));
+const leavingSheet = (leaving: NewEmail, files: number): HTMLElement => sheet(pathFrom(leaving.step, sortedAs(leaving)), newEmailLeavingRow(leaving, leavesOf(leaving.step), files));
 
 /** With no mailbox to write from, the page says so, and where one is connected. */
 const noMailbox = (): HTMLElement => EmptyState(t('newEmail.noMailbox'), { icon: 'plug', title: t('newEmail.title'), action: Link(t('nav.mailboxes'), '#/mailboxes') });
 
 /** The page of the new email: the one the member is writing, or sent and still leaving; else an empty one, for a thread that begins in the step asked for. */
 export const newEmailPage = guard(async (stepAsked: string | null): Promise<void> => {
-  const [mine, mailboxes] = await Promise.all([readNewEmail(), readMailboxes()]);
+  const [{ newEmail: mine, files }, mailboxes] = await Promise.all([readNewEmail(), readMailboxes()]);
   if (!mailboxes.length) return shell(noMailbox());
-  if (mine?.mode === 'leaving') return shell(leavingSheet(mine));
-  shell(writing(mine, mailboxes, isStep(stepAsked) ? stepAsked : (mine?.step ?? FIRST_STEP)));
+  if (mine?.mode === 'leaving') return shell(leavingSheet(mine, files.length));
+  shell(writing(mine, files, mailboxes, isStep(stepAsked) ? stepAsked : (mine?.step ?? FIRST_STEP)));
 });

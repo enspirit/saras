@@ -62,7 +62,7 @@ test('a reply to an email the mailbox itself sent goes to whom that email went, 
 });
 
 test('a new email leaves with its subject and its Message-ID, answers nothing, and names its blind copies only where asked', async () => {
-  const email = { account: { email: 'me@corp.example', display_name: 'Atelier Nord' }, subject: 'Visit of the workshop', to: ['lea@fournil.example'], cc: [], bcc: ['direction@corp.example'], html: '<p>Would <b>Thursday</b> suit you?</p>', messageId: '<new-1@corp.example>' };
+  const email = { account: { email: 'me@corp.example', display_name: 'Atelier Nord' }, subject: 'Visit of the workshop', to: ['lea@fournil.example'], cc: [], bcc: ['direction@corp.example'], html: '<p>Would <b>Thursday</b> suit you?</p>', messageId: '<new-1@corp.example>', files: [] };
   const raw = (await buildRawNewEmail(email)).toString('utf8');
   assert.match(raw, /^Subject: Visit of the workshop\r$/m);
   assert.match(raw, /^Message-ID: <new-1@corp.example>\r$/m);

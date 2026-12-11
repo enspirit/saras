@@ -22,6 +22,7 @@ const reply = {
   html: '<p>Voici le devis.</p>',
   language: 'en',
   messageId: '<reply-1@corp.example>',
+  files: [],
 };
 const headerOf = (raw: Buffer, name: string): string | undefined => raw.toString('latin1').match(new RegExp(`^${name}: (.*)$`, 'mi'))?.[1].trim();
 

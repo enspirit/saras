@@ -17,6 +17,7 @@ ReqPre:
   - (x) the requester is signed in
   - ( ) the mailbox is not being asked to send it already
 ReqPost:
+  - ( ) the files that waited for it leave with it, the email kept says the name, type and size of each, and nothing is kept of their content
   - (x) the email told is one the requester sees, first of a thread that stands where it was written for: >-
       output.ok && stands(output.emailId, old.newEmail.step)
   - (+) it is kept as one email more, sent from the mailbox, alone in its thread: >-
@@ -39,6 +40,7 @@ examples:
           threadBoxes.sort == old.threadBoxes.sort + 1 && seenBy.admin.stands(5001, 'sort')
       - (+) it is kept as sent, from the mailbox, with its subject: >-
           let made = withId(db.emails, 5001) in made.sent && made.thread_ref == 5001
+      - the file that waited left with it, and nothing is kept of its content: count(old.newEmailFiles) == 1 && count(newEmailFiles) == 0
 
 counterexamples:
   - when: the new email of the member is a draft, which he did not send

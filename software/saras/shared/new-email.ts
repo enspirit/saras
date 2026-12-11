@@ -1,4 +1,5 @@
 // A new email: one a member writes that answers none, and so begins a thread once it left (decision 0072).
+import type { FileToSend } from './file-to-send.ts';
 import type { StepKey } from './workflow.ts';
 
 /** Where a new email is: a draft its writer keeps, or leaving, sent and not handed to the mailbox yet. */
@@ -26,9 +27,10 @@ export interface NewEmail {
   notSent: string | null;
 }
 
-/** What a member is told when they ask for the new email they write: none when they write none. */
+/** What a member is told when they ask for the new email they write: none when they write none, and the files that wait to be sent with it (decision 0073). */
 export interface NewEmailTold {
   newEmail: NewEmail | null;
+  files: FileToSend[];
 }
 
 /** What sending a new email tells back: it is leaving, and when it leaves. */
