@@ -59,6 +59,10 @@ A call to one of the stack's own components (the LLM and the mail host stand-ins
 
 The spans the server ends are also sent to a tracer over OTLP/HTTP (`src/tooling/otlp.ts`), when `OTLP_ENDPOINT` says where: Jaeger in the development stack (`world/jaeger`, on http://localhost:7260), nowhere by default and in the test environment. Jaeger is open source (Apache 2.0, a CNCF project). Its tree is the one of the ids above: a request's span is the root, its operations and their service calls are beneath it, a job is a root of its own. What is sent is the log's own list of fields (`SENT` in `src/tooling/otlp.ts`), and nothing else of what a span was given. The IMAP and SMTP sessions of the mailbox have no header to carry the trace, and stay in the log.
 
+## Storage and the charts
+
+Each statement on the database is also a `state` span, nested in the operation that ran it, so the trace shows the server calling its storage (`Storage` in the chart). The spans are exported only when a tracer is set (OTLP_ENDPOINT). The charts and the JSON tool (`world/jaeger`) apply the same filters, and draw the members' operations (`--level operations`) or every exchange.
+
 ## Open
 
 None for now.

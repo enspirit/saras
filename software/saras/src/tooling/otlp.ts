@@ -18,7 +18,7 @@ export interface Ended {
 }
 
 /** The fields a span may carry out of the server: those the log names, and no other (the log's own list, decision 0012). */
-const SENT = ['operation', 'job', 'service', 'call', 'outcome', 'refusal', 'code', 'trigger', 'every', 'asked', 'probe', 'req', 'run', 'mailbox', 'member', 'organization', 'thread', 'email', 'folder', 'method', 'route', 'status', 'kind'];
+const SENT = ['operation', 'job', 'service', 'call', 'outcome', 'refusal', 'code', 'trigger', 'every', 'asked', 'probe', 'req', 'run', 'mailbox', 'member', 'organization', 'thread', 'email', 'folder', 'method', 'route', 'status', 'kind', 'verb', 'tables', 'columns', 'rows'];
 
 /** The attributes of a span, from the fields it was given: only what is named in SENT, and only the simple values. */
 export const attributesOf = (fields: Record<string, unknown>): Record<string, string | number | boolean> =>

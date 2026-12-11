@@ -20,15 +20,22 @@ and shows each trace as a tree with a timing waterfall.
 ## Commands
 
 ```sh
-emb up                                              # starts it with the development stack
-node world/jaeger/sequence.ts --since 10m                  # every exchange of the last ten minutes, as one Mermaid chart
-node world/jaeger/sequence.ts --since 1h --drop probe,job  # without the health check, nor the clock's jobs
-node world/jaeger/sequence.ts --since 2026-12-11T13:00Z    # since an instant
-node world/jaeger/sequence.ts --recent                     # the latest traces, to pick one
-node world/jaeger/sequence.ts <traceId>                    # one trace
+emb up                                                      # starts it with the development stack
+node world/jaeger/sequence.ts --since 10m                   # every exchange of the last ten minutes, as a Mermaid chart
+node world/jaeger/sequence.ts --since 1h --level operations # what members and the clock asked of the server, on the arrows
+node world/jaeger/sequence.ts --since 1h --drop probe,job,state,service:llm
+node world/jaeger/sequence.ts --recent                      # the latest traces, to pick one
+node world/jaeger/sequence.ts <traceId>                     # one trace
+node world/jaeger/traces.ts --since 10m --drop probe,job    # the same traces as JSON
+node world/jaeger/traces.ts --since 1h --only operation,outcome   # keep only these tags of each span
 ```
 
-Jaeger draws the tree of a trace and its timings. `sequence.ts` draws the exchanges of many traces, merged in time, who asked whom and what came back, as a
-Mermaid `sequenceDiagram` that any markdown preview shows. A member's click is the root (`Member`), the operations it runs are notes on
-`saras`, and each call to a component (`LLM`, `Google`, `Microsoft`, `IMAP`) is an arrow and its answer. The stand-ins' own spans join the
-chart through the trace they were called in.
+`--drop` names what is left out, in the same way for both: `probe` (the health check), `job` (the clock's jobs), `state` (the statements
+on the database) and `service:<name>` (a component, as its service is named). A dropped request or job takes everything under it with it.
+
+The chart draws each exchange in order: a member's request (`Member`), the clock's job (`Clock`), the server (`saras`), its storage
+(`Storage`, the statements it ran), and each component it called (`LLM`, `Google`, `Microsoft`, `IMAP`), in that natural order from left to
+right. `--level operations` draws each request or job as one arrow labelled with the operations it ran, and leaves the calls under them out.
+
+Jaeger draws the tree of one trace and its timings; these tools draw the exchanges of many, and give them as JSON when a reviewer wants the
+attributes themselves.
