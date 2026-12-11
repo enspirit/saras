@@ -1,5 +1,5 @@
 // The filters of the process, beside its title: those that are set, each with the cross that takes it away, and on a large
-// screen who wrote last, as a switch, then the first ones it can be filtered on, so that three at least are offered; then a menu of the others. It is filtered
+// screen who wrote last before them, as a switch; then a menu of everything else. It is filtered
 // on where a thread stands, the mailboxes, the values of each attribute of the organisation, who wrote last. Several values
 // of one of them may be chosen, any of which will do. Each choice is kept in the address, and the kanban is
 // read again as filtered. What is filtered is a click from a board.
@@ -82,9 +82,9 @@ const lastWords = (filter: BoardFilter): Filtered<LastWord> => ({
 /** A filter on the line: its values and its cross when it is set, and its menu to choose others. */
 const entryOf = <V>(one: Filtered<V>, change: Change): FilterEntry => ({
   name: one.name,
-  value: one.chosen.length ? ValueList(one.chosen.map((value) => one.chip(value, true))) : undefined,
+  value: ValueList(one.chosen.map((value) => one.chip(value, true))),
   choices: one.values.map((value) => ({ label: one.chip(value, false), chosen: one.chosen.includes(value), tone: one.tone?.(value), removeLabel: removing(one.label(value)), onToggle: () => change(one.toggle(value)) })),
-  clearLabel: t('boards.filterRemove', { name: one.name }), onClear: one.chosen.length ? () => change(one.clear) : undefined,
+  clearLabel: t('boards.filterRemove', { name: one.name }), onClear: () => change(one.clear),
 });
 
 /** What can still be filtered on, under the name of each thing: the values it does not have yet. */
@@ -100,16 +100,14 @@ const kept = (filter: BoardFilter, set: number, show: (filter: BoardFilter) => v
 /** One thing the process can be filtered on, ready for the line: whether it is set, its entry when it is, and what it still offers. */
 interface Thing {
   set: boolean;
-  /** Whether it is put on the line before it is set, where there is room. */
-  offered: boolean;
   entry: FilterEntry;
   group: { title: string; choices: MenuChoice[] };
 }
 
-const thing = <V>(one: Filtered<V>, change: Change, offered = true): Thing => ({ set: one.chosen.length > 0, offered, entry: entryOf(one, change), group: groupOf(one, change) });
+const thing = <V>(one: Filtered<V>, change: Change): Thing => ({ set: one.chosen.length > 0, entry: entryOf(one, change), group: groupOf(one, change) });
 
 const attributes = (system: boolean, filter: BoardFilter, change: Change): Thing[] =>
-  session.attributes.filter((a) => a.system === system && a.values.length).map((a) => thing(valuesOf(a, filter), change, !system));
+  session.attributes.filter((a) => a.system === system && a.values.length).map((a) => thing(valuesOf(a, filter), change));
 
 /** Everything the process can be filtered on: where a thread stands, the mailboxes when there are several, the attributes of the organisation that have values, who wrote last. */
 const everything = (all: Mailbox[], filter: BoardFilter, change: Change): Thing[] => [
@@ -118,31 +116,25 @@ const everything = (all: Mailbox[], filter: BoardFilter, change: Change): Thing[
   ...attributes(false, filter, change),
 ];
 
-/** Who wrote last as a switch, where there is room for it: everyone, them, us. It is the first of the filters, and always there. */
+/** The words of the switch: shorter than those of a card, which stand alone; these stand side by side under the name of what they filter. */
+const SWITCH = { theirs: 'boards.filterTheirs', ours: 'boards.filterOurs' } as const;
+
+/** Who wrote last as a switch, where there is room for it: everyone, them, us. It is the first of the filters, and the only one there before it is set. */
 const lastWordSwitch = (filter: BoardFilter, change: Change): HTMLElement =>
-  Segmented([{ value: '', label: t('boards.filterEitherWord') }, ...LAST_WORDS.map((word) => ({ value: word, label: t(`mailbox.thread.${word}`) }))], {
+  Segmented([{ value: '', label: t('boards.filterEitherWord') }, ...LAST_WORDS.map((word) => ({ value: word, label: t(SWITCH[word]) }))], {
     current: filter.lastWord ?? '', label: t('boards.lastWord'),
     onChoose: (word) => change(({ lastWord: _, ...others }) => (word ? { ...others, lastWord: word as LastWord } : others)),
   });
 
-/** How many filters a large screen always has on the line, set or not. */
-const OFFERED = 3;
-
-/** The filters on the line: those that are set and, where there is room for `least`, the first of the others. Where a thread stands is what the columns say: it is not offered there, and waits among the others. */
-function onTheLine(things: Thing[], least: number): Thing[] {
-  let room = least - things.filter((one) => one.set).length;
-  return things.filter((one) => one.set || (one.offered && room-- > 0));
-}
-
-/** The filters of the process, beside its title: those on the line, then the menu of the others. However many attributes there are, the line holds what is filtered and little more. */
+/** The filters of the process, beside its title: those that are set, then the menu of the others. However many attributes there are, the line holds what is filtered and nothing else. */
 export function processFilters({ definition: { origin, filter } }: BoardOnScreen, all: Mailbox[]): HTMLElement {
   // The address alone is changed: the page of the new one is then shown once, and the menu a value was chosen in is closed: one value is what is wanted most often, and another is a press away.
   const show = (next: BoardFilter): void => void (location.hash = boardHref(origin, '', undefined, null, filterQuery(tidied(next))));
   const change: Change = (to) => show(to(filter));
   const wide = matchMedia('(min-width: 1100px)').matches;
   const things = [...everything(all, filter, change), ...(wide ? [] : [thing(lastWords(filter), change)])];
-  const shown = onTheLine(things, wide ? OFFERED - 1 : 0);
-  const set = things.filter((one) => one.set).length + (wide && filter.lastWord ? 1 : 0);
+  const shown = things.filter((one) => one.set);
+  const set = shown.length + (wide && filter.lastWord ? 1 : 0);
   const others = things.filter((one) => !shown.includes(one)).map((one) => one.group);
   const add = others.length > 0 && GroupedMenu(t(wide ? 'boards.filterMore' : 'boards.filter'), others, { variant: 'ghost' });
   return FilterBar({ label: t('boards.filters'), first: wide && lastWordSwitch(filter, change), entries: shown.map((one) => one.entry), add, actions: kept(filter, set, show) });
