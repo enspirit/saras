@@ -26,7 +26,7 @@ export function sampleEntry(is: ThreadStateIs = 'theirs', over: Partial<ThreadCa
   return {
     party: 'Claire Martin', title: t('styleguide.sample.subject'),
     state: { is, label: t(STATES[is]) },
-    last: { from: t('mailbox.thread.wrote', { name: sent ? 'Saras Support' : over.party ?? 'Claire Martin' }), snippet: t(sent ? 'styleguide.sample.reply' : 'styleguide.sample.snippet') },
+    snippet: t(sent ? 'styleguide.sample.reply' : 'styleguide.sample.snippet'),
     dates: { started: fmtWhen(STARTED), last: fmtDate(LAST), sent, title: t(sent ? 'mailbox.thread.lastSent' : 'mailbox.thread.lastReceived', { started: fmtFull(STARTED), last: fmtFull(LAST) }) },
     count: t('mailbox.thread.count', { count: 3 }),
     ...over,

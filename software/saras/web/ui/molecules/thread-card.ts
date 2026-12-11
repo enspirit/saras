@@ -1,6 +1,6 @@
 // One conversation, said the same way as a line of a list and as a card of a kanban: who it is with
-// and where it stands between them and us, in words; its title; its last email, by who wrote it and
-// how it starts; its values; then, under a line, when it began and when that last email was received
+// and where it stands between them and us, in words; its title; how its last email starts,
+// and not who wrote it: the state says whose it is, and the line is lighter for it; its values; then, under a line, when it began and when that last email was received
 // or sent, the shared mailbox it is in where that tells it apart, and how many emails it holds.
 import { Icon } from '../atoms/icon.ts';
 import { ThreadState } from '../atoms/thread-state.ts';
@@ -16,8 +16,8 @@ export interface ThreadCardEntry {
   title: string;
   /** Where it stands: who wrote last, or what is being written, by a member or by the AI; and that in words. */
   state: { is: ThreadStateIs; label: string };
-  /** Its last email: who wrote it, as said before its text, and how it starts. */
-  last: { from: string; snippet: string };
+  /** How its last email starts. */
+  snippet: string;
   /** Chips: the values of the conversation. */
   tags?: Child[];
   /** When it began, unless it holds one email, and when its last email was written, both said short; whether that one was sent, by us, or received; and all of it in a sentence, where the pointer rests. */
@@ -73,12 +73,12 @@ const FootOf = ({ dates, shared, count }: ThreadCardEntry): HTMLElement =>
   );
 
 export function ThreadCard(entry: ThreadCardEntry): HTMLButtonElement {
-  const { party, title, state, last, tags = [], current, raised, onClick, marks, drag } = entry;
+  const { party, title, state, snippet, tags = [], current, raised, onClick, marks, drag } = entry;
   const chips = tags.flat(Infinity as 1).filter(Boolean);
   const card = h('button', { class: cx('thread-card', raised && 'thread-card--raised'), type: 'button', 'aria-current': current ? 'true' : null, onclick: onClick, draggable: drag ? 'true' : null },
     h('span', { class: 'thread-card__head' }, h('span', { class: 'thread-card__party' }, marked(party, marks)), ThreadState(state.label, state.is)),
     h('span', { class: 'thread-card__title' }, marked(title, marks)),
-    h('span', { class: 'thread-card__last' }, h('span', { class: 'thread-card__who' }, marked(last.from, marks)), ' ', marked(last.snippet, marks)),
+    h('span', { class: 'thread-card__last' }, marked(snippet, marks)),
     chips.length > 0 && h('span', { class: 'thread-card__tags' }, chips),
     FootOf(entry),
   );
