@@ -1,0 +1,47 @@
+name: SendNewEmailNow
+agent: Member
+entry: POST /api/new-email/send-now
+description: >-
+  A member has the new email they sent leave at once, without waiting for its
+  time: the mailbox sends it within the call, as DeliverNewEmail has it do when
+  the time is up, and it begins its thread. What the mailbox refuses is told to
+  them, and the email is their draft again.
+output: NewEmailLeft
+# The new email of the requester, which is no more; an email, the first of a thread it begins.
+
+DomPre:
+  - (x) the requester has a new email leaving
+DomPost:
+  - (x) the requester has no new email any more: newEmail == null
+ReqPre:
+  - (x) the requester is signed in
+  - ( ) the mailbox is not being asked to send it already
+ReqPost:
+  - (x) the email told is one the requester sees, first of a thread that stands where it was written for: >-
+      output.ok && stands(output.emailId, old.newEmail.step)
+  - (+) it is kept as one email more, sent from the mailbox, alone in its thread: >-
+      let made = withId(db.emails, output.emailId)
+      in count(db.emails) == count(old.db.emails) + 1 && made.sent && count(filter(db.emails, e ~> e.thread_ref == made.thread_ref)) == 1
+  - (+) nothing of it is kept as a new email: count(db.new_emails) == count(old.db.new_emails) - 1
+  - (x) every other email stands where it stood: all(old.emailsTold, e ~> email(e.id).status == e.status)
+  - ( ) it left from the mailbox, to the recipients given, those in blind copy too, with the Message-ID made when it was sent
+  - ( ) when the mailbox refuses it, nothing is sent, no thread is begun, and it is a draft again, which tells why
+  - (x) another organisation sees nothing of it: seenBy.outsider.emailsTold == old.seenBy.outsider.emailsTold
+
+examples:
+  - when: a member has the new email he sent leave now
+    given: test/new-email-leaving, as member
+    then: 200
+    and:
+      - it was leaving, and he writes none any more: old.newEmail.mode == 'leaving' && newEmail == null
+      - it is the first email the case makes, to sort: output.emailId == 5001 && output.threadId == 5001 && stands(5001, 'sort')
+      - a thread more is to sort, as a colleague sees too: >-
+          threadBoxes.sort == old.threadBoxes.sort + 1 && seenBy.admin.stands(5001, 'sort')
+      - (+) it is kept as sent, from the mailbox, with its subject: >-
+          let made = withId(db.emails, 5001) in made.sent && made.thread_ref == 5001
+
+counterexamples:
+  - when: the new email of the member is a draft, which he did not send
+    for: the requester has a new email leaving
+    given: test/new-email-draft, as member
+    then: 409 newEmail.notLeaving

@@ -1,5 +1,6 @@
 // Outlook / Microsoft 365 through Microsoft Graph (scopes Mail.ReadWrite + Mail.Send).
 import type { MailFolder, MailProvider, Sender, SentAs } from '../../domain/model/mailbox.ts';
+import type { OutgoingNewEmail } from '../../domain/model/new-email.ts';
 import type { OutgoingReply } from '../../domain/model/reply.ts';
 import { failure } from '../errors.ts';
 import type { HostAccess } from './gmail.ts';
@@ -48,6 +49,14 @@ async function send(api: Api, reply: OutgoingReply): Promise<SentAs> {
   return { messageId: draft.internetMessageId || reply.messageId };
 }
 
+/** An email that answers none: a draft of the mailbox, which says the conversation it is and its Message-ID, then sent. */
+async function begin(api: Api, { subject, to, cc, bcc, html, messageId }: OutgoingNewEmail): Promise<SentAs> {
+  const message = { subject, body: { contentType: 'HTML', content: html }, toRecipients: toRecipients(to), ccRecipients: toRecipients(cc), bccRecipients: toRecipients(bcc) };
+  const draft = await api<GraphMessage>('/me/messages', { method: 'POST', body: JSON.stringify(message) });
+  await api(`/me/messages/${draft.id}/send`, { method: 'POST', body: '{}' });
+  return { messageId: draft.internetMessageId || messageId, threadId: draft.conversationId || undefined };
+}
+
 export function createGraphProvider(_account: Sender, access: HostAccess): MailProvider {
   const api = apiWith(access);
   return {
@@ -55,5 +64,6 @@ export function createGraphProvider(_account: Sender, access: HostAccess): MailP
     listFolders: () => listFolders(api),
     reading: (fn) => fn(readerOf(api)),
     send: (reply) => send(api, reply),
+    begin: (email) => begin(api, email),
   };
 }

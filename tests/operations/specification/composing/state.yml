@@ -1,0 +1,18 @@
+# Held by composing.
+- name: newEmail
+  description: >-
+    The new email who looks is writing, which answers none: a draft, or leaving;
+    none when they write none. It is theirs alone: nobody else is told of it.
+  web: GET /api/new-email -> NewEmailTold.newEmail
+
+# What the database alone shows: `db.new_emails`.
+# Held by composing.
+- name: new_emails
+  description: >-
+    The new emails being written, one at most per member of an organisation, as
+    they are kept: from which mailbox, in which step its thread begins, a draft
+    or leaving. Nothing is kept here of one that left: it is an email of its thread.
+  item: new_email(id)
+  db:
+    table: new_emails
+    attributes: [user_id, account_id, subject, status, mode, bcc_json, not_sent]

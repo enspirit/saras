@@ -41,6 +41,17 @@ backgrounds:
       reply 1002): it is leaving, an hour from the seed, so that no case sees it
       leave by itself.
 
+  - name: test/new-email-draft
+    description: >-
+      The same as `test/base`, where milo is writing an email that answers none,
+      from the shared mailbox (the new email 1001): his draft, to lea, for a
+      thread to sort.
+
+  - name: test/new-email-leaving
+    description: >-
+      The same as `test/base`, where milo sent that new email (1001): it is
+      leaving, an hour from the seed, so that no case sees it leave by itself.
+
   - name: test/expired
     description: >-
       The same as `test/base`, with two sessions planted that no route gives: one

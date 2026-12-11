@@ -51,9 +51,9 @@ export function putBack(reply: ReplyInProgress, held: Held = { html: '', proposa
 
 const norm = (s: string): string => s.replace(/\s+/g, ' ').trim();
 
-/** The one editor of the reply area, with the wording of its toolbar. */
-const replyEditor = (): RichEditorHandle => RichEditor({
-  placeholder: t('composer.placeholder'),
+/** The one editor of the reply area, with the wording of its toolbar; a new email is written in the same, under its own first words. */
+export const replyEditor = (placeholder = t('composer.placeholder')): RichEditorHandle => RichEditor({
+  placeholder,
   highlight: TO_COMPLETE,
   labels: {
     bold: t('editor.bold'),
