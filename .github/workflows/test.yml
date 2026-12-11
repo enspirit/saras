@@ -173,6 +173,9 @@ jobs:
       - run: emb up
       - run: emb ps
       - run: emb run demo
+      # The demos in one language, each in the place of the one before it.
+      - run: S=demo-en emb run demo
+      - run: S=demo-fr emb run demo
       - if: always()
         run: emb logs archive
       - if: always()

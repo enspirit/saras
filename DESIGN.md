@@ -58,7 +58,7 @@ Answering an email and saying whose turn it is are two things, and the demo hold
 
 One shape is not there because saras does not keep it: a thread of one email of ours. What the mailbox sent is kept once it joins a thread that holds an email received ([decision 0042](doc/decisions/0042-a-sent-reply-is-an-email-of-its-thread.md)). Nor is *The AI wrote a draft*, which needs a key.
 
-A demo set up before these conversations holds the twenty emails only: start over (section 1) to have them.
+A demo set up before these conversations holds the twenty emails only: start over (section 1) to have them. Starting over with `DEMO=demo-en npm run design` or `DEMO=demo-fr npm run design` sets up the demo in one language instead, the one to show to somebody ([`HACKING.md`](HACKING.md)).
 
 Look at every change four ways, since the design promises all of them:
 

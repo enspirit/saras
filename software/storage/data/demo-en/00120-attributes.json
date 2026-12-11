@@ -1,0 +1,26 @@
+[
+  {
+    "id": 900001,
+    "org_id": 900001,
+    "key": null,
+    "name": "Priority",
+    "kind": "choice",
+    "values_json": "[{\"key\":\"1\",\"label\":\"High\",\"color\":\"red\"},{\"key\":\"2\",\"label\":\"Normal\",\"color\":\"grey\"},{\"key\":\"3\",\"label\":\"Low\",\"color\":\"blue\"}]"
+  },
+  {
+    "id": 900002,
+    "org_id": 900001,
+    "key": null,
+    "name": "Topic",
+    "kind": "choice",
+    "values_json": "[{\"key\":\"1\",\"label\":\"Billing\",\"color\":\"orange\"},{\"key\":\"2\",\"label\":\"Sales\",\"color\":\"blue\"},{\"key\":\"3\",\"label\":\"Support\",\"color\":\"green\"},{\"key\":\"4\",\"label\":\"Planning\",\"color\":\"purple\"}]"
+  },
+  {
+    "id": 900003,
+    "org_id": 900001,
+    "key": null,
+    "name": "Who",
+    "kind": "member",
+    "values_json": "[]"
+  }
+]
