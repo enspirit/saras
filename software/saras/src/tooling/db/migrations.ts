@@ -32,6 +32,7 @@ import { aReplyHasBlindCopies } from './migrations/0024-a-reply-has-blind-copies
 import { aReplyLeavesAfterAMoment } from './migrations/0025-a-reply-leaves-after-a-moment.ts';
 import { aFolderHasAMark } from './migrations/0026-a-folder-has-a-mark.ts';
 import { anEmailIsFoundByItsMessageId } from './migrations/0027-an-email-is-found-by-its-message-id.ts';
+import { anOrganisationChoosesItsWorkflow } from './migrations/0028-an-organisation-chooses-its-workflow.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -74,4 +75,5 @@ export const MIGRATIONS: Migration[] = [
   aReplyLeavesAfterAMoment,
   aFolderHasAMark,
   anEmailIsFoundByItsMessageId,
+  anOrganisationChoosesItsWorkflow,
 ];

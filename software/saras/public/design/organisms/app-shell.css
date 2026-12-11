@@ -9,6 +9,14 @@
 }
 .shell__brand { padding: 0 var(--space-3); }
 .shell__group { display: grid; gap: 2px; }
+/* The process and what sets it up are one entry: the cog is inside it, on the ground the entry has when it is the page shown or
+   under the pointer, and the entry itself has none of its own. Its name takes the room, and gives way. */
+.shell__process { display: flex; align-items: center; min-width: 0; border-radius: var(--radius-sm); }
+.shell__process > .nav-item { flex: 1; }
+.shell__process > .grouped-menu { flex: none; padding-right: var(--space-1); }
+.shell__process:hover { background: var(--color-hover); }
+.shell__process:has(> .nav-item[aria-current="page"]) { background: var(--color-surface); box-shadow: var(--shadow-1); }
+.shell__process > .nav-item, .shell__nav .shell__process > .nav-item[aria-current="page"] { background: transparent; box-shadow: none; }
 /* The steps of the process, as its children: set in, along a line that ties them to it. */
 .shell__steps { display: grid; gap: 2px; margin-left: calc(var(--space-3) + var(--icon-md) / 2); padding-left: var(--space-2); border-left: var(--border-width) solid var(--color-border); }
 .shell__group--minor { padding-top: var(--space-3); border-top: var(--border-width) solid var(--color-border); }

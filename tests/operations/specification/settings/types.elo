@@ -16,6 +16,9 @@ SignatureGiven = { signature: String }
 # When the AI writes a proposal, as an administrator chooses it.
 WritingGiven = { writing: Writing }
 
+# The workflow the threads are shown in, as an administrator chooses it.
+WorkflowGiven = { workflow: Workflow }
+
 # The model the organisation's AI uses.
 ModelGiven = { model: String }
 

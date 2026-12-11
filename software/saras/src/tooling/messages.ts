@@ -60,6 +60,7 @@ export const MESSAGES = {
   'mailboxes.otherMailbox': 'You signed in to another mailbox than the one to renew.',
   'mailboxes.renewAtHost': 'Access to this mailbox is renewed by signing in at its host.',
   'organization.invalidWriting': 'Unknown way of preparing replies.',
+  'organization.invalidWorkflow': 'Unknown workflow.',
   'organization.nameMismatch': 'This is not the name of the organisation.',
   'organization.notFound': 'Organisation not found.',
   'mailboxes.folderRequired': 'Choose the folder to watch.',
