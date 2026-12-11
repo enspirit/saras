@@ -100,6 +100,14 @@ export const MESSAGES = {
   'reply.left': 'Too late: this reply is being sent.',
   'reply.notDelivered': 'The mailbox did not send this reply.',
   'reply.mayHaveLeft': 'The server stopped while this reply was being sent: it may have left. Look at what the mailbox sent before sending it again.',
+  'newEmail.empty': 'Nothing is written of this email yet.',
+  'newEmail.noSubject': 'A new email needs a subject.',
+  'newEmail.leaving': 'Your new email is leaving: take it back first, or wait until it left.',
+  'newEmail.notLeaving': 'You have no new email leaving: it left already, or was taken back.',
+  'newEmail.left': 'Too late: this email is being sent.',
+  'newEmail.notFound': 'No new email has this number.',
+  'newEmail.notDelivered': 'The mailbox did not send this email.',
+  'newEmail.mayHaveLeft': 'The server stopped while this email was being sent: it may have left. Look at what the mailbox sent before sending it again.',
 
   // LLM
   'llm.noKey': 'No OpenRouter key configured. Add one in Settings.',

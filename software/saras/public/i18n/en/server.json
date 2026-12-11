@@ -97,6 +97,16 @@
     "mayHaveLeft": "The server stopped while this reply was being sent: it may have left. Look at what the mailbox sent before sending it again.",
     "notDelivered": "The mailbox did not send this reply."
   },
+  "newEmail": {
+    "empty": "Nothing is written of this email yet.",
+    "noSubject": "A new email needs a subject.",
+    "leaving": "Your new email is leaving: take it back first, or wait until it left.",
+    "notLeaving": "You have no new email leaving: it left already, or was taken back.",
+    "left": "Too late: this email is being sent.",
+    "notFound": "No new email has this number.",
+    "notDelivered": "The mailbox did not send this email.",
+    "mayHaveLeft": "The server stopped while this email was being sent: it may have left. Look at what the mailbox sent before sending it again."
+  },
   "llm": {
     "noKey": "No OpenRouter key configured. Add one in Settings.",
     "unreachable": "OpenRouter cannot be reached ({detail}).",

@@ -1,0 +1,44 @@
+# What the operations of composing say in the same words.
+
+- description: the requester may use the mailbox it leaves from
+  formaldef: seesMailbox(input.mailboxId)
+  violated: as outsider -> 404 mailboxes.notFound
+
+# The server sets every mark of the HTML aside before it looks for a text: Elo cannot, so this
+# sets aside the marks of a paragraph, which is what an editor left empty sends.
+- description: it says something
+  formaldef: "!isBlank(replaceAll(replaceAll(input.html | '', '<p>', ''), '</p>', ''))"
+
+- description: it has a subject
+  formaldef: "!isBlank(input.subject | '')"
+
+- description: it goes to somebody, a copy being no recipient
+  formaldef: count(input.to | []) > 0
+
+- description: every one of its recipients is an address
+  formaldef: >-
+    all(flat([input.to | [], input.cc | [], input.bcc | []]), a ~>
+      let parts = split(a, '@') in count(parts) == 2 && !isBlank(first(parts)) && contains(at(parts, 1), '.') && !contains(a, ' '))
+
+- description: the requester has no new email leaving
+  formaldef: newEmail == null || newEmail.mode != 'leaving'
+
+- description: the requester has a new email leaving
+  formaldef: newEmail != null && newEmail.mode == 'leaving'
+
+- description: the requester is told it as it was given
+  formaldef: >-
+    newEmail.mailboxId == input.mailboxId && newEmail.subject == (input.subject | '')
+    && newEmail.to == (input.to | []) && newEmail.cc == (input.cc | []) && newEmail.bcc == (input.bcc | [])
+
+- description: one new email is kept for the requester, the draft they had becoming it, and those of the others are as they were
+  formaldef: >-
+    (old.newEmail == null && count(db.new_emails) == count(old.db.new_emails) + 1
+      || old.newEmail != null && count(db.new_emails) == count(old.db.new_emails))
+    && count(filter(old.db.new_emails, n ~> !any(db.new_emails, m ~> m.id == n.id))) == 0
+
+- description: nobody else is told of it
+  formaldef: seenBy.admin.newEmail == old.seenBy.admin.newEmail && seenBy.outsider.newEmail == old.seenBy.outsider.newEmail
+
+- description: no email is kept for it, no thread begun, and every email is as it was
+  formaldef: db.emails == old.db.emails && emailsTold == old.emailsTold && threadBoxes == old.threadBoxes

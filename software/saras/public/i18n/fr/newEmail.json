@@ -1,0 +1,13 @@
+{
+  "title": "Nouvel email",
+  "from": "De",
+  "fromWhich": "Envoyer depuis",
+  "subject": "Objet",
+  "beginsThread": "commence une conversation",
+  "beginHere": "Nouvel email, dans {step}",
+  "discardTitle": "Ferme cet email : supprime ce qui est écrit ici. Rien n’est parti.",
+  "takenBack": "Non envoyé. Votre email est de nouveau un brouillon.",
+  "notSent": "Cet email n’a pas été envoyé. {reason}",
+  "noMailbox": "Un email s’écrit depuis une boîte mail : connectez-en une d’abord.",
+  "placeholder": "Écrivez votre email."
+}
