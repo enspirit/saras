@@ -2,8 +2,8 @@
 // the facts of an email. Only those the board has are there; the others are offered.
 
 import type { Attribute } from '../../shared/attribute.ts';
-import { someOf } from '../../shared/board.ts';
-import type { BoardFilter, ReversibleConditions, SomeOf } from '../../shared/board.ts';
+import { LAST_WORDS, someOf } from '../../shared/board.ts';
+import type { BoardFilter, LastWord, ReversibleConditions, SomeOf } from '../../shared/board.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { t } from '../i18n.ts';
 import { attributeCondition, pickedCondition } from './attribute-conditions.ts';
@@ -60,6 +60,14 @@ function onAttachment(filter: BoardFilter, changed: () => void): BoardCondition 
   return { key: 'attachment', name: t('boards.attachment'), group: t('boards.groupEmail'), verb: t('boards.is'), control: which, has: filter.attachment !== undefined, write: (written) => void (written.attachment = which.value === 'with') };
 }
 
+/** Who wrote last, as the condition says it after "is". */
+const LAST_WORD: Record<LastWord, string> = { theirs: 'boards.lastWordTheirs', ours: 'boards.lastWordOurs' };
+
+function onLastWord(filter: BoardFilter, changed: () => void): BoardCondition {
+  const who = Select(LAST_WORDS.map((word) => ({ value: word, label: t(LAST_WORD[word]), selected: (filter.lastWord ?? 'theirs') === word })), { onchange: changed });
+  return { key: 'lastWord', name: t('boards.lastWord'), group: t('boards.groupEmail'), verb: t('boards.is'), control: who, has: filter.lastWord !== undefined, write: (written) => void (written.lastWord = who.value as LastWord) };
+}
+
 /** A condition on a text the email holds: its sender, or words of its subject and text. */
 function onText(key: 'from' | 'keywords', name: string, placeholder: string, filter: BoardFilter, changed: () => void): BoardCondition {
   const way = twoWay(filter, (side) => side[key], [t('boards.contains'), t('boards.containsNot')], changed);
@@ -73,16 +81,20 @@ export interface BoardConditions {
   filter(): BoardFilter;
 }
 
+/** Every condition a board can have, in the order they are offered: on the attributes, then on the facts of an email and of its thread. */
+const everyCondition = (filter: BoardFilter, attributes: Attribute[], mailboxes: Mailbox[], changed: () => void): BoardCondition[] => [
+  ...attributes.map((attribute) => onAttribute(attribute, filter, changed)),
+  onMailbox(mailboxes, filter, changed),
+  onReceived(filter, changed),
+  onText('from', t('boards.from'), t('boards.fromPlaceholder'), filter, changed),
+  onText('keywords', t('boards.keywords'), t('boards.keywordsPlaceholder'), filter, changed),
+  onAttachment(filter, changed),
+  onLastWord(filter, changed),
+];
+
 /** The conditions of a board: those `filter` has are there, the others can be added. `changed` is told whenever what they say changes. */
 export function boardConditions(filter: BoardFilter, attributes: Attribute[], mailboxes: Mailbox[], changed: () => void): BoardConditions {
-  const all: BoardCondition[] = [
-    ...attributes.map((attribute) => onAttribute(attribute, filter, changed)),
-    onMailbox(mailboxes, filter, changed),
-    onReceived(filter, changed),
-    onText('from', t('boards.from'), t('boards.fromPlaceholder'), filter, changed),
-    onText('keywords', t('boards.keywords'), t('boards.keywordsPlaceholder'), filter, changed),
-    onAttachment(filter, changed),
-  ];
+  const all = everyCondition(filter, attributes, mailboxes, changed);
   const list = ConditionList({
     conditions: all, present: all.filter((c) => c.has).map((c) => c.key), onChange: changed,
     and: t('boards.and'), addLabel: t('boards.addCondition'), removeLabel: (name) => t('boards.removeCondition', { name }), emptyText: t('boards.noCondition'),

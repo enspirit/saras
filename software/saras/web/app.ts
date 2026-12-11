@@ -6,7 +6,7 @@
 import { isSignedOut } from './api.ts';
 import { chooseLanguage, readMe } from './api/settings.ts';
 import { initI18n, language, t } from './i18n.ts';
-import { invitationToken, passwordResetToken, route, wireNavigation } from './navigation.ts';
+import { home, invitationToken, passwordResetToken, route, wireNavigation } from './navigation.ts';
 import { attributesPage } from './pages/attributes.ts';
 import { boardPage } from './pages/board-page.ts';
 import { editAttributePage } from './pages/edit-attribute.ts';
@@ -89,7 +89,7 @@ function showPageNow(): void {
   else if (r.page === 'attributes' && isAdmin()) showAttributes(r.part);
   else if (r.page === 'more') morePage();
   else if (r.page === 'welcome') showGettingStarted(r.part);
-  else location.hash = '#/inbox';
+  else location.hash = `#/${home()}`;
 }
 
 /**

@@ -1,12 +1,15 @@
-// The addresses of the boards. One the workflow gives is at the address of its step (`#/inbox`), with a thread of it open
-// after it (`#/inbox/12`); one a member kept is at its number (`#/boards/3`), with a thread of it open in its query
+// The addresses of the boards. One the workflow gives is at the address of its step (`#/inbox`), or at `#/process` for every step
+// at once, with a thread of it open after it (`#/inbox/12`); one a member kept is at its number (`#/boards/3`), with a thread of it open in its query
 // (`?thread=12`). After the `?`, either way: what is searched, and the emails unfolded of the thread open.
 
 import type { BoardOrigin } from '../../shared/board-definition.ts';
 import type { StepKey } from '../../shared/workflow.ts';
 
 /** Where the board of each step is, and of every step at once: addresses older than the names of the steps (decision 0050). */
-const PATHS: Record<StepKey | 'all', string> = { sort: 'to-sort', todo: 'inbox', sent: 'replied', none: 'no-reply', ignored: 'ignored', all: 'search' };
+const PATHS: Record<StepKey | 'all', string> = { sort: 'to-sort', todo: 'inbox', sent: 'replied', none: 'no-reply', ignored: 'ignored', all: 'process' };
+
+/** Where the process searched was before it had a column per step: an address kept still leads to it. */
+const SEARCH = 'search';
 
 /** An address, as the application reads it (navigation.ts). */
 export interface Place {
@@ -26,6 +29,7 @@ export interface Open {
 export function originAt({ page, id }: Pick<Place, 'page' | 'id'>): BoardOrigin | null {
   const step = (Object.keys(PATHS) as (StepKey | 'all')[]).find((key) => PATHS[key] === page);
   if (step) return { step };
+  if (page === SEARCH) return { step: 'all' };
   return page === 'boards' && id ? { board: id } : null;
 }
 

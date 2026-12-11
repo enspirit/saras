@@ -25,12 +25,17 @@ export interface ReversibleConditions {
   keywords?: string;
 }
 
+/** Who wrote the newest email of a thread: somebody else, or us. */
+export const LAST_WORDS = ['theirs', 'ours'] as const;
+export type LastWord = (typeof LAST_WORDS)[number];
+
 /**
  * What a board filters on: the attributes of the organisation, and the facts of an email.
  * Every condition given must hold; within one made of several values, any of them does, and
  * every keyword must appear.
  *   received    how recently it arrived, in days: ten years at most
  *   attachment  whether it came with attachments
+ *   lastWord    who wrote last in its thread, its newest email: somebody else (`theirs`), or us (`ours`)
  *   except      what it must not be: an email is left out when it has one of these values for
  *               an attribute, arrived in one of these mailboxes, has this in its sender's name
  *               or address, or holds any of these keywords. An email without a value for an
@@ -39,6 +44,7 @@ export interface ReversibleConditions {
 export interface BoardFilter extends ReversibleConditions {
   received?: number;
   attachment?: boolean;
+  lastWord?: LastWord;
   except?: ReversibleConditions;
 }
 

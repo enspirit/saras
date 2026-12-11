@@ -30,6 +30,12 @@ test('the filter of the board of a step keeps the very emails the server lists f
   assert.deepEqual(conditionsOf(definitionOfEveryStep().filter, 3), received(boxConditions({ box: 'all' })));
 });
 
+test('the process is a kanban, and the list of what is searched in every step: a kanban is not searched', () => {
+  assert.equal(definitionOfEveryStep().mode, 'kanban');
+  assert.equal(definitionOfEveryStep(true).mode, 'list');
+  assert.deepEqual(definitionOfEveryStep(true).filter, definitionOfEveryStep().filter);
+});
+
 test('a board a member kept says its filter and its mode; a reply is written from it, and its threads are ticked', () => {
   const kept = { id: 7, mode: 'kanban' as const, filter: { from: 'kestrel' } };
   assert.deepEqual(definitionOfBoard(kept), { origin: { board: 7 }, filter: { from: 'kestrel' }, mode: 'kanban', behavior: { reply: true, bulk: true }, display: { cardAttributes: 'all' } });
@@ -83,6 +89,9 @@ const ADDRESSES: [href: string, origin: object, open: object][] = [
   ['#/inbox', { step: 'todo' }, { threadId: null, search: '', opened: null }],
   ['#/to-sort/12', { step: 'sort' }, { threadId: 12, search: '', opened: null }],
   ['#/replied/12?search=quote+2027&open=4%2C5', { step: 'sent' }, { threadId: 12, search: 'quote 2027', opened: [4, 5] }],
+  ['#/process/12', { step: 'all' }, { threadId: 12, search: '', opened: null }],
+  ['#/process?search=kestrel', { step: 'all' }, { threadId: null, search: 'kestrel', opened: null }],
+  // Where the process searched was before it was a kanban: an address kept still leads to it.
   ['#/search?search=kestrel', { step: 'all' }, { threadId: null, search: 'kestrel', opened: null }],
   ['#/boards/3', { board: 3 }, { threadId: null, search: '', opened: null }],
   ['#/boards/3?thread=12&reply=end&open=', { board: 3 }, { threadId: 12, search: '', opened: [] }],
@@ -96,6 +105,7 @@ test('a board is at one address, which says the thread open, what is searched an
     assert.deepEqual(openAt(named!, place), open, href);
   }
   assert.equal(boardHref({ step: 'todo' }), '#/inbox');
+  assert.equal(boardHref({ step: 'all' }, 'kestrel'), '#/process?search=kestrel');
   assert.equal(boardHref({ step: 'sent' }, 'quote 2027', 12, [4, 5]), '#/replied/12?search=quote+2027&open=4%2C5');
   assert.equal(boardHref({ board: 3 }, '', 12, [], { reply: 'end' }), '#/boards/3?thread=12&reply=end&open=');
   assert.equal(boardHref({ step: 'none' }), '#/no-reply');

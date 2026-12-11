@@ -1,4 +1,4 @@
-// The frame of every signed-in screen: the boards the workflow gives, those the member kept, the configuration pages,
+// The frame of every signed-in screen: the process and the boards the workflow gives for its steps, those the member kept, the configuration pages,
 // who is signed in and the way out. On a phone, the page that leads to everything that is not a box.
 
 import { signOut } from '../api/access.ts';
@@ -7,7 +7,7 @@ import { t } from '../i18n.ts';
 import { route, showPage, start } from '../navigation.ts';
 import { ActionButton, messageOf, toast } from './actions.ts';
 import { originAt } from './board-addresses.ts';
-import { boardKept, boardsOfWorkflow, hrefOf } from './boards-on-screen.ts';
+import { boardKept, boardOfEveryStep, boardsOfWorkflow, hrefOf } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
 import { sameOrigin } from '../../shared/board-definition.ts';
 import { called } from './people.ts';
@@ -75,7 +75,8 @@ export function shell(content: Child): void {
   showScreen(
     AppShell({
       brand: session.brand,
-      boxes: { title: t('nav.process'), items: boardsOfWorkflow().map(entryOf) },
+      // The process says how many threads no step holds: its steps do, each for itself.
+      process: { entry: { ...entryOf(boardOfEveryStep()), count: undefined }, steps: boardsOfWorkflow().map(entryOf) },
       boards: { title: t('nav.boards'), items: boardEntries() },
       pages: { title: t('nav.configuration'), items: pages.map((p) => item(p.path, t(p.label), p.icon)) },
       // On a phone the boxes fill the bar: this entry leads to everything else.

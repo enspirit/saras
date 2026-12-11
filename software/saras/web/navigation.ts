@@ -1,12 +1,15 @@
 // Where one is in the application, and how a page asks for another. The entry file (app.ts)
 // knows every page and says here how to show them, so that pages never import each other in a circle.
 
+/** Where one starts: the process, a kanban of every step; on a small screen, which has no room for it, the step where it is our turn. */
+export const home = (): string => (matchMedia('(max-width: 860px)').matches ? 'inbox' : 'process');
+
 /** `#/page/12`, `#/page/part` or `#/page/part/12`: a page, optionally one of its parts, optionally one thing by its number. */
 export function route() {
   const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
   const [page = '', first = '', second = ''] = path.split('/');
   const numbered = /^\d+$/.test(first);
-  return { page: page || 'inbox', part: numbered ? '' : first, id: numbered ? Number(first) : second ? Number(second) : null, query: new URLSearchParams(query) };
+  return { page: page || home(), part: numbered ? '' : first, id: numbered ? Number(first) : second ? Number(second) : null, query: new URLSearchParams(query) };
 }
 
 /** The token of the invitation link being opened, when the address is one. */

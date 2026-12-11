@@ -18,3 +18,9 @@ export const RECEIVED = 'NOT e.sent';
 
 /** The same conditions, of the emails received only. */
 export const received = (conditions: Conditions): Conditions => ({ sql: [RECEIVED, ...conditions.sql], params: conditions.params });
+
+/** Ours: an email the mailbox sent, or one written from the address of a mailbox connected in the organisation, which is $1. Any other is somebody else's. */
+export const ours = (email: string): string => `(${email}.sent OR lower(${email}.from_addr) IN (SELECT lower(o.email) FROM accounts o WHERE o.org_id = $1))`;
+
+/** Whether the newest email of the thread of an email is ours: who wrote last in it. */
+export const LAST_IS_OURS = `(SELECT ${ours('y')} FROM emails y WHERE y.thread_ref = e.thread_ref ORDER BY y.date DESC, y.id DESC LIMIT 1)`;

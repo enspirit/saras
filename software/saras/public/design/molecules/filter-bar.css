@@ -1,0 +1,40 @@
+/* ---- Filter bar: quick filters on one line, beside the title of what they filter. Its buttons and their menus are those of
+   the attribute bar (attribute-bar.css): a filter is chosen as a value is given. ---- */
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+/* A filter that is set and the cross that takes it away are one thing: a faint ground holds them together. It is as tall as the switch before it. */
+.filter-bar__filter { align-items: stretch; min-height: var(--control-md); border-radius: var(--radius-sm); background: var(--color-surface-sunken); }
+.filter-bar__filter > .clear-value { align-self: center; }
+.filter-bar__filter--offered { background: transparent; box-shadow: inset 0 0 0 var(--border-width) var(--color-line); }
+.filter-bar__filter + .filter-bar__filter { margin-left: 0; padding-left: 0; border-left: 0; }
+/* What is done with what is filtered, after a hairline. */
+.filter-bar__actions { display: inline-flex; align-items: center; gap: var(--space-1); margin-left: var(--space-1); padding-left: var(--space-2); border-left: var(--border-width) solid var(--color-line); }
+.filter-bar__actions:empty { display: none; }
+
+/* The conditions that apply, said on one line whatever their number: what does not fit fades at its end, and a press shows them all. */
+.filter-bar--said { flex-wrap: nowrap; gap: var(--space-2); }
+.filter-bar__summary { position: relative; display: flex; flex: 1; min-width: 0; }
+.filter-bar__line {
+  display: flex; align-items: center; gap: var(--space-3); flex: 1; min-width: 0;
+  min-height: var(--control-sm);
+  padding: 0 var(--space-4) 0 var(--space-2); margin-left: calc(-1 * var(--space-2));
+  border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--color-text-muted);
+  font: inherit; font-size: var(--text-sm); text-align: left;
+  overflow: hidden; white-space: nowrap;
+  -webkit-mask-image: linear-gradient(to right, currentColor calc(100% - var(--space-6)), transparent); mask-image: linear-gradient(to right, currentColor calc(100% - var(--space-6)), transparent);
+  cursor: pointer;
+}
+.filter-bar__line:hover, .filter-bar__line[aria-expanded="true"] { background: var(--color-hover); }
+.filter-bar__line:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: -2px; }
+.filter-bar__said { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); }
+.filter-bar__line > .filter-bar__said + .filter-bar__said { padding-left: var(--space-3); border-left: var(--border-width) solid var(--color-line); }
+.filter-bar__verb { color: var(--color-text-muted); }
+/* All of them, one under the other: each wraps as it needs. */
+.filter-bar__all {
+  display: grid; gap: var(--space-2); width: max-content; max-width: 360px;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg);
+  background: var(--color-surface); box-shadow: var(--shadow-2);
+  font-size: var(--text-sm); color: var(--color-text-muted);
+}
+.filter-bar__all > .filter-bar__said { flex-wrap: wrap; }

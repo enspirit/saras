@@ -1,12 +1,12 @@
 // Pure: boards — the attributes a filter keeps, the conditions it puts on emails, who manages a board.
 import { STATUS } from '../../../../shared/attribute.ts';
 import type { BoardFilter, BoardGiven, ReversibleConditions } from '../../../../shared/board.ts';
+import type { StepKey } from '../../../../shared/workflow.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
 import { isAttributeKey } from '../../attributes/computations/attributes.ts';
-import { containing } from '../../emails/computations/conditions.ts';
-import { RECEIVED } from '../../emails/computations/conditions.ts';
+import { LAST_IS_OURS, RECEIVED, both, containing } from '../../emails/computations/conditions.ts';
 import type { Conditions } from '../../emails/computations/conditions.ts';
 
 /** The conditions on attributes a filter keeps: those of attributes we know how to name. */
@@ -64,6 +64,14 @@ const whatItSays = (filter: BoardFilter): Part[] => [
   ...(filter.keywords ?? '').split(/\s+/).filter(Boolean).map((word) => part('(e.subject ILIKE ? OR e.body_text ILIKE ?)', containing(word))),
 ];
 
+/** The conditions that take no parameter: whether an email came with attachments, and who wrote last in its thread. */
+function factsOf({ attachment, lastWord }: BoardFilter): string[] {
+  const facts: string[] = [];
+  if (attachment !== undefined) facts.push(attachment ? "e.attachments_json <> '[]'" : "e.attachments_json = '[]'");
+  if (lastWord) facts.push(`${LAST_IS_OURS} IS ${lastWord === 'ours' ? '' : 'NOT '}TRUE`);
+  return facts;
+}
+
 const partsOf = (filter: BoardFilter): Part[] => [...whatItIs(filter), ...whatItSays(filter)];
 
 /** A condition said the other way round. What is unknown is not true: an email without a value for an attribute is none of its values. */
@@ -76,8 +84,13 @@ const reversed = ([write, param]: Part): Part => [(n) => `(${write(n)}) IS NOT T
 export function conditionsOf(filter: BoardFilter, first: number): Conditions {
   const parts = [...partsOf(filter), ...partsOf(filter.except ?? {}).map(reversed)];
   const sql = [RECEIVED, ...parts.map(([write], index) => write(first + index))];
-  if (filter.attachment !== undefined) sql.push(filter.attachment ? "e.attachments_json <> '[]'" : "e.attachments_json = '[]'");
-  return { sql, params: parts.map(([, param]) => param) };
+  return { sql: [...sql, ...factsOf(filter)], params: parts.map(([, param]) => param) };
+}
+
+/** The conditions of a filter, of the threads that stand in one step: the process shows them a step at a time. */
+export function conditionsInStep(filter: BoardFilter, step: StepKey, first: number): Conditions {
+  const own = conditionsOf(filter, first);
+  return both(own, { sql: [`t.status = $${first + own.params.length}`], params: [step] });
 }
 
 /** The conditions of several filters, to be met in one statement: the parameters of each are numbered after those of the one before, from `first`. */
