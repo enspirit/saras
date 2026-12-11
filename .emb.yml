@@ -49,12 +49,16 @@ tasks:
       - saras:setup
 
   demo:
-    description: The demo, wholly on this machine — its organisation, a mailbox of sample emails, replies that go nowhere. On a stack that is up
+    description: The demo, wholly on this machine — its organisation, a mailbox of sample emails, replies that go nowhere. On a stack that is up. S=demo-en or S=demo-fr for the demo in English or in French alone
     # The organisation is a seed: it is added to whatever the database holds,
-    # or put back as it was. Then its mailbox, which a script connects.
+    # or put back as it was. Then its mailbox, which a script connects. S names
+    # the seed for both: storage:db.apply reads it too, and applies `demo` when
+    # it is not set.
+    vars:
+      S: ${env:S:-demo}
     pre:
       - storage:db.apply
-    script: bin/demo
+    script: bin/demo ${S}
 
   lint:
     description: The static checks, every component
