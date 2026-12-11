@@ -25,7 +25,7 @@ interface Joining {
 /** JoinOrganization, then the application starts in the organisation joined, the token gone from the address bar. */
 async function join({ token, invitation }: Joining): Promise<void> {
   await joinOrganization(token);
-  history.replaceState(null, '', '/#/inbox');
+  history.replaceState(null, '', '/#/');
   toast(t('invitation.joined', { organization: invitation.organization }));
   await start();
 }

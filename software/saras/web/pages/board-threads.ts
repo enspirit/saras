@@ -24,5 +24,5 @@ export async function readBoardOnScreen(origin: BoardOrigin, search = ''): Promi
   }
   const { threads, counts } = await readThreads(origin.step, search);
   session.counts = counts;
-  return { board: origin.step === 'all' ? boardOfEveryStep(counts) : boardOfStep(stepOf(origin.step), counts[origin.step]), threads };
+  return { board: origin.step === 'all' ? boardOfEveryStep(counts, Boolean(search)) : boardOfStep(stepOf(origin.step), counts[origin.step]), threads };
 }

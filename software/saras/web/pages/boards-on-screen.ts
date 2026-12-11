@@ -55,14 +55,14 @@ export const boardOfStep = (step: Step, count = 0): BoardOnScreen => ({
   canManage: false,
 });
 
-/** The boards the workflow gives, one per step, in its order: the first entries of the menu, and the columns of a kanban. */
+/** The boards the workflow gives, one per step, in its order: the entries of the menu under the process, and the columns of a kanban. */
 export const boardsOfWorkflow = (counts: Counts = session.counts): BoardOnScreen[] => STEPS.map((step) => boardOfStep(step, counts[step.key]));
 
-/** The board the workflow gives for every step at once: where a search goes beyond the step it was made in. In no menu. */
-export const boardOfEveryStep = (counts: Counts = session.counts): BoardOnScreen => ({
-  definition: definitionOfEveryStep(),
-  title: t('box.all.label'),
-  icon: 'search',
+/** The board the workflow gives for every step at once, the process: the first entry of the menu, a kanban; `searched`, the list where a search goes beyond the step it was made in. */
+export const boardOfEveryStep = (counts: Counts = session.counts, searched = false): BoardOnScreen => ({
+  definition: definitionOfEveryStep(searched),
+  title: t(searched ? 'box.all.label' : 'nav.process'),
+  icon: searched ? 'search' : 'kanban',
   count: Object.values(counts).reduce((sum, n) => sum + n, 0),
   emptyText: t('box.all.empty'),
   canManage: false,

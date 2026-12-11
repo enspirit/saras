@@ -56,7 +56,7 @@ const deleteButton = (board: Board): HTMLButtonElement => ActionButton(t('boards
   if (!(await confirmAction(t('boards.confirmDelete', { name: board.name }), t('boards.delete')))) return;
   await deleteBoard(board.id);
   await refreshBoards();
-  location.hash = '#/inbox';
+  location.hash = '#/';
 }, { variant: 'danger' });
 
 /** What the form says of a board beside its conditions: its name, whether it is shared, and how it is shown. */
@@ -87,7 +87,7 @@ function boardForm(board: Board | null, { name, shared, mode }: Said, conditions
     isAdmin() && CheckField(t('boards.shared'), shared),
     PartTitle(t('boards.showsWhere')),
     conditions,
-    Actions(save, ButtonLink(t('common.cancel'), { href: board ? boardHref({ board: board.id }) : '#/inbox' }), board && deleteButton(board), Muted(Small(t('boards.movesNothing')))),
+    Actions(save, ButtonLink(t('common.cancel'), { href: board ? boardHref({ board: board.id }) : '#/' }), board && deleteButton(board), Muted(Small(t('boards.movesNothing')))),
   );
 }
 

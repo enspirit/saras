@@ -133,7 +133,7 @@ Three tiers: **brand inputs**, declared by the default brand in `public/brand/th
 | Component | What it is |
 | --- | --- |
 | `AuthPanel` | The brand's ground with what it guarantees, and a form beside it. |
-| `AppShell` | Navigation and main area. Below 860 px the boxes become a bar at the bottom. |
+| `AppShell` | Navigation and main area. The process is the first entry, the steps of the workflow its children, set in along a line. Below 860 px the steps become a bar at the bottom, without the process. |
 | `Page`, `Columns` | A scrolling column from the left edge every page starts at, up to `--page-width`; main content with a narrow aside (260 to 340px), which stays in view as the page scrolls and scrolls on its own when taller than the window; with nothing shown in it, the main content has the row. |
 | `Mailbox` | List on one side, reading pane on the other; they alternate on a small screen. |
 | `Reading`, `ReadingHeader` | An open thread: its header, and its content, which scrolls as one and is scrolled back to where it was when shown again. |
@@ -169,7 +169,7 @@ A thread in **To sort**, **Solved** or **Archived** has no reply area: it is put
 
 ### 6.3 Boxes (US-20 to US-24)
 
-The boxes sit under a **Your process** heading in the navigation, as the boards and the configuration pages sit under theirs: **To sort**, **In our camp**, **In their camp**, **Solved**, **Archived**. A box holds the emails received in the threads that stand in its step.
+**Your process** is the first entry of the navigation and where one starts: the kanban of every step, a column each, so that the workflow is seen before it is explained ([decision 0063](decisions/0063-the-process-is-a-kanban-and-the-first-thing-seen.md)). Its steps are its children, set in along a line and always shown: **To sort**, **In our camp**, **In their camp**, **Solved**, **Archived**. A box holds the emails received in the threads that stand in its step. Searched, the process is a list, as a kanban is not searched: where a search goes beyond the step it was made in. On a small screen the bar holds the steps and one starts in our camp: a kanban has no room there.
 
 A box is a board: the one the workflow gives for a step. Every screen that lists threads is one page, which does what the definition of its board says, a board the workflow gives and one a member kept alike: the threads it shows, as a list or as a kanban, whether a reply is written from it or its threads are only sorted, whether several are ticked at once, and the attributes its cards show ([decision 0057](decisions/0057-every-list-of-threads-is-a-board-said-by-its-definition.md)). Today the board of a step is a list that is not ticked, a reply is written from **In our camp** and **In their camp**, and every card shows every attribute of the organisation.
 
