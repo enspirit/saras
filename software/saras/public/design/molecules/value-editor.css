@@ -3,8 +3,8 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
   min-height: var(--control-md);
   padding: var(--space-1) var(--space-2);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--control-radius);
   background: var(--color-surface);
   font-weight: var(--weight-regular);
 }
@@ -27,15 +27,6 @@
   background: var(--value-swatch);
 }
 .value-editor__color:hover::before { box-shadow: 0 0 0 var(--focus-width) color-mix(in srgb, var(--value-swatch) 30%, transparent); }
-.value-editor__remove {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: var(--space-5); height: var(--space-5);
-  padding: 0;
-  border: 0; border-radius: var(--radius-pill);
-  background: transparent; color: inherit;
-  cursor: pointer;
-}
-.value-editor__remove:hover { background: color-mix(in srgb, var(--value) 18%, transparent); }
 .value-editor__input { flex: 1; min-width: 140px; min-height: var(--control-sm); border: 0; outline: 0; background: transparent; color: var(--color-text); font: inherit; }
 
 /* The colours a value can take, opened from its dot. */

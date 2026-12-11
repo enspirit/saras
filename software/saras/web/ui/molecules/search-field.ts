@@ -1,3 +1,4 @@
+import { ClearButton } from '../atoms/button.ts';
 import { Icon } from '../atoms/icon.ts';
 import { NOT_A_CREDENTIAL } from '../atoms/input.ts';
 import { h } from '../dom.ts';
@@ -19,7 +20,8 @@ const PAUSE_MS = 250;
 export function SearchField({ label, clearLabel, value = '', onSearch }: SearchFieldOptions): HTMLDivElement {
   let waiting: ReturnType<typeof setTimeout> | undefined;
   const input = h('input', { ...NOT_A_CREDENTIAL, class: 'search-field__input', type: 'search', value, placeholder: label, 'aria-label': label });
-  const clear = h('button', { class: 'search-field__clear', type: 'button', title: clearLabel, 'aria-label': clearLabel, hidden: !value }, Icon('x', { size: 'small' }));
+  const clear = ClearButton(clearLabel, () => ((input.value = ''), search('', true), input.focus()), { tiny: true });
+  clear.hidden = !value;
   const search = (text: string, now = false): void => {
     clearTimeout(waiting);
     clear.hidden = !text;
@@ -27,7 +29,6 @@ export function SearchField({ label, clearLabel, value = '', onSearch }: SearchF
   };
   input.addEventListener('input', () => search(input.value));
   input.addEventListener('keydown', (event) => event.key === 'Escape' && input.value && (event.preventDefault(), (input.value = ''), search('', true)));
-  clear.addEventListener('click', () => ((input.value = ''), search('', true), input.focus()));
   return h('div', { class: 'search-field', role: 'search' }, Icon('search', { size: 'small' }), input, clear);
 }
 

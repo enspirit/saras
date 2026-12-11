@@ -13,7 +13,8 @@ import { attributeName } from './attribute-names.ts';
 import { chipOf, noValueChip } from './attribute-values.ts';
 import { Button } from '../ui/atoms/button.ts';
 import type { Child } from '../ui/dom.ts';
-import { GroupedMenu, SelectionBar } from '../ui/molecules/selection-bar.ts';
+import { GroupedMenu } from '../ui/molecules/menu.ts';
+import { SelectionBar } from '../ui/molecules/selection-bar.ts';
 import type { Ticked } from '../ui/molecules/selection-bar.ts';
 import { run } from '../operation.ts';
 

@@ -1,6 +1,7 @@
 import { append, cx, h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 import { Icon } from '../atoms/icon.ts';
+import { SegmentedChoice } from './segmented.ts';
 
 /** The body of an email, scrollable when long. */
 export const Message = (prose: Child): HTMLDivElement => h('div', { class: 'message' }, prose);
@@ -35,14 +36,14 @@ const Note = (note: MessageNote): HTMLElement =>
  */
 export function MessageViews(views: MessageView[], note?: MessageNote): HTMLDivElement {
   const shown = h('div', { class: 'message-views__shown' });
-  const buttons = views.map((view, index) => h('button', { class: 'message-views__view', type: 'button', onclick: () => choose(index) }, view.label));
+  const switched = SegmentedChoice(views.map((view, index) => ({ value: String(index), label: view.label })), { small: true, onChoose: (index) => choose(Number(index)) });
   const choose = (chosen: number): void => {
-    buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === chosen)));
+    switched.press(String(chosen));
     shown.replaceChildren();
     append(shown, views[chosen]?.show());
   };
   choose(0);
-  const choice = views.length > 1 && h('div', { class: 'message-views__choice' }, buttons);
+  const choice = views.length > 1 && switched.element;
   const bar = (choice || note) && h('div', { class: 'message-views__bar' }, choice, note && Note(note));
   return h('div', { class: 'message-views' }, bar, shown);
 }

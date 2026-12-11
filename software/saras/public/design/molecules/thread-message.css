@@ -39,15 +39,7 @@
 
 /* What is done with the email, then its chevron: level with the first line. */
 .thread-message__actions { flex: none; display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-2) 0 0; }
-.thread-message__fold {
-  display: inline-grid; place-items: center;
-  width: var(--control-sm); height: var(--control-sm);
-  border: 0; border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-.thread-message__fold:hover { background: var(--color-hover); color: var(--color-text); }
+.thread-message__fold { display: inline-flex; }
 
 /* ---- A reply that is leaving: what its sender may still do, and a line of ink that empties as its time passes ---- */
 .thread-message__leaving {

@@ -2,6 +2,7 @@
 
 import { t } from '../i18n.ts';
 import { messagesCard } from './messages.ts';
+import { controlsCard } from './controls.ts';
 import { editorLabels, proposedEditor, sampleRecipients, showToast } from './samples.ts';
 import { threadsCard } from './threads.ts';
 import { Badge } from '../ui/atoms/badge.ts';
@@ -122,6 +123,7 @@ const editorCard = (): HTMLDivElement =>
 
 export const moleculesSection = (): Child[] => [
   Heading(2, t('styleguide.molecules')),
+  controlsCard(),
   formsCard(),
   cardCard(),
   dialogsCard(),

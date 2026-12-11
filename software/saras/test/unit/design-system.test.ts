@@ -127,3 +127,15 @@ test('the default brand folder is complete', () => {
   const brand = JSON.parse(read('brand/brand.json'));
   assert.equal(typeof brand.name, 'string');
 });
+
+test('there is one cross, and a pill is a label: nothing as tall as a control is one', () => {
+  // What takes something away or clears it is ClearButton, of atoms/button.ts: no component draws a cross of its own.
+  for (const file of UI.filter((file) => file !== 'ui/atoms/button.ts')) assert.doesNotMatch(readWeb(file), /Icon\('x'/, `${file} draws a cross of its own: ClearButton is the one there is`);
+  // A control has the radius of a control (--control-radius, or --control-radius-inner for what a control holds). What is pressed is told by its pointer. A swatch is a colour, round as its dot.
+  for (const sheet of COMPONENT_SHEETS) {
+    for (const [rule] of stripComments(read(`design/${sheet}`)).matchAll(/[^{}]+\{[^{}]*\}/g)) {
+      if (rule.includes('__swatch') || !rule.includes('cursor: pointer')) continue;
+      assert.ok(!(/height: var\(--control-(sm|md|lg)\)/.test(rule) && rule.includes('--radius-pill')), `${sheet}: as tall as a control and round as a pill:${rule.split('{')[0]}`);
+    }
+  }
+});
