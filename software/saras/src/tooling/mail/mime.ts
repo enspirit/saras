@@ -1,6 +1,7 @@
 import MailComposer from 'nodemailer/lib/mail-composer/index.js';
 import { composeReplyBody, composeReplyHtml, replyReferences, replySubject } from '../../domain/replying/computations/reply.ts';
 import { formatAddress, htmlToText } from '../text.ts';
+import type { OutgoingFile } from '../../domain/model/file-to-send.ts';
 import type { Sender } from '../../domain/model/mailbox.ts';
 import type { OutgoingNewEmail } from '../../domain/model/new-email.ts';
 import type { OutgoingReply } from '../../domain/model/reply.ts';
@@ -22,6 +23,9 @@ function headersOf({ account, email, to, cc, bcc, messageId }: Leaving) {
   };
 }
 
+/** The files a message carries, as its composer takes them. */
+const attached = (files: OutgoingFile[]) => (files.length ? files.map(({ name, type, content }) => ({ filename: name, contentType: type, content })) : undefined);
+
 /**
  * Build the RFC 822 reply as a Buffer: threading headers, and the reply with the quoted
  * original both as HTML and as the plain text a mail client may prefer.
@@ -32,7 +36,7 @@ function headersOf({ account, email, to, cc, bcc, messageId }: Leaving) {
 export async function buildRawReply(reply: Leaving, { namingBcc = false } = {}): Promise<Buffer> {
   const { email, html, language } = reply;
   const text = composeReplyBody(htmlToText(html), email, language);
-  return built({ ...headersOf(reply), text, html: composeReplyHtml(html, email, language) }, namingBcc);
+  return built({ ...headersOf(reply), text, html: composeReplyHtml(html, email, language), attachments: attached(reply.files) }, namingBcc);
 }
 
 /** The RFC 822 message of what a composer is given, as a Buffer. */
@@ -48,7 +52,7 @@ async function built(mail: ConstructorParameters<typeof MailComposer>[0], naming
  * Build an email that answers none as a Buffer: no threading header, its text as HTML and as the plain text a mail
  * client may prefer. The blind copies are named as in a reply: only where `namingBcc` says so.
  */
-export function buildRawNewEmail({ account, subject, to, cc, bcc, html, messageId }: OutgoingNewEmail & { account: Sender }, { namingBcc = false } = {}): Promise<Buffer> {
+export function buildRawNewEmail({ account, subject, to, cc, bcc, html, messageId, files }: OutgoingNewEmail & { account: Sender }, { namingBcc = false } = {}): Promise<Buffer> {
   const from = formatAddress({ name: account.display_name, address: account.email });
-  return built({ from, to, cc: cc.length ? cc : undefined, bcc: bcc.length ? bcc : undefined, subject, messageId, text: `${htmlToText(html).trimEnd()}\n`, html }, namingBcc);
+  return built({ from, to, cc: cc.length ? cc : undefined, bcc: bcc.length ? bcc : undefined, subject, messageId, text: `${htmlToText(html).trimEnd()}\n`, html, attachments: attached(files) }, namingBcc);
 }

@@ -6,10 +6,11 @@
 import type { EmailWithItsReply } from '../../shared/email.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import type { Reply } from '../../shared/reply.ts';
-import { sendReply } from '../api/replying.ts';
+import { attachFileToReply, removeFileFromReply, sendReply } from '../api/replying.ts';
 import { t } from '../i18n.ts';
 import { route } from '../navigation.ts';
 import { ActionButton } from './actions.ts';
+import { filesAttached } from './files-attached.ts';
 import { keepDraft } from './keeping-a-draft.ts';
 import type { DraftKeeper, Dropped } from './keeping-a-draft.ts';
 import { replyHelp } from './asking-the-ai.ts';
@@ -18,6 +19,7 @@ import type { ReplyInProgress } from './reply-in-progress.ts';
 import { addressing } from './reply-recipients.ts';
 import { Notice } from '../ui/atoms/notice.ts';
 import type { Child } from '../ui/dom.ts';
+import type { AttachedFilesHandle } from '../ui/molecules/attached-files.ts';
 import { Block } from '../ui/molecules/field.ts';
 import { ReplyArea } from '../ui/organisms/reply-area.ts';
 import { run } from '../operation.ts';
@@ -85,6 +87,14 @@ function fill(reply: ReplyInProgress, draft: Reply | null, toAll: boolean): void
   else syncReply(reply);
 }
 
+/** The files that wait to be sent with the reply, which it counts from then on: attached and taken away for its email. */
+function filesOf(reply: ReplyInProgress): AttachedFilesHandle {
+  const { id, filesToSend } = reply.email;
+  const files = filesAttached(filesToSend, { attach: (file) => run(attachFileToReply, id, file), remove: (fileId) => run(removeFileFromReply, id, fileId) });
+  reply.files = files.count;
+  return files;
+}
+
 /** A reply being written, for the thread to show as a row: its reply area, and what the head of the row holds. */
 export interface Written {
   area: HTMLElement;
@@ -102,14 +112,16 @@ export function replyArea(email: EmailWithItsReply, prompts: Prompt[], follows: 
   const draft = draftOf(email);
   fill(reply, draft, toAll);
   const { lines, choice } = addressing(reply);
+  const files = filesOf(reply);
   const keeper = keepDraft(reply, draft, follows.kept, follows.dropped);
   const area = ReplyArea({
     label: t('composer.title'),
     notice: replyNotices(email, draft),
     recipients: lines,
     write: reply.editor.element,
+    files: files.element,
     help: replyHelp(reply, prompts),
-    actions: [sendButton(reply, keeper, follows.sent), reply.caution, keeper.status],
+    actions: [sendButton(reply, keeper, follows.sent), files.button, reply.caution, keeper.status],
     aside: keeper.discard,
   });
   enterEditor(reply);

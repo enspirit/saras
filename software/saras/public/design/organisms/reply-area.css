@@ -7,6 +7,8 @@
 .reply-area .editor { border: 0; border-radius: 0; }
 .reply-area .editor:focus-within { outline: none; }
 .reply-area .editor__surface { min-height: 132px; max-height: none; }
+/* The files attached, under what is written: the line is theirs, and there is none while nothing waits. */
+.reply-area__files:has(> [hidden]) { display: none; }
 .reply-area__help { padding: var(--space-2) var(--space-3); border-top: var(--border-width) solid var(--color-line); }
 /* Send stays in view while any of the reply is: at the bottom of the place the thread is read in, over what scrolls under it. */
 .reply-area__actions {

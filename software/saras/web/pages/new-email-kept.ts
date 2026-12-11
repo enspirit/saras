@@ -53,11 +53,13 @@ async function keep(k: Keeper): Promise<void> {
   const written = writtenIn(k.writing);
   const now = JSON.stringify(written);
   if (k.stopped || now === k.kept) return;
-  if (isBlank(written) && !k.waits) return void (k.kept = now);
+  // With a file waiting it is a draft, whatever is written of it (decision 0073).
+  const none = isBlank(written) && !k.writing.files();
+  if (none && !k.waits) return void (k.kept = now);
   k.status.say('saving', t('composer.draftSaving'));
   try {
-    await (isBlank(written) ? run(discardNewEmail) : run(saveNewEmailAsDraft, written));
-    Object.assign(k, { kept: now, waits: !isBlank(written) });
+    await (none ? run(discardNewEmail) : run(saveNewEmailAsDraft, written));
+    Object.assign(k, { kept: now, waits: !none });
     if (k.waits) k.status.say('saved', t('composer.draftSaved', { when: fmtWhen(new Date().toISOString()) }));
     else k.status.clear();
   } catch (e) {
@@ -82,7 +84,7 @@ async function discard(k: Keeper, dropped: () => void): Promise<void> {
   clearTimeout(k.timer);
   k.stopped = true;
   await k.last;
-  if (k.waits) await run(discardNewEmail);
+  if (k.waits || k.writing.files()) await run(discardNewEmail);
   dropped();
 }
 

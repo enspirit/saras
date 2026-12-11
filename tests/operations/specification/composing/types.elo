@@ -20,8 +20,9 @@ NewEmail = {
   notSent: String|Null
 }
 
-# What a member is told when they ask for the new email they write: none when they write none.
-NewEmailTold = { newEmail: NewEmail|Null }
+# What a member is told when they ask for the new email they write: none when they write none,
+# and the files that wait to be sent with it.
+NewEmailTold = { newEmail: NewEmail|Null, files: [FileToSend] }
 
 # What sending a new email tells back: it is leaving, and when it leaves.
 NewEmailLeaving = { ok: Bool, leavesAt: String }
@@ -31,3 +32,10 @@ NewEmailLeft = { ok: Bool, emailId: Int, threadId: Int }
 
 # A new email, named by its number: what the software delivers one by.
 NewEmailNamed = { id: Int }
+
+# A file as a member gives it for the new email they write: its name, its media type, and its
+# content in base64. What is missing or is no base64 is the operation's to refuse.
+FileGiven = { name :? String, type :? String, content :? String }
+
+# A file that waits for the new email of the requester, named by its number.
+FileNamed = { fileId: Int }

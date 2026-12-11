@@ -1,6 +1,9 @@
 // ReadNewEmail — observation: the new email a member is writing, as they left it, a draft or
-// leaving. It is theirs alone: nobody else is told of it, and none is told when they write none.
-import type { NewEmail } from '../../../shared/new-email.ts';
+// leaving, and the files that wait to be sent with it. It is theirs alone: nobody else is told of
+// it, and none is told when they write none.
+import type { NewEmail, NewEmailTold } from '../../../shared/new-email.ts';
+import { filesToSend } from '../emails/state/files-to-send.ts';
+import { filesOf } from './given.ts';
 import { newEmailOf } from './state/new-emails.ts';
 import type { NewEmailRow } from '../model/new-email.ts';
 import { operation } from '../operation.ts';
@@ -22,8 +25,8 @@ const told = (row: NewEmailRow): NewEmail => ({
 
 export const readNewEmail = operation({
   name: 'ReadNewEmail',
-  call: async ({ db }, actor: Actor): Promise<NewEmail | null> => {
+  call: async ({ db }, actor: Actor): Promise<NewEmailTold> => {
     const mine = await newEmailOf(db, actor);
-    return mine ? told(mine) : null;
+    return { newEmail: mine ? told(mine) : null, files: await filesToSend(db, filesOf(actor)) };
   },
 });

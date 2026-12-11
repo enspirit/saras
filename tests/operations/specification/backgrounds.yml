@@ -39,7 +39,7 @@ backgrounds:
     description: >-
       The same as `test/base`, where milo sent the reply he kept for 1016 (the
       reply 1002): it is leaving, an hour from the seed, so that no case sees it
-      leave by itself.
+      leave by itself. A file waits with it (the file 1002, `quote.txt`).
 
   - name: test/new-email-draft
     description: >-
@@ -51,6 +51,13 @@ backgrounds:
     description: >-
       The same as `test/base`, where milo sent that new email (1001): it is
       leaving, an hour from the seed, so that no case sees it leave by itself.
+      A file waits with it (the file 1001, `map.txt`).
+
+  - name: test/files-to-send
+    description: >-
+      The same as `test/new-email-draft`, where a file waits with that new email
+      of milo (the file 1001, `map.txt`), and another with the reply he kept as a
+      draft for 1016 (the file 1002, `quote.txt`): five bytes of text each.
 
   - name: test/expired
     description: >-

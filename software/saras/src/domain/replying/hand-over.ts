@@ -8,10 +8,13 @@ import type { MessageCode } from '../../tooling/messages.ts';
 import { htmlToText } from '../../tooling/text.ts';
 import type { Sql } from '../../tooling/db.ts';
 import { rowToEmail } from '../emails/computations/emails.ts';
+import { attachmentsKept, outgoing } from '../emails/computations/files.ts';
+import { dropFiles, filesToHand } from '../emails/state/files-to-send.ts';
 import { backToDraft, emailToAnswer, leavingOf, markHanded, recordLeft } from '../emails/state/leaving-replies.ts';
 import type { LeavingRow } from '../emails/state/leaving-replies.ts';
 import { keepSent } from '../emails/state/sent-replies.ts';
 import type { EmailRow } from '../model/email.ts';
+import type { FileToKeep } from '../model/file-to-send.ts';
 import type { AccountRow, SentAs } from '../model/mailbox.ts';
 import { Refusal } from '../refusal.ts';
 import type { RefusalKind } from '../refusal.ts';
@@ -29,6 +32,8 @@ interface Taken {
   leaving: LeavingRow;
   row: EmailRow;
   mailbox: AccountRow;
+  /** The files that waited to be sent with it (decision 0073). */
+  files: FileToKeep[];
 }
 
 /** The language of the line that introduces the quoted original, when who sent the reply is a member no more. */
@@ -44,7 +49,7 @@ async function take(tx: Sql, emailId: unknown, may: MayHand): Promise<Taken | Ex
   const fate = fateOf({ handed: Boolean(leaving.handed_at), status: found.row.status });
   if (fate.hand) await markHanded(tx, leaving.id);
   else await backToDraft(tx, leaving.id, fate.notSent);
-  return fate.hand ? { leaving, ...found } : { left: false, kind: 'conflict', problem: fate.notSent };
+  return fate.hand ? { leaving, ...found, files: await filesToHand(tx, { email: found.row.id }) } : { left: false, kind: 'conflict', problem: fate.notSent };
 }
 
 /** The mailbox did not send it: it is a draft again, which says so. */
@@ -57,10 +62,10 @@ async function notDelivered({ db }: Untransacted, leaving: LeavingRow, e: unknow
  * The mailbox sends it, and it is kept as an email of its thread. Only what the mailbox refuses makes it a draft again: a
  * failure to record what left leaves it marked as handed, which is the truth, and it is never handed again.
  */
-async function deliver(world: Untransacted, { leaving, row, mailbox }: Taken): Promise<HandOver> {
+async function deliver(world: Untransacted, { leaving, row, mailbox, files }: Taken): Promise<HandOver> {
   const [to = [], cc = [], bcc = []]: string[][] = [JSON.parse(leaving.to_json), JSON.parse(leaving.cc_json), JSON.parse(leaving.bcc_json)];
   const html = leaving.final_html;
-  const reply = { email: rowToEmail(row), to, cc, bcc, html, language: leaving.language ?? DEFAULT_LANGUAGE, messageId: leaving.message_id };
+  const reply = { email: rowToEmail(row), to, cc, bcc, html, language: leaving.language ?? DEFAULT_LANGUAGE, messageId: leaving.message_id, files: outgoing(files) };
   let sentAs: SentAs;
   try {
     sentAs = await world.mail.providerFor(mailbox).send(reply);
@@ -68,8 +73,9 @@ async function deliver(world: Untransacted, { leaving, row, mailbox }: Taken): P
     return notDelivered(world, leaving, e);
   }
   await world.db.transaction(async (tx) => {
-    await keepSent(tx, { mailbox, row, to, cc, bcc, subject: replySubject(row.subject), text: htmlToText(html), html, sentAs, sentAt: new Date() });
+    await keepSent(tx, { mailbox, row, to, cc, bcc, subject: replySubject(row.subject), text: htmlToText(html), html, sentAs, sentAt: new Date(), attachments: attachmentsKept(files) });
     await recordLeft(tx, leaving);
+    await dropFiles(tx, { email: row.id });
   });
   return { left: true, wasEdited: leaving.was_edited };
 }

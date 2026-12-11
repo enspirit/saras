@@ -1,4 +1,5 @@
 // The HTTP server: the interface's files, and under /api one route per operation or observation.
+import { FILES_AT_MOST } from '../../../shared/file-to-send.ts';
 import express from 'express';
 import type { Express, RequestHandler } from 'express';
 import helmet from 'helmet';
@@ -46,6 +47,9 @@ function mounted(route: Route, specification: Specification): Mounted {
 /** Read once, when the server starts: a route of an operation the specification does not name, or of a type it does not declare, keeps it from starting. */
 const MOUNTED = ((specification) => ROUTES.map((route) => mounted(route, specification)))(readSpecification());
 
+/** The largest body of a request that gives a file: the files of a message, in base64, and the little that names one. */
+const FILE_BODY_AT_MOST = Math.ceil((FILES_AT_MOST * 4) / 3) + 4096;
+
 /** Cross-site forms cannot send JSON: requiring it on writes is our CSRF barrier, with SameSite=Lax. */
 const jsonOnly: RequestHandler = (req, res, next) => {
   res.set('cache-control', 'no-store');
@@ -70,6 +74,8 @@ function guardsOf(route: Route, http: Http): RequestHandler[] {
 
 function serveApi(app: Express, http: Http): void {
   app.use('/api', jsonOnly);
+  // A file is given in base64, in JSON as everything is: the two routes that take one read a body as large as the files of a message, encoded.
+  app.use(/^\/api\/(emails\/\d+|new-email)\/attach-file$/, express.json({ limit: FILE_BODY_AT_MOST }));
   app.use(express.json({ limit: '1mb' }));
   // The software's calls are answered only where its token is set: elsewhere they are unknown routes.
   const answered = MOUNTED.filter((route) => route.for !== 'software' || http.world.config.softwareToken);

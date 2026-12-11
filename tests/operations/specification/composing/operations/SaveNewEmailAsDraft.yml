@@ -19,6 +19,7 @@ ReqPre:
   - ( ) something is written of it, a subject, a text or a recipient
   - (x) the requester has no new email leaving
 ReqPost:
+  - ( ) a new email a file waits for is kept as a draft whatever is written of it
   - (x) the requester is told it as it was given
   - (x) its thread will begin in the step given, the first of the workflow when none is: newEmail.step == (input.step | 'sort')
   - (+) one new email is kept for the requester, the draft they had becoming it, and those of the others are as they were

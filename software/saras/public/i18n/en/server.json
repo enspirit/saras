@@ -97,6 +97,13 @@
     "mayHaveLeft": "The server stopped while this reply was being sent: it may have left. Look at what the mailbox sent before sending it again.",
     "notDelivered": "The mailbox did not send this reply."
   },
+  "files": {
+    "nameRequired": "A file needs a name.",
+    "empty": "This file is empty, or could not be read.",
+    "tooMany": "A message carries {count} files at most.",
+    "tooLarge": "Too large: the files of a message are {megabytes} MB at most, all together.",
+    "notFound": "No such file waits to be sent."
+  },
   "newEmail": {
     "empty": "Nothing is written of this email yet.",
     "noSubject": "A new email needs a subject.",

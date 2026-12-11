@@ -18,6 +18,8 @@ export interface Begun {
   html: string;
   sentAs: SentAs;
   sentAt: Date;
+  /** The files it carried: the name, type and size of each, as JSON. */
+  attachments: string;
 }
 
 const addresses = (list: string[]): string => JSON.stringify(list.map((address) => ({ name: '', address })));
@@ -32,14 +34,14 @@ async function threadBegun(tx: Sql, mailboxId: number, key: string, status: stri
 }
 
 /** Keeps the email that left as the first of the thread it begins. Returns its number, and its thread's. */
-export async function keepBegun(tx: Sql, { mailbox, status, to, cc, bcc, subject, text, html, sentAs, sentAt }: Begun): Promise<{ emailId: number; threadId: number }> {
+export async function keepBegun(tx: Sql, { mailbox, status, to, cc, bcc, subject, text, html, sentAs, sentAt, attachments }: Begun): Promise<{ emailId: number; threadId: number }> {
   const thread = await threadBegun(tx, mailbox.id, sentAs.threadId ? `p:${sentAs.threadId}` : `m:${sentAs.messageId}`, status);
   const kept = await tx.one<{ id: number }>(
     `INSERT INTO emails
-       (account_id, folder, provider_id, message_id, thread_id, from_name, from_addr, to_json, cc_json, subject, date, body_text, body_html, thread_ref, sent, bcc_json)
-     VALUES ($1, 'sent', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, true, $14) RETURNING id`,
+       (account_id, folder, provider_id, message_id, thread_id, from_name, from_addr, to_json, cc_json, subject, date, body_text, body_html, thread_ref, sent, bcc_json, attachments_json)
+     VALUES ($1, 'sent', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, true, $14, $15) RETURNING id`,
     [mailbox.id, sentAs.providerId ?? sentAs.messageId, sentAs.messageId, sentAs.threadId ?? '', mailbox.display_name ?? '', mailbox.email,
-      addresses(to), addresses(cc), subject, sentAt.toISOString(), text, html, thread, addresses(bcc)],
+      addresses(to), addresses(cc), subject, sentAt.toISOString(), text, html, thread, addresses(bcc), attachments],
   );
   return { emailId: Number(kept!.id), threadId: thread };
 }

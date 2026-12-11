@@ -6,3 +6,6 @@
 UPDATE replies
    SET mode = 'leaving', leaves_at = now() + interval '1 hour', message_id = '<reply-1002@atelier.example>'
  WHERE id = 1002;
+
+-- A file waits with it, which he attached before he sent: it leaves with the reply.
+INSERT INTO files_to_send (id, email_id, name, type, size, content) VALUES (1002, 1016, 'quote.txt', 'text/plain', 5, 'SGVsbG8=');

@@ -1,5 +1,6 @@
 // An email, the thread it belongs to, and the boxes members see their threads in.
 import type { ValueOfEmail } from './attribute.ts';
+import type { FileToSend } from './file-to-send.ts';
 import type { Proposal, Reply, ReplyMode } from './reply.ts';
 import type { StepKey } from './workflow.ts';
 
@@ -136,4 +137,6 @@ export interface EmailWithItsReply {
   /** The latest proposal, to resume where the member left off. */
   proposal: Proposal | null;
   reply: Reply | null;
+  /** The files that wait to be sent with the reply to it (decision 0073). */
+  filesToSend: FileToSend[];
 }
