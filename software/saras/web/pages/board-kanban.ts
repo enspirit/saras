@@ -25,6 +25,7 @@ import { threadDetail } from './thread-reading.ts';
 import { showAt, threadComing } from './thread-shown.ts';
 import { shell } from './shell.ts';
 import { Button } from '../ui/atoms/button.ts';
+import { ActionsMenu } from '../ui/molecules/menu.ts';
 import { ThreadCard, cardLeaving } from '../ui/molecules/thread-card.ts';
 import { KanbanColumn, KanbanView, panelClosed } from '../ui/organisms/kanban.ts';
 import { run } from '../operation.ts';
@@ -102,7 +103,7 @@ function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnSc
       title: label, count, empty: t('boards.columnEmpty'), more,
       cards: emails.slice(0, shown).map((e) => cardOf(e, box, screen)),
       drop: dropOn(box, screen),
-      action: Button(t('newEmail.beginHere', { step: label }), { variant: 'ghost', size: 'small', icon: 'pen-line', iconOnly: true, onClick: () => void (location.hash = `#/new-email?step=${box}`) }),
+      action: ActionsMenu(t('boards.columnMenu', { step: label }), [{ label: t('nav.newEmail'), icon: 'pen-line', onPick: () => void (location.hash = `#/new-email?step=${box}`) }]),
     });
   };
   let built = column(SHOWN_AT_FIRST);
