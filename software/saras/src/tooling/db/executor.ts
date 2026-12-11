@@ -1,19 +1,25 @@
 // What the server driver and the embedded one have in common, once narrowed to our needs.
 import type { Db } from '../db.ts';
 import { log, logs } from '../log.ts';
+import { exportSpan, spanIds } from '../events.ts';
 import { accessOf } from './access.ts';
 
 export interface Executor {
   execute(sql: string, params: unknown[]): Promise<{ rows: unknown[]; affected: number }>;
 }
 
-/** A statement as the log names it: `state.read` or `state.changed`, its kind of state and its tables, never its values (decision 0062). */
+/**
+ * A statement as the log names it (`state.read` or `state.changed`, its kind of state and its tables, never its values, decision 0062), and as
+ * a span of the operation that runs it: a call from the server to its storage, in the tree of the trace.
+ */
 async function observed(executor: Executor, sql: string, params: unknown[]): Promise<{ rows: unknown[]; affected: number }> {
-  if (!logs('trace')) return executor.execute(sql, params);
+  const ids = spanIds();
   const started = Date.now();
   const result = await executor.execute(sql, params);
-  const { verb, ...about } = accessOf(sql);
-  log.trace(verb === 'read' ? 'state.read' : 'state.changed', { ...about, rows: result.rows.length || result.affected, ms: Date.now() - started });
+  const { verb, tables, columns, kind } = accessOf(sql);
+  const rows = result.rows.length || result.affected;
+  exportSpan('state', ids, { verb, tables: tables.join(','), columns: columns.join(','), kind, rows }, started, false);
+  if (logs('trace')) log.trace(verb === 'read' ? 'state.read' : 'state.changed', { tables, columns, kind, rows, ms: Date.now() - started });
   return result;
 }
 
