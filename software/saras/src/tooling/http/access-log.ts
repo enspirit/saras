@@ -48,7 +48,7 @@ function ended(req: Request, res: Response, started: number, ids: SpanIds): void
   if (res.writableFinished) log[isProbe(req) ? 'trace' : levelOf(req, res.statusCode)]('api.ended', { ...what, status: res.statusCode, outcome: outcomeOf(res.statusCode) });
   else log.warn('api.ended', { ...what, outcome: 'unanswered' });
   // The request is the root of its tree: a span of its own, from its arrival to its answer.
-  exportSpan('api', ids, { ...what, status: res.statusCode, outcome: outcomeOf(res.statusCode) }, started, res.statusCode >= 500 || !res.writableFinished);
+  exportSpan('api', ids, { ...what, status: res.statusCode, outcome: outcomeOf(res.statusCode), ...(isProbe(req) ? { probe: true } : {}) }, started, res.statusCode >= 500 || !res.writableFinished);
 }
 
 export const accessLog: RequestHandler = (req, res, next) => {
