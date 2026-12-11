@@ -1,10 +1,13 @@
 import { Heading } from '../atoms/text.ts';
-import { append, h } from '../dom.ts';
+import { append, cx, h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 
-/** A panel as wide as its page, in two parts: what is chosen, and beside it, set back, what the choice governs. */
-export const SplitPanel = (main: Child, aside: Child): HTMLElement =>
-  h('section', { class: 'split-panel' }, h('div', { class: 'split-panel__main' }, main), h('div', { class: 'split-panel__aside' }, aside));
+/**
+ * A panel as wide as its page, in two parts: what is chosen, and beside it, set back, what the choice governs. `scrolled`, it is as
+ * tall as what holds it lets it be, and each part scrolls on its own: what is chosen stays in view while what it governs is read.
+ */
+export const SplitPanel = (main: Child, aside: Child, { scrolled = false }: { scrolled?: boolean } = {}): HTMLElement =>
+  h('section', { class: cx('split-panel', scrolled && 'split-panel--scrolled') }, h('div', { class: 'split-panel__main' }, main), h('div', { class: 'split-panel__aside' }, aside));
 
 /** A part whose content follows what is being done beside it: what it shows is replaced, and said to who cannot see it. */
 export function Live(...initial: Child[]): { element: HTMLDivElement; show(...content: Child[]): void } {
