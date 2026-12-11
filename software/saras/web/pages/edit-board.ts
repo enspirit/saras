@@ -28,7 +28,7 @@ import { CheckField, Field } from '../ui/molecules/field.ts';
 import { Actions } from '../ui/molecules/form.ts';
 import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Live, PartTitle, SplitPanel } from '../ui/molecules/split-panel.ts';
-import { Page } from '../ui/organisms/page.ts';
+import { FilledPage } from '../ui/organisms/page.ts';
 import { run } from '../operation.ts';
 
 /** One thread the conditions keep, as the board will show it, with its values for the organisation's attributes. */
@@ -105,9 +105,9 @@ export const editBoardPage = guard(async (boardId: number | null) => {
   const said = saidOf(board, isFiltered(filtered) ? 'kanban' : 'list');
   const conditions = boardConditions(board?.filter ?? filtered, attributes, mailboxes, () => beside.show(conditions.filter()));
   const given = (): BoardGiven => ({ name: said.name.value.trim(), shared: said.shared.checked, mode: said.mode.value as BoardMode, filter: conditions.filter() });
-  shell(Page(
+  shell(FilledPage(
     PageHeader({ title: board ? t('boards.editTitle', { name: board.name }) : t('boards.newTitle'), intro: t('boards.intro') }),
-    SplitPanel(boardForm(board, said, conditions.element, given), beside.element),
+    SplitPanel(boardForm(board, said, conditions.element, given), beside.element, { scrolled: true }),
   ));
   beside.show(conditions.filter());
   said.name.focus();

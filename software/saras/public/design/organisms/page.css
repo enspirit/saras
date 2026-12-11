@@ -4,6 +4,12 @@
 .page { width: 100%; padding: var(--space-6) var(--space-6) var(--space-8); overflow-y: auto; }
 .page__inner { max-width: var(--page-width); }
 .page__inner > h2 { margin: var(--space-6) 0 var(--space-3); }
+/* A page that fills the screen and does not scroll: its last block takes the height that is left. */
+@media (min-width: 901px) {
+  .page--filled { display: flex; flex-direction: column; overflow: hidden; padding-bottom: var(--space-5); }
+  .page--filled > .page__inner { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .page--filled > .page__inner > :last-child { flex: 1; min-height: 0; }
+}
 
 /* ---- Columns: what one works on, and beside it a narrow column of what informs it ---- */
 .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: var(--space-5); align-items: start; }

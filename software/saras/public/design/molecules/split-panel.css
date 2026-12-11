@@ -13,6 +13,11 @@
 /* What opens under a control of the panel may go past its edge: the panel cuts nothing, the set-back part rounds its own corners. */
 .split-panel__aside { border-left: var(--border-width) solid var(--color-line); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; background: var(--color-bg); }
 .split-panel .choices__list { grid-template-columns: 1fr; gap: var(--space-2); }
+/* Scrolled: as tall as what holds it, each part scrolling on its own, so that what is chosen stays in view. Side by side only. */
+@media (min-width: 901px) {
+  .split-panel--scrolled { grid-template-rows: minmax(0, 1fr); margin-bottom: 0; }
+  .split-panel--scrolled > .split-panel__main, .split-panel--scrolled > .split-panel__aside { overflow-y: auto; }
+}
 @media (max-width: 900px) {
   .split-panel { grid-template-columns: 1fr; }
   .split-panel__aside { border-left: 0; border-top: var(--border-width) solid var(--color-line); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
