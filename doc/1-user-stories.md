@@ -369,7 +369,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 ### US-38 — Write an email that answers none
 **As** a member, **I want** to write to someone first, from saras, **so that** the conversation I begin is followed where the others are ([decision 0072](decisions/0072-a-member-writes-an-email-that-answers-none.md)).
 
-- **New email**, in the navigation and at the head of each column of a kanban, opens a page: from which of my mailboxes when I have several, To, Cc, Bcc, a subject, and the editor of a reply.
+- **New email**, in the navigation and in the menu at the top right of each column of a kanban, opens a page: from which of my mailboxes when I have several, To, Cc, Bcc, a subject, and the editor of a reply.
 - It is kept as a draft as I write, mine alone, and waits on that page until I send or discard it. I write one at a time.
 - Send asks nothing, and needs a subject, a text and someone to write to. The email waits a few seconds, with *Undo* and *Send now*, as a reply does (US-36).
 - Once it left, it begins a thread: in the first step of the workflow, or in the step of the column I wrote it from. The path at the top right says so and takes another step, while I write and after.

@@ -102,3 +102,9 @@ export function GroupedMenu(label: string, groups: { title: string; choices: Men
   const closing = (choice: MenuChoice, close: () => void): MenuChoice => ({ ...choice, onPick: () => (close(), choice.onPick()) });
   return opening(MenuAnchor(button), button, (close) => Menu(groups.map((group) => [MenuGroup(group.title), group.choices.map((choice) => MenuItem(closing(choice, close)))])));
 }
+
+/** A glyph that opens a short menu of things done, e.g. what a column of a kanban offers. Its label is its name and its tooltip; a choice made closes it. */
+export function ActionsMenu(label: string, choices: MenuChoice[], { variant = 'ghost', size = 'small', icon = 'ellipsis' }: GroupedMenuOptions = {}): HTMLSpanElement {
+  const button = Button(label, { variant, size, icon, iconOnly: true });
+  return opening(MenuAnchor(button), button, (close) => Menu(choices.map((choice) => MenuItem({ ...choice, onPick: () => (close(), choice.onPick()) })), { label }));
+}

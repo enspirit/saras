@@ -4,7 +4,6 @@
   "fromWhich": "Envoyer depuis",
   "subject": "Objet",
   "beginsThread": "commence une conversation",
-  "beginHere": "Nouvel email, dans {step}",
   "discardTitle": "Ferme cet email : supprime ce qui est écrit ici, et les fichiers joints. Rien n’est parti.",
   "takenBack": "Non envoyé. Votre email est de nouveau un brouillon.",
   "notSent": "Cet email n’a pas été envoyé. {reason}",
