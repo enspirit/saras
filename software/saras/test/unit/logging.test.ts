@@ -46,7 +46,7 @@ test('a value known to be secret is hidden wherever a text holds it: as it is, b
 });
 
 /** The lines the logger writes while something is done, at a level. */
-function written(level: 'debug' | 'info', what: () => void): Record<string, unknown>[] {
+function written(level: 'trace' | 'debug' | 'info', what: () => void): Record<string, unknown>[] {
   const lines: string[] = [];
   startLogging(level, (line) => lines.push(line));
   what();
@@ -107,19 +107,19 @@ function replySent(): void {
 }
 
 test('of an SMTP conversation: the handshake without who signs in, then neither a correspondent nor the mail', () => {
-  const lines = written('debug', replySent);
+  const lines = written('trace', replySent);
   assert.deepEqual(lines.map((line) => [line.level, line.msg, line.line ?? line.code]), [
-    ['info', 'smtp: Secure connection established to 192.0.2.1:465', undefined],
-    ['debug', 'smtp: sent', 'EHLO saras'],
-    ['debug', 'smtp: sent', `AUTH PLAIN ${HIDDEN}`],
-    ['info', `smtp: User "${HIDDEN}" authenticated`, undefined],
+    ['trace', 'smtp: Secure connection established to 192.0.2.1:465', undefined],
+    ['trace', 'smtp: sent', 'EHLO saras'],
+    ['trace', 'smtp: sent', `AUTH PLAIN ${HIDDEN}`],
+    ['trace', `smtp: User "${HIDDEN}" authenticated`, undefined],
     ['warn', 'smtp: failed', 'EENVELOPE'],
   ]);
   assert.doesNotMatch(JSON.stringify(lines), /bob@|claire|hunter2|Devis/);
 });
 
 test('of an IMAP conversation: the same, and what the library tells of the connection but not `user`', () => {
-  const lines = written('debug', () => {
+  const lines = written('trace', () => {
     const imap = imapLogger(SERVER);
     imap.info({ src: 'tls', msg: 'Established TLS session', cid: 'c1', authorized: true, version: 'TLSv1.3' });
     imap.debug({ src: 'c', msg: '1 LOGIN "bob@corp.example" "(* value hidden *)"', cid: 'c1' });
@@ -130,10 +130,10 @@ test('of an IMAP conversation: the same, and what the library tells of the conne
     imap.warn({ msg: 'Partial FETCH response', err: new Error('no such folder Clients'), cid: 'c1' });
   });
   assert.deepEqual(lines.map(({ time: _time, host: _host, port: _port, category: _category, ...rest }) => rest), [
-    { level: 'info', msg: 'imap: Established TLS session', conn: 'c1', authorized: true, version: 'TLSv1.3' },
-    { level: 'debug', msg: 'imap: sent', line: `1 LOGIN "${HIDDEN}" "(* value hidden *)"` },
+    { level: 'trace', msg: 'imap: Established TLS session', conn: 'c1', authorized: true, version: 'TLSv1.3' },
+    { level: 'trace', msg: 'imap: sent', line: `1 LOGIN "${HIDDEN}" "(* value hidden *)"` },
     { level: 'warn', msg: 'imap: failed', conn: 'c1', authenticationFailed: true, error: `Invalid credentials for ${HIDDEN}` },
-    { level: 'info', msg: 'imap: User authenticated', conn: 'c1' },
+    { level: 'trace', msg: 'imap: User authenticated', conn: 'c1' },
     { level: 'warn', msg: 'imap: failed', conn: 'c1' },
   ]);
 });

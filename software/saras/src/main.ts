@@ -11,6 +11,7 @@ import { log, startLogging } from './tooling/log.ts';
 import { createOpenRouter } from './tooling/llm/openrouter.ts';
 import { services } from './tooling/events.ts';
 import { keyPseudonyms } from './tooling/pseudonym.ts';
+import { tracedFetch } from './tooling/traced-fetch.ts';
 import { reaching } from './tooling/mail/hosts.ts';
 import { createMailService } from './tooling/mail/mail-service.ts';
 import { createPostman } from './tooling/postman.ts';
@@ -69,7 +70,7 @@ const vault = createVault(config.appSecret);
 const fetchImpl = reaching(config.mailHostsStandIn);
 if (config.mailHostsStandIn) log.warn('the mail hosts are a stand-in on this machine: nobody signs in at Google or Microsoft from this server');
 const mail = createMailService({ db, vault, config, fetchImpl });
-const llm = services('llm', createOpenRouter({ baseUrl: config.openrouter.baseUrl }));
+const llm = services('llm', createOpenRouter({ baseUrl: config.openrouter.baseUrl, fetchImpl: tracedFetch(fetch) }));
 const sync = createSync({ db, mail, config, llm, vault });
 /** What the operations act in: the routes run them there, and the clock its jobs. */
 const world = createWorld({ db, mail, llm, vault, config }, sync, createPostman(config));

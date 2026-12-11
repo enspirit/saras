@@ -29,10 +29,10 @@ async function notLetIn(kind: 'imap' | 'smtp', server: ServerCredentials, starte
 /** Runs what connects and signs in at a server, and logs how it ended. What it throws is thrown again. */
 export async function attempted<T>(kind: 'imap' | 'smtp', server: ServerCredentials, run: () => Promise<T>): Promise<T> {
   const started = Date.now();
-  log.debug(`${kind}: connecting`, where(server));
+  log.trace(`${kind}: connecting`, where(server));
   try {
     const result = await run();
-    log.info(`${kind}: signed in`, { ...where(server), ms: Date.now() - started });
+    log.trace(`${kind}: signed in`, { ...where(server), ms: Date.now() - started });
     return result;
   } catch (e) {
     await notLetIn(kind, server, started, e);

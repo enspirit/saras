@@ -19,7 +19,7 @@ import { message } from './messages.ts';
 
 const COMPONENT = 'mailbox';
 /** One line of the stand-in's own log, as the server's: an event name and counts, never an address or a message (decision 0062). */
-const say = (msg: string, fields: Record<string, unknown> = {}): void => void process.stdout.write(`${JSON.stringify({ time: new Date().toISOString(), level: 'info', msg, component: COMPONENT, ...fields })}\n`);
+const say = (msg: string, fields: Record<string, unknown> = {}, level = 'debug'): void => void process.stdout.write(`${JSON.stringify({ time: new Date().toISOString(), level, msg, component: COMPONENT, ...fields })}\n`);
 
 
 const HOST = '127.0.0.1';
@@ -45,6 +45,18 @@ function putBack(): void {
 const smtp = new SMTPServer({
   disabledCommands: ['STARTTLS'],
   allowInsecureAuth: true,
+  onConnect: (_session, done) => {
+    say('command.received', { protocol: 'smtp', command: 'CONNECT' });
+    done();
+  },
+  onMailFrom: (_address, _session, done) => {
+    say('command.received', { protocol: 'smtp', command: 'MAIL' });
+    done();
+  },
+  onRcptTo: (_address, _session, done) => {
+    say('command.received', { protocol: 'smtp', command: 'RCPT' });
+    done();
+  },
   onAuth: (auth, _session, done) => (auth.password === PASSWORD ? done(null, { user: auth.username }) : done(new Error('Invalid login'))),
   onData: (stream, session, done) => {
     stream.on('data', () => {});
@@ -58,10 +70,18 @@ const smtp = new SMTPServer({
 
 // What the IMAP server writes leaves at once. It answers a command in several small writes, and each would otherwise
 // wait some forty milliseconds for the one before to be acknowledged: a third of a second per conversation with saras.
-imap.server.on('connection', (socket: { setNoDelay(on: boolean): unknown }) => socket.setNoDelay(true));
+// The commands a client sends, read on the socket and never changed: the name of each, never what it carries (a folder, a
+// correspondent). Served at debug: they are the calls the stand-in serves (decision 0062).
+const IMAP_COMMAND = /^\S+ (?:UID )?(CAPABILITY|LOGIN|AUTHENTICATE|ID|ENABLE|NAMESPACE|LIST|LSUB|STATUS|SELECT|EXAMINE|CLOSE|EXPUNGE|SEARCH|FETCH|STORE|COPY|MOVE|IDLE|NOOP|LOGOUT|STARTTLS)\b/gm;
+imap.server.on('connection', (socket: { setNoDelay(on: boolean): unknown; on(event: 'data', fn: (chunk: Buffer) => void): unknown }) => {
+  socket.setNoDelay(true);
+  socket.on('data', (chunk) => {
+    for (const match of chunk.toString('latin1').matchAll(IMAP_COMMAND)) say('command.received', { protocol: 'imap', command: match[1] });
+  });
+});
 
-imap.listen(IMAP_PORT, HOST, () => say('server.listening', { protocol: 'imap', port: IMAP_PORT, messages: CLIENTS.length + AUTOMATED.length }));
-smtp.listen(SMTP_PORT, HOST, () => say('server.listening', { protocol: 'smtp', port: SMTP_PORT }));
+imap.listen(IMAP_PORT, HOST, () => say('server.listening', { protocol: 'imap', port: IMAP_PORT, messages: CLIENTS.length + AUTOMATED.length }, 'info'));
+smtp.listen(SMTP_PORT, HOST, () => say('server.listening', { protocol: 'smtp', port: SMTP_PORT }, 'info'));
 
 /** The one thing asked of the mailbox from outside saras: to be put back. Any other request is not found. */
 const PUT_BACK_PORT = Number(process.env.MAILBOX_PUT_BACK_PORT ?? 0);
@@ -72,7 +92,7 @@ if (PUT_BACK_PORT) {
     say('mailbox.restored', { asked });
     response.writeHead(asked ? 204 : 404).end();
   });
-  control.listen(PUT_BACK_PORT, () => say('server.listening', { protocol: 'control', port: PUT_BACK_PORT }));
+  control.listen(PUT_BACK_PORT, () => say('server.listening', { protocol: 'control', port: PUT_BACK_PORT }, 'info'));
 }
 
 for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => process.exit(0));

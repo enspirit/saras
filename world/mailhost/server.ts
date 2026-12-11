@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 // A mail host of the stack: a stand-in for Google, where a member signs in to connect a Gmail
 // mailbox, as saras calls it. It answers what the server asks of Google, deterministically, under
 // the name of each host of Google (saras reaches `https://<host>/<path>` at `/<host>/<path>`
@@ -18,16 +18,24 @@ import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 const COMPONENT = 'mailhost';
-/** One line of the stand-in's own log, as the server's: an event name, and what it is about, never what was asked (decision 0062). */
-const say = (msg: string, fields: Record<string, unknown> = {}): void => void process.stdout.write(`${JSON.stringify({ time: new Date().toISOString(), level: 'info', msg, component: COMPONENT, ...fields })}\n`);
+/** One line of the stand-in's own log, as the server's: an event name and what it is about, never what was asked (decision 0062). */
+const say = (msg: string, fields: Record<string, unknown> = {}, level = 'debug'): void => void process.stdout.write(`${JSON.stringify({ time: new Date().toISOString(), level, msg, component: COMPONENT, ...fields })}\n`);
 
-/** The pair an answer is logged by: `api.started` when a request is received, `api.ended` when it is answered. */
-const logged = (req: { method?: string; url?: string }, res: { once(event: 'finish', fn: () => void): unknown; statusCode: number }, extra: Record<string, unknown> = {}): void => {
+/** The trace a caller's call belongs to, from its W3C `traceparent` header: the trace and the span the call was made in. */
+const callerOf = (req: { headers: Record<string, string | string[] | undefined> }): { trace?: string; parent?: string } => {
+  const match = /^00-([0-9a-f]{32})-([0-9a-f]{16})-[0-9a-f]{2}$/.exec(String(req.headers.traceparent ?? ''));
+  return match ? { trace: match[1], parent: match[2] } : {};
+};
+
+/** The pair an answer is logged by, at debug: `api.started` when a request is received, `api.ended` when it is answered. Its span is its own, nested in the caller's. */
+const logged = (req: { method?: string; url?: string; headers: Record<string, string | string[] | undefined> }, res: { once(event: 'finish', fn: () => void): unknown; statusCode: number }, extra: Record<string, unknown> = {}): void => {
   const started = Date.now();
   const id = randomUUID();
+  const span = randomBytes(8).toString('hex');
+  const caller = callerOf(req);
   const route = (req.url ?? '/').split('?')[0];
-  say('api.started', { req: id, method: req.method, route, ...extra });
-  res.once('finish', () => say('api.ended', { req: id, method: req.method, route, status: res.statusCode, outcome: res.statusCode < 400 ? 'ok' : res.statusCode < 500 ? 'refused' : 'failed', ms: Date.now() - started, ...extra }));
+  say('api.started', { req: id, span, ...caller, method: req.method, route, ...extra });
+  res.once('finish', () => say('api.ended', { req: id, span, ...caller, method: req.method, route, status: res.statusCode, outcome: res.statusCode < 400 ? 'ok' : res.statusCode < 500 ? 'refused' : 'failed', ms: Date.now() - started, ...extra }));
 };
 
 
@@ -98,4 +106,4 @@ const send = (res: ServerResponse, { status, json }: Answer): void => void res.w
 createServer((req, res) => {
   logged(req, res);
   void answerTo(req).then((answer) => send(res, answer), () => send(res, NOT_FOUND));
-}).listen(PORT, HOST, () => say('server.listening', { port: PORT }));
+}).listen(PORT, HOST, () => say('server.listening', { port: PORT }, 'info'));

@@ -16,8 +16,9 @@ The log of the server said things in sentences (`task done`, `request answered`,
 | `operation.started`, `operation.ended` | An operation run by the server: its name in the specification, a `run` id, and its `trigger`: `request`, `job`, or `server` (the server acting on its own) | trace | debug; a refusal debug, a failure warn |
 | `job.started`, `job.ended` | A job of the clock: its name, its `every` interval (`10 min`, `1 h`: the clock keeps an interval, not a time of day), whether it was `asked`. A failed job is an error | trace | debug; error when failed |
 | `fetch.started`, `fetch.ended` | One fetch of a mailbox: its `mailbox` number, and whether a member `asked` | trace | debug |
-| `service.started`, `service.ended` | The server asking a world component: `service` (`mail-host:imap`, `mail-host:google`, `mail-host:microsoft`, `llm`), and `call` | trace | debug; a failure warn |
+| `service.started`, `service.ended` | The server asking a world component: `service` (`mail-host:imap`, `mail-host:google`, `mail-host:microsoft`, `llm`), and `call`. A consequence of an operation, not one of its own | trace | trace; a failure warn |
 | `state.read`, `state.changed` | A statement on the database: its verb, its tables, the state columns it names, how many rows, and whether it is `essential` or `accidental` state | trace (one line, no pair) | |
+| `imap: sent`, `smtp: received`… | The mail libraries' exchanges with a host, and the steps of getting in: a consequence of an operation | trace | |
 | `emails.kept` | A batch of emails kept: how many, and the thread numbers they joined | debug | |
 
 Each line carries a `category`, the first word of its event (`operation`, `state`, `api`…). The mail libraries' own lines keep their words, and their category is the library's name (`imap`).
@@ -45,6 +46,14 @@ Numbers are hard to follow by hand, and a UUID is worse. Where `LOG_NAMES=true` 
 ## Filtering
 
 `LOG_LEVEL=trace` writes every event; `debug` the ends of the pairs and the statements' starts left out; `info` what an operator's eye needs; `warn` only the failures. `LOG_EVENTS` keeps only some categories: `LOG_EVENTS=operation,state` writes the operations and the database accesses, and nothing else. Empty, the default, writes all of them. Both are read at the server's start (env/base.env). A reviewer follows one category with `jq 'select(.category=="state")'`.
+
+## Call trees
+
+Each span has a `trace` (the id of the whole tree: a request, a job, or a fetch), its own `span`, and the `parent` it is nested in, as the W3C Trace Context writes them (16 and 8 random bytes in hexadecimal). Any tracer that reads those (OpenTelemetry, Jaeger, Zipkin) draws the tree from them: a request's `api` span holds its `operation` spans, which hold their `service` spans and their `state` lines.
+
+A call to one of the stack's own components (the LLM and the mail host stand-ins, the mailbox) carries the trace as a `traceparent` header (`src/tooling/traced-fetch.ts`), and the stand-in logs its own `api.started` and `api.ended` under that trace, at debug, as a public service of its own. `docker compose logs mailbox` shows what the stand-in served, with the trace of each call. A call to a public host carries no header. The mailbox's IMAP and SMTP sessions have no header to carry: the stand-in logs each command it receives by name, at debug, and correlates a command to a trace by its connection only.
+
+**Levels, from the consumer's side.** The server's own pairs, its requests, operations, jobs and fetches, are what it does publicly: info for an API answer, debug for the rest of the ends, trace for the starts. Its consequences (service calls, the mail libraries' exchanges, the database's statements, the DNS lookups) are trace. The stand-ins' answers are debug, because serving them is what they do. So `LOG_LEVEL=debug` shows what the server does and what the stand-ins serve, and `LOG_LEVEL=trace` shows every consequence as well.
 
 ## Open
 

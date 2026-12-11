@@ -10,6 +10,7 @@ import { createGraphProvider } from './graph.ts';
 import { createImapProvider } from './imap.ts';
 import { refreshTokens } from './oauth.ts';
 import { services } from '../events.ts';
+import { tracedFetch } from '../traced-fetch.ts';
 
 export interface MailService {
   /** The provider matching the kind of a stored account. */
@@ -51,7 +52,7 @@ function observed(name: string, provider: MailProvider): MailProvider {
 function providerFor(deps: Dependencies, account: AccountRow): MailProvider {
   const name = `mail-host:${account.kind}`;
   if (account.kind === 'imap') return observed(name, createImapProvider(account, deps.vault.open<ImapCredentials>(account.config_enc)));
-  const access = { getAccessToken: accessTokenGetter(deps, account, account.kind), fetchImpl: deps.fetchImpl };
+  const access = { getAccessToken: accessTokenGetter(deps, account, account.kind), fetchImpl: tracedFetch(deps.fetchImpl ?? fetch) };
   return observed(name, account.kind === 'google' ? createGmailProvider(account, access) : createGraphProvider(account, access));
 }
 

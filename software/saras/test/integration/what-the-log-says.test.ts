@@ -32,7 +32,7 @@ async function during(what: () => Promise<unknown>): Promise<Line[]> {
 }
 
 before(async () => {
-  startLogging('debug', (line) => written.push(line));
+  startLogging('trace', (line) => written.push(line));
   stack = await startStack();
   assert.equal((await signUp(me, 'bob@corp.example')).status, 201);
 });
@@ -64,7 +64,7 @@ test('a mailbox connected, fetched and replied from: each server signed in at, e
     assert.equal(stack.outbox.length, 1);
     return id;
   });
-  for (const kind of ['imap', 'smtp']) assert.ok(logged.some((line) => line.msg === `${kind}: signed in` && line.level === 'info' && typeof line.ms === 'number'), kind);
+  for (const kind of ['imap', 'smtp']) assert.ok(logged.some((line) => line.msg === `${kind}: signed in` && line.level === 'trace' && typeof line.ms === 'number'), kind);
   const fetched = logged.find((line) => line.msg === 'mailbox.brought');
   assert.equal(fetched?.fetched, 4);
   assert.equal(typeof fetched?.mailbox, 'number');
@@ -77,7 +77,7 @@ test('every line is one JSON object, with its time, its level and its message fi
     assert.deepEqual(Object.keys(JSON.parse(line)).slice(0, 3), ['time', 'level', 'msg'], line);
     assert.doesNotMatch(line, /\n/);
   }
-  assert.ok(lines().every((line) => ['debug', 'info', 'warn', 'error'].includes(line.level) && !Number.isNaN(Date.parse(line.time))));
+  assert.ok(lines().every((line) => ['trace', 'debug', 'info', 'warn', 'error'].includes(line.level) && !Number.isNaN(Date.parse(line.time))));
 });
 
 // Everything that was typed, sent or received above, and that a log is no place for.
@@ -106,8 +106,8 @@ test('the id a gateway gave a request is the one its lines carry, and the answer
   const res = await fetch(`${stack.url}/api/public`, { headers: { 'x-request-id': 'gateway-1234' } });
   assert.equal(res.headers.get('x-request-id'), 'gateway-1234');
   await res.arrayBuffer();
-  // The health check is trace: at debug it is not written at all.
-  assert.ok(!lines().some((line) => line.msg === 'api.ended' && line.route === '/api/public'));
+  // The health check is trace: its lines carry the gateway's id, and are written at trace only.
+  assert.ok(lines().some((line) => line.msg === 'api.ended' && line.req === 'gateway-1234' && line.route === '/api/public' && line.level === 'trace'));
   const forged = await fetch(`${stack.url}/api/public`, { headers: { 'x-request-id': 'x'.repeat(200) } });
   assert.match(forged.headers.get('x-request-id') ?? '', /^[0-9a-f-]{36}$/);
 });

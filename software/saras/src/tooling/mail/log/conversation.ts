@@ -24,17 +24,19 @@ export function conversation(kind: 'imap' | 'smtp', server: ServerCredentials, c
   const hide = hidingOf(server);
   const shake = handshake(commands, hide);
   const at = { host: server.host, port: server.port };
+  // A consequence of an operation, not one of its own: trace (decision 0062).
   const exchanged = (way: string, line: string | null): void => {
-    if (line !== null) log.debug(`${kind}: ${way}`, { ...at, line });
+    if (line !== null) log.trace(`${kind}: ${way}`, { ...at, line });
   };
-  return {
-    sent: (line, continuation) => exchanged('sent', shake.client(line, continuation)),
-    received: (line) => exchanged('received', shake.server(line)),
-    happened(level, text, fields, err) {
-      const failed = err !== undefined || level === 'warn' || level === 'error';
-      const worded = !failed || !shake.over();
-      const error = err !== undefined && worded ? { error: hide(errorMessage(err)) } : {};
-      log[level](`${kind}: ${worded && text ? hide(text) : 'failed'}`, { ...at, ...fields, ...errorKind(err), ...error });
-    },
-  };
+  return { sent: (line, continuation) => exchanged('sent', shake.client(line, continuation)), received: (line) => exchanged('received', shake.server(line)), happened: happening(kind, at, hide, shake.over) };
 }
+
+/** What the library says happened: trace, as an exchange is; a failure stays a warning, its words kept while the handshake lasts. */
+const happening =
+  (kind: 'imap' | 'smtp', at: Fields, hide: (text: string) => string, over: () => boolean) =>
+  (level: Level, text: string, fields: Fields, err?: unknown): void => {
+    const failed = err !== undefined || level === 'warn' || level === 'error';
+    const worded = !failed || !over();
+    const error = err !== undefined && worded ? { error: hide(errorMessage(err)) } : {};
+    log[failed ? level : 'trace'](`${kind}: ${worded && text ? hide(text) : 'failed'}`, { ...at, ...fields, ...errorKind(err), ...error });
+  };

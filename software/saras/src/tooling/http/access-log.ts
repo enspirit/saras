@@ -4,6 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Request, RequestHandler, Response } from 'express';
 import { about, log } from '../log.ts';
+import { spanIds } from '../events.ts';
 import type { Fields } from '../log.ts';
 
 const GIVEN_ID = /^[\w.:-]{1,64}$/;
@@ -53,7 +54,7 @@ export const accessLog: RequestHandler = (req, res, next) => {
   res.set('x-request-id', id);
   // An event is emitted outside of what the request runs in: the id is given again.
   // The health check is asked every few seconds: its lines are trace, and so is what it runs (probe, decision 0062).
-  const scope = isProbe(req) ? { req: id, probe: true } : { req: id };
+  const scope = { ...spanIds(), req: id, ...(isProbe(req) ? { probe: true } : {}) };
   res.once('close', () => about(scope, () => ended(req, res, started)));
   about(scope, () => {
     log.trace('api.started', { method: req.method, route: isApi(req) ? '/api/…' : req.path.slice(0, 200) });

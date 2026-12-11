@@ -2,9 +2,22 @@
 // with the same fields, the outcome (ok, refused, failed) and the milliseconds it took. Whatever
 // is logged while it runs carries its fields too (log.ts), so a line of a database access says
 // which operation, which job and which request it belongs to. See doc/decisions/0062.
+import { randomBytes } from 'node:crypto';
 import { errorKind } from './errors.ts';
-import { about, log } from './log.ts';
+import { about, current, log } from './log.ts';
 import type { Fields, Level } from './log.ts';
+
+/** A random identifier, in hexadecimal: 16 bytes for a trace, 8 for a span, as W3C Trace Context writes them. */
+const idOf = (bytes: number): string => randomBytes(bytes).toString('hex');
+
+/**
+ * The identifiers of a new span, as a trace tree needs them: the trace it is in (a new one at the root), its own span, and the span
+ * it is nested in. Any tracer reads them (OpenTelemetry, Jaeger, Zipkin): see doc/decisions/0062.
+ */
+export function spanIds(): Fields {
+  const here = current();
+  return { trace: typeof here.trace === 'string' ? here.trace : idOf(16), span: idOf(8), parent: here.span };
+}
 
 export type Outcome = 'ok' | 'refused' | 'failed';
 
@@ -24,7 +37,7 @@ function outcomeOf(e: unknown): Fields {
  */
 export async function span<T>(name: string, fields: Fields, fn: () => Promise<T>, ended: Level = 'debug', failure: Level = 'warn'): Promise<T> {
   const started = Date.now();
-  return about(fields, async () => {
+  return about({ ...spanIds(), ...fields }, async () => {
     log.trace(`${name}.started`);
     try {
       const result = await fn();
@@ -44,7 +57,7 @@ export function services<T extends object>(service: string, target: T): T {
   return Object.fromEntries(
     Object.entries(target).map(([call, held]) => [
       call,
-      typeof held === 'function' ? (...args: unknown[]) => span('service', { service, call }, () => Promise.resolve((held as (...a: unknown[]) => unknown).apply(target, args))) : held,
+      typeof held === 'function' ? (...args: unknown[]) => span('service', { service, call }, () => Promise.resolve((held as (...a: unknown[]) => unknown).apply(target, args)), 'trace') : held,
     ]),
   ) as T;
 }
