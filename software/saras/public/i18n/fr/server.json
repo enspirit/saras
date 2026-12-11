@@ -97,6 +97,13 @@
     "mayHaveLeft": "Le serveur s’est arrêté pendant l’envoi de cette réponse : elle est peut-être partie. Vérifiez les messages envoyés de la boîte avant de l’envoyer à nouveau.",
     "notDelivered": "La boîte mail n’a pas envoyé cette réponse."
   },
+  "files": {
+    "nameRequired": "Un fichier a besoin d’un nom.",
+    "empty": "Ce fichier est vide, ou n’a pas pu être lu.",
+    "tooMany": "Un message porte {count} fichiers au plus.",
+    "tooLarge": "Trop volumineux : les fichiers d’un message font {megabytes} Mo au plus, tous ensemble.",
+    "notFound": "Aucun fichier de ce numéro n’attend d’être envoyé."
+  },
   "newEmail": {
     "empty": "Rien n’est encore écrit dans cet email.",
     "noSubject": "Un nouvel email a besoin d’un objet.",

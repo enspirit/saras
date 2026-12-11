@@ -27,6 +27,8 @@ export interface NewEmailWriting {
   step: string;
   /** Told each time it changed. */
   changed: () => void;
+  /** How many files wait to be sent with it: with one, it is a draft whatever is written of it. */
+  files: () => number;
 }
 
 /** The new email as it stands, as the server expects it. */
@@ -58,6 +60,7 @@ export function startWriting(draft: NewEmail | null, mailboxes: Mailbox[], step:
     bcc: recipients(t('composer.bcc'), draft?.bcc),
     step,
     changed: () => {},
+    files: () => 0,
   };
   if (draft) w.editor.setHtml(draft.html);
   w.editor.onChange(() => w.changed());

@@ -1,0 +1,67 @@
+name: AttachFileToNewEmail
+agent: Member
+entry: POST /api/new-email/attach-file
+description: >-
+  A member attaches a file to the new email they write: it waits in saras,
+  whole and theirs alone, until that email left or was discarded, and nothing is
+  kept of its content after that. A file may wait before anything else is
+  written. The file is given in base64. Nothing reaches the mailbox.
+input: FileGiven
+output: FileAttached
+# The files that wait for the new email of the requester: one more.
+
+DomPost:
+  - (x) the requester is told the file among those of their new email: any(newEmailFiles, f ~> f.id == output.file.id && f.name == output.file.name)
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester has no new email leaving
+  - ( ) the file has a name
+  - ( ) its content is base64, and holds something
+  - ( ) no more than twenty files wait, and with it they are no more than 15 MB, which is what a message carries
+ReqPost:
+  - (x) the requester is told its name, its type and its size, and never its content: >-
+      output.file.name == input.name && output.file.size > 0
+  - (x) one file more waits for it: count(newEmailFiles) == count(old.newEmailFiles) + 1
+  - (+) it is kept for the requester, and those that waited are as they were: >-
+      count(db.files_to_send) == count(old.db.files_to_send) + 1 && among(old.db.files_to_send, db.files_to_send)
+      && any(db.files_to_send, f ~> f.id == output.file.id && f.email_id == null)
+  - (x) nobody else is told of it
+  - (x) nobody else is told its files: seenBy.admin.newEmailFiles == old.seenBy.admin.newEmailFiles
+  - (+) no new email is made for it: db.new_emails == old.db.new_emails
+  - ( ) nothing is sent, and nothing reaches the mailbox
+
+examples:
+  - when: a member attaches a file to the new email he is writing
+    given: test/new-email-draft, as member
+    input: { name: "map.txt", type: "text/plain", content: "SGVsbG8=" }
+    then: 201
+    and:
+      - he is told the file, five bytes of text: output.file.name == 'map.txt' && output.file.type == 'text/plain' && output.file.size == 5
+      - (+) it is the first thing the case makes, and his: withId(db.files_to_send, 5001).user_id == 1003
+      - his draft is as it was: newEmail == old.newEmail
+
+  - when: a member attaches a file before anything is written
+    given: test/base, as member
+    input: { name: "map.bin", content: "AAEC" }
+    then: 201
+    and:
+      - he writes no new email yet, and a file waits: newEmail == null && count(newEmailFiles) == 1
+
+counterexamples:
+  - when: the new email of the member was sent, and is leaving
+    for: the requester has no new email leaving
+    given: test/new-email-leaving, as member
+    input: { name: "map.txt", content: "SGVsbG8=" }
+    then: 409 newEmail.leaving
+
+  - when: the file has no name
+    for: the file has a name
+    given: test/base, as member
+    input: { content: "SGVsbG8=" }
+    then: 400 files.nameRequired
+
+  - when: the file is empty
+    for: its content is base64, and holds something
+    given: test/base, as member
+    input: { name: "map.txt" }
+    then: 400 files.empty

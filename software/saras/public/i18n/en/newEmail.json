@@ -5,7 +5,7 @@
   "subject": "Subject",
   "beginsThread": "begins a conversation",
   "beginHere": "New email, in {step}",
-  "discardTitle": "Closes this email: deletes what is written here. Nothing was sent.",
+  "discardTitle": "Closes this email: deletes what is written here, and the files attached. Nothing was sent.",
   "takenBack": "Not sent. Your email is a draft again.",
   "notSent": "This email was not sent. {reason}",
   "noMailbox": "An email is written from a mailbox: connect one first.",

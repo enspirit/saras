@@ -12,6 +12,7 @@ output: Done
 # The draft of the email, and whether its proposals are put forward.
 
 DomPost:
+  - (+) no file waits for a reply to it: "!any(db.files_to_send, f ~> f.email_id == input.id)"
   - (+) the email has no draft: >-
       count(filter(db.replies, r ~> r.email_id == input.id && r.mode == 'draft')) == 0
   - (+) no proposal is put forward for it: all(db.proposals, p ~> p.email_id != input.id || p.set_aside_at != null)
@@ -67,6 +68,14 @@ examples:
     and:
       - it is replied still, as sent: repliedAs(1017, 'sent')
       - (+) the replies kept are those that were: repliesKept == old.repliesKept
+
+  - when: a member discards a draft a file was attached to, and the file goes with it
+    given: test/files-to-send, as member
+    input: { id: 1016 }
+    then: 200
+    and:
+      - (+) the file waited, and waits no more: any(old.db.files_to_send, f ~> f.id == 1002) && !any(db.files_to_send, f ~> f.id == 1002)
+      - (+) the file of his new email is as it was: any(db.files_to_send, f ~> f.id == 1001)
 
 counterexamples:
   - when: no email has this number

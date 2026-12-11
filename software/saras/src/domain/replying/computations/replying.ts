@@ -25,9 +25,9 @@ export const contentIsKept = (bodyText: string): Verdict<true> => (bodyText ? ac
  * Whether a reply may be kept as a draft (SaveReplyAsDraft), as it stands while it is written: its
  * recipients may still be missing, or not yet addresses. Each clause in the order it is checked.
  */
-export function mayKeepAsDraft({ status, leaving, html }: { status: EmailStatus; leaving: boolean; html: string }): Verdict<true> {
-  // ReqPre: the reply is not empty: an empty reply is no draft.
-  if (isBlankHtml(html)) return refuse('invalid', 'reply.empty');
+export function mayKeepAsDraft({ status, leaving, html, files = false }: { status: EmailStatus; leaving: boolean; html: string; files?: boolean }): Verdict<true> {
+  // ReqPre: the reply is not empty: an empty reply is no draft, unless a file waits to be sent with it (decision 0073).
+  if (isBlankHtml(html) && !files) return refuse('invalid', 'reply.empty');
   // DomPre: a reply is written from a step that allows one: the workflow says which (decision 0041).
   if (!replyableFrom(status)) return refuse('conflict', 'emails.notReplyable');
   // ReqPre: no reply to it is leaving: nothing else is written for the email until it left, or was taken back (decision 0060).

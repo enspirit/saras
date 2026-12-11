@@ -1,5 +1,6 @@
 // A new email, as it is kept while it is written and as it is handed to a mailbox.
 import type { NewEmailMode } from '../../../shared/new-email.ts';
+import type { OutgoingFile } from './file-to-send.ts';
 import type { StepKey } from '../../../shared/workflow.ts';
 
 /** A new email as it is kept, in `new_emails`: one at most per member of an organisation. */
@@ -45,4 +46,6 @@ export interface OutgoingNewEmail {
   /** The email as sanitised HTML; its plain-text form is derived from it. */
   html: string;
   messageId: string;
+  /** The files it carries. */
+  files: OutgoingFile[];
 }

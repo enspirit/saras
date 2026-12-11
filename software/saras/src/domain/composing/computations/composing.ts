@@ -20,9 +20,9 @@ export interface Composed {
 const isEmpty = ({ subject, html, to, cc, bcc }: Composed): boolean => !subject.trim() && isBlankHtml(html) && ![...to, ...cc, ...bcc].length;
 
 /** Whether a new email may be kept as a draft (SaveNewEmailAsDraft), as it stands while it is written: each clause in the order it is checked. */
-export function mayKeepAsDraft(composed: Composed, leaving: boolean): Verdict<true> {
-  // ReqPre: something is written of it: an email of which nothing is written is no draft.
-  if (isEmpty(composed)) return refuse('invalid', 'newEmail.empty');
+export function mayKeepAsDraft(composed: Composed, leaving: boolean, files = false): Verdict<true> {
+  // ReqPre: something is written of it: an email of which nothing is written is no draft, unless a file waits to be sent with it (decision 0073).
+  if (isEmpty(composed) && !files) return refuse('invalid', 'newEmail.empty');
   // ReqPre: the member has no new email leaving: they write one at a time.
   return leaving ? refuse('conflict', 'newEmail.leaving') : accept(true);
 }

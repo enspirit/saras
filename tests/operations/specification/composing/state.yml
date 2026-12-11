@@ -16,3 +16,10 @@
   db:
     table: new_emails
     attributes: [user_id, account_id, subject, status, mode, bcc_json, not_sent]
+
+# Held by composing.
+- name: newEmailFiles
+  description: >-
+    The files that wait to be sent with the new email who looks is writing:
+    the name, type and size of each. They are theirs alone.
+  web: GET /api/new-email -> NewEmailTold.files

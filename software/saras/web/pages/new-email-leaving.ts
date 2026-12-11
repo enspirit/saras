@@ -54,17 +54,17 @@ function decisionsOf(leaves: NewEmailLeaves): Child {
   ];
 }
 
-const said = ({ to, cc, bcc }: NewEmail): string =>
-  [`${t('composer.to')} ${to.join(', ')}`, cc.length && `${t('composer.cc')} ${cc.join(', ')}`, bcc.length && `${t('composer.bcc')} ${bcc.join(', ')}`].filter(Boolean).join(' · ');
+const said = ({ to, cc, bcc }: NewEmail, files: number): string =>
+  [`${t('composer.to')} ${to.join(', ')}`, cc.length && `${t('composer.cc')} ${cc.join(', ')}`, bcc.length && `${t('composer.bcc')} ${bcc.join(', ')}`, files && t('files.sentWith', { count: files })].filter(Boolean).join(' · ');
 
-/** The row of a new email that is leaving: who sends it, the seconds left, to whom and what it says, with Undo and Send now. */
-export function newEmailLeavingRow(leaving: NewEmail, leaves: NewEmailLeaves): HTMLElement {
+/** The row of a new email that is leaving: who sends it, the seconds left, to whom, with how many files, and what it says, with Undo and Send now. */
+export function newEmailLeavingRow(leaving: NewEmail, leaves: NewEmailLeaves, files = 0): HTMLElement {
   const [until, sent] = [new Date(leaving.leavesAt ?? leaving.savedAt).getTime(), new Date(leaving.savedAt).getTime()];
   const words = (seconds: number): string => (seconds <= 0 ? t('reading.leavingNow') : t('reading.leavingIn', { seconds }));
   const due = (): void => void leaveNow(leaves).catch(() => {});
   const { state, line } = ThreadLeaving({ until, whole: until - sent, words, due });
   return ThreadMessage(
     { who: called(me().name, me().email), snippet: '', when: '', sent: true, glyph: 'timer', leaving: true, way: t('reading.leaving'), state, line, control: decisionsOf(leaves) },
-    { when: '', to: said(leaving), body: Message(RichText(leaving.html)) },
+    { when: '', to: said(leaving, files), body: Message(RichText(leaving.html)) },
   );
 }
