@@ -49,7 +49,10 @@ export const MESSAGES = {
   'oauth.expired': 'The OAuth session expired, start again.',
   'oauth.failed': 'Connection failed: {detail}',
   'oauth.partialGrant': 'Access was granted only in part. Start again and tick every permission asked: reading the mailbox, and creating and sending replies.',
-  'sync.fetchFailed': 'Could not read the mailbox: {detail}',
+  'sync.fetchFailed': 'Could not read the mailbox: check its servers, its password and its folder, then fetch again.',
+  'sync.folderTooLarge': 'This mailbox receives or holds more emails than can be listed at once: the most recent are fetched, older ones may be missing. Fetch fewer days, or watch a smaller folder.',
+  'sync.someNotRead': 'The mail host did not hand over {count} of the emails asked for: they are fetched when the folder is read again.',
+  'sync.hostAsksToWait': 'The mail host asks to wait: this mailbox is fetched again after {until, time, short}.',
   'sync.prepareFailed': 'Could not prepare a proposal: {detail}',
   'mailboxes.adminOnly': 'A shared mailbox is managed by administrators.',
   'mailboxes.sharedByAdministrators': 'Only administrators share a mailbox with the organisation.',
@@ -120,7 +123,7 @@ export interface ServerProblem {
 }
 
 export function problem(code: MessageCode, params: MessageParams = {}): ServerProblem {
-  const message = MESSAGES[code].replace(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? '')).trim();
+  const message = MESSAGES[code].replace(/\{(\w+)(?:,[^{}]*)?\}/g, (_, name: string) => String(params[name] ?? '')).trim();
   return { code, params, message };
 }
 

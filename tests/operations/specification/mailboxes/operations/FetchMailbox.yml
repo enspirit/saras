@@ -6,7 +6,9 @@ description: >-
   email joins the thread it answers, which stands where it stood, or starts
   one, to sort; and the replies the mailbox sent join their thread, from its
   Sent folder. Then, where the organisation writes proposals at fetch, they
-  are written (PrepareProposals). It does so of a
+  are written (PrepareProposals). A folder is read forward from its mark, what
+  entered it since, then backward, what is left behind of what it held before
+  (decision 0061): fifty emails at most, the rest left to come. It does so of a
   mailbox that is to be fetched: one that watches a folder and has no last
   fetch, as choosing its folder leaves it, and giving saras access to it again.
   The server does it at once where it fetches on its own, which is where
@@ -45,8 +47,24 @@ ReqPost:
       without(db.mailboxes, input.id) == without(old.db.mailboxes, input.id)
       && db.mailbox(input.id).config_enc == old.db.mailbox(input.id).config_enc
   - ( ) no further back than the days chosen for the mailbox, and only what is unread when the mailbox says so
-  - ( ) one fetch at a time per mailbox - whoever asks meanwhile shares the one under way
-  - ( ) a mailbox that watches no folder is not fetched, and says so
+  - ( ) no more at a time than the number the server is set up for - what entered the folder since its mark first, the oldest first; then what is left behind, the most recent first
+  - ( ) a folder of which nothing is known is read backward from its top - the most recent emails are the first brought
+  - (+) the folder watched has a mark from then on: >-
+      output.error != null || db.folder_mark(input.id, seenBy.admin.mailbox(input.id).folder) != null
+  - (+) something of it is left behind exactly when emails are left to come: >-
+      output.error != null
+        || (db.folder_mark(input.id, seenBy.admin.mailbox(input.id).folder).behind != null) == (output.toCome > 0)
+  - ( ) the mark and what is left behind move as far as what was brought, and no further - what a host refuses in the middle loses nothing of what it gave
+  - (+) its host may be asked again at once when nothing is left to come, and not before a minute when something is: >-
+      output.error != null || (db.mailbox(input.id).fetch_after != null) == (output.toCome > 0)
+  - ( ) a host that says stop is obeyed - it is asked nothing more in that fetch, what it gave is kept and counted, the mailbox is not asked until the time it said, an hour at most, and that is the error told
+  - ( ) a message its host fails to hand over, without saying stop, is passed and told as the error, by how many - it is brought when the folder is read from its top again
+  - ( ) a folder that holds more than a fetch lists of it, and would at every fetch, is told as the error - a mailbox that fetches only what is unread and holds more unread emails than that, or a folder more emails enter than are listed from its mark; the most recent are brought, and nothing of it waits for ever
+  - ( ) a mailbox whose host is not to be asked yet is not fetched, and says until when
+  - ( ) the reading backward starts again from the top when it did not for a day, and at every fetch of a mailbox that fetches only what is unread
+  - ( ) the folder the mailbox keeps what it sent in is read the same two ways, after the one watched, and of it only what joins a thread kept is read
+  - ( ) an email that arrives, starts a thread and answers something has that folder asked for what it answers, by name, in one question for the fetch - the mailbox may have sent it before its mark
+  - ( ) its reading backward starts again from the top when nothing is left behind of the folder watched any more, when more than twenty messages are answered at once, and when its server cannot be asked by name
 
 # What ChooseWatchedFolder, RenewMailboxCredentials and ChangeMailboxServers leave a mailbox
 # in: each says that it has no last fetch, and the first that it watches a folder.
@@ -67,6 +85,9 @@ examples:
       - each is to sort, in a thread of its own or in the one it answers: >-
           all(seenBy.admin.emailsTold, e ~> e.status == 'sort') && seenBy.admin.threadBoxes.sort == 18
       - nobody of another organisation does: count(seenBy.outsider.emailsTold) == 0
+      - (+) nothing was known of its folders, and both have a mark now, with nothing left behind: >-
+          count(old.db.folder_marks) == 0
+          && db.folder_mark(1001, 'INBOX').behind == null && db.folder_mark(1001, 'Sent').behind == null
 
   - when: the software fetches a mailbox again, and nothing arrived since
     given: test/base, as software
@@ -76,6 +97,8 @@ examples:
       - nothing is brought in: output.fetched == 0 && output.toCome == 0 && output.error == null
       - (+) nothing kept of an email changes, for anybody, nor the record of a reply: >-
           db.emails == old.db.emails && db.replies == old.db.replies
+      - (+) the inbox had a mark, and has the same, nothing having entered it: >-
+          db.folder_mark(1001, 'INBOX').mark == old.db.folder_mark(1001, 'INBOX').mark
 
 counterexamples:
   - when: nobody signs in, and no token is sent

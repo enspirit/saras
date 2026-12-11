@@ -2,9 +2,9 @@
 import type { ImapCredentials, MailProvider, Sender } from '../../domain/model/mailbox.ts';
 import { attachment } from './imap/attachments.ts';
 import { smtpVerified, withFolder } from './imap/connection.ts';
-import { listFolders, listNew } from './imap/folders.ts';
+import { listFolders } from './imap/folders.ts';
+import { reading } from './imap/reader.ts';
 import { send } from './imap/replies.ts';
-import { listSent } from './imap/sent.ts';
 
 /** Both servers let us in. */
 async function verify(cfg: ImapCredentials): Promise<void> {
@@ -15,8 +15,7 @@ async function verify(cfg: ImapCredentials): Promise<void> {
 export const createImapProvider = (account: Sender, cfg: ImapCredentials): MailProvider => ({
   verify: () => verify(cfg),
   listFolders: () => listFolders(cfg),
-  listNew: (query) => listNew(cfg, query),
-  listSent: (query) => listSent(cfg, query),
+  reading: (fn) => reading(cfg, fn),
   send: (reply) => send(account, cfg, reply),
   attachment: (email, index) => attachment(cfg, email, index),
 });

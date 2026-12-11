@@ -54,9 +54,12 @@ export const addMailbox = async (db: Sql, m: NewMailbox): Promise<AccountRow> =>
     m.sealedCredentials,
   ]))!;
 
-/** New credentials for a mailbox; what went wrong with the old ones is forgotten, and it is to be fetched anew: it has no last fetch. */
+/** What was known of the folders of a mailbox is forgotten: they are read whole next (decision 0061). Said before the statement that leaves it to be fetched. */
+const FORGETTING_MARKS = (mailbox: string): string => `WITH forgotten AS (DELETE FROM folder_marks WHERE account_id = ${mailbox}) `;
+
+/** New credentials for a mailbox; what went wrong with the old ones is forgotten, and it is to be fetched anew: it has no last fetch, and no mark. */
 export const renewCredentials = async (db: Sql, mailboxId: number, sealedCredentials: string, displayName: string): Promise<AccountRow> =>
-  (await db.one<AccountRow>('UPDATE accounts SET config_enc = $1, display_name = $2, last_error = NULL, last_sync_at = NULL WHERE id = $3 RETURNING *', [sealedCredentials, displayName, mailboxId]))!;
+  (await db.one<AccountRow>(FORGETTING_MARKS('$3') + 'UPDATE accounts SET config_enc = $1, display_name = $2, last_error = NULL, last_sync_at = NULL, fetch_after = NULL WHERE id = $3 RETURNING *', [sealedCredentials, displayName, mailboxId]))!;
 
 export const nameMailbox = async (db: Sql, mailboxId: number, displayName: string): Promise<void> =>
   void (await db.run('UPDATE accounts SET display_name = $1 WHERE id = $2', [displayName, mailboxId]));
@@ -64,9 +67,9 @@ export const nameMailbox = async (db: Sql, mailboxId: number, displayName: strin
 /** A mailbox becomes shared: every member of its organisation may use it from then on. */
 export const shareMailbox = async (db: Sql, mailboxId: number): Promise<void> => void (await db.run('UPDATE accounts SET shared = true WHERE id = $1', [mailboxId]));
 
-/** A mailbox watches this folder; what went wrong before is forgotten, and it is to be fetched anew: it has no last fetch. */
+/** A mailbox watches this folder; what went wrong before is forgotten, and it is to be fetched anew: it has no last fetch, and no mark. */
 export const watchFolder = async (db: Sql, mailboxId: number, folder: { id: string; name: string }, fetched: { days: number | null; unreadOnly: boolean }): Promise<AccountRow> =>
-  (await db.one<AccountRow>('UPDATE accounts SET folder = $1, folder_name = $2, fetch_days = $3, unread_only = $4, last_error = NULL, last_sync_at = NULL WHERE id = $5 RETURNING *', [folder.id, folder.name, fetched.days, fetched.unreadOnly, mailboxId]))!;
+  (await db.one<AccountRow>(FORGETTING_MARKS('$5') + 'UPDATE accounts SET folder = $1, folder_name = $2, fetch_days = $3, unread_only = $4, last_error = NULL, last_sync_at = NULL, fetch_after = NULL WHERE id = $5 RETURNING *', [folder.id, folder.name, fetched.days, fetched.unreadOnly, mailboxId]))!;
 
 /** Forgets a mailbox, and with it everything saras kept from it. */
 export const forgetMailbox = async (db: Sql, mailboxId: number): Promise<void> => void (await db.run('DELETE FROM accounts WHERE id = $1', [mailboxId]));
@@ -78,11 +81,17 @@ export const forgetMailbox = async (db: Sql, mailboxId: number): Promise<void> =
 export const forgetMailboxHolding = async (db: Sql, { id, config_enc }: Pick<AccountRow, 'id' | 'config_enc'>): Promise<boolean> =>
   (await db.run('DELETE FROM accounts WHERE id = $1 AND config_enc = $2', [id, config_enc])) > 0;
 
-export const watchedMailboxes = (db: Sql): Promise<AccountRow[]> => db.query<AccountRow>('SELECT * FROM accounts WHERE folder IS NOT NULL');
+/** The mailboxes that watch a folder, and whose host may be asked now. */
+export const mailboxesToFetch = (db: Sql): Promise<AccountRow[]> =>
+  db.query<AccountRow>('SELECT * FROM accounts WHERE folder IS NOT NULL AND (fetch_after IS NULL OR fetch_after <= now()) ORDER BY id');
 
-/** When a mailbox was last fetched, and what went wrong if anything did. */
-export const recordFetch = async (db: Sql, mailboxId: number, error: ServerProblem | null): Promise<void> =>
-  void (await db.run(`UPDATE accounts SET last_sync_at = now(), last_error = $1 WHERE id = $2`, [encodeProblem(error), mailboxId]));
+/** The mailboxes of which something is left to come, and whose host may be asked now: the time kept with each has passed. */
+export const mailboxesLeft = (db: Sql): Promise<AccountRow[]> =>
+  db.query<AccountRow>('SELECT * FROM accounts WHERE folder IS NOT NULL AND fetch_after IS NOT NULL AND fetch_after <= now() ORDER BY id');
+
+/** When a mailbox was last fetched, what went wrong if anything did, and until when its host is not to be asked: null when it may be at once. */
+export const recordFetch = async (db: Sql, mailboxId: number, error: ServerProblem | null, after: Date | null): Promise<void> =>
+  void (await db.run(`UPDATE accounts SET last_sync_at = now(), last_error = $1, fetch_after = $3 WHERE id = $2`, [encodeProblem(error), mailboxId, after]));
 
 /** A mailbox as it is listed: with its owner, its last error encoded, its last fetch as a date, and how many of its emails are to handle. */
 export type MailboxListed = Omit<Mailbox, 'canManage' | 'lastError' | 'lastSyncAt'> & { user_id: number; lastError: string | null; lastSyncAt: Date | null };

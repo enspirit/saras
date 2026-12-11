@@ -2,9 +2,24 @@
 - name: mailboxes
   description: >-
     The mailboxes who looks may use. In the database, as they are kept: what is
-    watched, the last error, and the credentials, sealed.
+    watched, the last error, until when its host is not to be asked, and the
+    credentials, sealed.
   item: mailbox(id)
   web: GET /api/mailboxes -> Mailboxes
   db:
     table: accounts
-    attributes: [email, kind, shared, {display_name: displayName}, folder, {fetch_days: fetchDays}, {unread_only: unreadOnly}, config_enc, {last_error: lastError}]
+    attributes: [email, kind, shared, {display_name: displayName}, folder, {fetch_days: fetchDays}, {unread_only: unreadOnly}, config_enc, {last_error: lastError}, fetch_after]
+
+# What the database alone shows: `db.folder_marks`, `db.folder_mark(…)`.
+# Held by mailboxes.
+- name: folder_marks
+  description: >-
+    What saras knows of each folder it reads of a mailbox, the one watched and
+    the one the mailbox keeps what it sent in: its mark, up to which everything
+    that entered it is known, by what its host counts by; what is left behind,
+    still to bring of what it held before, null once all of it was; and when
+    the reading backward last started from its top. Nobody is told.
+  item: folder_mark(account_id, folder)
+  db:
+    table: folder_marks
+    attributes: [mark, behind, whole_at]

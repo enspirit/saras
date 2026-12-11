@@ -37,6 +37,9 @@ ReqPost:
   - (x) the same mailbox: count(mailboxes) == count(old.mailboxes)
   - (x) its last error is forgotten: mailbox(input.id).lastError == null
   - (x) it is to be fetched anew - it has no last fetch: mailbox(input.id).lastSyncAt == null
+  # The Backgrounds have one mailbox: what is known of folders is known of its own.
+  - (+) nothing is known of its folders any more - it has no mark, and is read whole next: >-
+      count(db.folder_marks) == 0
   - ( ) a password left empty keeps the one it has
   - (+) the credentials are kept sealed: >-
       !contains(withId(db.mailboxes, input.id).config_enc, input.password | 'testpass')

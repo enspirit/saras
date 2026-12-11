@@ -27,6 +27,12 @@ SELECT 'the-session-row-of-' || split_part(u.email, '@', 1), encode(sha256(('the
 UPDATE emails
    SET date = date + (now() - (SELECT max(date) FROM emails));
 
+-- The folders of the mailbox were read from their top when the seed is installed: a fetch of a case
+-- reads them forward from their mark, and does not start again from the top because a day passed
+-- since the seed was flushed (decision 0061).
+UPDATE folder_marks
+   SET whole_at = now();
+
 -- The organisations are told apart by age, which the Background makes in the same second: Atelier
 -- Nord was made a day before Bureau Sud, as the contest of a mailbox between them assumes. A day
 -- before Bureau Sud, not before now: the day after the seed was flushed, now is too late.

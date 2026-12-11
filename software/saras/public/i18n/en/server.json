@@ -64,8 +64,11 @@
     "partialGrant": "Access was granted only in part. Start again and tick every permission asked: reading the mailbox, and creating and sending replies."
   },
   "sync": {
-    "fetchFailed": "Could not read the mailbox: {detail}",
-    "prepareFailed": "Could not prepare a proposal: {detail}"
+    "hostAsksToWait": "The mail host asks to wait: this mailbox is fetched again after {until, time, short}.",
+    "fetchFailed": "Could not read the mailbox: check its servers, its password and its folder, then fetch again.",
+    "prepareFailed": "Could not prepare a proposal: {detail}",
+    "folderTooLarge": "This mailbox receives or holds more emails than can be listed at once: the most recent are fetched, older ones may be missing. Fetch fewer days, or watch a smaller folder.",
+    "someNotRead": "The mail host did not hand over {count} of the emails asked for: they are fetched when the folder is read again."
   },
   "prompts": {
     "notFound": "Prompt not found.",

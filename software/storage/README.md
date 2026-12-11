@@ -14,7 +14,7 @@ Its seeds, by id, its tasks, and the pages of the schema. Nothing else.
 | --- | --- | --- |
 | `demo` | One organisation, **Brightwater Consulting**: its administrator, the **Topic** and **Who** attributes a member gives an email, beside the **Priority** it started with, two boards, a prompt. Not its mailbox, whose access a seed cannot carry (see Status). A slice: everything in it has an id from 900001 on. | `emb run demo`: added to whatever the database holds, or put back as it was, then its mailbox connected, and a few of its emails sorted as a member would |
 | `empty` | Every table, with no row. The root every other seed inherits. | `emb run storage:db.seed`: **empties the database** |
-| `test/base` | The Background of the [operations suite](../../tests/operations/README.md), which says what it holds: two organisations, their members, a mailbox with its emails fetched, boards, prompts, attributes, an invitation and a link to a new password. Its hook gives the two tokens the suite knows, opens a session for each of its four people under a token the suite knows too, dates the emails from the day it is installed, and numbers from 5001 what is made after it. | The suite, before every case: **empties the database** |
+| `test/base` | The Background of the [operations suite](../../tests/operations/README.md), which says what it holds: two organisations, their members, a mailbox with its emails fetched and what a fetch keeps of its folders, boards, prompts, attributes, an invitation and a link to a new password. Its hook gives the two tokens the suite knows, opens a session for each of its four people under a token the suite knows too, dates the emails from the day it is installed, and the last reading of its folders from their top, and numbers from 5001 what is made after it. | The suite, before every case: **empties the database** |
 | `test/unfetched`, `test/unconnected` | `test/base` with no email fetched; with no mailbox. They hold the tables they empty and nothing else. | The same |
 | `test/writes-at-fetch`, `test/refused-at-fetch` | `test/base` whose organisation writes its proposals at fetch, with a key of the stand-in of the language model (`world/llm`): written and kept, or refused by the model. | The same |
 | `test/password-changed`, `test/held-by-the-younger`, `test/held-out-of-reach`, `test/held-under-another-user` | The mailbox of the stack as somebody else holds it when it is contested: `test/base` with credentials its servers refuse since; `test/unfetched` with the mailbox in the other organisation, the younger, whose credentials work, cannot be tried, or are another user's. Each is a hook and holds no row. | The same |
@@ -67,7 +67,7 @@ The stack without containers has no dbagent: [`world/local`](../../world/local/)
 
 ## Status
 
-> **In flight:** nothing.
+> **In flight:** `test/base/00042-folder_marks.json` was flushed alone, from a fetch of `test/unfetched` on [the stack of processes](../../world/local/), with [decision 0061](../../doc/decisions/0061-a-folder-is-read-two-ways.md): `emb run storage:test.rebuild` was not run since, and is to be.
 
 - **The demo's mailbox is not in the seed.** The access to a mailbox is sealed with the server's `APP_SECRET`: a seed could carry it for one secret only. So the seed holds the organisation, and `emb run demo` connects the mailbox of the stack through the API, whatever the secret.
 - **What the seed carries that looks like a credential**, and is one only for the demo: the hash of the published demo password.

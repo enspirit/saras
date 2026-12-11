@@ -38,6 +38,13 @@ test('plurals follow the rules of the language', () => {
   assert.equal(format('{n, plural, one {# day} other {# days}}', { n: 1500 }, 'en'), '1,500 days');
 });
 
+test('the time of a moment is said as the reader reads it, and what is no moment as it is', () => {
+  const noon = new Date(2026, 11, 11, 12, 5).toISOString();
+  assert.equal(format('after {until, time, short}.', { until: noon }, 'fr'), 'after 12:05.');
+  assert.match(format('after {until, time, short}.', { until: noon }, 'en'), /^after 12:05\sPM\.$/);
+  assert.equal(format('after {until, time, short}.', { until: 'soon' }, 'en'), 'after soon.');
+});
+
 test('select, nesting and several arguments in one message', () => {
   const message = '{kind, select, draft {Brouillon} other {Envoyé}} à {to} ({n, plural, one {# copie} other {# copies}})';
   assert.equal(format(message, { kind: 'draft', to: 'a@b.example', n: 2 }, 'fr'), 'Brouillon à a@b.example (2 copies)');

@@ -1,0 +1,16 @@
+[
+  {
+    "account_id": 1001,
+    "folder": "INBOX",
+    "mark": "1:20",
+    "behind": null,
+    "whole_at": "2026-12-10 21:53:52 +0000"
+  },
+  {
+    "account_id": 1001,
+    "folder": "Sent",
+    "mark": "1:0",
+    "behind": null,
+    "whole_at": "2026-12-10 21:53:52 +0000"
+  }
+]

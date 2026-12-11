@@ -28,6 +28,8 @@ export interface AccountRow {
   unread_only: boolean;
   last_sync_at: Date | null;
   last_error: string | null;
+  /** Until when its host is not to be asked: something is left to come, or the host said stop. Null when it may be asked now. */
+  fetch_after: Date | null;
   created_at: Date;
 }
 
@@ -55,40 +57,65 @@ export interface OAuthTokens {
   expiresAt: number;
 }
 
-export interface ListQuery {
-  /** Provider id of the folder to read. */
-  folder: string;
+/** What is read of a folder: no further back than a date, only what is unread when the mailbox says so, and with what says the thread of each message where saras chooses by it. */
+export interface Window {
   since: Date;
-  /** Only the messages not yet read in the mailbox. */
   unreadOnly: boolean;
-  limit: number;
-  /** Provider ids already stored, not to be fetched again. */
-  known: Set<string>;
+  /** The folder is the one the mailbox keeps what it sent in. */
+  sent: boolean;
 }
 
-/** What a mailbox hands over when its folder is read: the emails brought in, and how many more it has that a later reading will bring. */
-export interface NewEmails {
+/**
+ * What a folder holds one way from a place, by identifier, in the order it is to be brought: after a mark, the oldest first; before
+ * a cursor, the most recent first. No message is read to say it (decision 0061).
+ */
+export interface Listing {
+  ids: string[];
+  /**
+   * Where the mark stands, or the cursor, once every message listed is known. Of a cursor, null when nothing is behind them any more.
+   * Of a mark, null when the host cannot list from it (the folder is not the one it was, or too much entered it): the folder is then
+   * read backward from its top.
+   */
+  end: string | null;
+  /** How many messages the host holds further that way, beyond those listed: 1 where it only says that there are some. */
+  more: number;
+  /** Of a mark with no end: more entered the folder since than the host lists, which is not the folder having changed. */
+  over?: boolean;
+}
+
+/** What a host handed over of the messages asked for, and until when it is not to be asked again when it said stop before the last. */
+export interface Handed {
   emails: IncomingEmail[];
-  toCome: number;
+  wait: Date | null;
+  /** How many of the messages asked for the host failed to hand over, without saying stop: not those that are gone. */
+  missed?: number;
 }
 
-/** What is asked of the folder a mailbox keeps what it sent in: the messages sent since a date that saras wants, and does not keep yet. */
-export interface SentQuery {
-  /** The folder watched: when it is the one the mailbox keeps what it sent in, nothing is read of it here, its messages arrive as the others do. */
-  watched: string;
-  since: Date;
-  /** No more messages than this are read in full. */
-  limit: number;
-  /** Provider ids of the sent messages already kept. */
-  known: Set<string>;
-  /** Whether saras wants a message, from what says its thread: asked before the message is read in full. */
-  wanted: (headers: ThreadHeaders) => boolean;
-}
-
-/** The sent messages a mailbox hands over, and the folder they were read from. */
-export interface SentEmails {
-  folder: string;
-  emails: IncomingEmail[];
+/**
+ * A mailbox being read, for the time of one fetch: the same two steps whatever its kind. It says what a folder holds, lightly; then
+ * hands over the messages it is asked for, in one go. What is kept already is saras's to know, between the two.
+ */
+export interface Reader {
+  /**
+   * Whether what its mark sees is exact, or was held against the real host: a UID is; a time is not until the protocol of decision 0061
+   * was run for its host. A folder of a mailbox that is not is read again from its top every hour, and not every day.
+   */
+  proven: boolean;
+  /** The folder the mailbox keeps what it sent in, when it has one. */
+  sentFolder(): Promise<string | null>;
+  /** The top of a folder as it is now: a mark everything it holds is under, and a cursor everything it holds is before. */
+  top(folder: string): Promise<string>;
+  listSince(folder: string, mark: string, window: Window): Promise<Listing>;
+  listBefore(folder: string, cursor: string, window: Window): Promise<Listing>;
+  /**
+   * Of a folder, the messages some emails answer: those that have one of these Message-IDs, or are of one of these threads of the
+   * host, by identifier, in one question. A few at most are asked for (decision 0061).
+   */
+  listAnswered(folder: string, answered: { messages: string[]; threads: string[] }, window: Window): Promise<string[]>;
+  /** What says the thread of messages just listed, before any is read. */
+  threadsOf(folder: string, ids: string[]): Promise<ThreadHeaders[]>;
+  /** These messages, whole. */
+  read(folder: string, ids: string[]): Promise<Handed>;
 }
 
 /** What a sent reply carries: its Message-ID, and its identifier at the provider when the provider says it. */
@@ -110,10 +137,8 @@ export interface MailProvider {
   verify(): Promise<void>;
   /** The folders that can be watched, the inbox first. */
   listFolders(): Promise<MailFolder[]>;
-  /** Emails of a folder that are not in `known` yet: no more than the limit, and how many it left for later. */
-  listNew(query: ListQuery): Promise<NewEmails>;
-  /** What the mailbox sent, by saras or by a mail client, among what saras wants: nothing when it has no folder for it. */
-  listSent(query: SentQuery): Promise<SentEmails>;
+  /** Reads the mailbox for the time of `fn`: over IMAP, on one connection. */
+  reading<T>(fn: (reader: Reader) => Promise<T>): Promise<T>;
   /** Sends the reply, and tells what the sent message carries: the mailbox gives it back with the same, in the folder it keeps what it sent in. */
   send(reply: OutgoingReply): Promise<SentAs>;
   /**
