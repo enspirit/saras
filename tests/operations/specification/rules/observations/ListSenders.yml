@@ -1,0 +1,54 @@
+name: ListSenders
+agent: Member
+entry: GET /api/senders
+description: >-
+  Tells a member the lines of the senders, the rule every organisation has:
+  each a pattern, what the threads it starts are given, and the mailbox it
+  holds for. Those for every mailbox of the organisation, and those of the
+  mailboxes the member may use.
+output: SenderLines
+
+ReqPre:
+  - (x) the requester is signed in
+ReqPost:
+  - (x) they are in the order of their patterns, a line for every mailbox before the one of a mailbox: >-
+      patterns(output) == sort(patterns(output))
+  - (x) an administrator manages each, a member those of a mailbox: >-
+      all(output, l ~> l.canManage == (administrator || l.mailbox != null))
+  - (x) each is of a mailbox the member may use, or of every one: >-
+      all(output, l ~> l.mailbox == null || seesMailbox(l.mailbox))
+  - (x) nothing of another organisation is told: >-
+      let theirs = if world.requester.name == 'outsider' then old.seenBy.admin.senders else old.seenBy.outsider.senders
+      in noneAmong(ids(output), ids(theirs))
+
+examples:
+  - when: a member of Atelier Nord asks
+    given: test/senders, as member
+    then: 200
+    and:
+      - they are the domain for every mailbox, and the two addresses of the shared mailbox: >-
+          output == [
+            {id: 1002, pattern: '@northwind.example', mailbox: null, gives: {status: 'none'}, canManage: false},
+            {id: 1003, pattern: 'claire@northwind.example', mailbox: 1001, gives: {status: 'ignored'}, canManage: true},
+            {id: 1001, pattern: 'newsletter@news.example', mailbox: 1001, gives: {status: 'ignored'}, canManage: true}
+          ]
+
+  - when: an administrator of Atelier Nord asks
+    given: test/senders, as admin
+    then: 200
+    and:
+      - they are the same three, and each is theirs to manage: >-
+          ids(output) == [1002, 1003, 1001] && all(output, l ~> l.canManage)
+
+  - when: the administrator of Bureau Sud asks
+    given: test/senders, as outsider
+    then: 200
+    and:
+      - it is its one glob: >-
+          output == [{id: 1004, pattern: '*@*.example', mailbox: null, gives: {status: 'ignored'}, canManage: true}]
+
+  - when: an organisation that said nothing of any sender asks
+    given: test/base, as member
+    then: 200
+    and:
+      - there is no line: output == []

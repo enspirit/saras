@@ -140,6 +140,12 @@
     "sharedByAdministrators": "Seuls les administrateurs partagent un tableau avec l’organisation.",
     "notYours": "Un tableau partagé est géré par les administrateurs."
   },
+  "rules": {
+    "notFound": "Cet expéditeur n’est pas dans les règles.",
+    "invalidPattern": "Un expéditeur est une adresse, un domaine (@exemple.com) ou un motif avec *.",
+    "invalidGives": "Un expéditeur reçoit une étape du flux, et pas celle à trier.",
+    "everyMailboxByAdministrators": "Seuls les administrateurs disent ce que reçoit un expéditeur dans toutes les boîtes."
+  },
   "attributes": {
     "notFound": "Attribut introuvable.",
     "nameRequired": "Un attribut a besoin d’un nom.",

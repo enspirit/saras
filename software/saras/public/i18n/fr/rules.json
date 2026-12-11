@@ -1,0 +1,15 @@
+{
+  "title": "Expéditeurs",
+  "intro": "Ce qui trie sans vous. Une ligne dit ce que reçoivent les conversations qu’un expéditeur commence, à partir de la prochaine relève : rien de ce que vous avez déjà ne bouge. Ajoutez-en une depuis une conversation à trier, dans le menu de ses étapes. Quand plusieurs lignes conviennent à un expéditeur, la plus précise parle : une adresse avant un domaine.",
+  "sender": "Expéditeur",
+  "given": "Ses conversations commencent",
+  "mailbox": "Dans",
+  "everyMailbox": "Toutes les boîtes",
+  "none": "Rien n’est encore dit d’un expéditeur. Ouvrez une conversation à trier, puis le menu de ses étapes : vous pouvez faire archiver désormais ce que son expéditeur écrit.",
+  "forget": "Oublier cet expéditeur",
+  "confirmForget": "Oublier ce qui est dit de {sender} ? Ce qu’il écrit recommence des conversations à trier. Celles déjà triées restent où elles sont.",
+  "fromNowOn": "Toujours archiver",
+  "archivedFromNowOn": "Archivée, comme ce que {sender} commencera désormais.",
+  "sortedBySenders": "Une règle a mis cette conversation ici : ce qui est dit de son expéditeur.",
+  "seeSenders": "Voir les expéditeurs"
+}

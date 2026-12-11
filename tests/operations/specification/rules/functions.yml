@@ -1,0 +1,19 @@
+# What is read of the senders, as somebody sees them at one moment.
+
+- name: sendersTold
+  description: The lines of the senders who looks sees.
+  formaldef: senders
+
+- name: lineOf(pattern, mailbox)
+  description: >-
+    The line that speaks of this pattern, read without regard to case, in this
+    mailbox; in every mailbox, when none is named.
+  formaldef: find(senders, l ~> l.pattern == lower(pattern) && l.mailbox == mailbox)
+
+- name: patterns(lines)
+  description: The patterns of these lines.
+  formaldef: map(lines, l ~> l.pattern)
+
+- name: stepsGiven
+  description: The steps the lines who looks sees give a thread that starts.
+  formaldef: map(senders | [], l ~> l.gives.status)

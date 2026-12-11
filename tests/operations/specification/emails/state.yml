@@ -37,13 +37,14 @@
   description: >-
     The emails received in the mailboxes who looks may use, in every box. In
     the database, what is kept of each, those sent from the mailbox too: where
-    its thread stands, and whether it was sent.
+    its thread stands, which rule put it there when one did, and whether it
+    was sent.
   item: email(id)
   web: GET /api/emails?box=all -> EmailsOfBox.emails
   db:
     # A view: where an email stands and its values for the attributes are its thread's, kept on `threads` (decisions 0041, 0044).
     table: emails_standing
-    attributes: [status, sent, {attributes_json: attributes}, {thread_ref: thread}]
+    attributes: [status, sent, {attributes_json: attributes}, {thread_ref: thread}, {status_rule: sortedBy}]
 
 # What the database alone shows: `db.files_to_send`.
 # Held by emails.

@@ -143,6 +143,7 @@ EmailWithItsReply = {
   attachmentsOpen: Bool,
   status: EmailStatus,
   thread: Int,
+  sortedBy: String|Null,
   sent: Bool,
   suggestedPromptId: Int|Null,
   attributes: .,
