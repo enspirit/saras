@@ -20,5 +20,12 @@ and shows each trace as a tree with a timing waterfall.
 ## Commands
 
 ```sh
-emb up              # starts it with the development stack
+emb up                                              # starts it with the development stack
+node world/jaeger/sequence.ts --recent              # the latest traces of saras, without the health check
+node world/jaeger/sequence.ts <traceId>             # the message sequence chart of one, as Mermaid
 ```
+
+Jaeger draws the tree of a trace and its timings. `sequence.ts` draws its exchanges in order, who asked whom and what came back, as a
+Mermaid `sequenceDiagram` that any markdown preview shows. A member's click is the root (`Member`), the operations it runs are notes on
+`saras`, and each call to a component (`LLM`, `Google`, `Microsoft`, `IMAP`) is an arrow and its answer. The stand-ins' own spans join the
+chart through the trace they were called in.
