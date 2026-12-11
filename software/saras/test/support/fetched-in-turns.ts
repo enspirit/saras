@@ -4,6 +4,7 @@
 // Microsoft Graph.
 import { createSync } from '../../src/domain/mailboxes/fetch-mailbox.ts';
 import type { SyncResult } from '../../src/domain/mailboxes/fetch-mailbox.ts';
+import type { By } from '../../src/domain/mailboxes/computations/reading.ts';
 import { mailboxKept } from '../../src/domain/mailboxes/state/mailboxes.ts';
 import { loadConfig } from '../../src/tooling/config.ts';
 import type { Fetch } from '../../src/tooling/fetch.ts';
@@ -110,7 +111,7 @@ export async function mailboxInTurns(kind: Kind, held: Held[], limit = 50) {
   return {
     ...{ sync, holds: host.holds, allows: host.allows, allowsLists: host.allowsLists, fails: host.fails, mailbox, stop: () => stack.stop(), received: () => subjects(false), sent: () => subjects(true), ...foldersOf(stack, host.watched) },
     /** One fetch of the mailbox, as the software asks for it, or a member. */
-    fetch: (asked = false): Promise<Turn> => measured(async () => sync.syncAccount(await mailbox(), asked)),
+    fetch: (by: By = 'software'): Promise<Turn> => measured(async () => sync.syncAccount(await mailbox(), by)),
     /** What a look of the clock does, as measured: every mailbox, or those of which something is left. */
     clock: (what: 'syncAll' | 'syncLeft'): Promise<Turn> => measured(async () => (await sync[what](), { fetched: 0, toCome: 0, error: null })),
     /** The time its host is not to be asked until has passed. */

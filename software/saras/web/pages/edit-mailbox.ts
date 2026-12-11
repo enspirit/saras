@@ -2,15 +2,17 @@
 // and how saras reaches it — its servers and password, or a new sign-in at its host.
 
 import type { Mailbox, MailboxServers } from '../../shared/mailbox.ts';
-import { changeMailboxServers, hostSignInAddress, nameMailbox, readMailboxServers, shareMailbox } from '../api/mailboxes.ts';
+import { problemText } from '../api.ts';
+import { changeMailboxServers, fetchMailboxFromTheTop, hostSignInAddress, nameMailbox, readMailboxServers, shareMailbox } from '../api/mailboxes.ts';
 import { t } from '../i18n.ts';
 import { goTo } from '../navigation.ts';
 import { ActionButton, SubmitForm, confirmAction, toast } from './actions.ts';
 import { isAdmin, me } from '../session.ts';
 import { shell } from './shell.ts';
+import { sayFetched } from './what-was-fetched.ts';
 import { Button, ButtonLink } from '../ui/atoms/button.ts';
 import { Checkbox, Input } from '../ui/atoms/input.ts';
-import { Text } from '../ui/atoms/text.ts';
+import { List, Text } from '../ui/atoms/text.ts';
 import { Card } from '../ui/molecules/card.ts';
 import { Facts } from '../ui/molecules/facts.ts';
 import { Block, CheckField, Field } from '../ui/molecules/field.ts';
@@ -38,6 +40,18 @@ const fetchedCard = (mailbox: Mailbox): HTMLDivElement =>
       [t('mailboxes.whichEmails'), t(mailbox.unreadOnly ? 'mailboxes.unreadOnlyShort' : 'mailboxes.readOrNot')],
     ]),
     Actions(ButtonLink(t('mailboxes.changeFetched'), { href: `#/mailboxes/folder/${mailbox.id}` })));
+
+/** FetchMailboxFromTheTop: what the fetch button of a board does not do, and when it is worth asking for. */
+const fromTheTopCard = (mailbox: Mailbox): HTMLDivElement =>
+  Card({ title: t('mailboxes.fromTheTopTitle'), form: true },
+    Block(Text({ muted: true }, t('mailboxes.fromTheTopIntro'))),
+    Block(List([t('mailboxes.fromTheTopMoved'), t('mailboxes.fromTheTopSent'), t('mailboxes.fromTheTopNotRead')], { muted: true })),
+    Block(Text({ muted: true, small: true }, t('mailboxes.fromTheTopHint'))),
+    Actions(ActionButton(t('mailboxes.fromTheTop'), t('mailbox.refreshing'), async () => {
+      const fetched = await run(fetchMailboxFromTheTop, mailbox.id);
+      if (fetched.error) throw new Error(problemText(fetched.error));
+      sayFetched(fetched);
+    }, { icon: 'refresh-cw' })));
 
 interface ServerFields {
   imapHost: HTMLInputElement;
@@ -111,6 +125,7 @@ export async function editMailboxPage(mailbox: Mailbox): Promise<void> {
     PageHeader({ title: mailbox.email, crumbs: [{ label: t('mailboxes.title'), href: '#/mailboxes' }] }),
     nameCard(mailbox),
     mailbox.folder && fetchedCard(mailbox),
+    mailbox.folder && fromTheTopCard(mailbox),
     servers ? serversCard(mailbox, servers) : signInCard(mailbox),
     isAdmin() && !mailbox.shared && sharingCard(mailbox),
   ));

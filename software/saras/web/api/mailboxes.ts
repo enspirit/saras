@@ -40,4 +40,6 @@ export const nameMailbox = operation({ name: 'NameMailbox', forgets: ['mailboxes
 /** ShareMailbox: every member of the organisation uses it from then on. */
 export const shareMailbox = operation({ name: 'ShareMailbox', forgets: ['mailboxes'], call: (id: number) => api('PUT', `/mailboxes/${id}/shared`) });
 export const disconnectMailbox = operation({ name: 'DisconnectMailbox', forgets: ['mailboxes'], call: (id: number) => api('DELETE', `/mailboxes/${id}`) });
+/** FetchMailboxFromTheTop: its folders read again from their top, for who manages it. */
+export const fetchMailboxFromTheTop = operation({ name: 'FetchMailboxFromTheTop', forgets: ['mailboxes'], call: (id: number) => api<FetchResult>('POST', `/mailboxes/${id}/fetch-from-the-top`) });
 export const fetchMailbox = operation({ name: 'FetchMailboxNow', forgets: ['mailboxes'], call: (id: number) => api<FetchResult>('POST', `/mailboxes/${id}/fetch`) });

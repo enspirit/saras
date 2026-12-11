@@ -13,7 +13,7 @@ Operation names are the specification's. Where this document and the specificati
 | Agent | Part in a fetch | Calls |
 | --- | --- | --- |
 | **Software** (`Software` in [`agents.yml`](../tests/operations/specification/agents.yml)) | Brings in every watched mailbox, and those left to come, on the server's clock, or when asked with its token. No session: no person is behind it | FetchEveryMailbox, FetchWhatIsLeft, FetchMailbox |
-| **Member** who manages a mailbox | Connects it, chooses its folder, gives it access again, disconnects it, and asks for a fetch | ConnectMailboxByServers, ConnectMailboxByHostSignIn, ChooseWatchedFolder, RenewMailboxCredentials, ChangeMailboxServers, DisconnectMailbox, FetchMailboxNow |
+| **Member** who manages a mailbox | Connects it, chooses its folder, gives it access again, disconnects it, asks for a fetch, and has it read from the top | ConnectMailboxByServers, ConnectMailboxByHostSignIn, ChooseWatchedFolder, RenewMailboxCredentials, ChangeMailboxServers, DisconnectMailbox, FetchMailboxNow, FetchMailboxFromTheTop |
 | **Server** | Performs every operation, on behalf of the member or the software. Several may share one database: what must happen once is done by one of them at a time | all of the above |
 | **Mail host**, not built by saras: IMAP server, Gmail, Microsoft Graph | Holds the messages, lists them, hands them over, and says when to wait. Its expectations are [below](#expectations-of-the-mail-host) | none: it answers |
 
@@ -78,7 +78,8 @@ Each operation is one specification in [`tests/operations/specification/mailboxe
 | **FetchMailbox** | Software | `POST /api/software/mailboxes/:id/fetch` | The software asks; a mailbox that watches a folder and has no last fetch | The mailbox is kept, and watches a folder | At most fifty emails read (M1); each kept once (M5); the mark and cursor move only as far as brought (M8); `fetch_after` is set exactly when emails are left to come |
 | **FetchEveryMailbox** | Software | `POST /api/software/fetch-mailboxes` | The clock, every `SYNC_INTERVAL_MINUTES` (10); the software asks | A mailbox watches a folder | As FetchMailbox for each mailbox whose host may be asked (M3); no email kept is lost (A2) |
 | **FetchWhatIsLeft** | Software | `POST /api/software/fetch-what-is-left` | The clock, every 15 seconds; the software asks | Emails are left to come, and the time kept has passed | As FetchMailbox for each such mailbox; a mailbox with nothing left is not fetched (M7) |
-| **FetchMailboxNow** | Member | `POST /api/mailboxes/:id/fetch` | "Fetch now" | The mailbox is kept, and the member may use it | As FetchMailbox, and the reading backward starts again from the top ([Gaps](#gaps), G2) |
+| **FetchMailboxNow** | Member | `POST /api/mailboxes/:id/fetch` | The fetch button of a board | The mailbox is kept, and the member may use it | As FetchMailbox: no folder is read from its top again because a member asked ([decision 0065](decisions/0065-a-member-who-asks-reads-no-more-than-the-clock.md)) |
+| **FetchMailboxFromTheTop** | Member who manages the mailbox | `POST /api/mailboxes/:id/fetch-from-the-top` | "Fetch everything again", on the page of the mailbox | The mailbox is kept, and the member manages it | As FetchMailbox, and the reading backward of both folders starts again from the top |
 | **ChooseWatchedFolder** | Member | `PUT /api/mailboxes/:id/folder` | The member chooses a folder, a window, or unread only | The mailbox watches another folder, or none | It watches this folder; no last fetch ([Gaps](#gaps), G1) |
 | **RenewMailboxCredentials** | Member | `PUT /api/mailboxes/:id/password` | The member gives access again, after a password change | It has the credentials it had | Credentials replaced; no last fetch, last error cleared ([Gaps](#gaps), G1) |
 | **ChangeMailboxServers** | Member | `PUT /api/mailboxes/:id/servers` | The member corrects the servers | It is reached as it was | Its configuration replaced; no last fetch ([Gaps](#gaps), G1) |
@@ -102,13 +103,13 @@ Saras does not build the hosts, so it states what it expects of them, as KAOS st
 Read once against the specification, on this branch:
 
 - **Completeness.** M1 to M8 and A1 to A5 each appear in the clauses of FetchMailbox, FetchEveryMailbox or FetchWhatIsLeft. M9 is decision 0012's, and the hourly case of A4 is gap G4.
-- **Consistency.** Four places where this document, the code and the specification differ: G1 to G4 below.
+- **Consistency.** Three places where this document, the code and the specification differ: G1, G3 and G4 below.
 - **Minimality.** The essential state is what the operations read and write. `folder_marks.whole_at` is kept for the daily restart only; nothing else of the state is read for it.
 
 ### Gaps
 
 - **G1.** ChooseWatchedFolder, RenewMailboxCredentials and ChangeMailboxServers forget the folder marks, the code deletes `folder_marks`. Their specifications say "no last fetch" only.
-- **G2.** FetchMailboxNow restarts both folders from the top, the Sent folder included. Its specification says the watched folder only.
+- **G2.** Closed by [decision 0065](decisions/0065-a-member-who-asks-reads-no-more-than-the-clock.md): FetchMailboxNow restarts no folder, and FetchMailboxFromTheTop says that it restarts both.
 - **G3.** A member's fetch is held by the host's stop, and not by the minute saras gives itself. FetchMailbox says a mailbox whose host may not be asked is not fetched, without the member's exception.
 - **G4.** A folder of a host whose mark is not proven is restarted from the top every hour, not every day. FetchMailbox says "for a day". The hourly restart is a constant of the reader (`proven: false`, until E6 is checked).
 
@@ -185,7 +186,8 @@ Once connected and caught up, a mailbox is fetched by the server's clock and by 
 | --- | --- | --- | --- | --- |
 | Clock, `fetch-mailboxes` | FetchEveryMailbox | every `SYNC_INTERVAL_MINUTES` (10) | every mailbox with a watched folder whose host may be asked | `fetch_after` |
 | Clock, `fetch-what-is-left` | FetchWhatIsLeft | every 15 seconds | mailboxes with emails left to come, once their `fetch_after` has passed | `fetch_after` |
-| Member, "Fetch now" | FetchMailboxNow | on demand | as the clock, and the folders read from the top again (G2) | only a host's stop; the minute saras gives itself does not hold a member (G3) |
+| Member, the fetch button of a board | FetchMailboxNow | on demand, for each mailbox the member may use | as the clock ([decision 0065](decisions/0065-a-member-who-asks-reads-no-more-than-the-clock.md)) | only a host's stop; the minute saras gives itself does not hold a member (G3) |
+| Who manages the mailbox, "Fetch everything again" on its page | FetchMailboxFromTheTop | on demand | as the clock, and both folders read from the top again | only a host's stop |
 | Software, `POST /api/software/mailboxes/:id/fetch` | FetchMailbox | on demand, with the software's token | as the clock | as the clock |
 | A member changes the folder, renews the credentials or the servers | FetchMailbox, once | once, at `atOnce` | a first fetch, as in 1.2 | none |
 
@@ -195,7 +197,7 @@ What a fetch reads of an already-caught-up mailbox is the **forward** part: what
 
 | Folder | Restart from the top when | Cadence |
 | --- | --- | --- |
-| Watched, IMAP | `whole_at` is older than a day, or the member asked | daily |
+| Watched, IMAP | `whole_at` is older than a day, or who manages the mailbox asked from the top | daily |
 | Watched, Gmail or Graph | the same, with an hour while the host is not proven (G4) | hourly |
 | Watched, mailbox that fetches only unread emails | at every fetch: the host filters, and lists what is unread | every fetch |
 | Sent | the watched folder's backlog finished in this fetch; more than twenty names asked in one fetch; or the same cadence as the watched folder | after connecting, then daily or hourly |
@@ -209,7 +211,8 @@ A restart is only a change of state: the cursor is set to the top, and the next 
 | Choose the watched folder (or its window, or unread only) | forgotten | cleared | the next fetch is a first one, as in 1.2 |
 | Renew the credentials (password, OAuth tokens) | forgotten | cleared, last error cleared | fetched anew at once |
 | Change the servers | forgotten | cleared | fetched anew at once |
-| Fetch now | kept, but the folders are read from the top again | set | one fetch, asked |
+| Fetch | kept | set | one fetch, asked, which reads as the clock's |
+| Fetch everything again | kept, but the folders are read from the top again | set | one fetch, from the top |
 | Disconnect | deleted with the mailbox | gone | nothing is fetched again |
 
 ## Part 2: one fetch, happy and unhappy paths

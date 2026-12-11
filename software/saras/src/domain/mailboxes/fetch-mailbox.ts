@@ -3,11 +3,11 @@
 // organisation wants them. An email that joins a thread leaves it standing where it stood; one
 // that starts a thread starts it to sort.
 //
-// On the server's clock, for every mailbox that watches a folder, it is FetchEveryMailbox
-// (fetch-every-mailbox.ts); asked by a member, FetchMailboxNow (fetch-mailbox-now.ts); asked by the
+// On the server's clock, for every mailbox that watches a folder, it is FetchEveryMailbox; asked by
+// a member, FetchMailboxNow, and from the top of its folders FetchMailboxFromTheTop; asked by the
 // software, with its token, FetchMailbox, here; and of the mailboxes of which something is left to
-// come, FetchWhatIsLeft (fetch-what-is-left.ts). What they have in common is the fetching (`Sync`),
-// made here, which the world holds. How a folder is read is in read-folder.ts (decision 0061).
+// come, FetchWhatIsLeft: each in the file of its name. What they have in common is the fetching
+// (`Sync`), made here, which the world holds. How a folder is read is in read-folder.ts (decision 0061).
 import type { FetchResult } from '../../../shared/mailbox.ts';
 import { errorKind, errorMessage } from '../../tooling/errors.ts';
 import { log } from '../../tooling/log.ts';
@@ -18,6 +18,7 @@ import type { ServerProblem } from '../../tooling/messages.ts';
 import { tooMany } from '../emails/computations/threads.ts';
 import { daysFetched } from './computations/mailboxes.ts';
 import { askedAgainAt, heldUntil } from './computations/reading.ts';
+import type { By } from './computations/reading.ts';
 import type { AccountRow, Reader } from '../model/mailbox.ts';
 import { operation } from '../operation.ts';
 import { asOwnerOf, prepareAs } from '../replying/prepare-proposals.ts';
@@ -31,8 +32,8 @@ import type { UntransactedReach } from '../world.ts';
 export type SyncResult = FetchResult;
 
 export interface Sync {
-  /** Fetches a mailbox; `asked` when a member asked for it: its folders are then read again from their top. */
-  syncAccount(account: AccountRow, asked?: boolean): Promise<SyncResult>;
+  /** Fetches a mailbox, for the software unless said: a member is not held by the minute saras leaves between two fetches, and reads no more for that but from the top (decision 0065). */
+  syncAccount(account: AccountRow, by?: By): Promise<SyncResult>;
   /**
    * What the software does of a mailbox that is to be fetched, when it is left so: it fetches it
    * at once, without being waited for, where it fetches on its own. What goes wrong is kept with
@@ -120,8 +121,8 @@ function toldOf(account: AccountRow, read: Fetched): ServerProblem | null {
 }
 
 /** The mailbox read on one reading of it, a failure being told and not thrown; a host that said stop, as the problem of the fetch. */
-async function broughtIn({ db, mail, config }: Dependencies, account: AccountRow, folder: string, asked: boolean): Promise<Fetched> {
-  const reading = (reader: Reader): Promise<Fetched> => readBoth({ db, reader, account, asked, since: fetchedSince(account, config), budget: config.syncMaxEmails }, folder);
+async function broughtIn({ db, mail, config }: Dependencies, account: AccountRow, folder: string, top: boolean): Promise<Fetched> {
+  const reading = (reader: Reader): Promise<Fetched> => readBoth({ db, reader, account, top, since: fetchedSince(account, config), budget: config.syncMaxEmails }, folder);
   const read = await mail.providerFor(account).reading(reading).catch((e: unknown) => failed(account, e, NOTHING));
   return { ...read, error: toldOf(account, read) };
 }
@@ -139,12 +140,12 @@ function held(account: AccountRow, asked: boolean): SyncResult | null {
   return until ? { fetched: 0, toCome: 0, error: problem('sync.hostAsksToWait', { until: until.toISOString() }) } : null;
 }
 
-async function fetchOf(deps: Dependencies, account: AccountRow, asked: boolean): Promise<SyncResult> {
+async function fetchOf(deps: Dependencies, account: AccountRow, top: boolean): Promise<SyncResult> {
   const { folder } = account;
   // Nothing is fetched until the user has said which folder to watch.
   if (!folder) return { fetched: 0, toCome: 0, error: problem('mailboxes.folderRequired') };
   const started = Date.now();
-  const brought = await broughtIn(deps, account, folder, asked);
+  const brought = await broughtIn(deps, account, folder, top);
   // Proposals are written for what arrived, whatever became of what was sent; the problem of the fetch is the one told.
   const unprepared = brought.arrived ? await prepared(deps, account) : null;
   const error = brought.error ?? unprepared;
@@ -158,26 +159,27 @@ async function fetchOf(deps: Dependencies, account: AccountRow, asked: boolean):
  * The same, once no other server is fetching this mailbox: what that one brought in is then known, sorted and prepared, and is not
  * again. The mailbox is read anew once it is held: what another server just kept of it, until when its host waits, is what counts.
  */
-async function inTurn(deps: Dependencies, account: AccountRow, asked: boolean): Promise<SyncResult> {
+async function inTurn(deps: Dependencies, account: AccountRow, by: By): Promise<SyncResult> {
   const release = await deps.db.hold(`fetch-mailbox:${account.id}`);
   try {
     const now = await deps.db.transaction((tx) => mailboxKept(tx, account.id));
-    return held(now, asked) ?? (await fetchOf(deps, now, asked));
+    return held(now, by !== 'software') ?? (await fetchOf(deps, now, by === 'top'));
   } finally {
     await release();
   }
 }
 
 /** Every line logged while a mailbox is fetched says which, by its number: a mailbox is never named in a log. */
-const fetchInTurn = (deps: Dependencies, account: AccountRow, asked: boolean): Promise<SyncResult> => span('fetch', { mailbox: account.id, asked }, () => inTurn(deps, account, asked));
+const fetchInTurn = (deps: Dependencies, account: AccountRow, by: By): Promise<SyncResult> => span('fetch', { mailbox: account.id, asked: by !== 'software' }, () => inTurn(deps, account, by));
 
 const logged = (account: AccountRow) => (e: unknown) => log.error('fetch of a mailbox failed', { mailbox: account.id, error: errorMessage(e) });
 
 export function createSync(deps: Dependencies): Sync {
-  /** Mailbox -> fetch in flight on this server; whoever asks it meanwhile shares it instead of fetching twice. */
+  /** Mailbox -> fetch in flight on this server; whoever asks it meanwhile shares it instead of fetching twice, but from the top, which waits for it. */
   const running = new Map<number, Promise<SyncResult>>();
-  const syncAccount = (account: AccountRow, asked = false): Promise<SyncResult> => {
-    const inFlight = running.get(account.id) ?? fetchInTurn(deps, account, asked).finally(() => running.delete(account.id));
+  const syncAccount = async (account: AccountRow, by: By = 'software'): Promise<SyncResult> => {
+    if (by === 'top') await running.get(account.id)?.catch(() => undefined);
+    const inFlight = running.get(account.id) ?? fetchInTurn(deps, account, by).finally(() => running.delete(account.id));
     running.set(account.id, inFlight);
     return inFlight;
   };

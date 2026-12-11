@@ -9,9 +9,9 @@ description: >-
   does the same on its own, of a mailbox that is to be fetched (FetchMailbox)
   and of every mailbox on its clock (FetchEveryMailbox). Then, where the
   organisation writes proposals at fetch, they are written: PrepareProposals
-  says what that does. Asked by a member, the folder watched is read backward
-  from its top again, the days chosen for the mailbox, whatever saras knows of
-  it already (decision 0061).
+  says what that does. Asked by a member, a fetch reads what the software's
+  reads, what entered the folders since their mark first, and no folder is
+  read from its top again because a member asked (decision 0065).
 input: MailboxNamed
 output: FetchResult
 # Emails arrive. What each mailbox, each box and each board counts of the emails changes with
@@ -35,11 +35,10 @@ ReqPost:
   - ( ) a reply the mailbox sent is kept once, in the thread it answers, and one that answers no email kept is not kept
   - ( ) no further back than the days chosen for the mailbox, and only what is unread when the mailbox says so
   - ( ) no more at a time than the number the server is set up for - what entered the folder since its mark first, then the most recent of what is left behind
-  - ( ) the reading backward starts again from the top - an email marked unread again, or moved late into the folder, is brought in
-  - (+) the folder watched has a mark from then on, and says that it was read from the top: >-
-      let known = db.folder_mark(input.id, mailbox(input.id).folder), was = old.db.folder_mark(input.id, mailbox(input.id).folder)
-      in output.error != null
-        || (known != null && (was == null || known.whole_at != was.whole_at) && (known.behind != null) == (output.toCome > 0))
+  - ( ) the reading backward starts again from the top when any fetch would, as FetchMailbox says, and not because a member asked
+  - (+) the folder watched has a mark from then on, and what is left behind of it is what is told to come: >-
+      let known = db.folder_mark(input.id, mailbox(input.id).folder)
+      in output.error != null || (known != null && (known.behind != null) == (output.toCome > 0))
   - ( ) the mark and what is left behind move as far as what was brought, and no further
   - ( ) what its host refuses, fails to hand over, or holds beyond what a fetch lists, is told as FetchMailbox tells it
   - ( ) the minute saras leaves between two fetches of a mailbox does not hold a member - a host that said stop does, and the member is told until when, the host not being asked

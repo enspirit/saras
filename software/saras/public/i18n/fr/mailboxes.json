@@ -91,5 +91,12 @@
   "shareIntro": "Cette boîte n’est qu’à vous. Une fois partagée, chaque membre de {organization} voit ses emails et peut y répondre, et les administrateurs la gèrent.",
   "share": "Partager cette boîte",
   "confirmShare": "Partager {email} avec tous les membres ? Ils verront les emails déjà relevés et répondront en son nom. Pour la rendre à nouveau personnelle, il faudra la déconnecter et la reconnecter.",
-  "sharedNow": "Boîte partagée avec l’équipe."
+  "sharedNow": "Boîte partagée avec l’équipe.",
+  "fromTheTopTitle": "Tout relever à nouveau",
+  "fromTheTopIntro": "Le bouton Relever d’une liste apporte ce qui est entré dans le dossier depuis la dernière relève, et cela suffit presque toujours. Une fois par jour au moins, saras relit aussi le dossier en entier, aussi loin que cette boîte remonte, pour trouver ce qui y échappe. Vous pouvez le demander maintenant si vous préférez ne pas attendre :",
+  "fromTheTopMoved": "un email que vous avez déplacé ou classé dans le dossier surveillé, reçu il y a quelques jours, n’apparaît pas ;",
+  "fromTheTopSent": "une réponse envoyée depuis votre logiciel de messagerie manque dans sa conversation ;",
+  "fromTheTopNotRead": "une relève a signalé que l’hébergeur n’a pas remis certains emails.",
+  "fromTheTopHint": "Rien de ce qui est déjà ici ne change, et aucun email n’est relevé deux fois. Cela demande plus à votre hébergeur qu’une relève : inutile pour voir ce qui vient d’arriver.",
+  "fromTheTop": "Tout relever à nouveau"
 }

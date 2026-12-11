@@ -91,5 +91,12 @@
   "shareIntro": "This mailbox is yours alone. Once shared, every member of {organization} sees its emails and can reply from it, and administrators manage it.",
   "share": "Share this mailbox",
   "confirmShare": "Share {email} with every member? They will see the emails already fetched from it, and reply in its name. To make it personal again, it has to be disconnected and connected anew.",
-  "sharedNow": "Mailbox shared with the team."
+  "sharedNow": "Mailbox shared with the team.",
+  "fromTheTopTitle": "Fetch everything again",
+  "fromTheTopIntro": "The Fetch button of a list brings what entered the folder since the last fetch, and that is nearly always enough. Once a day at least, saras also reads the whole folder again, as far back as this mailbox looks, to find what that misses. You can ask for it now when you would rather not wait:",
+  "fromTheTopMoved": "an email you moved or filed into the folder watched, received some days ago, does not show up;",
+  "fromTheTopSent": "a reply sent from your mail program is missing from its conversation;",
+  "fromTheTopNotRead": "a fetch said that the mail host did not hand over some emails.",
+  "fromTheTopHint": "Nothing already here changes, and no email is fetched twice. It asks more of your mail host than a fetch: no need to use it to see what just arrived.",
+  "fromTheTop": "Fetch everything again"
 }

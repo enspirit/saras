@@ -60,7 +60,7 @@ async function messageNotHandedOver(box: Box): Promise<void> {
   assert.deepEqual(told(missing), [2, 0, 'sync.someNotRead']);
   assert.equal(missing.result.error!.params.count, 1);
   box.fails();
-  assert.deepEqual(told(await box.fetch(true)), [1, 0, null]);
+  assert.deepEqual(told(await box.fetch('top')), [1, 0, null]);
   assert.equal(await kept(box, 'late'), 3);
 }
 

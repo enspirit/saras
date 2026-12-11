@@ -34,9 +34,9 @@ const STATEMENTS = 16;
  * a list is 5 and a message whole 60, so that a fetch, a minute apart from the next, never takes more than 3,000 and its lists.
  */
 const SPENT: Record<Kind, Record<string, [number, number]>> = {
-  imap: { first: [3, 0], second: [5, 0], third: [9, 0], answer: [8, 0], 'burst of 50': [4, 0], 'burst of 20': [4, 0], asked: [5, 0], 'hour later': [2, 0] },
-  google: { first: [2, 3_005], second: [4, 3_015], third: [6, 1_280], answer: [5, 255], 'burst of 50': [3, 3_010], 'burst of 20': [3, 1_210], asked: [5, 80], 'hour later': [4, 20] },
-  microsoft: { first: [5, 0], second: [7, 0], third: [7, 0], answer: [6, 0], 'burst of 50': [6, 0], 'burst of 20': [4, 0], asked: [6, 0], 'hour later': [5, 0] },
+  imap: { first: [3, 0], second: [5, 0], third: [9, 0], answer: [8, 0], 'burst of 50': [4, 0], 'burst of 20': [4, 0], 'from the top': [5, 0], 'hour later': [2, 0] },
+  google: { first: [2, 3_005], second: [4, 3_015], third: [6, 1_280], answer: [5, 255], 'burst of 50': [3, 3_010], 'burst of 20': [3, 1_210], 'from the top': [5, 80], 'hour later': [4, 20] },
+  microsoft: { first: [5, 0], second: [7, 0], third: [7, 0], answer: [6, 0], 'burst of 50': [6, 0], 'burst of 20': [4, 0], 'from the top': [6, 0], 'hour later': [5, 0] },
 };
 
 /** A mailbox of a kind, being fetched, and what a turn of it is held to. */
@@ -115,23 +115,30 @@ turn('a burst of 120 comes the oldest first, fifty a turn, none skipped and none
   assert.equal((await box.received()).length, 120 + 3 + 120);
 });
 
-turn('an email that enters the folder late, with its old date: a UID sees it at once, a time for a mark when a member asks', ALL, async ({ kind, box, within }) => {
+turn('an email that enters the folder late, with its old date: a UID sees it at once; a time for a mark does not, a member who asks reads no more than the clock, and one who asks from the top finds it', ALL, async ({ kind, box, within }) => {
   box.holds(received('moved-in-late', 30));
   const exact = kind === 'imap';
   assert.deepEqual(told(await box.fetch()), [exact ? 1 : 0, 0, null], 'over IMAP it is above the mark; at a host its date is under it');
-  const asked = await box.fetch(true);
-  assert.deepEqual(told(asked), [exact ? 0 : 1, 0, null], 'asked by a member, the folder is read again from its top');
-  assert.ok((await box.received()).includes('moved-in-late'));
-  within(asked, 'asked');
+  const whole = await box.wholeAt();
+  const asked = await box.fetch('member');
+  assert.deepEqual(told(asked), [0, 0, null]);
+  assert.deepEqual([asked.host.lists, asked.host.read], [2, 0], 'asked by a member, one list a folder from its mark, as any fetch');
+  assert.deepEqual(await box.wholeAt(), whole, 'no folder is read again from its top because a member asked');
+  assert.equal((await box.received()).includes('moved-in-late'), exact);
+  const top = await box.fetch('top');
+  assert.deepEqual(told(top), [exact ? 0 : 1, 0, null], 'asked from the top, the folders are read again from their top');
+  assert.ok((await box.wholeAt()).every((at, i) => at > whole[i]!) && (await box.received()).includes('moved-in-late'));
+  within(top, 'from the top');
 });
 
 turn('an hour later, the folders of a mailbox whose mark is a time are read again from their top, at the cost of a list; those of one counted by UID are not before a day', ALL, async ({ kind, box, within }) => {
   await box.anHourLater();
   const before = await box.wholeAt();
   const hourly = await box.fetch();
+  const exact = kind === 'imap';
   assert.deepEqual(told(hourly), [0, 0, null]);
   const again = (await box.wholeAt()).map((at, i) => at > before[i]!);
-  assert.deepEqual(again, kind === 'imap' ? [false, false] : [true, true]);
+  assert.deepEqual(again, exact ? [false, false] : [true, true]);
   assert.equal(hourly.host.read, 0, 'everything is kept: no message is read');
   within(hourly, 'hour later');
 });
@@ -146,7 +153,7 @@ turn('a host that says stop is obeyed: what it gave is kept, it is left alone un
   const wait = (await box.mailbox()).fetch_after!.getTime() - Date.now();
   assert.ok(wait > 100_000 && wait <= 120_000, 'until the time the host said: two minutes');
   for (const asked of [false, true]) {
-    const held = await box.fetch(asked);
+    const held = await box.fetch(asked ? 'member' : 'software');
     assert.deepEqual([...told(held), held.host.calls], [0, 0, 'sync.hostAsksToWait', 0], asked ? 'a member is held too' : 'the software is held');
   }
   box.allows(Infinity);
