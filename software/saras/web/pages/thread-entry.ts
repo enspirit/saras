@@ -55,7 +55,7 @@ export const entryOfThread = (e: ThreadSummary, { mailboxes, attributes }: Among
   party: e.fromName || e.fromAddr,
   title: e.subject || t('mailbox.noSubject'),
   state: { is: lookOf(standing(e)), label: t(STATES[standing(e)]) },
-  last: { from: t('mailbox.thread.wrote', { name: e.lastFromName || e.lastFromAddr }), snippet: e.snippet },
+  snippet: e.snippet,
   tags: [valuesOf(e, attributes)],
   dates: datesOf(e),
   count: t('mailbox.thread.count', { count: e.messages }),
