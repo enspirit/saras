@@ -1,6 +1,8 @@
 // Pure decisions about settings.
 import { WRITING } from '../../../../shared/organization.ts';
 import type { Writing } from '../../../../shared/organization.ts';
+import { isWorkflow } from '../../../../shared/workflow.ts';
+import type { WorkflowKey } from '../../../../shared/workflow.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
 import { clipped } from '../../given.ts';
@@ -14,3 +16,6 @@ export function modelGiven(value: unknown): Verdict<string | null> {
 
 /** ReqPre of ChooseWriting: on demand, at fetch, or at fetch and filed in the mailbox. Nothing sends by itself. */
 export const writingGiven = (value: unknown): Verdict<Writing> => (WRITING.includes(value as Writing) ? accept(value as Writing) : refuse('invalid', 'organization.invalidWriting'));
+
+/** ReqPre of ChooseWorkflow: one of the workflows saras offers. */
+export const workflowGiven = (value: unknown): Verdict<WorkflowKey> => (isWorkflow(value) ? accept(value) : refuse('invalid', 'organization.invalidWorkflow'));

@@ -8,8 +8,8 @@ import type { NavEntry } from '../molecules/nav-item.ts';
 
 export interface AppShellOptions {
   brand: Brand;
-  /** The process, the first entry, and the steps of the workflow under it, as its children: the main entries. */
-  process: { entry: NavEntry; steps: NavEntry[] };
+  /** The process, the first entry, and the steps of the workflow under it, as its children: the main entries. `settings` is what sets the process up, beside its entry, for who may. */
+  process: { entry: NavEntry; steps: NavEntry[]; settings?: Child };
   /** The member's boards, under their title: their entries (a Sortable, when they can be put in order), with the one that makes a new board. */
   boards: { title: string; items: Child };
   /** Configuration pages: quieter entries, under their title. */
@@ -31,7 +31,7 @@ export function AppShell({ brand, process, boards, pages, more, user, logout }: 
   return h('div', { class: 'shell' },
     h('nav', { class: 'shell__nav' },
       h('div', { class: 'shell__brand' }, BrandMark(brand)),
-      h('div', { class: 'shell__group' }, h('div', { class: 'shell__process' }, NavItem(process.entry)), h('div', { class: 'shell__steps' }, process.steps.map(NavItem)), h('div', { class: 'shell__more' }, NavItem(more))),
+      h('div', { class: 'shell__group' }, h('div', { class: 'shell__process' }, NavItem(process.entry), process.settings), h('div', { class: 'shell__steps' }, process.steps.map(NavItem)), h('div', { class: 'shell__more' }, NavItem(more))),
       minorGroup(boards),
       minorGroup({ title: pages.title, items: pages.items.map(NavItem) }),
       h('div', { class: 'shell__foot' },

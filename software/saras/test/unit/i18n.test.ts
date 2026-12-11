@@ -99,8 +99,9 @@ test('every key the interface asks for exists, and every key is used', () => {
   }
   // A literal may also be a server code the interface compares with (it then lives under `server.`).
   for (const key of literals) assert.ok(key in source || `server.${key}` in source, `${key} is used but not translated`);
-  // Keys under `server.` are reached through the codes the server sends: see the next test.
-  for (const key of Object.keys(source).filter((k) => !k.startsWith('server.'))) assert.ok(literals.has(key), `${key} is translated but never used`);
+  // Keys under `server.` are reached through the codes the server sends: see the next test. Those under `workflows.` are the
+  // words of a workflow, reached by the keys of the messages they stand for: see test/unit/workflow.test.ts.
+  for (const key of Object.keys(source).filter((k) => !k.startsWith('server.') && !k.startsWith('workflows.'))) assert.ok(literals.has(key), `${key} is translated but never used`);
 });
 
 test('every message of the server is translated, and English says exactly what the server says', () => {
