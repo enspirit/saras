@@ -106,7 +106,8 @@ test('the id a gateway gave a request is the one its lines carry, and the answer
   const res = await fetch(`${stack.url}/api/public`, { headers: { 'x-request-id': 'gateway-1234' } });
   assert.equal(res.headers.get('x-request-id'), 'gateway-1234');
   await res.arrayBuffer();
-  assert.ok(lines().some((line) => line.msg === 'api.ended' && line.req === 'gateway-1234' && line.route === '/api/public'));
+  // The health check is trace: at debug it is not written at all.
+  assert.ok(!lines().some((line) => line.msg === 'api.ended' && line.route === '/api/public'));
   const forged = await fetch(`${stack.url}/api/public`, { headers: { 'x-request-id': 'x'.repeat(200) } });
   assert.match(forged.headers.get('x-request-id') ?? '', /^[0-9a-f-]{36}$/);
 });

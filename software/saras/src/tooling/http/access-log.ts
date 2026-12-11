@@ -16,6 +16,9 @@ function idOf(req: Request): string {
 
 const isApi = (req: Request): boolean => req.path === '/api' || req.path.startsWith('/api/');
 
+/** The health check of the image asks the public route, every few seconds: what it does is the server's own noise. */
+const isProbe = (req: Request): boolean => req.path === '/api/public';
+
 /** The route as it is declared (`/api/mailboxes/:id`), not the address asked for; a file of the interface by its path. */
 function routeOf(req: Request): string {
   const declared: unknown = req.route?.path;
@@ -40,7 +43,7 @@ const outcomeOf = (status: number): 'ok' | 'refused' | 'failed' => (status < 400
 
 function ended(req: Request, res: Response, started: number): void {
   const what = { method: req.method, route: routeOf(req), ms: Date.now() - started, ...askedBy(req) };
-  if (res.writableFinished) log[levelOf(req, res.statusCode)]('api.ended', { ...what, status: res.statusCode, outcome: outcomeOf(res.statusCode) });
+  if (res.writableFinished) log[isProbe(req) ? 'trace' : levelOf(req, res.statusCode)]('api.ended', { ...what, status: res.statusCode, outcome: outcomeOf(res.statusCode) });
   else log.warn('api.ended', { ...what, outcome: 'unanswered' });
 }
 
@@ -49,8 +52,10 @@ export const accessLog: RequestHandler = (req, res, next) => {
   const id = idOf(req);
   res.set('x-request-id', id);
   // An event is emitted outside of what the request runs in: the id is given again.
-  res.once('close', () => about({ req: id }, () => ended(req, res, started)));
-  about({ req: id }, () => {
+  // The health check is asked every few seconds: its lines are trace, and so is what it runs (probe, decision 0062).
+  const scope = isProbe(req) ? { req: id, probe: true } : { req: id };
+  res.once('close', () => about(scope, () => ended(req, res, started)));
+  about(scope, () => {
     log.trace('api.started', { method: req.method, route: isApi(req) ? '/api/…' : req.path.slice(0, 200) });
     next();
   });
