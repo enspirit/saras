@@ -233,8 +233,16 @@ How the screens are designed and built is in [the design document](4-design.md).
 ### US-21 — Nothing sorts but us
 **As** a member, **I want** a thread to move only when one of us moves it, **so that** no email is read by the AI to be sorted, and I can always tell why a thread is where it is.
 
-- No LLM decides whether an email needs a reply, nor how urgent it is; no rule does either ([decision 0043](decisions/0043-nothing-sorts-an-email-but-a-member.md)).
+- No LLM decides whether an email needs a reply, nor how urgent it is; no rule does either ([decision 0043](decisions/0043-nothing-sorts-an-email-but-a-member.md)), but the one I asked for of a sender (US-22).
 - A reply moves nothing: sending one, a draft kept or discarded, a proposal written at fetch. I say where the thread goes, with its buttons, before or after the reply.
+
+### US-22 — Say once what a sender's mail is
+**As** a member, **I want** to say from a thread to sort that what its sender writes is archived from now on, **so that** I do not archive the same newsletter every week ([decision 0071](decisions/0071-a-rule-gives-a-thread-its-values-when-something-happens-to-it.md)).
+
+- From a thread to sort, I have what this address writes archived, or what everyone at its domain writes, in the mailbox it arrived in. The thread I read is mine to archive, and nothing else that is kept moves.
+- At the next fetch, a thread this sender starts is archived, and says that a rule put it there; an answer in a thread I hold joins it, and moves nothing.
+- A thread I move is where I put it, and no rule's any more.
+- The senders are one table, a line per sender: the most precise line speaks, an address before a domain. I see its lines and take one away; an administrator also writes lines for every mailbox.
 
 ### US-23 — Work through five boxes
 **As** a member, **I want** my conversations in five lists — To sort, In our camp, In their camp, Solved, Archived — each with its count, **so that** I always know what is left.

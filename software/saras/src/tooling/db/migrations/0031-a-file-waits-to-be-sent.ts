@@ -25,4 +25,4 @@ CREATE INDEX files_to_send_of_email ON files_to_send (email_id) WHERE email_id I
 CREATE INDEX files_to_send_of_member ON files_to_send (org_id, user_id) WHERE email_id IS NULL;
 `;
 
-export const aFileWaitsToBeSent: Migration = { id: '0030-a-file-waits-to-be-sent', sql };
+export const aFileWaitsToBeSent: Migration = { id: '0031-a-file-waits-to-be-sent', sql };

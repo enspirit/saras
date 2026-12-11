@@ -29,4 +29,4 @@ CREATE TABLE new_emails (
 CREATE INDEX new_emails_leaving ON new_emails (leaves_at) WHERE mode = 'leaving';
 `;
 
-export const aMemberWritesANewEmail: Migration = { id: '0029-a-member-writes-a-new-email', sql };
+export const aMemberWritesANewEmail: Migration = { id: '0030-a-member-writes-a-new-email', sql };

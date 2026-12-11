@@ -1,0 +1,22 @@
+# Rules: what gives a thread its values without a member. The senders are the first.
+
+# Who a line of the senders speaks of: an address, a domain (`@client.example`) or a glob
+# (`*@*.client.example`). Something, and not a page of it; that it holds an `@` is the server's to say.
+SenderPattern = String(p | 'rules.invalidPattern': !isBlank(p) && length(p) <= 200)
+
+# What a line gives the threads its sender starts: a step of the workflow, and not the one to
+# sort, where a thread nobody spoke of stands.
+Gives = { status: String(s | 'rules.invalidGives': s == 'todo' || s == 'sent' || s == 'none' || s == 'ignored') }
+
+# What a member gives to say what a sender's mail is given: with a mailbox, in that one; without, in every one.
+SenderGiven = { pattern: SenderPattern, mailbox :? Id, gives: Gives }
+
+# A line of the senders as a member sees it: its mailbox, or none when it holds for every one,
+# and whether they manage it.
+SenderLine = { id: Id, pattern: String, mailbox: Id|Null, gives: Gives, canManage: Bool }
+
+# The lines of the senders a member sees.
+SenderLines = [SenderLine]
+
+# A line, named by its number.
+SenderNamed = { id: Id }

@@ -7,7 +7,7 @@ import { mayUse } from '../../mailboxes/state/mailboxes.ts';
 
 /** Where an email stands and the values of its attributes are its thread's: its queries join the thread as `t`, and select what it holds. */
 export const THREAD_OF_EMAIL = 'JOIN threads t ON t.id = e.thread_ref';
-export const HELD_BY_THREAD = 't.status, t.attributes_json';
+export const HELD_BY_THREAD = 't.status, t.status_rule, t.attributes_json';
 
 /** An email row joined with the address of the mailbox it belongs to. */
 export type OwnedEmailRow = EmailRow & { account_email: string; account_shared: boolean; account_kind: string };
@@ -37,9 +37,9 @@ export const emailsAwaitingProposal = (db: Sql, mailboxId: number, limit: number
     [mailboxId, limit],
   );
 
-/** Where a member puts the thread of an email. */
+/** Where a member puts the thread of an email: no rule put it there. */
 export const sortByMember = async (db: Sql, emailId: number, status: string): Promise<void> =>
-  void (await db.run(`UPDATE threads t SET status = $1 FROM emails e WHERE e.id = $2 AND t.id = e.thread_ref`, [status, emailId]));
+  void (await db.run(`UPDATE threads t SET status = $1, status_rule = NULL FROM emails e WHERE e.id = $2 AND t.id = e.thread_ref`, [status, emailId]));
 
 /** The value a member gives the thread of an email for an attribute, kept with its others. */
 export const keepValue = async (db: Sql, emailId: number, key: string, value: string): Promise<void> =>

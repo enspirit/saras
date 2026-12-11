@@ -30,7 +30,7 @@ saras keeps the content of no file. Of one received it keeps a name, a type and 
 ## Consequences
 
 - US-30 and US-38 say it, and US-71 that the content of a file waits until it left; the README's limitation goes.
-- Migration 0030 adds `files_to_send`. A server of the previous version sends a reply without the files that wait for it, and leaves them waiting: both versions do not run together for longer than a deployment.
+- Migration 0031 adds `files_to_send`. A server of the previous version sends a reply without the files that wait for it, and leaves them waiting: both versions do not run together for longer than a deployment.
 - The content of a file is in the database, and so in its backups, for as long as it waits.
 - At Microsoft a file over 3 MB is refused by Graph as it is attached: the message is then a draft again, which says that the mailbox did not send it. Graph was run against no host.
 - A file of an email saras sent does not open from its name: nothing of it was kept, and the email kept is not the mailbox's copy.
