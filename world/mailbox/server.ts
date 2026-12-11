@@ -72,11 +72,26 @@ const smtp = new SMTPServer({
 // wait some forty milliseconds for the one before to be acknowledged: a third of a second per conversation with saras.
 // The commands a client sends, read on the socket and never changed: the name of each, never what it carries (a folder, a
 // correspondent). Served at debug: they are the calls the stand-in serves (decision 0062).
-const IMAP_COMMAND = /^\S+ (?:UID )?(CAPABILITY|LOGIN|AUTHENTICATE|ID|ENABLE|NAMESPACE|LIST|LSUB|STATUS|SELECT|EXAMINE|CLOSE|EXPUNGE|SEARCH|FETCH|STORE|COPY|MOVE|IDLE|NOOP|LOGOUT|STARTTLS)\b/gm;
+const IMAP_LINE = /^\S+ (?:UID )?(CAPABILITY|LOGIN|AUTHENTICATE|ID|ENABLE|NAMESPACE|LIST|LSUB|STATUS|SELECT|EXAMINE|CLOSE|EXPUNGE|SEARCH|FETCH|STORE|COPY|MOVE|IDLE|NOOP|LOGOUT|STARTTLS)\b(.*)$/;
+
+/** Who an argument names is masked: this stand-in holds synthetic mail, but its log is read like the server's. */
+const masked = (text: string): string => text.replace(/[^\s"()<>]+@[^\s"()<>]+/g, '[address]').replace(/\s+/g, ' ').trim().slice(0, 200);
+
+/** A line the client sends, as its command and what it asks: the command is read on the socket and never changed. LOGIN's password is never logged. */
+const commandOf = (line: string): { command: string; arguments: string } | null => {
+  const match = IMAP_LINE.exec(line.replace(/\r$/, ''));
+  if (!match) return null;
+  const [, command = '', rest = ''] = match;
+  return { command, arguments: command === 'LOGIN' || command === 'AUTHENTICATE' ? '[hidden]' : masked(rest) };
+};
+
 imap.server.on('connection', (socket: { setNoDelay(on: boolean): unknown; on(event: 'data', fn: (chunk: Buffer) => void): unknown }) => {
   socket.setNoDelay(true);
   socket.on('data', (chunk) => {
-    for (const match of chunk.toString('latin1').matchAll(IMAP_COMMAND)) say('command.received', { protocol: 'imap', command: match[1] });
+    for (const line of chunk.toString('latin1').split('\n')) {
+      const asked = commandOf(line);
+      if (asked) say('command.received', { protocol: 'imap', ...asked });
+    }
   });
 });
 
