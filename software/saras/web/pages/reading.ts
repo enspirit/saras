@@ -11,6 +11,7 @@ import { nameOfStep, pathOf } from './marks.ts';
 import { called } from './people.ts';
 import { draftSettled } from './keeping-a-draft.ts';
 import { sentFirst } from './reply-leaving.ts';
+import { fromNowOn } from './sender-of-thread.ts';
 import { me } from '../session.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Prose, RichText, Text } from '../ui/atoms/text.ts';
@@ -44,9 +45,12 @@ const pathWords = () => ({ label: t('attributes.status'), menuLabel: t('workflow
  * (decision 0058). Nothing for an email that stands in no step.
  */
 export function decisions(email: EmailWithItsReply, done: Done): Child {
-  const moveTo = (to: string) => guard(deciding((id: number) => run(markEmail, id, to), email, t('composer.marked', { label: nameOfStep(to) }), done))();
+  const moveTo = (to: string, said = t('composer.marked', { label: nameOfStep(to) })) => guard(deciding((id: number) => run(markEmail, id, to), email, said, done))();
   const steps = pathOf(email.status);
-  return steps.length > 0 && WorkflowPath({ steps, ...pathWords(), onMove: moveTo });
+  // What a member says of the sender of a conversation to sort is at the foot of the same menu (decision 0071): a failure there is told, and moves nothing.
+  const more = fromNowOn(email, moveTo);
+  const guarded = more && { ...more, choices: more.choices.map((choice) => ({ ...choice, onPick: guard(async () => void (await choice.onPick())) })) };
+  return steps.length > 0 && WorkflowPath({ steps, ...pathWords(), onMove: (to) => moveTo(to), more: guarded });
 }
 
 /** A reply kept as a draft: by whom, to whom, and whether the proposal was changed. */
