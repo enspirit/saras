@@ -26,7 +26,7 @@ test('a reply whose time is up is handed once, and only where a reply is written
     ['in their camp: a further reply', { handed: false, status: 'sent' }, 'hand'],
     ['solved meanwhile', { handed: false, status: 'none' }, 'emails.notReplyable'],
     ['archived meanwhile', { handed: false, status: 'ignored' }, 'emails.notReplyable'],
-    ['put back to sort meanwhile', { handed: false, status: 'sort' }, 'emails.notReplyable'],
+    ['to sort, or put back there meanwhile', { handed: false, status: 'sort' }, 'hand'],
     ['handed by a server that stopped: never again', { handed: true, status: 'todo' }, 'reply.mayHaveLeft'],
     ['handed, whatever became of its thread', { handed: true, status: 'none' }, 'reply.mayHaveLeft'],
   ];

@@ -13,7 +13,7 @@ const reply = { status: 'todo' as EmailStatus, leaving: false, html: '<p>Hello</
 test('a reply may be handed over when it has a text, a recipient, valid addresses, and the email is not replied', () => {
   const cases: [string, Partial<typeof reply>, string][] = [
     ['all clauses hold', {}, 'ok'],
-    ['to sort: no reply can be written before a member says it is in our camp', { status: 'sort' }, 'conflict: emails.notReplyable'],
+    ['to sort: a reply is written before anybody said whose turn it is', { status: 'sort' }, 'ok'],
     ['solved: no reply can be written from it', { status: 'none' }, 'conflict: emails.notReplyable'],
     ['ignored: no reply can be written from it', { status: 'ignored' }, 'conflict: emails.notReplyable'],
     ['ReqPre: not empty', { html: '<p> </p>' }, 'invalid: reply.empty'],
@@ -35,7 +35,7 @@ test('a reply may be kept as a draft as it stands while it is written: with a te
     ['a text, in our camp', { status: 'todo', html: '<p>Hello</p>' }, 'ok'],
     ['a text, in their camp: a further reply is being written', { status: 'sent', html: '<p>Hello</p>' }, 'ok'],
     ['ReqPre: not empty, for an empty reply is no draft', { status: 'todo', html: '<p> </p>' }, 'invalid: reply.empty'],
-    ['to sort: no reply is written from it', { status: 'sort', html: '<p>Hello</p>' }, 'conflict: emails.notReplyable'],
+    ['a text, to sort: nobody said yet whose turn it is', { status: 'sort', html: '<p>Hello</p>' }, 'ok'],
     ['solved: no reply is written from it', { status: 'none', html: '<p>Hello</p>' }, 'conflict: emails.notReplyable'],
     ['the request is judged before the state', { status: 'none', html: '' }, 'invalid: reply.empty'],
     ['ReqPre: no reply to it is leaving', { status: 'todo', html: '<p>Hello</p>', leaving: true }, 'conflict: reply.leaving'],
