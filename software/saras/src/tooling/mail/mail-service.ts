@@ -9,6 +9,7 @@ import { createGmailProvider } from './gmail.ts';
 import { createGraphProvider } from './graph.ts';
 import { createImapProvider } from './imap.ts';
 import { refreshTokens } from './oauth.ts';
+import { services } from '../events.ts';
 
 export interface MailService {
   /** The provider matching the kind of a stored account. */
@@ -41,10 +42,17 @@ const accessTokenGetter = (deps: Dependencies, account: AccountRow, kind: OAuthK
   return (await renewedTokens(deps, account, kind, tokens)).accessToken;
 };
 
+/** What the server asks a mailbox's host of: each call of the provider is a service call, and so is each call of the reader it gives a fetch (decision 0062). */
+function observed(name: string, provider: MailProvider): MailProvider {
+  const asked = services(name, provider);
+  return { ...asked, reading: (fn) => asked.reading((reader) => fn(services(name, reader))) };
+}
+
 function providerFor(deps: Dependencies, account: AccountRow): MailProvider {
-  if (account.kind === 'imap') return createImapProvider(account, deps.vault.open<ImapCredentials>(account.config_enc));
+  const name = `mail-host:${account.kind}`;
+  if (account.kind === 'imap') return observed(name, createImapProvider(account, deps.vault.open<ImapCredentials>(account.config_enc)));
   const access = { getAccessToken: accessTokenGetter(deps, account, account.kind), fetchImpl: deps.fetchImpl };
-  return account.kind === 'google' ? createGmailProvider(account, access) : createGraphProvider(account, access);
+  return observed(name, account.kind === 'google' ? createGmailProvider(account, access) : createGraphProvider(account, access));
 }
 
 export const createMailService = (deps: Dependencies): MailService => ({

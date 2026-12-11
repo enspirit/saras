@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 // The language model of the stack: a stand-in for the chat-completions API of OpenRouter, as
 // saras calls it. It answers deterministically, refuses what OpenRouter would refuse (a request
 // that does not ask for providers that keep nothing, a key it does not know, a model with no such
@@ -11,6 +12,19 @@
 // The stack without containers (world/local) says another port, and this machine's own address.
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+const COMPONENT = 'llm';
+/** One line of the stand-in's own log, as the server's: an event name, and what it is about, never what was asked (decision 0062). */
+const say = (msg: string, fields: Record<string, unknown> = {}): void => void process.stdout.write(`${JSON.stringify({ time: new Date().toISOString(), level: 'info', msg, component: COMPONENT, ...fields })}\n`);
+
+/** The pair an answer is logged by: `api.started` when a request is received, `api.ended` when it is answered. */
+const logged = (req: { method?: string; url?: string }, res: { once(event: 'finish', fn: () => void): unknown; statusCode: number }, extra: Record<string, unknown> = {}): void => {
+  const started = Date.now();
+  const id = randomUUID();
+  const route = (req.url ?? '/').split('?')[0];
+  say('api.started', { req: id, method: req.method, route, ...extra });
+  res.once('finish', () => say('api.ended', { req: id, method: req.method, route, status: res.statusCode, outcome: res.statusCode < 400 ? 'ok' : res.statusCode < 500 ? 'refused' : 'failed', ms: Date.now() - started, ...extra }));
+};
+
 
 const PORT = Number(process.env.LLM_PORT ?? 8080);
 const HOST = process.env.LLM_HOST ?? '0.0.0.0';
@@ -71,6 +85,7 @@ async function chat(req: IncomingMessage, res: ServerResponse): Promise<void> {
 }
 
 const server = createServer((req, res) => {
+  logged(req, res);
   if (req.method === 'POST' && req.url === '/api/v1/chat/completions') {
     // A request that is not JSON is refused, and the stand-in keeps running.
     return void chat(req, res).catch(() => send(res, 400, { error: { code: 400, message: 'the body is not JSON' } }));
@@ -83,4 +98,4 @@ const server = createServer((req, res) => {
   send(res, 404, { error: { code: 404, message: 'not found' } });
 });
 
-server.listen(PORT, HOST, () => console.log(`llm stand-in on ${HOST}:${PORT}`));
+server.listen(PORT, HOST, () => say('server.listening', { port: PORT }));

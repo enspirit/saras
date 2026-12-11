@@ -1,19 +1,20 @@
-// The server's own clock: what it does on its own, each task every so often. When a task is
+// The server's own clock: what it does on its own, each job every so often. When a job is
 // next due is kept in the database (scheduled_tasks), and taking its turn is one statement:
 // of all the servers on one database a single one runs it, and a server that starts again
 // does not start the count again.
 import type { Db } from './db.ts';
 import { errorMessage } from './errors.ts';
-import { about, log } from './log.ts';
+import { log } from './log.ts';
+import { span } from './events.ts';
 
-export interface Task {
+export interface Job {
   name: string;
   everySeconds: number;
   run: () => Promise<unknown>;
 }
 
 // The next turn follows from the one that was due, not from when it was taken: no drift.
-// After a long absence it follows from now: the turns missed are not caught up. A task
+// After a long absence it follows from now: the turns missed are not caught up. A job
 // never seen is due at once.
 const TAKE_TURN = `
   INSERT INTO scheduled_tasks (name, next_run_at) VALUES ($1, now() + make_interval(secs => $2))
@@ -24,15 +25,14 @@ const TAKE_TURN = `
     WHERE scheduled_tasks.next_run_at <= now()
   RETURNING name`;
 
-/** Whether the task is due and this server is the one to run it. */
-export const takesTurn = async (db: Db, task: Task): Promise<boolean> => (await db.query(TAKE_TURN, [task.name, task.everySeconds])).length > 0;
+/** Whether the job is due and this server is the one to run it. */
+export const takesTurn = async (db: Db, job: Job): Promise<boolean> => (await db.query(TAKE_TURN, [job.name, job.everySeconds])).length > 0;
 
-/** Runs the task if its turn is this server's, and says how long it took. */
-async function inTurn(db: Db, task: Task): Promise<void> {
-  if (!(await takesTurn(db, task))) return;
-  const started = Date.now();
-  await task.run();
-  log.info('task done', { ms: Date.now() - started });
+/** Runs the job if its turn is this server's, and says how long it took. */
+async function inTurn(db: Db, job: Job): Promise<void> {
+  // A job that failed is told by its own `job.ended` line, and waits for its next turn: the failure is not thrown on.
+  const due = await takesTurn(db, job).catch((e: unknown) => (log.error('clock.failed', { job: job.name, error: errorMessage(e) }), false));
+  if (due) await span('job', { job: job.name }, () => job.run(), 'debug', 'error').catch(() => {});
 }
 
 // Asked for, a run is a turn taken now, whatever the clock had due: one statement, so that the asks
@@ -43,29 +43,27 @@ const TAKE_NOW = `
   RETURNING name`;
 
 /**
- * Runs the task now, because it was asked for: a turn taken at once, then the task. What fails is
+ * Runs the job now, because it was asked for: a turn taken at once, then the job. What fails is
  * not caught: whoever asked for it is told. Not the clock's turn: the next one follows from now.
  */
-export async function runNow(db: Db, task: Task): Promise<void> {
-  await db.query(TAKE_NOW, [task.name, task.everySeconds]);
-  const started = Date.now();
-  await task.run();
-  log.info('task done', { ms: Date.now() - started, asked: true });
+export async function runNow(db: Db, job: Job): Promise<void> {
+  await db.query(TAKE_NOW, [job.name, job.everySeconds]);
+  await span('job', { job: job.name, asked: true }, () => job.run(), 'debug', 'error');
 }
 
-/** Runs each task whose turn this server took. What fails is logged, and waits for its next turn. */
-export async function tick(db: Db, tasks: Task[]): Promise<void> {
-  for (const task of tasks) {
-    await about({ task: task.name }, () => inTurn(db, task)).catch((e) => log.error('task failed', { task: task.name, error: errorMessage(e) }));
+/** Runs each job whose turn this server took. What fails is logged, and waits for its next turn. */
+export async function tick(db: Db, jobs: Job[]): Promise<void> {
+  for (const job of jobs) {
+    await inTurn(db, job);
   }
 }
 
 /** Looks at what is due now, then again and again, each look once the one before is over. Returns what stops it. */
-export function startClock(db: Db, tasks: Task[], everyMs = 30_000): () => void {
+export function startClock(db: Db, jobs: Job[], everyMs = 30_000): () => void {
   let timer: NodeJS.Timeout | undefined;
   let stopped = false;
   const look = async (): Promise<void> => {
-    await tick(db, tasks);
+    await tick(db, jobs);
     if (!stopped) timer = setTimeout(() => void look(), everyMs);
   };
   void look();

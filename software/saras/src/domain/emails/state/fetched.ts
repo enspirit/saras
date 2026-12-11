@@ -1,6 +1,7 @@
 // State: what a fetch asks of the emails kept and adds to them, a batch at a time: no statement
 // per email, whatever the number of emails (decision 0061).
 import type { Sql } from '../../../tooling/db.ts';
+import { log } from '../../../tooling/log.ts';
 import type { IncomingEmail, ThreadHeaders } from '../../model/email.ts';
 import { htmlToKeep, textToKeep } from '../computations/emails.ts';
 import { NOTHING_ANSWERED, answeredBy, placedIn, soughtBy } from '../computations/threads.ts';
@@ -97,6 +98,10 @@ export async function keepArrived(db: Sql, mailboxId: number, folder: string, ar
   const started = sent ? new Map<string, number>() : await threadsStarted(db, mailboxId, placed.flatMap((p) => (p.key === undefined ? [] : [p.key])));
   const threadOf = (p: Placed): number | undefined => p.id ?? started.get(p.key);
   const rows = emails.flatMap((email, i) => (threadOf(placed[i]!) === undefined ? [] : [rowOf(email, threadOf(placed[i]!)!)]));
-  if (rows.length) await keepRows(db, mailboxId, folder, rows, sent);
+  if (rows.length) {
+    await keepRows(db, mailboxId, folder, rows, sent);
+    // The threads the emails joined, by number: what a reviewer follows an email by, and never a subject or a correspondent.
+    log.debug('emails.kept', { kept: rows.length, sent, threads: [...new Set(rows.map((row) => row.thread_ref as number))].slice(0, 50) });
+  }
   return sent ? NOTHING_ANSWERED : answeredBy(emails, placed);
 }

@@ -32,7 +32,7 @@ const incoming = (kind: AccountKind, credentials: Credentials): ServerCredential
 async function tried({ mail }: Pick<Untransacted, 'mail'>, held: AccountRow): Promise<Trial> {
   const failure = await (async () => mail.providerFor(held).verify())().then(() => null, errorKind);
   const trial = trialOf(failure);
-  log.info('the credentials held for a contested mailbox were tried', { mailbox: held.id, kind: held.kind, trial, ...failure });
+  log.info('mailbox.contested', { mailbox: held.id, kind: held.kind, trial, ...failure });
   return trial;
 }
 
@@ -66,6 +66,6 @@ export async function connectMailbox(world: Untransacted, actor: Actor, { kind, 
   const { held } = first;
   await contested(world, actor, held, kind, credentials);
   const connected = await passed(world.db, held, mailbox);
-  log.info('a mailbox passed to who connected it', { mailbox: connected.id, from: held.id, organization: actor.organization.id, holder: held.org_id });
+  log.info('mailbox.passed', { mailbox: connected.id, from: held.id, organization: actor.organization.id, holder: held.org_id });
   return connected;
 }

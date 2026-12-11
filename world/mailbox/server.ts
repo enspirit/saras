@@ -17,6 +17,11 @@ import { SMTPServer } from 'smtp-server';
 import { AUTOMATED, CLIENTS } from './emails.ts';
 import { message } from './messages.ts';
 
+const COMPONENT = 'mailbox';
+/** One line of the stand-in's own log, as the server's: an event name and counts, never an address or a message (decision 0062). */
+const say = (msg: string, fields: Record<string, unknown> = {}): void => void process.stdout.write(`${JSON.stringify({ time: new Date().toISOString(), level: 'info', msg, component: COMPONENT, ...fields })}\n`);
+
+
 const HOST = '127.0.0.1';
 const IMAP_PORT = 1143;
 const SMTP_PORT = 1025;
@@ -44,7 +49,8 @@ const smtp = new SMTPServer({
   onData: (stream, session, done) => {
     stream.on('data', () => {});
     stream.on('end', () => {
-      console.log(`A reply to ${session.envelope.rcptTo.map((to) => to.address).join(', ')} was handed to the mailbox of the stack; it goes nowhere.`);
+      // What was handed over is counted, never addressed: whoever it was to is nobody's to read in a log (decision 0062).
+      say('message.accepted', { recipients: session.envelope.rcptTo.length });
       done();
     });
   },
@@ -54,8 +60,8 @@ const smtp = new SMTPServer({
 // wait some forty milliseconds for the one before to be acknowledged: a third of a second per conversation with saras.
 imap.server.on('connection', (socket: { setNoDelay(on: boolean): unknown }) => socket.setNoDelay(true));
 
-imap.listen(IMAP_PORT, HOST, () => console.log(`IMAP on ${HOST}:${IMAP_PORT}, ${CLIENTS.length + AUTOMATED.length} sample emails in the inbox`));
-smtp.listen(SMTP_PORT, HOST, () => console.log(`SMTP on ${HOST}:${SMTP_PORT}`));
+imap.listen(IMAP_PORT, HOST, () => say('server.listening', { protocol: 'imap', port: IMAP_PORT, messages: CLIENTS.length + AUTOMATED.length }));
+smtp.listen(SMTP_PORT, HOST, () => say('server.listening', { protocol: 'smtp', port: SMTP_PORT }));
 
 /** The one thing asked of the mailbox from outside saras: to be put back. Any other request is not found. */
 const PUT_BACK_PORT = Number(process.env.MAILBOX_PUT_BACK_PORT ?? 0);
@@ -63,9 +69,10 @@ if (PUT_BACK_PORT) {
   const control = createServer((request, response) => {
     const asked = request.method === 'POST' && request.url === '/put-back';
     if (asked) putBack();
+    say('mailbox.restored', { asked });
     response.writeHead(asked ? 204 : 404).end();
   });
-  control.listen(PUT_BACK_PORT, () => console.log(`Put back on request, on port ${PUT_BACK_PORT}`));
+  control.listen(PUT_BACK_PORT, () => say('server.listening', { protocol: 'control', port: PUT_BACK_PORT }));
 }
 
 for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => process.exit(0));

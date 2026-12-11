@@ -55,12 +55,12 @@ function written(level: 'debug' | 'info', what: () => void): Record<string, unkn
 
 test('a line is one JSON object: its time, its level, its message, what surrounds it, then what it is about', () => {
   const [line, ...others] = written('info', () => {
-    about({ req: 'r1' }, () => about({ mailbox: 7 }, () => log.warn('not signed in', { host: 'h', pass: 'p', level: 'forged', time: 'forged' })));
+    about({ req: 'r1' }, () => about({ mailbox: 7 }, () => log.warn('signin.failed', { host: 'h', pass: 'p', level: 'forged', time: 'forged' })));
     log.debug('too much for this level');
   });
   assert.deepEqual(others, []);
-  assert.deepEqual(Object.keys(line ?? {}), ['time', 'level', 'msg', 'req', 'mailbox', 'host', 'pass']);
-  assert.deepEqual({ ...line, time: null }, { time: null, level: 'warn', msg: 'not signed in', req: 'r1', mailbox: 7, host: 'h', pass: HIDDEN });
+  assert.deepEqual(Object.keys(line ?? {}), ['time', 'level', 'msg', 'category', 'req', 'mailbox', 'host', 'pass']);
+  assert.deepEqual({ ...line, time: null }, { time: null, level: 'warn', msg: 'signin.failed', category: 'signin', req: 'r1', mailbox: 7, host: 'h', pass: HIDDEN });
   assert.ok(!Number.isNaN(Date.parse(String(line?.time))));
 });
 
@@ -129,7 +129,7 @@ test('of an IMAP conversation: the same, and what the library tells of the conne
     imap.debug({ src: 's', msg: '* 1 FETCH (ENVELOPE ("Devis"))', cid: 'c1' });
     imap.warn({ msg: 'Partial FETCH response', err: new Error('no such folder Clients'), cid: 'c1' });
   });
-  assert.deepEqual(lines.map(({ time: _time, host: _host, port: _port, ...rest }) => rest), [
+  assert.deepEqual(lines.map(({ time: _time, host: _host, port: _port, category: _category, ...rest }) => rest), [
     { level: 'info', msg: 'imap: Established TLS session', conn: 'c1', authorized: true, version: 'TLSv1.3' },
     { level: 'debug', msg: 'imap: sent', line: `1 LOGIN "${HIDDEN}" "(* value hidden *)"` },
     { level: 'warn', msg: 'imap: failed', conn: 'c1', authenticationFailed: true, error: `Invalid credentials for ${HIDDEN}` },

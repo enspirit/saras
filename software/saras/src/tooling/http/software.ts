@@ -9,8 +9,8 @@ import { deliverReply } from '../../domain/replying/deliver-reply.ts';
 import { prepareProposals } from '../../domain/replying/prepare-proposals.ts';
 import { Refusal } from '../../domain/refusal.ts';
 import { runNow } from '../clock.ts';
-import { taskNamed } from '../tasks.ts';
-import type { TaskName } from '../tasks.ts';
+import { jobNamed } from '../jobs.ts';
+import type { JobName } from '../jobs.ts';
 import { done } from './route.ts';
 import type { Route } from './route.ts';
 
@@ -24,20 +24,20 @@ export const softwareOnly = (token: string): RequestHandler => (req, _res, next)
 };
 
 /** Each job the software may ask for, by the operation of the specification that asks for it. */
-const JOBS: { operation: string; task: TaskName }[] = [
-  { operation: 'ExpireSessions', task: 'expire-sessions' },
-  { operation: 'ErasePastRetention', task: 'erase-past-retention' },
-  { operation: 'FetchEveryMailbox', task: 'fetch-mailboxes' },
-  { operation: 'FetchWhatIsLeft', task: 'fetch-what-is-left' },
-  { operation: 'DeliverDueReplies', task: 'deliver-replies' },
+const JOBS: { operation: string; job: JobName }[] = [
+  { operation: 'ExpireSessions', job: 'expire-sessions' },
+  { operation: 'ErasePastRetention', job: 'erase-past-retention' },
+  { operation: 'FetchEveryMailbox', job: 'fetch-mailboxes' },
+  { operation: 'FetchWhatIsLeft', job: 'fetch-what-is-left' },
+  { operation: 'DeliverDueReplies', job: 'deliver-replies' },
 ];
 
 /** A job of the clock, run at once. */
-const job = ({ operation, task }: { operation: string; task: TaskName }): Route => ({
+const job = ({ operation, job }: { operation: string; job: JobName }): Route => ({
   operation,
   for: 'software',
   handle: async ({ world }, _req, res) => {
-    await runNow(world.db, taskNamed(world, task));
+    await runNow(world.db, jobNamed(world, job));
     done(res);
   },
 });

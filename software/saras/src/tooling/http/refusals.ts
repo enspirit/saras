@@ -44,6 +44,6 @@ export const tellRefusal: ErrorRequestHandler = (err: Thrown, req, res, next) =>
   if (res.headersSent) return next(err);
   const status = statusOf(err);
   // Only the error is logged, never request bodies: they contain mail content. The line carries the request's id.
-  if (!isKnown(err) && status >= 500) log.error('request failed', { method: req.method, error: err.message, stack: err.stack });
+  if (!isKnown(err) && status >= 500) log.error('api.failed', { method: req.method, error: err.message, stack: err.stack });
   res.status(status).json(bodyOf(err, status));
 };

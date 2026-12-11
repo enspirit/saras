@@ -3,7 +3,10 @@
 // Nothing calls `call` but `run`, here: a route, the clock and a test run an operation, they
 // do not call it. What several operations have in common stays a function, called by each
 // within its own run.
+import { randomUUID } from 'node:crypto';
 import { isAlreadyKept } from '../tooling/db.ts';
+import { span } from '../tooling/events.ts';
+import { current } from '../tooling/log.ts';
 import type { Db } from '../tooling/db.ts';
 import { Refusal } from './refusal.ts';
 import type { Transacted, Untransacted, World } from './world.ts';
@@ -49,7 +52,10 @@ type Runnable<Given extends unknown[], Result> = Operation<'before_call', Given,
 export function run<Given extends unknown[], Result>(world: Transactable, operation: Operation<'before_call', Given, Result>, ...given: Given): Promise<Result>;
 export function run<Given extends unknown[], Result>(world: World, operation: Runnable<Given, Result>, ...given: Given): Promise<Result>;
 export function run<Given extends unknown[], Result>(world: Transactable | World, operation: Runnable<Given, Result>, ...given: Given): Promise<Result> {
-  return performed(world, operation, ...given).catch(refusedWhenAlreadyKept);
+  // Who asked for it: a request of a member or of the software, a job of the clock, or the server itself.
+  const { req, job } = current();
+  const cause = req !== undefined ? 'request' : job !== undefined ? 'job' : 'internal';
+  return span('operation', { operation: operation.name, run: randomUUID(), cause }, () => performed(world, operation, ...given).catch(refusedWhenAlreadyKept));
 }
 
 function performed<Given extends unknown[], Result>(world: Transactable | World, operation: Runnable<Given, Result>, ...given: Given): Promise<Result> {

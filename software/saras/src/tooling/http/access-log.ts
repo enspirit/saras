@@ -29,19 +29,19 @@ function askedBy(req: Request): Fields {
   return { member: user?.id, organization: org?.id };
 }
 
-/** What is asked every few seconds by whatever watches the server (the image's health check, a probe), and answered. */
-const isProbe = (req: Request, status: number): boolean => req.path === '/api/public' && status < 400;
-
-/** The files of the interface and the probes are many and tell little: they are logged for whoever asks for everything. */
+/** An API answer is info, a failure of the server a warning; the files of the interface and the health check are many and tell little: debug. */
 function levelOf(req: Request, status: number): 'debug' | 'info' | 'warn' {
   if (status >= 500) return 'warn';
-  return isApi(req) && !isProbe(req, status) ? 'info' : 'debug';
+  return isApi(req) && req.path !== '/api/public' ? 'info' : 'debug';
 }
+
+/** The outcome of an answer, as the events name it: ok, refused for what the client asked, failed for what the server did. */
+const outcomeOf = (status: number): 'ok' | 'refused' | 'failed' => (status < 400 ? 'ok' : status < 500 ? 'refused' : 'failed');
 
 function ended(req: Request, res: Response, started: number): void {
   const what = { method: req.method, route: routeOf(req), ms: Date.now() - started, ...askedBy(req) };
-  if (res.writableFinished) log[levelOf(req, res.statusCode)]('request answered', { ...what, status: res.statusCode });
-  else log.warn('request left unanswered: whoever asked closed the connection', what);
+  if (res.writableFinished) log[levelOf(req, res.statusCode)]('api.ended', { ...what, status: res.statusCode, outcome: outcomeOf(res.statusCode) });
+  else log.warn('api.ended', { ...what, outcome: 'unanswered' });
 }
 
 export const accessLog: RequestHandler = (req, res, next) => {
@@ -51,7 +51,7 @@ export const accessLog: RequestHandler = (req, res, next) => {
   // An event is emitted outside of what the request runs in: the id is given again.
   res.once('close', () => about({ req: id }, () => ended(req, res, started)));
   about({ req: id }, () => {
-    log.debug('request received', { method: req.method, route: isApi(req) ? '/api/…' : req.path.slice(0, 200) });
+    log.trace('api.started', { method: req.method, route: isApi(req) ? '/api/…' : req.path.slice(0, 200) });
     next();
   });
 };
