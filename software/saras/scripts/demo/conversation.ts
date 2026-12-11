@@ -37,6 +37,9 @@ export interface Conversation {
   standing?: Standing;
   /** Written in French: what quotes an email says so in French. */
   french?: boolean;
+  /** The topic a member gave it, and its priority: each by the place of the value among the values of its attribute, from 1. */
+  topic?: number;
+  priority?: number;
   emails: Turn[];
 }
 

@@ -32,7 +32,7 @@ emb up                  # the development stack, a mocked world: saras on :7230,
 emb run test:postgres   # integration tests on the stack's PostgreSQL
 emb run test:operations # the operations' specification — on the development stack (emb up) or the stack under the suites (O=boards narrows it)
 emb run test:operations:local # the same suite without Docker: Node.js and a PostgreSQL server (PGUSER, PGPASSWORD…); only the database saras_suites is touched
-emb run demo            # the demo organisation and its mailbox
+emb run demo            # the demo organisation and its mailbox (S=demo-en, S=demo-fr: the demo in one language)
 ```
 
 In `software/saras`: `npm test`, `npm run test:unit`, `npm run typecheck`, one file with `node --test test/unit/<name>.test.ts`.
@@ -48,7 +48,7 @@ In `software/saras`: `npm test`, `npm run test:unit`, `npm run typecheck`, one f
 - **`kubectl` may point at a real cluster.** The chart is held by `helm lint` and `helm template`, which reach none. Never `helm install` or `kubectl apply` to see whether it works: ask.
 - **The mailbox and mailhost containers follow saras.** Recreating `saras` alone leaves `mailbox` and `mailhost` in the old network; `emb up` puts it right (`emb run demo`, the mailbox).
 - **A migration is applied when it is saved.** The development stack watches the sources: a file added to `software/saras/src/tooling/db/migrations/` and listed is applied to the development database at once, and not again once edited. Write it right first (`npm test`, or a stack of its own), and never edit one that was released: add another.
-- **A seed is flushed, not written.** Change the demo by changing `software/saras/scripts/demo/setup.ts`, then `emb run storage:demo.rebuild`, and review the diff; the Background of the operations suite by changing `tests/operations/backgrounds/base.ts`, then `emb run storage:test.rebuild`. A mailbox's access is sealed with the server's secret: the demo seed carries none, and a seed under `data/test/` carries one that only the secret of `env/test.env` opens.
+- **A seed is flushed, not written.** Change the organisation of a demo by changing `software/saras/scripts/demo/demos.ts`, then `emb run storage:demo.rebuild`, and review the diff; the Background of the operations suite by changing `tests/operations/backgrounds/base.ts`, then `emb run storage:test.rebuild`. A mailbox's access is sealed with the server's secret: the demo seed carries none, and a seed under `data/test/` carries one that only the secret of `env/test.env` opens.
 
 ## Rules of the code (`software/saras`)
 

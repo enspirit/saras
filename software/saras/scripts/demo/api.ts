@@ -1,8 +1,8 @@
-// The demo organisation, as its seed holds it (software/storage/data/demo): who signs in to
+// The organisation of a demo, as its seed holds it (software/storage/data/demo*): who signs in to
 // it, and how these scripts speak to a saras server as that person.
 
-/** Who signs in to the demo. */
-export const DEMO_ACCOUNT = { email: 'demo@saras.example', password: 'saras-demo-password', organization: 'Brightwater Consulting' };
+/** Who signs in to a demo: the same account whichever it is, since an installation holds one of them at a time. */
+export const DEMO_ACCOUNT = { email: 'demo@saras.example', password: 'saras-demo-password' };
 
 export type Call = <T = { id?: number; key?: string }>(method: string, path: string, body?: unknown) => Promise<T>;
 
@@ -22,7 +22,7 @@ export function caller(url: string): Call {
 export function serverGiven(script: string): string {
   const url = process.argv[2];
   if (!url) {
-    console.error(`usage: node scripts/${script} <url of a running saras server>`);
+    console.error(`usage: node scripts/${script} <url of a running saras server> [demo]`);
     process.exit(2);
   }
   return url.replace(/\/+$/, '');

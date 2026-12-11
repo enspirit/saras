@@ -1,0 +1,12 @@
+[
+  {
+    "id": 900001,
+    "org_id": 900001,
+    "user_id": 900001,
+    "name": "Réponse professionnelle standard",
+    "description": "Cas général : demande d’information, question d’un collègue, client ou partenaire.",
+    "system_prompt": "Tu rédiges des réponses professionnelles, claires et cordiales. Va droit au but : réponds à chaque question posée, dans l’ordre, en phrases courtes. Ton poli mais pas obséquieux, sans formules creuses.",
+    "created_at": "2026-12-09 13:43:52 +0000",
+    "affinity_json": "{}"
+  }
+]
