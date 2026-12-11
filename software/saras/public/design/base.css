@@ -27,10 +27,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* What opens under a button (a menu, a few colours) is a popover of the browser's own: in the
    top layer, above every panel and scrolling area. It sits under the button it is anchored to,
-   and goes above it, or to its other side, where there is no room. */
+   and goes above it, or to its other side, where there is no room. It is flush with the edge of the
+   button where it starts; with the edge where it ends when it is said to open from the end (popover.ts). */
 [popover] {
   position: fixed; inset: auto;
   margin: var(--space-1) 0;
   position-area: bottom span-right;
   position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
 }
+[popover][data-align="end"] { position-area: bottom span-left; }

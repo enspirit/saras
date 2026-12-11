@@ -10,6 +10,7 @@ import type { Tone } from '../atoms/value-chip.ts';
 import { cx, h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 import { popover } from '../popover.ts';
+import type { PopoverAlign } from '../popover.ts';
 
 /** One of the choices of a menu. */
 export interface MenuChoice {
@@ -78,11 +79,11 @@ export const Menu = (rows: Child, { label, role = 'menu', foot }: MenuOptions = 
 /** The same surface for what is read and not chosen: a few lines of text. */
 export const MenuNote = (lines: Child, label: string): HTMLDivElement => h('div', { class: 'menu menu--note', role: 'dialog', 'aria-label': label }, lines);
 
-/** Ties a button to the menu it opens under itself; the menu is anchored to what holds the button, which is returned. */
-export function opening<A extends HTMLElement>(anchor: A, button: HTMLButtonElement, make: (close: () => void) => HTMLElement): A {
+/** Ties a button to the menu it opens under itself; the menu is anchored to what holds the button, which is returned. `end`, the menu is flush with the end of the button. */
+export function opening<A extends HTMLElement>(anchor: A, button: HTMLButtonElement, make: (close: () => void) => HTMLElement, align: PopoverAlign = 'start'): A {
   if (!button.hasAttribute('aria-haspopup')) button.setAttribute('aria-haspopup', 'menu');
   button.setAttribute('aria-expanded', 'false');
-  button.addEventListener('click', popover(anchor, button, make));
+  button.addEventListener('click', popover(anchor, button, make, align));
   return anchor;
 }
 
@@ -103,8 +104,17 @@ export function GroupedMenu(label: string, groups: { title: string; choices: Men
   return opening(MenuAnchor(button), button, (close) => Menu(groups.map((group) => [MenuGroup(group.title), group.choices.map((choice) => MenuItem(closing(choice, close)))])));
 }
 
-/** A glyph that opens a short menu of things done, e.g. what a column of a kanban offers. Its label is its name and its tooltip; a choice made closes it. */
-export function ActionsMenu(label: string, choices: MenuChoice[], { variant = 'ghost', size = 'small', icon = 'ellipsis' }: GroupedMenuOptions = {}): HTMLSpanElement {
+export interface ActionsMenuOptions extends GroupedMenuOptions {
+  /** The edge of its button the menu is flush with: the end, as the button is most often the last thing of a head; the start for one that begins a line. */
+  align?: PopoverAlign;
+}
+
+/**
+ * The menu of what is done to the thing it sits on: a column of a kanban, a card, a line. A glyph, three dots unless another is said, whose
+ * label is its name and its tooltip; it opens a short list of actions, each with its glyph, and an action taken closes it.
+ */
+export function ActionsMenu(label: string, choices: MenuChoice[], { variant = 'ghost', size = 'small', icon = 'ellipsis', align = 'end' }: ActionsMenuOptions = {}): HTMLSpanElement {
   const button = Button(label, { variant, size, icon, iconOnly: true });
-  return opening(MenuAnchor(button), button, (close) => Menu(choices.map((choice) => MenuItem({ ...choice, onPick: () => (close(), choice.onPick()) })), { label }));
+  const rows = (close: () => void): HTMLElement[] => choices.map((choice) => MenuItem({ ...choice, onPick: () => (close(), choice.onPick()) }));
+  return opening(MenuAnchor(button), button, (close) => Menu(rows(close), { label }), align);
 }
