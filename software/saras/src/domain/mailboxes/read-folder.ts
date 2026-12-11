@@ -3,7 +3,8 @@
 // held before (decision 0061). Each way is the same two steps, whatever the kind of mailbox: the
 // mailbox lists identifiers, saras asks its database once which it keeps, and the mailbox hands
 // over the others in one go. No call and no statement per email.
-import { log } from '../../tooling/log.ts';
+import { about, log } from '../../tooling/log.ts';
+import { folderPseudonym } from '../../tooling/pseudonym.ts';
 import { HostSaysWait } from '../../tooling/mail/wait.ts';
 import { NOTHING_ANSWERED, answeredToo, nothingAnswered } from '../emails/computations/threads.ts';
 import type { Answered } from '../emails/computations/threads.ts';
@@ -155,7 +156,7 @@ async function backward(f: Fetching, folder: string, window: Window, as: As, r: 
 async function answeredIn(f: Fetching, folder: string, as: As, window: Window, r: Reading & { known: FolderKnown }): Promise<void> {
   if (!as.answered || nothingAnswered(as.answered) || r.known.behind !== null) return;
   const ids = await f.reader.listAnswered(folder, as.answered, window).catch((e: unknown) => (e instanceof HostSaysWait ? Promise.reject(e) : null));
-  if (!ids) log.warn('what was sent could not be asked for by what it answers', { kind: f.account.kind });
+  if (!ids) log.warn('sent.unanswerable', { kind: f.account.kind });
   const step = ids ? await stepOf(f, folder, true, { ids, end: null, more: 0 }) : { ...NOTHING, all: false };
   r.step = { ...sum(r.step, step), all: r.step.all };
   // What could not be asked for, or read, in this fetch is not asked for again: the folder is read from its top instead, which finds it.
@@ -177,16 +178,17 @@ async function bothWays(f: Fetching, folder: string, as: As, window: Window, r: 
 /** What is known of the folder is kept; and said, by number, when it is not, the mailbox having changed while it was read. */
 async function keep(f: Fetching, folder: string, as: As, known: FolderKnown): Promise<void> {
   const kept = await f.db.transaction((tx) => keepKnown(tx, f.account, folder, known));
-  if (!kept) log.info('what was read of a folder is not kept, its mailbox having changed meanwhile', { sent: as.sent });
+  if (!kept) log.info('folder.discarded', { sent: as.sent });
 }
 
 /** What the mark did not see: said as a number, by kind of mailbox, each time a folder was read again from its top (decision 0061). */
-const told = (f: Fetching, as: As, r: Reading): void => {
-  if (r.restarted) log.info('folder read again from its top', { kind: f.account.kind, sent: as.sent, found: r.found });
-};
+const told = (f: Fetching, as: As, r: Reading): void => { if (r.restarted) log.info('folder.restarted', { kind: f.account.kind, sent: as.sent, found: r.found }); };
 
-/** Reads a folder. Whatever a host refuses in the middle, what was read before is kept and counted, and the mark and the cursor stand where the reading went. */
-export async function readFolder(f: Fetching, folder: string, as: As, was: FolderKnown | undefined): Promise<FolderRead> {
+/** Reads a folder, its lines named by its pseudonym (decision 0062). A host's refusal in the middle keeps what was read before it, and the mark and cursor stand where the reading went. */
+export const readFolder = (f: Fetching, folder: string, as: As, was: FolderKnown | undefined): Promise<FolderRead> =>
+  about({ folder: folderPseudonym(f.account.id, folder) }, () => readTheFolder(f, folder, as, was));
+
+async function readTheFolder(f: Fetching, folder: string, as: As, was: FolderKnown | undefined): Promise<FolderRead> {
   const window: Window = { since: f.since, unreadOnly: everyFetch(f, as), sent: as.sent };
   const r: Reading = { known: was, step: NOTHING, restarted: false, found: 0, over: false };
   const refused: unknown = await bothWays(f, folder, as, window, r).then(() => undefined, (e: unknown) => e ?? new Error('unknown'));

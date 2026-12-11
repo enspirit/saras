@@ -75,7 +75,11 @@ const otherHosts = (env: Env) => ({
 function logging(env: Env) {
   const logLevel = env.LOG_LEVEL || 'info';
   if (!isLevel(logLevel)) throw new Error(`LOG_LEVEL is ${logLevel}: a level is one of ${LEVELS.join(', ')}`);
-  return { logLevel };
+  // Identifiers as names, for development only (tooling/names.ts): LOG_NAMES=true, or false, the default.
+  if (env.LOG_NAMES !== undefined && env.LOG_NAMES !== 'true' && env.LOG_NAMES !== 'false') throw new Error(`LOG_NAMES is ${env.LOG_NAMES}: it is true or false`);
+  // Which categories of event are written, as LOG_EVENTS=operation,state (none: all of them).
+  const logEvents = (env.LOG_EVENTS ?? '').split(',').map((name) => name.trim()).filter(Boolean);
+  return { logLevel, logNames: env.LOG_NAMES === 'true', logEvents };
 }
 
 const ROLES = ['migrate', 'web', 'clock'];

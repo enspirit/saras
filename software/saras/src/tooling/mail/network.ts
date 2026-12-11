@@ -25,7 +25,7 @@ const resolver = (): Resolver => new Resolver({ timeout: TIMEOUT_MS, tries: 1 })
 
 /** No answer is no record; why there was none is for whoever asks the log for everything. */
 const none = (record: string, name: string) => (e: unknown): never[] => {
-  log.debug('dns: no record', { record, name, code: (e as { code?: unknown } | null)?.code });
+  log.trace('dns: no record', { record, name, code: (e as { code?: unknown } | null)?.code });
   return [];
 };
 
@@ -51,7 +51,7 @@ const answers = (kind: 'imap' | 'smtp', endpoint: Endpoint): Promise<boolean> =>
     const socket = opened(endpoint);
     const done = (answer: boolean, how: unknown): void => {
       socket.destroy();
-      log.debug('mail host lookup: a usual server was asked', { kind, ...endpoint, answer, how });
+      log.trace('mail host lookup: a usual server was asked', { kind, ...endpoint, answer, how });
       resolve(answer);
     };
     socket.setTimeout(TIMEOUT_MS, () => done(false, 'no answer in time'));

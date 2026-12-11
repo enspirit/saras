@@ -32,7 +32,7 @@ async function during(what: () => Promise<unknown>): Promise<Line[]> {
 }
 
 before(async () => {
-  startLogging('debug', (line) => written.push(line));
+  startLogging('trace', (line) => written.push(line));
   stack = await startStack();
   assert.equal((await signUp(me, 'bob@corp.example')).status, 201);
 });
@@ -48,7 +48,7 @@ test('a mailbox that does not let us in: the request, the server asked and its a
   assert.deepEqual(refused.resolves, ['127.0.0.1']);
   assert.equal(typeof refused.ms, 'number');
   assert.ok(refused.error, 'with what the server answered');
-  const answered = logged.find((line) => line.msg === 'request answered');
+  const answered = logged.find((line) => line.msg === 'api.ended');
   assert.deepEqual({ method: answered?.method, route: answered?.route, status: answered?.status }, { method: 'POST', route: '/api/mailboxes/imap', status: 400 });
   assert.ok(answered?.req);
   assert.equal(refused.req, answered.req);
@@ -64,8 +64,8 @@ test('a mailbox connected, fetched and replied from: each server signed in at, e
     assert.equal(stack.outbox.length, 1);
     return id;
   });
-  for (const kind of ['imap', 'smtp']) assert.ok(logged.some((line) => line.msg === `${kind}: signed in` && line.level === 'info' && typeof line.ms === 'number'), kind);
-  const fetched = logged.find((line) => line.msg === 'mailbox fetched');
+  for (const kind of ['imap', 'smtp']) assert.ok(logged.some((line) => line.msg === `${kind}: signed in` && line.level === 'trace' && typeof line.ms === 'number'), kind);
+  const fetched = logged.find((line) => line.msg === 'mailbox.brought');
   assert.equal(fetched?.fetched, 4);
   assert.equal(typeof fetched?.mailbox, 'number');
   assert.ok(logged.some((line) => line.msg === 'smtp: sent' && /^EHLO /.test(String(line.line))), 'the SMTP handshake is logged');
@@ -77,7 +77,7 @@ test('every line is one JSON object, with its time, its level and its message fi
     assert.deepEqual(Object.keys(JSON.parse(line)).slice(0, 3), ['time', 'level', 'msg'], line);
     assert.doesNotMatch(line, /\n/);
   }
-  assert.ok(lines().every((line) => ['debug', 'info', 'warn', 'error'].includes(line.level) && !Number.isNaN(Date.parse(line.time))));
+  assert.ok(lines().every((line) => ['trace', 'debug', 'info', 'warn', 'error'].includes(line.level) && !Number.isNaN(Date.parse(line.time))));
 });
 
 // Everything that was typed, sent or received above, and that a log is no place for.
@@ -106,7 +106,8 @@ test('the id a gateway gave a request is the one its lines carry, and the answer
   const res = await fetch(`${stack.url}/api/public`, { headers: { 'x-request-id': 'gateway-1234' } });
   assert.equal(res.headers.get('x-request-id'), 'gateway-1234');
   await res.arrayBuffer();
-  assert.ok(lines().some((line) => line.msg === 'request answered' && line.req === 'gateway-1234' && line.route === '/api/public'));
+  // The health check is trace: its lines carry the gateway's id, and are written at trace only.
+  assert.ok(lines().some((line) => line.msg === 'api.ended' && line.req === 'gateway-1234' && line.route === '/api/public' && line.level === 'trace'));
   const forged = await fetch(`${stack.url}/api/public`, { headers: { 'x-request-id': 'x'.repeat(200) } });
   assert.match(forged.headers.get('x-request-id') ?? '', /^[0-9a-f-]{36}$/);
 });
@@ -127,8 +128,8 @@ test('a request whose caller gave up, as a gateway does on a server that answers
   const held: Socket[] = [];
   const mute = createServer((socket) => held.push(socket));
   await askedThenLeft(await listen(mute));
-  await until(() => saying(/^request left unanswered/).length > 0);
-  const [left] = saying(/^request left unanswered/);
+  await until(() => saying('api.ended').some((line) => line.outcome === 'unanswered'));
+  const [left] = saying('api.ended').filter((line) => line.outcome === 'unanswered');
   assert.deepEqual({ level: left?.level, req: left?.req, route: left?.route }, { level: 'warn', req: 'gave-up', route: '/api/mailboxes/imap' });
   // The mail server goes away: what the server was doing ends, and says so under the same id.
   for (const socket of held) socket.destroy();
