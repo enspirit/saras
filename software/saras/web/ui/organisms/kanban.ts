@@ -93,16 +93,32 @@ export async function panelClosed(kanban: HTMLElement): Promise<void> {
   panel?.remove();
 }
 
+/** The head of a kanban, whose filters go under the title when its line cannot hold them, and come back beside it when it can: they are never cut in two. */
+function Head({ title, count, meta, action, filters }: KanbanViewOptions): HTMLDivElement {
+  const beside = filters ? h('div', { class: 'kanban__filters' }, filters) : null;
+  const head = h('div', { class: 'kanban__head' },
+    Heading(2, title),
+    count != null && count !== '' && h('span', { class: 'kanban__count' }, count),
+    beside,
+    meta && h('span', { class: 'kanban__meta' }, meta),
+    h('div', { class: 'kanban__action' }, action),
+  );
+  let width = -1;
+  const fitted = (): void => {
+    if (!beside || head.clientWidth === width) return;
+    width = head.clientWidth;
+    head.classList.remove('kanban__head--stacked');
+    head.classList.toggle('kanban__head--stacked', beside.scrollWidth > beside.clientWidth);
+  };
+  if (beside) new ResizeObserver(fitted).observe(head);
+  return head;
+}
+
 /** A board seen as a kanban: its emails as cards, in the columns of the mail process. */
-export function KanbanView({ title, count, meta, action, filters, columns, detail, onClose, closeLabel }: KanbanViewOptions): HTMLDivElement {
+export function KanbanView(options: KanbanViewOptions): HTMLDivElement {
+  const { columns, detail, onClose, closeLabel } = options;
   return h('div', { class: 'kanban' },
-    h('div', { class: 'kanban__head' },
-      Heading(2, title),
-      count != null && count !== '' && h('span', { class: 'kanban__count' }, count),
-      filters && h('div', { class: 'kanban__filters' }, filters),
-      meta && h('span', { class: 'kanban__meta' }, meta),
-      h('div', { class: 'kanban__action' }, action),
-    ),
+    Head(options),
     h('div', { class: 'kanban__columns' }, columns),
     detail && onClose ? panelOver(detail, onClose, closeLabel) : null,
   );
