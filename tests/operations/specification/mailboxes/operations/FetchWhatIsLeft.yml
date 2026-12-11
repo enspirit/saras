@@ -1,0 +1,58 @@
+name: FetchWhatIsLeft
+agent: Software
+entry: POST /api/software/fetch-what-is-left
+description: >-
+  The software fetches again every mailbox of which emails are left to come:
+  one that was connected, or read from its top again, or that received more
+  at once than a fetch brings in. Such a mailbox keeps the time from which its
+  host may be asked again, and it is fetched once that time has passed. Each
+  as FetchMailbox does, fifty emails more, until the days chosen for the
+  mailbox are all brought (decision 0061). Nobody waits for it. The server does it at each look of its
+  clock; the software asks for it too, and the stack under the suites leaves
+  the clock off. Either way a mailbox whose host is not to be asked yet waits:
+  a minute after a fetch that left emails to come, and until the time its host
+  said when it said stop.
+output: Done
+
+# Emails arrive. What each mailbox, each box and each board counts of the emails changes with
+# them. Where an organisation writes proposals at fetch, the fetch triggers PrepareProposals,
+# within the call: what that one changes moves too.
+DomPre:
+  - ( ) emails are left to come of a mailbox, and the time kept with it has passed
+DomPost:
+  - (x) the emails left to come are kept, as many as a fetch brings in, and none is lost: >-
+      count(seenBy.admin.emails) >= count(old.seenBy.admin.emails)
+ReqPre:
+  - ( ) the requester is the software, by its token
+ReqPost:
+  - (x) an email already kept is left as it is: >-
+      all(old.seenBy.admin.emails, e ~> find(seenBy.admin.emails, f ~> f.id == e.id).status == e.status)
+  - (+) a mailbox of which nothing was left to come is not fetched - nothing of its folders changes: >-
+      all(old.db.folder_marks, was ~> old.db.mailbox(was.account_id).fetch_after != null
+        || db.folder_mark(was.account_id, was.folder) == was)
+  - ( ) a mailbox whose host is not to be asked yet is not fetched, and waits for a later look
+  - ( ) one fetch at a time per mailbox, whoever asks meanwhile shares the one under way
+
+ReqTrig:
+  - on the server's clock, at each of its looks, when emails are left to come of a mailbox whose host may be asked
+  - when the software asks
+
+examples:
+  - when: the software asks for it, and nothing is left to come of any mailbox
+    given: test/base, as software
+    then: 200
+    and:
+      - nothing is brought in: seenBy.admin.emails == old.seenBy.admin.emails
+      - (+) nothing kept of an email changes, for anybody, nor what is known of a folder: >-
+          db.emails == old.db.emails && db.folder_marks == old.db.folder_marks
+
+counterexamples:
+  - when: nobody signs in, and no token is sent
+    for: the requester is the software, by its token
+    given: test/base, as visitor
+    then: 401 auth.softwareOnly
+
+  - when: a member asks, with the session of a browser and no token
+    for: the requester is the software, by its token
+    given: test/base, as member
+    then: 401 auth.softwareOnly

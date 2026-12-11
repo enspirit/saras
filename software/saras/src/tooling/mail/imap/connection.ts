@@ -83,3 +83,6 @@ export const withFolder = <T>(cfg: ImapCredentials, folder: string, fn: (client:
       lock.release();
     }
   });
+
+/** The UID the folder selected gives next: every message it holds is under it. */
+export const nextUidOf = (client: ImapFlow): number | undefined => (client.mailbox ? client.mailbox.uidNext : undefined);

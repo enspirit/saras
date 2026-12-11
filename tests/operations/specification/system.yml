@@ -35,6 +35,7 @@ description: |
     [erases what is past retention](#op-ErasePastRetention),
     [fetches every watched mailbox](#op-FetchEveryMailbox),
     [fetches a mailbox that is left to be fetched](#op-FetchMailbox),
+    [fetches again the mailboxes of which something is left behind](#op-FetchWhatIsLeft),
     [hands over a reply whose time is up](#op-DeliverReply), and
     [every reply that is due](#op-DeliverDueReplies): an operation that leaves
     work to be done says so in the state it leaves, and that state is what triggers the software.

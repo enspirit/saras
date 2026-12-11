@@ -30,12 +30,20 @@ import { aBoardSaysHowItIsShown } from './migrations/0022-a-board-says-how-it-is
 import { aProposalCanBeSetAside } from './migrations/0023-a-proposal-can-be-set-aside.ts';
 import { aReplyHasBlindCopies } from './migrations/0024-a-reply-has-blind-copies.ts';
 import { aReplyLeavesAfterAMoment } from './migrations/0025-a-reply-leaves-after-a-moment.ts';
+import { aFolderHasAMark } from './migrations/0026-a-folder-has-a-mark.ts';
+import { anEmailIsFoundByItsMessageId } from './migrations/0027-an-email-is-found-by-its-message-id.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
   id: string;
   /** SQL statements, separated by semicolons, run one by one. A body quoted `$$ … $$` keeps its own semicolons. */
   sql: string;
+  /**
+   * For what cannot run in a transaction (CREATE INDEX CONCURRENTLY): its statements run one by
+   * one, each committed, under a hold of its own across the servers, and it is written down last.
+   * It must be safe to run again after a failure.
+   */
+  outsideTransaction?: boolean;
 }
 
 export const MIGRATIONS: Migration[] = [
@@ -64,4 +72,6 @@ export const MIGRATIONS: Migration[] = [
   aProposalCanBeSetAside,
   aReplyHasBlindCopies,
   aReplyLeavesAfterAMoment,
+  aFolderHasAMark,
+  anEmailIsFoundByItsMessageId,
 ];

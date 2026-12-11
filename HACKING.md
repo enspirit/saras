@@ -112,6 +112,19 @@ Several servers on one database: `ROLES` says what a process takes on (`migrate`
 
 Green means `emb run lint` clean and `emb run test` passing; and, for what touches the stack, the suites that need it. GitHub Actions runs it without any secret (`.github/workflows/test.yml`): on a pull request, lint, the tests and the operations on [a stack of processes](world/local/); on `main` and on a version tag, the operations again on the stack of containers, which builds the image that ships, and the demo on a development stack. A pull request gets those two too when it changes what makes the containers (a Dockerfile, a compose file, an Embfile, an env file, the workflow); a branch gets it when asked from the Actions page, for a seed dbagent might install differently, say. Once all of it is green on `main` or on a version tag, the demo included, a last job publishes the image with `emb run publish`: the only one that reads a secret, the Docker Hub login ([decision 0006](doc/decisions/0006-the-image-is-published-on-docker-hub.md)).
 
+### A mail host, held to what a fetch assumes of it
+
+No stack talks to Google or Microsoft: that their lists filter and order as documented, that a batch is counted as its calls, and that a mark four hours wide sees everything that enters a folder, are assumptions ([decision 0061](doc/decisions/0061-a-folder-is-read-two-ways.md)). Until they were held for a host, its folders are read again from their top every hour (`proven: false` in its reader, `software/saras/src/tooling/mail/<host>/reader.ts`). To hold them, on the QA stack, with a real mailbox of that host, and `LOG_LEVEL=info`:
+
+1. **Connected thirty days back**, a mailbox that holds more than a hundred emails of those days: the fifty most recent are shown at once, the rest within minutes, fifty a minute, and the count of the mailbox ends at what the host shows.
+2. **An arrival**: an email sent to it is brought by the next fetch, once.
+3. **A member writes first** from a mail client, and is answered: the answer arrives, and what the member wrote joins its thread at that fetch. A log line `what was sent could not be asked for by what it answers` says that the host did not answer the question, and that the folder was read from its top instead.
+4. **An email moved late into the watched folder**, received days ago: it is brought within the hour, and at once when a member presses Fetch.
+5. **An email marked unread again**, in a mailbox that fetches only what is unread: brought by the next fetch.
+6. **A burst**: more than fifty emails at once, by a rule or a move. They come oldest first, fifty a minute, none twice.
+
+Then read the log for a week: every `folder read again from its top` says how many emails the mark had not brought (`found`), by kind of mailbox and nothing of a mail. Zero, but for what steps 4 and 5 put there, is what proves the host; so does no `mailbox fetched` with the problem `sync.hostAsksToWait`. Then its reader says `proven: true`, and the record says which host was held.
+
 ## Environment
 
 | File | Holds | Read by |

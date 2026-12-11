@@ -28,6 +28,7 @@ const JOBS: { operation: string; task: TaskName }[] = [
   { operation: 'ExpireSessions', task: 'expire-sessions' },
   { operation: 'ErasePastRetention', task: 'erase-past-retention' },
   { operation: 'FetchEveryMailbox', task: 'fetch-mailboxes' },
+  { operation: 'FetchWhatIsLeft', task: 'fetch-what-is-left' },
   { operation: 'DeliverDueReplies', task: 'deliver-replies' },
 ];
 

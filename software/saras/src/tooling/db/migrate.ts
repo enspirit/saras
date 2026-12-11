@@ -40,8 +40,8 @@ const run = (tx: Db, migration: Migration, statement: string): Promise<number> =
     throw new Error(`migration ${migration.id} failed at "${statement.slice(0, 80)}": ${errorMessage(e)}`, { cause: e });
   });
 
-/** Applies a migration unless it already was, and says whether it was applied here. */
-const apply = (db: Db, migration: Migration): Promise<boolean> =>
+/** Applies a migration in a transaction, unless it already was; and says whether it was applied here. */
+const applyInTransaction = (db: Db, migration: Migration): Promise<boolean> =>
   db.transaction(async (tx) => {
     await tx.query(LOCK);
     await tx.run(LEDGER);
@@ -50,6 +50,26 @@ const apply = (db: Db, migration: Migration): Promise<boolean> =>
     await tx.run('INSERT INTO schema_migrations (id) VALUES ($1)', [migration.id]);
     return true;
   });
+
+/**
+ * The same for a migration that cannot run in a transaction: held across the servers by its own key, each statement committed as
+ * it runs. The ledger exists already: the migrations before it ran in their transactions, under the lock.
+ */
+const applyOutsideTransaction = async (db: Db, migration: Migration): Promise<boolean> => {
+  const release = await db.hold(`saras.migration.${migration.id}`);
+  try {
+    if (await db.one('SELECT 1 FROM schema_migrations WHERE id = $1', [migration.id])) return false;
+    for (const statement of statementsOf(migration.sql)) await run(db, migration, statement);
+    await db.run('INSERT INTO schema_migrations (id) VALUES ($1)', [migration.id]);
+    return true;
+  } finally {
+    await release();
+  }
+};
+
+/** Applies a migration unless it already was, and says whether it was applied here. */
+const apply = (db: Db, migration: Migration): Promise<boolean> =>
+  migration.outsideTransaction ? applyOutsideTransaction(db, migration) : applyInTransaction(db, migration);
 
 /** Applies what is pending, in order, and returns what was applied here. A database that is up to date is only read. */
 export async function migrate(db: Db, migrations: Migration[] = MIGRATIONS): Promise<string[]> {

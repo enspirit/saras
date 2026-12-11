@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { threadKeyOf } from '../../src/domain/emails/computations/threads.ts';
-import { keepFetched } from '../../src/domain/emails/state/emails.ts';
+import { keepArrived } from '../../src/domain/emails/state/fetched.ts';
 import type { Db } from '../../src/tooling/db.ts';
 import { migrate } from '../../src/tooling/db/migrate.ts';
 import { MIGRATIONS } from '../../src/tooling/db/migrations.ts';
@@ -122,7 +122,7 @@ test('a reply that names only the email it answers, by In-Reply-To, is in its th
     const root = fetched('INBOX:1', '<r@x>', '');
     const reply = fetched('INBOX:2', '<c@x>', '<r@x>');
     const replyToReply = fetched('INBOX:3', '<d@x>', '<c@x>');
-    for (const email of [root, reply, replyToReply]) await keepFetched(db, mailbox, 'INBOX', email);
+    await keepArrived(db, mailbox, 'INBOX', [root, reply, replyToReply]);
     const threads = await db.query<{ thread_ref: number }>(`SELECT thread_ref FROM emails ORDER BY provider_id`);
     assert.equal(threads.length, 3);
     assert.equal(new Set(threads.map((row) => row.thread_ref)).size, 1, 'the root, its reply and the reply to the reply are one thread');
