@@ -39,7 +39,7 @@ export function addressing(reply: ReplyInProgress): Addressing {
   const options = [{ value: 'one', label: t('reading.reply') }, { value: 'all', label: t('reading.replyAll') }];
   const follow = (): void => choice.press(addressedTo(othersOf(reply), namedIn(reply)));
   const choose = (to: string): void => (address(reply, to === 'all'), lines.settle(), follow(), reply.changed());
-  const choice = SegmentedChoice(options, { label: t('composer.addressed'), onChoose: choose });
+  const choice = SegmentedChoice(options, { label: t('composer.addressed'), small: true, onChoose: choose });
   for (const field of [reply.to, reply.cc]) field.onChange(follow);
   follow();
   return { lines: lines.element, choice: choice.element };

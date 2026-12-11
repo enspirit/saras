@@ -24,8 +24,8 @@ import { ValueList } from '../ui/molecules/attribute-bar.ts';
 import { FilterBar } from '../ui/molecules/filter-bar.ts';
 import type { FilterEntry } from '../ui/molecules/filter-bar.ts';
 import { Segmented } from '../ui/molecules/segmented.ts';
-import { GroupedMenu } from '../ui/molecules/selection-bar.ts';
-import type { MenuChoice } from '../ui/molecules/selection-bar.ts';
+import { GroupedMenu } from '../ui/molecules/menu.ts';
+import type { MenuChoice } from '../ui/molecules/menu.ts';
 
 /** A change of the filter: what it becomes. */
 type Change = (to: (filter: BoardFilter) => BoardFilter) => void;
@@ -93,8 +93,8 @@ const groupOf = <V>(one: Filtered<V>, change: Change): { title: string; choices:
 
 /** Once something is filtered: the way back to everything, when several things are; and the way to keep it as a board, which then asks for its name. */
 const kept = (filter: BoardFilter, set: number, show: (filter: BoardFilter) => void): Child => isFiltered(filter) && [
-  set > 1 && Button(t('boards.filterClearAll'), { variant: 'ghost', size: 'small', onClick: () => show({}) }),
-  Button(t('boards.keep'), { size: 'small', title: t('boards.keepHint'), onClick: () => goTo(`#/boards/new?${new URLSearchParams(filterQuery(filter))}`) }),
+  set > 1 && Button(t('boards.filterClearAll'), { variant: 'ghost', onClick: () => show({}) }),
+  Button(t('boards.keep'), { title: t('boards.keepHint'), onClick: () => goTo(`#/boards/new?${new URLSearchParams(filterQuery(filter))}`) }),
 ];
 
 /** One thing the process can be filtered on, ready for the line: whether it is set, its entry when it is, and what it still offers. */
@@ -136,6 +136,6 @@ export function processFilters({ definition: { origin, filter } }: BoardOnScreen
   const shown = things.filter((one) => one.set);
   const set = shown.length + (wide && filter.lastWord ? 1 : 0);
   const others = things.filter((one) => !shown.includes(one)).map((one) => one.group);
-  const add = others.length > 0 && GroupedMenu(t(wide ? 'boards.filterMore' : 'boards.filter'), others, { variant: 'ghost' });
+  const add = others.length > 0 && GroupedMenu(t(wide ? 'boards.filterMore' : 'boards.filter'), others, { variant: 'ghost', size: 'medium' });
   return FilterBar({ label: t('boards.filters'), first: wide && lastWordSwitch(filter, change), entries: shown.map((one) => one.entry), add, actions: kept(filter, set, show) });
 }

@@ -1,9 +1,10 @@
-import { toneClass } from '../atoms/value-chip.ts';
+import { Button, ClearButton } from '../atoms/button.ts';
 import type { Tone } from '../atoms/value-chip.ts';
-import { cx, h } from '../dom.ts';
+import { h } from '../dom.ts';
 import type { Child } from '../dom.ts';
-import { popover } from '../popover.ts';
-import { ClearButton } from './attribute-bar.ts';
+import { Joined } from './joined.ts';
+import { Menu, MenuItem, MenuNote, opening } from './menu.ts';
+import type { MenuChoice } from './menu.ts';
 
 /** One value a filter can be given: pressed when it has it. Pressing it gives it or takes it back. */
 export interface FilterChoice {
@@ -34,17 +35,12 @@ export interface FilterSaid {
   value: Child;
 }
 
-const ChoiceRow = ({ label, chosen, tone, removeLabel, onToggle }: FilterChoice): HTMLDivElement =>
-  h('div', { class: cx('value-menu__row', chosen && 'value-menu__row--chosen', chosen && toneClass(tone)) },
-    h('button', { class: 'value-menu__choice', type: 'button', 'aria-pressed': String(chosen), onclick: onToggle }, label),
-    chosen && ClearButton(removeLabel, onToggle));
+const choiceOf = ({ label, chosen, tone, removeLabel, onToggle }: FilterChoice): MenuChoice => ({ label, current: chosen, tone, clearLabel: removeLabel, onClear: onToggle, onPick: onToggle });
 
-/** One filter: its button, as an attribute of an email is one in its bar, then the cross that takes it away, as one thing. */
+/** One filter: a button, its name then the values chosen, and the cross that takes it away, joined as one control. Its menu holds the values to choose from. */
 function Filter({ name, value, choices, clearLabel, onClear }: FilterEntry): HTMLSpanElement {
-  const button = h('button', { class: 'attribute-prop__button', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, h('span', { class: 'attribute-prop__name' }, name), value);
-  const wrap = h('span', { class: 'attribute-prop filter-bar__filter' }, button, ClearButton(clearLabel, onClear));
-  button.addEventListener('click', popover(wrap, button, () => h('div', { class: 'value-menu', role: 'dialog', 'aria-label': name }, h('div', { class: 'value-menu__choices' }, choices.map(ChoiceRow)))));
-  return wrap;
+  const button = Button(name, { variant: 'ghost', flush: true, trailing: value, opens: 'dialog' });
+  return opening(Joined([button, ClearButton(clearLabel, onClear, { flush: true })]), button, () => Menu(choices.map(choiceOf).map(MenuItem), { label: name, role: 'dialog' }));
 }
 
 export interface FilterBarOptions {
@@ -64,7 +60,7 @@ export const FilterBar = ({ label, first, entries, add, actions }: FilterBarOpti
   h('div', { class: 'filter-bar', role: 'toolbar', 'aria-label': label }, first, entries.map(Filter), add, h('span', { class: 'filter-bar__actions' }, actions));
 
 const Said = ({ name, verb, value }: FilterSaid): HTMLSpanElement =>
-  h('span', { class: 'filter-bar__said' }, h('span', { class: 'attribute-prop__name' }, name), verb && h('span', { class: 'filter-bar__verb' }, verb), value);
+  h('span', { class: 'filter-bar__said' }, h('span', { class: 'filter-bar__name' }, name), verb && h('span', { class: 'filter-bar__verb' }, verb), value);
 
 /**
  * The conditions that apply, as a reminder: on one line whatever their number, those that do not fit fading at its end; pressed, it
@@ -74,7 +70,6 @@ export function FilterSummary({ label, said }: { label: string; said: FilterSaid
   const line = h('button', { class: 'filter-bar__line', type: 'button', title: label, 'aria-label': label, 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, said.map(Said));
   // A value is one node, and stays on the line: what opens shows copies of them.
   const all = (): Node[] => [...line.children].map((one) => one.cloneNode(true));
-  const wrap = h('span', { class: 'filter-bar__summary' }, line);
-  line.addEventListener('click', popover(wrap, line, () => h('div', { class: 'filter-bar__all', role: 'dialog', 'aria-label': label }, all())));
+  const wrap = opening(h('span', { class: 'filter-bar__summary' }, line), line, () => MenuNote(all(), label));
   return h('div', { class: 'filter-bar filter-bar--said' }, wrap);
 }
