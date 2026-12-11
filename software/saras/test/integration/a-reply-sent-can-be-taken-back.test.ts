@@ -133,9 +133,11 @@ test('with no delay asked of it, the server that took the reply hands it over by
     const [email] = (await me('GET', '/emails?box=sort')).body.emails;
     await sayToReply(me, email.id);
     assert.equal((await me('POST', `/emails/${email.id}/send`, REPLY)).status, 200);
-    for (let waited = 0; waited < 50 && !quick.outbox.length; waited++) await new Promise((resolve) => setTimeout(resolve, 100));
+    // The reply is handed over, then recorded as sent: both are waited for, the record being written a moment after the hand-over.
+    const modeOf = async (): Promise<string> => (await me('GET', `/emails/${email.id}`)).body.reply.mode;
+    for (let waited = 0; waited < 50 && (!quick.outbox.length || (await modeOf()) !== 'sent'); waited++) await new Promise((resolve) => setTimeout(resolve, 100));
     assert.equal(quick.outbox.length, 1);
-    assert.equal((await me('GET', `/emails/${email.id}`)).body.reply.mode, 'sent');
+    assert.equal(await modeOf(), 'sent');
   } finally {
     await quick.stop();
   }

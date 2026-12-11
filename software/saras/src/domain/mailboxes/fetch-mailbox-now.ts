@@ -9,5 +9,5 @@ import type { SyncResult } from './fetch-mailbox.ts';
 export const fetchMailboxNow = operation({
   name: 'FetchMailboxNow',
   transactionPolicy: 'within_call',
-  call: async ({ db, fetching }, actor: Actor, mailboxId: unknown): Promise<SyncResult> => fetching.syncAccount(await db.transaction((tx) => mailboxFor(tx, actor, mailboxId))),
+  call: async ({ db, fetching }, actor: Actor, mailboxId: unknown): Promise<SyncResult> => fetching.syncAccount(await db.transaction((tx) => mailboxFor(tx, actor, mailboxId)), true),
 });

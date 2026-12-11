@@ -64,6 +64,8 @@ type Mailbox = Awaited<ReturnType<typeof startMailbox>>;
 const seenInMailbox = ({ imap }: Mailbox) => ({
   /** A message arrives in a folder of the mailbox, as from another server or from a mail client. */
   arrives: (folder: string, lines: string[]) => imap.appendMessage(folder, [], new Date(), lines.join('\r\n')),
+  /** A message is in a folder of the mailbox, received when it says, with its flags. */
+  placed: (folder: string, flags: string[], at: Date, raw: string) => imap.appendMessage(folder, flags, at, raw),
   sentFolder: () => imap.getMailbox('Sent').messages,
   draftsFolder: () => imap.getMailbox('Drafts').messages,
   inboxFlags: () => imap.getMailbox('INBOX').messages.map((m) => m.flags),

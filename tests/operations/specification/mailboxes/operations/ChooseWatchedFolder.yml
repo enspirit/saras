@@ -30,6 +30,9 @@ ReqPost:
   - (x) unread only or not: mailbox(input.id).unreadOnly == (input.unreadOnly | false)
   - (x) its last error is forgotten: mailbox(input.id).lastError == null
   - (x) it is to be fetched anew - it has no last fetch: mailbox(input.id).lastSyncAt == null
+  # The Backgrounds have one mailbox: what is known of folders is known of its own.
+  - (+) nothing is known of its folders any more - it has no mark, and is read whole next: >-
+      count(db.folder_marks) == 0
   - ( ) how far back is otherwise left to what the server is set up for
   - (x) what was fetched before, from another folder or further back, is kept, and nothing is fetched yet: >-
       emails == old.emails

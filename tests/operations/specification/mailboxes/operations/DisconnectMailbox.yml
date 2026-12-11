@@ -27,6 +27,7 @@ ReqPost:
   # The Backgrounds have one mailbox: what was kept is what was kept from it.
   - (+) their proposals and the record of their replies are gone with it: >-
       count(emailsKept) == 0 && count(proposalsKept) == 0 && count(repliesKept) == 0
+  - (+) what was known of its folders is gone with it: count(db.folder_marks) == 0
   - ( ) nothing changes in the mailbox itself
   - (x) the members, the prompts, the attributes and the boards of the organisation stay: >-
       members == old.members && prompts == old.prompts && attributes == old.attributes

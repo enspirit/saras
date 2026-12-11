@@ -64,8 +64,11 @@
     "partialGrant": "L’accès n’a été accordé qu’en partie. Recommencez en cochant toutes les autorisations demandées : lire la boîte, et créer et envoyer des réponses."
   },
   "sync": {
-    "fetchFailed": "Lecture de la boîte impossible : {detail}",
-    "prepareFailed": "Impossible de préparer une proposition : {detail}"
+    "hostAsksToWait": "L'hébergeur de la boîte demande d'attendre : elle sera relevée à nouveau après {until, time, short}.",
+    "fetchFailed": "Lecture de la boîte impossible : vérifiez ses serveurs, son mot de passe et son dossier, puis relancez la lecture.",
+    "prepareFailed": "Impossible de préparer une proposition : {detail}",
+    "folderTooLarge": "Cette boîte reçoit ou contient plus d'e-mails qu'il n'est possible d'en lister en une fois : les plus récents sont relevés, de plus anciens peuvent manquer. Relevez moins de jours, ou surveillez un dossier plus petit.",
+    "someNotRead": "L'hébergeur de la boîte n'a pas remis {count} des e-mails demandés : ils seront relevés quand le dossier sera relu."
   },
   "prompts": {
     "notFound": "Prompt introuvable.",

@@ -6,6 +6,7 @@
  *   {name}                                   a parameter
  *   {count, plural, =0 {…} one {…} other {…}}  plural forms; `#` is the number
  *   {kind, select, a {…} other {…}}          a choice on a keyword
+ *   {when, time, short}                      the time of a moment, given as an ISO date or in milliseconds, in the reader's zone
  *   '{' … '}'  and  ''                       quoting of braces, and a literal apostrophe
  *   <tag>…</tag>                             (formatRich only) a part rendered by the caller
  */
@@ -41,7 +42,14 @@ function parseOptions(source: string): Record<string, string> {
   return options;
 }
 
+/** The time of a moment, as the reader's clock shows it; what is no moment is said as it is. */
+function timeOf(value: string | number | undefined, locale: string): string {
+  const moment = new Date(value ?? NaN);
+  return Number.isNaN(moment.getTime()) ? String(value ?? '') : new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(moment);
+}
+
 function choose(kind: string, value: string | number | undefined, options: Record<string, string>, params: Params, locale: string): string {
+  if (kind === 'time') return timeOf(value, locale);
   if (kind === 'plural') {
     const n = Number(value);
     const branch = options[`=${n}`] ?? options[new Intl.PluralRules(locale).select(n)] ?? options.other ?? '';

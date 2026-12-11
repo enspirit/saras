@@ -2,6 +2,7 @@
 import type { AddressObject, ParsedMail } from 'mailparser';
 import type { Address, Attachment, IncomingEmail } from '../../../domain/model/email.ts';
 import { htmlToText } from '../../text.ts';
+import { SIZE_HEADER } from './structure.ts';
 
 /** mailparser gives one address object, several, or none, depending on the header. */
 const addresses = (field: AddressObject | AddressObject[] | undefined): Address[] =>
@@ -10,8 +11,9 @@ const addresses = (field: AddressObject | AddressObject[] | undefined): Address[
     .flatMap((f) => f?.value || [])
     .flatMap((a) => (a.address ? [{ name: a.name || '', address: a.address.toLowerCase() }] : []));
 
+/** The files of a message. One that was not read says its size in a header of the message as it was put together again (structure.ts). */
 const attachmentsOf = (parsed: ParsedMail): Attachment[] =>
-  parsed.attachments.map((a) => ({ name: a.filename || '', type: a.contentType || 'application/octet-stream', size: a.size || 0 }));
+  parsed.attachments.map((a) => ({ name: a.filename || '', type: a.contentType || 'application/octet-stream', size: a.size || Number(a.headers?.get(SIZE_HEADER)) || 0 }));
 
 /** The headers that tell automated mail. mailparser groups the List-* headers under a single "list" entry. */
 function automationHeaders(parsed: ParsedMail): IncomingEmail['headers'] {

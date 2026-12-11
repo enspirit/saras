@@ -18,18 +18,72 @@ export const threadKeyOf = (email: ThreadHeaders): string => {
   return `e:${email.providerId}`;
 };
 
-/** What saras keeps of a mailbox's threads: their keys, and the Message-IDs of their emails. */
-export interface ThreadsKept {
-  keys: Set<string>;
-  messageIds: Set<string>;
+const first = (ids: string | null | undefined): string => (ids || '').trim().split(/\s+/)[0] ?? '';
+
+/** Where an email looks for its thread: the email it answers, when it has no References to name its thread by; and its key. */
+export interface Sought {
+  parent: string;
+  key: string;
 }
 
-/** The Message-ID an email answers, when it has no References to name its thread by. */
-const answeredBy = (email: ThreadHeaders): string => (email.refs.trim() ? '' : (email.inReplyTo || '').trim().split(/\s+/)[0] ?? '');
+export const soughtBy = (email: ThreadHeaders): Sought => ({ parent: email.refs.trim() ? '' : first(email.inReplyTo), key: threadKeyOf(email) });
+
+/** The threads kept that a batch of emails looks for: by the Message-ID of an email of theirs, and by their key. */
+export interface ThreadsFound {
+  byMessage: Map<string, number>;
+  byKey: Map<string, number>;
+}
+
+/** The thread of an email of a batch: one that is kept, by its number; or one to start, by its key. */
+export type Placed = { id: number; key?: undefined } | { key: string; id?: undefined };
 
 /**
- * Whether a message the mailbox sent is wanted: it joins a thread that is kept (by its key, or by the email it answers), and is not
- * kept itself. A sent message starts no thread: what a member writes to someone on their own is not saras's to keep.
+ * The thread of each email of a batch, in its order: the one of the email it answers, kept or earlier in the batch; else the one
+ * of its key, kept or started by an earlier one. So the oldest come first: an answer finds what it answers.
  */
-export const sentIsWanted = ({ keys, messageIds }: ThreadsKept, email: ThreadHeaders): boolean =>
-  !(email.messageId && messageIds.has(email.messageId)) && (keys.has(threadKeyOf(email)) || messageIds.has(answeredBy(email)));
+export function placedIn(emails: ThreadHeaders[], found: ThreadsFound): Placed[] {
+  const earlier = new Map<string, Placed>();
+  return emails.map((email) => {
+    const { parent, key } = soughtBy(email);
+    const answered = parent ? (found.byMessage.has(parent) ? { id: found.byMessage.get(parent)! } : earlier.get(parent)) : undefined;
+    const placed: Placed = answered ?? (found.byKey.has(key) ? { id: found.byKey.get(key)! } : { key });
+    if (email.messageId) earlier.set(email.messageId, placed);
+    return placed;
+  });
+}
+
+/** The Message-IDs an email names as what it answers: its References, and the one of In-Reply-To. */
+const namedBy = (email: ThreadHeaders): string[] => `${email.refs} ${email.inReplyTo || ''}`.split(/\s+/).filter(Boolean);
+
+/**
+ * What the emails that start a thread answer: the messages they name, and the thread their host puts them in. The mailbox may have
+ * sent one of those before they arrived, which a mark has passed: it is asked for by these (decision 0061).
+ */
+export interface Answered {
+  messages: string[];
+  threads: string[];
+}
+
+export const NOTHING_ANSWERED: Answered = { messages: [], threads: [] };
+
+const distinct = (values: string[]): string[] => [...new Set(values)];
+export const answeredToo = (a: Answered, b: Answered): Answered => ({ messages: distinct([...a.messages, ...b.messages]), threads: distinct([...a.threads, ...b.threads]) });
+
+/** How many messages, or threads, a mailbox is asked for in one question: beyond, what it sent is read again from its top instead. */
+export const ANSWERED_MAX = 20;
+export const tooMany = ({ messages, threads }: Answered): boolean => messages.length > ANSWERED_MAX || threads.length > ANSWERED_MAX;
+export const nothingAnswered = ({ messages }: Answered): boolean => messages.length === 0;
+
+/**
+ * What a batch of emails answers that saras does not hold: of each thread the batch starts, the first email, when it names
+ * something. An email that joins a thread kept names nothing new: what the mailbox sent in it was wanted already.
+ */
+export function answeredBy(emails: ThreadHeaders[], placed: Placed[]): Answered {
+  const started = new Set<string>();
+  const first = emails.filter((_, i) => {
+    const { key } = placed[i]!;
+    return key !== undefined && !started.has(key) && Boolean(started.add(key));
+  });
+  const answering = first.filter((email) => namedBy(email).length > 0);
+  return { messages: distinct(answering.flatMap(namedBy)), threads: distinct(answering.flatMap((email) => email.threadId ?? [])) };
+}
