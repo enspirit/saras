@@ -44,7 +44,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** someone who just created an organisation, **I want** to be led from sign-up to a first email, **so that** I am ready in a few minutes without looking for the right pages.
 
 - The path is shown at the top of each of its screens: connect a mailbox, choose the folder, give the AI its key (only when none is available), read the prompt, choose how it works, try it on a first email.
-- It ends on the first email to sort, open, with a line saying what to try.
+- It ends on the first email to sort, open, with a line saying what to do with it: reply to it, or say where it stands.
 - An invited member only connects a mailbox and chooses its folder: the rest is the administrators' business.
 - Every step can be left; what it sets stays reachable in **Mailboxes**, **Prompts** and **Settings**.
 
@@ -252,7 +252,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - The steps are the same for every organisation ([decision 0041](decisions/0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md)). Each step offers its natural next steps as buttons: from **To sort**, *Put in our camp*, *Mark as Solved* and *Archive*; from **In our camp**, *Put in their camp* and *Mark as Solved*; from **In their camp**, *Back in our camp* and *Mark as Solved*; from **Solved**, *Back in our camp*; from **Archived**, *Back to To sort*. The steps say whose turn it is, not what was written ([decision 0050](decisions/0050-the-steps-of-a-thread-say-whose-turn-it-is.md)).
 - As an administrator, I choose the words the steps are said in, with the cog beside **All conversations**: *Two camps*, as above; *Support desk* (New, Open, Pending, Solved, Discarded); *Tasks* (To clarify, To do, Waiting for, Done, Dropped). The steps and their moves are the same under each, for every member of the organisation, and no conversation moves ([decision 0066](decisions/0066-an-organisation-chooses-the-words-of-its-workflow.md)).
 - An open thread offers these buttons and no other. Every other step is offered for the threads ticked in a list, in its "…" menu: a step is rarely moved to from far away. Nothing is forbidden.
-- No reply is written from **To sort**, **Solved** nor **Archived**: the reply area is not offered there, and one button puts the thread in our camp.
+- A reply is written from **To sort**, **In our camp** and **In their camp**: a thread is answered where it stands, and the reply moves nothing ([decision 0068](decisions/0068-a-reply-is-written-from-to-sort-too.md)). None is written from **Solved** nor **Archived**: the reply area is not offered there, and one button puts the thread back in our camp.
 - A move is of the whole thread, for everyone who may use its mailbox.
 
 ### US-25 — Read an email

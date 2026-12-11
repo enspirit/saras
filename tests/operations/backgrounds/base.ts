@@ -98,7 +98,7 @@ async function handled(ada: Call, milo: Call, emails: Fetched[]): Promise<void> 
   const [replied, drafted] = [the('the export shows'), the('devis pour')];
   await milo('POST', `/emails/${the('signed quote').id}/status`, { status: 'ignored' });
   await ada('POST', `/emails/${the('invoice 2026-118').id}/status`, { status: 'none' });
-  // No reply is written from To sort: each is put in our camp first.
+  // Each is put in our camp, where it is worked on, before it is replied to.
   await ada('POST', '/emails/selection/status', { selection: { ids: ids([replied, drafted]) }, status: 'todo' });
   await ada('POST', `/emails/${replied.id}/send`, { html: '<p>Thank you, we will come back to you this week.</p>', to: [replied.fromAddr], cc: [], markAs: 'sent' });
   await milo('POST', `/emails/${drafted.id}/save-as-draft`, { html: '<p>A reply still to finish.</p>', to: [drafted.fromAddr], cc: [] });
