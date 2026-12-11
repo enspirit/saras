@@ -110,7 +110,8 @@
   "organization": {
     "nameMismatch": "This is not the name of the organisation.",
     "notFound": "Organisation not found.",
-    "invalidWriting": "Unknown way of preparing replies."
+    "invalidWriting": "Unknown way of preparing replies.",
+    "invalidWorkflow": "Unknown workflow."
   },
   "assist": {
     "nothingWritten": "Write something first: there is nothing to check or improve.",

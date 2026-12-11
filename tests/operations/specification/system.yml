@@ -17,6 +17,7 @@ description: |
     [connects a mailbox](#op-ConnectMailboxByServers) and
     [chooses the folder it watches](#op-ChooseWatchedFolder), which the software then [fetches](#op-FetchMailbox),
     [prepares the prompts](#op-EditPrompt) and [chooses when proposals are written](#op-ChooseWriting).
+    An administrator may [choose the workflow](#op-ChooseWorkflow) the threads are shown in: other words for the same steps.
   - **A fetch**: the emails that arrived are [kept](#op-FetchMailbox), each in the thread it
     answers or in one of its own, to sort; the replies sent from the mailbox join their thread;
     and, where the organisation chose it, a [proposal is written](#op-PrepareProposals) for each
@@ -61,7 +62,7 @@ description: |
   ## What saras keeps
 
   - **An organisation**: its name; when a proposal is written for an email in our camp (on demand,
-    or at fetch); its AI, a model and a key of its
+    or at fetch); the workflow its threads are shown in; its AI, a model and a key of its
     own, the same for every member.
   - **Its members**: each an address, a name, a role, a password, a language, a signature, and,
     where one is required, a second factor and recovery codes. A **session** says that a browser

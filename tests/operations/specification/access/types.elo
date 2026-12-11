@@ -116,9 +116,13 @@ OrganizationLeft = { password :? String, name :? String }
 # Nothing sends by itself.
 Writing = String(w | w == 'none' || w == 'fetch')
 
+# The workflow the threads of an organisation are shown in: the words of its steps and of
+# its moves, out of those saras offers. The steps themselves are the same under each.
+Workflow = String(w | w == 'camps' || w == 'desk' || w == 'tasks')
+
 # The organisation as one of its members sees it: its model and whether it has
 # a key are told to its administrators only.
-Organization = { id: Int, name: String, writing: Writing, model :? String, hasKey :? Bool }
+Organization = { id: Int, name: String, writing: Writing, workflow: Workflow, model :? String, hasKey :? Bool }
 
 # One of the organisations a person is a member of, as they are told it: its number, its name,
 # and what they are there.

@@ -8,5 +8,12 @@
   "otherSteps": "Other steps",
   "goBack": "Go back",
   "moveForward": "Move forward",
-  "everyStep": "Every step"
+  "everyStep": "Every step",
+  "choose": "Choose the workflow",
+  "chooseAbout": "The same steps, in other words",
+  "name": {
+    "camps": "Two camps",
+    "desk": "Support desk",
+    "tasks": "Tasks"
+  }
 }

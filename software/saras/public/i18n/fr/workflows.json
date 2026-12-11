@@ -1,0 +1,98 @@
+{
+  "desk": {
+    "box": {
+      "sort": {
+        "label": "Nouveau",
+        "empty": "Rien de nouveau.",
+        "about": "Les nouvelles conversations que personne n’a encore classées. Ouvrez celles qui demandent quelque chose, ou écartez-les."
+      },
+      "todo": {
+        "label": "Ouvert",
+        "empty": "Rien d’ouvert. Les conversations arrivent dans « Nouveau » : ouvrez celles où c’est à nous d’agir.",
+        "about": "Les conversations où c’est à nous d’agir : vous les ouvrez vous-même. Répondez, puis dites où en est la conversation."
+      },
+      "none": {
+        "label": "Résolu",
+        "empty": "Aucun email résolu.",
+        "about": "Les conversations qui ne demandent plus rien. Vous les marquez résolues vous-même."
+      },
+      "sent": {
+        "label": "En attente",
+        "empty": "Aucune conversation en attente pour l’instant.",
+        "about": "Les conversations où c’est à eux d’agir : vous les mettez en attente vous-même, une fois que nous avons répondu. Un nouvel email dans l’une d’elles la laisse ici tant que vous ne la déplacez pas."
+      },
+      "ignored": {
+        "label": "Écarté",
+        "empty": "Aucune conversation écartée.",
+        "about": "Les conversations mises de côté sans les traiter : spam, newsletters, mails inutiles. Vous les écartez vous-même."
+      }
+    },
+    "workflow": {
+      "toOurCamp": "Ouvrir",
+      "toTheirCamp": "Mettre en attente",
+      "markSolved": "Marquer comme « Résolu »",
+      "archive": "Écarter",
+      "backToOurCamp": "Rouvrir",
+      "backToSort": "Revenir à « Nouveau »"
+    },
+    "settings": {
+      "sentWritingFetch": "Le contenu du dernier email de chaque conversation ouverte est envoyé à l’IA au relevé."
+    },
+    "prompts": {
+      "writingFetchHint": "Le contenu du dernier email de chaque conversation ouverte est envoyé à l’IA, dix au plus par relevé et par boîte."
+    },
+    "welcome": {
+      "sortIt": "Voici votre premier email ici, un nouveau. Dites où il en est avec les boutons ci-dessus : « Ouvrir » ouvre la zone de réponse.",
+      "writingIntro": "Pour une conversation ouverte, quand l’IA rédige-t-elle une proposition de réponse ?",
+      "writingFetchHint": "Une proposition m’attend dans chaque conversation que j’ouvre. Leur contenu est envoyé à l’IA sans que personne ne le demande."
+    }
+  },
+  "tasks": {
+    "box": {
+      "sort": {
+        "label": "À clarifier",
+        "empty": "Rien à clarifier.",
+        "about": "Les nouvelles conversations que personne n’a encore classées. Dites ce que chacune nous demande, ou abandonnez-la."
+      },
+      "todo": {
+        "label": "À faire",
+        "empty": "Rien à faire. Les conversations arrivent dans « À clarifier » : marquez « À faire » celles où c’est à nous d’agir.",
+        "about": "Les conversations où c’est à nous d’agir : vous les mettez ici vous-même. Répondez, puis dites où en est la conversation."
+      },
+      "none": {
+        "label": "Fait",
+        "empty": "Aucun email fait.",
+        "about": "Les conversations qui ne demandent plus rien. Vous les marquez faites vous-même."
+      },
+      "sent": {
+        "label": "En attente d’eux",
+        "empty": "Aucune conversation n’attend quelqu’un pour l’instant.",
+        "about": "Les conversations où c’est à eux d’agir : vous les mettez ici vous-même, une fois que nous avons répondu. Un nouvel email dans l’une d’elles la laisse ici tant que vous ne la déplacez pas."
+      },
+      "ignored": {
+        "label": "Abandonné",
+        "empty": "Aucune conversation abandonnée.",
+        "about": "Les conversations mises de côté sans les traiter : spam, newsletters, mails inutiles. Vous les abandonnez vous-même."
+      }
+    },
+    "workflow": {
+      "toOurCamp": "Marquer « À faire »",
+      "toTheirCamp": "Attendre leur retour",
+      "markSolved": "Marquer comme « Fait »",
+      "archive": "Abandonner",
+      "backToOurCamp": "Remettre « À faire »",
+      "backToSort": "Revenir à « À clarifier »"
+    },
+    "settings": {
+      "sentWritingFetch": "Le contenu du dernier email de chaque conversation à faire est envoyé à l’IA au relevé."
+    },
+    "prompts": {
+      "writingFetchHint": "Le contenu du dernier email de chaque conversation à faire est envoyé à l’IA, dix au plus par relevé et par boîte."
+    },
+    "welcome": {
+      "sortIt": "Voici votre premier email ici, à clarifier. Dites où il en est avec les boutons ci-dessus : « Marquer “À faire” » ouvre la zone de réponse.",
+      "writingIntro": "Pour une conversation à faire, quand l’IA rédige-t-elle une proposition de réponse ?",
+      "writingFetchHint": "Une proposition m’attend dans chaque conversation que je marque « À faire ». Leur contenu est envoyé à l’IA sans que personne ne le demande."
+    }
+  }
+}

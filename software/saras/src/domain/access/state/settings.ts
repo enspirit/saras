@@ -2,7 +2,7 @@
 import type { Sql } from '../../../tooling/db.ts';
 
 const OF_MEMBER = { name: 'name', language: 'language', signature: 'signature' } as const;
-const OF_ORGANIZATION = { name: 'name', writing: 'automation', model: 'model', sealedKey: 'openrouter_key_enc' } as const;
+const OF_ORGANIZATION = { name: 'name', writing: 'automation', workflow: 'workflow', model: 'model', sealedKey: 'openrouter_key_enc' } as const;
 
 /** Keeps one of a member's own settings. */
 export const keepOfMember = async (db: Sql, memberId: number, setting: keyof typeof OF_MEMBER, value: string): Promise<void> =>

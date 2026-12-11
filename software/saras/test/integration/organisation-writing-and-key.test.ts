@@ -47,6 +47,18 @@ test('how it works and the LLM key belong to the organisation; having its mail s
   assert.deepEqual([other.writing, other.hasKey], ['none', false], 'another organisation keeps its own');
 });
 
+test('the workflow its threads are shown in belongs to the organisation: an administrator chooses it among those offered, and no thread moves', async () => {
+  const boxes = async () => (await bruno('GET', '/emails?box=sort')).body.emails.length;
+  const before = await boxes();
+  assert.equal((await profile(bruno)).organization.workflow, 'camps', 'an organisation starts with the two camps');
+  assert.equal((await bruno('PUT', '/organization', { workflow: 'desk' })).status, 403);
+  assert.equal((await alice('PUT', '/organization', { workflow: 'pipeline' })).status, 400);
+  assert.equal((await alice('PUT', '/organization', { workflow: 'desk' })).status, 200);
+  assert.equal((await profile(bruno)).organization.workflow, 'desk', 'every member is told');
+  assert.equal((await profile(zoe)).organization.workflow, 'camps', 'another organisation keeps its own');
+  assert.equal(await boxes(), before, 'what stood to sort still does');
+});
+
 test('the key of the organisation is sealed at rest', async () => {
   const stored = await stack.db.one<{ k: string }>(`SELECT openrouter_key_enc AS k FROM organizations WHERE name = 'Acme SA'`);
   assert.ok(stored!.k.length > 20 && !stored!.k.includes('sk-or-acme'), 'encrypted at rest');

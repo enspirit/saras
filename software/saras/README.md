@@ -101,6 +101,7 @@ Each variable of [the state](../../tests/operations/specification/) (the `state.
 | Variable | Meaning | Controlled by | Monitored by | Concrete copies |
 | --- | --- | --- | --- | --- |
 | Organisation | A team's private space: its name. | Backend | Members | `organizations.name` |
+| Workflow | The words the steps of a thread and its moves are said in: two camps (`camps`), a support desk (`desk`), tasks (`tasks`). The steps are the same under each ([decision 0066](../../doc/decisions/0066-an-organisation-chooses-the-words-of-its-workflow.md)). | Backend | Members | `organizations.workflow`; `Organization.workflow` in `shared/`; the words in `public/i18n/<language>/workflows.json` |
 | Writing | When a proposal is written for a thread a member put in our camp: on demand (`none`), or at fetch (`fetch`). | Backend | Members | `organizations.automation`; `Organization.writing` in `shared/` |
 | Organisation's AI | Its model and its own key, the same for every member. | Backend | Administrators (key: presence only) | `organizations.model`, `.openrouter_key_enc` |
 | Operator | Whether a person operates the installation: sees its figures on the administration page, which carry the addresses of administrators only, and nothing of a mail ([decision 0036](../../doc/decisions/0036-an-operator-sees-the-figures-of-the-installation.md)). Set in the database only, by hand. | Backend | The operator | `users.operator`, `profile.operator` in `shared/member.ts` |
@@ -154,7 +155,7 @@ The decisions and transformations, pure, in the `computations/` of an area of `s
 | --- | --- |
 | `access/computations/access.ts` | Is sign-up open; may this account be opened (address, password length); is the address free; the name of a new organisation; the role an invitation gives; may the last administrator be demoted; may one delete oneself; is this origin locked out. |
 | `mailboxes/computations/mailboxes.ts` | Who manages a mailbox; shared or personal; who shares one later; is the address already connected; what is given to connect by servers; the same servers with a new password; is it the very mailbox to renew; is the folder one of the mailbox's; what a session remembers of a sign-in at a host, and whether an answer is to it. |
-| `settings/computations/settings.ts` | Is this a model identifier; a way of writing. |
+| `settings/computations/settings.ts` | Is this a model identifier; a way of writing; a workflow saras offers. |
 | `sorting/computations/sorting.ts` | May an email be sorted again by a member. |
 | `replying/computations/replying.ts` | The proposal as HTML; is something written; is the email's content kept; may the reply be handed over (recipients, text, status, none in flight); what a hand-over records (the proposal it started from, edited or not); which prompt a prepared proposal uses. |
 | `replying/computations/reply.ts` | Who to reply to, the subject, the threading headers, the quoted body; whether the proposal was edited. |
