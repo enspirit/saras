@@ -1,0 +1,39 @@
+name: DeliverDueNewEmails
+agent: Software
+entry: POST /api/software/deliver-new-emails
+description: >-
+  The software hands over every new email whose time is up, one after the
+  other, each as DeliverNewEmail does. The server that took one hands it over
+  itself when its time is up; this is what the clock of every server does
+  besides, for those a server that stopped left behind. One that is not due is
+  not touched.
+output: Done
+# The new emails that were due, and the emails they are, each the first of its thread.
+
+DomPre:
+  - ( ) a new email is leaving, and its time is up
+DomPost:
+  - (+) a new email whose time is not up is leaving still, and none is lost: db.new_emails == old.db.new_emails
+ReqPre:
+  - ( ) the requester is the software, by its token
+ReqPost:
+  - ( ) every new email that was due is handed over as DeliverNewEmail hands one, the longest due first, fifty at most at a time
+  - ( ) one that another server is handing over is passed, and so is one taken back meanwhile
+  - (+) no email is kept more: count(db.emails) == count(old.db.emails)
+
+ReqTrig:
+  - on the server's clock, at each of its looks
+  - when the software asks
+
+examples:
+  - when: the software asks for it, and the only new email that is leaving is not due
+    given: test/new-email-leaving, as software
+    then: 200
+    and:
+      - it is leaving still, as its writer sees: seenBy.member.newEmail.mode == 'leaving'
+
+counterexamples:
+  - when: a member asks, with the session of a browser and no token
+    for: the requester is the software, by its token
+    given: test/new-email-leaving, as member
+    then: 401 auth.softwareOnly

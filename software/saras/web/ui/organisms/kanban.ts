@@ -22,6 +22,8 @@ export interface KanbanColumnOptions {
   /** Under the cards: the way to show more of them. */
   more?: Child;
   drop?: KanbanDrop;
+  /** At the end of its head: the menu of what is done in this step, where a new email begins. */
+  action?: Child;
 }
 
 /** Makes a column a place to drop cards: it shows that it would take the card dragged over it. */
@@ -45,9 +47,9 @@ function droppable(column: HTMLElement, drop: KanbanDrop): HTMLElement {
 }
 
 /** One step of handling a mail: its name, how many emails stand there, and their cards. */
-export function KanbanColumn({ title, count, cards, empty, more, drop }: KanbanColumnOptions): HTMLElement {
+export function KanbanColumn({ title, count, cards, empty, more, drop, action }: KanbanColumnOptions): HTMLElement {
   const column = h('section', { class: 'kanban-column', 'aria-label': title },
-    h('div', { class: 'kanban-column__head' }, Heading(3, title), h('span', { class: 'kanban-column__count' }, count)),
+    h('div', { class: 'kanban-column__head' }, Heading(3, title), h('span', { class: 'kanban-column__count' }, count), action && h('span', { class: 'kanban-column__action' }, action)),
     h('div', { class: 'kanban-column__cards' }, cards.length ? cards : h('p', { class: 'kanban-column__empty' }, empty), more),
   );
   return drop ? droppable(column, drop) : column;

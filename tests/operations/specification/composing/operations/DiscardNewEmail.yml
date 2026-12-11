@@ -1,0 +1,50 @@
+name: DiscardNewEmail
+agent: Member
+entry: POST /api/new-email/discard
+description: >-
+  A member drops the new email they were writing: nothing of it is kept. With
+  none, nothing changes. One that is leaving is no draft: it is taken back
+  first, or left to leave.
+output: Done
+# The new email of the requester: none.
+
+DomPost:
+  - (x) no file waits for one: count(newEmailFiles) == 0
+  - (x) the requester has no new email: newEmail == null
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester has no new email leaving
+ReqPost:
+  - (+) the new emails of the others are as they were, and none is made: >-
+      count(db.new_emails) <= count(old.db.new_emails) && among(db.new_emails, old.db.new_emails)
+  - (x) nobody else is told of it
+  - (+) no email is kept for it, no thread begun, and every email is as it was
+  - ( ) nothing is sent, and nothing reaches the mailbox
+
+examples:
+  - when: a member discards the new email he was writing
+    given: test/new-email-draft, as member
+    then: 200
+    and:
+      - he had a draft, and has none: old.newEmail.mode == 'draft' && newEmail == null
+      - (+) nothing of it is kept: count(db.new_emails) == 0
+
+  - when: a member who writes none discards it, and nothing changes
+    given: test/new-email-draft, as admin
+    then: 200
+    and:
+      - she had none, and has none: old.newEmail == null && newEmail == null
+      - (+) the draft of her colleague is as it was: db.new_emails == old.db.new_emails
+
+  - when: a member discards a new email a file was attached to, and the file goes with it
+    given: test/files-to-send, as member
+    then: 200
+    and:
+      - he had a file waiting, and has none: count(old.newEmailFiles) == 1 && count(newEmailFiles) == 0
+      - (+) the file of the reply is as it was: any(db.files_to_send, f ~> f.id == 1002)
+
+counterexamples:
+  - when: the new email of the member is leaving
+    for: the requester has no new email leaving
+    given: test/new-email-leaving, as member
+    then: 409 newEmail.leaving

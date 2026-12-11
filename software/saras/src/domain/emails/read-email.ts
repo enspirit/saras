@@ -14,6 +14,7 @@ import { operation } from '../operation.ts';
 import { emailFor } from './state/emails.ts';
 import type { OwnedEmailRow } from './state/emails.ts';
 import { promptsWithAffinity } from '../prompts/state/prompts.ts';
+import { filesToSend } from './state/files-to-send.ts';
 import { latestReply, proposalToResume } from './state/proposals.ts';
 import type { Actor } from '../world.ts';
 
@@ -44,6 +45,7 @@ export const readEmail = operation({
       recipientsAll: replyRecipients(email, row.account_email, true),
       proposal: await proposalToResume(db, row.id),
       reply: await latestReply(db, row.id),
+      filesToSend: await filesToSend(db, { email: row.id }),
     };
   },
 });

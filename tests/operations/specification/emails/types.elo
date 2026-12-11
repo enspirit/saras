@@ -81,6 +81,13 @@ Recipients = { to: [String], cc: [String] }
 # with a prompt.
 Assistance = String(a | a == 'typos' || a == 'style' || a == 'prompt')
 
+# A file a member attached to what they write, a reply or a new email, as who writes is told it
+# while it waits to be sent: its name, its media type, its size in bytes, and never its content.
+FileToSend = { id: Int, name: String, type: String, size: Int }
+
+# What attaching a file tells back: the file, as it waits.
+FileAttached = { ok: Bool, file: FileToSend }
+
 # A proposal: what one kind of help wrote. Who served the model is told when it
 # was just written.
 Proposal = { id: Int, action: Assistance, promptId: Int|Null, model: String, html: String, provider :? String|Null }
@@ -140,7 +147,8 @@ EmailWithItsReply = {
   recipients: Recipients,
   recipientsAll: Recipients,
   proposal: Proposal|Null,
-  reply: Reply|Null
+  reply: Reply|Null,
+  filesToSend: [FileToSend]
 }
 
 # An email as it was written: a document, told as a text.

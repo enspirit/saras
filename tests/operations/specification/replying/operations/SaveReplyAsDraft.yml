@@ -22,6 +22,7 @@ ReqPre:
   - (x) the reply is not empty
   - (x) no reply to it is leaving
 ReqPost:
+  - ( ) a reply a file waits for is kept as a draft whatever is written of it, empty too
   - ( ) nothing is sent, and nothing is filed in the mailbox
   - (x) one reply is recorded for the email, and no other changes
   - (+) it is recorded once, the way the email tells, the draft the email had becoming it, and every other reply recorded before is as it was

@@ -1,0 +1,70 @@
+name: DeliverNewEmail
+agent: Software
+entry: POST /api/software/new-emails/:id/deliver
+description: >-
+  The software hands a new email that is leaving to the mailbox it leaves from:
+  the mailbox sends it, and it is kept as the first email of a thread it begins,
+  in the step it was written for. It is performed by the software, never by a
+  person: the time it leaves at triggers it, which SendNewEmail sets. Where the
+  mailbox refuses, nothing is sent, no thread is begun, and it is its writer's
+  draft again, which tells why. The stack under the suites has what is sent
+  leave in an hour: none is due during a case, and the software asks, with its
+  token, whatever the time.
+input: NewEmailNamed
+output: ReplyDelivered
+# The new email, which is no more; an email, the first of a thread it begins.
+
+DomPre:
+  - (+) a new email of this number is leaving: any(db.new_emails, n ~> n.id == input.id && n.mode == 'leaving')
+DomPost:
+  - (+) nothing of it is kept as a new email: "!any(db.new_emails, n ~> n.id == input.id)"
+ReqPre:
+  - ( ) the requester is the software, by its token
+  - ( ) no other server is delivering it
+ReqPost:
+  - ( ) the files that waited for it leave with it, the email kept says the name, type and size of each, and nothing is kept of their content
+  - (x) it is told that it left, and no problem: output.left && output.problem == null
+  - (+) it is kept as one email more, sent from the mailbox, alone in a thread that stands where it was written for: >-
+      let was = withId(old.db.new_emails, input.id),
+          made = filter(db.emails, e ~> !any(old.db.emails, b ~> b.id == e.id))
+      in count(made) == 1 && first(made).sent && first(made).status == was.status
+         && count(filter(db.emails, e ~> e.thread_ref == first(made).thread_ref)) == 1
+  - (+) every other email is as it was: among(old.db.emails, db.emails)
+  - ( ) it left from the mailbox, to the recipients given, those in blind copy too, with the Message-ID made when it was sent
+  - ( ) the answers to it join its thread, which is known by that Message-ID, or by the thread of its host
+  - ( ) the mailbox is asked once, one marked as handed to it being never handed again
+  - ( ) nothing of it is told to the software, nor logged, where a new email is a number
+
+ReqTrig:
+  - when the time a new email leaves at is up, which SendNewEmail set
+  - (the sender who does not wait asks for the same, as SendNewEmailNow)
+
+examples:
+  - when: the software delivers the new email a member sent
+    given: test/new-email-leaving, as software
+    input: { id: 1001 }
+    then: 200
+    and:
+      - it left: output.left && output.problem == null
+      - its writer writes none any more, and sees its thread to sort: >-
+          seenBy.member.newEmail == null && seenBy.member.stands(5001, 'sort')
+      - a colleague sees one thread more to sort: seenBy.admin.threadBoxes.sort == old.seenBy.admin.threadBoxes.sort + 1
+
+counterexamples:
+  - when: no new email has this number
+    for: a new email of this number is leaving
+    given: test/new-email-leaving, as software
+    input: { id: 9999 }
+    then: 404 newEmail.notFound
+
+  - when: the new email is a draft, which nobody sent
+    for: a new email of this number is leaving
+    given: test/new-email-draft, as software
+    input: { id: 1001 }
+    then: 409 newEmail.notLeaving
+
+  - when: a member asks for what is the software's
+    for: the requester is the software, by its token
+    given: test/new-email-leaving, as member
+    input: { id: 1001 }
+    then: 401 auth.softwareOnly

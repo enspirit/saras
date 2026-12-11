@@ -4,22 +4,29 @@
  * closed by the browser on a click elsewhere or on Escape. It is tied to its button by CSS
  * anchor positioning (see `[popover]` in design/base.css), which also moves it where there is room.
  * `make` builds what opens, and is handed the way to close it; what is returned toggles it.
+ * It opens from the edge of the button where it starts, towards the end; `end`, from the edge where
+ * it ends, towards the start: what a button at the end of a line, a column or a card opens stays in it.
  */
+
+/** The edge of its button that what opens is flush with. */
+export type PopoverAlign = 'start' | 'end';
 let made = 0;
 
 /** Where a browser without anchor positioning puts what opens: under its button, by the numbers. */
-function placeUnder(button: HTMLElement, opened: HTMLElement): void {
+function placeUnder(button: HTMLElement, opened: HTMLElement, align: PopoverAlign): void {
   if (CSS.supports('position-area', 'bottom')) return;
-  const { left, bottom } = button.getBoundingClientRect();
-  Object.assign(opened.style, { left: `${left}px`, top: `${bottom}px` });
+  const { left, right, bottom } = button.getBoundingClientRect();
+  const from = align === 'end' ? Math.max(0, right - opened.offsetWidth) : left;
+  Object.assign(opened.style, { left: `${from}px`, top: `${bottom}px` });
 }
 
 /** Shows what was made as a popover anchored to the button; when it closes, however it does, it is taken away. */
-function show(anchor: HTMLElement, button: HTMLElement, opened: HTMLElement, closed: () => void): void {
+function show(anchor: HTMLElement, button: HTMLElement, opened: HTMLElement, align: PopoverAlign, closed: () => void): void {
   const name = `--popover-${(made += 1)}`;
   button.style.setProperty('anchor-name', name);
   opened.style.setProperty('position-anchor', name);
   opened.popover = 'auto';
+  opened.dataset.align = align;
   opened.addEventListener('toggle', (event) => {
     if ((event as ToggleEvent).newState !== 'closed') return;
     opened.remove();
@@ -28,11 +35,11 @@ function show(anchor: HTMLElement, button: HTMLElement, opened: HTMLElement, clo
     closed();
   });
   anchor.appendChild(opened).showPopover();
-  placeUnder(button, opened);
+  placeUnder(button, opened, align);
   button.setAttribute('aria-expanded', 'true');
 }
 
-export function popover(anchor: HTMLElement, button: HTMLElement, make: (close: () => void) => HTMLElement): () => void {
+export function popover(anchor: HTMLElement, button: HTMLElement, make: (close: () => void) => HTMLElement, align: PopoverAlign = 'start'): () => void {
   let open: HTMLElement | null = null;
   // A press on the button of an open popover closes it, as a click elsewhere does: the click that follows must not open it again.
   let pressedWhileOpen = false;
@@ -43,6 +50,6 @@ export function popover(anchor: HTMLElement, button: HTMLElement, make: (close: 
     if (open) return open.hidePopover();
     if (reopening) return;
     open = make(() => open?.hidePopover());
-    show(anchor, button, open, () => (open = null));
+    show(anchor, button, open, align, () => (open = null));
   };
 }

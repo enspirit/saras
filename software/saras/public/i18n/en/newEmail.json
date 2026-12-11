@@ -1,0 +1,12 @@
+{
+  "title": "New email",
+  "from": "From",
+  "fromWhich": "Send from",
+  "subject": "Subject",
+  "beginsThread": "begins a conversation",
+  "discardTitle": "Closes this email: deletes what is written here, and the files attached. Nothing was sent.",
+  "takenBack": "Not sent. Your email is a draft again.",
+  "notSent": "This email was not sent. {reason}",
+  "noMailbox": "An email is written from a mailbox: connect one first.",
+  "placeholder": "Write your email."
+}

@@ -43,3 +43,16 @@
     # A view: where an email stands and its values for the attributes are its thread's, kept on `threads` (decisions 0041, 0044).
     table: emails_standing
     attributes: [status, sent, {attributes_json: attributes}, {thread_ref: thread}, {status_rule: sortedBy}]
+
+# What the database alone shows: `db.files_to_send`.
+# Held by emails.
+- name: files_to_send
+  description: >-
+    The files members attached to what they write, which wait to be sent with
+    it: held by the email they are a reply to, or by the member who writes a new
+    email. Nothing is kept here of a file whose reply or new email left, or was
+    discarded.
+  item: file_to_send(id)
+  db:
+    table: files_to_send
+    attributes: [email_id, user_id, name, type, size]

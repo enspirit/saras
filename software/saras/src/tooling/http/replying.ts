@@ -3,6 +3,8 @@
 import type { Request } from 'express';
 import type { Proposal } from '../../../shared/reply.ts';
 import { addressesGiven } from '../../domain/given.ts';
+import { attachFileToReply } from '../../domain/replying/attach-file-to-reply.ts';
+import { removeFileFromReply } from '../../domain/replying/remove-file-from-reply.ts';
 import { run } from '../../domain/operation.ts';
 import type { Operation } from '../../domain/operation.ts';
 import { Refusal } from '../../domain/refusal.ts';
@@ -64,6 +66,16 @@ const discard: Handle = async ({ world }, req, res) => {
   res.json({ ok: true });
 };
 
+const attachFile: Handle = async ({ world }, req, res) => {
+  const { name, type, content } = req.body;
+  res.status(201).json({ ok: true, file: await run(world, attachFileToReply, actorOf(req), req.params.id, { name, type, content }) });
+};
+
+const removeFile: Handle = async ({ world }, req, res) => {
+  await run(world, removeFileFromReply, actorOf(req), req.params.id, req.body.fileId);
+  done(res);
+};
+
 /** A member asks for the proposals of a mailbox now: the software writes them, as the mailbox's owner. */
 const request: Handle = async ({ world }, req, res) => void res.json({ error: await run(world, requestProposals, actorOf(req), req.params.id) });
 
@@ -74,5 +86,7 @@ export const REPLYING: Route[] = [
   { operation: 'SendReplyNow', handle: sendNow },
   { method: 'post', path: '/emails/:id/save-as-draft', handle: saveAsDraft },
   { method: 'post', path: '/emails/:id/discard-draft', handle: discard },
+  { operation: 'AttachFileToReply', handle: attachFile },
+  { operation: 'RemoveFileFromReply', handle: removeFile },
   { operation: 'RequestProposals', handle: request },
 ];

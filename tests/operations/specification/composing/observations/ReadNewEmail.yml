@@ -1,0 +1,43 @@
+name: ReadNewEmail
+agent: Member
+entry: GET /api/new-email
+description: >-
+  Tells a member the new email they are writing, as they left it: a draft, or
+  leaving, with when it leaves; and, of a draft that was sent and did not
+  leave, why. It is theirs alone: none is told to who writes none.
+output: NewEmailTold
+
+ReqPre:
+  - (x) the requester is signed in
+ReqPost:
+  - (x) what is told is the new email of the requester: output.newEmail == old.newEmail
+  - (x) with the files that wait to be sent with it, and never their content: output.files == old.newEmailFiles
+  - ( ) nobody is told the new email of another, nor its files
+
+examples:
+  - when: a member asks for the new email he is writing
+    given: test/new-email-draft, as member
+    then: 200
+    and:
+      - it is his draft: output.newEmail.mode == 'draft' && output.newEmail.subject == 'Visit of the workshop'
+      - to whom, and from which mailbox: output.newEmail.to == ['lea@fournil.example'] && output.newEmail.mailboxId == 1001
+
+  - when: a member asks for the new email a file waits with
+    given: test/files-to-send, as member
+    then: 200
+    and:
+      - the file is told by its name, its type and its size: >-
+          count(output.files) == 1 && first(output.files).id == 1001 && first(output.files).name == 'map.txt'
+          && first(output.files).type == 'text/plain' && first(output.files).size == 5
+
+  - when: a colleague asks, and is told none
+    given: test/new-email-draft, as admin
+    then: 200
+    and:
+      - she writes none, and no file waits for her: output.newEmail == null && output.files == []
+
+  - when: a member asks while what he sent is leaving
+    given: test/new-email-leaving, as member
+    then: 200
+    and:
+      - it is leaving, and says when: output.newEmail.mode == 'leaving' && output.newEmail.leavesAt != null

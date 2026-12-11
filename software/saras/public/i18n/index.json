@@ -23,6 +23,7 @@
     "reading",
     "reply",
     "composer",
+    "newEmail", "files",
     "prompts",
     "members",
     "mailboxes",

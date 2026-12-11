@@ -1,5 +1,7 @@
 // Outlook / Microsoft 365 through Microsoft Graph (scopes Mail.ReadWrite + Mail.Send).
+import type { OutgoingFile } from '../../domain/model/file-to-send.ts';
 import type { MailFolder, MailProvider, Sender, SentAs } from '../../domain/model/mailbox.ts';
+import type { OutgoingNewEmail } from '../../domain/model/new-email.ts';
 import type { OutgoingReply } from '../../domain/model/reply.ts';
 import { failure } from '../errors.ts';
 import type { HostAccess } from './gmail.ts';
@@ -34,6 +36,14 @@ async function listFolders(api: Api): Promise<MailFolder[]> {
   return [{ id: 'inbox', name: inbox.displayName }, ...others.map((f) => ({ id: f.id, name: f.displayName }))];
 }
 
+/** Attaches the files to a draft of the mailbox, one request each: what Graph takes so is 3 MB a file, and a larger one is refused by it. */
+async function attach(api: Api, draftId: string, files: OutgoingFile[]): Promise<void> {
+  for (const { name, type, content } of files) {
+    const file = { '@odata.type': '#microsoft.graph.fileAttachment', name, contentType: type, contentBytes: content.toString('base64') };
+    await api(`/me/messages/${draftId}/attachments`, { method: 'POST', body: JSON.stringify(file) });
+  }
+}
+
 /** createReply gives a draft already threaded and quoting the original; we only add our text. The draft has its own Message-ID, not ours. */
 async function createDraft(api: Api, { email, to, cc, bcc, html }: OutgoingReply): Promise<GraphMessage> {
   const draft = await api<GraphMessage>(`/me/messages/${email.providerId}/createReply`, { method: 'POST', body: '{}' });
@@ -44,8 +54,18 @@ async function createDraft(api: Api, { email, to, cc, bcc, html }: OutgoingReply
 
 async function send(api: Api, reply: OutgoingReply): Promise<SentAs> {
   const draft = await createDraft(api, reply);
+  await attach(api, draft.id, reply.files);
   await api(`/me/messages/${draft.id}/send`, { method: 'POST', body: '{}' });
   return { messageId: draft.internetMessageId || reply.messageId };
+}
+
+/** An email that answers none: a draft of the mailbox, which says the conversation it is and its Message-ID, then sent. */
+async function begin(api: Api, { subject, to, cc, bcc, html, messageId, files }: OutgoingNewEmail): Promise<SentAs> {
+  const message = { subject, body: { contentType: 'HTML', content: html }, toRecipients: toRecipients(to), ccRecipients: toRecipients(cc), bccRecipients: toRecipients(bcc) };
+  const draft = await api<GraphMessage>('/me/messages', { method: 'POST', body: JSON.stringify(message) });
+  await attach(api, draft.id, files);
+  await api(`/me/messages/${draft.id}/send`, { method: 'POST', body: '{}' });
+  return { messageId: draft.internetMessageId || messageId, threadId: draft.conversationId || undefined };
 }
 
 export function createGraphProvider(_account: Sender, access: HostAccess): MailProvider {
@@ -55,5 +75,6 @@ export function createGraphProvider(_account: Sender, access: HostAccess): MailP
     listFolders: () => listFolders(api),
     reading: (fn) => fn(readerOf(api)),
     send: (reply) => send(api, reply),
+    begin: (email) => begin(api, email),
   };
 }

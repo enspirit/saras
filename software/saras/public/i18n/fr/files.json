@@ -1,0 +1,5 @@
+{
+  "attach": "Joindre",
+  "remove": "Retirer {name}",
+  "sentWith": "{count, plural, one {# fichier joint} other {# fichiers joints}}"
+}

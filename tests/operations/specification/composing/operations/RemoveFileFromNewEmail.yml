@@ -1,0 +1,50 @@
+name: RemoveFileFromNewEmail
+agent: Member
+entry: POST /api/new-email/remove-file
+description: >-
+  A member takes away a file that waited to be sent with the new email they
+  write: nothing of it is kept. Not while that email is leaving: it is taken
+  back first. Nothing reaches the mailbox.
+input: FileNamed
+output: Done
+# The files that wait for the new email of the requester: one fewer.
+
+DomPost:
+  - (x) the requester is told the file no more: "!any(newEmailFiles, f ~> f.id == input.fileId)"
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester has no new email leaving
+  - (x) the file waits for the new email of the requester: any(newEmailFiles, f ~> f.id == input.fileId)
+ReqPost:
+  - (+) one file fewer waits, and the others are as they were: >-
+      count(db.files_to_send) == count(old.db.files_to_send) - 1 && among(db.files_to_send, old.db.files_to_send)
+  - (x) the new email it went with is as it was: newEmail == old.newEmail
+  - ( ) nothing is sent, and nothing reaches the mailbox
+
+examples:
+  - when: a member takes away the file he attached to his new email
+    given: test/files-to-send, as member
+    input: { fileId: 1001 }
+    then: 200
+    and:
+      - he had one, and has none: count(old.newEmailFiles) == 1 && count(newEmailFiles) == 0
+      - (+) the file of the reply is as it was: any(db.files_to_send, f ~> f.id == 1002)
+
+counterexamples:
+  - when: the file is a colleague's
+    for: the file waits for the new email of the requester
+    given: test/files-to-send, as admin
+    input: { fileId: 1001 }
+    then: 404 files.notFound
+
+  - when: the file waits for a reply, and for no new email
+    for: the file waits for the new email of the requester
+    given: test/files-to-send, as member
+    input: { fileId: 1002 }
+    then: 404 files.notFound
+
+  - when: the new email of the member was sent, and is leaving
+    for: the requester has no new email leaving
+    given: test/new-email-leaving, as member
+    input: { fileId: 1001 }
+    then: 409 newEmail.leaving

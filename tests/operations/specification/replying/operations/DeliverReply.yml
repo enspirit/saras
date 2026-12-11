@@ -26,6 +26,7 @@ ReqPre:
   - ( ) the requester is the software, by its token
   - ( ) no other server is delivering it
 ReqPost:
+  - ( ) the files that waited for it leave with it, the email kept says the name, type and size of each, and nothing is kept of their content
   - ( ) the reply left from the mailbox, to the recipients given, those in blind copy too, with the Message-ID made when it was sent
   - ( ) no header of what the others receive names who got a blind copy
   - ( ) the copy the mailbox keeps of what it sent names them, where the mailbox files it as it is handed
