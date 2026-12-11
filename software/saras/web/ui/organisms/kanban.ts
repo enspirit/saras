@@ -61,6 +61,8 @@ export interface KanbanViewOptions {
   meta?: string;
   /** Controls at the end of the head: the way back to the list, the board's rules, fetching. */
   action?: Child;
+  /** Between the head and the columns: what filters the cards (a FilterBar). */
+  filters?: Child;
   /** KanbanColumn nodes. */
   columns: Node[];
   /** A thread open in a panel over the kanban (a Reading), and how to close it: its cross, a click beside it, or Escape. */
@@ -92,7 +94,7 @@ export async function panelClosed(kanban: HTMLElement): Promise<void> {
 }
 
 /** A board seen as a kanban: its emails as cards, in the columns of the mail process. */
-export function KanbanView({ title, count, meta, action, columns, detail, onClose, closeLabel }: KanbanViewOptions): HTMLDivElement {
+export function KanbanView({ title, count, meta, action, filters, columns, detail, onClose, closeLabel }: KanbanViewOptions): HTMLDivElement {
   return h('div', { class: 'kanban' },
     h('div', { class: 'kanban__head' },
       Heading(2, title),
@@ -100,6 +102,7 @@ export function KanbanView({ title, count, meta, action, columns, detail, onClos
       meta && h('span', { class: 'kanban__meta' }, meta),
       h('div', { class: 'kanban__action' }, action),
     ),
+    filters,
     h('div', { class: 'kanban__columns' }, columns),
     detail && onClose ? panelOver(detail, onClose, closeLabel) : null,
   );

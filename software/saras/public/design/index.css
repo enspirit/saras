@@ -67,6 +67,7 @@
 @import url("molecules/sortable.css") layer(molecules);
 @import url("molecules/thread-card.css") layer(molecules);
 @import url("molecules/search-field.css") layer(molecules);
+@import url("molecules/filter-bar.css") layer(molecules);
 @import url("molecules/selection-bar.css") layer(molecules);
 @import url("molecules/message.css") layer(molecules);
 @import url("molecules/toast.css") layer(molecules);

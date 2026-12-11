@@ -5,15 +5,13 @@
 // it received, the one a reply answers, and so is the proposal the AI wrote.
 import type { EmailStatus, ThreadSummary } from '../../../../shared/email.ts';
 import type { Sql } from '../../../tooling/db.ts';
+import { ours } from '../computations/conditions.ts';
 import type { Conditions } from '../computations/conditions.ts';
 import type { Actor } from '../../world.ts';
 import { SEEN_BY_MEMBER } from './email-summaries.ts';
 
 /** The threads holding an email the member may see and that meets these conditions, whose parameters are numbered from $3. */
 const threadsMeeting = ({ sql }: Conditions): string => `SELECT e.thread_ref ${[SEEN_BY_MEMBER, ...sql].join(' AND ')}`;
-
-/** Ours: an email the mailbox sent, or one written from the address of a mailbox connected in the organisation, which is $1. Any other is somebody else's. */
-const ours = (email: string): string => `(${email}.sent OR lower(${email}.from_addr) IN (SELECT lower(o.email) FROM accounts o WHERE o.org_id = $1))`;
 
 /** When a thread was last written in by somebody else; by us, when nobody else wrote in it. A list is ordered by it. */
 const LAST_HEARD = 'COALESCE(r.date, n.date)';
@@ -44,10 +42,10 @@ const THREAD_LINE = `SELECT t.id, l.id AS "emailId", f.from_name AS "fromName", 
 /** What a thread line dates: when it began, when somebody else last wrote in it, when its newest email was written. */
 type Dated = 'started' | 'date' | 'lastDate';
 
-/** The 200 threads a member may see that somebody else wrote in most recently, among those holding an email meeting these conditions, parameters numbered from $3. */
-export async function threadSummaries(db: Sql, { member, organization }: Actor, conditions: Conditions): Promise<ThreadSummary[]> {
+/** The threads a member may see that somebody else wrote in most recently, 200 unless `shown` says fewer, among those holding an email meeting these conditions, parameters numbered from $3. */
+export async function threadSummaries(db: Sql, { member, organization }: Actor, conditions: Conditions, shown = 200): Promise<ThreadSummary[]> {
   const rows = await db.query<Omit<ThreadSummary, Dated | 'attributes'> & Record<Dated, Date> & { attributesJson: string }>(
-    `${THREAD_LINE} WHERE t.id IN (${threadsMeeting(conditions)}) ORDER BY ${LAST_HEARD} DESC, t.id DESC LIMIT 200`,
+    `${THREAD_LINE} WHERE t.id IN (${threadsMeeting(conditions)}) ORDER BY ${LAST_HEARD} DESC, t.id DESC LIMIT ${Math.min(Math.trunc(shown), 200)}`,
     [organization.id, member.id, ...conditions.params],
   );
   return rows.map(({ attributesJson, ...thread }) => ({ ...thread, started: thread.started.toISOString(), date: thread.date.toISOString(), lastDate: thread.lastDate.toISOString(), attributes: JSON.parse(attributesJson) }));

@@ -1,5 +1,6 @@
 // Making a board, or changing one: its name, how it is shown, who sees it, the conditions that say
-// which threads it shows, and beside them what it shows now, before anything is kept.
+// which threads it shows, and beside them what it shows now, before anything is kept. A new one may start from what was
+// filtered on the process.
 
 import type { Attribute } from '../../shared/attribute.ts';
 import { BOARD_MODES } from '../../shared/board.ts';
@@ -12,6 +13,8 @@ import { t } from '../i18n.ts';
 import { ActionButton, confirmAction, guard, SubmitForm, toast } from './actions.ts';
 import { boardConditions } from './board-conditions.ts';
 import { boardHref } from './board-addresses.ts';
+import { filterAt, isFiltered } from './process-filter.ts';
+import { route } from '../navigation.ts';
 import { shell } from './shell.ts';
 import { entryOfThread } from './thread-entry.ts';
 import type { Among } from './thread-entry.ts';
@@ -68,10 +71,10 @@ interface Said {
 
 const MODE_LABEL: Record<BoardMode, string> = { list: 'boards.modeList', kanban: 'boards.modeKanban' };
 
-const saidOf = (board: Board | null): Said => ({
+const saidOf = (board: Board | null, mode: BoardMode): Said => ({
   name: Input({ required: true, maxLength: 80, value: board?.name ?? '' }),
   shared: Checkbox({ checked: board?.shared ?? false }),
-  mode: Select(BOARD_MODES.map((mode) => ({ value: mode, label: t(MODE_LABEL[mode]), selected: (board?.mode ?? 'list') === mode }))),
+  mode: Select(BOARD_MODES.map((one) => ({ value: one, label: t(MODE_LABEL[one]), selected: (board?.mode ?? mode) === one }))),
 });
 
 /** CreateBoard or EditBoard, then on to the board. */
@@ -96,8 +99,10 @@ export const editBoardPage = guard(async (boardId: number | null) => {
   const [boards, attributes, mailboxes] = await Promise.all([readBoards(), readAttributes(), readMailboxes()]);
   const board = boards.find((b) => b.id === boardId && b.canManage) ?? null;
   const beside = preview({ mailboxes, attributes });
-  const said = saidOf(board);
-  const conditions = boardConditions(board?.filter ?? {}, attributes, mailboxes, () => beside.show(conditions.filter()));
+  // A new board may start from what was filtered on the process: its conditions are there already, and it is a kanban as the process is.
+  const filtered = board ? {} : filterAt(route().query);
+  const said = saidOf(board, isFiltered(filtered) ? 'kanban' : 'list');
+  const conditions = boardConditions(board?.filter ?? filtered, attributes, mailboxes, () => beside.show(conditions.filter()));
   const given = (): BoardGiven => ({ name: said.name.value.trim(), shared: said.shared.checked, mode: said.mode.value as BoardMode, filter: conditions.filter() });
   shell(Page(
     PageHeader({ title: board ? t('boards.editTitle', { name: board.name }) : t('boards.newTitle'), intro: t('boards.intro') }),

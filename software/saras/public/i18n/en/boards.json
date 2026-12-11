@@ -43,5 +43,15 @@
   "movesNothing": "A board moves nothing.",
   "closeThread": "Close",
   "showMore": "Show {count} more",
-  "columnEmpty": "No conversation here."
+  "columnEmpty": "No conversation here.",
+  "lastWord": "Who wrote last",
+  "lastWordTheirs": "somebody else",
+  "lastWordOurs": "us",
+  "filters": "Filter the process",
+  "filterAny": "{name}: all",
+  "filterEitherWord": "Whoever wrote last",
+  "filterClear": "Clear",
+  "keep": "Keep as a board",
+  "keepHint": "Makes a board of what is filtered here: it stays in the menu, under the name you give it.",
+  "filterValue": "{name}: {value}"
 }

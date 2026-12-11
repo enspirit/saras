@@ -18,6 +18,7 @@ import { readBoardOnScreen } from './board-threads.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, boardOfStep, hrefOf, readingFrom } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
+import { processFilters } from './process-filters.ts';
 import { entryOfThread } from './thread-entry.ts';
 import { threadDetail } from './thread-reading.ts';
 import { showAt } from './thread-shown.ts';
@@ -61,7 +62,7 @@ function cardOf(e: ThreadSummary, from: Box, screen: OnScreen): HTMLButtonElemen
  * its panel closes and its card leaves the kanban before the reader's eyes.
  */
 async function movedOn(screen: OnScreen, threadId: number, kanban?: HTMLElement): Promise<void> {
-  const read = await readBoardOnScreen(screen.board.definition.origin).catch(() => null);
+  const read = await readBoardOnScreen(screen.board.definition.origin, '', screen.board.definition.filter).catch(() => null);
   if (!read || read.threads.some((e) => e.id === threadId)) return showPage();
   if (kanban) await panelClosed(kanban);
   await cardLeaving(screen.cards.get(threadId));
@@ -87,13 +88,13 @@ const dropOn = (to: Box, screen: OnScreen) => ({
   },
 });
 
-/** A column of the kanban: the threads of one box, the first ones as cards, the others a click away. */
-function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnScreen): HTMLElement {
+/** A column of the kanban: the threads of one box, the first ones as cards, the others a click away; `count` of them stand there, more than are read when there are many. */
+function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnScreen, count = emails.length): HTMLElement {
   const column = (shown: number): HTMLElement => {
     const rest = emails.length - shown;
     const more = rest > 0 && Button(t('boards.showMore', { count: Math.min(rest, SHOWN_AT_FIRST) }), { variant: 'ghost', size: 'small', block: true, onClick: () => { const next = column(shown + SHOWN_AT_FIRST); built.replaceWith(next); built = next; } });
     return KanbanColumn({
-      title: label, count: emails.length, empty: t('boards.columnEmpty'), more,
+      title: label, count, empty: t('boards.columnEmpty'), more,
       cards: emails.slice(0, shown).map((e) => cardOf(e, box, screen)),
       drop: dropOn(box, screen),
     });
@@ -103,18 +104,19 @@ function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnSc
 }
 
 /** A board as a kanban: its threads in the columns of the steps, with the board's controls. A move of the thread open that takes it off the board closes it. Another move, or a reply, leaves it open. */
-export async function showBoardKanban({ board, threads }: BoardRead, { threadId, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
+export async function showBoardKanban({ board, threads, counts }: BoardRead, { threadId, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
   // While a thread is open, the board is not read again under it: its cards say what waits once the thread is closed.
   const screen: OnScreen = { board, mailboxes, dragged: null, cards: new Map(), waiting: Boolean(threadId) };
   let kanban: HTMLElement | undefined;
   const moved = (): void => void movedOn(screen, threadId ?? 0, kanban);
   const open = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, '', threadId), { moved, replied: showPage, kept: () => {} }) : null;
-  const columns = STEPS.map((step) => columnOf(step.key, boardOfStep(step).title, threads.filter((e) => e.status === step.key), screen));
+  const columns = STEPS.map((step) => columnOf(step.key, boardOfStep(step).title, threads.filter((e) => e.status === step.key), screen, counts?.[step.key]));
   const lastFetch = lastFetchOf(mailboxes);
   kanban = KanbanView({
     title: board.title, count: board.count || null,
     meta: lastFetch ? t('mailbox.fetchedAt', { time: fmtWhen(lastFetch) }) : undefined,
     action: [fetchButton(mailboxes), boardControls(board)],
+    filters: processFilters(board, mailboxes),
     columns,
     detail: open,
     onClose: () => (location.hash = hrefOf(board)), closeLabel: t('boards.closeThread'),

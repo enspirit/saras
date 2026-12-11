@@ -4,7 +4,7 @@
 import { attributesOnCards, definitionOfBoard, definitionOfEveryStep, definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
 import type { BoardDefinition } from '../../shared/board-definition.ts';
 import type { Attribute } from '../../shared/attribute.ts';
-import type { Board, BoardMode } from '../../shared/board.ts';
+import type { Board, BoardFilter, BoardMode } from '../../shared/board.ts';
 import type { View } from '../../shared/email.ts';
 import { STEPS } from '../../shared/workflow.ts';
 import type { Step, StepKey } from '../../shared/workflow.ts';
@@ -12,6 +12,7 @@ import { t } from '../i18n.ts';
 import { session } from '../session.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
 import { boardHref } from './board-addresses.ts';
+import { filterSaidBy } from './process-filter.ts';
 import type { ReadFrom } from './thread-shown.ts';
 
 /** A board on screen: what it is, and what is said of it. */
@@ -30,7 +31,7 @@ export interface BoardOnScreen {
 }
 
 /** How many threads stand in each step, as far as known. */
-type Counts = Partial<Record<StepKey, number>>;
+export type Counts = Partial<Record<StepKey, number>>;
 
 /** What is said of the board of each step: translation keys of its name, of what it says when empty, and of what it is for. */
 const WORDS: Record<StepKey, { label: string; empty: string; about: string }> = {
@@ -59,8 +60,8 @@ export const boardOfStep = (step: Step, count = 0): BoardOnScreen => ({
 export const boardsOfWorkflow = (counts: Counts = session.counts): BoardOnScreen[] => STEPS.map((step) => boardOfStep(step, counts[step.key]));
 
 /** The board the workflow gives for every step at once, the process: the first entry of the menu, a kanban; `searched`, the list where a search goes beyond the step it was made in. */
-export const boardOfEveryStep = (counts: Counts = session.counts, searched = false): BoardOnScreen => ({
-  definition: definitionOfEveryStep(searched),
+export const boardOfEveryStep = (counts: Counts = session.counts, searched = false, filter: BoardFilter = {}): BoardOnScreen => ({
+  definition: definitionOfEveryStep(searched, filter),
   title: t(searched ? 'box.all.label' : 'nav.process'),
   icon: searched ? 'search' : 'kanban',
   count: Object.values(counts).reduce((sum, n) => sum + n, 0),
@@ -78,8 +79,8 @@ export const boardKept = (board: Board): BoardOnScreen => ({
   canManage: board.canManage,
 });
 
-/** The address of a board on screen: as searched, and with one of its threads open. */
-export const hrefOf = ({ definition }: BoardOnScreen, search = '', threadId?: number): string => boardHref(definition.origin, search, threadId);
+/** The address of a board on screen: as searched, as filtered when it is the process, and with one of its threads open. */
+export const hrefOf = ({ definition }: BoardOnScreen, search = '', threadId?: number): string => boardHref(definition.origin, search, threadId, null, filterSaidBy(definition));
 
 /** A board as the server names a view: by its number, or by its step; and what is searched in it. */
 export const viewOf = ({ definition: { origin } }: BoardOnScreen, search: string): View => ('board' in origin ? { board: origin.board, search } : { box: origin.step, search });
@@ -89,6 +90,6 @@ export const attributesShownBy = ({ definition }: BoardOnScreen): Attribute[] =>
 
 /** A thread read from a board, as searched. */
 export const readingFrom = ({ definition }: BoardOnScreen, search: string, threadId: number): ReadFrom => ({
-  hrefOf: (opened, more) => boardHref(definition.origin, search, threadId, opened, more),
+  hrefOf: (opened, more) => boardHref(definition.origin, search, threadId, opened, { ...filterSaidBy(definition), ...more }),
   replies: (status) => repliesAt(definition, status),
 });

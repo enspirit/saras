@@ -23,6 +23,9 @@ MailboxesNamed = MailboxNumbers(l | count(l) > 0 && count(unique(l)) == count(l)
 # How recently an email arrived, in days: ten years at most.
 Days = Int(d | d > 0 && d <= 3650)
 
+# Who wrote last in a thread, its newest email: somebody else, or us.
+LastWord = String(w | w == 'theirs' || w == 'ours')
+
 # The conditions of a filter that can be said both ways: an email is this, or is not.
 ReversibleConditions = { attributes :? AttributeValues, mailbox :? MailboxesNamed, from :? Sought, keywords :? Sought }
 
@@ -34,6 +37,7 @@ BoardFilter = {
   keywords :? Sought,
   received :? Days,
   attachment :? Bool,
+  lastWord :? LastWord,
   except :? ReversibleConditions
 }
 

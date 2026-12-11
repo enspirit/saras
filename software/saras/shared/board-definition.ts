@@ -54,12 +54,13 @@ export const definitionOfStep = (step: Step): BoardDefinition => ({
 });
 
 /**
- * The definition the workflow gives for every step at once, the process: a kanban, a column per step. Searched, it is a list, as a
- * kanban is not searched: where a search goes beyond the step it was made in.
+ * The definition the workflow gives for every step at once, the process: a kanban, a column per step, of the threads the filter
+ * a member says there keeps, every one until they say one. Searched, it is a list, as a kanban is not searched: where a search
+ * goes beyond the step it was made in.
  */
-export const definitionOfEveryStep = (searched = false, steps: Step[] = STEPS): BoardDefinition => ({
+export const definitionOfEveryStep = (searched = false, filter: BoardFilter = {}, steps: Step[] = STEPS): BoardDefinition => ({
   origin: { step: 'all' },
-  filter: {},
+  filter,
   mode: searched ? 'list' : 'kanban',
   behavior: { reply: steps.some((step) => step.replyable), bulk: false },
   display: EVERY_ATTRIBUTE,
