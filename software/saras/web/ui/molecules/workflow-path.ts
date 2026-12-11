@@ -1,6 +1,7 @@
 // Where a thread stands in the workflow, and the way to any other step (decision 0058). With room, a path: the steps shown
 // on it in their order, on one line that never breaks, the current one filled; what is on its left goes back, what is on its
 // right moves on. Without room, the current step alone, as a button. Both open the same menu: the whole workflow, top to bottom.
+// While a move is under way the step it leads to is awaited: dashed, and beating, until the thread stands in it (decision 0067).
 import { Icon } from '../atoms/icon.ts';
 import type { IconName } from '../atoms/icon.ts';
 import { toneClass } from '../atoms/value-chip.ts';
@@ -48,7 +49,7 @@ const Here = (entry: PathEntry, mark?: Child): HTMLSpanElement =>
 /** A step on the line: the current one filled; any other by its name, alike, with what a natural move to it says as its tooltip. */
 function StepOnLine(entry: PathEntry, move: (key: string) => void): HTMLElement {
   if (entry.way === 'here') return Here(entry);
-  return h('button', { class: 'workflow-path__step', type: 'button', title: entry.move, 'aria-label': entry.move, onclick: () => move(entry.key) }, entry.name);
+  return h('button', { class: 'workflow-path__step', type: 'button', title: entry.move, 'aria-label': entry.move, 'data-step': entry.key, onclick: () => move(entry.key) }, entry.name);
 }
 
 /** A step in the menu: the current one filled and ticked; one a natural move leads to, in strong letters with its arrow; any other, quieter. */
@@ -113,9 +114,14 @@ function fitted(root: HTMLElement, line: HTMLElement): void {
 
 /** Where a thread stands in the workflow, and the way to every other step: a path where there is room for it, the current step and its menu otherwise. */
 export function WorkflowPath(options: WorkflowPathOptions): HTMLDivElement {
+  const awaited = (key: string): Element[] => [...root.querySelectorAll(`[data-step="${key}"], .workflow-path__current`)];
   const move = (key: string): void => {
-    root.inert = true;
-    void Promise.resolve(options.onMove(key)).finally(() => (root.inert = false));
+    const moving = (now: boolean): void => {
+      root.inert = now;
+      for (const step of awaited(key)) step.classList.toggle('workflow-path__step--awaited', now);
+    };
+    moving(true);
+    void Promise.resolve(options.onMove(key)).finally(() => moving(false));
   };
   const line = Line(options, move);
   const root = h('div', { class: 'workflow-path' }, line, Folded(options, move));

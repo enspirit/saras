@@ -338,6 +338,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - Send asks nothing. The reply is a row of its thread at once, which says in how many seconds it leaves, to whom, and what it says ([decision 0060](decisions/0060-a-reply-sent-waits-ten-seconds-and-can-be-taken-back.md)).
 - *Undo*, in that row, takes it back: the reply area opens again on what I wrote, a draft. *Send now* does not wait.
 - My colleagues see that it is leaving, and who sends it; only I take it back.
+- When I move the thread while my reply is leaving, it leaves first, at once, and I see that it did before the thread moves ([decision 0067](decisions/0067-a-thread-is-moved-once-what-was-sent-has-left.md)).
 - The reply goes out as HTML with a plain-text alternative, both quoting the original, attached to the original thread.
 - The thread stands where it stood: sending moves nothing. Over IMAP the original is flagged answered in the mailbox.
 - The reply is kept as an email of the thread once it left. If the mailbox refuses it, it is a draft again, and says why.
