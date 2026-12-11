@@ -79,7 +79,10 @@ function logging(env: Env) {
   if (env.LOG_NAMES !== undefined && env.LOG_NAMES !== 'true' && env.LOG_NAMES !== 'false') throw new Error(`LOG_NAMES is ${env.LOG_NAMES}: it is true or false`);
   // Which categories of event are written, as LOG_EVENTS=operation,state (none: all of them).
   const logEvents = (env.LOG_EVENTS ?? '').split(',').map((name) => name.trim()).filter(Boolean);
-  return { logLevel, logNames: env.LOG_NAMES === 'true', logEvents };
+  // Where the spans go, as an OTLP collector's address (tooling/otlp.ts): none by default, and never in production.
+  const otlpEndpoint = env.OTLP_ENDPOINT || '';
+  if (otlpEndpoint) new URL(otlpEndpoint);
+  return { logLevel, logNames: env.LOG_NAMES === 'true', logEvents, otlpEndpoint };
 }
 
 const ROLES = ['migrate', 'web', 'clock'];

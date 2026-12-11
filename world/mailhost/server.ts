@@ -27,15 +27,39 @@ const callerOf = (req: { headers: Record<string, string | string[] | undefined> 
   return match ? { trace: match[1], parent: match[2] } : {};
 };
 
-/** The pair an answer is logged by, at debug: `api.started` when a request is received, `api.ended` when it is answered. Its span is its own, nested in the caller's. */
+/** The spans of this stand-in, sent to the tracer named by OTLP_ENDPOINT when there is one (decision 0062). Best effort: a tracer that
+ * is not there loses them, and no answer waits for it. */
+const TRACER = process.env.OTLP_ENDPOINT ?? '';
+const spans: unknown[] = [];
+const sendSpans = (): void => {
+  if (!TRACER || spans.length === 0) return;
+  const batch = spans.splice(0, spans.length);
+  void fetch(`${TRACER}/v1/traces`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ resourceSpans: [{ resource: { attributes: [{ key: 'service.name', value: { stringValue: COMPONENT } }] }, scopeSpans: [{ scope: { name: COMPONENT }, spans: batch }] }] }) }).catch(() => {});
+};
+setInterval(sendSpans, 2000).unref();
+
+/** One answer, as a span of its trace: nested in the call that made it, and timed from its arrival to its answer. */
+const exported = (span: { trace: string; span: string; parent?: string; start: number; end: number; attributes: Record<string, string | number> }): void => {
+  const attributes = Object.entries(span.attributes).map(([key, value]) => ({ key, value: typeof value === 'number' ? { intValue: String(value) } : { stringValue: value } }));
+  spans.push({ traceId: span.trace, spanId: span.span, ...(span.parent ? { parentSpanId: span.parent } : {}), name: 'api', kind: 2, startTimeUnixNano: String(span.start * 1_000_000), endTimeUnixNano: String(span.end * 1_000_000), attributes, status: { code: span.attributes.status && Number(span.attributes.status) >= 500 ? 2 : 1 } });
+};
+
+/** The pair an answer is logged by, at debug: `api.started` when a request is received, `api.ended` when it is answered. Its span is its own,
+ * nested in the caller's, and exported to the tracer (decision 0062). */
 const logged = (req: { method?: string; url?: string; headers: Record<string, string | string[] | undefined> }, res: { once(event: 'finish', fn: () => void): unknown; statusCode: number }, extra: Record<string, unknown> = {}): void => {
   const started = Date.now();
   const id = randomUUID();
   const span = randomBytes(8).toString('hex');
   const caller = callerOf(req);
+  const trace = caller.trace ?? randomBytes(16).toString('hex');
   const route = (req.url ?? '/').split('?')[0];
-  say('api.started', { req: id, span, ...caller, method: req.method, route, ...extra });
-  res.once('finish', () => say('api.ended', { req: id, span, ...caller, method: req.method, route, status: res.statusCode, outcome: res.statusCode < 400 ? 'ok' : res.statusCode < 500 ? 'refused' : 'failed', ms: Date.now() - started, ...extra }));
+  say('api.started', { req: id, trace, span, parent: caller.parent, method: req.method, route, ...extra });
+  res.once('finish', () => {
+    const status = res.statusCode;
+    const outcome = status < 400 ? 'ok' : status < 500 ? 'refused' : 'failed';
+    say('api.ended', { req: id, trace, span, parent: caller.parent, method: req.method, route, status, outcome, ms: Date.now() - started, ...extra });
+    exported({ trace, span, parent: caller.parent, start: started, end: Date.now(), attributes: { method: req.method ?? '', route, status, outcome } });
+  });
 };
 
 

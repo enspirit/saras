@@ -6,6 +6,15 @@ import { randomBytes } from 'node:crypto';
 import { errorKind } from './errors.ts';
 import { about, current, log } from './log.ts';
 import type { Fields, Level } from './log.ts';
+import { attributesOf } from './otlp.ts';
+import type { Ended } from './otlp.ts';
+
+/** The identifiers of a span: its trace, its own span, and the span it is nested in, if any. */
+export interface SpanIds {
+  trace: string;
+  span: string;
+  parent?: string;
+}
 
 /** A random identifier, in hexadecimal: 16 bytes for a trace, 8 for a span, as W3C Trace Context writes them. */
 const idOf = (bytes: number): string => randomBytes(bytes).toString('hex');
@@ -14,9 +23,20 @@ const idOf = (bytes: number): string => randomBytes(bytes).toString('hex');
  * The identifiers of a new span, as a trace tree needs them: the trace it is in (a new one at the root), its own span, and the span
  * it is nested in. Any tracer reads them (OpenTelemetry, Jaeger, Zipkin): see doc/decisions/0062.
  */
-export function spanIds(): Fields {
+export function spanIds(): SpanIds {
   const here = current();
-  return { trace: typeof here.trace === 'string' ? here.trace : idOf(16), span: idOf(8), parent: here.span };
+  return { trace: typeof here.trace === 'string' ? here.trace : idOf(16), span: idOf(8), parent: typeof here.span === 'string' ? here.span : undefined };
+}
+
+/** Where the spans that end are sent, when a tracer is set (OTLP_ENDPOINT); nowhere by default. */
+let sink: ((span: Ended) => void) | null = null;
+export const setSpanSink = (next: ((span: Ended) => void) | null): void => {
+  sink = next;
+};
+
+/** Sends a span that ended to the tracer, with the fields the log names of it. */
+export function exportSpan(name: string, ids: SpanIds, fields: Fields, started: number, failed: boolean): void {
+  sink?.({ name, ...ids, start: started, end: Date.now(), attributes: attributesOf(fields), failed });
 }
 
 export type Outcome = 'ok' | 'refused' | 'failed';
@@ -37,16 +57,19 @@ function outcomeOf(e: unknown): Fields {
  */
 export async function span<T>(name: string, fields: Fields, fn: () => Promise<T>, ended: Level = 'debug', failure: Level = 'warn'): Promise<T> {
   const started = Date.now();
-  return about({ ...spanIds(), ...fields }, async () => {
+  const ids = spanIds();
+  return about({ ...ids, ...fields }, async () => {
     log.trace(`${name}.started`);
     try {
       const result = await fn();
       log[ended](`${name}.ended`, { outcome: 'ok', ms: Date.now() - started });
+      exportSpan(name, ids, { ...fields, outcome: 'ok' }, started, false);
       return result;
     } catch (e) {
       const outcome = outcomeOf(e);
       // A refusal is an answer, at the level of the span; a failure is for whoever reads a warning.
       log[outcome.outcome === 'refused' ? ended : failure](`${name}.ended`, { ...outcome, ms: Date.now() - started });
+      exportSpan(name, ids, { ...fields, ...outcome }, started, outcome.outcome === 'failed');
       throw e;
     }
   });

@@ -12,6 +12,8 @@ import { createOpenRouter } from './tooling/llm/openrouter.ts';
 import { services } from './tooling/events.ts';
 import { keyPseudonyms } from './tooling/pseudonym.ts';
 import { tracedFetch } from './tooling/traced-fetch.ts';
+import { setSpanSink } from './tooling/events.ts';
+import { traceSink } from './tooling/otlp.ts';
 import { reaching } from './tooling/mail/hosts.ts';
 import { createMailService } from './tooling/mail/mail-service.ts';
 import { createPostman } from './tooling/postman.ts';
@@ -35,6 +37,7 @@ try {
 const { roles } = config;
 startLogging(config.logLevel, undefined, { names: config.logNames, events: config.logEvents });
 keyPseudonyms(config.appSecret);
+if (config.otlpEndpoint) setSpanSink(traceSink(config.otlpEndpoint));
 
 // The browser code is compiled from web/ and is not in the repository.
 if (roles.web && !existsSync(new URL('../public/js/app.js', import.meta.url))) {
