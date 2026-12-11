@@ -10,6 +10,7 @@ import { guard } from './actions.ts';
 import { nameOfStep, pathOf } from './marks.ts';
 import { called } from './people.ts';
 import { draftSettled } from './keeping-a-draft.ts';
+import { sentFirst } from './reply-leaving.ts';
 import { me } from '../session.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Prose, RichText, Text } from '../ui/atoms/text.ts';
@@ -24,9 +25,13 @@ import { run } from '../operation.ts';
 /** After a decision about the email: says so, and shows what its list says follows. */
 export type Done = (message: string) => void;
 
-/** A decision is taken once what the reply area holds is kept: the step it leads to may be one no draft is written from. */
+/**
+ * A decision is taken once what the reply area holds is kept: the step it leads to may be one no draft is written from;
+ * and once what the member sent has left: a reply that is leaving does not leave from where none is written (decision 0067).
+ */
 const deciding = (decide: (emailId: number) => Promise<unknown>, email: EmailWithItsReply, message: string, done: Done) => async (): Promise<void> => {
   await draftSettled();
+  await sentFirst();
   await decide(email.id);
   done(message);
 };

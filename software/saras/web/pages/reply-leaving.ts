@@ -1,14 +1,18 @@
 // A reply that is leaving, as a row of its thread (decision 0060): sent, and not left yet. Who sent
 // it sees the seconds left and may take it back or have it leave at once; a colleague sees that it
 // is leaving, and by whom. When its time is up the thread is read again, until the reply left.
+// A thread is moved only once what its mover sent has left: the move has it leave at once, and its
+// row says that it did before the thread goes (decision 0067).
 
 import type { EmailWithItsReply } from '../../shared/email.ts';
+import { ApiError } from '../api.ts';
 import type { Reply } from '../../shared/reply.ts';
 import { sendReplyNow, undoSendReply } from '../api/replying.ts';
 import { t } from '../i18n.ts';
 import { me } from '../session.ts';
 import type { Child } from '../ui/dom.ts';
 import { ThreadLeaving } from '../ui/molecules/thread-leaving.ts';
+import type { ThreadLeavingParts } from '../ui/molecules/thread-leaving.ts';
 import { ThreadMessage } from '../ui/molecules/thread-message.ts';
 import { ActionButton } from './actions.ts';
 import { called } from './people.ts';
@@ -50,6 +54,32 @@ function decisionsOf(email: EmailWithItsReply, { undone, left }: Leaves): Child 
   ];
 }
 
+/** How the replies the reader sent that are leaving are made to leave at once, each from its row, by the email it answers. */
+const hurries = new Map<number, () => Promise<void>>();
+
+/** The reply left already, or is no longer leaving: its time was up meanwhile, and there is nothing to hurry. */
+const leftAlready = (e: unknown): boolean => e instanceof ApiError && (e.code === 'reply.left' || e.code === 'reply.notLeaving');
+
+/**
+ * Before a thread is moved, what the reader sent and is still leaving on the page leaves at once (SendReplyNow), and says that it left.
+ * A reply the mailbox refuses is a draft again: the thread is read again, and whoever asked is told why, in the place of the move.
+ */
+export async function sentFirst(): Promise<void> {
+  const waiting = [...hurries.values()];
+  hurries.clear();
+  for (const hurry of waiting) await hurry();
+}
+
+/** How the reply of a row leaves at once: the row is in view and no longer decided of, counts no more, and says that it left when it did. */
+const hurryOf = (email: EmailWithItsReply, row: () => HTMLElement, { hurried, gone }: Pick<ThreadLeavingParts, 'hurried' | 'gone'>, left: () => void) => async (): Promise<void> => {
+  if (!row().isConnected) return;
+  row().inert = true;
+  row().scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  hurried(t('reading.leavingNow'));
+  const sent = await run(sendReplyNow, email.id).then(() => true, (e: unknown) => (leftAlready(e) ? false : (left(), Promise.reject(e))));
+  if (sent) await gone(t('reading.sent'));
+};
+
 /** What its pill says: the seconds left to who may still decide of it, that it is leaving to the others, and to all once its time is up. */
 const wordsFor = (mine: boolean) => (seconds: number): string => {
   if (seconds <= 0) return t('reading.leavingNow');
@@ -61,7 +91,8 @@ export function leavingRow(email: EmailWithItsReply, reply: Reply, leaves: Leave
   const mine = reply.by === me().email;
   const [until, sent] = [new Date(reply.leavesAt ?? reply.sentAt).getTime(), new Date(reply.sentAt).getTime()];
   const due = (): void => readAgain(`${email.id} ${reply.leavesAt}`, () => row.isConnected, leaves.left);
-  const { state, line } = ThreadLeaving({ until, whole: until - sent, words: wordsFor(mine), due });
+  const { state, line, ...told } = ThreadLeaving({ until, whole: until - sent, words: wordsFor(mine), due });
+  if (mine) hurries.set(email.id, hurryOf(email, () => row, told, leaves.left));
   const row: HTMLElement = ThreadMessage({
     who: mine ? called(me().name, me().email) : called(reply.byName, reply.by ?? ''),
     snippet: reply.finalText, when: '', sent: true, glyph: 'timer', leaving: true, way: t('reading.leaving'),

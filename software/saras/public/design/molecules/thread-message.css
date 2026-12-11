@@ -60,6 +60,12 @@
 .thread-message__leaving::-webkit-progress-bar { background: transparent; }
 .thread-message__leaving::-webkit-progress-value { background: var(--color-text); }
 .thread-message__leaving::-moz-progress-bar { background: var(--color-text); }
+/* Asked to leave at once, it is no longer decided of: what its sender could do is gone, and keeps its place. */
+.thread-message:has(.thread-message__leaving--hurried) .thread-message__actions { visibility: hidden; }
+/* It left at once, before its thread is moved: ticked, its pill comes forward, solid as what is done. */
+.thread-message__gone { display: inline-flex; align-items: center; gap: var(--space-1); animation: thread-message-gone calc(2 * var(--duration-base)) var(--ease) backwards; }
+@keyframes thread-message-gone { from { opacity: 0; transform: scale(1.4); } }
+@media (prefers-reduced-motion: reduce) { .thread-message__gone { animation: none; } }
 
 /* ---- The email, under its row: its files, then what it says, under the name ---- */
 .thread-message__body {
