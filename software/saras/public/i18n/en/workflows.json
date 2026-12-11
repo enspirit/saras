@@ -1,0 +1,98 @@
+{
+  "desk": {
+    "box": {
+      "sort": {
+        "label": "New",
+        "empty": "Nothing new.",
+        "about": "New conversations nobody has decided about yet. Open the ones that ask for something, or discard them."
+      },
+      "todo": {
+        "label": "Open",
+        "empty": "Nothing open. Conversations arrive in New: open the ones in which it is our turn.",
+        "about": "Conversations in which it is our turn: you open them yourself. Reply, then say where the conversation stands."
+      },
+      "none": {
+        "label": "Solved",
+        "empty": "No solved email.",
+        "about": "Conversations that need nothing more. You mark them solved yourself."
+      },
+      "sent": {
+        "label": "Pending",
+        "empty": "No pending conversation yet.",
+        "about": "Conversations in which it is their turn: you set them as pending yourself, once we answered. A new email in one of them leaves it here until you move it."
+      },
+      "ignored": {
+        "label": "Discarded",
+        "empty": "No discarded conversation.",
+        "about": "Conversations set aside without handling them: spam, newsletters, unwanted mail. You discard them yourself."
+      }
+    },
+    "workflow": {
+      "toOurCamp": "Open",
+      "toTheirCamp": "Set as pending",
+      "markSolved": "Mark as Solved",
+      "archive": "Discard",
+      "backToOurCamp": "Reopen",
+      "backToSort": "Back to New"
+    },
+    "settings": {
+      "sentWritingFetch": "The content of the latest email of each open conversation is sent to the AI at fetch."
+    },
+    "prompts": {
+      "writingFetchHint": "The content of the latest email of each open conversation is sent to the AI, at most ten per fetch and mailbox."
+    },
+    "welcome": {
+      "sortIt": "This is your first email here, a new one. Say where it stands with the buttons above: “Open” opens the reply area.",
+      "writingIntro": "For an open conversation, when does the AI write a proposal of reply?",
+      "writingFetchHint": "A proposal waits for me in each conversation I open. Their content is sent to the AI without anyone asking."
+    }
+  },
+  "tasks": {
+    "box": {
+      "sort": {
+        "label": "To clarify",
+        "empty": "Nothing to clarify.",
+        "about": "New conversations nobody has decided about yet. Say what each one asks of us, or drop it."
+      },
+      "todo": {
+        "label": "To do",
+        "empty": "Nothing to do. Conversations arrive in To clarify: mark as to do the ones in which it is our turn.",
+        "about": "Conversations in which it is our turn: you put them here yourself. Reply, then say where the conversation stands."
+      },
+      "none": {
+        "label": "Done",
+        "empty": "No email done.",
+        "about": "Conversations that need nothing more. You mark them done yourself."
+      },
+      "sent": {
+        "label": "Waiting for",
+        "empty": "No conversation waits for anyone yet.",
+        "about": "Conversations in which it is their turn: you put them here yourself, once we answered. A new email in one of them leaves it here until you move it."
+      },
+      "ignored": {
+        "label": "Dropped",
+        "empty": "No dropped conversation.",
+        "about": "Conversations set aside without handling them: spam, newsletters, unwanted mail. You drop them yourself."
+      }
+    },
+    "workflow": {
+      "toOurCamp": "Mark as To do",
+      "toTheirCamp": "Wait for them",
+      "markSolved": "Mark as Done",
+      "archive": "Drop",
+      "backToOurCamp": "Back to To do",
+      "backToSort": "Back to To clarify"
+    },
+    "settings": {
+      "sentWritingFetch": "The content of the latest email of each conversation to do is sent to the AI at fetch."
+    },
+    "prompts": {
+      "writingFetchHint": "The content of the latest email of each conversation to do is sent to the AI, at most ten per fetch and mailbox."
+    },
+    "welcome": {
+      "sortIt": "This is your first email here, to clarify. Say where it stands with the buttons above: “Mark as To do” opens the reply area.",
+      "writingIntro": "For a conversation to do, when does the AI write a proposal of reply?",
+      "writingFetchHint": "A proposal waits for me in each conversation I mark as to do. Their content is sent to the AI without anyone asking."
+    }
+  }
+}

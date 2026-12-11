@@ -2,7 +2,9 @@
 // the way each lies from the step the thread stands in, and the natural move that leads to it.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { STEPS, STEP_KEYS, pathFrom } from '../../shared/workflow.ts';
+import { readFileSync } from 'node:fs';
+import { MOVES, STEPS, STEP_KEYS, WORKFLOWS, WORKFLOW_KEYS, isWorkflow, pathFrom } from '../../shared/workflow.ts';
+import { flatten, parameterNames } from '../../web/i18n/format.ts';
 import type { StepKey } from '../../shared/workflow.ts';
 
 /** A path in a few letters: `<` a step back, `>` a step forward, `*` the step the thread stands in; doubled when a natural move leads to the step. */
@@ -27,4 +29,37 @@ test('the path holds every step, in the order of the workflow, and what the move
 test('the steps that leave the path are not shown on it: archived alone, and never the first step', () => {
   assert.deepEqual(STEPS.filter((step) => !step.shown).map((step) => step.key), ['ignored']);
   assert.deepEqual(pathFrom('sort').filter((step) => !step.shown).map((step) => step.key), ['ignored']);
+});
+
+// The workflows an organisation chooses among (decision 0066): the same steps and moves, in other words. The words of a workflow
+// are a dialect of the interface (web/i18n.ts): under `workflows.<key>`, by the keys of the messages they stand for.
+const root = new URL('../../', import.meta.url);
+const wordsOf = (tag: string, section: string): Record<string, string> => flatten(JSON.parse(readFileSync(new URL(`public/i18n/${tag}/${section}.json`, root), 'utf8')));
+const { languages, sections } = JSON.parse(readFileSync(new URL('public/i18n/index.json', root), 'utf8')) as { languages: { tag: string }[]; sections: string[] };
+
+test('an organisation starts with the first workflow, which is said as the interface says it, and each has a name', () => {
+  assert.equal(WORKFLOW_KEYS[0], 'camps');
+  assert.deepEqual(WORKFLOWS.map(({ key, label }) => [key, label]), WORKFLOW_KEYS.map((key) => [key, `workflow.name.${key}`]));
+  assert.deepEqual([isWorkflow('desk'), isWorkflow('pipeline'), isWorkflow(undefined)], [true, false, false]);
+  for (const { tag } of languages) assert.deepEqual(Object.keys(wordsOf(tag, 'workflows')).filter((key) => key.startsWith('camps.')), [], tag);
+});
+
+test('every other workflow names every step and every move in its own words, in every language', () => {
+  const named = [...STEP_KEYS.map((key) => `box.${key}.label`), ...new Set(MOVES.map((move) => move.label))];
+  for (const { tag } of languages) {
+    const words = wordsOf(tag, 'workflows');
+    for (const workflow of WORKFLOW_KEYS.slice(1)) for (const key of named) assert.ok(words[`${workflow}.${key}`], `${tag}: ${workflow} says ${key}`);
+  }
+});
+
+test('a workflow only says messages the interface has, with their parameters, and no two steps of it bear the same name', () => {
+  for (const { tag } of languages) {
+    const all = flatten(Object.fromEntries(sections.map((section) => [section, JSON.parse(readFileSync(new URL(`public/i18n/${tag}/${section}.json`, root), 'utf8'))])));
+    for (const [key, message] of Object.entries(wordsOf(tag, 'workflows'))) {
+      const [workflow, ...stoodFor] = key.split('.');
+      assert.ok(isWorkflow(workflow), `${tag}: ${key} is of a workflow`);
+      assert.deepEqual(parameterNames(message), parameterNames(all[stoodFor.join('.')] ?? `{no message}`), `${tag}: ${key}`);
+    }
+    for (const workflow of WORKFLOW_KEYS.slice(1)) assert.equal(new Set(STEP_KEYS.map((key) => all[`workflows.${workflow}.box.${key}.label`])).size, STEP_KEYS.length, `${tag}: ${workflow}`);
+  }
 });

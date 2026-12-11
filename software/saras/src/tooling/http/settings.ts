@@ -3,6 +3,7 @@
 // that is refused stops there, and those before it stay applied.
 import { run } from '../../domain/operation.ts';
 import { chooseLanguage } from '../../domain/settings/choose-language.ts';
+import { chooseWorkflow } from '../../domain/settings/choose-workflow.ts';
 import { chooseWriting } from '../../domain/settings/choose-writing.ts';
 import { renameOrganization } from '../../domain/settings/rename-organization.ts';
 import { setOrganizationKey } from '../../domain/settings/set-organization-key.ts';
@@ -25,10 +26,11 @@ const ownSettings: Handle = async ({ world }, req, res) => {
 };
 
 const organizationSettings: Handle = async ({ world }, req, res) => {
-  const { name, writing, model, openrouterKey } = req.body;
+  const { name, writing, workflow, model, openrouterKey } = req.body;
   const actor = actorOf(req);
   if (typeof name === 'string') await run(world, renameOrganization, actor, name);
   if (writing !== undefined) await run(world, chooseWriting, actor, writing);
+  if (workflow !== undefined) await run(world, chooseWorkflow, actor, workflow);
   if (typeof model === 'string') await run(world, setOrganizationModel, actor, model);
   if (typeof openrouterKey === 'string') await run(world, setOrganizationKey, actor, openrouterKey);
   done(res);

@@ -1,4 +1,5 @@
-// An organisation: a team's private space, and what it has the AI do before a member replies.
+// An organisation: a team's private space, what it has the AI do before a member replies, and the words its workflow is said in.
+import type { WorkflowKey } from './workflow.ts';
 
 /**
  * A thread is sorted, then a reply is written. Sorting is never the AI's: members do it. The
@@ -16,6 +17,8 @@ export interface Organization {
   id: number;
   name: string;
   writing: Writing;
+  /** The workflow its threads are shown in: the words of the steps and of the moves (workflow.ts). */
+  workflow: WorkflowKey;
   model?: string;
   hasKey?: boolean;
 }

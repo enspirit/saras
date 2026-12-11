@@ -24,6 +24,7 @@ import { Sortable } from '../ui/molecules/sortable.ts';
 import { AppShell } from '../ui/organisms/app-shell.ts';
 import { Page } from '../ui/organisms/page.ts';
 import { run } from '../operation.ts';
+import { workflowChoice } from './workflow-choice.ts';
 
 /** `label` is a translation key. */
 const CONFIGURATION: { path: string; label: string; icon: IconName; admin?: boolean; operator?: boolean }[] = [
@@ -77,7 +78,7 @@ export function shell(content: Child): void {
     AppShell({
       brand: session.brand,
       // The process says how many threads no step holds: its steps do, each for itself.
-      process: { entry: { ...entryOf(boardOfEveryStep()), count: undefined }, steps: boardsOfWorkflow().map(entryOf) },
+      process: { entry: { ...entryOf(boardOfEveryStep()), count: undefined }, steps: boardsOfWorkflow().map(entryOf), settings: workflowChoice() },
       boards: { title: t('nav.boards'), items: boardEntries() },
       pages: { title: t('nav.configuration'), items: pages.map((p) => item(p.path, t(p.label), p.icon)) },
       // On a phone the boxes fill the bar: this entry leads to everything else.

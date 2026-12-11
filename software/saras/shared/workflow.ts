@@ -3,6 +3,9 @@
 // the names: `todo` is our camp, `sent` theirs, `none` solved, `ignored` archived. One workflow, the same for every organisation. A thread starts in the first step and moves only when a member
 // says so: nothing forbids a move, the moves named here are the natural ones, offered as buttons on a thread; the list of threads
 // offers every other step too, for those ticked.
+//
+// An organisation chooses the words its workflow is said in (decision 0066): the steps, what each allows and the moves are the
+// same under every one of them.
 
 /** The steps, in the order of the workflow: the first is where a thread starts. */
 export const STEP_KEYS = ['sort', 'todo', 'sent', 'none', 'ignored'] as const;
@@ -45,6 +48,20 @@ export const MOVES: Move[] = [
   { from: 'none', to: 'todo', label: 'workflow.backToOurCamp' },
   { from: 'ignored', to: 'sort', label: 'workflow.backToSort' },
 ];
+
+/** The workflows an organisation chooses among: the same steps and the same moves, said in other words. The first is the one an organisation starts with. */
+export const WORKFLOW_KEYS = ['camps', 'desk', 'tasks'] as const;
+export type WorkflowKey = (typeof WORKFLOW_KEYS)[number];
+
+/** A workflow as it is offered: its key, and its name (a translation key). */
+export const WORKFLOWS: { key: WorkflowKey; label: string }[] = [
+  { key: 'camps', label: 'workflow.name.camps' },
+  { key: 'desk', label: 'workflow.name.desk' },
+  { key: 'tasks', label: 'workflow.name.tasks' },
+];
+
+/** Whether a key names a workflow. */
+export const isWorkflow = (key: unknown): key is WorkflowKey => WORKFLOW_KEYS.includes(key as WorkflowKey);
 
 /** The step a thread starts in. */
 export const FIRST_STEP: StepKey = STEP_KEYS[0];

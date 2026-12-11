@@ -35,6 +35,7 @@ examples:
           output.name == 'Ada Admin' && output.role == 'admin' && output.organization.name == 'Atelier Nord'
       - her language and her signature are told: output.language == 'en' && startsWith(output.signature, 'Kind regards,')
       - the organisation writes on demand: output.organization.writing == 'none'
+      - its threads are shown in the workflow an organisation starts with, the two camps: output.organization.workflow == 'camps'
       - the organisation chose no model and has no key, the server's apply: >-
           output.organization.model == '' && !output.organization.hasKey
           && output.model == old.seenBy.outsider.modelInForce
