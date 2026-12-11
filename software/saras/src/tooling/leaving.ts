@@ -2,7 +2,7 @@
 // of this server, which nothing waits for and which keeps no server alive. What it runs is what
 // the clock runs, DeliverDueReplies: it hands over what the database says is due, and nothing
 // else, so that a reply taken back meanwhile is not looked for. A server that stops meanwhile
-// loses the timer, and loses nothing: the clock of any server hands over what is due (tasks.ts,
+// loses the timer, and loses nothing: the clock of any server hands over what is due (jobs.ts,
 // decision 0060).
 import { deliverDueReplies } from '../domain/replying/deliver-due-replies.ts';
 import { run } from '../domain/operation.ts';
@@ -20,6 +20,6 @@ const MARGIN_MS = 300;
 export function deliverWhenDue(world: World, leavesAt: string): void {
   const wait = new Date(leavesAt).getTime() - Date.now();
   if (wait > LONGEST_WAIT_MS) return;
-  const deliver = (): Promise<void> => run(world, deliverDueReplies).catch((e) => log.error('replies not delivered', { error: errorMessage(e) }));
+  const deliver = (): Promise<void> => run(world, deliverDueReplies).catch((e) => log.error('reply.failed', { error: errorMessage(e) }));
   setTimeout(() => void deliver(), Math.max(0, wait) + MARGIN_MS).unref();
 }

@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { createApp } from './tooling/http/server.ts';
 import { startClock } from './tooling/clock.ts';
-import { tasksOf } from './tooling/tasks.ts';
+import { jobsOf } from './tooling/jobs.ts';
 import { loadConfig, loadDotEnv } from './tooling/config.ts';
 import { createVault } from './tooling/crypto.ts';
 import { connectDb } from './tooling/db.ts';
@@ -9,6 +9,9 @@ import { migrate, migrated, standing } from './tooling/db/migrate.ts';
 import { errorMessage } from './tooling/errors.ts';
 import { log, startLogging } from './tooling/log.ts';
 import { createOpenRouter } from './tooling/llm/openrouter.ts';
+import { services } from './tooling/events.ts';
+import { keyPseudonyms } from './tooling/pseudonym.ts';
+import { tracedFetch } from './tooling/traced-fetch.ts';
 import { reaching } from './tooling/mail/hosts.ts';
 import { createMailService } from './tooling/mail/mail-service.ts';
 import { createPostman } from './tooling/postman.ts';
@@ -30,7 +33,8 @@ try {
   process.exit(1);
 }
 const { roles } = config;
-startLogging(config.logLevel);
+startLogging(config.logLevel, undefined, { names: config.logNames, events: config.logEvents });
+keyPseudonyms(config.appSecret);
 
 // The browser code is compiled from web/ and is not in the repository.
 if (roles.web && !existsSync(new URL('../public/js/app.js', import.meta.url))) {
@@ -66,7 +70,7 @@ const vault = createVault(config.appSecret);
 const fetchImpl = reaching(config.mailHostsStandIn);
 if (config.mailHostsStandIn) log.warn('the mail hosts are a stand-in on this machine: nobody signs in at Google or Microsoft from this server');
 const mail = createMailService({ db, vault, config, fetchImpl });
-const llm = createOpenRouter({ baseUrl: config.openrouter.baseUrl });
+const llm = services('llm', createOpenRouter({ baseUrl: config.openrouter.baseUrl, fetchImpl: tracedFetch(fetch) }));
 const sync = createSync({ db, mail, config, llm, vault });
 /** What the operations act in: the routes run them there, and the clock its jobs. */
 const world = createWorld({ db, mail, llm, vault, config }, sync, createPostman(config));
@@ -81,7 +85,7 @@ if (roles.web) {
 
 /** What the backend owes on its own, the ReqTrig of each operation: run by one server at a time, however many keep the clock. */
 if (roles.clock) {
-  startClock(db, tasksOf(world).filter((task) => task.everySeconds > 0));
+  startClock(db, jobsOf(world).filter((job) => job.everySeconds > 0));
   if (!roles.web) log.info('saras keeping the clock, and answering nothing', running);
 }
 

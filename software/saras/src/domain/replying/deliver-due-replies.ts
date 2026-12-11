@@ -14,14 +14,14 @@ import { handOver } from './hand-over.ts';
 const AT_ONCE = 50;
 
 const passed = (email: number) => (e: unknown): void => {
-  if (!(e instanceof Refusal)) log.error('reply not delivered', { email, error: errorMessage(e) });
+  if (!(e instanceof Refusal)) log.error('reply.failed', { email, error: errorMessage(e) });
 };
 
 async function deliverDue(world: Untransacted): Promise<void> {
   const due = await world.db.transaction((tx) => emailsWithReplyDue(tx, AT_ONCE));
   for (const email of due) {
     const handed = await handOver(world, email, () => undefined).catch(passed(email));
-    if (handed) log.info('reply delivered', { email, left: handed.left, problem: handed.left ? undefined : handed.problem });
+    if (handed) log.info('reply.delivered', { email, left: handed.left, problem: handed.left ? undefined : handed.problem });
   }
 }
 

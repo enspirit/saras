@@ -8,12 +8,12 @@ import { run } from '../domain/operation.ts';
 import { deliverDueReplies } from '../domain/replying/deliver-due-replies.ts';
 import { erasePastRetention } from '../domain/emails/erase-past-retention.ts';
 import type { World } from '../domain/world.ts';
-import type { Task } from './clock.ts';
+import type { Job } from './clock.ts';
 
-export type TaskName = 'expire-sessions' | 'erase-past-retention' | 'fetch-mailboxes' | 'fetch-what-is-left' | 'deliver-replies';
+export type JobName = 'expire-sessions' | 'erase-past-retention' | 'fetch-mailboxes' | 'fetch-what-is-left' | 'deliver-replies';
 
 /** The jobs of the server: each an operation, run. A period of 0 means the clock does not run it: it is asked for, by the software, all the same. */
-export function tasksOf(world: World): Task[] {
+export function jobsOf(world: World): Job[] {
   return [
     { name: 'expire-sessions', everySeconds: 3_600, run: () => run(world, expireSessions) },
     { name: 'erase-past-retention', everySeconds: 3_600, run: () => run(world, erasePastRetention) },
@@ -26,8 +26,8 @@ export function tasksOf(world: World): Task[] {
 }
 
 /** One job of the server, by its name. */
-export function taskNamed(world: World, name: TaskName): Task {
-  const found = tasksOf(world).find((task) => task.name === name);
-  if (!found) throw new Error(`no task is named ${name}`);
+export function jobNamed(world: World, name: JobName): Job {
+  const found = jobsOf(world).find((job) => job.name === name);
+  if (!found) throw new Error(`no job is named ${name}`);
   return found;
 }

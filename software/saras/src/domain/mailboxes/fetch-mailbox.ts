@@ -10,7 +10,8 @@
 // made here, which the world holds. How a folder is read is in read-folder.ts (decision 0061).
 import type { FetchResult } from '../../../shared/mailbox.ts';
 import { errorKind, errorMessage } from '../../tooling/errors.ts';
-import { about, log } from '../../tooling/log.ts';
+import { log } from '../../tooling/log.ts';
+import { span } from '../../tooling/events.ts';
 import { HostSaysWait } from '../../tooling/mail/wait.ts';
 import { decodeProblem, problem } from '../../tooling/messages.ts';
 import type { ServerProblem } from '../../tooling/messages.ts';
@@ -68,7 +69,7 @@ const NOTHING: Fetched = { fetched: 0, toCome: 0, arrived: false, wait: null, mi
 /** What a failure of the mailbox is told as: a host that says stop, by until when; anything else by its kind only in the log, the words of a mail host naming folders. */
 function failed(account: AccountRow, e: unknown, so: Fetched): Fetched {
   if (e instanceof HostSaysWait) return { ...so, wait: e.until };
-  log.warn('mailbox not fetched', { kind: account.kind, arrived: so.arrived, ...errorKind(e) });
+  log.warn('mailbox.failed', { kind: account.kind, arrived: so.arrived, ...errorKind(e) });
   // What the host said is not shown: its words name folders and accounts. Its kind is in the log, and the member is told what to check.
   return { ...so, error: problem('sync.fetchFailed') };
 }
@@ -110,8 +111,8 @@ async function readBoth(f: Fetching, watched: string): Promise<Fetched> {
  * its host did not hand over every message. The last two are logged as numbers, by kind of mailbox.
  */
 function toldOf(account: AccountRow, read: Fetched): ServerProblem | null {
-  if (read.over) log.warn('a folder holds more than is listed of it', { kind: account.kind });
-  if (read.missed) log.warn('messages not handed over by the host', { kind: account.kind, missed: read.missed });
+  if (read.over) log.warn('folder.overflowed', { kind: account.kind });
+  if (read.missed) log.warn('messages.missed', { kind: account.kind, missed: read.missed });
   if (read.wait) return problem('sync.hostAsksToWait', { until: read.wait.toISOString() });
   if (read.error) return read.error;
   if (read.over) return problem('sync.folderTooLarge');
@@ -149,7 +150,7 @@ async function fetchOf(deps: Dependencies, account: AccountRow, asked: boolean):
   const error = brought.error ?? unprepared;
   const after = askedAgainAt({ wait: brought.wait, toCome: brought.toCome, now: Date.now() });
   await deps.db.transaction((tx) => recordFetch(tx, account.id, error, after));
-  log.info('mailbox fetched', { kind: account.kind, fetched: brought.fetched, toCome: brought.toCome, problem: error?.code, ms: Date.now() - started });
+  log.info('mailbox.brought', { kind: account.kind, fetched: brought.fetched, toCome: brought.toCome, problem: error?.code, ms: Date.now() - started });
   return { fetched: brought.fetched, toCome: brought.toCome, error };
 }
 
@@ -168,7 +169,7 @@ async function inTurn(deps: Dependencies, account: AccountRow, asked: boolean): 
 }
 
 /** Every line logged while a mailbox is fetched says which, by its number: a mailbox is never named in a log. */
-const fetchInTurn = (deps: Dependencies, account: AccountRow, asked: boolean): Promise<SyncResult> => about({ mailbox: account.id }, () => inTurn(deps, account, asked));
+const fetchInTurn = (deps: Dependencies, account: AccountRow, asked: boolean): Promise<SyncResult> => span('fetch', { mailbox: account.id, asked }, () => inTurn(deps, account, asked));
 
 const logged = (account: AccountRow) => (e: unknown) => log.error('fetch of a mailbox failed', { mailbox: account.id, error: errorMessage(e) });
 

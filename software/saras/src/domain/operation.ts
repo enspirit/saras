@@ -3,7 +3,10 @@
 // Nothing calls `call` but `run`, here: a route, the clock and a test run an operation, they
 // do not call it. What several operations have in common stays a function, called by each
 // within its own run.
+import { randomUUID } from 'node:crypto';
 import { isAlreadyKept } from '../tooling/db.ts';
+import { span } from '../tooling/events.ts';
+import { current } from '../tooling/log.ts';
 import type { Db } from '../tooling/db.ts';
 import { Refusal } from './refusal.ts';
 import type { Transacted, Untransacted, World } from './world.ts';
@@ -49,7 +52,11 @@ type Runnable<Given extends unknown[], Result> = Operation<'before_call', Given,
 export function run<Given extends unknown[], Result>(world: Transactable, operation: Operation<'before_call', Given, Result>, ...given: Given): Promise<Result>;
 export function run<Given extends unknown[], Result>(world: World, operation: Runnable<Given, Result>, ...given: Given): Promise<Result>;
 export function run<Given extends unknown[], Result>(world: Transactable | World, operation: Runnable<Given, Result>, ...given: Given): Promise<Result> {
-  return performed(world, operation, ...given).catch(refusedWhenAlreadyKept);
+  // Who asked for it: a request of a member or of the software, a job of the clock, or the server itself.
+  const { req, job, probe } = current();
+  const trigger = req !== undefined ? 'request' : job !== undefined ? 'job' : 'server';
+  // What the health check runs is trace: it is asked every few seconds (decision 0062).
+  return span('operation', { operation: operation.name, run: randomUUID(), trigger }, () => performed(world, operation, ...given).catch(refusedWhenAlreadyKept), probe ? 'trace' : 'debug');
 }
 
 function performed<Given extends unknown[], Result>(world: Transactable | World, operation: Runnable<Given, Result>, ...given: Given): Promise<Result> {
