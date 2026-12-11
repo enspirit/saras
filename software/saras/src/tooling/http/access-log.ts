@@ -4,7 +4,8 @@
 import { randomUUID } from 'node:crypto';
 import type { Request, RequestHandler, Response } from 'express';
 import { about, log } from '../log.ts';
-import { spanIds } from '../events.ts';
+import { exportSpan, spanIds } from '../events.ts';
+import type { SpanIds } from '../events.ts';
 import type { Fields } from '../log.ts';
 
 const GIVEN_ID = /^[\w.:-]{1,64}$/;
@@ -42,10 +43,12 @@ function levelOf(req: Request, status: number): 'debug' | 'info' | 'warn' {
 /** The outcome of an answer, as the events name it: ok, refused for what the client asked, failed for what the server did. */
 const outcomeOf = (status: number): 'ok' | 'refused' | 'failed' => (status < 400 ? 'ok' : status < 500 ? 'refused' : 'failed');
 
-function ended(req: Request, res: Response, started: number): void {
+function ended(req: Request, res: Response, started: number, ids: SpanIds): void {
   const what = { method: req.method, route: routeOf(req), ms: Date.now() - started, ...askedBy(req) };
   if (res.writableFinished) log[isProbe(req) ? 'trace' : levelOf(req, res.statusCode)]('api.ended', { ...what, status: res.statusCode, outcome: outcomeOf(res.statusCode) });
   else log.warn('api.ended', { ...what, outcome: 'unanswered' });
+  // The request is the root of its tree: a span of its own, from its arrival to its answer.
+  exportSpan('api', ids, { ...what, status: res.statusCode, outcome: outcomeOf(res.statusCode) }, started, res.statusCode >= 500 || !res.writableFinished);
 }
 
 export const accessLog: RequestHandler = (req, res, next) => {
@@ -54,8 +57,9 @@ export const accessLog: RequestHandler = (req, res, next) => {
   res.set('x-request-id', id);
   // An event is emitted outside of what the request runs in: the id is given again.
   // The health check is asked every few seconds: its lines are trace, and so is what it runs (probe, decision 0062).
-  const scope = { ...spanIds(), req: id, ...(isProbe(req) ? { probe: true } : {}) };
-  res.once('close', () => about(scope, () => ended(req, res, started)));
+  const ids = spanIds();
+  const scope = { ...ids, req: id, ...(isProbe(req) ? { probe: true } : {}) };
+  res.once('close', () => about(scope, () => ended(req, res, started, ids)));
   about(scope, () => {
     log.trace('api.started', { method: req.method, route: isApi(req) ? '/api/…' : req.path.slice(0, 200) });
     next();

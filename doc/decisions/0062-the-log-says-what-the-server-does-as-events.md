@@ -55,6 +55,10 @@ A call to one of the stack's own components (the LLM and the mail host stand-ins
 
 **Levels, from the consumer's side.** The server's own pairs, its requests, operations, jobs and fetches, are what it does publicly: info for an API answer, debug for the rest of the ends, trace for the starts. Its consequences (service calls, the mail libraries' exchanges, the database's statements, the DNS lookups) are trace. The stand-ins' answers are debug, because serving them is what they do. So `LOG_LEVEL=debug` shows what the server does and what the stand-ins serve, and `LOG_LEVEL=trace` shows every consequence as well.
 
+## A tracer: Jaeger
+
+The spans the server ends are also sent to a tracer over OTLP/HTTP (`src/tooling/otlp.ts`), when `OTLP_ENDPOINT` says where: Jaeger in the development stack (`world/jaeger`, on http://localhost:7260), nowhere by default and in the test environment. Jaeger is open source (Apache 2.0, a CNCF project). Its tree is the one of the ids above: a request's span is the root, its operations and their service calls are beneath it, a job is a root of its own. What is sent is the log's own list of fields (`SENT` in `src/tooling/otlp.ts`), and nothing else of what a span was given. The IMAP and SMTP sessions of the mailbox have no header to carry the trace, and stay in the log.
+
 ## Open
 
 None for now.
