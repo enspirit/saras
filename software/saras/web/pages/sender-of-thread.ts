@@ -3,7 +3,7 @@
 // mailbox the conversation arrived in: what is to sort now, the conversation read among it, and what arrives from now on.
 // And what a conversation says when a rule put it where it stands.
 
-import type { EmailWithItsReply } from '../../shared/email.ts';
+import type { EmailSummary, EmailWithItsReply } from '../../shared/email.ts';
 import { domainPattern } from '../../shared/rule.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { applyRule, sortSender } from '../api/rules.ts';
@@ -68,12 +68,14 @@ function always(email: EmailWithItsReply, patterns: string[], done: Done): Child
 
 /**
  * What a conversation to sort that someone else started offers beside Reply (decision 0076): to put it away, and to have what its
- * sender starts put away, now and from now on; `done` follows that. Nothing for any other conversation, nor in a workflow where no step puts a conversation away.
+ * sender starts put away, now and from now on; `done` follows that. Its sender is who wrote its first email, as the rule reads it
+ * (decision 0077), whoever wrote since: what is offered is what moves the conversation read. Nothing for any other conversation,
+ * nor in a workflow where no step puts a conversation away.
  */
-export function setAside(email: EmailWithItsReply, move: ThreadMove, done: Done): Child {
-  const address = email.fromAddr.trim().toLowerCase();
+export function setAside(started: EmailSummary, email: EmailWithItsReply, move: ThreadMove, done: Done): Child {
+  const address = started.fromAddr.trim().toLowerCase();
   const domain = domainPattern(address);
-  if (email.status !== FIRST_STEP || email.sent || !domain || SINKS.length === 0) return null;
+  if (email.status !== FIRST_STEP || started.sent || !domain || SINKS.length === 0) return null;
   return ThreadFootAside(sinks(move), always(email, [address, domain], done));
 }
 
