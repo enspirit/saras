@@ -31,6 +31,7 @@
   "searchedIn": "Expéditeur, objet et texte, dans {list}.",
   "whatIs": "À quoi sert « {name} » ?",
   "thread": {
+    "to": "À {who}{others, plural, =0 {} other { +#}}",
     "count": "{count, plural, one {# email} other {# emails}}",
     "theirs": "Ils ont écrit",
     "ours": "Nous avons écrit",
