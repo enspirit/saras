@@ -39,7 +39,7 @@ The first need is the smallest: from the threads to sort, a member says that wha
 ### Who writes one
 
 - **A member adds a line from a thread they read, for the mailbox of that thread.** It is what they could do by hand each time. An administrator writes lines for every mailbox, and changes or removes any they see; a member, those of the mailboxes they may use. Nobody sees the line of a mailbox they may not use.
-- **A rule changes nothing that is kept.** It applies from the next fetch. The thread a member wrote it from is moved by that member, as a move of theirs; the other threads to sort from the same sender are offered as a selection, which is theirs to move too.
+- **A rule changes nothing a member placed.** It applies at the next fetch, and now, when it is applied, to the threads that stand where it speaks: those to sort ([0077](0077-a-rule-is-applied-now-to-what-it-speaks-of.md), which replaced *a rule changes nothing that is kept*).
 
 ## In what order it is built
 

@@ -1,17 +1,18 @@
 {
   "title": "Senders",
-  "intro": "What sorts without you. A line says where the conversations a sender starts go, from the next fetch on: nothing you already hold moves. Add one from a conversation to sort, under its email, beside Reply. Where several lines fit a sender, the most precise speaks: an address before a domain.",
+  "intro": "What sorts without you. A line says where the conversations a sender starts go: those still to sort when it is written, and those that arrive after. Nothing you placed yourself moves. Add one from a conversation to sort, under its email, beside Reply. Where several lines fit a sender, the most precise speaks: an address before a domain.",
   "sender": "Sender",
   "given": "Goes to",
   "mailbox": "In",
   "everyMailbox": "Every mailbox",
-  "none": "Nothing is said of any sender yet. Open a conversation to sort: under its email, beside Reply, you can have what its sender writes archived from now on.",
+  "none": "Nothing is said of any sender yet. Open a conversation to sort: under its email, beside Reply, you can have what its sender writes always archived.",
   "forget": "Forget this sender",
   "confirmForget": "Forget what is said of {sender}? What it writes starts conversations to sort again. Those already sorted stay where they are.",
-  "fromNowOn": "{step}, and so is what {sender} starts from now on.",
   "sortedBySenders": "A rule put this conversation here: what is said of its sender.",
   "seeSenders": "See the senders",
   "always": "Always {move}",
   "alwaysOne": "Always…",
-  "setAside": "Set aside"
+  "setAside": "Set aside",
+  "applied": "Applied to {count} conversations.",
+  "appliedToOne": "Applied to 1 conversation."
 }

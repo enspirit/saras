@@ -1,0 +1,72 @@
+name: ApplyRule
+agent: Member
+entry: POST /api/rules/:kind/apply
+description: >-
+  A member has a rule applied now: every thread it speaks of, in the mailboxes
+  the member may use, is given what it gives, as it would have been had the
+  rule been there when the thread started, and says a rule put it there. What
+  a rule speaks of is its own to say: the senders speak of the threads to
+  sort that somebody else started, and the most precise line a sender meets
+  says where its threads go. A thread that stands anywhere else is where
+  somebody put it, and does not move (decision 0077).
+input: RuleNamed
+output: RuleApplied
+
+DomPre:
+  - ( ) the rule speaks of a thread that stands where it speaks
+DomPost:
+  - ( ) no thread the member may see stands where the rule would move it from
+ReqPre:
+  - (x) the requester is signed in
+ReqPost:
+  - (x) it tells how many threads it moved, and each of them was to sort: >-
+      output.changed == old.threadBoxes.sort - threadBoxes.sort
+      && all(emails, e ~> e.status == old.email(e.id).status || old.email(e.id).status == 'sort')
+  - (x) a thread it moved stands where a line gives: >-
+      all(emails, e ~> e.status == old.email(e.id).status || contains(stepsGiven, e.status))
+  - (x) no line changes, and no email does but in where it stands: >-
+      senders == old.senders && count(emails) == count(old.emails)
+  - (+) what it moved says the senders put it there, and nothing else says so that did not: >-
+      count(filter(db.emails, e ~> e.status_rule == 'senders')) == count(filter(old.db.emails, e ~> e.status_rule == 'senders')) + output.changed
+
+examples:
+  - when: a member has the senders applied, whose lines were written after the mail arrived
+    given: test/senders-late, as member
+    input: { kind: senders }
+    then: 200
+    and:
+      - two threads move: output.changed == 2
+      - what hannah started is archived, as her line in the shared mailbox says: email(1010).status == 'ignored'
+      - what priya started is solved, as the line of her domain says for every mailbox: email(1008).status == 'none'
+      - the three other threads to sort are to sort, and every other thread is where it stood: >-
+          threadBoxes.sort == 3 && threadBoxes.none == old.threadBoxes.none + 1 && threadBoxes.ignored == old.threadBoxes.ignored + 1
+          && threadBoxes.todo == old.threadBoxes.todo && threadBoxes.sent == old.threadBoxes.sent
+      - what a notification started stands solved, where a member put it, though its domain has a line: email(1006).status == 'none'
+
+  - when: an administrator has them applied
+    given: test/senders-late, as admin
+    input: { kind: senders }
+    then: 200
+    and:
+      - the same two threads move: output.changed == 2 && email(1010).status == 'ignored' && email(1008).status == 'none'
+
+  - when: the senders have no line
+    given: test/base, as member
+    input: { kind: senders }
+    then: 200
+    and:
+      - nothing moves: output.changed == 0 && threadBoxes == old.threadBoxes
+
+  - when: the administrator of Bureau Sud has its own applied
+    given: test/senders-late, as outsider
+    input: { kind: senders }
+    then: 200
+    and:
+      - nothing of Atelier Nord moves: output.changed == 0 && seenBy.member.threadBoxes == old.seenBy.member.threadBoxes
+
+counterexamples:
+  - when: no rule is of this kind
+    for: RuleNamed
+    given: test/base, as member
+    input: { kind: weather }
+    then: 400 rules.noSuchRule

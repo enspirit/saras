@@ -83,3 +83,21 @@ test('several threads ticked and moved by a member say no rule either', async ()
     await stack.stop();
   }
 });
+
+test('applied now, the senders move what is to sort from a sender a line speaks of, which says so, and nothing a member placed', async () => {
+  const { stack, me, mailbox, thread } = await begun();
+  try {
+    const placed = await thread(/^Report de/);
+    assert.equal((await me('POST', `/emails/${placed.emailId}/status`, { status: 'todo' })).status, 200);
+    assert.equal((await me('POST', '/senders', { pattern: '@client.example', mailbox, gives: { status: 'ignored' } })).status, 200);
+    assert.equal((await thread(/^Demande de devis/)).status, 'sort', 'writing the line moves nothing');
+    const applied = await me('POST', '/rules/senders/apply');
+    const quote = await thread(/^Demande de devis/);
+    assert.deepEqual([applied.status, applied.body.changed > 0, quote.status, await sortedBy(me, quote.emailId)], [200, true, 'ignored', 'senders'], 'what her domain started and is to sort is archived, by the rule');
+    assert.equal((await thread(/^Report de/)).status, 'todo', 'what a member placed stays where they put it');
+    assert.deepEqual((await me('POST', '/rules/senders/apply')).body, { changed: 0 }, 'applied again, it has nothing left to move');
+    assert.equal((await me('POST', '/rules/weather/apply')).status, 400);
+  } finally {
+    await stack.stop();
+  }
+});
