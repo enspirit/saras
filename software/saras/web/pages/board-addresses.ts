@@ -1,6 +1,7 @@
 // The addresses of the boards. One the workflow gives is at the address of its step (`#/inbox`), or at `#/process` for every step
 // at once, with a thread of it open after it (`#/inbox/12`); one a member kept is at its number (`#/boards/3`), with a thread of it open in its query
-// (`?thread=12`). After the `?`, either way: what is searched, and the emails unfolded of the thread open.
+// (`?thread=12`). After the `?`, either way: what is searched, the emails unfolded of the thread open, and the new email written
+// there (`?new`, or `?new=todo` for a thread that begins in that step: decision 0075).
 
 import type { BoardOrigin } from '../../shared/board-definition.ts';
 import type { StepKey } from '../../shared/workflow.ts';
@@ -10,6 +11,9 @@ const PATHS: Record<StepKey | 'all', string> = { sort: 'to-sort', todo: 'inbox',
 
 /** Where the process searched was before it had a column per step: an address kept still leads to it. */
 const SEARCH = 'search';
+
+/** What an address says of the new email written on its board: the step its thread begins in, or nothing. */
+export const NEW = 'new';
 
 /** An address, as the application reads it (navigation.ts). */
 export interface Place {
@@ -23,6 +27,8 @@ export interface Open {
   threadId: number | null;
   search: string;
   opened: number[] | null;
+  /** The new email written on the board, while no thread is open: the step its thread begins in, blank when the board says it; `null`, none is written. */
+  composing: string | null;
 }
 
 /** The board an address names, when it names one: by the address of its step, or by its number. */
@@ -41,6 +47,7 @@ export const openAt = (origin: BoardOrigin, { id, query }: Pick<Place, 'id' | 'q
   threadId: 'board' in origin ? Number(query.get('thread')) || null : id,
   search: query.get('search') ?? '',
   opened: openedOf(query.get('open')),
+  composing: query.get(NEW),
 });
 
 /** What an address says after its `?`: what is searched, and the emails unfolded of the thread open; `more` first. */
@@ -60,3 +67,13 @@ export function boardHref(origin: BoardOrigin, search = '', threadId?: number, o
 
 /** The address of the form that changes a board: of one a member kept. What the workflow gives has none. */
 export const editHref = (origin: BoardOrigin): string | null => ('board' in origin ? `#/boards/edit/${origin.board}` : null);
+
+/**
+ * Where a new email is written from an address: on the board it names, as it is filtered, else on `home`; for a thread that begins in
+ * `step`, or where the board says. The board stays the one on screen: the new email opens over it.
+ */
+export function composingAt(place: Pick<Place, 'page' | 'id' | 'query'>, home: BoardOrigin, step = ''): string {
+  const origin = originAt(place);
+  const filter = origin && place.query.get('filter');
+  return boardHref(origin ?? home, '', undefined, null, { ...(filter ? { filter } : {}), [NEW]: step });
+}

@@ -1,4 +1,5 @@
 // A new email: one a member writes that answers none, and so begins a thread once it left (decision 0072).
+import type { ValueOfEmail } from './attribute.ts';
 import type { FileToSend } from './file-to-send.ts';
 import type { StepKey } from './workflow.ts';
 
@@ -18,6 +19,8 @@ export interface NewEmail {
   bcc: string[];
   /** The step its thread begins in. */
   step: StepKey;
+  /** The values its thread begins with, for the attributes of the organisation: those of the board it is written from. */
+  attributes: Record<string, ValueOfEmail>;
   mode: NewEmailMode;
   /** When it was last kept; of one that is leaving, when it was sent. */
   savedAt: string;

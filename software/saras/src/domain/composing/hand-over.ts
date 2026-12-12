@@ -67,7 +67,7 @@ async function deliver(world: Untransacted, { kept, mailbox, files }: Taken): Pr
   const begun = await world.db.transaction(async (tx) => {
     await forgetLeft(tx, kept.id);
     await dropFiles(tx, holderOf(kept));
-    return keepBegun(tx, { mailbox, status: kept.status, to, cc, bcc, subject, text: htmlToText(html), html, sentAs, sentAt: new Date(), attachments: attachmentsKept(files) });
+    return keepBegun(tx, { mailbox, status: kept.status, values: kept.attributes_json, to, cc, bcc, subject, text: htmlToText(html), html, sentAs, sentAt: new Date(), attachments: attachmentsKept(files) });
   });
   return { left: true, ...begun };
 }

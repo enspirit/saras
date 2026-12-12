@@ -22,6 +22,8 @@ export interface NewEmailRow {
   message_id: string | null;
   handed_at: Date | null;
   not_sent: string | null;
+  /** The values its thread begins with, as a thread keeps its own. */
+  attributes_json: string;
 }
 
 /** A new email as a member gives it, to send or to keep as a draft. */
@@ -34,6 +36,8 @@ export interface NewEmailGiven {
   bcc: string[];
   /** The step its thread begins in: the first of the workflow when none is said. */
   step: unknown;
+  /** The values its thread begins with, by the key of each attribute. */
+  attributes: unknown;
 }
 
 /** A new email ready to leave: it answers nothing, and carries the Message-ID its thread will be known by. */

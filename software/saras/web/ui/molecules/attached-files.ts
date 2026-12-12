@@ -48,7 +48,7 @@ export function AttachedFiles({ label, language, files = [], removeLabel, onPick
     onPick([...(input.files ?? [])]);
     input.value = '';
   });
-  const button = Button(label, { variant: 'ghost', size: 'small', icon: 'paperclip', onClick: () => input.click() });
+  const button = Button(label, { variant: 'ghost', icon: 'paperclip', onClick: () => input.click() });
   button.append(input);
   let shown: AttachedFile[] = [];
   const set = (next: AttachedFile[]): void => {

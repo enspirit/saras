@@ -15,6 +15,9 @@
   .shell__steps { display: contents; }
   .shell__group { flex: 1; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; }
   .shell__more { display: contents; }
+  /* The button of a new email is one of the bar: its glyph over its name, as an entry is, on its own ground. */
+  .shell__compose { margin: 0; }
+  .shell__compose > .btn { flex-direction: column; gap: 2px; height: auto; min-height: var(--control-lg); padding: var(--space-1) 0; font-size: var(--text-xs); font-weight: var(--weight-regular); white-space: nowrap; }
   .shell__nav .nav-item { flex-direction: column; justify-content: center; gap: 2px; min-height: var(--control-lg); padding: var(--space-1); font-size: var(--text-xs); text-align: center; }
   .shell__nav .nav-item[aria-current="page"] { background: var(--color-accent-soft); box-shadow: none; }
   .shell__nav .nav-item__label { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

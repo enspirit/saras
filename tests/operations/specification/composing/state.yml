@@ -10,12 +10,12 @@
 - name: new_emails
   description: >-
     The new emails being written, one at most per member of an organisation, as
-    they are kept: from which mailbox, in which step its thread begins, a draft
+    they are kept: from which mailbox, in which step its thread begins and with which values, a draft
     or leaving. Nothing is kept here of one that left: it is an email of its thread.
   item: new_email(id)
   db:
     table: new_emails
-    attributes: [user_id, account_id, subject, status, mode, bcc_json, not_sent]
+    attributes: [user_id, account_id, subject, status, mode, bcc_json, not_sent, {attributes_json: attributes}]
 
 # Held by composing.
 - name: newEmailFiles

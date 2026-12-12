@@ -1,6 +1,8 @@
 // Pure decisions about a new email, one that answers none (decision 0072): whether it may be kept
 // as a draft, whether it may be sent, who decides of it while it is leaving and what becomes of it
 // when its time is up. No state is read or written here; every function is a table of inputs and outputs.
+import { STATUS } from '../../../../shared/attribute.ts';
+import type { Attribute, ValueOfEmail } from '../../../../shared/attribute.ts';
 import { isBlankHtml } from '../../../tooling/html.ts';
 import type { MessageCode } from '../../../tooling/messages.ts';
 import { isEmailAddress } from '../../../tooling/text.ts';
@@ -61,3 +63,18 @@ export type Fate = { hand: true } | { hand: false; notSent: MessageCode };
 
 /** One marked as handed was given to the mailbox by a server that stopped before recording it: it is never handed again. */
 export const fateOf = (handed: boolean): Fate => (handed ? { hand: false, notSent: 'newEmail.mayHaveLeft' } : { hand: true });
+
+/**
+ * The values the thread of a new email begins with, of what was given: for each attribute of the organisation it names, but where it
+ * stands, a value that attribute has. What names no attribute, or no value of one, is left out, and nothing is refused for it: a board
+ * may say a value that was taken away since.
+ */
+export function valuesToBeginWith(given: unknown, attributes: Attribute[]): Record<string, ValueOfEmail> {
+  const said = given && typeof given === 'object' ? (given as Record<string, unknown>) : {};
+  const kept: Record<string, ValueOfEmail> = {};
+  for (const { key, values } of attributes) {
+    const value = String((said[key] as { value?: unknown } | undefined)?.value ?? '');
+    if (key !== STATUS && values.some((one) => one.key === value)) kept[key] = { value };
+  }
+  return kept;
+}

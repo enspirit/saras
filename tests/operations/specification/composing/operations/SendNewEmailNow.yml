@@ -20,6 +20,7 @@ ReqPost:
   - ( ) the files that waited for it leave with it, the email kept says the name, type and size of each, and nothing is kept of their content
   - (x) the email told is one the requester sees, first of a thread that stands where it was written for: >-
       output.ok && stands(output.emailId, old.newEmail.step)
+  - (x) its thread has the values the new email was written with: email(output.emailId).attributes == old.newEmail.attributes
   - (+) it is kept as one email more, sent from the mailbox, alone in its thread: >-
       let made = withId(db.emails, output.emailId)
       in count(db.emails) == count(old.db.emails) + 1 && made.sent && count(filter(db.emails, e ~> e.thread_ref == made.thread_ref)) == 1
@@ -40,6 +41,7 @@ examples:
           threadBoxes.sort == old.threadBoxes.sort + 1 && seenBy.admin.stands(5001, 'sort')
       - (+) it is kept as sent, from the mailbox, with its subject: >-
           let made = withId(db.emails, 5001) in made.sent && made.thread_ref == 5001
+      - its thread is about sales, as he wrote it on a board that keeps those: fetch(email(5001).attributes, '1002').value == '2'
       - the file that waited left with it, and nothing is kept of its content: count(old.newEmailFiles) == 1 && count(newEmailFiles) == 0
 
 counterexamples:

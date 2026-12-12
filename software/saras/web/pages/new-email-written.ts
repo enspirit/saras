@@ -2,9 +2,11 @@
 // and the step its thread will begin in. It lives in the page, and whoever keeps it as a draft is told each time it changes.
 
 import type { Mailbox } from '../../shared/mailbox.ts';
+import type { ValueOfEmail } from '../../shared/attribute.ts';
 import type { NewEmail } from '../../shared/new-email.ts';
 import type { NewEmailWritten } from '../api/composing.ts';
 import { t } from '../i18n.ts';
+import type { BegunWith } from './new-email-context.ts';
 import { replyEditor } from './reply-in-progress.ts';
 import type { Child } from '../ui/dom.ts';
 import { GroupedMenu } from '../ui/molecules/menu.ts';
@@ -25,6 +27,8 @@ export interface NewEmailWriting {
   bcc: RecipientFieldHandle;
   /** The step its thread begins in. */
   step: string;
+  /** The values its thread begins with: those of the board it is written on. */
+  attributes: Record<string, ValueOfEmail>;
   /** Told each time it changed. */
   changed: () => void;
   /** How many files wait to be sent with it: with one, it is a draft whatever is written of it. */
@@ -40,6 +44,7 @@ export const writtenIn = (w: NewEmailWriting): NewEmailWritten => ({
   cc: w.cc.getValues(),
   bcc: w.bcc.getValues(),
   step: w.step,
+  attributes: w.attributes,
 });
 
 /** Whether nothing at all is written of it: no subject, no text, nobody. */
@@ -48,11 +53,12 @@ export const isBlank = ({ subject, html, to, cc, bcc }: NewEmailWritten): boolea
 const recipients = (label: string, values: string[] = []): RecipientFieldHandle =>
   RecipientField({ label, values, removeLabel: (address) => t('composer.removeRecipient', { address }) });
 
-/** A new email as it opens: on the draft the member kept, else empty, from their first mailbox, for a thread that begins in `step`. */
-export function startWriting(draft: NewEmail | null, mailboxes: Mailbox[], step: string): NewEmailWriting {
+/** A new email as it opens: on the draft the member kept, else empty, with what the board it is written on says of it (new-email-context.ts). */
+export function startWriting(draft: NewEmail | null, mailboxes: Mailbox[], { step, mailboxId, attributes }: BegunWith): NewEmailWriting {
   const w: NewEmailWriting = {
     mailboxes,
-    mailboxId: mailboxes.find((mailbox) => mailbox.id === draft?.mailboxId)?.id ?? mailboxes[0]!.id,
+    mailboxId,
+    attributes,
     subject: SubjectInput(t('newEmail.subject'), draft?.subject),
     editor: replyEditor(t('newEmail.placeholder')),
     to: recipients(t('composer.to'), draft?.to),

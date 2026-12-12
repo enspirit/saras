@@ -18,14 +18,13 @@ import { newPasswordPage } from './pages/lost-password.ts';
 import { invitationPage } from './pages/accepting-invitation.ts';
 import { draftSettled } from './pages/keeping-a-draft.ts';
 import { messageOf, toast } from './pages/actions.ts';
-import { openAt, originAt } from './pages/board-addresses.ts';
+import { composingAt, openAt, originAt } from './pages/board-addresses.ts';
 import { firstPromptPage } from './pages/getting-started/first-prompt.ts';
 import { organisationKeyPage } from './pages/getting-started/organisation-key.ts';
 import { openFirstEmail } from './pages/getting-started/path.ts';
 import { wayOfWorkingPage } from './pages/getting-started/way-of-working.ts';
 import { mailboxesPage } from './pages/mailboxes.ts';
 import { membersPage } from './pages/members.ts';
-import { newEmailPage } from './pages/new-email.ts';
 import { promptsPage } from './pages/prompts.ts';
 import { screenIsBlank, showScreen } from './pages/screen.ts';
 import { settingsPage } from './pages/settings.ts';
@@ -99,7 +98,8 @@ function showPageNow(): void {
   else if (r.page === 'settings') void settingsPage(r.part);
   else if (r.page === 'boards') showBoardForm(r.part, r.id);
   else if (r.page === 'attributes' && isAdmin()) showAttributes(r.part);
-  else if (r.page === 'new-email') void newEmailPage(r.query.get('step'));
+  // Where a new email was written before it was written on a board (decision 0075): an address kept still leads to it.
+  else if (r.page === 'new-email') location.hash = composingAt(r, originAt({ page: home(), id: null })!, r.query.get('step') ?? '');
   else if (r.page === 'more') morePage();
   else if (r.page === 'welcome') showGettingStarted(r.part);
   else location.hash = `#/${home()}`;

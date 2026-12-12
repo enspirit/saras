@@ -2,6 +2,7 @@
 // of an organisation: a draft, theirs alone, or leaving, between the draft it was and the email it
 // becomes (decision 0060). When it left, the email is kept in its thread (emails/state/begun-threads.ts)
 // and nothing of it stays here.
+import type { ValueOfEmail } from '../../../../shared/attribute.ts';
 import type { StepKey } from '../../../../shared/workflow.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import type { NewEmailRow } from '../../model/new-email.ts';
@@ -17,6 +18,8 @@ export interface Written {
   bcc: string[];
   /** The step its thread begins in. */
   step: StepKey;
+  /** The values its thread begins with. */
+  attributes: Record<string, ValueOfEmail>;
 }
 
 /** The new email this member writes in the organisation they act in: none when they write none. */
@@ -26,11 +29,11 @@ export const newEmailOf = (db: Sql, { member, organization }: Actor): Promise<Ne
 /** Keeps what the member writes as their draft: the draft they had becomes it, and says no more why it did not leave. */
 export const keepAsDraft = async (tx: Sql, { member, organization }: Actor, w: Written): Promise<void> =>
   void (await tx.run(
-    `INSERT INTO new_emails (org_id, user_id, account_id, subject, html, to_json, cc_json, bcc_json, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-     ON CONFLICT (org_id, user_id) DO UPDATE SET (account_id, subject, html, to_json, cc_json, bcc_json, status, saved_at, not_sent)
-       = (EXCLUDED.account_id, EXCLUDED.subject, EXCLUDED.html, EXCLUDED.to_json, EXCLUDED.cc_json, EXCLUDED.bcc_json, EXCLUDED.status, now(), NULL)
+    `INSERT INTO new_emails (org_id, user_id, account_id, subject, html, to_json, cc_json, bcc_json, status, attributes_json) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+     ON CONFLICT (org_id, user_id) DO UPDATE SET (account_id, subject, html, to_json, cc_json, bcc_json, status, attributes_json, saved_at, not_sent)
+       = (EXCLUDED.account_id, EXCLUDED.subject, EXCLUDED.html, EXCLUDED.to_json, EXCLUDED.cc_json, EXCLUDED.bcc_json, EXCLUDED.status, EXCLUDED.attributes_json, now(), NULL)
      WHERE new_emails.mode = 'draft'`,
-    [organization.id, member.id, w.mailboxId, w.subject, w.html, JSON.stringify(w.to), JSON.stringify(w.cc), JSON.stringify(w.bcc), w.step],
+    [organization.id, member.id, w.mailboxId, w.subject, w.html, JSON.stringify(w.to), JSON.stringify(w.cc), JSON.stringify(w.bcc), w.step, JSON.stringify(w.attributes)],
   ));
 
 /** Drops the draft: nothing of it is kept. */

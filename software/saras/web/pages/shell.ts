@@ -4,15 +4,16 @@
 import { signOut } from '../api/access.ts';
 import { arrangeBoards } from '../api/boards.ts';
 import { t } from '../i18n.ts';
-import { route, showPage, start } from '../navigation.ts';
+import { home, route, showPage, start } from '../navigation.ts';
 import { ActionButton, messageOf, toast } from './actions.ts';
-import { originAt } from './board-addresses.ts';
+import { composingAt, originAt } from './board-addresses.ts';
 import { boardKept, boardOfEveryStep, boardsOfWorkflow, hrefOf } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
 import { sameOrigin } from '../../shared/board-definition.ts';
 import { called } from './people.ts';
 import { showScreen } from './screen.ts';
 import { isAdmin, isOperator, me, refreshBoards, session } from '../session.ts';
+import { Button } from '../ui/atoms/button.ts';
 import type { ButtonOptions } from '../ui/atoms/button.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
 import type { Child } from '../ui/dom.ts';
@@ -69,6 +70,13 @@ const signOutButton = (options: ButtonOptions): HTMLButtonElement => ActionButto
   await start();
 }, options);
 
+/**
+ * New email: a button, not a screen. It opens the new email over the board the member is looking at, which says what it begins with
+ * (decision 0075); from a page that is no board, over the one the application opens on.
+ */
+const newEmailButton = (): HTMLButtonElement =>
+  Button(t('nav.newEmail'), { variant: 'primary', icon: 'pen-line', block: true, onClick: () => void (location.hash = composingAt(route(), originAt({ page: home(), id: null })!)) });
+
 /** Shows `content` inside the frame, with the entry of the current page marked. */
 export function shell(content: Child): void {
   const current = route().page;
@@ -77,7 +85,7 @@ export function shell(content: Child): void {
   showScreen(
     AppShell({
       brand: session.brand,
-      compose: item('new-email', t('nav.newEmail'), 'pen-line'),
+      compose: newEmailButton(),
       // The process says how many threads no step holds: its steps do, each for itself. Its entry has a name of its own, which may be
       // shorter than its title: the menu has less room than the head of the kanban, and a cog beside the entry.
       process: { entry: { ...entryOf(boardOfEveryStep()), label: t('nav.processEntry'), count: undefined }, steps: boardsOfWorkflow().map(entryOf), settings: workflowChoice() },
