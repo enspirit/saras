@@ -10,6 +10,8 @@ import type { SentAs } from '../../model/mailbox.ts';
 export interface Begun {
   mailbox: { id: number; email: string; display_name: string };
   status: string;
+  /** The values the thread begins with, as a thread keeps them. */
+  values: string;
   to: string[];
   cc: string[];
   bcc: string[];
@@ -25,17 +27,17 @@ export interface Begun {
 const addresses = (list: string[]): string => JSON.stringify(list.map((address) => ({ name: '', address })));
 
 /** The thread the email begins, by its key: a thread of that key is the one, where the mailbox's own copy came first. */
-async function threadBegun(tx: Sql, mailboxId: number, key: string, status: string): Promise<number> {
+async function threadBegun(tx: Sql, mailboxId: number, key: string, status: string, values: string): Promise<number> {
   const thread = await tx.one<{ id: number }>(
-    `INSERT INTO threads (account_id, key, status) VALUES ($1, $2, $3) ON CONFLICT (account_id, key) DO UPDATE SET key = EXCLUDED.key RETURNING id`,
-    [mailboxId, key, status],
+    `INSERT INTO threads (account_id, key, status, attributes_json) VALUES ($1, $2, $3, $4) ON CONFLICT (account_id, key) DO UPDATE SET key = EXCLUDED.key RETURNING id`,
+    [mailboxId, key, status, values],
   );
   return Number(thread!.id);
 }
 
 /** Keeps the email that left as the first of the thread it begins. Returns its number, and its thread's. */
-export async function keepBegun(tx: Sql, { mailbox, status, to, cc, bcc, subject, text, html, sentAs, sentAt, attachments }: Begun): Promise<{ emailId: number; threadId: number }> {
-  const thread = await threadBegun(tx, mailbox.id, sentAs.threadId ? `p:${sentAs.threadId}` : `m:${sentAs.messageId}`, status);
+export async function keepBegun(tx: Sql, { mailbox, status, values, to, cc, bcc, subject, text, html, sentAs, sentAt, attachments }: Begun): Promise<{ emailId: number; threadId: number }> {
+  const thread = await threadBegun(tx, mailbox.id, sentAs.threadId ? `p:${sentAs.threadId}` : `m:${sentAs.messageId}`, status, values);
   const kept = await tx.one<{ id: number }>(
     `INSERT INTO emails
        (account_id, folder, provider_id, message_id, thread_id, from_name, from_addr, to_json, cc_json, subject, date, body_text, body_html, thread_ref, sent, bcc_json, attachments_json)

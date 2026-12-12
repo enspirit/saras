@@ -3,11 +3,14 @@
 //   node --test test/unit/composing.test.ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fateOf, mayDecideOf, mayKeepAsDraft, maySend } from '../../src/domain/composing/computations/composing.ts';
+import { fateOf, mayDecideOf, mayKeepAsDraft, maySend, valuesToBeginWith } from '../../src/domain/composing/computations/composing.ts';
 import type { Composed } from '../../src/domain/composing/computations/composing.ts';
 import { replyRecipients } from '../../src/domain/replying/computations/reply.ts';
 import type { Verdict } from '../../src/domain/refusal.ts';
 import { buildRawNewEmail } from '../../src/tooling/mail/mime.ts';
+import type { Attribute } from '../../shared/attribute.ts';
+import type { BoardFilter } from '../../shared/board.ts';
+import { begunWith } from '../../web/pages/new-email-context.ts';
 
 const written: Composed = { subject: 'Visit', html: '<p>Would Thursday suit you?</p>', to: ['lea@fournil.example'], cc: [], bcc: [] };
 const said = (verdict: Verdict<true>): string => (verdict.ok ? 'ok' : verdict.refusal.problem.code);
@@ -71,4 +74,34 @@ test('a new email leaves with its subject and its Message-ID, answers nothing, a
   assert.match(raw, /Would Thursday suit you\?/);
   assert.match(raw, /<b>Thursday<\/b>/);
   assert.match((await buildRawNewEmail(email, { namingBcc: true })).toString('utf8'), /^Bcc: direction@corp.example\r$/m);
+});
+
+const choice = (key: string, values: string[]): Attribute => ({ key, name: key, kind: 'choice', values: values.map((one) => ({ key: one, label: one })), system: key === 'status' });
+const ATTRIBUTES = [choice('status', ['sort', 'todo']), choice('7', ['1', '2']), choice('8', ['41'])];
+
+test('the thread of a new email begins with the values given that the attributes of the organisation have, and where it stands is none of them', () => {
+  const cases: [unknown, Record<string, { value: string }>][] = [
+    [undefined, {}],
+    ['nothing', {}],
+    [{ 7: { value: '2' } }, { 7: { value: '2' } }],
+    [{ 7: { value: '2' }, 8: { value: '41' } }, { 7: { value: '2' }, 8: { value: '41' } }],
+    [{ 7: { value: '3' } }, {}],
+    [{ 7: '2' }, {}],
+    [{ 9: { value: '1' } }, {}],
+    [{ status: { value: 'todo' } }, {}],
+  ];
+  for (const [given, kept] of cases) assert.deepEqual(valuesToBeginWith(given, ATTRIBUTES), kept, JSON.stringify(given));
+});
+
+test('a new email begins with what the board it is written on says: its step, its values, its mailbox; a draft goes on as it was', () => {
+  const sales: BoardFilter = { attributes: { status: ['todo', 'sent'], 7: ['2', '1'] }, mailbox: [9, 3] };
+  const cases: [Parameters<typeof begunWith>, ReturnType<typeof begunWith>][] = [
+    [[{}, '', [1, 3]], { step: 'sort', attributes: {}, mailboxId: 1 }],
+    [[sales, '', [1, 3]], { step: 'todo', attributes: { 7: { value: '2' } }, mailboxId: 3 }],
+    [[sales, 'none', [1]], { step: 'none', attributes: { 7: { value: '2' } }, mailboxId: 1 }],
+    [[sales, 'nowhere', [1, 3]], { step: 'todo', attributes: { 7: { value: '2' } }, mailboxId: 3 }],
+    [[sales, '', [1, 3], { step: 'sent', attributes: {}, mailboxId: 1 }], { step: 'sent', attributes: {}, mailboxId: 1 }],
+    [[sales, 'none', [1, 3], { step: 'sent', attributes: { 8: { value: '41' } }, mailboxId: 5 }], { step: 'none', attributes: { 8: { value: '41' } }, mailboxId: 3 }],
+  ];
+  for (const [given, begun] of cases) assert.deepEqual(begunWith(...given), begun, JSON.stringify(given));
 });

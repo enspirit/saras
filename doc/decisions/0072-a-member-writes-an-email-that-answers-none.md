@@ -1,5 +1,7 @@
 # 0072 — A member writes an email that answers none
 
+> **Partly superseded by [0075](0075-a-new-email-is-written-on-the-board-one-looks-at.md)**: a new email has no page of its own any more. It is written on the board the member looks at, in the panel a thread opens in, and begins with what that board says; its card names whom it went to. The rest stands.
+
 ## Context
 
 saras answered email and wrote none: a member who had to write to someone first left for their mail client, and the thread that followed came back through a fetch, to sort, with nothing that said it was theirs. The reply flow is all there: an editor, recipients, a draft kept as it is written ([0053](0053-a-draft-is-kept-as-it-is-written.md)), ten seconds to take a send back ([0060](0060-a-reply-sent-waits-ten-seconds-and-can-be-taken-back.md)), a path at the top right that says where a thread stands ([0041](0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md)). What was open is where such a thread stands once it left, and what saras keeps of it meanwhile.

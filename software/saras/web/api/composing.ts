@@ -1,11 +1,12 @@
 // Composing: an email that answers none, kept as a draft as it is written, sent, taken back or hurried, and dropped. One function per
 // operation of tests/operations.
 import type { FileAttached, FileInBase64 } from '../../shared/file-to-send.ts';
+import type { ValueOfEmail } from '../../shared/attribute.ts';
 import type { NewEmailLeaving, NewEmailLeft, NewEmailTold } from '../../shared/new-email.ts';
 import { api } from '../api.ts';
 import { operation } from '../operation.ts';
 
-/** A new email as it is sent or saved: from which mailbox, what was written, to whom, and the step its thread begins in. */
+/** A new email as it is sent or saved: from which mailbox, what was written, to whom, the step its thread begins in and the values it begins with. */
 export interface NewEmailWritten {
   mailboxId: number;
   subject: string;
@@ -15,6 +16,8 @@ export interface NewEmailWritten {
   /** Who gets a blind copy: no other recipient sees them. */
   bcc: string[];
   step: string;
+  /** The values its thread begins with, by the key of their attribute: those of the board it is written on (decision 0075). */
+  attributes: Record<string, ValueOfEmail>;
 }
 
 /** The new email the member is writing, none when they write none, and the files that wait to be sent with it. */

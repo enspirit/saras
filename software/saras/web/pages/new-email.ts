@@ -1,24 +1,25 @@
-// NewEmailWriting an email that answers none (decision 0072). The member says from which mailbox, to whom, its subject and what it says,
-// then sends it, which nothing confirms: it leaves a moment later, and is taken back until then, as a reply is. Until it is sent,
-// what is written is kept as their draft by itself, and New email opens it again. The path at the top right says the step its
-// thread begins in, the first of the workflow unless the member came from a column of the kanban; once the email is sent, it is
-// where its thread is sorted, as any thread is.
+// Writing an email that answers none (decision 0072), on the board the member is looking at, where a thread of it is read (decision
+// 0075). The member says from which mailbox, to whom, its subject and what it says, then sends it, which nothing confirms: it leaves
+// a moment later, and is taken back until then, as a reply is. Until it is sent, what is written is kept as their draft by itself,
+// and New email opens it again. The path at the top right says the step its thread begins in, which the board says, or the column
+// of the kanban the member came from; once the email is sent, it is where its thread is sorted, as any thread is.
 
 import type { Mailbox } from '../../shared/mailbox.ts';
 import type { NewEmail, NewEmailLeft } from '../../shared/new-email.ts';
-import { FIRST_STEP, isStep, stepOf } from '../../shared/workflow.ts';
 import type { FileToSend } from '../../shared/file-to-send.ts';
 import { attachFileToNewEmail, readNewEmail, removeFileFromNewEmail, sendNewEmail } from '../api/composing.ts';
-import { readMailboxes } from '../api/mailboxes.ts';
 import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
-import { home, showPage } from '../navigation.ts';
+import { showPage } from '../navigation.ts';
 import { run } from '../operation.ts';
-import { me } from '../session.ts';
+import { me, session } from '../session.ts';
 import { ActionButton, guard, toast } from './actions.ts';
-import { boardOfEveryStep, boardOfStep, hrefOf } from './boards-on-screen.ts';
+import { hrefOf } from './boards-on-screen.ts';
+import type { BoardOnScreen } from './boards-on-screen.ts';
+import { attributesOf } from './email-attributes.ts';
 import { filesAttached } from './files-attached.ts';
 import { nameOfStep, pathOf } from './marks.ts';
+import { begunWith } from './new-email-context.ts';
 import { keepNewEmail } from './new-email-kept.ts';
 import { leaveNow, newEmailLeavingRow } from './new-email-leaving.ts';
 import type { NewEmailLeaves } from './new-email-leaving.ts';
@@ -26,7 +27,6 @@ import { headOf, startWriting, writtenIn } from './new-email-written.ts';
 import type { NewEmailWriting } from './new-email-written.ts';
 import { called } from './people.ts';
 import { pathWords } from './reading.ts';
-import { shell } from './shell.ts';
 import { showAt } from './thread-shown.ts';
 import { Notice } from '../ui/atoms/notice.ts';
 import { Link } from '../ui/atoms/text.ts';
@@ -41,18 +41,23 @@ import { ReplyArea } from '../ui/organisms/reply-area.ts';
 /** The new email that was just taken back: the page says so as it opens, once. */
 let takenBack = false;
 
-/** Where the thread a new email began is read: on the process, or on the board of its step where a screen has no room for the process. */
-const whereBegun = (step: string, threadId?: number): string =>
-  hrefOf(home() === 'process' || !isStep(step) ? boardOfEveryStep() : boardOfStep(stepOf(step)), '', threadId);
+/** Where the thread a new email began is read: on the board it was written on, which is shown alone once the email was dropped. */
+const whereBegun = (board: BoardOnScreen, threadId?: number): string => hrefOf(board, '', threadId);
 
 /** The path of the workflow, for a thread that will begin in `step`: a step picked is where it begins. */
 const pathFrom = (step: string, onMove: (key: string) => unknown): Child => WorkflowPath({ steps: pathOf(step), ...pathWords(), onMove });
 
-/** The page: the title, the path at its top right, and the new email as the only row of a thread that is not begun yet. */
-const sheet = (path: Child, row: HTMLElement): HTMLElement =>
-  Reading({ header: ThreadTitle({ subject: t('newEmail.title'), actions: path }), place: 'new-email' }, ThreadMessages(row));
+/** What the panel shows: the title, the path at its top right, and the new email as the only row of a thread that is not begun yet. */
+const sheet = (path: Child, row: HTMLElement, toolbar: Child = null): HTMLElement =>
+  Reading({ header: ThreadTitle({ subject: t('newEmail.title'), actions: path }), toolbar, place: 'new-email' }, ThreadMessages(row));
 
-/** SendNewEmail. Nothing is asked first, and its draft is no longer kept meanwhile: the page then shows it leaving. */
+/**
+ * The values its thread will begin with, under its title as those of a thread are: those the board says, shown at once and changed
+ * there. Nothing is asked of the server for one: it is kept with the draft, as the rest is.
+ */
+const valuesOf = (w: NewEmailWriting): Child => attributesOf({ attributes: w.attributes, give: () => Promise.resolve(), after: () => w.changed() }, session.attributes);
+
+/** SendNewEmail. Nothing is asked first, and its draft is no longer kept meanwhile: the panel then shows it leaving. */
 async function send(w: NewEmailWriting, keeper: ReturnType<typeof keepNewEmail>): Promise<void> {
   await keeper.settle();
   try {
@@ -72,11 +77,11 @@ function notices(draft: NewEmail | null): Child {
 }
 
 /** The new email being written: the path says where its thread begins, and a step picked there is kept with the draft. */
-function writing(draft: NewEmail | null, waiting: FileToSend[], mailboxes: Mailbox[], step: string): HTMLElement {
-  const w = startWriting(draft, mailboxes, step);
+function writing(draft: NewEmail | null, waiting: FileToSend[], mailboxes: Mailbox[], board: BoardOnScreen, asked: string | null): HTMLElement {
+  const w = startWriting(draft, mailboxes, begunWith(board.definition.filter, asked, mailboxes.map(({ id }) => id), draft));
   const files = filesAttached(waiting, { attach: (file) => run(attachFileToNewEmail, file), remove: (id) => run(removeFileFromNewEmail, id) });
   w.files = files.count;
-  const keeper = keepNewEmail(w, draft, () => showAt(whereBegun(w.step)));
+  const keeper = keepNewEmail(w, draft, () => showAt(whereBegun(board)));
   // The path is made anew where it stands each time a step is picked: it measures the room it has by itself.
   const begin = (key: string): void => {
     const next = pathFrom(key, begin) as HTMLElement;
@@ -85,18 +90,18 @@ function writing(draft: NewEmail | null, waiting: FileToSend[], mailboxes: Mailb
     path = next;
     w.changed();
   };
-  let path = pathFrom(step, begin) as HTMLElement;
+  let path = pathFrom(w.step, begin) as HTMLElement;
   const sendButton = ActionButton(t('composer.send'), t('composer.sending'), () => send(w, keeper), { variant: 'primary', icon: 'send' });
   const area = ReplyArea({ label: t('newEmail.title'), notice: notices(draft), recipients: headOf(w), write: w.editor.element, files: files.element, help: null, actions: [sendButton, files.button, keeper.status], aside: keeper.discard });
   if (!matchMedia('(pointer: coarse)').matches) requestAnimationFrame(() => (draft ? w.editor.focus() : w.to.focus()));
   const row = { who: called(me().name, me().email), snippet: '', when: '', sent: true, glyph: 'pencil' as const, way: t('reading.beingWritten') };
-  return sheet(path, ThreadMessage(row, { address: t('newEmail.beginsThread'), when: '', body: area, flush: true }));
+  return sheet(path, ThreadMessage(row, { address: t('newEmail.beginsThread'), when: '', body: area, flush: true }), valuesOf(w));
 }
 
 /** What follows what becomes of a new email that is leaving: its draft again, or the thread it began, open where it stands. */
-const leavesOf = (step: string): NewEmailLeaves => ({
+const leavesOf = (board: BoardOnScreen): NewEmailLeaves => ({
   undone: () => ((takenBack = true), showPage()),
-  left: (begun) => showAt(whereBegun(step, begun?.threadId)),
+  left: (begun) => showAt(whereBegun(board, begun?.threadId)),
   refused: () => showPage(),
 });
 
@@ -104,22 +109,26 @@ const leavesOf = (step: string): NewEmailLeaves => ({
  * Sorting a new email that is leaving: it leaves first, at once, then the thread it began is put in the step picked (decision 0067).
  * Where the server was first to hand it over, the thread is not known here: it is found where it began.
  */
-const sortedAs = (leaving: NewEmail) => guard(async (to: string): Promise<void> => {
+const sortedAs = (board: BoardOnScreen) => guard(async (to: string): Promise<void> => {
   let begun: NewEmailLeft | null = null;
   const moved = async (left: NewEmailLeft | null): Promise<void> => void ((begun = left) && (await run(markEmail, left.emailId, to)));
-  await leaveNow({ undone: () => {}, left: (left) => void moved(left).then(() => (toast(t('composer.marked', { label: nameOfStep(to) })), showAt(whereBegun(begun ? to : leaving.step, begun?.threadId)))), refused: () => showPage() });
+  await leaveNow({ undone: () => {}, left: (left) => void moved(left).then(() => (toast(t('composer.marked', { label: nameOfStep(to) })), showAt(whereBegun(board, begun?.threadId)))), refused: () => showPage() });
 });
 
 /** The new email that is leaving: its row counts, and the path sorts the thread it begins. */
-const leavingSheet = (leaving: NewEmail, files: number): HTMLElement => sheet(pathFrom(leaving.step, sortedAs(leaving)), newEmailLeavingRow(leaving, leavesOf(leaving.step), files));
+const leavingSheet = (leaving: NewEmail, files: number, board: BoardOnScreen): HTMLElement => sheet(pathFrom(leaving.step, sortedAs(board)), newEmailLeavingRow(leaving, leavesOf(board), files));
 
-/** With no mailbox to write from, the page says so, and where one is connected. */
+/** With no mailbox to write from, the panel says so, and where one is connected. */
 const noMailbox = (): HTMLElement => EmptyState(t('newEmail.noMailbox'), { icon: 'plug', title: t('newEmail.title'), action: Link(t('nav.mailboxes'), '#/mailboxes') });
 
-/** The page of the new email: the one the member is writing, or sent and still leaving; else an empty one, for a thread that begins in the step asked for. */
-export const newEmailPage = guard(async (stepAsked: string | null): Promise<void> => {
-  const [{ newEmail: mine, files }, mailboxes] = await Promise.all([readNewEmail(), readMailboxes()]);
-  if (!mailboxes.length) return shell(noMailbox());
-  if (mine?.mode === 'leaving') return shell(leavingSheet(mine, files.length));
-  shell(writing(mine, files, mailboxes, isStep(stepAsked) ? stepAsked : (mine?.step ?? FIRST_STEP)));
-});
+/**
+ * The new email written on a board, when its address says one is (`asked`, the step its thread begins in, blank where the board says):
+ * the one the member is writing, or sent and still leaving; else an empty one, which begins with what the board says. What a board
+ * shows where it shows a thread: `null` when none is written.
+ */
+export async function newEmailOn(board: BoardOnScreen, asked: string | null, mailboxes: Mailbox[]): Promise<HTMLElement | null> {
+  if (asked === null) return null;
+  if (!mailboxes.length) return noMailbox();
+  const { newEmail: mine, files } = await readNewEmail();
+  return mine?.mode === 'leaving' ? leavingSheet(mine, files.length, board) : writing(mine, files, mailboxes, board, asked);
+}
