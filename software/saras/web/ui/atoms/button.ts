@@ -56,13 +56,14 @@ export function setBusy(button: HTMLButtonElement, busy: boolean): void {
 export interface ButtonLinkOptions {
   href?: string;
   variant?: ButtonVariant;
+  size?: Size;
   /** Keeps it visible but inert; `title` should say why. */
   disabled?: boolean;
   title?: string;
 }
 
 /** A link that looks like a button. */
-export function ButtonLink(label: string, { href, variant = 'default', disabled = false, title }: ButtonLinkOptions = {}): HTMLElement {
-  const className = cx('btn', variant !== 'default' && `btn--${variant}`);
+export function ButtonLink(label: string, { href, variant = 'default', size = 'medium', disabled = false, title }: ButtonLinkOptions = {}): HTMLElement {
+  const className = cx('btn', variant !== 'default' && `btn--${variant}`, size !== 'medium' && `btn--${size}`);
   return disabled ? h('span', { class: className, 'aria-disabled': 'true', title }, label) : h('a', { class: className, href, title }, label);
 }

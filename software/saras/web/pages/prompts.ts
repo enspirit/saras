@@ -43,7 +43,7 @@ const promptsTable = (prompts: Prompt[], attributes: Attribute[]): HTMLDivElemen
     [Strong(p.name), ' ', p === prompts[0] && prompts.length > 1 && Badge(t('prompts.usedByDefault'), 'neutral'), p.description && Text({ muted: true, small: true }, p.description)],
     suits(p, attributes),
     (p.used ?? 0) > 0 ? t('prompts.usage', { used: p.used ?? 0, edited: p.edited ?? 0 }) : Muted(t('prompts.unused')),
-    [ButtonLink(t('common.edit'), { href: `#/prompts/${p.id}` }), deleteButton(p)],
+    [ButtonLink(t('common.edit'), { href: `#/prompts/${p.id}`, size: 'small' }), deleteButton(p)],
   ]));
 
 /** The list of prompts, or with `open` one of them (or a new one) being edited. */
