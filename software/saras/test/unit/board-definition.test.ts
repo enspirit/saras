@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { attributesOnCards, definitionOfBoard, definitionOfEveryStep, definitionOfStep, repliesAt, sameOrigin } from '../../shared/board-definition.ts';
-import { STEPS, stepOf } from '../../shared/workflow.ts';
+import { STEPS, replies, stepOf } from '../../shared/workflow.ts';
 import { conditionsOf } from '../../src/domain/boards/computations/boards.ts';
 import { received } from '../../src/domain/emails/computations/conditions.ts';
 import { boxConditions } from '../../src/domain/emails/computations/search.ts';
@@ -54,7 +54,7 @@ test('a reply is written where the board lets one be and the step does too', () 
     const board = { ...definitionOfBoard({ id: 1, mode: 'list', filter: {} }), behavior: { reply, bulk: true } };
     assert.equal(repliesAt(board, status), replies, said);
   }
-  for (const step of STEPS) assert.equal(repliesAt(definitionOfStep(step), step.key), step.replyable, step.key);
+  for (const step of STEPS) assert.equal(repliesAt(definitionOfStep(step), step.key), replies(step), step.key);
   assert.equal(repliesAt(definitionOfEveryStep(), 'todo'), true);
   assert.equal(repliesAt(definitionOfEveryStep(), 'sort'), true);
   assert.equal(repliesAt(definitionOfEveryStep(), 'none'), false);

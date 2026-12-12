@@ -49,7 +49,7 @@ export function decisions(email: EmailWithItsReply, done: Done): Child {
   const steps = pathOf(email.status);
   // What a member says of the sender of a conversation to sort is at the foot of the same menu (decision 0071): a failure there is told, and moves nothing.
   const more = fromNowOn(email, moveTo);
-  const guarded = more && { ...more, choices: more.choices.map((choice) => ({ ...choice, onPick: guard(async () => void (await choice.onPick())) })) };
+  const guarded = more.map((group) => ({ ...group, choices: group.choices.map((choice) => ({ ...choice, onPick: guard(async () => void (await choice.onPick())) })) }));
   return steps.length > 0 && WorkflowPath({ steps, ...pathWords(), onMove: (to) => moveTo(to), more: guarded });
 }
 

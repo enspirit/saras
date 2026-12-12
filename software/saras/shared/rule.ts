@@ -6,9 +6,9 @@ import type { StepKey } from './workflow.ts';
 export const RULE_KINDS = ['senders'] as const;
 export type RuleKind = (typeof RULE_KINDS)[number];
 
-/** What a line gives the threads its sender starts: where they stand. Not to sort, which is where a thread nobody spoke of stands. */
+/** What a line gives the threads its sender starts: where they stand. Any step but the source of the workflow, where a thread nobody spoke of stands (`givenByRule`, workflow.ts). */
 export interface Gives {
-  status: Exclude<StepKey, 'sort'>;
+  status: StepKey;
 }
 
 /** What a member gives to say what a sender's mail is given: a line is added, or the one of this pattern and mailbox is replaced. */
