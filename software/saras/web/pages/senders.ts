@@ -1,5 +1,5 @@
 // The senders, the rule every organisation has (decision 0071): a table, a line per sender, with what the conversations it starts
-// are given and the mailbox the line holds for. A line is written from a conversation to sort (sender-of-thread.ts), and taken away here.
+// are given, the mailbox the line holds for and who wrote it. A line is written from a conversation to sort (sender-of-thread.ts), and taken away here.
 
 import type { Mailbox } from '../../shared/mailbox.ts';
 import type { SenderLine } from '../../shared/rule.ts';
@@ -31,14 +31,14 @@ const forgetButton = (line: SenderLine): Child => line.canManage && ActionButton
   void sendersPage();
 }, { variant: 'danger', size: 'small', icon: 'trash', iconOnly: true });
 
-const lineRow = (mailboxes: Mailbox[]) => (line: SenderLine): Child[] => [Code(line.pattern), given(line), heldFor(line, mailboxes), forgetButton(line)];
+const lineRow = (mailboxes: Mailbox[]) => (line: SenderLine): Child[] => [Code(line.pattern), given(line), heldFor(line, mailboxes), line.by ?? Muted(t('rules.byNobody')), forgetButton(line)];
 
 export const sendersPage = guard(async () => {
   const [lines, mailboxes] = await Promise.all([readSenders(), readMailboxes()]);
   shell(Page(
     PageHeader({ title: t('rules.title'), intro: t('rules.intro') }),
     lines.length
-      ? Table({ columns: [t('rules.sender'), t('rules.given'), t('rules.mailbox')], actions: t('common.actions') }, lines.map(lineRow(mailboxes)))
+      ? Table({ columns: [t('rules.sender'), t('rules.given'), t('rules.mailbox'), t('rules.by')], actions: t('common.actions') }, lines.map(lineRow(mailboxes)))
       : EmptyState(t('rules.none'), { icon: 'play' }),
   ));
 });

@@ -4,6 +4,8 @@
   "sender": "Sender",
   "given": "Goes to",
   "mailbox": "In",
+  "by": "Written by",
+  "byNobody": "Someone who left",
   "everyMailbox": "Every mailbox",
   "none": "Nothing is said of any sender yet. Open a conversation to sort: under its email, beside Reply, you can have what its sender writes always archived.",
   "forget": "Forget this sender",

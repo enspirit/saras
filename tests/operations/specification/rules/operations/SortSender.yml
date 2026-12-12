@@ -42,7 +42,7 @@ examples:
     then: 200
     and:
       - it is the first line of the organisation: >-
-          count(old.senders) == 0 && output == {id: 5001, pattern: 'promo@supplies.example', mailbox: 1001, gives: {status: 'ignored'}, canManage: true}
+          count(old.senders) == 0 && output == {id: 5001, pattern: 'promo@supplies.example', mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
       - who else may use the mailbox sees it: seenBy.admin.seesSender(output.id)
       - nobody of another organisation does: "!seenBy.outsider.seesSender(output.id)"
       - the thread this sender started before stands where it stood: email(1004).status == 'none'
@@ -71,6 +71,14 @@ examples:
       - the line is the one there was, and gives what is said now: >-
           output.id == 1001 && output.gives.status == 'none' && old.sender(1001).gives.status == 'ignored'
       - there are as many lines: count(senders) == count(old.senders)
+
+  - when: an administrator says something else of a sender a member wrote a line for
+    given: test/senders, as admin
+    input: { pattern: newsletter@news.example, mailbox: 1001, gives: { status: none } }
+    then: 200
+    and:
+      - the line is the administrator's from now on, who said what it gives: >-
+          output.id == 1001 && old.sender(1001).by == 'Milo Member' && output.by == 'Ada Admin'
 
   - when: an administrator speaks in one mailbox of a domain that has a line for every one
     given: test/senders, as admin

@@ -4,6 +4,8 @@
   "sender": "Expéditeur",
   "given": "Va dans",
   "mailbox": "Dans",
+  "by": "Écrite par",
+  "byNobody": "Quelqu’un qui est parti",
   "everyMailbox": "Toutes les boîtes",
   "none": "Rien n’est encore dit d’un expéditeur. Ouvrez une conversation à trier : sous son email, à côté de Répondre, vous pouvez faire toujours archiver ce que son expéditeur écrit.",
   "forget": "Oublier cet expéditeur",

@@ -3,8 +3,8 @@ agent: Member
 entry: GET /api/senders
 description: >-
   Tells a member the lines of the senders, the rule every organisation has:
-  each a pattern, what the threads it starts are given, and the mailbox it
-  holds for. Those for every mailbox of the organisation, and those of the
+  each a pattern, what the threads it starts are given, the mailbox it
+  holds for and who wrote it. Those for every mailbox of the organisation, and those of the
   mailboxes the member may use.
 output: SenderLines
 
@@ -28,9 +28,9 @@ examples:
     and:
       - they are the domain for every mailbox, and the two addresses of the shared mailbox: >-
           output == [
-            {id: 1002, pattern: '@northwind.example', mailbox: null, gives: {status: 'none'}, canManage: false},
-            {id: 1003, pattern: 'claire@northwind.example', mailbox: 1001, gives: {status: 'ignored'}, canManage: true},
-            {id: 1001, pattern: 'newsletter@news.example', mailbox: 1001, gives: {status: 'ignored'}, canManage: true}
+            {id: 1002, pattern: '@northwind.example', mailbox: null, gives: {status: 'none'}, by: 'Ada Admin', canManage: false},
+            {id: 1003, pattern: 'claire@northwind.example', mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true},
+            {id: 1001, pattern: 'newsletter@news.example', mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
           ]
 
   - when: an administrator of Atelier Nord asks
@@ -45,7 +45,7 @@ examples:
     then: 200
     and:
       - it is its one glob: >-
-          output == [{id: 1004, pattern: '*@*.example', mailbox: null, gives: {status: 'ignored'}, canManage: true}]
+          output == [{id: 1004, pattern: '*@*.example', mailbox: null, gives: {status: 'ignored'}, by: 'Otto Outsider', canManage: true}]
 
   - when: an organisation that said nothing of any sender asks
     given: test/base, as member

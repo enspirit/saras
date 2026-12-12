@@ -26,6 +26,8 @@ export interface SenderLine {
   pattern: string;
   mailbox: number | null;
   gives: Gives;
+  /** The name of the member who wrote it, or replaced it last; none once they are gone. */
+  by: string | null;
   /** Whether this member may replace it or take it away. */
   canManage: boolean;
 }
