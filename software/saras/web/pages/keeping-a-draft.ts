@@ -147,7 +147,7 @@ export const draftSettled = (): Promise<void> => (current ? Promise.race([keepNo
  */
 export function keepDraft(reply: ReplyInProgress, draft: Reply | null, follow: () => void, dropped: Dropped): DraftKeeper {
   const waits = draft !== null || reply.proposal !== null;
-  const button = ActionButton(t('composer.discardDraft'), t('composer.discarding'), () => discard(k), { variant: 'ghost', size: 'small', icon: 'trash', title: t('composer.discardDraftTitle') });
+  const button = ActionButton(t('composer.discardDraft'), t('composer.discarding'), () => discard(k), { variant: 'ghost', icon: 'trash', title: t('composer.discardDraftTitle') });
   const k: Keeper = { reply, status: DraftStatus(), discard: button, kept: '', waits, said: '', stopped: false, timer: undefined, last: Promise.resolve(), follow, dropped };
   Object.assign(k, { kept: asWritten(k), said: standing(k) });
   if (draft) sayKept(k.status, draft);
