@@ -3,10 +3,12 @@
 // Pure: it is given the names of the operations of each module.
 
 export interface Exception {
-  /** The two modules allowed to be twins. */
+  /** The two modules allowed to have twins. */
   modules: [string, string];
   /** The decision that says why they are two, or what will make them one. */
   why: string;
+  /** The twins allowed, one by one, each with what it does that its twin cannot: one that is not listed is flagged, whatever their number. */
+  operations: Record<string, string>;
 }
 
 /** The words of a name: `SendReplyNow` is Send, Reply, Now. */
@@ -37,17 +39,22 @@ export function twinsOf(one: string[], other: string[]): string[] {
   return mine.length <= theirs.length ? mine : theirs;
 }
 
-const isExcepted = (a: string, b: string, exceptions: Exception[]): boolean =>
-  exceptions.some(({ modules }) => modules.includes(a) && modules.includes(b) && a !== b);
+/** The twins a pair of modules is allowed: none when the pair is no exception. */
+const allowedOf = (a: string, b: string, exceptions: Exception[]): string[] | undefined => {
+  const found = exceptions.find(({ modules }) => modules.includes(a) && modules.includes(b) && a !== b);
+  return found && Object.keys(found.operations);
+};
 
 /** The pairs of modules with more twins than allowed, as a reader would be told. Create, Edit and Delete are three. */
 export function twinModules(operations: Record<string, string[]>, exceptions: Exception[] = [], most = 4): string[] {
   const modules = Object.keys(operations).sort();
   return modules.flatMap((a, at) =>
     modules.slice(at + 1).flatMap((b) => {
-      const twins = twinsOf(operations[a] ?? [], operations[b] ?? []);
-      if (twins.length <= most || isExcepted(a, b, exceptions)) return [];
-      return [`${a} and ${b} have ${twins.length} operations that differ by what they name alone (${twins.sort().join(', ')}): one concept modelled twice? Generalise it, or say why not in a decision and list the pair as an exception (tests/harness/check.ts)`];
+      const allowed = allowedOf(a, b, exceptions);
+      const rest = (module: string): string[] => (operations[module] ?? []).filter((name) => !allowed?.includes(name));
+      const twins = twinsOf(rest(a), rest(b));
+      if (twins.length <= (allowed ? 0 : most)) return [];
+      return [`${a} and ${b} have ${twins.length} operations that differ by what they name alone (${twins.sort().join(', ')}): one concept modelled twice? Generalise it, or say why not in a decision and list each as an exception, with what it does that its twin cannot (tests/harness/check.ts)`];
     }),
   );
 }
