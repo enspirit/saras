@@ -65,3 +65,10 @@ export const forgetLeft = async (tx: Sql, id: number): Promise<void> => void (aw
 /** The new emails that are due to leave, the longest due first. */
 export const newEmailsDue = async (db: Sql, limit: number): Promise<number[]> =>
   (await db.query<{ id: number }>(`SELECT id FROM new_emails WHERE mode = 'leaving' AND leaves_at <= now() ORDER BY leaves_at LIMIT $1`, [limit])).map((row) => row.id);
+
+/**
+ * Forgets the new emails kept as drafts that nobody wrote in for this many days: past retention, a draft goes as that of a reply does.
+ * One that is leaving leaves as it was written.
+ */
+export const dropDraftsOlderThan = async (db: Sql, days: number): Promise<void> =>
+  void (await db.run(`DELETE FROM new_emails WHERE mode = 'draft' AND saved_at < now() - make_interval(days => $1)`, [days]));

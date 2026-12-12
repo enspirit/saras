@@ -99,11 +99,12 @@ export const forgetMember = async (db: Sql, memberId: number): Promise<void> => 
 
 /**
  * Ends a person's membership of an organisation. What was theirs alone there goes with it:
- * their own mailboxes with what was kept from them, their own boards, the sessions that act
- * there. The person goes too when it was their last, and is otherwise the person they were.
+ * their own mailboxes with what was kept from them, their own boards, the new email they were
+ * writing there and the files that waited for it, the sessions that act there. The person goes
+ * too when it was their last, and is otherwise the person they were.
  */
 export async function endMembership(db: Sql, memberId: number, organizationId: number): Promise<void> {
-  for (const theirs of ['accounts', 'boards', 'sessions', 'memberships']) await db.run(`DELETE FROM ${theirs} WHERE user_id = $1 AND org_id = $2`, [memberId, organizationId]);
+  for (const theirs of ['files_to_send', 'new_emails', 'accounts', 'boards', 'sessions', 'memberships']) await db.run(`DELETE FROM ${theirs} WHERE user_id = $1 AND org_id = $2`, [memberId, organizationId]);
   if ((await membershipsOf(db, memberId)).length === 0) await forgetMember(db, memberId);
 }
 

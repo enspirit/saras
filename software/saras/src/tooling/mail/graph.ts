@@ -44,9 +44,23 @@ async function attach(api: Api, draftId: string, files: OutgoingFile[]): Promise
   }
 }
 
+/**
+ * The message of the mailbox an email is, by the number Graph gives it. An email we had the mailbox begin is known by its Message-ID
+ * alone until an answer comes: Graph numbers a message anew when it files it as sent, and its own copy is not kept twice. It is then
+ * asked which message carries that Message-ID. The Message-ID is said after the `?`, which no failure tells.
+ */
+async function messageOf(api: Api, { providerId: known, messageId }: OutgoingReply['email']): Promise<string> {
+  if (!messageId || known !== messageId) return known;
+  const filter = encodeURIComponent(`internetMessageId eq '${messageId.replaceAll("'", "''")}'`);
+  const found = await api<{ value?: { id: string }[] }>(`/me/messages?$select=id&$top=1&$filter=${filter}`);
+  const id = found.value?.[0]?.id;
+  if (!id) throw failure('Microsoft Graph has no message for an email we began', { status: 404 });
+  return id;
+}
+
 /** createReply gives a draft already threaded and quoting the original; we only add our text. The draft has its own Message-ID, not ours. */
 async function createDraft(api: Api, { email, to, cc, bcc, html }: OutgoingReply): Promise<GraphMessage> {
-  const draft = await api<GraphMessage>(`/me/messages/${email.providerId}/createReply`, { method: 'POST', body: '{}' });
+  const draft = await api<GraphMessage>(`/me/messages/${await messageOf(api, email)}/createReply`, { method: 'POST', body: '{}' });
   const body = { contentType: 'HTML', content: injectReplyHtml(draft.body?.content, html) };
   await api(`/me/messages/${draft.id}`, { method: 'PATCH', body: JSON.stringify({ toRecipients: toRecipients(to), ccRecipients: toRecipients(cc), bccRecipients: toRecipients(bcc), body }) });
   return draft;

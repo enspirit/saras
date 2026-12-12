@@ -5,7 +5,9 @@ description: >-
   The software erases the content of the emails older than the retention period
   of the stack: their text and their HTML, their proposals, and the text of their
   replies sent. A draft that waits for such an email goes once it is itself that
-  old, and a reply that is leaving is left as it was written. The email itself
+  old, and a reply that is leaving is left as it was written. A new email kept as
+  a draft that long goes too, with the files that waited for it; the files that
+  waited that long for a reply nobody sent go as its draft does. The email itself
   stays, in its thread, which stands where it stood.
   The server does it on its clock, every hour, when a retention period is set;
   the software asks for it too.
@@ -25,6 +27,7 @@ ReqPost:
       count(seenBy.admin.emails) == count(old.seenBy.admin.emails)
   - ( ) no email within the retention period loses its content
   - ( ) no draft written within the retention period is lost, and no reply that is leaving loses its text
+  - ( ) a new email kept as a draft for longer than the retention period is forgotten, with its files, and one that is leaving is not
 
 ReqTrig:
   - on the server's clock, every hour, when a retention period is set

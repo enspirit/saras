@@ -1,6 +1,7 @@
 // Retention erases what was said, not what is being written: past the period, the text of a reply
 // sent to an old email goes with the email's; a draft for it goes once it is itself that old, and
-// a reply that is leaving leaves as it was written (decisions 0045 and 0060).
+// a reply that is leaving leaves as it was written (decisions 0045 and 0060). A new email kept as a draft goes the same way,
+// with the files that waited for it (decisions 0072 and 0073).
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createClient, signUp } from '../support/client.ts';
@@ -54,4 +55,31 @@ test('a reply that is leaving for an email past retention leaves as it was writt
   assert.match(stack.outbox[0]!.raw, /Bien re/);
   await erase();
   assert.deepEqual(await kept(id), [{ mode: 'sent', final_html: '' }]);
+});
+
+const waiting = () => stack.db.query<{ said: string }>(`SELECT subject AS said FROM new_emails UNION ALL SELECT name FROM files_to_send WHERE email_id IS NULL ORDER BY 1`);
+
+test('a new email kept as a draft goes once nobody wrote in it for the period, with its files; written today, it stays', async () => {
+  const mailbox = (await stack.db.one<{ id: number }>('SELECT id FROM accounts LIMIT 1'))!.id;
+  assert.equal((await alice('POST', '/new-email/save-as-draft', { mailboxId: mailbox, subject: 'Not sent yet' })).status, 200);
+  assert.equal((await alice('POST', '/new-email/attach-file', { name: 'map.txt', type: 'text/plain', content: 'SGVsbG8=' })).status, 201);
+  await stack.db.run(`UPDATE files_to_send SET added_at = now() - interval '31 days' WHERE email_id IS NULL`);
+  await erase();
+  assert.deepEqual(await waiting(), [{ said: 'Not sent yet' }, { said: 'map.txt' }], 'an old file of a draft that is still written stays with it');
+  await stack.db.run(`UPDATE new_emails SET saved_at = now() - interval '31 days'`);
+  await erase();
+  assert.deepEqual(await waiting(), []);
+  assert.equal((await alice('GET', '/new-email')).body.newEmail, null);
+});
+
+test('a file that waited for the period for a new email of which nothing was kept goes too', async () => {
+  assert.equal((await alice('POST', '/new-email/attach-file', { name: 'alone.txt', type: 'text/plain', content: 'SGVsbG8=' })).status, 201);
+  await stack.db.run(`UPDATE files_to_send SET added_at = now() - interval '31 days' WHERE email_id IS NULL`);
+  await erase();
+  assert.deepEqual(await waiting(), []);
+});
+
+test('nobody who is not signed in has a body as large as a file read', async () => {
+  const answer = await anonymous('POST', '/new-email/attach-file', { name: 'map.txt', type: 'text/plain', content: 'A'.repeat(2_000_000) });
+  assert.equal(answer.status, 401);
 });

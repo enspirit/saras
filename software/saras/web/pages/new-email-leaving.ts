@@ -1,4 +1,4 @@
-// A new email that is leaving (decisions 0060, 0071): sent, and not left yet. Its writer sees the seconds left, as on the row of a
+// A new email that is leaving (decisions 0060, 0072): sent, and not left yet. Its writer sees the seconds left, as on the row of a
 // reply, and may take it back or have it leave at once. When its time is up the page has it leave, and is told the thread it began:
 // the server hands it over by itself all the same, for a page that was closed meanwhile.
 

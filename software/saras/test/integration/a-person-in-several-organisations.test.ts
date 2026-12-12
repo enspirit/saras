@@ -48,10 +48,15 @@ test('removed from an organisation, a person who is a member of another stays wh
   const shared = await bruno('POST', '/boards', { name: 'Shared by Bruno', shared: true, mode: 'list', filter: {} });
   const mine = await bruno('POST', '/boards', { name: 'Bruno alone', shared: false, mode: 'list', filter: {} });
   assert.deepEqual([own.status, shared.status, mine.status], [201, 201, 201]);
+  // The new email they were writing there, and the file that waited for it, are theirs alone too (decisions 0072, 0073).
+  const draft = await bruno('POST', '/new-email/save-as-draft', { mailboxId: own.body.id, subject: 'Not sent yet' });
+  const file = await bruno('POST', '/new-email/attach-file', { name: 'map.txt', type: 'text/plain', content: 'SGVsbG8=' });
+  assert.deepEqual([draft.status, file.status], [200, 201]);
   assert.equal((await alice('DELETE', `/members/${await idOf('bruno@acme.example')}`)).status, 200);
   assert.deepEqual(await membershipsOf('bruno@acme.example'), ['Other as user']);
   assert.deepEqual(await said(`SELECT name || (CASE WHEN user_id = $1 THEN ' is alice''s' ELSE '' END) AS said FROM boards WHERE name LIKE '%Bruno%'`, [await idOf('alice@acme.example')]), ['Shared by Bruno is alice\'s']);
   assert.deepEqual(await said(`SELECT email AS said FROM accounts`), [], 'their own mailbox there goes with the membership');
+  assert.deepEqual(await said(`SELECT subject AS said FROM new_emails UNION ALL SELECT name FROM files_to_send`), [], 'and so do the new email they were writing there and its file');
   assert.equal((await bruno('GET', '/me')).status, 401, 'the session that acted there is closed');
   assert.equal((await signsIn(bruno, 'bruno@acme.example')).status, 200, 'with the password they had');
   assert.equal(await actsIn(bruno), 'Other as user');
