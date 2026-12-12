@@ -33,13 +33,13 @@ It refuses to start when something already listens on its port, and says so: `PO
 | | Address | Shows |
 | --- | --- | --- |
 | **The style guide** | http://localhost:3000/styleguide.html | Every token, atom, molecule and organism, in its variants and states, with the brand in place. It is built from the same code as the application and needs no sign-in: the page to keep open while changing a token or a component. |
-| **The interface** | http://localhost:3000 | The demo: about a hundred emails in thirty-nine threads, attributes with their coloured values, two boards, the reply area. The threads are there to look at every shape one takes: section 2.1. |
+| **The interface** | http://localhost:3000 | The demo: about a hundred emails in forty-one threads, attributes with their coloured values, two boards, the reply area. The threads are there to look at every shape one takes: section 2.1. |
 
 Each page of the interface has an address, which a refresh keeps: `#/process` (the kanban of every step, where one starts), `#/inbox`, `#/no-reply`, `#/replied`, `#/ignored`, `#/attributes`, `#/prompts`, `#/members`, `#/mailboxes`, `#/settings`, `#/welcome` (getting started), and the boards from the navigation. Sign out to see the sign-in screen. What each screen is meant to be is in [the design, section 6](doc/4-design.md#6-screens).
 
 ### 2.1 The threads of the demo
 
-The demo is there to look at a thread in every shape it takes. The mailbox starts with twenty emails, most of them threads of one; the demo delivers twenty-two conversations more ([`scripts/demo/conversations.ts`](software/saras/scripts/demo/conversations.ts), which is the reference: a test holds that it keeps these shapes). What to look for, and one thread that shows it:
+The demo is there to look at a thread in every shape it takes. The mailbox starts with twenty emails, most of them threads of one; the demo delivers twenty-three conversations more, and writes two emails from saras ([`scripts/demo/conversations.ts`](software/saras/scripts/demo/conversations.ts), which is the reference: a test holds that it keeps these shapes). What to look for, and one thread that shows it:
 
 | To look at | A thread that shows it | Where it stands |
 | --- | --- | --- |
@@ -51,12 +51,15 @@ The demo is there to look at a thread in every shape it takes. The mailbox start
 | Several parties, us among them; in the first, a colleague also writes, from her own address | *Kick-off agenda for the Lisbon project*; *Rapport d’audit : version finale* | In our camp; Solved |
 | A long email: alone in its thread; last of two; in the middle of three; inside a thread of ten; last of a thread of seven | *Request for proposal: leadership programme 2027*; *Votre retour sur la formation de novembre*; *How the certification works*; *Contract renewal for 2027* (the seventh email, ours); *Erreur lors de l’import des contacts* | To sort; In our camp; Solved; Solved; In our camp |
 | Several parties, us in copy only | *Room booking for the supplier day* | To sort |
-| A reply begun, kept as a draft, with a passage to complete | *Pricing for ten more seats* | In our camp |
+| A reply begun, kept as a draft, with a passage to complete and a file attached | *Pricing for ten more seats* | In our camp |
+| A thread we began, by an email written from saras, with a file: its card says whom it went to | *Workshop offer for your team leads* | In their camp |
+| A new email that waits as a draft, with a file: its card says whom it goes to, and opens it | *Invitation: open morning on 12 March* | To sort |
+| Mail received from our own address: its card names who wrote it | *Scanned document: contract signed by Niemi* | To sort |
 | What a mail client adds: the email before quoted, a signature, a line from a phone, an email laid out in HTML, a PDF | *Contract renewal for 2027*; *Wi-Fi code for the training room*; *Kick-off agenda for the Lisbon project* (the email of Rui) | |
 
 Answering an email and saying whose turn it is are two things, and the demo holds each step with either side writing last: acknowledged and still in our camp (*Access for two new colleagues*), answered and in their camp (*Slides from last week’s session*), answered and solved (*Adresse de facturation à corriger*), thanked and solved (*Parking on the day of the audit*), theirs last and still their turn (*Budget 2027*), never answered by email and their turn all the same (*Could we move our call to next week?*), answered from a phone and never sorted (*Wi-Fi code for the training room*), declined and archived (*Partnership opportunity for your agency*).
 
-One shape is not there because saras does not keep it: a thread of one email of ours. What the mailbox sent is kept once it joins a thread that holds an email received ([decision 0042](doc/decisions/0042-a-sent-reply-is-an-email-of-its-thread.md)). Nor is *The AI wrote a draft*, which needs a key.
+A thread of one email of ours is there by the email written from saras, which is how saras keeps one ([decision 0072](doc/decisions/0072-a-member-writes-an-email-that-answers-none.md)): what the mailbox sent by itself is kept once it joins a thread that holds an email received ([decision 0042](doc/decisions/0042-a-sent-reply-is-an-email-of-its-thread.md)). *The AI wrote a draft* is not there, which needs a key.
 
 A demo set up before these conversations holds the twenty emails only: start over (section 1) to have them. Starting over with `DEMO=demo-en npm run design` or `DEMO=demo-fr npm run design` sets up the demo in one language instead, the one to show to somebody ([`HACKING.md`](HACKING.md)).
 
