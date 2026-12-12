@@ -19,7 +19,7 @@ const lineOf = ({ gives_json, ...line }: LineRow): Line => ({ ...line, gives: JS
 
 /** The lines a member sees, in the order of their patterns. */
 export const linesSeenBy = async (db: Sql, { member, organization }: Actor): Promise<Line[]> =>
-  (await db.query<LineRow>(`SELECT ${LINE} FROM sender_lines l WHERE ${SEEN} ORDER BY l.pattern, l.account_id NULLS FIRST`, [organization.id, member.id])).map(lineOf);
+  (await db.query<LineRow>(`SELECT ${LINE} FROM sender_lines l WHERE ${SEEN} ORDER BY l.pattern COLLATE "C", l.account_id NULLS FIRST`, [organization.id, member.id])).map(lineOf);
 
 /** The line with this number, if the member sees it. Refused as not found otherwise: what one may not see does not exist. */
 export async function lineFor(db: Sql, { member, organization }: Actor, id: number): Promise<Line> {
