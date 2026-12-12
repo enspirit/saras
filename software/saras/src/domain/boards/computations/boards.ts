@@ -6,7 +6,8 @@ import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
 import { isAttributeKey } from '../../attributes/computations/attributes.ts';
-import { LAST_IS_OURS, RECEIVED, both, containing } from '../../emails/computations/conditions.ts';
+import { both, containing } from '../../emails/computations/conditions.ts';
+import { RECEIVED, SIDES } from '../../emails/computations/sides.ts';
 import type { Conditions } from '../../emails/computations/conditions.ts';
 
 /** The conditions on attributes a filter keeps: those of attributes we know how to name. */
@@ -68,7 +69,7 @@ const whatItSays = (filter: BoardFilter): Part[] => [
 function factsOf({ attachment, lastWord }: BoardFilter): string[] {
   const facts: string[] = [];
   if (attachment !== undefined) facts.push(attachment ? "e.attachments_json <> '[]'" : "e.attachments_json = '[]'");
-  if (lastWord) facts.push(`${LAST_IS_OURS} IS ${lastWord === 'ours' ? '' : 'NOT '}TRUE`);
+  if (lastWord) facts.push(`${SIDES.lastIsOurs} IS ${lastWord === 'ours' ? '' : 'NOT '}TRUE`);
   return facts;
 }
 

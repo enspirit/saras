@@ -18,6 +18,8 @@ ReqPost:
   - (x) each stands where the thread does: count(unique(map(output, e ~> e.status))) == 1
   - (x) those received are told as their box tells them: >-
       all(filter(output, e ~> !e.sent), e ~> old.email(e.id) == e)
+  - (x) an email its mailbox sent is us, and none is internal by the way in use: >-
+      all(output, e ~> (!e.sent || e.side == 'us') && e.side != 'internal')
   - (+) every email of the thread is told, and only those: >-
       sort(ids(output)) == sort(ids(filter(old.db.emails, e ~> e.thread_ref == input.id)))
 

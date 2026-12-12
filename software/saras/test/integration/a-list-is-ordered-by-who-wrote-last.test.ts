@@ -1,5 +1,5 @@
 // A list of threads is ordered by when somebody else last wrote in each, and a thread says whether
-// its newest email is ours: sent by the mailbox, or written from the address of a connected mailbox.
+// its newest email is ours: sent by the mailbox, or the copy it received of what it sent (doc/7-us-and-them.md).
 // An answer of ours leaves its thread where it was in the list (decision 0048), and the thread says who
 // wrote that answer and when, as it says when it began (decision 0049).
 import assert from 'node:assert/strict';
@@ -50,12 +50,15 @@ test('an answer of ours leaves its thread where it was in the list, and is told 
   }
 });
 
-test('an email received from the address of a connected mailbox is ours too; when somebody else writes again, theirs is the last word', async () => {
+test('the copy the mailbox received of what it sent is ours too; an email from its address that it did not send is theirs, as when somebody else writes again', async () => {
   const { stack, me, arrives } = await begun();
   try {
     const [before, thread] = [await order(me), await quote(me)];
-    await arrives('INBOX', written('"Moi Test" <ME@corp.example>', 'copie@corp.example', 3, 'Une copie pour moi.'));
-    assert.deepEqual([(await quote(me)).lastIsOurs, (await quote(me)).snippet, await order(me)], [true, 'Une copie pour moi.', before], 'ours whatever the case of the address, and the thread where it was');
+    await arrives('Sent', written('"Moi Test" <me@corp.example>', 'reponse@corp.example', 2, 'Voici notre offre.'));
+    await arrives('INBOX', written('"Moi Test" <ME@corp.example>', 'reponse@corp.example', 3, 'Voici notre offre, en copie.'));
+    assert.deepEqual([(await quote(me)).lastIsOurs, (await quote(me)).snippet, await order(me)], [true, 'Voici notre offre, en copie.', before], 'ours by the Message-ID of what was sent, and the thread where it was');
+    await arrives('INBOX', written('"Le scanner" <me@corp.example>', 'scan@corp.example', 4, 'Un document numérisé.'));
+    assert.deepEqual([(await quote(me)).lastIsOurs, (await order(me))[0]], [false, thread.id], 'the mailbox did not send it: theirs, whatever its address, and the thread is the most recent');
     await arrives('INBOX', written('"Claire Martin" <claire@client.example>', 'devis-2@client.example', 5, 'Merci, pouvez-vous ajouter 5 licences ?'));
     assert.deepEqual([(await quote(me)).lastIsOurs, (await order(me))[0]], [false, thread.id], 'she writes again: the thread is the most recent');
   } finally {

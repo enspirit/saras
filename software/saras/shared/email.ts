@@ -22,6 +22,15 @@ export interface Attachment {
   size: number;
 }
 
+/**
+ * Whose an email is, seen from the mailbox of its thread: us, when that mailbox sent it or received its own copy of it; internal, when
+ * somebody of the organisation wrote it, by the way the organisation is told by; them otherwise (doc/7-us-and-them.md).
+ */
+export type Side = 'us' | 'internal' | 'them';
+
+/** Whether an email is us: what its mark says, whether a reply may answer it, and to whom a reply to it goes. */
+export const isUs = (email: { side: Side }): boolean => email.side === 'us';
+
 /** An email as a line of a box. */
 export interface EmailSummary {
   id: number;
@@ -33,6 +42,7 @@ export interface EmailSummary {
   status: EmailStatus;
   /** Whether it was sent from the mailbox, by saras or by a mail client, rather than received. */
   sent: boolean;
+  side: Side;
   snippet: string;
   /** Address of the mailbox it arrived in, and whether that mailbox is shared. */
   mailbox: string;
@@ -69,7 +79,7 @@ export interface EmailsOfBox {
  * the attributes, how many emails it holds, and where it stands. `id` is the thread's, `emailId` that newest email received: the one a reply answers.
  * Its `date` is when somebody else last wrote in it, and a list is ordered by it: an answer of ours leaves the thread where it was.
  */
-export interface ThreadSummary extends Omit<EmailSummary, 'id' | 'sent'> {
+export interface ThreadSummary extends Omit<EmailSummary, 'id' | 'sent' | 'side'> {
   id: number;
   emailId: number;
   messages: number;
@@ -79,12 +89,9 @@ export interface ThreadSummary extends Omit<EmailSummary, 'id' | 'sent'> {
   lastFromName: string;
   lastFromAddr: string;
   lastDate: string;
-  /** Whether its newest email is ours: sent by the mailbox, or written from the address of a mailbox connected in the organisation. */
+  /** Whether its newest email is ours: us, or internal and counted as ours by the way the organisation is told by. */
   lastIsOurs: boolean;
-  /**
-   * Whether we began it: its mailbox sent its first email. It is then with whom that email went to, `firstTo`, and not with who wrote it.
-   * An email received from another mailbox of the organisation is ours, and not sent by this one: its thread is with who wrote it.
-   */
+  /** Whether we began it: its mailbox sent its first email, which answers none. It is then with whom that email went to, `firstTo`, and not with who wrote it. */
   firstIsOurs: boolean;
   firstTo: Address[];
   /**
@@ -133,6 +140,8 @@ export interface EmailWithItsReply {
   thread: number;
   /** Whether it was sent from the mailbox rather than received. */
   sent: boolean;
+  /** Whose it is: a reply to one that is us goes to whom it went. */
+  side: Side;
   /** The prompt that suits it best, by its attributes: the one offered first to who writes. None when no prompt names an attribute it has. */
   suggestedPromptId: number | null;
   /** Its values for the attributes of the organisation, by the attribute's key. */

@@ -1,21 +1,23 @@
 // State: the emails saras keeps, each in its thread, and where that thread stands.
 import type { Sql } from '../../../tooling/db.ts';
+import type { Side } from '../../../../shared/email.ts';
 import type { EmailRow } from '../../model/email.ts';
 import { Refusal } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
 import { mayUse } from '../../mailboxes/state/mailboxes.ts';
+import { SIDES, us } from '../computations/sides.ts';
 
 /** Where an email stands and the values of its attributes are its thread's: its queries join the thread as `t`, and select what it holds. */
 export const THREAD_OF_EMAIL = 'JOIN threads t ON t.id = e.thread_ref';
 export const HELD_BY_THREAD = 't.status, t.attributes_json';
 
 /** An email row joined with the address of the mailbox it belongs to. */
-export type OwnedEmailRow = EmailRow & { account_email: string; account_shared: boolean; account_kind: string };
+export type OwnedEmailRow = EmailRow & { side: Side; account_email: string; account_shared: boolean; account_kind: string };
 
 /** The email with this number, if the member may use its mailbox. Refused as not found otherwise: what one may not see does not exist. */
 export async function emailFor(db: Sql, { member, organization }: Actor, id: unknown): Promise<OwnedEmailRow> {
   const row = await db.one<OwnedEmailRow>(
-    `SELECT e.*, ${HELD_BY_THREAD}, a.email AS account_email, a.shared AS account_shared, a.kind AS account_kind FROM emails e ${THREAD_OF_EMAIL} JOIN accounts a ON a.id = e.account_id WHERE e.id = $1 AND ${mayUse('$2', '$3')}`,
+    `SELECT e.*, ${SIDES.side('e', '$2')} AS side, ${HELD_BY_THREAD}, a.email AS account_email, a.shared AS account_shared, a.kind AS account_kind FROM emails e ${THREAD_OF_EMAIL} JOIN accounts a ON a.id = e.account_id WHERE e.id = $1 AND ${mayUse('$2', '$3')}`,
     [Number(id) || 0, organization.id, member.id],
   );
   if (!row) throw new Refusal('notFound', 'emails.notFound');
@@ -29,7 +31,7 @@ export async function emailFor(db: Sql, { member, organization }: Actor, id: unk
 export const emailsAwaitingProposal = (db: Sql, mailboxId: number, limit: number): Promise<EmailRow[]> =>
   db.query<EmailRow>(
     `SELECT e.*, ${HELD_BY_THREAD} FROM emails e ${THREAD_OF_EMAIL}
-     WHERE e.account_id = $1 AND t.status = 'todo' AND NOT e.sent AND e.body_text != ''
+     WHERE e.account_id = $1 AND t.status = 'todo' AND NOT ${us('e')} AND e.body_text != ''
        AND NOT EXISTS (SELECT 1 FROM emails n WHERE n.thread_ref = e.thread_ref AND (n.date, n.id) > (e.date, e.id))
        AND NOT EXISTS (SELECT 1 FROM proposals d WHERE d.email_id = e.id)
        AND NOT EXISTS (SELECT 1 FROM replies r WHERE r.email_id = e.id)

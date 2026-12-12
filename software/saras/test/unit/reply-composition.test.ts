@@ -5,15 +5,17 @@ import { test } from 'node:test';
 import { composeReplyBody, replyRecipients, replyReferences, replySubject, wasEdited } from '../../src/domain/replying/computations/reply.ts';
 import { email } from '../support/email-from-claire.ts';
 
+const theirs = { ...email, side: 'them' as const };
+
 test('reply shaping', () => {
   assert.equal(replySubject('Devis'), 'Re: Devis');
   assert.equal(replySubject('RE: Devis'), 'RE: Devis');
-  assert.deepEqual(replyRecipients(email, 'me@corp.example'), { to: ['claire@client.example'], cc: [] });
-  assert.deepEqual(replyRecipients(email, 'me@corp.example', true), {
+  assert.deepEqual(replyRecipients(theirs, 'me@corp.example'), { to: ['claire@client.example'], cc: [] });
+  assert.deepEqual(replyRecipients(theirs, 'me@corp.example', true), {
     to: ['claire@client.example'],
     cc: ['paul@client.example', 'lea@client.example'],
   });
-  assert.deepEqual(replyRecipients({ ...email, replyTo: 'sav@client.example' }, 'me@corp.example').to, ['sav@client.example']);
+  assert.deepEqual(replyRecipients({ ...theirs, replyTo: 'sav@client.example' }, 'me@corp.example').to, ['sav@client.example']);
   assert.deepEqual(replyReferences(email), ['<m1@client.example>', '<m2@client.example>']);
   const body = composeReplyBody('Bonjour Claire,\nVoici.', email);
   assert.match(body, /^Bonjour Claire,\nVoici\.\n\nOn November 18, 2026 at 9:30\sAM \(UTC\), Claire Martin <claire@client\.example> wrote:/);

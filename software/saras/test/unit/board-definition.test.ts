@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { attributesOnCards, definitionOfBoard, definitionOfEveryStep, definitionOfStep, repliesAt, sameOrigin } from '../../shared/board-definition.ts';
 import { STEPS, stepOf } from '../../shared/workflow.ts';
 import { conditionsOf } from '../../src/domain/boards/computations/boards.ts';
-import { received } from '../../src/domain/emails/computations/conditions.ts';
+import { received } from '../../src/domain/emails/computations/sides.ts';
 import { boxConditions } from '../../src/domain/emails/computations/search.ts';
 import { boardHref, composingAt, editHref, openAt, originAt } from '../../web/pages/board-addresses.ts';
 

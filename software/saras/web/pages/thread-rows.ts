@@ -5,6 +5,7 @@
 // email received. Reply, on the row of one email, writes the reply to that email under it
 // (decision 0055).
 
+import { isUs } from '../../shared/email.ts';
 import type { EmailSummary, EmailWithItsReply } from '../../shared/email.ts';
 import type { Reply } from '../../shared/reply.ts';
 import { t } from '../i18n.ts';
@@ -38,14 +39,14 @@ const goingOn = (shown: Shown, toAll = false): string => shown.at({ answered: AT
 
 /** Reply, on an email received, where a reply is written and none is leaving: the reply to that very email is written under it, and the button of the one being answered is pressed. */
 const replyTo = (e: EmailSummary, shown: Shown): ThreadMessageAction | undefined =>
-  e.sent || e.replyMode === 'leaving' || !shown.replies(e.status) ? undefined : { icon: 'reply', label: t('reading.reply'), pressed: e.id === shown.answered?.id, onClick: () => showAt(answering(shown, e.id)) };
+  isUs(e) || e.replyMode === 'leaving' || !shown.replies(e.status) ? undefined : { icon: 'reply', label: t('reading.reply'), pressed: e.id === shown.answered?.id, onClick: () => showAt(answering(shown, e.id)) };
 
 /** The row of an email: a click on a folded one opens it alone, a click on the open one folds it. */
 function rowOf(e: EmailSummary, shown: Shown): ThreadMessageRow {
   const toggled = shown.open.has(e.id) ? [...shown.open].filter((id) => id !== e.id) : [e.id];
   return {
     who: e.fromName || e.fromAddr, snippet: e.snippet, when: fmtDate(e.date),
-    sent: e.sent, way: t(e.sent ? 'reading.sent' : 'reading.received'),
+    sent: isUs(e), way: t(isUs(e) ? 'reading.sent' : 'reading.received'),
     onClick: () => (location.hash = shown.at({ open: toggled })),
     action: replyTo(e, shown),
   };

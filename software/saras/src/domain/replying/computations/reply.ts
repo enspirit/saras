@@ -1,3 +1,5 @@
+import { isUs } from '../../../../shared/email.ts';
+import type { Side } from '../../../../shared/email.ts';
 import { escapeHtml } from '../../../tooling/text.ts';
 import type { Email } from '../../model/email.ts';
 
@@ -11,14 +13,14 @@ export function replySubject(subject: string | null | undefined): string {
 }
 
 /**
- * Default recipients of a reply. One to an email the mailbox itself sent, as the first of a thread we began is, goes to whom that email went.
+ * Default recipients of a reply. One to an email that is us (doc/7-us-and-them.md), as the first of a thread we began is, goes to whom that email went.
  * @param email    stored email ({ fromAddr, fromName, replyTo, to, cc })
  * @param ownAddress the mailbox owner, never included
  * @param replyAll  also copy the other recipients of the original
  */
-export function replyRecipients(email: Pick<Email, 'fromAddr' | 'replyTo' | 'to' | 'cc'>, ownAddress: string, replyAll = false): Recipients {
+export function replyRecipients(email: Pick<Email, 'fromAddr' | 'replyTo' | 'to' | 'cc'> & { side: Side }, ownAddress: string, replyAll = false): Recipients {
   const own = String(ownAddress || '').toLowerCase();
-  if ((email.fromAddr || '').toLowerCase() === own) return followUpRecipients(email, own, replyAll);
+  if (isUs(email)) return followUpRecipients(email, own, replyAll);
   const primary = (email.replyTo || email.fromAddr || '').toLowerCase();
   const to = primary ? [primary] : [];
   if (!replyAll) return { to, cc: [] };
