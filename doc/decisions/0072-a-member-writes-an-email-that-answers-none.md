@@ -1,5 +1,7 @@
 # 0072 — A member writes an email that answers none
 
+> **Partly superseded by [0078](0078-what-a-member-writes-is-kept-in-one-table.md)**: a new email has no table of its own any more. It is a row of `replies` that answers no email, and `new_emails` is the view of those rows.
+>
 > **Partly superseded by [0075](0075-a-new-email-is-written-on-the-board-one-looks-at.md)**: a new email has no page of its own any more. It is written on the board the member looks at, in the panel a thread opens in, and begins with what that board says; its card names whom it went to. The rest stands.
 
 ## Context

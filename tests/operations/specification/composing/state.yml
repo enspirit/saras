@@ -5,7 +5,7 @@
     none when they write none. It is theirs alone: nobody else is told of it.
   web: GET /api/new-email -> NewEmailTold.newEmail
 
-# What the database alone shows: `db.new_emails`.
+# What the database alone shows: `db.new_emails`, the rows of `replies` that answer no email, through the view of that name (decision 0078).
 # Held by composing.
 - name: new_emails
   description: >-

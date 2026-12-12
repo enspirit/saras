@@ -31,7 +31,7 @@ examples:
     then: 200
     and:
       - it was leaving, and is a draft: old.newEmail.mode == 'leaving' && newEmail.mode == 'draft'
-      - (+) it is the same: withId(db.new_emails, 1001).mode == 'draft'
+      - (+) it is the same: withId(db.new_emails, 1901).mode == 'draft'
 
 counterexamples:
   - when: the new email of the member is a draft, which he did not send

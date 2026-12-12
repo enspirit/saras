@@ -1,6 +1,8 @@
 // State: a reply that is leaving, between the draft it was and the reply sent it becomes (decision
 // 0060). One at most per email. It keeps when it leaves, the Message-ID it will carry, and when it
-// was handed to the mailbox, which is what has it handed once.
+// was handed to the mailbox, which is what has it handed once. A new email, which answers none, is a
+// row of the same table and leaves the same way (decision 0078): what is done to a row by its number
+// (backToDraft, markHanded) is done to either, and what is due is asked for one kind or the other.
 import type { Sql } from '../../../tooling/db.ts';
 import type { EmailRow } from '../../model/email.ts';
 import type { AccountRow } from '../../model/mailbox.ts';
@@ -42,11 +44,11 @@ export const leavingOf = (tx: Sql, emailId: number): Promise<LeavingRow | undefi
 /** Whether a reply to this email is leaving. */
 export const isLeaving = async (db: Sql, emailId: number): Promise<boolean> => Boolean(await db.one(`SELECT 1 AS yes FROM replies WHERE email_id = $1 AND mode = 'leaving'`, [emailId]));
 
-/** The reply is a draft again, as it was written: taken back by who sent it, or because it did not leave, and then why. */
+/** The reply, or the new email, is a draft again, as it was written: taken back by who sent it, or because it did not leave, and then why. */
 export const backToDraft = async (tx: Sql, replyId: number, notSent: string | null): Promise<void> =>
   void (await tx.run(`UPDATE replies SET mode = 'draft', leaves_at = NULL, message_id = NULL, handed_at = NULL, not_sent = $2, sent_at = now() WHERE id = $1 AND mode = 'leaving'`, [replyId, notSent]));
 
-/** Marks the reply as handed to the mailbox, before the mailbox is asked: found so marked and not sent, it is never handed again. */
+/** Marks the reply, or the new email, as handed to the mailbox, before the mailbox is asked: found so marked and not sent, it is never handed again. */
 export const markHanded = async (tx: Sql, replyId: number): Promise<void> => void (await tx.run(`UPDATE replies SET handed_at = now() WHERE id = $1 AND mode = 'leaving'`, [replyId]));
 
 /** The reply left: it is the reply sent, at this moment, and what the AI proposed for its email is put forward no more. */
@@ -55,9 +57,13 @@ export async function recordLeft(tx: Sql, { id, email_id }: Pick<LeavingRow, 'id
   await tx.run('UPDATE proposals SET set_aside_at = now() WHERE email_id = $1 AND set_aside_at IS NULL', [email_id]);
 }
 
-/** The emails whose reply is due to leave, the longest due first. */
-export const emailsWithReplyDue = async (db: Sql, limit: number): Promise<number[]> =>
-  (await db.query<{ email_id: number }>(`SELECT email_id FROM replies WHERE mode = 'leaving' AND leaves_at <= now() ORDER BY leaves_at LIMIT $1`, [limit])).map((row) => row.email_id);
+/** What is due to leave, the longest due first: the emails whose reply is, each by its number; or the new emails, each by its own. */
+export const dueToLeave = async (db: Sql, what: 'replies' | 'newEmails', limit: number): Promise<number[]> =>
+  (await db.query<{ named: number }>(
+    `SELECT ${what === 'replies' ? 'email_id' : 'id'} AS named FROM replies
+     WHERE mode = 'leaving' AND leaves_at <= now() AND email_id IS ${what === 'replies' ? 'NOT NULL' : 'NULL'} ORDER BY leaves_at LIMIT $1`,
+    [limit],
+  )).map((row) => row.named);
 
 /** An email whatever its mailbox, with where its thread stands, and that mailbox: what the software hands a reply over with. None when no email has this number. */
 export async function emailToAnswer(tx: Sql, id: unknown): Promise<{ row: EmailRow; mailbox: AccountRow } | undefined> {

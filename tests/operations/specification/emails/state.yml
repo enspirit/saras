@@ -25,6 +25,8 @@
     The replies of members, by email: sent from the mailbox, kept as a
     draft, or leaving, sent by a member and not handed to the mailbox yet;
     one at most by email that is not sent; and whether the proposal was edited.
+    A new email a member is writing is kept there too, as one that answers
+    no email, until it left: composing reads those as `new_emails`.
   item: reply(id)
   db:
     table: replies

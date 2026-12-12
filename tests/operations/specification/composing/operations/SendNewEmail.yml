@@ -53,7 +53,7 @@ examples:
     and:
       - his draft is what leaves: old.newEmail.mode == 'draft' && newEmail.mode == 'leaving' && newEmail.step == 'sent'
       - (+) it is the same new email, and the blind copy is kept with it: >-
-          count(db.new_emails) == 1 && withId(db.new_emails, 1001).bcc_json == '["direction@corp.example"]'
+          count(db.new_emails) == 1 && withId(db.new_emails, 1901).bcc_json == '["direction@corp.example"]'
 
 counterexamples:
   - when: the mailbox is of no organisation
