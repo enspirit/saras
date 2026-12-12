@@ -5,7 +5,7 @@
 // of the kanban the member came from; once the email is sent, it is where its thread is sorted, as any thread is.
 
 import type { Mailbox } from '../../shared/mailbox.ts';
-import type { NewEmail, NewEmailLeft } from '../../shared/new-email.ts';
+import type { NewEmail } from '../../shared/new-email.ts';
 import type { FileToSend } from '../../shared/file-to-send.ts';
 import { attachFileToNewEmail, readNewEmail, removeFileFromNewEmail, sendNewEmail } from '../api/composing.ts';
 import { markEmail } from '../api/sorting.ts';
@@ -13,7 +13,7 @@ import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
 import { run } from '../operation.ts';
 import { me, session } from '../session.ts';
-import { ActionButton, guard, toast } from './actions.ts';
+import { ActionButton, guard, messageOf, toast } from './actions.ts';
 import { hrefOf } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
 import { attributesOf } from './email-attributes.ts';
@@ -107,12 +107,19 @@ const leavesOf = (board: BoardOnScreen): NewEmailLeaves => ({
 
 /**
  * Sorting a new email that is leaving: it leaves first, at once, then the thread it began is put in the step picked (decision 0067).
- * Where the server was first to hand it over, the thread is not known here: it is found where it began.
+ * Where the server was first to hand it over, the thread is not known here: nothing is moved, nothing says it was, and it is found
+ * where it began. A move that is refused is said, and the thread is shown where it stands.
  */
 const sortedAs = (board: BoardOnScreen) => guard(async (to: string): Promise<void> => {
-  let begun: NewEmailLeft | null = null;
-  const moved = async (left: NewEmailLeft | null): Promise<void> => void ((begun = left) && (await run(markEmail, left.emailId, to)));
-  await leaveNow({ undone: () => {}, left: (left) => void moved(left).then(() => (toast(t('composer.marked', { label: nameOfStep(to) })), showAt(whereBegun(board, begun?.threadId)))), refused: () => showPage() });
+  const begun = await leaveNow({ undone: () => {}, left: () => {}, refused: () => showPage() });
+  if (!begun) return showAt(whereBegun(board));
+  try {
+    await run(markEmail, begun.emailId, to);
+    toast(t('composer.marked', { label: nameOfStep(to) }));
+  } catch (e) {
+    toast(messageOf(e), true);
+  }
+  showAt(whereBegun(board, begun.threadId));
 });
 
 /** The new email that is leaving: its row counts, and the path sorts the thread it begins. */
