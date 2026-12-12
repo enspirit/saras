@@ -38,7 +38,7 @@ A component is a directory under one of the three, with a `README.md` that is it
 | [`world/local`](../world/local/) | The stack under the suites as processes of this machine, for the operations suite without Docker ([decision 0039](decisions/0039-the-operations-also-run-on-a-stack-of-processes.md)). | Processes started for a run and stopped after it, on a PostgreSQL server of the machine; no image |
 | [`world/chart`](../world/chart/) | The Helm chart: how an operator runs the published image on Kubernetes. | Nowhere here: no stack names it, and no suite installs it |
 | [`tests/operations`](../tests/operations/) | The black-box specification of the operations: what each is and what the rules demand of it, knowing nothing of what performs it. | The service `operations`, image `saras/operations`, never published: it sleeps, and the suite is run inside it, on a stack whose database is the suites' own |
-| [`tests/harness`](../tests/harness/) | The checks on the repository itself: links, import boundaries. | On a checkout, inside `emb run lint` |
+| [`tests/harness`](../tests/harness/) | The checks on the repository itself: links, import boundaries, twin modules. | On a checkout, inside `emb run lint` |
 
 PostgreSQL is a third party's image that needs no file of ours: it has no directory, and is pinned in `docker-compose.base.yml`. No deployment is described: saras ships as an image ([decision 0004](decisions/0004-saras-ships-as-an-image.md)), and as a chart an operator installs it with, which names no cluster, no address and no secret ([decision 0007](decisions/0007-a-helm-chart-for-operators.md)).
 
@@ -109,7 +109,7 @@ Environment, by who reads it: `.env.commons` (the stack's vocabulary: shared, no
 | unit | A computation: one pure function, a table of cases, no mock. And the checks that read the component's own sources. | `software/saras/test/unit/` | `emb run test` |
 | integration | What the operations suite does not see: what a mailbox or the LLM was handed, several servers on one database, two requests at the same moment, the clock, the log, the migrations, a server set up another way than the stack is, and what several operations make together. Over HTTP, in an application the test starts itself, against local mail servers and a stand-in for the LLM. What one operation answers and refuses, from a state a seed can say, is the suite's: it is not said here again | `software/saras/test/integration/` | `emb run test`; `emb run test:postgres` on the stack's PostgreSQL |
 | operations | One operation as its clauses say it: from a seed, every precondition violated alone and refused with nothing changed, every postcondition observed in the state reached. The assembled product over HTTP, black box | `tests/operations/specification/<area>/operations/` | `emb run test:operations`, on the stack under the suites; `emb run test:operations:local`, on [a stack of processes](../world/local/) |
-| repository | Links, import boundaries | `tests/harness/` | `emb run lint` |
+| repository | Links, import boundaries, twin modules | `tests/harness/` | `emb run lint` |
 | chart | What the Helm chart renders and what it refuses, without a cluster | `world/chart/` | `emb run lint`, `emb run test` |
 
 The black-box suite starts each case from a seed, which empties the database: it runs on the stack under the suites, whose database is nobody's, and refuses the development one ([decision 0017](decisions/0017-the-operations-are-specified-by-predicates.md)). Its status says what it leaves to the integration tests.
@@ -118,4 +118,4 @@ The black-box suite starts each case from a seed, which empties the database: it
 
 ## Decisions
 
-A choice between real alternatives is a record in [`decisions/`](decisions/): context, decision, alternatives, and what would reverse it. The decisions about what saras *does* are with [the deviations](2-deviations.md#decisions).
+A choice between real alternatives is a record in [`decisions/`](decisions/): context, decision, alternatives, and what would reverse it ([what a record holds](decisions/README.md)). The decisions about what saras *does* are with [the deviations](2-deviations.md#decisions).

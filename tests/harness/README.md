@@ -15,6 +15,7 @@ emb run harness:test   # the scanners' own cases
 | --- | --- |
 | [`links.ts`](links.ts) | Every relative link of every markdown file leads to a file or a directory that exists. |
 | [`boundaries.ts`](boundaries.ts) | Who may not import whom. The rules are listed in [`check.ts`](check.ts): the domain knows nothing of HTTP; the browser imports nothing of the server; the server ships without the browser code and the tests; `shared/` depends on nothing but itself; the operations suite imports nothing of the server. |
+| [`twins.ts`](twins.ts) | No two modules of the specification have more than four operations that differ by the thing they name alone: that is one concept modelled twice ([what a decision that adds to the model says](../../doc/decisions/README.md)). Create, Edit and Delete are three. The pairs let through are listed in [`check.ts`](check.ts), each with its decision. |
 
 ## Depends on
 
@@ -34,4 +35,4 @@ Node.js and git, and no package: it runs on a checkout, before anything is insta
 
 > **In flight:** nothing.
 
-Two scanners. The size limits and the single declaration of the domain objects are still checked inside [`software/saras`](../../software/saras/) (`test/unit/size.test.ts`, `shared-types.test.ts`); a rule that the computations import no tooling would flag today's code, and is not held yet.
+Three scanners. `twins.ts` lets one pair through, `composing` and `replying`: two entries over one state ([decision 0078](../../doc/decisions/0078-what-a-member-writes-is-kept-in-one-table.md)). Two tables that keep the same columns are flagged inside `software/saras` too (`test/integration/twin-tables.test.ts`), where there is a database. The size limits and the single declaration of the domain objects are still checked inside [`software/saras`](../../software/saras/) (`test/unit/size.test.ts`, `shared-types.test.ts`); a rule that the computations import no tooling would flag today's code, and is not held yet.

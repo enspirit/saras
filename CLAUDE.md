@@ -14,7 +14,7 @@ world/mailhost/     a mail host of the stack (a stand-in for Google's sign-in; s
 world/local/        the stack under the suites as processes: the operations suite without Docker
 world/chart/        the Helm chart, for an operator on Kubernetes
 tests/operations/   the black-box specification of the operations, one file each; opspicy, a project of its own, runs it from its image
-tests/harness/      checks on the repository: links, import boundaries
+tests/harness/      checks on the repository: links, import boundaries, twin modules
 doc/                user stories, operations, architecture, design, decisions/, upstream/
 bin/demo            what `emb run demo` runs
 ```
@@ -26,7 +26,7 @@ Each component's `README.md` is its contract. Read it before changing the compon
 `emb` is the only entry point; CI calls the same tasks.
 
 ```sh
-emb run lint            # type-check, links, import boundaries, helm lint — seconds
+emb run lint            # type-check, links, import boundaries, twin modules, helm lint — seconds
 emb run test            # unit + integration, on a checkout (no stack)
 emb up                  # the development stack, a mocked world: saras on :7230, the explorer of the operations on :7280, postgres, storage, mailbox, mailhost, fakesmtp, llm
 emb run test:postgres   # integration tests on the stack's PostgreSQL
@@ -64,6 +64,7 @@ Each is held by a test, which will tell you:
 - No sentence in the code: the interface's words are in `public/i18n/`, in every language; the server sends codes (`src/tooling/messages.ts`).
 - Colours and fonts only in `public/design/tokens.css`, and a brand's inputs only in its `theme.css`, the default brand's in `public/brand/`; pages call components (`test/unit/design-system.test.ts`).
 - Controls on one line have one height: a button takes the size of the line it joins, small in a tool bar or a row of a table, medium beside a title or in a form, and never a size of its own ([decision 0069](doc/decisions/0069-a-control-has-one-height-one-radius-one-padding.md)). No test holds this one yet: a change to a screen is looked at before it is called done, in the style guide and in the demo, in French as in English (`npm run design`, [`DESIGN.md`](DESIGN.md)).
+- A new table, module or family of operations is the last resort. Before adding one, name the closest concept the domain already has (`system.yml`, the `state.yml` of the modules) and say what the new one does that it cannot. A constraint of today's schema is not a reason: a column that becomes optional is a migration, not a second model. When the decision says the new thing works "as X does", it is X: generalise X. Its record says so under Alternatives, and lists what sweeps X ([`doc/decisions/README.md`](doc/decisions/README.md)); decisions 0072 and 0078 are what it costs otherwise. Two modules with the same operations on two things, and two tables with the same columns, are flagged (`tests/harness/twins.ts`, `test/integration/twin-tables.test.ts`): what they see is written already, so ask the question first.
 - Erasable TypeScript only (no enum, no parameter property): Node strips the types and runs the file.
 - The schema changes by a new migration, numbered, that leaves the previous version of the server working (`test/integration/migrations.test.ts` holds the numbering; the rest is yours).
 - Several servers may share one database. What must happen once is decided there, not in a server's memory: a turn of the clock (`src/tooling/clock.ts`), a key held (`db.hold`).
@@ -71,7 +72,7 @@ Each is held by a test, which will tell you:
 ## Writing here
 
 - A fact lives in one place. Documents link to each other rather than repeat; `emb run lint` fails on a link that leads nowhere.
-- A choice between real alternatives is a record in `doc/decisions/`, with what would reverse it.
+- A choice between real alternatives is a record in `doc/decisions/`, with what would reverse it: [its README](doc/decisions/README.md) says what a record holds.
 - Commit messages say, in a sentence, what is now true, then why: see `git log`.
 
 ## Read the one the task calls for
