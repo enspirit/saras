@@ -57,7 +57,9 @@ test('a reply that is leaving for an email past retention leaves as it was writt
   assert.deepEqual(await kept(id), [{ mode: 'sent', final_html: '' }]);
 });
 
-const waiting = () => stack.db.query<{ said: string }>(`SELECT subject AS said FROM new_emails UNION ALL SELECT name FROM files_to_send WHERE email_id IS NULL ORDER BY 1`);
+// In the order of the code points, whatever the collation of the database: a server that sorts as a dictionary puts map.txt first.
+const waiting = () =>
+  stack.db.query<{ said: string }>(`SELECT said FROM (SELECT subject AS said FROM new_emails UNION ALL SELECT name FROM files_to_send WHERE email_id IS NULL) AS waiting ORDER BY said COLLATE "C"`);
 
 test('a new email kept as a draft goes once nobody wrote in it for the period, with its files; written today, it stays', async () => {
   const mailbox = (await stack.db.one<{ id: number }>('SELECT id FROM accounts LIMIT 1'))!.id;
