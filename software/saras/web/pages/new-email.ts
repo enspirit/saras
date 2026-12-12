@@ -12,10 +12,11 @@ import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
 import { run } from '../operation.ts';
-import { me } from '../session.ts';
+import { me, session } from '../session.ts';
 import { ActionButton, guard, toast } from './actions.ts';
 import { hrefOf } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
+import { attributesOf } from './email-attributes.ts';
 import { filesAttached } from './files-attached.ts';
 import { nameOfStep, pathOf } from './marks.ts';
 import { begunWith } from './new-email-context.ts';
@@ -47,8 +48,14 @@ const whereBegun = (board: BoardOnScreen, threadId?: number): string => hrefOf(b
 const pathFrom = (step: string, onMove: (key: string) => unknown): Child => WorkflowPath({ steps: pathOf(step), ...pathWords(), onMove });
 
 /** What the panel shows: the title, the path at its top right, and the new email as the only row of a thread that is not begun yet. */
-const sheet = (path: Child, row: HTMLElement): HTMLElement =>
-  Reading({ header: ThreadTitle({ subject: t('newEmail.title'), actions: path }), place: 'new-email' }, ThreadMessages(row));
+const sheet = (path: Child, row: HTMLElement, toolbar: Child = null): HTMLElement =>
+  Reading({ header: ThreadTitle({ subject: t('newEmail.title'), actions: path }), toolbar, place: 'new-email' }, ThreadMessages(row));
+
+/**
+ * The values its thread will begin with, under its title as those of a thread are: those the board says, shown at once and changed
+ * there. Nothing is asked of the server for one: it is kept with the draft, as the rest is.
+ */
+const valuesOf = (w: NewEmailWriting): Child => attributesOf({ attributes: w.attributes, give: () => Promise.resolve(), after: () => w.changed() }, session.attributes);
 
 /** SendNewEmail. Nothing is asked first, and its draft is no longer kept meanwhile: the panel then shows it leaving. */
 async function send(w: NewEmailWriting, keeper: ReturnType<typeof keepNewEmail>): Promise<void> {
@@ -88,7 +95,7 @@ function writing(draft: NewEmail | null, waiting: FileToSend[], mailboxes: Mailb
   const area = ReplyArea({ label: t('newEmail.title'), notice: notices(draft), recipients: headOf(w), write: w.editor.element, files: files.element, help: null, actions: [sendButton, files.button, keeper.status], aside: keeper.discard });
   if (!matchMedia('(pointer: coarse)').matches) requestAnimationFrame(() => (draft ? w.editor.focus() : w.to.focus()));
   const row = { who: called(me().name, me().email), snippet: '', when: '', sent: true, glyph: 'pencil' as const, way: t('reading.beingWritten') };
-  return sheet(path, ThreadMessage(row, { address: t('newEmail.beginsThread'), when: '', body: area, flush: true }));
+  return sheet(path, ThreadMessage(row, { address: t('newEmail.beginsThread'), when: '', body: area, flush: true }), valuesOf(w));
 }
 
 /** What follows what becomes of a new email that is leaving: its draft again, or the thread it began, open where it stands. */
