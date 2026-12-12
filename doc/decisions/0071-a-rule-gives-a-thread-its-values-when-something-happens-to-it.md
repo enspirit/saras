@@ -1,6 +1,6 @@
 # 0071 — A rule gives a thread its values when something happens to it
 
-> **Built as far as its first slice**: a sender is given a step from the threads to sort. [In what order it is built](#in-what-order-it-is-built) says what is still to come, and what this record says of it is the design, not the code.
+> **Built as far as its first slice**: a sender is given a step from the threads to sort. [In what order it is built](#in-what-order-it-is-built) says what is still to come, and what this record says of it is the design, not the code. Where the interface offers it is [0076](0076-what-is-said-of-a-sender-is-offered-beside-reply.md)'s to say.
 >
 > **Partly supersedes [0041](0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md) and [0043](0043-nothing-sorts-an-email-but-a-member.md)**: a rule of the organisation sorts too, as 0043 said it would come back: as an addition, told as the rule's, and never against a member.
 

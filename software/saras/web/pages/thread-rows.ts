@@ -139,14 +139,15 @@ function underOf(e: EmailSummary, shown: Shown, writing: Child, leaves: Leaves):
 
 /**
  * The end of the sheet, where a reply is written: Reply, which goes on with the thread and answers the latest email received, unless that reply
- * is being written, waits there already or is leaving; and Reply all, when that email went to others too.
+ * is being written, waits there already or is leaving; and Reply all, when that email went to others too. `aside` is what the thread offers beside a reply.
  */
-function footOf(shown: Shown): Child {
+function footOf(shown: Shown, aside: Child): Child {
   const { latest, answered } = shown;
   if (!shown.replies(latest.status) || answered?.id === latest.id || leavingOf(latest) || waitingFor(latest, shown)) return null;
   return ThreadFoot(
     Button(t('reading.reply'), { icon: 'reply', onClick: () => showAt(goingOn(shown)) }),
     latest.recipientsAll.cc.length > 0 && Button(t('reading.replyAll'), { icon: 'reply-all', onClick: () => showAt(goingOn(shown, true)) }),
+    aside,
   );
 }
 
@@ -155,12 +156,12 @@ const foldOf = (count: number, shown: Shown): HTMLElement => ThreadFold(count, t
 
 /**
  * The sheet of the thread, and the row of its last email. `writing` is the row of the reply being written, which goes under the email it answers.
- * Behind the number of a long thread, never an email unfolded, answered, or with a draft waiting or a reply leaving; `leaves` is what follows what becomes of that reply.
+ * `aside` is what its foot offers beside a reply. Behind the number of a long thread, never an email unfolded, answered, or with a draft waiting or a reply leaving; `leaves` is what follows what becomes of that reply.
  */
-export function sheetOf(shown: Shown, writing: Child, leaves: Leaves): { sheet: Child; last: HTMLElement } {
+export function sheetOf(shown: Shown, writing: Child, leaves: Leaves, aside: Child = null): { sheet: Child; last: HTMLElement } {
   const kept = (e: EmailSummary): boolean => shown.whole || shown.open.has(e.id) || e.id === shown.answered?.id || e.replyMode === 'draft' || e.replyMode === 'leaving';
   const last = emailOf(lastOf(shown), shown);
   const row = (e: EmailSummary): HTMLElement => (e.id === lastOf(shown).id ? last : emailOf(e, shown));
   const rows = placesOf(shown.emails, kept).map((place) => ('folded' in place ? foldOf(place.folded.length, shown) : [row(place.email), underOf(place.email, shown, writing, leaves)]));
-  return { sheet: ThreadMessages(rows, footOf(shown)), last };
+  return { sheet: ThreadMessages(rows, footOf(shown, aside)), last };
 }
