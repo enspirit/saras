@@ -5,6 +5,7 @@ import { Button, ClearButton } from '../atoms/button.ts';
 import type { ButtonOptions } from '../atoms/button.ts';
 import { Icon } from '../atoms/icon.ts';
 import type { IconName } from '../atoms/icon.ts';
+import { Label } from '../atoms/label.ts';
 import { toneClass } from '../atoms/value-chip.ts';
 import type { Tone } from '../atoms/value-chip.ts';
 import { cx, h } from '../dom.ts';
@@ -44,7 +45,7 @@ const markOf = ({ mark, current, onClear }: MenuChoice): Child =>
 export function MenuItem(choice: MenuChoice): HTMLElement {
   const { label, icon, hint, title, weight, current, tone, onClear, clearLabel = '', onPick } = choice;
   const item = h('button', { class: cx('menu__item', weight && `menu__item--${weight}`), type: 'button', title, ...roleOf(choice), onclick: onPick },
-    icon && Icon(icon, { size: 'small' }), label, hint && h('span', { class: 'menu__hint' }, hint), markOf(choice));
+    icon && Icon(icon, { size: 'small' }), Label(label), hint && h('span', { class: 'menu__hint' }, hint), markOf(choice));
   if (!onClear || !current) return item;
   return h('div', { class: cx('menu__row', toneClass(tone)) }, item, ClearButton(clearLabel, onClear, { tiny: true }));
 }

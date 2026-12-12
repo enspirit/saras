@@ -1,5 +1,6 @@
 import { Icon } from './icon.ts';
 import type { IconName, Size } from './icon.ts';
+import { Label } from './label.ts';
 import { Spinner } from './spinner.ts';
 import { cx, h } from '../dom.ts';
 import type { Child } from '../dom.ts';
@@ -32,7 +33,7 @@ export interface ButtonOptions {
 
 export function Button(label: string, { variant = 'default', size = 'medium', icon, iconOnly = false, type = 'button', block = false, flush = false, title, trailing, opens, onClick }: ButtonOptions = {}): HTMLButtonElement {
   const className = cx('btn', variant !== 'default' && `btn--${variant}`, size !== 'medium' && `btn--${size}`, iconOnly && 'btn--icon-only', block && 'btn--block', flush && 'btn--flush');
-  const named = trailing && !iconOnly ? h('span', { class: 'btn__name' }, label) : !iconOnly && label;
+  const named = !iconOnly && Label(label, trailing ? 'btn__name' : undefined);
   return h('button', { class: className, type, title: title ?? (iconOnly ? label : undefined), 'aria-label': iconOnly ? label : null, 'aria-haspopup': opens, 'aria-expanded': opens && 'false', onclick: onClick },
     icon && Icon(icon, { size: size === 'small' ? 'small' : 'medium' }), named, trailing);
 }
@@ -56,13 +57,14 @@ export function setBusy(button: HTMLButtonElement, busy: boolean): void {
 export interface ButtonLinkOptions {
   href?: string;
   variant?: ButtonVariant;
+  size?: Size;
   /** Keeps it visible but inert; `title` should say why. */
   disabled?: boolean;
   title?: string;
 }
 
 /** A link that looks like a button. */
-export function ButtonLink(label: string, { href, variant = 'default', disabled = false, title }: ButtonLinkOptions = {}): HTMLElement {
-  const className = cx('btn', variant !== 'default' && `btn--${variant}`);
-  return disabled ? h('span', { class: className, 'aria-disabled': 'true', title }, label) : h('a', { class: className, href, title }, label);
+export function ButtonLink(label: string, { href, variant = 'default', size = 'medium', disabled = false, title }: ButtonLinkOptions = {}): HTMLElement {
+  const className = cx('btn', variant !== 'default' && `btn--${variant}`, size !== 'medium' && `btn--${size}`);
+  return disabled ? h('span', { class: className, 'aria-disabled': 'true', title }, Label(label)) : h('a', { class: className, href, title }, Label(label));
 }

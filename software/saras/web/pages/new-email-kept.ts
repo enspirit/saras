@@ -93,6 +93,6 @@ export function keepNewEmail(writing: NewEmailWriting, draft: NewEmail | null, d
   const k: Keeper = { writing, status: DraftStatus(), kept: JSON.stringify(writtenIn(writing)), waits: draft !== null, stopped: false, timer: undefined, last: Promise.resolve() };
   if (draft) k.status.say('saved', t('composer.draftSaved', { when: fmtWhen(draft.savedAt) }));
   writing.changed = () => changed(k);
-  const button = ActionButton(t('composer.discardDraft'), t('composer.discarding'), () => discard(k, dropped), { variant: 'ghost', size: 'small', icon: 'trash', title: t('newEmail.discardTitle') });
+  const button = ActionButton(t('composer.discardDraft'), t('composer.discarding'), () => discard(k, dropped), { variant: 'ghost', icon: 'trash', title: t('newEmail.discardTitle') });
   return { status: k.status.element, discard: button, settle: () => ((k.stopped = true), clearTimeout(k.timer), k.last), resume: () => ((k.stopped = false), changed(k)) };
 }

@@ -1,6 +1,7 @@
 import { ClearButton } from './button.ts';
 import { Icon } from './icon.ts';
 import type { IconName } from './icon.ts';
+import { Label } from './label.ts';
 import { cx, h } from '../dom.ts';
 
 export interface ChipOptions {
@@ -19,7 +20,7 @@ export interface ChipOptions {
 /** One value among several, e.g. a recipient. */
 export function Chip(label: string, { onRemove, removeLabel, invalid = false, icon, title, href }: ChipOptions = {}): HTMLElement {
   if (href) return h('a', { class: 'chip chip--fixed chip--link', href, target: '_blank', rel: 'noopener', title }, icon && Icon(icon, { size: 'small' }), label);
-  return h('span', { class: cx('chip', !onRemove && 'chip--fixed', invalid && 'chip--invalid'), title }, icon && Icon(icon, { size: 'small' }), label,
+  return h('span', { class: cx('chip', !onRemove && 'chip--fixed', invalid && 'chip--invalid'), title }, icon && Icon(icon, { size: 'small' }), Label(label),
     onRemove && ClearButton(removeLabel ?? '', onRemove, { tiny: true }),
   );
 }

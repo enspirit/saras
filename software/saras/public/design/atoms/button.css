@@ -48,6 +48,8 @@
   min-height: 0;
   padding: var(--space-1) var(--space-2);
 }
+/* A link is as tall as its line, in a sentence as alone. */
+.btn--link > .label { text-box: normal; }
 .btn--link:hover { --btn-bg: transparent; --btn-border: transparent; text-decoration: underline; }
 .btn--icon-only { width: var(--btn-height); padding: 0; }
 .btn--block { width: 100%; }

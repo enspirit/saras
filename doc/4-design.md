@@ -108,6 +108,7 @@ The style guide shows them side by side at each height, and what is built from t
 | `Avatar` | A person as initials, or a mailbox as an icon. |
 | `Chip` | One value among several, removable; optional icon. |
 | `TodoMark` | A passage left to complete. |
+| `Label` | The words of a control or of a chip, beside a glyph or alone. Its box is its capitals, from their top to the line they stand on, so what centres the box centres the letters, whatever the font: a line of text is otherwise as tall as its font says, and its letters stand above or under its middle while the glyph beside them does not. `Button`, a row of a `Menu`, `Chip` and `WorkflowPath` say their words with it; a component that sets words beside a glyph does too, and moves nothing in its own sheet. Where a browser does not trim the box of a text, the words stand as they did. |
 | `Text`, `Muted`, `Small`, `Strong`, `Code`, `Link`, `Heading`, `List`, `Prose`, `RichText`, `SrOnly` | Text. `Prose` is a plain-text mail body; `RichText` is sanitised HTML. |
 | `BrandMark`, `Spacer`, `Slot` | The brand's name or logo; a push to the end of a row; a place whose content is replaced without remaking what surrounds it (searching and ticking change the list, never the email open). |
 
