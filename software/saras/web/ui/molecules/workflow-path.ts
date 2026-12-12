@@ -4,6 +4,7 @@
 // While a move is under way the step it leads to is awaited: dashed, and beating, until the thread stands in it (decision 0067).
 import { Icon } from '../atoms/icon.ts';
 import type { IconName } from '../atoms/icon.ts';
+import { Label } from '../atoms/label.ts';
 import { toneClass } from '../atoms/value-chip.ts';
 import type { Tone } from '../atoms/value-chip.ts';
 import { cx, h } from '../dom.ts';
@@ -44,12 +45,12 @@ const arrowOf = (entry: PathEntry): IconName => (entry.way === 'back' ? 'undo' :
 
 /** The step the thread stands in: filled with its colour, and no button. */
 const Here = (entry: PathEntry, mark?: Child): HTMLSpanElement =>
-  h('span', { class: cx('workflow-path__step', 'workflow-path__step--here', toneClass(entry.tone)), 'aria-current': 'step' }, entry.icon && Icon(entry.icon, { size: 'small' }), entry.name, mark);
+  h('span', { class: cx('workflow-path__step', 'workflow-path__step--here', toneClass(entry.tone)), 'aria-current': 'step' }, entry.icon && Icon(entry.icon, { size: 'small' }), Label(entry.name), mark);
 
 /** A step on the line: the current one filled; any other by its name, alike, with what a natural move to it says as its tooltip. */
 function StepOnLine(entry: PathEntry, move: (key: string) => void): HTMLElement {
   if (entry.way === 'here') return Here(entry);
-  return h('button', { class: 'workflow-path__step', type: 'button', title: entry.move, 'aria-label': entry.move, 'data-step': entry.key, onclick: () => move(entry.key) }, entry.name);
+  return h('button', { class: 'workflow-path__step', type: 'button', title: entry.move, 'aria-label': entry.move, 'data-step': entry.key, onclick: () => move(entry.key) }, Label(entry.name));
 }
 
 /** A step in the menu: the current one filled and ticked; one a natural move leads to, in strong letters with its arrow; any other, quieter. */
@@ -80,14 +81,14 @@ function Line(options: WorkflowPathOptions, move: (key: string) => void): HTMLEl
   const { steps, label, menuLabel } = options;
   const track = steps.filter((entry) => entry.shown).flatMap((entry, place) => [place > 0 && Icon('chevron-right', { size: 'small' }), StepOnLine(entry, move)]);
   const apart = steps.filter((entry) => entry.way === 'here' && !entry.shown).map((entry) => Here(entry));
-  const more = h('button', { class: 'workflow-path__step workflow-path__step--more', type: 'button', title: menuLabel, 'aria-label': menuLabel }, '…', Icon('chevron-down', { size: 'small' }));
+  const more = h('button', { class: 'workflow-path__step workflow-path__step--more', type: 'button', title: menuLabel, 'aria-label': menuLabel }, Icon('ellipsis', { size: 'small' }), Icon('chevron-down', { size: 'small' }));
   return h('nav', { class: 'workflow-path__line', 'aria-label': label }, h('span', { class: 'workflow-path__track' }, track), apart, opens(more, options, move));
 }
 
 /** The current step alone, as a button in its colour that opens the menu: what is shown where the line does not fit. */
 function Folded(options: WorkflowPathOptions, move: (key: string) => void): Child {
   return options.steps.filter((entry) => entry.way === 'here').map((entry) => {
-    const button = h('button', { class: cx('workflow-path__current', toneClass(entry.tone)), type: 'button', title: options.label }, entry.icon && Icon(entry.icon, { size: 'small' }), entry.name, Icon('chevron-down', { size: 'small' }));
+    const button = h('button', { class: cx('workflow-path__current', toneClass(entry.tone)), type: 'button', title: options.label }, entry.icon && Icon(entry.icon, { size: 'small' }), Label(entry.name), Icon('chevron-down', { size: 'small' }));
     return opens(button, options, move);
   });
 }
