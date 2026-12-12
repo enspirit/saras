@@ -56,14 +56,15 @@ The first need is the smallest: from the threads to sort, a member says that wha
 - **A rule per sender**, what this record first proposed: each line has its own values and its own mailboxes, which is what a rule is. Rejected by the product owner: an organisation would hold hundreds of rules, to order and to read as a program, which is what makes the filters of a mail client unreadable. A sender is a line of one table.
 - **The lines kept in the rule, as one value.** Rejected: two members who add a sender at once would undo each other, and a table of thousands of lines would be written whole for one. A line is a row.
 - **Events kept in a table from the start, and every rule run from it by a job.** Rejected for now: a thread would show to sort, then leave, and the first slice would be a queue. The table comes with the first async kind, and the sync rules may move to it then.
-- **Rules that also apply to what is kept, when written.** Rejected: a write that moves hundreds of threads nobody looked at. What is kept is moved by a member, with a selection.
+- **Rules that also apply to what is kept, when written.** Rejected for what a member placed, which only a member moves, with a selection. It was first rejected for everything that is kept, as a write that moves hundreds of threads nobody looked at; [0077](0077-a-rule-is-applied-now-to-what-it-speaks-of.md) reversed that for the threads still to sort, which a rule is applied to when a member asks.
 
 ## Consequences
 
 - A thread may be archived that no member saw. It is said on the thread, and the box of the archived threads is where it is found; no proposal is written for it, the AI being given only what stands in our camp ([0041](0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md)).
 - A line of the senders keeps the address of a correspondent among the settings of the organisation, as the filter of a board does, and past the retention of the mail it was written from. No log names it: a rule is a number in a log ([0012](0012-the-server-logs-json-lines-and-never-what-it-protects.md)).
 - A value of a thread is `{ value }` or `{ value, rule }`, the kind of the rule that gave it; where a thread stands needs the same of its step, a column beside it. A line removed leaves what it gave.
-- A member can keep mail of a shared mailbox from the others' threads to sort. It is what archiving by hand does already, and the line is listed with who wrote it.
+- A member can keep mail of a shared mailbox from the others' threads to sort. It is what archiving by hand does already, and the line is listed with who wrote it: the member who wrote it, or who replaced it last.
+- A line may give a step of our camp. What its sender starts then stands there without a member having sorted it, and the AI is given it as it is given anything that stands there: a proposal may be written for mail nobody read. It is what the member asked of that sender, and the zero-retention clause holds as for any request ([0041](0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md)).
 - The headers kept since 0043 that tell automated mail are what the kind `elo` reads first.
 - The AI still does not sort ([0011](0011-the-ai-does-not-sort.md)). An async kind that asks the LLM would be a decision of its own.
 
