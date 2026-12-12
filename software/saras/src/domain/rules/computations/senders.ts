@@ -2,7 +2,7 @@
 // the lines that an address meets speaks, and who may write a line.
 import { kindOfPattern } from '../../../../shared/rule.ts';
 import type { Gives, PatternKind } from '../../../../shared/rule.ts';
-import { isStep } from '../../../../shared/workflow.ts';
+import { givenByRule } from '../../../../shared/workflow.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
@@ -24,8 +24,8 @@ export const mayBePattern = (pattern: string): Verdict<string> => {
   return /^[^\s@]*@[^\s@]+$/.test(kept) && kept.length <= 200 ? accept(kept) : refuse('invalid', 'rules.invalidPattern');
 };
 
-/** What a line gives is a step of the workflow, and not the one a thread starts in. */
-export const mayGive = ({ status }: { status?: unknown }): Verdict<Gives> => (isStep(status) && status !== 'sort' ? accept({ status }) : refuse('invalid', 'rules.invalidGives'));
+/** What a line gives is a step of the workflow, and not its source, where a thread starts. */
+export const mayGive = ({ status }: { status?: unknown }): Verdict<Gives> => (givenByRule(status) ? accept({ status }) : refuse('invalid', 'rules.invalidGives'));
 
 const escaped = (text: string): string => text.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
 

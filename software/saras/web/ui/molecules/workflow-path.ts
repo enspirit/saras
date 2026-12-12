@@ -19,8 +19,8 @@ export interface PathEntry {
   tone?: Tone;
   /** The step the thread stands in, one before it, or one after it. */
   way: 'here' | 'back' | 'forward';
-  /** Whether the path shows it: one it does not show is in the menu alone, or apart when the thread stands in it. */
-  shown: boolean;
+  /** Whether the line draws it: one it does not draw is in the menu alone, or apart when the thread stands in it. */
+  onPath: boolean;
   /** What the natural move that leads to it says, when one does: the tooltip of the step, and what marks it in the menu. */
   move?: string;
 }
@@ -43,8 +43,8 @@ export interface WorkflowPathOptions {
   groups: { back: string; forward: string; other: string };
   /** Moves the thread to a step; nothing else can be asked until it is done. */
   onMove: (key: string) => unknown;
-  /** Choices of the page's own, under the name of their group, after every step. */
-  more?: { title: string; choices: PathChoice[] };
+  /** Choices of the page's own, in groups under their name, after every step. */
+  more?: { title: string; choices: PathChoice[] }[];
 }
 
 /** What the menu does: a move to a step, or a choice of the page's own. */
@@ -79,13 +79,13 @@ function StepInMenu(entry: PathEntry, pick: (key: string) => void): HTMLElement 
 /** The whole workflow, top to bottom: the steps of the path around the current one, under which way they lie; then those the path does not show. */
 function WorkflowMenu({ steps, groups, more }: WorkflowPathOptions, { move: pick, choose }: Picking): HTMLDivElement {
   const group = (title: string, entries: PathEntry[]): Child => entries.length > 0 && [MenuGroup(title), entries.map((entry) => StepInMenu(entry, pick))];
-  const on = steps.filter((entry) => entry.shown);
+  const on = steps.filter((entry) => entry.onPath);
   return Menu([
     group(groups.back, on.filter((entry) => entry.way === 'back')),
     on.filter((entry) => entry.way === 'here').map((entry) => StepInMenu(entry, pick)),
     group(groups.forward, on.filter((entry) => entry.way === 'forward')),
-    group(groups.other, steps.filter((entry) => !entry.shown)),
-    more && [MenuGroup(more.title), more.choices.map((choice) => MenuItem({ label: choice.label, icon: choice.icon, weight: 'quiet', onPick: () => choose(choice) }))],
+    group(groups.other, steps.filter((entry) => !entry.onPath)),
+    (more ?? []).map(({ title, choices }) => [MenuGroup(title), choices.map((choice) => MenuItem({ label: choice.label, icon: choice.icon, weight: 'quiet', onPick: () => choose(choice) }))]),
   ]);
 }
 
@@ -97,8 +97,8 @@ const opens = (button: HTMLButtonElement, options: WorkflowPathOptions, { move, 
 function Line(options: WorkflowPathOptions, picking: Picking): HTMLElement {
   const { move } = picking;
   const { steps, label, menuLabel } = options;
-  const track = steps.filter((entry) => entry.shown).flatMap((entry, place) => [place > 0 && Icon('chevron-right', { size: 'small' }), StepOnLine(entry, move)]);
-  const apart = steps.filter((entry) => entry.way === 'here' && !entry.shown).map((entry) => Here(entry));
+  const track = steps.filter((entry) => entry.onPath).flatMap((entry, place) => [place > 0 && Icon('chevron-right', { size: 'small' }), StepOnLine(entry, move)]);
+  const apart = steps.filter((entry) => entry.way === 'here' && !entry.onPath).map((entry) => Here(entry));
   const more = h('button', { class: 'workflow-path__step workflow-path__step--more', type: 'button', title: menuLabel, 'aria-label': menuLabel }, Icon('ellipsis', { size: 'small' }), Icon('chevron-down', { size: 'small' }));
   return h('nav', { class: 'workflow-path__line', 'aria-label': label }, h('span', { class: 'workflow-path__track' }, track), apart, opens(more, options, picking));
 }
