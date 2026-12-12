@@ -1,4 +1,4 @@
-// A thread as its card says it, in a list and on a kanban alike: who it is with and where it stands
+// A thread as its card says it, in a list and on a kanban alike: who it is with (whom we wrote to, when we began it) and where it stands
 // between them and us, its title, its last email, its values, when it began and when that last email
 // was written, the shared mailbox it is in where there are several, and how many emails it holds.
 
@@ -50,9 +50,18 @@ function datesOf(e: ThreadSummary): ThreadCardEntry['dates'] {
 const sharedOf = (e: ThreadSummary, mailboxes: Mailbox[]): ThreadCardEntry['shared'] =>
   e.shared && mailboxes.filter((m) => m.shared).length > 1 ? { label: e.mailbox.split('@')[0] ?? e.mailbox, title: e.mailbox } : undefined;
 
+/**
+ * Who a thread is with: who began it; when we did, whom it went to, the first by name and how many others, said as a recipient.
+ * A card that named us would tell every conversation we begin apart from none.
+ */
+function partyOf({ fromName, fromAddr, firstIsOurs, firstTo: [first, ...others] }: ThreadSummary): string {
+  if (!firstIsOurs || !first) return fromName || fromAddr;
+  return t('mailbox.thread.to', { who: first.name || first.address, others: others.length });
+}
+
 /** What the card of a thread says, wherever it is shown. */
 export const entryOfThread = (e: ThreadSummary, { mailboxes, attributes }: Among): ThreadCardEntry => ({
-  party: e.fromName || e.fromAddr,
+  party: partyOf(e),
   title: e.subject || t('mailbox.noSubject'),
   state: { is: lookOf(standing(e)), label: t(STATES[standing(e)]) },
   snippet: e.snippet,
