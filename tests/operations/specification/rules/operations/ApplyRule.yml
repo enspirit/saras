@@ -6,8 +6,8 @@ description: >-
   the member may use, is given what it gives, as it would have been had the
   rule been there when the thread started, and says a rule put it there. What
   a rule speaks of is its own to say: the senders speak of the threads to
-  sort that somebody else started, and the most precise line a sender meets
-  says where its threads go. A thread that stands anywhere else is where
+  sort that somebody else started and in which no reply is written, and the
+  most precise line a sender meets says where its threads go. A thread that stands anywhere else is where
   somebody put it, and does not move (decision 0077).
 input: RuleNamed
 output: RuleApplied

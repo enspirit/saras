@@ -20,8 +20,8 @@ export function startingBy(emails: { fromAddr: string }[], placed: Placed[], mai
   const starting = new Map<string, Starting>();
   placed.forEach(({ key }, i) => {
     if (key === undefined || starting.has(key)) return;
-    // A thread starts in the source of the workflow, and a batch that starts threads is of emails received: none is ours.
-    const given = saidBy(SENDERS, { mailbox, status: FIRST_STEP, fromAddr: emails[i]!.fromAddr, ours: false }, lines);
+    // A thread starts in the source of the workflow, and a batch that starts threads is of emails received: none is ours, and no reply is written yet.
+    const given = saidBy(SENDERS, { mailbox, status: FIRST_STEP, fromAddr: emails[i]!.fromAddr, ours: false, written: false }, lines);
     starting.set(key, given ? { key, status: given.status, rule: SENDERS.kind } : { key });
   });
   return [...starting.values()];

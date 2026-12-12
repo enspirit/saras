@@ -10,7 +10,7 @@ const lines: Line[] = [
   { id: 1, pattern: 'news@letters.example', mailbox: 7, gives: { status: 'ignored' } },
   { id: 2, pattern: '@client.example', mailbox: null, gives: { status: 'none' } },
 ];
-const thread = (said: Partial<Asked>): Asked => ({ mailbox: 7, status: 'sort', fromAddr: 'news@letters.example', ours: false, ...said });
+const thread = (said: Partial<Asked>): Asked => ({ mailbox: 7, status: 'sort', fromAddr: 'news@letters.example', ours: false, written: false, ...said });
 
 const cases: [string, Partial<Asked>, string | undefined][] = [
   ['to sort, from a sender a line speaks of', {}, 'ignored'],
@@ -18,6 +18,7 @@ const cases: [string, Partial<Asked>, string | undefined][] = [
   ['to sort, from a sender no line speaks of', { fromAddr: 'bob@elsewhere.example' }, undefined],
   ['to sort, in a mailbox the line does not hold for', { mailbox: 9 }, undefined],
   ['to sort, that we started', { ours: true }, undefined],
+  ['to sort, in which a member writes a reply', { written: true }, undefined],
   ['in our camp, where a member put it', { status: 'todo' }, undefined],
   ['archived already', { status: 'ignored' }, undefined],
 ];

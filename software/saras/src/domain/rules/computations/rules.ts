@@ -10,12 +10,13 @@ import type { Line } from './senders.ts';
 /** What happens to a thread, for which a rule is asked: it starts. */
 export type RuleEvent = 'started';
 
-/** A thread as a rule reads it: its mailbox, the step it stands in, who wrote its first email, and whether we did. */
+/** A thread as a rule reads it: its mailbox, the step it stands in, who wrote its first email, whether we did, and whether a reply is written in it. */
 export interface Asked {
   mailbox: number;
   status: StepKey;
   fromAddr: string;
   ours: boolean;
+  written: boolean;
 }
 
 /** A rule, of which `Kept` is what the organisation keeps for it: the lines of the senders. */
@@ -33,13 +34,14 @@ export interface Rule<Kept> {
 
 /**
  * The senders: of a thread somebody else started, which stands in the source of the workflow, where nobody spoke of it yet,
- * the most precise line its sender meets says where it goes.
+ * the most precise line its sender meets says where it goes. Not of one a member writes a reply in: that is a member's word,
+ * which a rule does not undo (decision 0071).
  */
 export const SENDERS: Rule<Line[]> = {
   kind: 'senders',
   events: ['started'],
   from: FIRST_STEP,
-  when: (thread) => !thread.ours,
+  when: (thread) => !thread.ours && !thread.written,
   gives: (thread, lines) => lineSpeaking(lines, thread.mailbox, thread.fromAddr)?.gives,
 };
 

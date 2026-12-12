@@ -101,3 +101,18 @@ test('applied now, the senders move what is to sort from a sender a line speaks 
     await stack.stop();
   }
 });
+
+test('applied now, the senders leave a thread to sort in which a member writes a reply, and take it once the draft is discarded', async () => {
+  const { stack, me, mailbox, thread } = await begun();
+  try {
+    const quote = await thread(/^Demande de devis/);
+    assert.equal((await me('POST', `/emails/${quote.emailId}/save-as-draft`, { html: '<p>Bonjour Claire.</p>' })).status, 200);
+    assert.equal((await me('POST', '/senders', { pattern: 'claire@client.example', mailbox, gives: { status: 'ignored' } })).status, 200);
+    assert.deepEqual((await me('POST', '/rules/senders/apply')).body, { changed: 0 });
+    assert.equal((await thread(/^Demande de devis/)).status, 'sort', 'a reply is a member\'s word, which a rule does not undo');
+    assert.equal((await me('POST', `/emails/${quote.emailId}/discard-draft`)).status, 200);
+    assert.deepEqual((await me('POST', '/rules/senders/apply')).body, { changed: 1 });
+  } finally {
+    await stack.stop();
+  }
+});
