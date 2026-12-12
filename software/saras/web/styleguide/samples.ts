@@ -72,6 +72,6 @@ export const sampleReplyArea = (): HTMLElement => {
     write: editor.element,
     help: AiHelp({ label: t('composer.help'), note: t('composer.helpNote') }, Button(t('composer.typos'), { variant: 'ai', size: 'small', icon: 'spell-check' }), Button(t('composer.style'), { variant: 'ai', size: 'small', icon: 'pen-line' }), pick.element),
     actions: [Button(t('composer.send'), { variant: 'primary', icon: 'send' }), Caution(t('composer.toComplete', { count: 1 })), status.element],
-    aside: Button(t('composer.discardDraft'), { variant: 'ghost', size: 'small', icon: 'trash' }),
+    aside: Button(t('composer.discardDraft'), { variant: 'ghost', icon: 'trash' }),
   });
 };

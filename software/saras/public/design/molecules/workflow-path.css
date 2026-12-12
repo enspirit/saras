@@ -27,6 +27,9 @@
 }
 .workflow-path__step:hover { background: var(--color-hover); color: var(--color-text); }
 .workflow-path__step--more { padding: 0 var(--space-1); }
+/* Beside the track and not in it, a step is as tall as the track, and round as it is: the one the thread stands in when the line does not draw it, and what opens the menu. */
+.workflow-path__line > .workflow-path__step, .workflow-path__menu > .workflow-path__step { min-height: var(--control-md); border-radius: var(--control-radius); }
+.workflow-path__line > .workflow-path__step--here { padding: 0 var(--control-pad-sm); }
 .workflow-path__step--here, .workflow-path__step--here:hover { background: var(--value-soft); color: var(--value); font-weight: var(--weight-strong); cursor: default; }
 /* The step a move under way leads to: awaited, dashed as what is not done, and beating until the thread stands in it. */
 .workflow-path .workflow-path__step--awaited { border-style: dashed; border-color: var(--color-text); color: var(--color-text); animation: workflow-path-awaited calc(4 * var(--duration-base)) var(--ease) infinite alternate; }
