@@ -45,6 +45,11 @@ const met: [string, string, string, boolean][] = [
   ['a star reaches under a domain', '*@*.client.example', 'bob@mail.client.example', true],
   ['what is no star is read as it is written: a dot is a dot', '*@client.example', 'bob@clientxexample', false],
   ['a glob says the whole address', 'no-reply*@*', 'bob+no-reply@client.example', false],
+  ['the parts between the stars are found in order', '*ann*bob*@*', 'bob.ann@client.example', false],
+  ['a part is not found twice in the same letters', 'ab*ba@*', 'aba@client.example', false],
+  ['the last part is at the end, the earlier ones before it', '*@*.example', 'ann@example', false],
+  ['a star takes the first place a part is found at, and a later one still fits', '*a*a@b', 'aaa@b', true],
+  ['many stars cost nothing more: an address that almost fits is refused at once', `${'*a'.repeat(30)}@b`, `${'a'.repeat(150)}@c`, false],
 ];
 
 for (const [what, pattern, address, expected] of met) test(`meeting: ${what}`, () => assert.equal(meets(pattern, address), expected));

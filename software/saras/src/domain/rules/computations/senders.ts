@@ -27,15 +27,31 @@ export const mayBePattern = (pattern: string): Verdict<string> => {
 /** What a line gives is a step of the workflow, and not its source, where a thread starts. */
 export const mayGive = ({ status }: { status?: unknown }): Verdict<Gives> => (givenByRule(status) ? accept({ status }) : refuse('invalid', 'rules.invalidGives'));
 
-const escaped = (text: string): string => text.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+/** Whether a text is what a glob says, `*` being anything: its parts are looked for in order, the first at the start and the last at the end.
+ *  No expression is built of it: one made of many stars goes back on itself, and a pattern is a member's to write. */
+function said(glob: string, text: string): boolean {
+  const parts = glob.split('*');
+  const first = parts.shift()!;
+  const last = parts.pop();
+  if (last === undefined) return text === first;
+  if (text.length < first.length + last.length || !text.startsWith(first) || !text.endsWith(last)) return false;
+  const end = text.length - last.length;
+  let at = first.length;
+  for (const part of parts) {
+    const found = text.indexOf(part, at);
+    if (found === -1 || found + part.length > end) return false;
+    at = found + part.length;
+  }
+  return true;
+}
 
-/** Whether an address meets a pattern: the address itself, any address at the domain, or what the glob says, `*` being anything. */
+/** Whether an address meets a pattern: the address itself, any address at the domain, or what the glob says. */
 export function meets(pattern: string, address: string): boolean {
   const who = address.trim().toLowerCase();
   const kind = kindOfPattern(pattern);
   if (kind === 'address') return who === pattern;
   if (kind === 'domain') return who.length > pattern.length && who.endsWith(pattern);
-  return new RegExp(`^${pattern.split('*').map(escaped).join('.*')}$`).test(who);
+  return said(pattern, who);
 }
 
 const PRECISION: Record<PatternKind, number> = { address: 2, domain: 1, glob: 0 };
