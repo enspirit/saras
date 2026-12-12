@@ -25,9 +25,31 @@ const BOUNDARIES: Boundary[] = [
   { within: 'tests/operations', mayNotImport: ['software', 'express'], why: 'the operations are specified knowing nothing of what performs them' },
 ];
 
-/** The modules allowed to have the same operations on two things: each entry names the decision that says why. */
+/** What a new email is given that a reply is not, and named by: said of each operation below that is given one. */
+const GIVEN = 'given the mailbox it leaves from, a subject, and the step and values its thread begins with, where a reply is given the email it answers, which says them';
+const NAMED = 'names a new email by its number, its writer\'s alone, where a reply is named by the email it answers, which every member of the mailbox sees';
+
+/**
+ * The modules allowed to have the same operations on two things: the decision that says why, and each twin with what it does that
+ * its twin cannot. What they do alike is written once (replying/handing-over.ts, replying/computations/leaving.ts,
+ * emails/state/leaving-replies.ts, files-to-send.ts): an operation added to one of them that is the twin of one of the other is flagged.
+ */
 const TWINS: Exception[] = [
-  { modules: ['composing', 'replying'], why: 'decision 0078: a reply and a new email are two entries over one state, given different things and refused for different reasons' },
+  {
+    modules: ['composing', 'replying'],
+    why: 'decision 0078: a reply and a new email are two entries over one state',
+    operations: {
+      SaveNewEmailAsDraft: `${GIVEN}; it begins the draft, where a reply has one per email`,
+      SendNewEmail: `${GIVEN}; refused without a subject`,
+      UndoSendNewEmail: NAMED,
+      SendNewEmailNow: `${NAMED}; it begins a thread, and tells which`,
+      DiscardNewEmail: NAMED,
+      DeliverNewEmail: 'begins a thread, in the step and with the values written, where a reply joins the thread of its email and is refused where none is written',
+      DeliverDueNewEmails: 'the clock of DeliverNewEmail, as DeliverDueReplies is that of DeliverReply',
+      AttachFileToNewEmail: `${NAMED}; with none named, it begins the draft that holds the file`,
+      RemoveFileFromNewEmail: NAMED,
+    },
+  },
 ];
 
 /** The names of the operations of each module of the specification. */

@@ -39,6 +39,13 @@ test('twins: two modules that each create, edit and delete their thing are not',
 
 test('twins: a pair listed as an exception is let through, and only that pair', () => {
   const operations = { replying, composing, writing: composing.map((name) => name.replace('NewEmail', 'Letter')) };
-  const found = twinModules(operations, [{ modules: ['replying', 'composing'], why: 'a decision' }]);
+  const found = twinModules(operations, [{ modules: ['replying', 'composing'], why: 'a decision', operations: Object.fromEntries(operations.composing!.map((name) => [name, 'why'])) }]);
   assert.deepEqual(found.map((finding) => finding.split(' have ')[0]), ['composing and writing', 'replying and writing']);
+});
+
+test('twins: of a pair listed as an exception, a twin that is not listed is flagged, were it the only one', () => {
+  const listed = { modules: ['replying', 'composing'] as [string, string], why: 'a decision', operations: Object.fromEntries(composing.map((name) => [name, 'why'])) };
+  const found = twinModules({ replying: [...replying, 'ForwardReply'], composing: [...composing, 'ForwardNewEmail'] }, [listed]);
+  assert.equal(found.length, 1);
+  assert.match(found[0] ?? '', /^composing and replying have 1 operations .*\(Forward(NewEmail|Reply)\)/);
 });
