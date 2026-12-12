@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { BoardFilter } from '../../shared/board.ts';
 import { boardsArranged, conditionsInStep, conditionsOf, conditionsOfEach, filterKept, managesBoard, mayShare } from '../../src/domain/boards/computations/boards.ts';
-import { RECEIVED } from '../../src/domain/emails/computations/conditions.ts';
+import { RECEIVED } from '../../src/domain/emails/computations/sides.ts';
 import type { Verdict } from '../../src/domain/refusal.ts';
 import type { Actor } from '../../src/domain/world.ts';
 import { createClient, join } from '../support/client.ts';
@@ -73,7 +73,7 @@ test('the conditions of several filters are numbered one after the other, to be 
 
 test('who wrote last is a condition on the newest email of the thread, ours or not; the process asks a filter a step at a time', () => {
   const lastIs = (word: 'theirs' | 'ours'): string => conditionsOf({ lastWord: word }, 3).sql[1]!;
-  assert.match(lastIs('ours'), /^\(SELECT \(y\.sent OR .+ FROM emails y WHERE y\.thread_ref = e\.thread_ref ORDER BY y\.date DESC, y\.id DESC LIMIT 1\) IS TRUE$/);
+  assert.match(lastIs('ours'), /^\(SELECT \(\(y\.sent OR .+ FROM emails y WHERE y\.thread_ref = e\.thread_ref ORDER BY y\.date DESC, y\.id DESC LIMIT 1\) IS TRUE$/);
   assert.equal(lastIs('theirs'), lastIs('ours').replace(/IS TRUE$/, 'IS NOT TRUE'));
   assert.deepEqual(conditionsOf({ lastWord: 'ours' }, 3).params, []);
 

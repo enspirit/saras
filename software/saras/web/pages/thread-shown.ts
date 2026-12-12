@@ -5,6 +5,7 @@
 // `to=all` opens it addressed to everyone the email went to. Everything the reader does to the view is a change of address:
 // the way back undoes it, and a link opens the thread as it was sent.
 
+import { isUs } from '../../shared/email.ts';
 import type { EmailSummary, EmailWithItsReply } from '../../shared/email.ts';
 import { emailAhead, readEmail } from '../api/emails.ts';
 import { readThread, threadAhead } from '../api/threads.ts';
@@ -89,10 +90,10 @@ interface Named {
 function namedIn(emails: EmailSummary[], opened: number[] | null, query: URLSearchParams): Named {
   const last = emails[emails.length - 1]!;
   const open = new Set(opened ?? [last.id]);
-  const received = emails.filter((e) => !e.sent);
+  const received = emails.filter((e) => !isUs(e));
   const latest = (received[received.length - 1] ?? last).id;
   const [atEnd, named] = [query.get(ANSWERED) === AT_END, Number(query.get(ANSWERED))];
-  const answered = atEnd ? latest : (emails.find((e) => e.id === named && (!e.sent || e.id === latest))?.id ?? null);
+  const answered = atEnd ? latest : (emails.find((e) => e.id === named && (!isUs(e) || e.id === latest))?.id ?? null);
   const drafted = emails.filter((e) => e.replyMode === 'draft' || e.replyMode === 'leaving').map((e) => e.id);
   return { open, latest, atEnd, answered, whole: [...new Set([latest, ...(answered ? [answered] : []), ...drafted, ...open])] };
 }

@@ -84,6 +84,7 @@ Each is held by a test, which will tell you:
 | An operation, the state it changes | [`tests/operations/specification`](tests/operations/specification/): `system.yml` (the modules, in order), `agents.yml`, then the module's `state.yml`, `operations/` |
 | Known deviations, the product owner's decisions | [`doc/2-deviations.md`](doc/2-deviations.md) |
 | Where a new thing goes; who may rely on whom | [`doc/3-architecture.md`](doc/3-architecture.md) |
+| Whose an email is: us, internal, them, ours, theirs, and the examples that say so | [`doc/7-us-and-them.md`](doc/7-us-and-them.md) |
 | The interface: tokens, components, screens, brands | [`doc/4-design.md`](doc/4-design.md) |
 | Working on the brand or the design system with Node.js alone: no `emb`, no Docker | [`DESIGN.md`](DESIGN.md) |
 | The code layout of the server | [`software/saras/README.md`](software/saras/README.md) |

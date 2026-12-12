@@ -22,7 +22,7 @@ import { replyRecipients } from './computations/reply.ts';
 /** The draft the file is attached to: the one the email has, else one kept now with nothing written, to whom a reply goes. */
 async function draftOf(db: Sql, row: OwnedEmailRow, memberId: number, waits: number | undefined): Promise<number> {
   if (waits) return waits;
-  const { to, cc } = replyRecipients(rowToEmail(row), row.account_email);
+  const { to, cc } = replyRecipients({ ...rowToEmail(row), side: row.side }, row.account_email);
   await recordReply(db, { emailId: row.id, memberId, mode: 'draft', to, cc, bcc: [], html: '', ...handOverRecord('', undefined) });
   return (await whatWaits(db, row.id))!;
 }

@@ -1,5 +1,7 @@
 # 0048 — A list is ordered by when somebody else last wrote
 
+> **Amended by [0080](0080-an-email-has-a-side-and-a-way-tells-ours-from-theirs.md)**: an email is ours by the way an organisation is told by, and by the one in use an email written from another connected mailbox is theirs.
+
 ## Context
 
 A thread was dated by its newest email, the replies the mailbox sent among them ([0042](0042-a-sent-reply-is-an-email-of-its-thread.md)), and a list showed the most recent first. Answering a thread took it to the top of its box, of its board and of its column: the conversations a member had just dealt with stood above those still waiting, and a list reordered itself under the hand of who worked through it. Nothing on a line said whether its last email was the customer's or ours.

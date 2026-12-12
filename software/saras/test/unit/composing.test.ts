@@ -46,10 +46,10 @@ test('a new email is kept as a draft as soon as anything is written of it, while
 });
 
 test('a reply to an email the mailbox itself sent goes to whom that email went, and to its copies when all are answered', () => {
-  const ours = { fromAddr: 'Me@corp.example', replyTo: '', to: [{ name: '', address: 'lea@fournil.example' }, { name: '', address: 'me@corp.example' }], cc: [{ name: '', address: 'Paul@fournil.example' }] };
+  const ours = { side: 'us' as const, fromAddr: 'Me@corp.example', replyTo: '', to: [{ name: '', address: 'lea@fournil.example' }, { name: '', address: 'me@corp.example' }], cc: [{ name: '', address: 'Paul@fournil.example' }] };
   assert.deepEqual(replyRecipients(ours, 'me@corp.example'), { to: ['lea@fournil.example'], cc: [] });
   assert.deepEqual(replyRecipients(ours, 'me@corp.example', true), { to: ['lea@fournil.example'], cc: ['paul@fournil.example'] });
-  const theirs = { ...ours, fromAddr: 'lea@fournil.example', to: [{ name: '', address: 'me@corp.example' }] };
+  const theirs = { ...ours, side: 'them' as const, fromAddr: 'lea@fournil.example', to: [{ name: '', address: 'me@corp.example' }] };
   assert.deepEqual(replyRecipients(theirs, 'me@corp.example'), { to: ['lea@fournil.example'], cc: [] });
 });
 

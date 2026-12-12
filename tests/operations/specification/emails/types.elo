@@ -7,7 +7,10 @@ EmailStatus = String(s | s == 'sort' || s == 'todo' || s == 'none' || s == 'igno
 # and not handed to the mailbox yet.
 ReplyMode = String(m | m == 'sent' || m == 'draft' || m == 'leaving')
 
-# An email as a line of a box, received or sent from the mailbox. Its values for the
+# Whose an email is, seen from the mailbox of its thread: us, internal or them.
+Side = String(s | s == 'us' || s == 'internal' || s == 'them')
+
+# An email as a line of a box, received or sent from the mailbox, and whose it is. Its values for the
 # attributes are by the attribute's key: a record of ValueOfEmail.
 EmailSummary = {
   id: Int,
@@ -17,6 +20,7 @@ EmailSummary = {
   date: String,
   status: EmailStatus,
   sent: Bool,
+  side: Side,
   snippet: String,
   mailbox: String,
   shared: Bool,
@@ -144,6 +148,7 @@ EmailWithItsReply = {
   status: EmailStatus,
   thread: Int,
   sent: Bool,
+  side: Side,
   suggestedPromptId: Int|Null,
   attributes: .,
   recipients: Recipients,
