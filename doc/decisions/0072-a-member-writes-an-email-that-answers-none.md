@@ -31,7 +31,8 @@ saras answered email and wrote none: a member who had to write to someone first 
 
 - US-38 says it; the design, the page and the column's button.
 - The specification has a module more, with two Backgrounds (`test/new-email-draft`, `test/new-email-leaving`), and the software a job more.
-- `MailProvider` has `begin` beside `send`. Over Microsoft Graph it creates a message then sends it, and was run against no host yet.
+- `MailProvider` has `begin` beside `send`. Over Microsoft Graph it creates a message then sends it, and was run against no host yet. Graph numbers that message anew as it files it: until an answer comes, a reply in the thread asks Graph which message carries its Message-ID.
+- A new email kept as a draft goes past retention, as the draft of a reply does, and with the membership it was written in.
 - A thread we began whose only email is ours shows the mailbox as its sender on its card.
 - Migration 0029 adds `new_emails`; a server of the previous version does not read it.
 

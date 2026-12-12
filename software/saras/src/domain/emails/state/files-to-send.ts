@@ -43,10 +43,19 @@ export async function dropFiles(tx: Sql, holder: FilesHolder): Promise<void> {
   await tx.run(`DELETE FROM files_to_send WHERE ${sql}`, params);
 }
 
-/** Forgets the files that waited, for longer than this many days, for a reply nobody sent: they go as the draft does. */
-export const dropFilesOlderThan = async (db: Sql, days: number): Promise<void> =>
-  void (await db.run(
+/**
+ * Forgets the files that waited, for longer than this many days, for a reply nobody sent: they go as the draft does. And those that
+ * waited that long for a new email of which nothing is kept any more: its draft went before them, or was never kept.
+ */
+export async function dropFilesOlderThan(db: Sql, days: number): Promise<void> {
+  await db.run(
     `DELETE FROM files_to_send f WHERE f.email_id IS NOT NULL AND f.added_at < now() - make_interval(days => $1)
        AND NOT EXISTS (SELECT 1 FROM replies r WHERE r.email_id = f.email_id AND r.mode = 'leaving')`,
     [days],
-  ));
+  );
+  await db.run(
+    `DELETE FROM files_to_send f WHERE f.email_id IS NULL AND f.added_at < now() - make_interval(days => $1)
+       AND NOT EXISTS (SELECT 1 FROM new_emails n WHERE n.org_id = f.org_id AND n.user_id = f.user_id)`,
+    [days],
+  );
+}

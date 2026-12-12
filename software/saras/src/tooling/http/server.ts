@@ -76,7 +76,8 @@ function guardsOf(route: Route, http: Http): RequestHandler[] {
 function serveApi(app: Express, http: Http): void {
   app.use('/api', jsonOnly);
   // A file is given in base64, in JSON as everything is: the two routes that take one read a body as large as the files of a message, encoded.
-  app.use(/^\/api\/(emails\/\d+|new-email)\/attach-file$/, express.json({ limit: FILE_BODY_AT_MOST }));
+  // Who asks is checked first: a body of that size is read for a member only.
+  app.use(/^\/api\/(emails\/\d+|new-email)\/attach-file$/, membersOnly(http.world), express.json({ limit: FILE_BODY_AT_MOST }));
   app.use(express.json({ limit: '1mb' }));
   // The software's calls are answered only where its token is set: elsewhere they are unknown routes.
   const answered = MOUNTED.filter((route) => route.for !== 'software' || http.world.config.softwareToken);

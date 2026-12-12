@@ -1,6 +1,6 @@
 // SendNewEmailNow — who sent a new email has it leave at once, without waiting for its time: the
 // mailbox sends it within the call, as DeliverNewEmail has it do when the time is up (hand-over.ts),
-// and what the mailbox refuses is told to them. Refused, it is their draft again (decisions 0060, 0071).
+// and what the mailbox refuses is told to them. Refused, it is their draft again (decisions 0060, 0072).
 import { mayDecideOf } from './computations/composing.ts';
 import { handOver } from './hand-over.ts';
 import { newEmailOf } from './state/new-emails.ts';

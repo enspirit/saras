@@ -16,7 +16,7 @@ saras keeps the content of no file. Of one received it keeps a name, a type and 
 - **With a file waiting, what is written is a draft whatever it says**: emptying the text no longer ends it. Send still asks for a text.
 - **A message carries 15 MB of files at most, all together, and twenty files.** It is what the mail hosts take once the files are encoded (25 MB at Google).
 - **The files leave with the message**, as attachments: over SMTP and at Gmail in the message itself, at Microsoft added to the draft Graph sends. The email kept for what left says the name, type and size of each, as it does of a file received, and the files are forgotten in the transaction that keeps it.
-- **They go with what they waited for otherwise**: DiscardDraft and DiscardNewEmail drop them; those of a reply nobody sent go past retention, as its draft does; those of an email or of a member that is deleted go with it.
+- **They go with what they waited for otherwise**: DiscardDraft and DiscardNewEmail drop them; those of a reply nobody sent go past retention, as its draft does, and so do those of a new email, with its draft when it is that old; those of an email or of a member that is deleted go with it, and those of a new email with the membership it was written in, when the person stays a member elsewhere.
 - **Nothing of a file is sent to the AI**, whatever help is asked for the reply, and no log names one.
 
 ## Alternatives
