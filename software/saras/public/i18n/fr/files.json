@@ -1,0 +1,8 @@
+{
+  "attach": "Joindre",
+  "remove": "Retirer {name}",
+  "sentWith": "{count, plural, one {# fichier joint} other {# fichiers joints}}",
+  "attachTitle": "Joindre des fichiers, à envoyer avec : {most} au plus, tous ensemble.",
+  "total": "{size} sur {most}",
+  "tooLarge": "Trop volumineux : ces fichiers font {chosen}, et il reste {left} à joindre, sur les {most} que porte un message."
+}

@@ -28,5 +28,5 @@ test('neither the server nor the browser declares a domain object of its own und
 
 test('the browser takes what the server returns from shared/: its API files declare only what it sends', () => {
   const declared = tracked('web/api/*.ts', 'web/api.ts').flatMap((path) => declaredIn(path).filter((name) => /^[A-Z][a-z]/.test(name)).map((name) => `${path}: ${name}`));
-  assert.deepEqual(declared.map((entry) => entry.split(': ')[1]).sort(), ['MailboxByServers', 'PromptContent', 'ReplyToHandOver', 'SignInDetails'].sort(), declared.join(', '));
+  assert.deepEqual(declared.map((entry) => entry.split(': ')[1]).sort(), ['MailboxByServers', 'NewEmailWritten', 'PromptContent', 'ReplyToHandOver', 'SignInDetails'].sort(), declared.join(', '));
 });

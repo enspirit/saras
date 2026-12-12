@@ -1,0 +1,48 @@
+# What the operations of composing say in the same words.
+
+- description: the requester may use the mailbox it leaves from
+  formaldef: seesMailbox(input.mailboxId)
+  violated: as outsider -> 404 mailboxes.notFound
+
+# The server sets every mark of the HTML aside before it looks for a text: Elo cannot, so this
+# sets aside the marks of a paragraph, which is what an editor left empty sends.
+- description: it says something
+  formaldef: "!isBlank(replaceAll(replaceAll(input.html | '', '<p>', ''), '</p>', ''))"
+
+- description: it has a subject
+  formaldef: "!isBlank(input.subject | '')"
+
+- description: it goes to somebody, a copy being no recipient
+  formaldef: count(input.to | []) > 0
+
+- description: every one of its recipients is an address
+  formaldef: >-
+    all(flat([input.to | [], input.cc | [], input.bcc | []]), a ~>
+      let parts = split(a, '@') in count(parts) == 2 && !isBlank(first(parts)) && contains(at(parts, 1), '.') && !contains(a, ' '))
+
+- description: the new email named is one the requester writes
+  formaldef: (input.id | 0) == 0 || any(newEmails, n ~> n.id == input.id)
+
+- description: it is not leaving
+  formaldef: "!any(newEmails, n ~> n.id == (input.id | 0) && n.mode == 'leaving')"
+
+- description: the new email named is leaving, and the requester sent it
+  formaldef: any(newEmails, n ~> n.id == input.id && n.mode == 'leaving')
+
+- description: the requester is told it as it was given
+  formaldef: >-
+    let kept = withId(newEmails, output.id)
+    in kept.mailboxId == input.mailboxId && kept.subject == (input.subject | '')
+       && kept.to == (input.to | []) && kept.cc == (input.cc | []) && kept.bcc == (input.bcc | [])
+
+- description: one new email more is kept when none was named, none more when one was, and the others are as they were
+  formaldef: >-
+    count(db.new_emails) == count(old.db.new_emails) + (if (input.id | 0) == 0 then 1 else 0)
+    && count(newEmails) == count(old.newEmails) + (if (input.id | 0) == 0 then 1 else 0)
+    && without(newEmails, output.id) == without(old.newEmails, output.id)
+
+- description: nobody else is told of it
+  formaldef: seenBy.admin.newEmails == old.seenBy.admin.newEmails && seenBy.outsider.newEmails == old.seenBy.outsider.newEmails
+
+- description: no email is kept for it, no thread begun, and every email is as it was
+  formaldef: db.emails == old.db.emails && emailsTold == old.emailsTold && threadBoxes == old.threadBoxes

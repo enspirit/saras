@@ -1,0 +1,52 @@
+name: RemoveFileFromNewEmail
+agent: Member
+entry: POST /api/new-email/remove-file
+description: >-
+  A member takes away a file that waited to be sent with a new email they
+  write, both named by their number: nothing of it is kept. Not while that email is leaving: it is taken
+  back first. Nothing reaches the mailbox.
+input: FileNamed
+output: Done
+# The files that wait for a new email of the requester: one fewer.
+
+DomPost:
+  - (x) the requester is told the file no more: "!any(newEmails, n ~> any(n.files, f ~> f.id == input.fileId))"
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the new email named is one the requester writes
+  - (x) it is not leaving
+  - (x) the file waits for the new email named: "!any(newEmails, n ~> n.id == input.id) || any(newEmail(input.id).files, f ~> f.id == input.fileId)"
+ReqPost:
+  - (+) one file fewer waits, and the others are as they were: >-
+      count(db.files_to_send) == count(old.db.files_to_send) - 1 && among(db.files_to_send, old.db.files_to_send)
+  - (x) the new email it went with says what it said, and the others are as they were: >-
+      withId(newEmails, input.id).subject == withId(old.newEmails, input.id).subject && without(newEmails, input.id) == without(old.newEmails, input.id)
+  - ( ) nothing is sent, and nothing reaches the mailbox
+
+examples:
+  - when: a member takes away the file he attached to his new email
+    given: test/files-to-send, as member
+    input: { id: 1901, fileId: 1001 }
+    then: 200
+    and:
+      - he had one, and has none: count(withId(old.newEmails, 1901).files) == 1 && newEmail(1901).files == []
+      - (+) the file of the reply is as it was: any(db.files_to_send, f ~> f.id == 1002)
+
+counterexamples:
+  - when: the new email and its file are a colleague's
+    for: the new email named is one the requester writes
+    given: test/files-to-send, as admin
+    input: { id: 1901, fileId: 1001 }
+    then: 404 newEmail.notFound
+
+  - when: the file waits for a reply, and for no new email
+    for: the file waits for the new email named
+    given: test/files-to-send, as member
+    input: { id: 1901, fileId: 1002 }
+    then: 404 files.notFound
+
+  - when: the new email of the member was sent, and is leaving
+    for: it is not leaving
+    given: test/new-email-leaving, as member
+    input: { id: 1901, fileId: 1001 }
+    then: 409 newEmail.leaving

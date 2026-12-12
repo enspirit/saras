@@ -1,0 +1,54 @@
+name: DiscardNewEmail
+agent: Member
+entry: POST /api/new-email/discard
+description: >-
+  A member drops a new email they were writing, named by its number: nothing of
+  it is kept, nor of the files that waited with it. One that is leaving is no
+  draft: it is taken back first, or left to leave.
+input: NewEmailNamed
+output: Done
+# A new email of the requester: no more.
+
+DomPost:
+  - (x) it is no more among the new emails of the requester, nor its files: "!any(newEmails, n ~> n.id == input.id)"
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the new email named is one the requester writes
+  - (x) it is not leaving
+ReqPost:
+  - (+) every other new email is as it was, and none is made: db.new_emails == without(old.db.new_emails, input.id)
+  - (+) the files that waited with it go with it, and no other: >-
+      among(db.files_to_send, old.db.files_to_send) && !any(db.files_to_send, f ~> f.reply_id == input.id)
+  - (x) nobody else is told of it
+  - (+) no email is kept for it, no thread begun, and every email is as it was
+  - ( ) nothing is sent, and nothing reaches the mailbox
+
+examples:
+  - when: a member discards the new email he was writing
+    given: test/new-email-draft, as member
+    input: { id: 1901 }
+    then: 200
+    and:
+      - he had a draft, and has none: withId(old.newEmails, 1901).mode == 'draft' && newEmails == []
+      - (+) nothing of it is kept: count(db.new_emails) == 0
+
+  - when: a member discards a new email a file was attached to, and the file goes with it
+    given: test/files-to-send, as member
+    input: { id: 1901 }
+    then: 200
+    and:
+      - he had a file waiting, and has none: count(withId(old.newEmails, 1901).files) == 1 && newEmails == []
+      - (+) the file of the reply is as it was: any(db.files_to_send, f ~> f.id == 1002)
+
+counterexamples:
+  - when: the new email named is a colleague's, whose draft is as it was
+    for: the new email named is one the requester writes
+    given: test/new-email-draft, as admin
+    input: { id: 1901 }
+    then: 404 newEmail.notFound
+
+  - when: the new email of the member is leaving
+    for: it is not leaving
+    given: test/new-email-leaving, as member
+    input: { id: 1901 }
+    then: 409 newEmail.leaving

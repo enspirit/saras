@@ -9,7 +9,7 @@
 import type { ReplyLeaving } from '../../../shared/reply.ts';
 import { handOverRecord, mayHandOver } from './computations/replying.ts';
 import { newMessageId } from './new-message-id.ts';
-import { accepted } from '../refusal.ts';
+import { accepted, Refusal } from '../refusal.ts';
 import type { ReplyRequest } from '../model/reply.ts';
 import { emailFor } from '../emails/state/emails.ts';
 import { isLeaving, leaveLater } from '../emails/state/leaving-replies.ts';
@@ -29,7 +29,8 @@ export const sendReply = operation({
     const record = handOverRecord(html, proposal);
     await recordReply(db, { emailId: row.id, memberId: actor.member.id, mode: 'draft', to, cc, bcc, html, ...record });
     // The Message-ID is the reply's own, made once: the email kept for it when it left carries it, and the folder the mailbox keeps it in gives it back as the same.
-    const leavesAt = await leaveLater(db, row.id, newMessageId(row.account_email), config.sendDelaySeconds);
+    const leavesAt = await leaveLater(db, { answers: row.id }, newMessageId(row.account_email), config.sendDelaySeconds);
+    if (!leavesAt) throw new Refusal('conflict', 'reply.leaving');
     return { wasEdited: record.edited, leavesAt: leavesAt.toISOString() };
   },
 });

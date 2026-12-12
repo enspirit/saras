@@ -11,17 +11,14 @@ export function replySubject(subject: string | null | undefined): string {
 }
 
 /**
- * Default recipients of a reply.
+ * Default recipients of a reply. One to an email the mailbox itself sent, as the first of a thread we began is, goes to whom that email went.
  * @param email    stored email ({ fromAddr, fromName, replyTo, to, cc })
  * @param ownAddress the mailbox owner, never included
  * @param replyAll  also copy the other recipients of the original
  */
-export function replyRecipients(
-  email: Pick<Email, 'fromAddr' | 'replyTo' | 'to' | 'cc'>,
-  ownAddress: string,
-  replyAll = false,
-): Recipients {
+export function replyRecipients(email: Pick<Email, 'fromAddr' | 'replyTo' | 'to' | 'cc'>, ownAddress: string, replyAll = false): Recipients {
   const own = String(ownAddress || '').toLowerCase();
+  if ((email.fromAddr || '').toLowerCase() === own) return followUpRecipients(email, own, replyAll);
   const primary = (email.replyTo || email.fromAddr || '').toLowerCase();
   const to = primary ? [primary] : [];
   if (!replyAll) return { to, cc: [] };
@@ -35,6 +32,13 @@ export function replyRecipients(
     }
   }
   return { to, cc };
+}
+
+/** The recipients of a reply to an email the mailbox itself sent, as the first of a thread we began is: who that email went to, and its copies when all are answered. */
+function followUpRecipients(email: Pick<Email, 'to' | 'cc'>, own: string, replyAll: boolean): Recipients {
+  const others = (list: Email['to']): string[] => [...new Set((list || []).map(({ address }) => String(address || '').toLowerCase()).filter((a) => a && a !== own))];
+  const to = others(email.to);
+  return { to, cc: replyAll ? others(email.cc).filter((a) => !to.includes(a)) : [] };
 }
 
 /** References header of the reply: the original chain plus the original Message-ID. */

@@ -1,7 +1,7 @@
 // The decisions about a reply that is leaving, as pure functions: data in, verdict out. No database, no mailbox.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fateOf, mayDecideOf } from '../../src/domain/replying/computations/leaving.ts';
+import { OF_A_NEW_EMAIL, fateOf, mayDecideOf } from '../../src/domain/replying/computations/leaving.ts';
 import type { Leaving } from '../../src/domain/replying/computations/leaving.ts';
 import type { EmailStatus } from '../../src/domain/model/email.ts';
 
@@ -20,8 +20,19 @@ test('only who sent a reply decides of it, and only until the mailbox is asked',
   }
 });
 
+test('its writer decides of a new email as of a reply, in the words of a new email, and a colleague finds none', () => {
+  const said = (leaving: Leaving | undefined): string => {
+    const verdict = mayDecideOf(leaving, 7, OF_A_NEW_EMAIL);
+    return verdict.ok ? 'ok' : verdict.refusal.problem.code;
+  };
+  assert.equal(said(undefined), 'newEmail.notLeaving');
+  assert.equal(said({ sentBy: 8, handed: false }), 'newEmail.notFound');
+  assert.equal(said({ sentBy: 7, handed: true }), 'newEmail.left');
+  assert.equal(said({ sentBy: 7, handed: false }), 'ok');
+});
+
 test('a reply whose time is up is handed once, and only where a reply is written', () => {
-  const cases: [string, { handed: boolean; status: EmailStatus }, string][] = [
+  const cases: [string, { handed: boolean; usable?: boolean; status: EmailStatus }, string][] = [
     ['in our camp', { handed: false, status: 'todo' }, 'hand'],
     ['in their camp: a further reply', { handed: false, status: 'sent' }, 'hand'],
     ['solved meanwhile', { handed: false, status: 'none' }, 'emails.notReplyable'],
@@ -29,9 +40,17 @@ test('a reply whose time is up is handed once, and only where a reply is written
     ['to sort, or put back there meanwhile', { handed: false, status: 'sort' }, 'hand'],
     ['handed by a server that stopped: never again', { handed: true, status: 'todo' }, 'reply.mayHaveLeft'],
     ['handed, whatever became of its thread', { handed: true, status: 'none' }, 'reply.mayHaveLeft'],
+    ['its sender may no longer use the mailbox', { handed: false, usable: false, status: 'todo' }, 'mailboxes.noLongerYours'],
+    ['handed, by a sender who lost the mailbox since', { handed: true, usable: false, status: 'todo' }, 'reply.mayHaveLeft'],
   ];
   for (const [name, given, expected] of cases) {
-    const fate = fateOf(given);
+    const fate = fateOf({ usable: true, ...given });
     assert.equal(fate.hand ? 'hand' : fate.notSent, expected, name);
   }
+});
+
+test('a new email whose time is up is handed once, from a mailbox its writer may still use', () => {
+  assert.deepEqual(fateOf({ handed: false, usable: true }, OF_A_NEW_EMAIL), { hand: true });
+  assert.deepEqual(fateOf({ handed: true, usable: true }, OF_A_NEW_EMAIL), { hand: false, notSent: 'newEmail.mayHaveLeft' });
+  assert.deepEqual(fateOf({ handed: false, usable: false }, OF_A_NEW_EMAIL), { hand: false, notSent: 'mailboxes.noLongerYours' });
 });

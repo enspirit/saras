@@ -1,6 +1,7 @@
 // A proposal the AI wrote, and a reply: sent from the mailbox, leaving, or kept as a draft.
 import type { Assistance } from '../../../shared/reply.ts';
 import type { Email } from './email.ts';
+import type { OutgoingFile } from './file-to-send.ts';
 
 export type { ReplyMode } from '../../../shared/reply.ts';
 /** The kind of help a proposal came from. */
@@ -34,6 +35,8 @@ export interface OutgoingReply {
   language: string;
   /** The Message-ID the reply carries: the mailbox keeps it, and the email kept for a sent reply has it. */
   messageId: string;
+  /** The files it carries. */
+  files: OutgoingFile[];
 }
 
 /** A reply as a member gives it, to send or to keep as a draft. */

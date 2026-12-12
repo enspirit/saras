@@ -76,3 +76,17 @@ test('the reply is kept in both forms, cleaned; typos and style teach no prompt'
   // Typos and style are no use of a prompt: none counts the reply as an edit of its proposal.
   assert.ok((await me('GET', '/prompts')).body.every((p: { edited: number }) => p.edited === 0));
 });
+
+test('a new email, which answers none, gets the same two helps on what is written: nothing is kept of the answer, and no prompt writes it', async () => {
+  const kept = async (): Promise<number> => (await stack.db.one<{ n: number }>('SELECT count(*)::int AS n FROM proposals'))!.n;
+  const [before, asked] = [await kept(), stack.llmRequests.length];
+  assert.equal((await me('POST', '/new-email/assist', { action: 'typos', html: '<p><br></p>' })).body.code, 'assist.nothingWritten');
+  assert.equal((await me('POST', '/new-email/assist', { action: 'prompt', html: '<p>x</p>', promptId: 1 })).body.code, 'assist.invalidAction');
+  assert.equal((await me('POST', '/new-email/assist', { action: 'constructor', html: '<p>x</p>' })).body.code, 'assist.invalidAction');
+  assert.equal(stack.llmRequests.length, asked, 'none of these costs a request');
+  const typos = await me('POST', '/new-email/assist', { action: 'typos', html: '<p>Voici ma <strong>reponse</strong>.</p>' });
+  assert.deepEqual([typos.status, typos.body.id, typos.body.action, typos.body.html], [201, 0, 'typos', '<p>Voici ma <strong>réponse</strong>.</p>']);
+  assert.equal(lastMessages()[1]!.content, '<draft>\n<p>Voici ma <strong>reponse</strong>.</p>\n</draft>');
+  assert.equal((await me('POST', '/new-email/assist', { action: 'style', html: '<p>merci</p>' })).body.html, '<p>Bien cordialement, merci</p>');
+  assert.equal(await kept(), before);
+});

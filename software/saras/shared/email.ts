@@ -1,5 +1,6 @@
 // An email, the thread it belongs to, and the boxes members see their threads in.
 import type { ValueOfEmail } from './attribute.ts';
+import type { FileToSend } from './file-to-send.ts';
 import type { Proposal, Reply, ReplyMode } from './reply.ts';
 import type { StepKey } from './workflow.ts';
 
@@ -81,6 +82,12 @@ export interface ThreadSummary extends Omit<EmailSummary, 'id' | 'sent'> {
   /** Whether its newest email is ours: sent by the mailbox, or written from the address of a mailbox connected in the organisation. */
   lastIsOurs: boolean;
   /**
+   * Whether we began it: its mailbox sent its first email. It is then with whom that email went to, `firstTo`, and not with who wrote it.
+   * An email received from another mailbox of the organisation is ours, and not sent by this one: its thread is with who wrote it.
+   */
+  firstIsOurs: boolean;
+  firstTo: Address[];
+  /**
    * Whether what waits to be sent for the newest email it received, the one `replyMode` is of, is as the AI wrote it with a prompt:
    * its draft, when nobody changed the proposal it started from; with no draft, the proposal put forward for it.
    */
@@ -136,4 +143,6 @@ export interface EmailWithItsReply {
   /** The latest proposal, to resume where the member left off. */
   proposal: Proposal | null;
   reply: Reply | null;
+  /** The files that wait to be sent with the reply to it (decision 0073). */
+  filesToSend: FileToSend[];
 }

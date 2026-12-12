@@ -44,6 +44,7 @@
   "closeThread": "Fermer",
   "showMore": "Afficher {count} de plus",
   "columnEmpty": "Aucune conversation ici.",
+  "columnMenu": "Actions pour {step}",
   "lastWord": "Dernier mot",
   "lastWordTheirs": "quelqu’un d’autre",
   "lastWordOurs": "nous",

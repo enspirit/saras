@@ -3,11 +3,17 @@ import { BrandMark } from '../atoms/brand-mark.ts';
 import type { Brand } from '../brand.ts';
 import { h } from '../dom.ts';
 import type { Child } from '../dom.ts';
-import { NavItem } from '../molecules/nav-item.ts';
-import type { NavEntry } from '../molecules/nav-item.ts';
+import { Button } from '../atoms/button.ts';
+import { NavButton, NavItem } from '../molecules/nav-item.ts';
+import type { NavAction, NavEntry } from '../molecules/nav-item.ts';
 
 export interface AppShellOptions {
   brand: Brand;
+  /**
+   * What begins something new, above everything else: a new email. It leads to no screen of its own. A button above the menu; in the
+   * bar of a small screen, an entry among the others, of their height.
+   */
+  compose: NavAction;
   /** The process, the first entry, and the steps of the workflow under it, as its children: the main entries. `settings` is what sets the process up, beside its entry, for who may. */
   process: { entry: NavEntry; steps: NavEntry[]; settings?: Child };
   /** The member's boards, under their title: their entries (a Sortable, when they can be put in order), with the one that makes a new board. */
@@ -27,11 +33,17 @@ export interface AppShellOptions {
 const minorGroup = ({ title, items }: { title: string; items: Child }): HTMLDivElement =>
   h('div', { class: 'shell__group shell__group--minor' }, h('div', { class: 'shell__section' }, title), items);
 
-export function AppShell({ brand, process, boards, pages, more, user, logout }: AppShellOptions, content: Child): HTMLDivElement {
+/** What begins something new, as each screen shows it: the button of the menu, and the entry of the bar. */
+const composing = (compose: NavAction): Child => [
+  h('div', { class: 'shell__compose' }, Button(compose.label, { variant: 'primary', icon: compose.icon, block: true, onClick: compose.onClick })),
+  h('div', { class: 'shell__compose-entry' }, NavButton(compose)),
+];
+
+export function AppShell({ brand, compose, process, boards, pages, more, user, logout }: AppShellOptions, content: Child): HTMLDivElement {
   return h('div', { class: 'shell' },
     h('nav', { class: 'shell__nav' },
       h('div', { class: 'shell__brand' }, BrandMark(brand)),
-      h('div', { class: 'shell__group' }, h('div', { class: 'shell__process' }, NavItem(process.entry), process.settings), h('div', { class: 'shell__steps' }, process.steps.map(NavItem)), h('div', { class: 'shell__more' }, NavItem(more))),
+      h('div', { class: 'shell__group' }, composing(compose), h('div', { class: 'shell__process' }, NavItem(process.entry), process.settings), h('div', { class: 'shell__steps' }, process.steps.map(NavItem)), h('div', { class: 'shell__more' }, NavItem(more))),
       minorGroup(boards),
       minorGroup({ title: pages.title, items: pages.items.map(NavItem) }),
       h('div', { class: 'shell__foot' },

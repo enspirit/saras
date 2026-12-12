@@ -40,6 +40,7 @@ export const MESSAGES = {
 
   // Mailboxes
   'mailboxes.notFound': 'Mailbox not found.',
+  'mailboxes.noLongerYours': 'You may no longer use this mailbox.',
   'mailboxes.serversRequired': 'IMAP and SMTP servers and ports are required.',
   'mailboxes.passwordRequired': 'Password required.',
   'mailboxes.connectionFailed': 'Could not connect: {detail}',
@@ -100,6 +101,20 @@ export const MESSAGES = {
   'reply.left': 'Too late: this reply is being sent.',
   'reply.notDelivered': 'The mailbox did not send this reply.',
   'reply.mayHaveLeft': 'The server stopped while this reply was being sent: it may have left. Look at what the mailbox sent before sending it again.',
+  'files.nameRequired': 'A file needs a name.',
+  'files.empty': 'This file is empty, or could not be read.',
+  'files.tooMany': 'A message carries {count} files at most.',
+  'files.tooLarge': 'Too large: the files of a message are {megabytes} MB at most, all together.',
+  'files.notFound': 'No such file waits to be sent.',
+  'files.refusedAsTooLarge': 'The mailbox refused this message as too large. Remove a file, then send it again.',
+  'newEmail.empty': 'Nothing is written of this email yet.',
+  'newEmail.noSubject': 'A new email needs a subject.',
+  'newEmail.leaving': 'This email is leaving: take it back first, or wait until it left.',
+  'newEmail.notLeaving': 'This email is not leaving: it left already, or was taken back.',
+  'newEmail.left': 'Too late: this email is being sent.',
+  'newEmail.notFound': 'This email is no longer being written: it left, or was discarded.',
+  'newEmail.notDelivered': 'The mailbox did not send this email.',
+  'newEmail.mayHaveLeft': 'The server stopped while this email was being sent: it may have left. Look at what the mailbox sent before sending it again.',
 
   // LLM
   'llm.noKey': 'No OpenRouter key configured. Add one in Settings.',

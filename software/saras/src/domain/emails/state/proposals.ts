@@ -62,6 +62,10 @@ export async function dropWhatWaits(db: Sql, emailId: number): Promise<void> {
   await setAside(db, emailId);
 }
 
+/** What waits to be sent for an email, by its number: its draft, or its reply that is leaving. None when nothing waits. */
+export const whatWaits = async (db: Sql, emailId: number): Promise<number | undefined> =>
+  (await db.one<{ id: number }>(`SELECT id FROM replies WHERE email_id = $1 AND mode <> 'sent'`, [emailId]))?.id;
+
 /** Puts a proposal forward again: a draft that names it takes it up. */
 export const putForward = async (db: Sql, proposalId: number): Promise<void> => void (await db.run('UPDATE proposals SET set_aside_at = NULL WHERE id = $1 AND set_aside_at IS NOT NULL', [proposalId]));
 

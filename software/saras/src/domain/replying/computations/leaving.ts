@@ -7,35 +7,61 @@ import type { MessageCode } from '../../../tooling/messages.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
 
-/** What is known of the reply of an email that is leaving: who sent it, and whether the mailbox was asked already. */
+/** What is known of what is leaving, a reply or a new email: who sent it, and whether the mailbox was asked already. */
 export interface Leaving {
   sentBy: number | null;
   handed: boolean;
 }
 
+/** The words of the refusals, for a reply or for a new email: the decisions are the same. */
+export interface Said {
+  notLeaving: MessageCode;
+  notYours: MessageCode;
+  left: MessageCode;
+  mayHaveLeft: MessageCode;
+}
+export const OF_A_REPLY: Said = { notLeaving: 'reply.notLeaving', notYours: 'reply.notYours', left: 'reply.left', mayHaveLeft: 'reply.mayHaveLeft' };
+export const OF_A_NEW_EMAIL: Said = { notLeaving: 'newEmail.notLeaving', notYours: 'newEmail.notFound', left: 'newEmail.left', mayHaveLeft: 'newEmail.mayHaveLeft' };
+
 /**
- * Whether a member may decide of the reply that is leaving, to take it back (UndoSendReply) or to
- * have it leave now (SendReplyNow): each clause in the order it is checked.
+ * Whether a member may decide of what is leaving, to take it back (UndoSendReply, UndoSendNewEmail) or to have it leave now
+ * (SendReplyNow, SendNewEmailNow): each clause in the order it is checked.
  */
-export function mayDecideOf(leaving: Leaving | undefined, memberId: number): Verdict<true> {
-  // DomPre: a reply to the email is leaving.
-  if (!leaving) return refuse('conflict', 'reply.notLeaving');
+export function mayDecideOf(leaving: Leaving | undefined, memberId: number, said: Said = OF_A_REPLY): Verdict<true> {
+  // DomPre: it is leaving.
+  if (!leaving) return refuse('conflict', said.notLeaving);
   // ReqPre: the requester is who sent it.
-  if (leaving.sentBy !== memberId) return refuse('forbidden', 'reply.notYours');
+  if (leaving.sentBy !== memberId) return refuse('forbidden', said.notYours);
   // ReqPre: the mailbox is not being asked to send it: one that is being delivered has left.
-  return leaving.handed ? refuse('conflict', 'reply.left') : accept(true);
+  return leaving.handed ? refuse('conflict', said.left) : accept(true);
 }
 
-/** What is done with a reply whose time is up: handed to the mailbox, or a draft again, and then why it did not leave. */
+/**
+ * Why a message the mailbox refused did not leave, as its draft says it: that it weighs more than this mailbox takes, when the
+ * refusal says so (552 of a mail server, 413 of a host), since that is for the member to mend; else that the mailbox did not send it.
+ */
+export const whyNotDelivered = (usual: MessageCode, kind: Record<string, unknown>): MessageCode =>
+  Number(kind.responseCode) === 552 || Number(kind.status) === 413 ? 'files.refusedAsTooLarge' : usual;
+
+/** What is done with what is leaving when its time is up: handed to the mailbox, or a draft again, and then why it did not leave. */
 export type Fate = { hand: true } | { hand: false; notSent: MessageCode };
 
+/** What is known of it then: whether it was handed already, whether who sent it may still use the mailbox, and whether its thread stands where a reply is written. */
+export interface Due {
+  handed: boolean;
+  usable: boolean;
+  /** Of a reply: where the thread of the email stands. A new email has no thread yet. */
+  status?: EmailStatus;
+}
+
 /**
- * What becomes of a reply that is to leave. One marked as handed was given to the mailbox by a
- * server that stopped before recording it: it is never handed again. One whose thread was put
- * meanwhile where no reply is written does not leave either.
+ * What becomes of what is to leave. One marked as handed was given to the mailbox by a server that stopped before recording it:
+ * it is never handed again. One whose sender may no longer use the mailbox does not leave from it. Nor does a reply whose
+ * thread was put meanwhile where no reply is written.
  */
-export function fateOf({ handed, status }: { handed: boolean; status: EmailStatus }): Fate {
-  if (handed) return { hand: false, notSent: 'reply.mayHaveLeft' };
-  if (!replyableFrom(status)) return { hand: false, notSent: 'emails.notReplyable' };
+export function fateOf({ handed, usable, status }: Due, said: Said = OF_A_REPLY): Fate {
+  if (handed) return { hand: false, notSent: said.mayHaveLeft };
+  if (!usable) return { hand: false, notSent: 'mailboxes.noLongerYours' };
+  if (status && !replyableFrom(status)) return { hand: false, notSent: 'emails.notReplyable' };
   return { hand: true };
 }

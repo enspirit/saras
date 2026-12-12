@@ -13,8 +13,17 @@ export const containing = (text: string): string => '%' + text.replace(/[\\%_]/g
 /** Two sets of conditions as one: those of `more` follow, so their parameters must have been numbered after the first. */
 export const both = (one: Conditions, more: Conditions): Conditions => ({ sql: [...one.sql, ...more.sql], params: [...one.params, ...more.params] });
 
-/** What was received, not sent by the mailbox: a list of emails holds these; what the mailbox sent is read in its thread. */
-export const RECEIVED = 'NOT e.sent';
+/**
+ * Whether an email began a thread of ours: its mailbox sent it, and it answers none (decision 0072). It is what says that we began a
+ * thread, and nothing else does: not the order of the dates, which a copy to ourselves or an automatic answer may precede. Said once, here.
+ */
+export const beginsOurs = (email: string): string => `(${email}.sent AND ${email}.in_reply_to = '')`;
+
+/**
+ * What was received, not sent by the mailbox: a list of emails holds these; what the mailbox sent is read in its thread. But for the
+ * email that began a thread nobody answered yet (decision 0072): it is all there is of its thread, and a list holds it until an answer comes.
+ */
+export const RECEIVED = `(NOT e.sent OR (${beginsOurs('e')} AND NOT EXISTS (SELECT 1 FROM emails y WHERE y.thread_ref = e.thread_ref AND NOT y.sent)))`;
 
 /** The same conditions, of the emails received only. */
 export const received = (conditions: Conditions): Conditions => ({ sql: [RECEIVED, ...conditions.sql], params: conditions.params });

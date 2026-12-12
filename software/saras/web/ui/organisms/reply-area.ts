@@ -10,6 +10,8 @@ export interface ReplyAreaOptions {
   recipients: Child;
   /** The editor, and what follows it when the proposal was edited. */
   write: Child;
+  /** The files attached to it, which wait to be sent: nothing shows while there is none. */
+  files?: Child;
   /** The AI help. */
   help: Child;
   /** Send, what must be settled first, and how the draft stands. */
@@ -22,12 +24,13 @@ export interface ReplyAreaOptions {
  * The reply area: a page of the thread's sheet, under the row of the reply being written. It is as long as what is written,
  * and scrolls with the thread; its actions stay at the bottom of the place the thread is read in, so that Send never needs scrolling.
  */
-export function ReplyArea({ label, notice, recipients, write, help, actions, aside }: ReplyAreaOptions): HTMLElement {
+export function ReplyArea({ label, notice, recipients, write, files, help, actions, aside }: ReplyAreaOptions): HTMLElement {
   return h('section', { class: 'reply-area', 'aria-label': label },
     notice && h('div', { class: 'reply-area__notice' }, notice),
     h('div', { class: 'reply-area__recipients' }, recipients),
     h('div', { class: 'reply-area__write' }, write),
-    h('div', { class: 'reply-area__help' }, help),
+    files && h('div', { class: 'reply-area__files' }, files),
+    help && h('div', { class: 'reply-area__help' }, help),
     h('div', { class: 'reply-area__actions' }, actions, aside && h('div', { class: 'reply-area__aside' }, aside)),
   );
 }

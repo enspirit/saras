@@ -1,0 +1,50 @@
+name: UndoSendNewEmail
+agent: Member
+entry: POST /api/new-email/undo-send
+description: >-
+  A member takes back a new email they sent, by its number, before it left: it is their
+  draft again, as it was written. Nothing was sent, nothing reaches the mailbox
+  and no thread was begun. Only until it left: once the mailbox is asked, it is
+  too late.
+input: NewEmailNamed
+output: Done
+# A new email of the requester: leaving, it is a draft again.
+
+DomPre:
+  - (x) the new email named is leaving, and the requester sent it
+DomPost:
+  - (x) it is a draft again, what it says, to whom and where its thread begins as they were: >-
+      let now = withId(newEmails, input.id), was = withId(old.newEmails, input.id)
+      in now.mode == 'draft' && now.leavesAt == null
+         && now.subject == was.subject && now.html == was.html && now.to == was.to && now.step == was.step && now.files == was.files
+ReqPre:
+  - (x) the requester is signed in
+  - ( ) the mailbox is not being asked to send it, one that is being delivered having left
+ReqPost:
+  - (+) it is the same new email, and no other changes: >-
+      count(db.new_emails) == count(old.db.new_emails) && all(db.new_emails, n ~> n.id == input.id || withId(old.db.new_emails, n.id) == n)
+  - (x) nobody else is told of it
+  - (+) no email is kept for it, no thread begun, and every email is as it was
+  - ( ) when it was to leave is forgotten, and so is the Message-ID it would have left with
+
+examples:
+  - when: a member takes back the new email he just sent
+    given: test/new-email-leaving, as member
+    input: { id: 1901 }
+    then: 200
+    and:
+      - it was leaving, and is a draft: withId(old.newEmails, 1901).mode == 'leaving' && newEmail(1901).mode == 'draft'
+      - (+) it is the same: withId(db.new_emails, 1901).mode == 'draft'
+
+counterexamples:
+  - when: the new email of the member is a draft, which he did not send
+    for: the new email named is leaving, and the requester sent it
+    given: test/new-email-draft, as member
+    input: { id: 1901 }
+    then: 409 newEmail.notLeaving
+
+  - when: a colleague takes back the one a member sent, which is none of hers
+    for: the new email named is leaving, and the requester sent it
+    given: test/new-email-leaving, as admin
+    input: { id: 1901 }
+    then: 409 newEmail.notLeaving

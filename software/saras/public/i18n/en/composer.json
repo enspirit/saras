@@ -17,7 +17,7 @@
   "draftNotSaved": "Draft not saved: {reason}",
   "draftRetry": "Retry",
   "discardDraft": "Discard draft",
-  "discardDraftTitle": "Closes this reply: drops what is written here, and what the AI proposed for this email. Nothing was sent.",
+  "discardDraftTitle": "Closes this reply: drops what is written here, the files attached, and what the AI proposed for this email. Nothing was sent.",
   "discarding": "Discarding…",
   "draftDiscarded": "Draft discarded.",
   "draftUndo": "Undo",

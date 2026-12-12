@@ -292,7 +292,9 @@ How the screens are designed and built is in [the design document](4-design.md).
 - Formatting: bold, italic, underline, bulleted and numbered lists, links, clear formatting. The toolbar shows which formats are active.
 - What I write can be sent as it is.
 - Pasted content is sanitised to the same few elements.
-- Replies cannot carry attachments or images (known limitation).
+- **Attach**, beside **Send**, adds files to the reply, one or several: each shows under the text with its size, and a cross takes it away. They wait in saras with the reply, for whoever resumes it, and leave with it; discarding the draft drops them. A message carries 25 MB of files at most, all together, which the button says, and the files say how much of it they weigh; a mailbox that takes less refuses the message, which is then a draft again that says so ([decision 0073](decisions/0073-a-file-waits-in-saras-until-what-it-goes-with-left.md)).
+- With a file attached, the reply is a draft whatever is written of it. Send still asks for a text.
+- No image is set in the text: a picture is a file attached.
 
 ### US-31 — Just check typos
 **As** a member, **I want** the AI to correct spelling, grammar and punctuation and nothing else, **so that** my own words go out without mistakes.
@@ -355,6 +357,18 @@ How the screens are designed and built is in [the design document](4-design.md).
 - **Discard draft**, always offered, drops what waits for the email: the draft, and what the AI proposed for it. The reply area closes, and the card says who wrote last. Nothing asks me to confirm: for a few seconds, **Undo** takes it back as it was, and the reply is open again.
 - Once my reply is sent, what the AI proposed for the email is put forward no more: the reply area opens empty for what I write next.
 - A draft is the reply to one email. When a newer one arrives in the conversation, the draft stays with the email it was written for, under it, and **Reply** answers the newer one.
+
+### US-38 — Write an email that answers none
+**As** a member, **I want** to write to someone first, from saras, **so that** the conversation I begin is followed where the others are ([decision 0072](decisions/0072-a-member-writes-an-email-that-answers-none.md), [decision 0075](decisions/0075-a-new-email-is-written-on-the-board-one-looks-at.md)).
+
+- **New email**, a button at the top of the navigation and an entry of the menu at the top right of each column of a kanban, opens it where a conversation opens, over the board I am looking at, which stays: from which of my mailboxes when I have several, To, Cc, Bcc, a subject, and the editor of a reply.
+- It is kept as a draft as I write, mine alone, and waits until I send or discard it. I write several: each has a card among the conversations of the boards it will show on, in the column of its step on a kanban, which says whom it goes to and that we are drafting it, and opens it again ([decision 0079](decisions/0079-a-member-writes-several-new-emails-each-with-its-card.md)). *New email* always begins one.
+- Send asks nothing, and needs a subject, a text and someone to write to. The email waits a few seconds, with *Undo* and *Send now*, as a reply does (US-36).
+- Once it left, it begins a thread, with what the board I wrote it on says, so that it shows there: the step of the column I wrote it from, else the step the board keeps, else the first of the workflow; a value for each attribute the board filters on; the mailbox the board keeps. The path at the top right says the step and takes another, while I write and after; the values show under the title as I write, where I change or clear them as on any conversation.
+- The thread is open on that board from then on, and an answer joins it. Its card names whom I wrote to, *To Michel*, and not us. Replying in it before any answer writes to the people I wrote to.
+- If the mailbox refuses it, or if I may no longer use that mailbox when it leaves, it is a draft again, and says why: on its card, *Not sent*, and where I open it.
+- Files are attached to it as to a reply (US-30), and are mine alone until it left.
+- The AI checks its typos and improves its style when I ask, as for a reply (US-31). It does not write it: the prompts say how an email received is answered.
 
 ### US-39 — Look back at what was answered
 **As** a member, **I want** to reopen an answered email and see what was sent, to whom and when, **so that** I can check or recall my answer.
@@ -497,7 +511,7 @@ These are behaviours of the system rather than screens, but they are what the pr
 **As** a member, **I want** the AI to receive only what the action needs, **so that** exposure is minimal.
 
 - Checking typos and improving style send only my text. Applying a prompt sends the email, the prompt and my text.
-- The content of attachments is never stored nor sent to the AI: opening one reads it from my mailbox, for me. Mail nobody put in our camp never reaches the AI on its own.
+- The content of attachments is never sent to the AI. That of a file received is never stored: opening one reads it from my mailbox, for me. A file I attach to what I write is kept until that left or was discarded, and no longer ([decision 0073](decisions/0073-a-file-waits-in-saras-until-what-it-goes-with-left.md)). Mail nobody put in our camp never reaches the AI on its own.
 - No email is sent to the AI to be sorted, and none is sorted by a rule. Unless my organisation has proposals written at fetch (US-66), no email content leaves the server until I ask for a proposal.
 
 ### US-72 — Forget old email

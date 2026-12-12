@@ -104,6 +104,9 @@ ingress:
   enabled: false
   className: ''
   host: ''
+  # A member attaches files of 25 MB in all to what they write, in a request of 34 MB:
+  # tell the controller to let it through when it takes less, as ingress-nginx does
+  # (nginx.ingress.kubernetes.io/proxy-body-size: 40m).
   annotations: {}
   # The Secret holding the certificate of `host`. Empty: no TLS at this
   # ingress, and an address in http unless baseUrl says otherwise.
