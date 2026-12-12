@@ -2,7 +2,7 @@
 // address meets speaks, and what the threads a batch starts are given (rules/computations/). Tables of cases, no mock.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { domainPattern, kindOfPattern, namesSender } from '../../shared/rule.ts';
+import { domainPattern, kindOfPattern } from '../../shared/rule.ts';
 import { lineSpeaking, mayBePattern, mayGive, meets } from '../../src/domain/rules/computations/senders.ts';
 import type { Line } from '../../src/domain/rules/computations/senders.ts';
 import { startingBy } from '../../src/domain/rules/computations/started.ts';
@@ -82,13 +82,3 @@ test('the threads a batch starts are given what the senders say of the email tha
     { key: 'm:<b>', status: 'ignored', rule: 'senders' },
   ]);
 });
-
-const named: [string, string, boolean][] = [
-  ['ann@client.example', 'Ann@Client.Example ', true],
-  ['ann@client.example', 'bob@client.example', false],
-  ['@client.example', 'bob@client.example', true],
-  ['@client.example', 'bob@sub.client.example', false],
-  ['@client.example', 'nobody', false],
-  ['*@client.example', 'bob@client.example', false],
-];
-for (const [pattern, address, is] of named) test(`${pattern} ${is ? 'names' : 'does not name'} ${address.trim()}`, () => assert.equal(namesSender(pattern, address), is));

@@ -40,9 +40,3 @@ export const domainPattern = (address: string): string | undefined => {
   const at = address.lastIndexOf('@');
   return at > 0 && at < address.length - 1 ? address.slice(at).toLowerCase() : undefined;
 };
-
-/** Whether a sender is the one an address or a domain names: what the interface offers of a sender; a glob is the server's to read. */
-export const namesSender = (pattern: string, address: string): boolean => {
-  const sender = address.trim().toLowerCase();
-  return pattern === sender || (kindOfPattern(pattern) === 'domain' && domainPattern(sender) === pattern);
-};
