@@ -12,11 +12,12 @@ import type { Proposal } from './proposal.ts';
 export const improveStyle = operation({
   name: 'ImproveStyle',
   transactionPolicy: 'within_call',
-  call: async (world, actor: Actor, request: { emailId: unknown; html: unknown }): Promise<Proposal> => {
-    const email = await world.db.transaction((tx) => emailFor(tx, actor, request.emailId));
+  call: async (world, actor: Actor, request: { emailId?: unknown; html: unknown }): Promise<Proposal> => {
+    // Of a new email, which answers none, there is no email to find: what is written is all that is read, and nothing is kept of the answer.
+    const email = request.emailId === undefined ? null : await world.db.transaction((tx) => emailFor(tx, actor, request.emailId));
     const html = writtenSoFar(request.html);
     const settings = llmSettings(actor.organization, world);
     accepted(hasSomethingWritten(html));
-    return writeProposal(world, { emailId: email.id, action: 'style', promptId: null, messages: buildStyleMessages({ html }), ...settings });
+    return writeProposal(world, { emailId: email?.id ?? null, action: 'style', promptId: null, messages: buildStyleMessages({ html }), ...settings });
   },
 });

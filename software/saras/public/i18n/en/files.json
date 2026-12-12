@@ -1,0 +1,8 @@
+{
+  "attach": "Attach",
+  "remove": "Remove {name}",
+  "sentWith": "{count, plural, one {# file attached} other {# files attached}}",
+  "attachTitle": "Attach files, to send with it: {most} at most, all together.",
+  "total": "{size} of {most}",
+  "tooLarge": "Too large: these files are {chosen}, and {left} can still be attached, of the {most} a message carries."
+}

@@ -1,6 +1,7 @@
 import { NOT_A_CREDENTIAL } from '../atoms/input.ts';
 import { Chip } from '../atoms/chip.ts';
 import { h } from '../dom.ts';
+import type { Child } from '../dom.ts';
 
 export interface RecipientFieldOptions {
   /** 'To', 'Cc'. */
@@ -66,3 +67,9 @@ export function RecipientField({ label, values = [], removeLabel }: RecipientFie
   show(values);
   return { element, getValues: () => [...addresses], setValues: show, onChange: (listener) => void listeners.push(listener), focus: () => input.focus() };
 }
+
+/** A line of the head of a message that holds one thing under its label, as the recipients hold addresses: the mailbox it leaves from, its subject. */
+export const HeadLine = (label: string, control: Child): HTMLDivElement => h('div', { class: 'recipients' }, h('span', { class: 'recipients__label' }, label), control);
+
+/** The place a subject is typed in, on its line. */
+export const SubjectInput = (label: string, value = ''): HTMLInputElement => h('input', { ...NOT_A_CREDENTIAL, class: 'recipients__input', type: 'text', maxlength: 250, 'aria-label': label, value });

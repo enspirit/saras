@@ -1,6 +1,8 @@
 // A board shown as a kanban, when its definition says so: its threads as cards in the columns of the workflow, one per step. A
 // card is dragged to say where its thread stands, from any column to any other: the same move a
-// member makes on the path of the reading pane. A card opened shows its thread over the kanban, which a reply leaves open.
+// member makes on the path of the reading pane. A card opened shows its thread over the kanban, which a reply leaves open; a new
+// email is written there too, from the menu of a column, for a thread that begins in it (decision 0075).
+// The new emails the member is writing have a card each, in the column their thread begins in (new-emails-on-board.ts).
 // What its cards show, and whether a reply is written from it, are its definition's to say, as in a list.
 
 import type { Box, ThreadSummary } from '../../shared/email.ts';
@@ -16,15 +18,19 @@ import type { Open } from './board-addresses.ts';
 import { boardControls, fetchButton, lastFetchOf } from './board-parts.ts';
 import { openFrom, readBoardOnScreen } from './board-threads.ts';
 import type { BoardRead } from './board-threads.ts';
-import { attributesShownBy, boardOfStep, hrefOf, readingFrom } from './boards-on-screen.ts';
+import { attributesShownBy, boardOfStep, hrefOf, newEmailHref, readingFrom } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
 import { conditionsSaid } from './filter-said.ts';
+import { newEmailOn } from './new-email.ts';
+import { newEmailsOn } from './new-emails-on-board.ts';
+import type { NewEmailCard } from './new-emails-on-board.ts';
 import { processFilters } from './process-filters.ts';
 import { entryOfThread } from './thread-entry.ts';
 import { threadDetail } from './thread-reading.ts';
 import { showAt, threadComing } from './thread-shown.ts';
 import { shell } from './shell.ts';
 import { Button } from '../ui/atoms/button.ts';
+import { ActionsMenu } from '../ui/molecules/menu.ts';
 import { ThreadCard, cardLeaving } from '../ui/molecules/thread-card.ts';
 import { KanbanColumn, KanbanView, panelClosed } from '../ui/organisms/kanban.ts';
 import { run } from '../operation.ts';
@@ -44,6 +50,8 @@ interface OnScreen {
   dragged: { thread: ThreadSummary; from: Box } | null;
   /** The cards on screen, by their thread. */
   cards: Map<number, HTMLElement>;
+  /** The new emails the member writes that the board shows: each has a card at the top of the column its thread begins in. */
+  writing: NewEmailCard[];
   waiting: boolean;
 }
 
@@ -100,8 +108,9 @@ function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnSc
     const more = rest > 0 && Button(t('boards.showMore', { count: Math.min(rest, SHOWN_AT_FIRST) }), { variant: 'ghost', size: 'small', block: true, onClick: () => { const next = column(shown + SHOWN_AT_FIRST); built.replaceWith(next); built = next; } });
     return KanbanColumn({
       title: label, count, empty: t('boards.columnEmpty'), more,
-      cards: emails.slice(0, shown).map((e) => cardOf(e, box, screen)),
+      cards: [...screen.writing.filter(({ step }) => step === box).map(({ card }) => card), ...emails.slice(0, shown).map((e) => cardOf(e, box, screen))],
       drop: dropOn(box, screen),
+      action: ActionsMenu(t('boards.columnMenu', { step: label }), [{ label: t('nav.newEmail'), icon: 'pen-line', onPick: () => void (location.hash = newEmailHref(screen.board, box)) }]),
     });
   };
   let built = column(SHOWN_AT_FIRST);
@@ -109,12 +118,12 @@ function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnSc
 }
 
 /** A board as a kanban: its threads in the columns of the steps, with the board's controls. A move of the thread open that takes it off the board closes it. Another move, or a reply, leaves it open. */
-export async function showBoardKanban({ board, threads, counts, readAt }: BoardRead, { threadId, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
-  // While a thread is open, the board is not read again under it: its cards say what waits once the thread is closed.
-  const screen: OnScreen = { board, read: { board, threads, counts, readAt }, mailboxes, dragged: null, cards: new Map(), waiting: Boolean(threadId) };
+export async function showBoardKanban({ board, threads, counts, readAt }: BoardRead, { threadId, opened, composing }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
+  // While a thread is open or a new email is written, the board is not read again under it: its cards say what waits once the thread is closed.
+  const screen: OnScreen = { board, read: { board, threads, counts, readAt }, mailboxes, dragged: null, cards: new Map(), writing: await newEmailsOn(board, composing, true), waiting: Boolean(threadId) || composing !== null };
   let kanban: HTMLElement | undefined;
   const moved = (): void => void movedOn(screen, threadId ?? 0, kanban);
-  const open = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, '', threadId), { moved, replied: showPage, kept: () => {} }) : null;
+  const open = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, '', threadId), { moved, replied: showPage, kept: () => {} }) : await newEmailOn(board, composing, mailboxes);
   const columns = STEPS.map((step) => columnOf(step.key, boardOfStep(step).title, threads.filter((e) => e.status === step.key), screen, counts?.[step.key]));
   const lastFetch = lastFetchOf(mailboxes);
   kanban = KanbanView({

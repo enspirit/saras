@@ -37,7 +37,7 @@ const deciding = (decide: (emailId: number) => Promise<unknown>, email: EmailWit
 };
 
 /** The path of the workflow, in the reader's words. */
-const pathWords = () => ({ label: t('attributes.status'), menuLabel: t('workflow.everyStep'), groups: { back: t('workflow.goBack'), forward: t('workflow.moveForward'), other: t('workflow.otherSteps') } });
+export const pathWords = () => ({ label: t('attributes.status'), menuLabel: t('workflow.everyStep'), groups: { back: t('workflow.goBack'), forward: t('workflow.moveForward'), other: t('workflow.otherSteps') } });
 
 /**
  * Where the thread of the email stands, and the way to every other step: the path of the workflow, a member's to walk and nobody else's

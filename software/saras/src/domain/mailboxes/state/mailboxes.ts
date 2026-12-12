@@ -30,6 +30,10 @@ export async function mailboxFor(db: Sql, { member, organization }: Actor, id: u
   return mailbox;
 }
 
+/** Whether this member may still use the mailbox: theirs or shared, in an organisation they are a member of. Nobody may, once they are a member no more. */
+export const stillUsable = async (db: Sql, mailboxId: number, memberId: number | null): Promise<boolean> =>
+  Boolean(await db.one(`SELECT 1 AS yes FROM accounts a JOIN memberships m ON m.org_id = a.org_id AND m.user_id = $2 WHERE a.id = $1 AND (a.user_id = $2 OR a.shared)`, [mailboxId, memberId]));
+
 /** The mailbox connected at this address, if any, in whatever organisation and of whatever kind: an address is connected once on the installation. */
 export const mailboxAt = (db: Sql, address: string): Promise<AccountRow | undefined> => db.one<AccountRow>('SELECT * FROM accounts WHERE email = $1', [address]);
 

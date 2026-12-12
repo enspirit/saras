@@ -1,0 +1,54 @@
+name: ReadNewEmail
+agent: Member
+entry: GET /api/new-emails/:id
+description: >-
+  Tells a member a new email they are writing, by its number, as they left it:
+  a draft, or leaving, with when it leaves; of a draft that was sent and did
+  not leave, why; and the files that wait to be sent with it. Once it left,
+  the email it is and the thread it began are told in its place. It is theirs
+  alone: of one that is none of theirs, nothing is told.
+input: NewEmailNamed
+output: NewEmailTold
+
+ReqPre:
+  - (x) the requester is signed in
+ReqPost:
+  - (x) what is told is the new email of this number among those of the requester, none when it is none of theirs: >-
+      if any(old.newEmails, n ~> n.id == input.id) then output.newEmail.subject == withId(old.newEmails, input.id).subject else output.newEmail == null
+  - (x) with the files that wait to be sent with it, and never their content: >-
+      if any(old.newEmails, n ~> n.id == input.id) then output.files == withId(old.newEmails, input.id).files else output.files == []
+  - ( ) once it left, the email it is and the thread it began, to who wrote it and to nobody else
+  - ( ) nobody is told the new email of another, nor its files
+
+examples:
+  - when: a member asks for the new email he is writing
+    given: test/new-email-draft, as member
+    input: { id: 1901 }
+    then: 200
+    and:
+      - it is his draft: output.newEmail.mode == 'draft' && output.newEmail.subject == 'Visit of the workshop'
+      - to whom, and from which mailbox: output.newEmail.to == ['lea@fournil.example'] && output.newEmail.mailboxId == 1001
+      - it did not leave: output.left == null
+
+  - when: a member asks for the new email a file waits with
+    given: test/files-to-send, as member
+    input: { id: 1901 }
+    then: 200
+    and:
+      - the file is told by its name, its type and its size: >-
+          count(output.files) == 1 && first(output.files).id == 1001 && first(output.files).name == 'map.txt'
+          && first(output.files).type == 'text/plain' && first(output.files).size == 5
+
+  - when: a colleague asks for it, and is told none
+    given: test/new-email-draft, as admin
+    input: { id: 1901 }
+    then: 200
+    and:
+      - it is none of hers, nor its files: output.newEmail == null && output.files == [] && output.left == null
+
+  - when: a member asks while what he sent is leaving
+    given: test/new-email-leaving, as member
+    input: { id: 1901 }
+    then: 200
+    and:
+      - it is leaving, and says when: output.newEmail.mode == 'leaving' && output.newEmail.leavesAt != null

@@ -35,6 +35,8 @@ export interface ReplyInProgress {
   notedEdited: boolean | null;
   /** Told each time the reply changed, whoever changed it: the member, the AI, or what puts a text back. */
   changed: () => void;
+  /** How many files wait to be sent with it: with one, a reply emptied of its text is a draft still. */
+  files: () => number;
 }
 
 /** What a reply holds besides to whom: its text, and what the AI last did to it. */
@@ -51,9 +53,9 @@ export function putBack(reply: ReplyInProgress, held: Held = { html: '', proposa
 
 const norm = (s: string): string => s.replace(/\s+/g, ' ').trim();
 
-/** The one editor of the reply area, with the wording of its toolbar. */
-const replyEditor = (): RichEditorHandle => RichEditor({
-  placeholder: t('composer.placeholder'),
+/** The one editor of the reply area, with the wording of its toolbar; a new email is written in the same, under its own first words. */
+export const replyEditor = (placeholder = t('composer.placeholder')): RichEditorHandle => RichEditor({
+  placeholder,
   highlight: TO_COMPLETE,
   labels: {
     bold: t('editor.bold'),
@@ -91,6 +93,7 @@ export function startReply(email: EmailWithItsReply): ReplyInProgress {
     before: null,
     notedEdited: null,
     changed: () => {},
+    files: () => 0,
   };
   reply.editor.onChange(() => syncReply(reply));
   for (const field of [reply.to, reply.cc, reply.bcc]) field.onChange(() => reply.changed());
@@ -123,19 +126,23 @@ export function syncReply(reply: ReplyInProgress): void {
   reply.changed();
 }
 
+/** What was done, and by which model: said under a reply, and once a new email was changed. */
+export const doneBy = (proposal: Proposal): string => {
+  const by = proposal.provider ? t('composer.generatedVia', { model: proposal.model, provider: proposal.provider }) : t('composer.generatedBy', { model: proposal.model });
+  return `${{ typos: t('composer.done.typos'), style: t('composer.done.style'), prompt: t('composer.done.prompt') }[proposal.action]} ${by}`;
+};
+
 /** Shows a proposal in the editor and remembers it. `replaced` is what it took the place of. */
 export function showProposal(reply: ReplyInProgress, proposal: Proposal, replaced: string | null): void {
   reply.before = replaced;
   reply.editor.setHtml(proposal.html);
-  const by = proposal.provider ? t('composer.generatedVia', { model: proposal.model, provider: proposal.provider }) : t('composer.generatedBy', { model: proposal.model });
-  const what = { typos: t('composer.done.typos'), style: t('composer.done.style'), prompt: t('composer.done.prompt') }[proposal.action];
-  reply.proposal = { id: proposal.id, action: proposal.action, text: reply.editor.getText(), said: `${what} ${by}` };
+  reply.proposal = { id: proposal.id, action: proposal.action, text: reply.editor.getText(), said: doneBy(proposal) };
   reply.notedEdited = null;
   syncReply(reply);
 }
 
 /** The draft kept for an email: a reply saved and not sent, whose text is still kept. */
-export const draftOf = (email: EmailWithItsReply): Reply | null => (email.reply?.mode === 'draft' && email.reply.finalHtml ? email.reply : null);
+export const draftOf = (email: EmailWithItsReply): Reply | null => (email.reply?.mode === 'draft' && (email.reply.finalHtml || email.filesToSend.length) ? email.reply : null);
 
 /** Opens the reply on its draft, as it was left: its text, to whom, and the proposal it started from. */
 export function resumeDraft(reply: ReplyInProgress, draft: Reply): void {

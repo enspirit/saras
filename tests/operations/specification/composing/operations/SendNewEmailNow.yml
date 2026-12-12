@@ -1,0 +1,61 @@
+name: SendNewEmailNow
+agent: Member
+entry: POST /api/new-email/send-now
+description: >-
+  A member has a new email they sent, named by its number, leave at once, without waiting for its
+  time: the mailbox sends it within the call, as DeliverNewEmail has it do when
+  the time is up, and it begins its thread. What the mailbox refuses is told to
+  them, and the email is their draft again.
+input: NewEmailNamed
+output: NewEmailLeft
+# A new email of the requester, which is one no more; an email, the first of a thread it begins.
+
+DomPre:
+  - (x) the new email named is leaving, and the requester sent it
+DomPost:
+  - (x) it is no more among the new emails of the requester: "!any(newEmails, n ~> n.id == input.id)"
+ReqPre:
+  - (x) the requester is signed in
+  - ( ) the mailbox is not being asked to send it already
+ReqPost:
+  - ( ) the files that waited for it leave with it, the email kept says the name, type and size of each, and nothing is kept of their content
+  - (x) the email told is one the requester sees, first of a thread that stands where it was written for: >-
+      output.ok && stands(output.emailId, withId(old.newEmails, input.id).step)
+  - (x) its thread has the values the new email was written with: email(output.emailId).attributes == withId(old.newEmails, input.id).attributes
+  - (+) it is kept as one email more, sent from the mailbox, alone in its thread: >-
+      let made = withId(db.emails, output.emailId)
+      in count(db.emails) == count(old.db.emails) + 1 && made.sent && count(filter(db.emails, e ~> e.thread_ref == made.thread_ref)) == 1
+  - (+) it is among the new emails no more, and the others are as they were: db.new_emails == without(old.db.new_emails, input.id)
+  - ( ) who wrote it is kept with the email it began, as who sent a reply is, and nothing of what it said
+  - (x) every other email stands where it stood: all(old.emailsTold, e ~> email(e.id).status == e.status)
+  - ( ) it left from the mailbox, to the recipients given, those in blind copy too, with the Message-ID made when it was sent
+  - ( ) when the mailbox refuses it, nothing is sent, no thread is begun, and it is a draft again, which tells why
+  - (x) another organisation sees nothing of it: seenBy.outsider.emailsTold == old.seenBy.outsider.emailsTold
+
+examples:
+  - when: a member has the new email he sent leave now
+    given: test/new-email-leaving, as member
+    input: { id: 1901 }
+    then: 200
+    and:
+      - it was leaving, and he writes none any more: withId(old.newEmails, 1901).mode == 'leaving' && newEmails == []
+      - it is the first email the case makes, to sort: output.emailId == 5001 && output.threadId == 5001 && stands(5001, 'sort')
+      - a thread more is to sort, as a colleague sees too: >-
+          threadBoxes.sort == old.threadBoxes.sort + 1 && seenBy.admin.stands(5001, 'sort')
+      - (+) it is kept as sent, from the mailbox, with its subject: >-
+          let made = withId(db.emails, 5001) in made.sent && made.thread_ref == 5001
+      - its thread is about sales, as he wrote it on a board that keeps those: fetch(email(5001).attributes, '1002').value == '2'
+      - (+) the file that waited left with it, and nothing is kept of its content: count(withId(old.newEmails, 1901).files) == 1 && count(db.files_to_send) == count(old.db.files_to_send) - 1
+
+counterexamples:
+  - when: the new email of the member is a draft, which he did not send
+    for: the new email named is leaving, and the requester sent it
+    given: test/new-email-draft, as member
+    input: { id: 1901 }
+    then: 409 newEmail.notLeaving
+
+  - when: a colleague hurries the one a member sent, which is none of hers
+    for: the new email named is leaving, and the requester sent it
+    given: test/new-email-leaving, as admin
+    input: { id: 1901 }
+    then: 409 newEmail.notLeaving

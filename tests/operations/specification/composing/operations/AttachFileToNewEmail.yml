@@ -1,0 +1,86 @@
+name: AttachFileToNewEmail
+agent: Member
+entry: POST /api/new-email/attach-file
+description: >-
+  A member attaches a file to a new email they write, named by its number: it
+  waits in saras, whole and theirs alone, until that email left or was
+  discarded, and nothing is kept of its content after that. A file may wait
+  before anything else is written: with no number, a new email is begun to hold
+  it, and its number is told. The file is given in base64. Nothing reaches the mailbox.
+input: FileGiven
+output: FileAttachedToNewEmail
+# The files that wait for a new email of the requester: one more.
+
+DomPost:
+  - (x) the requester is told the file among those of their new email: any(withId(newEmails, output.id).files, f ~> f.id == output.file.id && f.name == output.file.name)
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the new email named is one the requester writes
+  - (x) it is not leaving
+  - ( ) the requester may use a mailbox, when nothing is written yet
+  - ( ) the file has a name
+  - ( ) its content is base64, and holds something
+  - ( ) no more than twenty files wait, and with it they are no more than 25 MB, which is what a message carries
+ReqPost:
+  - (x) the requester is told its name, its type and its size, and never its content: >-
+      output.file.name == input.name && output.file.size > 0
+  - (x) one file more waits for it, and the other new emails of the requester are as they were: >-
+      count(flat(map(newEmails, n ~> n.files))) == count(flat(map(old.newEmails, n ~> n.files))) + 1
+      && without(newEmails, output.id) == without(old.newEmails, output.id)
+  - (+) it is kept for the requester, and those that waited are as they were: >-
+      count(db.files_to_send) == count(old.db.files_to_send) + 1 && among(old.db.files_to_send, db.files_to_send)
+      && any(db.files_to_send, f ~> f.id == output.file.id)
+  - (x) nobody else is told of it
+  - ( ) the draft named holds it; when none is named, a draft is begun for it, with nothing written, where the requester says they write it - the mailbox, the step and the values of the board they look at - and in the first step, from the first mailbox the requester may use, when they say none
+  - ( ) nothing is sent, and nothing reaches the mailbox
+
+examples:
+  - when: a member attaches a file to the new email he is writing
+    given: test/new-email-draft, as member
+    input: { id: 1901, name: "map.txt", type: "text/plain", content: "SGVsbG8=" }
+    then: 201
+    and:
+      - he is told the file, five bytes of text: output.file.name == 'map.txt' && output.file.type == 'text/plain' && output.file.size == 5
+      - (+) it is the first thing the case makes, and his: withId(db.files_to_send, 5001).reply_id == 1901
+      - his draft says what it said: output.id == 1901 && newEmail(1901).subject == withId(old.newEmails, 1901).subject && count(newEmail(1901).files) == 1
+
+  - when: a member attaches a file before anything is written
+    given: test/base, as member
+    input: { name: "map.bin", content: "AAEC" }
+    then: 201
+    and:
+      - a draft is begun to hold it, with nothing written, and a file waits: newEmail(output.id).mode == 'draft' && newEmail(output.id).subject == '' && count(newEmail(output.id).files) == 1
+
+  - when: a member attaches a file before anything is written, on a board of our camp
+    given: test/base, as member
+    input: { name: "map.bin", content: "AAEC", mailboxId: 1001, step: todo, attributes: { "1002": { value: "2" } } }
+    then: 201
+    and:
+      - the draft begun is written where he looks - from that mailbox, in our camp, with the value of the board: >-
+          newEmail(output.id).mailboxId == 1001 && newEmail(output.id).step == 'todo' && fetch(newEmail(output.id).attributes, '1002').value == '2'
+      - nothing is written of it, and the file waits: newEmail(output.id).subject == '' && count(newEmail(output.id).files) == 1
+
+counterexamples:
+  - when: the new email named is a colleague's
+    for: the new email named is one the requester writes
+    given: test/new-email-draft, as admin
+    input: { id: 1901, name: "map.txt", content: "SGVsbG8=" }
+    then: 404 newEmail.notFound
+
+  - when: the new email of the member was sent, and is leaving
+    for: it is not leaving
+    given: test/new-email-leaving, as member
+    input: { id: 1901, name: "map.txt", content: "SGVsbG8=" }
+    then: 409 newEmail.leaving
+
+  - when: the file has no name
+    for: the file has a name
+    given: test/base, as member
+    input: { content: "SGVsbG8=" }
+    then: 400 files.nameRequired
+
+  - when: the file is empty
+    for: its content is base64, and holds something
+    given: test/base, as member
+    input: { name: "map.txt" }
+    then: 400 files.empty

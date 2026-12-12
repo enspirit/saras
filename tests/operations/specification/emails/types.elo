@@ -33,7 +33,11 @@ EmailsAsked = { box :? String, search :? String }
 # The emails of a box, and how many each box holds.
 EmailsOfBox = { emails: [EmailSummary], counts: BoxCounts }
 
-# A thread as a line of a box: its title, who began it and when, the text of its newest email,
+# Who wrote an email, or received it: a name and an address.
+Correspondent = { name: String, address: String }
+
+# A thread as a line of a box: its title, who began it and when, whether its mailbox sent that email and whom
+# it then went to, the text of its newest email,
 # who wrote that one, when, and whether it is ours, the date somebody else last wrote in it, its
 # number as a thread, the number of the newest email received in it, whose attributes it tells
 # and for which it says whether the AI wrote a proposal, and how many emails it holds.
@@ -46,6 +50,8 @@ ThreadSummary = {
   lastFromAddr: String,
   lastDate: String,
   lastIsOurs: Bool,
+  firstIsOurs: Bool,
+  firstTo: [Correspondent],
   proposed: Bool,
   fromName: String,
   fromAddr: String,
@@ -68,9 +74,6 @@ EmailsOfThread = [EmailSummary]
 # An email, named by its number.
 EmailNamed = { id: Int }
 
-# Who wrote an email, or received it: a name and an address.
-Correspondent = { name: String, address: String }
-
 # A file attached to an email: its name, its type and its size.
 AttachedFile = { name: String, type: String, size: Int }
 
@@ -80,6 +83,13 @@ Recipients = { to: [String], cc: [String] }
 # The kinds of help the AI gives: checking typos, improving the style, writing
 # with a prompt.
 Assistance = String(a | a == 'typos' || a == 'style' || a == 'prompt')
+
+# A file a member attached to what they write, a reply or a new email, as who writes is told it
+# while it waits to be sent: its name, its media type, its size in bytes, and never its content.
+FileToSend = { id: Int, name: String, type: String, size: Int }
+
+# What attaching a file tells back: the file, as it waits.
+FileAttached = { ok: Bool, file: FileToSend }
 
 # A proposal: what one kind of help wrote. Who served the model is told when it
 # was just written.
@@ -139,7 +149,8 @@ EmailWithItsReply = {
   recipients: Recipients,
   recipientsAll: Recipients,
   proposal: Proposal|Null,
-  reply: Reply|Null
+  reply: Reply|Null,
+  filesToSend: [FileToSend]
 }
 
 # An email as it was written: a document, told as a text.

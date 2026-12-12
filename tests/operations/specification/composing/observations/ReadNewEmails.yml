@@ -1,0 +1,42 @@
+name: ReadNewEmails
+agent: Member
+entry: GET /api/new-emails
+description: >-
+  Tells a member the new emails they are writing, in the order they were
+  begun: each a draft, or leaving, with the files that wait to be sent with
+  it. It is what a board shows of them beside its threads, in the step each
+  will begin in. They are theirs alone: a colleague is told none of them, and
+  one that left is told no more, being an email of its thread.
+output: NewEmailsTold
+
+ReqPre:
+  - (x) the requester is signed in
+ReqPost:
+  - (x) what is told is the new emails of the requester: output.newEmails == old.newEmails
+  - ( ) nobody is told the new email of another, nor its files, nor ever the content of a file
+
+examples:
+  - when: a member asks for the new emails he is writing
+    given: test/new-email-draft, as member
+    then: 200
+    and:
+      - he writes one, a draft: count(output.newEmails) == 1 && first(output.newEmails).id == 1901 && first(output.newEmails).mode == 'draft'
+      - which will begin to sort, and no file waits with it: first(output.newEmails).step == 'sort' && first(output.newEmails).files == []
+
+  - when: a member asks while a file waits with the one he writes
+    given: test/files-to-send, as member
+    then: 200
+    and:
+      - the file is told by its name and its size: first(first(output.newEmails).files).name == 'map.txt' && first(first(output.newEmails).files).size == 5
+
+  - when: a colleague asks, and is told none
+    given: test/new-email-draft, as admin
+    then: 200
+    and:
+      - she writes none: output.newEmails == []
+
+  - when: a member asks while what he sent is leaving
+    given: test/new-email-leaving, as member
+    then: 200
+    and:
+      - it is leaving, and says when: first(output.newEmails).mode == 'leaving' && first(output.newEmails).leavesAt != null

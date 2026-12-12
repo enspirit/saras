@@ -35,12 +35,18 @@ const [SOON_MS, AGAIN_MS, AT_MOST] = [1200, 2000, 20];
 /** How many times the thread was read again for a reply, by the email and the moment it leaves. */
 const readings = new Map<string, number>();
 
-/** Reads the thread again a moment later, if the row is still shown: a reply past its time has left, or is about to. */
-function readAgain(key: string, shown: () => boolean, left: () => void): void {
+/** Reads the thread again a moment later, if the row is still shown: a reply past its time has left, or is about to; and so has a new email. */
+export function readAgain(key: string, shown: () => boolean, left: () => void): void {
   const reading = (readings.get(key) ?? 0) + 1;
   readings.set(key, reading);
   if (reading <= AT_MOST) setTimeout(() => shown() && left(), reading === 1 ? SOON_MS : AGAIN_MS);
 }
+
+/** Undo and Send now, as the row of what is leaving offers them to who sent it: a reply, or a new email. */
+export const decisionButtons = (undo: () => Promise<unknown>, now: () => Promise<unknown>): Child => [
+  ActionButton(t('reading.undoSend'), t('reading.undoingSend'), undo, { size: 'small', icon: 'undo' }),
+  ActionButton(t('reading.sendNow'), t('composer.sending'), now, { variant: 'ghost', size: 'small', icon: 'send' }),
+];
 
 /** Undo and Send now, for who sent it. Whatever the server answers to the second, and when it refuses the first, the thread is read again: the reply left, or is a draft that says why not. */
 function decisionsOf(email: EmailWithItsReply, { undone, left }: Leaves): Child {
@@ -48,10 +54,7 @@ function decisionsOf(email: EmailWithItsReply, { undone, left }: Leaves): Child 
     await run(undoSendReply, email.id).catch((e: unknown) => (left(), Promise.reject(e)));
     undone(email);
   };
-  return [
-    ActionButton(t('reading.undoSend'), t('reading.undoingSend'), undo, { size: 'small', icon: 'undo' }),
-    ActionButton(t('reading.sendNow'), t('composer.sending'), () => run(sendReplyNow, email.id).finally(left), { variant: 'ghost', size: 'small', icon: 'send' }),
-  ];
+  return decisionButtons(undo, () => run(sendReplyNow, email.id).finally(left));
 }
 
 /** How the replies the reader sent that are leaving are made to leave at once, each from its row, by the email it answers. */

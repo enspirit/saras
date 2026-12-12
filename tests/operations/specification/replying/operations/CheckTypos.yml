@@ -26,6 +26,7 @@ ReqPre:
 ReqPost:
   - ( ) the email received is not sent to the LLM, only the member's text is
   - ( ) only what a reply may contain is kept of the answer
+  - ( ) asked of a new email, which answers none, at POST /api/new-email/assist, it reads what is written and nothing else, names no email, and nothing is kept of the answer
 
 counterexamples:
   - when: somebody of another organisation asks, of an email of this one

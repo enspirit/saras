@@ -1,0 +1,5 @@
+/* ---- AttachedFiles: the files that wait to be sent with what is written, a chip each ---- */
+.attached-files { display: flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-2) var(--space-3); }
+.attached-files[hidden] { display: none; }
+/* How much they weigh together, of what a message carries: after the last file, on its line. */
+.attached-files__total { align-self: center; margin-inline-start: var(--space-1); }

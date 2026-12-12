@@ -1,4 +1,4 @@
-// The attributes of an email being read: the value each has, and a way to set it by hand.
+// The attributes of an email being read, or of a new email being written (decision 0075): the value each has, and a way to set it by hand.
 
 import { STATUS, VALUE_COLORS } from '../../shared/attribute.ts';
 import type { Attribute, ValueColor, ValueOfEmail } from '../../shared/attribute.ts';
@@ -14,17 +14,26 @@ import { AttributeBar } from '../ui/molecules/attribute-bar.ts';
 import type { AttributeEntry } from '../ui/molecules/attribute-bar.ts';
 import { run } from '../operation.ts';
 
-/** The value an email has for an attribute, if any. */
-const valueOf = (email: EmailWithItsReply, attribute: Attribute): ValueOfEmail | undefined => email.attributes[attribute.key];
+/** What has values a member gives by hand: an email being read, whose thread they are; a new email being written, whose thread will begin with them. */
+export interface Valued {
+  attributes: Record<string, ValueOfEmail>;
+  /** Gives it a value for an attribute, none when blank: what is asked of the server, when something is. */
+  give: (attribute: Attribute, value: string) => Promise<unknown>;
+  /** What follows once it has it. */
+  after: (attribute: Attribute) => void;
+}
 
-/** SetEmailAttribute: the email on screen is brought up to date. */
-async function setByHand(email: EmailWithItsReply, attribute: Attribute, value: string, shown: () => void): Promise<void> {
+/** The value it has for an attribute, if any. */
+const valueOf = (email: Valued, attribute: Attribute): ValueOfEmail | undefined => email.attributes[attribute.key];
+
+/** A value given by hand: what is on screen is brought up to date. */
+async function setByHand(email: Valued, attribute: Attribute, value: string, shown: () => void): Promise<void> {
   try {
-    await run(setEmailAttribute, email.id, attribute.key, value || null);
+    await email.give(attribute, value);
     if (value) email.attributes[attribute.key] = { value };
     else delete email.attributes[attribute.key];
     shown();
-    toast(t('attributes.valueSet', { name: attributeName(attribute) }));
+    email.after(attribute);
   } catch (e) {
     toast(messageOf(e), true);
   }
@@ -34,7 +43,7 @@ async function setByHand(email: EmailWithItsReply, attribute: Attribute, value: 
 const nextColor = ({ values }: Attribute): ValueColor => VALUE_COLORS.find((c) => c !== 'grey' && !values.some((v) => v.color === c)) ?? 'grey';
 
 /** EditAttribute, then SetEmailAttribute: a value typed in the menu joins the end of the attribute's values, and this email has it. One it has already is just chosen. */
-async function addValue(email: EmailWithItsReply, attribute: Attribute, label: string, shown: () => void): Promise<void> {
+async function addValue(email: Valued, attribute: Attribute, label: string, shown: () => void): Promise<void> {
   const known = attribute.values.find((v) => v.label.toLowerCase() === label.toLowerCase());
   if (known) return setByHand(email, attribute, known.key, shown);
   try {
@@ -53,7 +62,7 @@ async function addValue(email: EmailWithItsReply, attribute: Attribute, label: s
 const canAddTo = (attribute: Attribute): boolean => isAdmin() && attribute.kind === 'choice' && !attribute.system;
 
 /** One attribute: its value, and its values to choose from. Clearing it is a cross in the menu, which then opens again. */
-function entryOf(email: EmailWithItsReply, attribute: Attribute, shown: (open?: string) => void, open?: string): AttributeEntry {
+function entryOf(email: Valued, attribute: Attribute, shown: (open?: string) => void, open?: string): AttributeEntry {
   const has = valueOf(email, attribute);
   const name = attributeName(attribute);
   return {
@@ -75,7 +84,7 @@ function entryOf(email: EmailWithItsReply, attribute: Attribute, shown: (open?: 
  * back, and from whichever drawing its menu was, it is the bar on screen that is replaced: a
  * value chosen while a clearing was under way is not shown on a bar that is gone.
  */
-export function attributesOfEmail(email: EmailWithItsReply, attributes: Attribute[]): Child {
+export function attributesOf(email: Valued, attributes: Attribute[]): Child {
   const others = attributes.filter((a) => a.key !== STATUS);
   if (!others.length) return null;
   const draw = (open?: string): HTMLElement => AttributeBar(others.map((attribute) => entryOf(email, attribute, shown, open)), t('attributes.ofConversation'));
@@ -87,3 +96,10 @@ export function attributesOfEmail(email: EmailWithItsReply, attributes: Attribut
   let bar = draw();
   return bar;
 }
+
+/** The attributes of an email being read. SetEmailAttribute: each value given is its thread's at once, and said. */
+export const attributesOfEmail = (email: EmailWithItsReply, attributes: Attribute[]): Child => attributesOf({
+  attributes: email.attributes,
+  give: (attribute, value) => run(setEmailAttribute, email.id, attribute.key, value || null),
+  after: (attribute) => toast(t('attributes.valueSet', { name: attributeName(attribute) })),
+}, attributes);

@@ -25,6 +25,11 @@
     The replies of members, by email: sent from the mailbox, kept as a
     draft, or leaving, sent by a member and not handed to the mailbox yet;
     one at most by email that is not sent; and whether the proposal was edited.
+    A new email a member is writing is kept there too, as one that answers
+    no email: `new_emails` are those, until they left. Only such a row says
+    its organisation and its mailbox (`org_id`, `account_id`), its subject and
+    the step its thread begins in: a reply has them from the email it answers,
+    and says none.
   item: reply(id)
   db:
     table: replies
@@ -42,3 +47,39 @@
     # A view: where an email stands and its values for the attributes are its thread's, kept on `threads` (decisions 0041, 0044).
     table: emails_standing
     attributes: [status, sent, {attributes_json: attributes}, {thread_ref: thread}]
+
+# Held by emails.
+- name: newEmails
+  description: >-
+    The new emails who looks is writing, which answer none: each a draft, or
+    leaving, with the files that wait to be sent with it, by the name, type and
+    size of each. They are theirs alone: nobody else is told of them. One that
+    left is no more among them: it is an email of the thread it began.
+  item: newEmail(id)
+  web: GET /api/new-emails -> NewEmailsTold.newEmails
+
+# What the database alone shows: `db.new_emails`, the rows of `replies` that answer no email and did not leave, through the view of that name (decision 0078).
+# Held by emails.
+- name: new_emails
+  description: >-
+    The new emails being written, as many as a member writes, as they are
+    kept: from which mailbox, in which step its thread begins and with which
+    values, a draft or leaving. One that left is not among them: its row says
+    the email it began and who wrote it, and keeps nothing of what it said.
+  item: new_email(id)
+  db:
+    table: new_emails
+    attributes: [user_id, account_id, subject, status, mode, bcc_json, not_sent, {attributes_json: attributes}]
+
+# What the database alone shows: `db.files_to_send`.
+# Held by emails.
+- name: files_to_send
+  description: >-
+    The files members attached to what they write, which wait to be sent with
+    it: each is held by the draft it goes with, of a reply or of a new email,
+    and goes when that draft does. Nothing is kept here of a file whose reply or
+    new email left, or was discarded.
+  item: file_to_send(id)
+  db:
+    table: files_to_send
+    attributes: [reply_id, name, type, size]

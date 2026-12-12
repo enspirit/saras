@@ -1,6 +1,7 @@
 // A mailbox: how it is kept, the credentials that reach it, and what every kind of mailbox knows how to do.
 import type { MailFolder, MailboxKind as AccountKind } from '../../../shared/mailbox.ts';
 import type { Email, IncomingEmail, ThreadHeaders } from './email.ts';
+import type { OutgoingNewEmail } from './new-email.ts';
 import type { OutgoingReply } from './reply.ts';
 
 /** How a mailbox is reached; a folder of one that can be watched, identified as the provider does (IMAP path, Gmail label id, Graph folder id). */
@@ -122,6 +123,8 @@ export interface Reader {
 export interface SentAs {
   messageId: string;
   providerId?: string;
+  /** The thread its host put it in, when the host has threads of its own: the answers to it arrive in that one. */
+  threadId?: string;
 }
 
 /** A file attached to an email, as the mailbox hands it over when asked: read, sent to who asked, and not kept. */
@@ -141,6 +144,8 @@ export interface MailProvider {
   reading<T>(fn: (reader: Reader) => Promise<T>): Promise<T>;
   /** Sends the reply, and tells what the sent message carries: the mailbox gives it back with the same, in the folder it keeps what it sent in. */
   send(reply: OutgoingReply): Promise<SentAs>;
+  /** Sends an email that answers none, and tells what the sent message carries, the thread of the host with it (decision 0072). */
+  begin(email: OutgoingNewEmail): Promise<SentAs>;
   /**
    * The nth file attached to an email, read again from the mailbox; null when the mailbox no
    * longer has the message, or the message no such file. Absent for a kind of mailbox that

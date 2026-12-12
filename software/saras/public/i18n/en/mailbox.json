@@ -31,6 +31,7 @@
   "searchedIn": "Sender, subject and text, in {list}.",
   "whatIs": "What is “{name}”?",
   "thread": {
+    "to": "To {who}{others, plural, =0 {} other { +#}}",
     "count": "{count, plural, one {# email} other {# emails}}",
     "theirs": "They wrote last",
     "ours": "We wrote last",

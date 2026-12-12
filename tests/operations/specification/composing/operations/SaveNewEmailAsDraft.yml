@@ -1,0 +1,103 @@
+name: SaveNewEmailAsDraft
+agent: Member
+entry: POST /api/new-email/save-as-draft
+description: >-
+  A new email a member is writing, which answers none, is kept in saras as it
+  stands, to finish and send it later: the interface asks for it by itself as
+  the member writes. Given with no number, it is begun, and its number is told;
+  given with its number, what it said is replaced. A member writes as many as
+  they wish, each theirs alone. Its recipients may still be missing, or not yet
+  addresses. Nothing reaches the mailbox, and no thread is begun.
+input: NewEmailGiven
+output: NewEmailKept
+# A new email of the requester, a draft.
+
+DomPost:
+  - (x) the requester has the new email told, a draft: output.ok && withId(newEmails, output.id).mode == 'draft'
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester may use the mailbox it leaves from
+  - ( ) something is written of it, a subject, a text or a recipient
+  - (x) the new email named is one the requester writes
+  - (x) it is not leaving
+ReqPost:
+  - ( ) a new email a file waits for is kept as a draft whatever is written of it
+  - (x) the requester is told it as it was given
+  - (x) its thread will begin in the step given, the first of the workflow when none is: withId(newEmails, output.id).step == (input.step | 'sort')
+  - ( ) its thread will begin with the values given that the attributes of the organisation have, and no other, where it stands not being one
+  - (+) one new email more is kept when none was named, none more when one was, and the others are as they were
+  - (x) nobody else is told of it
+  - (+) no email is kept for it, no thread begun, and every email is as it was
+  - ( ) nothing is sent, and nothing reaches the mailbox
+  - ( ) a draft that had not left says no more why
+
+examples:
+  - when: a member keeps the new email he begins
+    given: test/base, as member
+    input: { mailboxId: 1001, subject: "Visit of the workshop", html: "<p>Would Thursday suit you?</p>", to: [lea@fournil.example], cc: [] }
+    then: 200
+    and:
+      - he had none, and has a draft, the first thing the case makes: old.newEmails == [] && output.id == 5001 && newEmail(5001).mode == 'draft'
+      - it says what he wrote, and no value: newEmail(5001).html == '<p>Would Thursday suit you?</p>' && newEmail(5001).step == 'sort' && fetch(newEmail(5001).attributes, '1002') == null
+      - no file waits with it: newEmail(5001).files == []
+      - (+) it is the first thing the case makes, and his: withId(db.new_emails, 5001).user_id == 1003
+
+  - when: a member keeps a new email that goes to nobody yet, for a thread that will begin in our camp
+    given: test/base, as member
+    input: { mailboxId: 1001, subject: "Reminder", step: todo }
+    then: 200
+    and:
+      - it is kept with nobody: newEmail(5001).to == [] && newEmail(5001).html == ''
+      - its thread will begin in our camp: newEmail(5001).step == 'todo'
+
+  - when: a member keeps a new email written on a board that keeps the conversations about sales
+    given: test/base, as member
+    input: { mailboxId: 1001, subject: "Our offer", step: todo, attributes: { "1002": { value: "2" }, "1001": { value: "9" }, "7": { value: "1" }, status: { value: "sent" } } }
+    then: 200
+    and:
+      - its thread will be about sales, and what names no value, no attribute, or where it stands is left out: >-
+          let values = newEmail(5001).attributes
+          in fetch(values, '1002').value == '2' && fetch(values, '1001') == null
+             && fetch(values, '7') == null && fetch(values, 'status') == null
+      - where it begins is the step given: newEmail(5001).step == 'todo'
+
+  - when: a member keeps again the new email he was writing
+    given: test/new-email-draft, as member
+    input: { id: 1901, mailboxId: 1001, subject: "Visit of the workshop, on Friday", html: "<p>Would Friday suit you?</p>", to: [lea@fournil.example] }
+    then: 200
+    and:
+      - it is the same draft, written again: >-
+          output.id == 1901 && withId(old.newEmails, 1901).subject == 'Visit of the workshop' && newEmail(1901).subject == 'Visit of the workshop, on Friday'
+      - (+) no new email more is kept: count(db.new_emails) == 1 && withId(db.new_emails, 1901).subject == 'Visit of the workshop, on Friday'
+
+  - when: a member who writes a new email begins another
+    given: test/new-email-draft, as member
+    input: { mailboxId: 1001, subject: "Invoice of March" }
+    then: 200
+    and:
+      - he writes two, the first as it was: count(newEmails) == 2 && newEmail(1901) == withId(old.newEmails, 1901) && newEmail(5001).subject == 'Invoice of March'
+
+counterexamples:
+  - when: the mailbox is of no organisation
+    for: the requester may use the mailbox it leaves from
+    given: test/base, as member
+    input: { mailboxId: 9999, subject: "Visit", html: "<p>Yes.</p>" }
+    then: 404 mailboxes.notFound
+
+  - when: nothing at all is written
+    for: something is written of it, a subject, a text or a recipient
+    given: test/base, as member
+    input: { mailboxId: 1001, subject: " ", html: "<p></p>", to: [] }
+    then: 400 newEmail.empty
+
+  - when: the new email named is a colleague's
+    for: the new email named is one the requester writes
+    given: test/new-email-draft, as admin
+    input: { id: 1901, mailboxId: 1001, subject: "Visit", html: "<p>Yes.</p>" }
+    then: 404 newEmail.notFound
+
+  - when: the new email named was sent, and is leaving
+    for: it is not leaving
+    given: test/new-email-leaving, as member
+    input: { id: 1901, mailboxId: 1001, subject: "Another one", html: "<p>Yes.</p>" }
+    then: 409 newEmail.leaving

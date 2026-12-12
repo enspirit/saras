@@ -1,6 +1,7 @@
 // The mailboxes as saras reaches them: one provider per kind of mailbox, same interface.
 import type { AccountRow, ImapCredentials, MailProvider, OAuthKind, OAuthTokens, Sender } from '../../domain/model/mailbox.ts';
 import { keepRenewedTokens } from '../../domain/mailboxes/state/mailboxes.ts';
+import { withinTime } from '../fetch.ts';
 import type { Fetch } from '../fetch.ts';
 import type { Config } from '../config.ts';
 import type { Vault } from '../crypto.ts';
@@ -52,7 +53,7 @@ function observed(name: string, provider: MailProvider): MailProvider {
 function providerFor(deps: Dependencies, account: AccountRow): MailProvider {
   const name = `mail-host:${account.kind}`;
   if (account.kind === 'imap') return observed(name, createImapProvider(account, deps.vault.open<ImapCredentials>(account.config_enc)));
-  const access = { getAccessToken: accessTokenGetter(deps, account, account.kind), fetchImpl: tracedFetch(deps.fetchImpl ?? fetch) };
+  const access = { getAccessToken: accessTokenGetter(deps, account, account.kind), fetchImpl: withinTime(tracedFetch(deps.fetchImpl ?? fetch)) };
   return observed(name, account.kind === 'google' ? createGmailProvider(account, access) : createGraphProvider(account, access));
 }
 

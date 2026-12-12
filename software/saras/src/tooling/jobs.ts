@@ -5,12 +5,13 @@ import { expireSessions } from '../domain/access/expire-sessions.ts';
 import { fetchEveryMailbox } from '../domain/mailboxes/fetch-every-mailbox.ts';
 import { fetchWhatIsLeft } from '../domain/mailboxes/fetch-what-is-left.ts';
 import { run } from '../domain/operation.ts';
+import { deliverDueNewEmails } from '../domain/composing/deliver-due-new-emails.ts';
 import { deliverDueReplies } from '../domain/replying/deliver-due-replies.ts';
 import { erasePastRetention } from '../domain/emails/erase-past-retention.ts';
 import type { World } from '../domain/world.ts';
 import type { Job } from './clock.ts';
 
-export type JobName = 'expire-sessions' | 'erase-past-retention' | 'fetch-mailboxes' | 'fetch-what-is-left' | 'deliver-replies';
+export type JobName = 'expire-sessions' | 'erase-past-retention' | 'fetch-mailboxes' | 'fetch-what-is-left' | 'deliver-replies' | 'deliver-new-emails';
 
 /** The jobs of the server: each an operation, run. A period of 0 means the clock does not run it: it is asked for, by the software, all the same. */
 export function jobsOf(world: World): Job[] {
@@ -22,6 +23,8 @@ export function jobsOf(world: World): Job[] {
     { name: 'fetch-what-is-left', everySeconds: world.config.syncIntervalMinutes > 0 ? 15 : 0, run: () => run(world, fetchWhatIsLeft) },
     // Due at every look of the clock: what it finds is what a server that stopped left behind, the server that takes a reply handing it over itself.
     { name: 'deliver-replies', everySeconds: 15, run: () => run(world, deliverDueReplies) },
+    // The same of the new emails that are leaving (decision 0072).
+    { name: 'deliver-new-emails', everySeconds: 15, run: () => run(world, deliverDueNewEmails) },
   ];
 }
 

@@ -4,7 +4,9 @@ import type { OutgoingReply } from '../../domain/model/reply.ts';
 import { failure } from '../errors.ts';
 import type { Fetch } from '../fetch.ts';
 import { readerOf } from './gmail/reader.ts';
-import { buildRawReply } from './mime.ts';
+import { related, UPLOAD } from './gmail/upload.ts';
+import type { OutgoingNewEmail } from '../../domain/model/new-email.ts';
+import { buildRawNewEmail, buildRawReply } from './mime.ts';
 import { HostSaysWait, saysStop, waitUntil } from './wait.ts';
 
 const API = 'https://gmail.googleapis.com/gmail/v1/users/me';
@@ -14,10 +16,11 @@ export interface HostAccess {
   fetchImpl?: Fetch;
 }
 
-export type Api = <T>(path: string, init?: RequestInit) => Promise<T>;
+/** Calls the API: a path of it, or the whole address of its upload; `type` says what the body is, when it is not JSON. */
+export type Api = <T>(path: string, init?: RequestInit, type?: string) => Promise<T>;
 
-const apiWith = ({ getAccessToken, fetchImpl = fetch }: HostAccess): Api => async <T>(path: string, init: RequestInit = {}): Promise<T> => {
-  const res = await fetchImpl(`${API}${path}`, { ...init, headers: { authorization: `Bearer ${await getAccessToken()}`, 'content-type': 'application/json' } });
+const apiWith = ({ getAccessToken, fetchImpl = fetch }: HostAccess): Api => async <T>(path: string, init: RequestInit = {}, type = 'application/json'): Promise<T> => {
+  const res = await fetchImpl(path.startsWith('https://') ? path : `${API}${path}`, { ...init, headers: { authorization: `Bearer ${await getAccessToken()}`, 'content-type': type } });
   if (res.ok) return (await res.json()) as T;
   if (saysStop(res.status, await res.text().catch(() => ''))) throw new HostSaysWait(waitUntil(res.headers.get('retry-after')));
   throw failure(`Gmail API ${res.status} on ${path.split('?')[0]}`, { status: res.status });
@@ -36,19 +39,37 @@ async function listFolders(api: Api): Promise<MailFolder[]> {
     .sort((a, b) => rank(a.id) - rank(b.id) || a.name.localeCompare(b.name));
 }
 
-/**
- * The reply as Gmail takes it: the raw message, in the thread of the original. Gmail reads who it goes to in the
- * headers, Bcc included, and delivers it without that one: so the message names the blind copies.
- */
-async function rawIn(account: Sender, reply: OutgoingReply): Promise<{ raw: string; threadId: string | undefined }> {
-  const raw = await buildRawReply({ account, ...reply }, { namingBcc: true });
-  return { raw: raw.toString('base64url'), threadId: reply.email.threadId || undefined };
+interface Sent {
+  id?: string;
+  threadId?: string;
 }
 
-/** Gmail says the identifier of what it sent: the message is known by it when its label gives it back. */
+/**
+ * Hands a raw message to Gmail, in the thread it says when it is a reply. One that carries files goes in bytes to the upload
+ * address, which takes what a message with files weighs; one that carries none goes as text in JSON, as it always did.
+ */
+function hand(api: Api, raw: Buffer, threadId: string | undefined, files: number): Promise<Sent> {
+  if (!files) return api<Sent>('/messages/send', { method: 'POST', body: JSON.stringify({ raw: raw.toString('base64url'), threadId }) });
+  const { type, body } = related(threadId ? { threadId } : {}, raw);
+  return api<Sent>(UPLOAD, { method: 'POST', body: new Uint8Array(body) }, type);
+}
+
+/**
+ * The reply, in the thread of the original. Gmail reads who a message goes to in its headers, Bcc included, and delivers it
+ * without that one: so the message names the blind copies. Gmail says the identifier of what it sent: the message is known by
+ * it when its label gives it back.
+ */
 async function send(api: Api, account: Sender, reply: OutgoingReply): Promise<SentAs> {
-  const sent = await api<{ id?: string }>('/messages/send', { method: 'POST', body: JSON.stringify(await rawIn(account, reply)) });
+  const raw = await buildRawReply({ account, ...reply }, { namingBcc: true });
+  const sent = await hand(api, raw, reply.email.threadId || undefined, reply.files.length);
   return { messageId: reply.messageId, providerId: sent?.id || undefined };
+}
+
+/** An email that answers none: Gmail puts it in a thread of its own, and says which. */
+async function begin(api: Api, account: Sender, email: OutgoingNewEmail): Promise<SentAs> {
+  const raw = await buildRawNewEmail({ account, ...email }, { namingBcc: true });
+  const sent = await hand(api, raw, undefined, email.files.length);
+  return { messageId: email.messageId, providerId: sent?.id || undefined, threadId: sent?.threadId || undefined };
 }
 
 export function createGmailProvider(account: Sender, access: HostAccess): MailProvider {
@@ -58,5 +79,6 @@ export function createGmailProvider(account: Sender, access: HostAccess): MailPr
     listFolders: () => listFolders(api),
     reading: (fn) => fn(readerOf(api, access)),
     send: (reply) => send(api, account, reply),
+    begin: (email) => begin(api, account, email),
   };
 }

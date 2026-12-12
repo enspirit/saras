@@ -3,6 +3,7 @@
 // under /api/software is answered at all.
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { RequestHandler } from 'express';
+import { deliverNewEmail } from '../../domain/composing/deliver-new-email.ts';
 import { fetchMailbox } from '../../domain/mailboxes/fetch-mailbox.ts';
 import { run } from '../../domain/operation.ts';
 import { deliverReply } from '../../domain/replying/deliver-reply.ts';
@@ -30,6 +31,7 @@ const JOBS: { operation: string; job: JobName }[] = [
   { operation: 'FetchEveryMailbox', job: 'fetch-mailboxes' },
   { operation: 'FetchWhatIsLeft', job: 'fetch-what-is-left' },
   { operation: 'DeliverDueReplies', job: 'deliver-replies' },
+  { operation: 'DeliverDueNewEmails', job: 'deliver-new-emails' },
 ];
 
 /** A job of the clock, run at once. */
@@ -55,4 +57,7 @@ const fetchOne: Route = { operation: 'FetchMailbox', for: 'software', handle: as
 /** DeliverReply: what the software does of one reply whose time is up, asked for here whatever the time. */
 const deliverOne: Route = { operation: 'DeliverReply', for: 'software', handle: async ({ world }, req, res) => void res.json(await run(world, deliverReply, req.params.id)) };
 
-export const SOFTWARE: Route[] = [...JOBS.map(job), fetchOne, proposals, deliverOne];
+/** DeliverNewEmail: the same of one new email that is leaving. */
+const deliverNew: Route = { operation: 'DeliverNewEmail', for: 'software', handle: async ({ world }, req, res) => void res.json(await run(world, deliverNewEmail, req.params.id)) };
+
+export const SOFTWARE: Route[] = [...JOBS.map(job), fetchOne, proposals, deliverOne, deliverNew];

@@ -1,0 +1,107 @@
+name: SendNewEmail
+agent: Member
+entry: POST /api/new-email/send
+description: >-
+  A member sends an email that answers none, from a mailbox they may use.
+  Nothing is asked, and nothing leaves yet: it is leaving, for the few seconds
+  the installation says (SEND_DELAY_SECONDS), as a reply is: the draft the
+  member names becomes it, and with none named it is begun as it is sent. Until it left they may take it back (UndoSendNewEmail)
+  or have it leave at once (SendNewEmailNow); when its time is up the software
+  hands it to the mailbox (DeliverNewEmail), and only then does it begin a
+  thread, in the step given, the first of the workflow when none is.
+input: NewEmailGiven
+output: NewEmailLeaving
+# A new email of the requester, leaving. No email is kept for it yet, and no thread begun.
+
+DomPost:
+  - (x) the requester has the new email told, and it is leaving: output.ok && withId(newEmails, output.id).mode == 'leaving'
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester may use the mailbox it leaves from
+  - (x) it has a subject
+  - (x) it says something
+  - (x) it goes to somebody, a copy being no recipient
+  - (x) every one of its recipients is an address
+  - (x) the new email named is one the requester writes
+  - (x) it is not leaving
+ReqPost:
+  - (x) the requester is told it as it was given
+  - (x) it leaves when the answer says: withId(newEmails, output.id).leavesAt == output.leavesAt
+  - (x) its thread will begin in the step given, the first of the workflow when none is: withId(newEmails, output.id).step == (input.step | 'sort')
+  - ( ) its thread will begin with the values given that the attributes of the organisation have, and no other, where it stands not being one
+  - (+) one new email more is kept when none was named, none more when one was, and the others are as they were
+  - (+) who gets a blind copy is kept with it: >-
+      any(db.new_emails, n ~> n.id == output.id && n.mode == 'leaving' && (count(input.bcc | []) == 0) == (n.bcc_json == '[]'))
+  - (x) nobody else is told of it
+  - (+) no email is kept for it, no thread begun, and every email is as it was
+  - ( ) nothing left the mailbox, and nothing is filed in it
+  - ( ) the Message-ID it will leave with is made once, and kept with it
+
+examples:
+  - when: a member sends a new email
+    given: test/base, as member
+    input: { mailboxId: 1001, subject: "Visit of the workshop", html: "<p>Would Thursday suit you?</p>", to: [lea@fournil.example], cc: [] }
+    then: 200
+    and:
+      - he had none, and has one leaving, the first thing the case makes: old.newEmails == [] && output.id == 5001 && newEmail(5001).mode == 'leaving'
+      - its thread will begin to sort: newEmail(5001).step == 'sort'
+      - the boxes count what they counted: boxes == old.boxes && threadBoxes == old.threadBoxes
+
+  - when: a member sends the new email he kept as a draft, with a blind copy, for a thread in their camp
+    given: test/new-email-draft, as member
+    input: { id: 1901, mailboxId: 1001, subject: "Visit of the workshop", html: "<p>Would Thursday suit you?</p>", to: [lea@fournil.example], bcc: [direction@corp.example], step: sent }
+    then: 200
+    and:
+      - his draft is what leaves: withId(old.newEmails, 1901).mode == 'draft' && newEmail(1901).mode == 'leaving' && newEmail(1901).step == 'sent'
+      - (+) it is the same new email, and the blind copy is kept with it: >-
+          count(db.new_emails) == 1 && withId(db.new_emails, 1901).bcc_json == '["direction@corp.example"]'
+
+  - when: a member sends another new email while one of his is leaving
+    given: test/new-email-leaving, as member
+    input: { mailboxId: 1001, subject: "Invoice of March", html: "<p>Here it is.</p>", to: [lea@fournil.example] }
+    then: 200
+    and:
+      - two are leaving, the first as it was: count(newEmails) == 2 && newEmail(1901) == withId(old.newEmails, 1901) && newEmail(5001).mode == 'leaving'
+
+counterexamples:
+  - when: the mailbox is of no organisation
+    for: the requester may use the mailbox it leaves from
+    given: test/base, as member
+    input: { mailboxId: 9999, subject: "Visit", html: "<p>Yes.</p>", to: [lea@fournil.example] }
+    then: 404 mailboxes.notFound
+
+  - when: it has no subject
+    for: it has a subject
+    given: test/base, as member
+    input: { mailboxId: 1001, subject: "  ", html: "<p>Yes.</p>", to: [lea@fournil.example] }
+    then: 400 newEmail.noSubject
+
+  - when: it says nothing
+    for: it says something
+    given: test/base, as member
+    input: { mailboxId: 1001, subject: "Visit", html: "<p></p>", to: [lea@fournil.example] }
+    then: 400 newEmail.empty
+
+  - when: it goes to somebody in copy only
+    for: it goes to somebody, a copy being no recipient
+    given: test/base, as member
+    input: { mailboxId: 1001, subject: "Visit", html: "<p>Yes.</p>", to: [], cc: [lea@fournil.example] }
+    then: 400 reply.noRecipient
+
+  - when: a recipient is not an address
+    for: every one of its recipients is an address
+    given: test/base, as member
+    input: { mailboxId: 1001, subject: "Visit", html: "<p>Yes.</p>", to: [lea] }
+    then: 400 reply.invalidAddress
+
+  - when: the new email named is a colleague's
+    for: the new email named is one the requester writes
+    given: test/new-email-draft, as admin
+    input: { id: 1901, mailboxId: 1001, subject: "Visit", html: "<p>Yes.</p>", to: [lea@fournil.example] }
+    then: 404 newEmail.notFound
+
+  - when: the new email named was sent already, and is leaving
+    for: it is not leaving
+    given: test/new-email-leaving, as member
+    input: { id: 1901, mailboxId: 1001, subject: "Another one", html: "<p>Yes.</p>", to: [lea@fournil.example] }
+    then: 409 newEmail.leaving
