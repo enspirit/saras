@@ -55,7 +55,7 @@ export async function dropFilesOlderThan(db: Sql, days: number): Promise<void> {
   );
   await db.run(
     `DELETE FROM files_to_send f WHERE f.email_id IS NULL AND f.added_at < now() - make_interval(days => $1)
-       AND NOT EXISTS (SELECT 1 FROM new_emails n WHERE n.org_id = f.org_id AND n.user_id = f.user_id)`,
+       AND NOT EXISTS (SELECT 1 FROM replies n WHERE n.email_id IS NULL AND n.org_id = f.org_id AND n.user_id = f.user_id)`,
     [days],
   );
 }

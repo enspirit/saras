@@ -97,3 +97,10 @@ test('one written with values begins its thread with those the organisation has 
   const line = (await me('GET', '/threads?box=sort')).body.threads.find((thread: { id: number }) => thread.id === left.body.threadId);
   assert.deepEqual([line.firstIsOurs, line.firstTo], [true, [{ name: '', address: 'lea@fournil.example' }]]);
 });
+
+test('the new email of a person who leaves saras goes with them: it is a row of replies that answers none, and theirs alone (decision 0078)', async () => {
+  assert.equal((await colleague('POST', '/new-email/save-as-draft', { ...visit(), subject: 'Never sent' })).status, 200);
+  assert.equal((await stack.db.one<{ n: number }>(`SELECT count(*)::int AS n FROM replies WHERE email_id IS NULL AND subject = 'Never sent'`))?.n, 1);
+  assert.equal((await colleague('DELETE', '/me', { password: 'un-bon-mot-de-passe' })).status, 200);
+  assert.equal((await stack.db.one<{ n: number }>('SELECT count(*)::int AS n FROM replies WHERE email_id IS NULL'))?.n, 0);
+});

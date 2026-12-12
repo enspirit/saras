@@ -42,7 +42,7 @@ ReqTrig:
 examples:
   - when: the software delivers the new email a member sent
     given: test/new-email-leaving, as software
-    input: { id: 1001 }
+    input: { id: 1901 }
     then: 200
     and:
       - it left: output.left && output.problem == null
@@ -60,11 +60,11 @@ counterexamples:
   - when: the new email is a draft, which nobody sent
     for: a new email of this number is leaving
     given: test/new-email-draft, as software
-    input: { id: 1001 }
+    input: { id: 1901 }
     then: 409 newEmail.notLeaving
 
   - when: a member asks for what is the software's
     for: the requester is the software, by its token
     given: test/new-email-leaving, as member
-    input: { id: 1001 }
+    input: { id: 1901 }
     then: 401 auth.softwareOnly

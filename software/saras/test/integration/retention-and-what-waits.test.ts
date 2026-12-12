@@ -66,7 +66,7 @@ test('a new email kept as a draft goes once nobody wrote in it for the period, w
   await stack.db.run(`UPDATE files_to_send SET added_at = now() - interval '31 days' WHERE email_id IS NULL`);
   await erase();
   assert.deepEqual(await waiting(), [{ said: 'Not sent yet' }, { said: 'map.txt' }], 'an old file of a draft that is still written stays with it');
-  await stack.db.run(`UPDATE new_emails SET saved_at = now() - interval '31 days'`);
+  await stack.db.run(`UPDATE replies SET sent_at = now() - interval '31 days'`);
   await erase();
   assert.deepEqual(await waiting(), []);
   assert.equal((await alice('GET', '/new-email')).body.newEmail, null);

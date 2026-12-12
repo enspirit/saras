@@ -2,7 +2,8 @@
 // as it was written. Nothing was sent, nothing reaches the mailbox, and no thread was begun. One
 // the mailbox is being asked to send has left (decisions 0060, 0072).
 import { mayDecideOf } from './computations/composing.ts';
-import { backToDraft, newEmailOf } from './state/new-emails.ts';
+import { backToDraft } from '../emails/state/leaving-replies.ts';
+import { newEmailOf } from './state/new-emails.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import type { Actor } from '../world.ts';

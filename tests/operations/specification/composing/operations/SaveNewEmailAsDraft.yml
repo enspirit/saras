@@ -64,7 +64,7 @@ examples:
     and:
       - it is the same draft, written again: >-
           old.newEmail.subject == 'Visit of the workshop' && newEmail.subject == 'Visit of the workshop, on Friday'
-      - (+) no new email more is kept: count(db.new_emails) == 1 && withId(db.new_emails, 1001).subject == 'Visit of the workshop, on Friday'
+      - (+) no new email more is kept: count(db.new_emails) == 1 && withId(db.new_emails, 1901).subject == 'Visit of the workshop, on Friday'
 
 counterexamples:
   - when: the mailbox is of no organisation

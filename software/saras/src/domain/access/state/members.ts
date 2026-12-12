@@ -95,7 +95,11 @@ export async function handOverWhatTheyMade(db: Sql, organizationId: number, from
 }
 
 /** Forgets a person; what is theirs alone (memberships, sessions, personal mailboxes and what was kept from them) goes with them. */
-export const forgetMember = async (db: Sql, memberId: number): Promise<void> => void (await db.run('DELETE FROM users WHERE id = $1', [memberId]));
+export async function forgetMember(db: Sql, memberId: number): Promise<void> {
+  // The new emails they were writing are theirs alone: a reply to an email stays with the email, written by nobody.
+  await db.run('DELETE FROM replies WHERE email_id IS NULL AND user_id = $1', [memberId]);
+  await db.run('DELETE FROM users WHERE id = $1', [memberId]);
+}
 
 /**
  * Ends a person's membership of an organisation. What was theirs alone there goes with it:
@@ -104,7 +108,8 @@ export const forgetMember = async (db: Sql, memberId: number): Promise<void> => 
  * too when it was their last, and is otherwise the person they were.
  */
 export async function endMembership(db: Sql, memberId: number, organizationId: number): Promise<void> {
-  for (const theirs of ['files_to_send', 'new_emails', 'accounts', 'boards', 'sessions', 'memberships']) await db.run(`DELETE FROM ${theirs} WHERE user_id = $1 AND org_id = $2`, [memberId, organizationId]);
+  // Of `replies`, only a new email says its organisation: the replies to an email are the email's, and stay.
+  for (const theirs of ['files_to_send', 'replies', 'accounts', 'boards', 'sessions', 'memberships']) await db.run(`DELETE FROM ${theirs} WHERE user_id = $1 AND org_id = $2`, [memberId, organizationId]);
   if ((await membershipsOf(db, memberId)).length === 0) await forgetMember(db, memberId);
 }
 
@@ -117,6 +122,7 @@ const ITS_OWN = `SELECT m.user_id FROM memberships m WHERE m.org_id = $1 AND NOT
  * a member of nothing.
  */
 export async function forgetOrganization(on: Sql, organizationId: number): Promise<void> {
+  await on.run(`DELETE FROM replies WHERE email_id IS NULL AND org_id = $1`, [organizationId]);
   await on.run(`DELETE FROM users WHERE id IN (${ITS_OWN})`, [organizationId]);
   await on.run('DELETE FROM organizations WHERE id = $1', [organizationId]);
 }
