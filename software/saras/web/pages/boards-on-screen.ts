@@ -11,7 +11,7 @@ import type { Step, StepKey } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
 import { session } from '../session.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
-import { boardHref } from './board-addresses.ts';
+import { NEW, boardHref } from './board-addresses.ts';
 import { filterSaidBy } from './process-filter.ts';
 import type { ReadFrom } from './thread-shown.ts';
 
@@ -81,6 +81,9 @@ export const boardKept = (board: Board): BoardOnScreen => ({
 
 /** The address of a board on screen: as searched, as filtered when it is the process, and with one of its threads open. */
 export const hrefOf = ({ definition }: BoardOnScreen, search = '', threadId?: number): string => boardHref(definition.origin, search, threadId, null, filterSaidBy(definition));
+
+/** The address of a board on screen with a new email written on it, for a thread that begins in `step`, or where the board says. */
+export const newEmailHref = ({ definition }: BoardOnScreen, step = ''): string => boardHref(definition.origin, '', undefined, null, { ...filterSaidBy(definition), [NEW]: step });
 
 /** A board as the server names a view: by its number, or by its step; and what is searched in it. */
 export const viewOf = ({ definition: { origin } }: BoardOnScreen, search: string): View => ('board' in origin ? { board: origin.board, search } : { box: origin.step, search });

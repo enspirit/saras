@@ -22,6 +22,7 @@ ReqPost:
   - ( ) a new email a file waits for is kept as a draft whatever is written of it
   - (x) the requester is told it as it was given
   - (x) its thread will begin in the step given, the first of the workflow when none is: newEmail.step == (input.step | 'sort')
+  - ( ) its thread will begin with the values given that the attributes of the organisation have, and no other, where it stands not being one
   - (+) one new email is kept for the requester, the draft they had becoming it, and those of the others are as they were
   - (x) nobody else is told of it
   - (+) no email is kept for it, no thread begun, and every email is as it was
@@ -35,7 +36,7 @@ examples:
     then: 200
     and:
       - he had none, and has a draft: old.newEmail == null && newEmail.mode == 'draft'
-      - it says what he wrote: newEmail.html == '<p>Would Thursday suit you?</p>' && newEmail.step == 'sort'
+      - it says what he wrote, and no value: newEmail.html == '<p>Would Thursday suit you?</p>' && newEmail.step == 'sort' && fetch(newEmail.attributes, '1002') == null
       - (+) it is the first thing the case makes, and his: withId(db.new_emails, 5001).user_id == 1003
 
   - when: a member keeps a new email that goes to nobody yet, for a thread that will begin in our camp
@@ -45,6 +46,16 @@ examples:
     and:
       - it is kept with nobody: newEmail.to == [] && newEmail.html == ''
       - its thread will begin in our camp: newEmail.step == 'todo'
+
+  - when: a member keeps a new email written on a board that keeps the conversations about sales
+    given: test/base, as member
+    input: { mailboxId: 1001, subject: "Our offer", step: todo, attributes: { "1002": { value: "2" }, "1001": { value: "9" }, "7": { value: "1" }, status: { value: "sent" } } }
+    then: 200
+    and:
+      - its thread will be about sales, and what names no value, no attribute, or where it stands is left out: >-
+          fetch(newEmail.attributes, '1002').value == '2' && fetch(newEmail.attributes, '1001') == null
+          && fetch(newEmail.attributes, '7') == null && fetch(newEmail.attributes, 'status') == null
+      - where it begins is the step given: newEmail.step == 'todo'
 
   - when: a member keeps again the new email he was writing
     given: test/new-email-draft, as member

@@ -27,6 +27,7 @@ const newEmailGiven = (req: Request): NewEmailGiven => ({
   cc: addressesGiven(req.body.cc),
   bcc: addressesGiven(req.body.bcc),
   step: req.body.step,
+  attributes: req.body.attributes,
 });
 
 const read: Handle = async ({ world }, req, res) => void res.json(await run(world, readNewEmail, actorOf(req)));

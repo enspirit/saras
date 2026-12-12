@@ -7,7 +7,7 @@ import { STEPS, replies, stepOf } from '../../shared/workflow.ts';
 import { conditionsOf } from '../../src/domain/boards/computations/boards.ts';
 import { received } from '../../src/domain/emails/computations/conditions.ts';
 import { boxConditions } from '../../src/domain/emails/computations/search.ts';
-import { boardHref, editHref, openAt, originAt } from '../../web/pages/board-addresses.ts';
+import { boardHref, composingAt, editHref, openAt, originAt } from '../../web/pages/board-addresses.ts';
 
 test('the workflow gives a board for each step: its threads, as a list, and a reply where the step lets one be', () => {
   const said = STEPS.map((step) => ({ ...definitionOfStep(step), display: undefined }));
@@ -88,15 +88,18 @@ function placeOf(href: string) {
 
 /** Addresses, the board each names and what it says of it. */
 const ADDRESSES: [href: string, origin: object, open: object][] = [
-  ['#/inbox', { step: 'todo' }, { threadId: null, search: '', opened: null }],
-  ['#/to-sort/12', { step: 'sort' }, { threadId: 12, search: '', opened: null }],
-  ['#/replied/12?search=quote+2027&open=4%2C5', { step: 'sent' }, { threadId: 12, search: 'quote 2027', opened: [4, 5] }],
-  ['#/process/12', { step: 'all' }, { threadId: 12, search: '', opened: null }],
-  ['#/process?search=kestrel', { step: 'all' }, { threadId: null, search: 'kestrel', opened: null }],
+  ['#/inbox', { step: 'todo' }, { threadId: null, search: '', opened: null, composing: null }],
+  ['#/to-sort/12', { step: 'sort' }, { threadId: 12, search: '', opened: null, composing: null }],
+  ['#/replied/12?search=quote+2027&open=4%2C5', { step: 'sent' }, { threadId: 12, search: 'quote 2027', opened: [4, 5], composing: null }],
+  ['#/process/12', { step: 'all' }, { threadId: 12, search: '', opened: null, composing: null }],
+  ['#/process?search=kestrel', { step: 'all' }, { threadId: null, search: 'kestrel', opened: null, composing: null }],
   // Where the process searched was before it was a kanban: an address kept still leads to it.
-  ['#/search?search=kestrel', { step: 'all' }, { threadId: null, search: 'kestrel', opened: null }],
-  ['#/boards/3', { board: 3 }, { threadId: null, search: '', opened: null }],
-  ['#/boards/3?thread=12&reply=end&open=', { board: 3 }, { threadId: 12, search: '', opened: [] }],
+  ['#/search?search=kestrel', { step: 'all' }, { threadId: null, search: 'kestrel', opened: null, composing: null }],
+  ['#/boards/3', { board: 3 }, { threadId: null, search: '', opened: null, composing: null }],
+  ['#/boards/3?thread=12&reply=end&open=', { board: 3 }, { threadId: 12, search: '', opened: [], composing: null }],
+  // A new email written on the board (decision 0075): where the board says, or in the step of a column.
+  ['#/boards/3?new=', { board: 3 }, { threadId: null, search: '', opened: null, composing: '' }],
+  ['#/process?filter=%7B%7D&new=todo', { step: 'all' }, { threadId: null, search: '', opened: null, composing: 'todo' }],
 ];
 
 test('a board is at one address, which says the thread open, what is searched and the emails unfolded', () => {
@@ -111,6 +114,10 @@ test('a board is at one address, which says the thread open, what is searched an
   assert.equal(boardHref({ step: 'sent' }, 'quote 2027', 12, [4, 5]), '#/replied/12?search=quote+2027&open=4%2C5');
   assert.equal(boardHref({ board: 3 }, '', 12, [], { reply: 'end' }), '#/boards/3?thread=12&reply=end&open=');
   assert.equal(boardHref({ step: 'none' }), '#/no-reply');
+  // New email keeps the board on screen, as it is filtered; from a page that is no board, it opens on the one given.
+  assert.equal(composingAt(placeOf('#/boards/3?thread=12'), { step: 'all' }), '#/boards/3?new=');
+  assert.equal(composingAt(placeOf('#/process/12?filter=%7B%22lastWord%22%3A%22ours%22%7D'), { step: 'todo' }, 'sent'), '#/process?filter=%7B%22lastWord%22%3A%22ours%22%7D&new=sent');
+  assert.equal(composingAt(placeOf('#/settings'), { step: 'todo' }), '#/inbox?new=');
   assert.equal(boardHref({ step: 'ignored' }), '#/ignored');
 });
 

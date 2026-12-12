@@ -367,13 +367,13 @@ How the screens are designed and built is in [the design document](4-design.md).
 - A draft is the reply to one email. When a newer one arrives in the conversation, the draft stays with the email it was written for, under it, and **Reply** answers the newer one.
 
 ### US-38 — Write an email that answers none
-**As** a member, **I want** to write to someone first, from saras, **so that** the conversation I begin is followed where the others are ([decision 0072](decisions/0072-a-member-writes-an-email-that-answers-none.md)).
+**As** a member, **I want** to write to someone first, from saras, **so that** the conversation I begin is followed where the others are ([decision 0072](decisions/0072-a-member-writes-an-email-that-answers-none.md), [decision 0075](decisions/0075-a-new-email-is-written-on-the-board-one-looks-at.md)).
 
-- **New email**, in the navigation and in the menu at the top right of each column of a kanban, opens a page: from which of my mailboxes when I have several, To, Cc, Bcc, a subject, and the editor of a reply.
-- It is kept as a draft as I write, mine alone, and waits on that page until I send or discard it. I write one at a time.
+- **New email**, a button at the top of the navigation and an entry of the menu at the top right of each column of a kanban, opens it where a conversation opens, over the board I am looking at, which stays: from which of my mailboxes when I have several, To, Cc, Bcc, a subject, and the editor of a reply.
+- It is kept as a draft as I write, mine alone, and waits until I send or discard it: New email opens it again, from any board. I write one at a time.
 - Send asks nothing, and needs a subject, a text and someone to write to. The email waits a few seconds, with *Undo* and *Send now*, as a reply does (US-36).
-- Once it left, it begins a thread: in the first step of the workflow, or in the step of the column I wrote it from. The path at the top right says so and takes another step, while I write and after.
-- The thread is in its boards from then on, and an answer joins it. Replying in it before any answer writes to the people I wrote to.
+- Once it left, it begins a thread, with what the board I wrote it on says, so that it shows there: the step of the column I wrote it from, else the step the board keeps, else the first of the workflow; a value for each attribute the board filters on; the mailbox the board keeps. The path at the top right says the step and takes another, while I write and after.
+- The thread is open on that board from then on, and an answer joins it. Its card names whom I wrote to, *To Michel*, and not us. Replying in it before any answer writes to the people I wrote to.
 - If the mailbox refuses it, it is a draft again, and says why.
 - Files are attached to it as to a reply (US-30), and are mine alone until it left.
 - The AI has no part in it yet.

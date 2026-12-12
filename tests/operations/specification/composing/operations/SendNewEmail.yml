@@ -27,6 +27,7 @@ ReqPost:
   - (x) the requester is told it as it was given
   - (x) it leaves when the answer says: output.ok && newEmail.leavesAt == output.leavesAt
   - (x) its thread will begin in the step given, the first of the workflow when none is: newEmail.step == (input.step | 'sort')
+  - ( ) its thread will begin with the values given that the attributes of the organisation have, and no other, where it stands not being one
   - (+) one new email is kept for the requester, the draft they had becoming it, and those of the others are as they were
   - (+) who gets a blind copy is kept with it: >-
       any(db.new_emails, n ~> n.mode == 'leaving' && (count(input.bcc | []) == 0) == (n.bcc_json == '[]'))

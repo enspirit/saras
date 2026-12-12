@@ -17,6 +17,7 @@ const told = (row: NewEmailRow): NewEmail => ({
   cc: JSON.parse(row.cc_json),
   bcc: JSON.parse(row.bcc_json),
   step: row.status,
+  attributes: JSON.parse(row.attributes_json),
   mode: row.mode,
   savedAt: row.saved_at.toISOString(),
   leavesAt: row.leaves_at?.toISOString() ?? null,

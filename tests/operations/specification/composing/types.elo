@@ -2,8 +2,10 @@
 
 # A new email as a member hands it over: the mailbox it leaves from, its subject,
 # what they wrote, to whom, in copy and in blind copy, and the step its thread
-# begins in, the first of the workflow when none is said.
-NewEmailGiven = { mailboxId: Int, subject :? String, html :? String, to :? [String], cc :? [String], bcc :? [String], step :? String }
+# begins in, the first of the workflow when none is said, and the values it begins with, by the
+# key of their attribute: a record of ValueOfEmail, of which what names no attribute of the
+# organisation, or no value of one, is left out.
+NewEmailGiven = { mailboxId: Int, subject :? String, html :? String, to :? [String], cc :? [String], bcc :? [String], step :? String, attributes :? . }
 
 # The new email a member is writing, as they alone are told it: a draft, or leaving.
 NewEmail = {
@@ -14,6 +16,7 @@ NewEmail = {
   cc: [String],
   bcc: [String],
   step: String,
+  attributes: .,
   mode: String,
   savedAt: String,
   leavesAt: String|Null,

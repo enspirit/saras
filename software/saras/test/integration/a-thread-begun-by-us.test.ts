@@ -84,3 +84,16 @@ test('one written for another step begins its thread there', async () => {
   const left = await me('POST', '/new-email/send-now');
   assert.equal((await me('GET', `/emails/${left.body.emailId}`)).body.status, 'sent');
 });
+
+test('one written with values begins its thread with those the organisation has (decision 0075)', async () => {
+  const topic: string = (await me('POST', '/attributes', { name: 'Topic', values: ['Sales', 'Planning'] })).body.key;
+  const attributes = { [topic]: { value: '2' }, 999: { value: '1' }, status: { value: 'none' } };
+  assert.equal((await me('POST', '/new-email/send', { ...visit(), subject: 'Planning of the year', attributes })).status, 200);
+  assert.deepEqual((await mine()).attributes, { [topic]: { value: '2' } });
+  const left = await me('POST', '/new-email/send-now');
+  const begun = (await me('GET', `/emails/${left.body.emailId}`)).body;
+  assert.deepEqual([begun.status, begun.attributes], ['sort', { [topic]: { value: '2' } }]);
+  // Its card names whom it went to, not us who wrote it.
+  const line = (await me('GET', '/threads?box=sort')).body.threads.find((thread: { id: number }) => thread.id === left.body.threadId);
+  assert.deepEqual([line.firstIsOurs, line.firstTo], [true, [{ name: '', address: 'lea@fournil.example' }]]);
+});

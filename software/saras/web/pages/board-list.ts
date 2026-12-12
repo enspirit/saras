@@ -16,6 +16,7 @@ import { attributesShownBy, hrefOf, readingFrom, viewOf } from './boards-on-scre
 import type { BoardOnScreen } from './boards-on-screen.ts';
 import { anyTicked, selectionActions, selectedLabel, selectionBar, selectAllOffer, ticksOf, toggle } from './email-selection.ts';
 import type { Listed } from './email-selection.ts';
+import { newEmailOn } from './new-email.ts';
 import { entryOfThread } from './thread-entry.ts';
 import { threadDetail } from './thread-reading.ts';
 import { showAt, threadComing } from './thread-shown.ts';
@@ -142,15 +143,15 @@ async function movedOn(shown: ListShown, detail: () => Child): Promise<void> {
 /** In a list, a thread moved out of it gives way to the next one, which the reader goes on with; one moved within it, or replied to, stays open; a draft kept or dropped is said by its card. */
 const afterIn = (shown: ListShown, kept: () => void, detail: () => Child): After => ({ moved: () => void movedOn(shown, detail), replied: showPage, kept });
 
-/** Shows a board as a list, with the thread the address names open beside it. Searching and ticking change the list only: a thread open, a reply being written, stay as they are. */
-export async function showBoardList({ board, threads, readAt }: BoardRead, { threadId, search, opened }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
+/** Shows a board as a list, with the thread the address names open beside it, or the new email written there. Searching and ticking change the list only: a thread open, a reply being written, stay as they are. */
+export async function showBoardList({ board, threads, readAt }: BoardRead, { threadId, search, opened, composing }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
   const shown: ListShown = { board, view: viewOf(board, search), threads, readAt, selectedId: threadId, cards: new Map() };
   const lastFetch = lastFetchOf(mailboxes);
   const here = (): string => hrefOf(board, searchOf(shown));
   const places = slots();
   const again = (): void => redraw(shown, places, mailboxes);
   const after = afterIn(shown, () => void relisted(shown, again), () => detail);
-  const detail: Child = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, search, threadId), after) : null;
+  const detail: Child = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, search, threadId), after) : await newEmailOn(board, composing, mailboxes);
   if (takesOver) readingArriving(detail);
   takesOver = false;
   shell(MailboxView({
