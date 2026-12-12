@@ -13,5 +13,8 @@
   "seeSenders": "Voir les expéditeurs",
   "always": "Toujours {move}",
   "alwaysOne": "Toujours…",
-  "setAside": "Mettre de côté"
+  "setAside": "Mettre de côté",
+  "others": "{step}, comme ce que {sender} commencera désormais. Autres à trier : {count}.",
+  "othersToo": "{move} aussi ({count})",
+  "othersPut": "{step} : {count} de plus."
 }

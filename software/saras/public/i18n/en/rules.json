@@ -13,5 +13,8 @@
   "seeSenders": "See the senders",
   "always": "Always {move}",
   "alwaysOne": "Always…",
-  "setAside": "Set aside"
+  "setAside": "Set aside",
+  "others": "{step}, and so is what {sender} starts from now on. Others to sort: {count}.",
+  "othersToo": "{move} too ({count})",
+  "othersPut": "{step}: {count} more."
 }

@@ -4,14 +4,16 @@
 // is kept moves. And what a conversation says when a rule put it where it stands.
 
 import type { EmailWithItsReply } from '../../shared/email.ts';
-import { domainPattern } from '../../shared/rule.ts';
+import { domainPattern, namesSender } from '../../shared/rule.ts';
+import { correctSelection } from '../api/emails.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { sortSender } from '../api/rules.ts';
+import { readThreads } from '../api/threads.ts';
 import { t } from '../i18n.ts';
 import { run } from '../operation.ts';
 import { FIRST_STEP, SINKS } from '../../shared/workflow.ts';
 import type { StepKey } from '../../shared/workflow.ts';
-import { guard } from './actions.ts';
+import { guard, toast } from './actions.ts';
 import { iconOf, movesOf, nameOfStep } from './marks.ts';
 import type { ThreadMove } from './reading.ts';
 import { Button } from '../ui/atoms/button.ts';
@@ -33,6 +35,21 @@ async function fromNowOnIn(email: EmailWithItsReply, pattern: string, sink: Step
   await run(sortSender, { pattern, mailbox: mailbox.id, gives: { status: sink } });
 }
 
+/**
+ * What a line just written leaves to its member (decisions 0071, 0076): the other conversations to sort that its sender started in that mailbox.
+ * A rule moves nothing that is kept, so they are counted and offered, and put away by the member, at once, when they say so; `then` follows that.
+ */
+async function othersOffered(email: EmailWithItsReply, pattern: string, sink: StepKey, then: () => void): Promise<void> {
+  const others = (await readThreads(FIRST_STEP)).threads.filter((thread) => !thread.firstIsOurs && thread.mailbox === email.mailbox && namesSender(pattern, thread.fromAddr));
+  if (others.length === 0) return;
+  const put = guard(async () => {
+    const { changed } = await run(correctSelection, { ids: others.map((thread) => thread.emailId) }, sink);
+    toast(t('rules.othersPut', { count: changed, step: nameOfStep(sink) }));
+    then();
+  });
+  toast(t('rules.others', { step: nameOfStep(sink), sender: pattern, count: others.length }), false, { label: t('rules.othersToo', { move: putting(sink), count: others.length }), onClick: () => void put() });
+}
+
 /** What putting a conversation to sort away in a step is called: what the move that leads there says; the name of the step, when none does. */
 const putting = (sink: StepKey): string => movesOf(FIRST_STEP).find((move) => move.to === sink)?.label ?? nameOfStep(sink);
 
@@ -45,16 +62,17 @@ function sinks(move: ThreadMove): Child {
 
 /**
  * "Always", a group per step that puts a conversation away (decision 0074): this address, then everyone at its domain, each said by
- * its pattern alone. Each writes the line, then has the conversation put there as a move of the member; a failure is told, and moves nothing.
+ * its pattern alone. Each writes the line, then has the conversation put there as a move of the member, then offers the sender's others; a failure is told, and moves nothing.
  * Its button names the step while there is one, and the way to every sender ends it.
  */
-function always(email: EmailWithItsReply, patterns: string[], move: ThreadMove): Child {
+function always(email: EmailWithItsReply, patterns: string[], move: ThreadMove, then: () => void): Child {
   const choice = (sink: StepKey, pattern: string): MenuChoice => ({
     label: pattern,
     icon: iconOf(sink),
     onPick: guard(async () => {
       await fromNowOnIn(email, pattern, sink);
       await move(sink, t('rules.fromNowOn', { step: nameOfStep(sink), sender: pattern }));
+      await othersOffered(email, pattern, sink, then);
     }),
   });
   const groups = SINKS.map(({ key }) => ({ title: t('rules.always', { move: putting(key).toLocaleLowerCase() }), choices: patterns.map((pattern) => choice(key, pattern)) }));
@@ -64,13 +82,13 @@ function always(email: EmailWithItsReply, patterns: string[], move: ThreadMove):
 
 /**
  * What a conversation to sort that someone else started offers beside Reply (decision 0076): to put it away, and to have what its
- * sender starts put away from now on. Nothing for any other conversation, nor in a workflow where no step puts a conversation away.
+ * sender starts put away from now on; `then` follows the sender's others put away. Nothing for any other conversation, nor in a workflow where no step puts a conversation away.
  */
-export function setAside(email: EmailWithItsReply, move: ThreadMove): Child {
+export function setAside(email: EmailWithItsReply, move: ThreadMove, then: () => void): Child {
   const address = email.fromAddr.trim().toLowerCase();
   const domain = domainPattern(address);
   if (email.status !== FIRST_STEP || email.sent || !domain || SINKS.length === 0) return null;
-  return ThreadFootAside(sinks(move), always(email, [address, domain], move));
+  return ThreadFootAside(sinks(move), always(email, [address, domain], move, then));
 }
 
 /** What a conversation says when a rule put it where it stands, with the way to the rule; nothing once a member moved it. */

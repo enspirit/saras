@@ -17,6 +17,7 @@ Four places were drawn for it on the board of the threads to sort, and compared:
 - **The words follow the number of sinks.** With one, the menu's button names it: *Always archive*. With several it says *Always…*, and each group names its own. Past two, the buttons of the sinks are one, *Set aside*, that lists them: a reply is never squeezed by what replaces it.
 - **The menu of the path holds the steps and nothing else again.** What a page added to it is gone, and the component with it.
 - A button of a sink is the move the path makes, and says the same; a row of *Always* writes the line, then moves the thread as the member's, as before.
+- **The sender's other threads to sort are offered, not moved.** A rule changes nothing that is kept ([0071](0071-a-rule-gives-a-thread-its-values-when-something-happens-to-it.md)): once the line is written, the toast counts the threads to sort that this sender started in that mailbox, and one button puts them away too, as a move of the member (`BulkMoveEmail`). Moving them without asking was the other way: simpler, but a domain said too widely would sweep what nobody looked at. The browser finds them in the list of the threads to sort, by the address or the domain it just offered; no operation was added for it.
 
 It is the reading view's, so every board that opens a thread shows it: the list of the threads to sort and the sheet over a kanban alike.
 
@@ -27,5 +28,7 @@ It is the reading view's, so every board that opens a thread shows it: the list 
 - Clearing ten newsletters from the list still means opening each. The button on the card is what would answer that, and is not built.
 
 ## What would reverse it
+
+More threads to sort than a list holds, or lines offered here that are globs: the count is then the server's to make, by an observation of its own.
 
 Members who archive from the list far more than from an open thread, which the button on the card serves; or a workflow with so many sinks that the foot is a toolbar, which says the sinks belong on the path.

@@ -122,7 +122,7 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const then = (what: () => void): Done => (message) => (toast(message), what());
   const moved = then(route().query.has('welcome') ? () => void showThreadNow(threadId, shown.latest.id) : after.moved);
   const writing = writingOf(shown, prompts, after.replied, after.kept);
-  const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied), setAside(shown.latest, moveOf(shown.latest, moved)));
+  const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied), setAside(shown.latest, moveOf(shown.latest, moved), after.moved));
   const reveal = writing ?? (repliedIn === threadId ? last : null);
   repliedIn = null;
   return Reading({ ...threadTop(emails[0]!.subject, shown.latest, moved), place: String(threadId), reveal }, firstWords(shown), sortedByRule(shown.latest), sheet);
