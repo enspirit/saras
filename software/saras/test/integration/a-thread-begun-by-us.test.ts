@@ -98,6 +98,13 @@ test('one written with values begins its thread with those the organisation has 
   assert.deepEqual([line.firstIsOurs, line.firstTo], [true, [{ name: '', address: 'lea@fournil.example' }]]);
 });
 
+test('a thread begun by an email received from a mailbox of ours is with who wrote it: its card does not name the mailbox that received it', async () => {
+  const [received] = (await me('GET', '/threads?box=all')).body.threads.filter((thread: { firstIsOurs: boolean }) => !thread.firstIsOurs);
+  await stack.db.run(`UPDATE emails SET from_addr = (SELECT email FROM accounts WHERE id = $1) WHERE thread_ref = $2`, [mailboxId, received.id]);
+  const line = (await me('GET', '/threads?box=all')).body.threads.find((thread: { id: number }) => thread.id === received.id);
+  assert.deepEqual([line.lastIsOurs, line.firstIsOurs], [true, false]);
+});
+
 test('the new email of a person who leaves saras goes with them: it is a row of replies that answers none, and theirs alone (decision 0078)', async () => {
   assert.equal((await colleague('POST', '/new-email/save-as-draft', { ...visit(), subject: 'Never sent' })).status, 200);
   assert.equal((await stack.db.one<{ n: number }>(`SELECT count(*)::int AS n FROM replies WHERE email_id IS NULL AND subject = 'Never sent'`))?.n, 1);

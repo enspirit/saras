@@ -51,7 +51,7 @@ const sharedOf = (e: ThreadSummary, mailboxes: Mailbox[]): ThreadCardEntry['shar
   e.shared && mailboxes.filter((m) => m.shared).length > 1 ? { label: e.mailbox.split('@')[0] ?? e.mailbox, title: e.mailbox } : undefined;
 
 /**
- * Who a thread is with: who began it; when we did, whom it went to, the first by name and how many others, said as a recipient.
+ * Who a thread is with: who began it; when its mailbox did, whom it went to, the first by name and how many others, said as a recipient.
  * A card that named us would tell every conversation we begin apart from none.
  */
 function partyOf({ fromName, fromAddr, firstIsOurs, firstTo: [first, ...others] }: ThreadSummary): string {

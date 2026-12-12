@@ -81,7 +81,10 @@ export interface ThreadSummary extends Omit<EmailSummary, 'id' | 'sent'> {
   lastDate: string;
   /** Whether its newest email is ours: sent by the mailbox, or written from the address of a mailbox connected in the organisation. */
   lastIsOurs: boolean;
-  /** Whether we began it: its first email is ours. It is then with whom that email went to, `firstTo`, and not with who wrote it. */
+  /**
+   * Whether we began it: its mailbox sent its first email. It is then with whom that email went to, `firstTo`, and not with who wrote it.
+   * An email received from another mailbox of the organisation is ours, and not sent by this one: its thread is with who wrote it.
+   */
   firstIsOurs: boolean;
   firstTo: Address[];
   /**

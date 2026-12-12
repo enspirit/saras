@@ -1,6 +1,6 @@
 // State: the threads a member may see, as a box lists them and counts them. A thread stands where
 // its status says, with the values of its attributes; it is titled by its first email, which says
-// when it began, and whether we began it, and then to whom; it tells the text of its newest, who wrote it and when; and it is dated by the
+// when it began, and whether we began it (its mailbox sent its first email: one received from a colleague's mailbox is not begun by this one), and then to whom; it tells the text of its newest, who wrote it and when; and it is dated by the
 // newest that is not ours, which is what orders a list: an answer of ours leaves its thread where it was. The reply said of it is that of the newest email
 // it received, the one a reply answers, and so is the proposal the AI wrote.
 import type { EmailStatus, ThreadSummary } from '../../../../shared/email.ts';
@@ -26,7 +26,7 @@ const AS_THE_AI_WROTE = `COALESCE(
   FALSE)`;
 
 /** Each thread as a line of a box: its title, who began it, when, whether that is us and to whom it then went, from its first email; its text from its newest, with who wrote that one, when, and whether it is ours; its date, when somebody else last wrote; its reply from the newest it received, and whether what waits for that one is as the AI wrote it; its standing, its attributes and its count. */
-const THREAD_LINE = `SELECT t.id, l.id AS "emailId", f.from_name AS "fromName", f.from_addr AS "fromAddr", f.subject, f.date AS started, ${ours('f')} AS "firstIsOurs", f.to_json AS "toJson", ${LAST_HEARD} AS date, t.status,
+const THREAD_LINE = `SELECT t.id, l.id AS "emailId", f.from_name AS "fromName", f.from_addr AS "fromAddr", f.subject, f.date AS started, f.sent AS "firstIsOurs", f.to_json AS "toJson", ${LAST_HEARD} AS date, t.status,
   substr(n.body_text, 1, 160) AS snippet, n.from_name AS "lastFromName", n.from_addr AS "lastFromAddr", n.date AS "lastDate", ${ours('n')} AS "lastIsOurs", a.email AS mailbox, a.shared,
   t.attributes_json AS "attributesJson",
   (SELECT r.mode FROM replies r WHERE r.email_id = l.id ORDER BY r.id DESC LIMIT 1) AS "replyMode",

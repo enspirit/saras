@@ -15,7 +15,7 @@ A new email had a page of its own ([0072](0072-a-member-writes-an-email-that-ans
 - **The values are kept with the new email** (`new_emails.attributes_json`, migration 0031) and given to the thread when it is begun. The server keeps those the attributes of the organisation have, and leaves out the rest without refusing: a board may still say a value that was taken away.
 - **A draft goes on as it was.** Opened from another board, it keeps its step, its values and its mailbox; a column asked for says its step again. The member has one at a time, and it is not written twice.
 - **Once it left, the thread is open on the same board**, in the same panel, where its values and its step are changed as those of any thread.
-- **The card of a conversation we began names whom we wrote to**: *To Michel*, and how many others (*To Michel +2*). A thread says whether its first email is ours, and whom that email went to; a mailbox's own copy of what it sent elsewhere is said the same way.
+- **The card of a conversation we began names whom we wrote to**: *To Michel*, and how many others (*To Michel +2*). A thread says whether its mailbox sent its first email, and whom that email went to; a mailbox's own copy of what it sent elsewhere is said the same way. An email received from another mailbox of the organisation is not: its thread is with who wrote it, as any received.
 
 ## Alternatives
 
