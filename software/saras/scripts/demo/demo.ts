@@ -3,6 +3,7 @@
 // languages, for who works on the interface; and one in English and one in French alone, for who
 // shows saras to somebody.
 import type { Conversation, Standing } from './conversation.ts';
+import type { Writings } from './writing.ts';
 
 /** The organisation of a demo, as its administrator set it up: everything of it is in one language. */
 export interface Organisation {
@@ -35,4 +36,6 @@ export interface Demo {
   samples?: Samples;
   /** A reply a member began and left: it waits as a draft, with a passage still to complete. */
   begun: { subject: string; html: string };
+  /** What a member wrote from saras: a file on the reply begun, an email that answers none and was sent, and one that waits as a draft. */
+  written: Writings;
 }

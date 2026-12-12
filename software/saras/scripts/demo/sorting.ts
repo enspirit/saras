@@ -5,6 +5,7 @@
 // By hand, through the API, as in the interface: nothing sorts an email on its own (decision 0043).
 import type { Call } from './api.ts';
 import type { Demo, Samples } from './demo.ts';
+import { writeSome } from './writing.ts';
 
 /** The attributes of the organisation a demo gives values of, by their keys. */
 interface Keys {
@@ -44,8 +45,8 @@ async function finder(call: Call): Promise<(subject: string) => number> {
   };
 }
 
-/** Sorts the mail of a demo: attributes, then each thread in its step, then the reply begun. */
-export async function sortSome(call: Call, { organisation, conversations, samples, begun }: Demo): Promise<void> {
+/** Sorts the mail of a demo: attributes, then each thread in its step, then the reply begun and what was written from the mailbox `mailboxId`. */
+export async function sortSome(call: Call, { organisation, conversations, samples, begun, written }: Demo, mailboxId: number): Promise<void> {
   const keys = await keysOf(call, organisation);
   if (samples) await giveBySpeech(call, keys, samples);
   const idOf = await finder(call);
@@ -57,4 +58,5 @@ export async function sortSome(call: Call, { organisation, conversations, sample
     if (status) await call('POST', `/emails/${idOf(subject)}/status`, { status });
   }
   await call('POST', `/emails/${idOf(begun.subject)}/save-as-draft`, { html: begun.html, to: [], cc: [] });
+  await writeSome(call, written, { replyTo: idOf(begun.subject), mailboxId, topicKey: keys.topic });
 }

@@ -49,6 +49,6 @@ export async function connectMailbox(call: Call, demo: Demo): Promise<number> {
   // As far back as the sample emails and the conversations go.
   await call('PUT', `/mailboxes/${connected.id}/folder`, { folder: 'INBOX', days: 14, unreadOnly: false });
   await fetchWhole(call, connected.id);
-  await sortSome(call, demo);
+  await sortSome(call, demo, connected.id!);
   return emailsHeld(call);
 }
