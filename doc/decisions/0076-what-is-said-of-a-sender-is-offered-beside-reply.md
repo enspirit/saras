@@ -16,7 +16,7 @@ Four places were drawn for it on the board of the threads to sort, and compared:
 - **A thread to sort that someone else started offers, at the foot of its sheet, what is done instead of a reply**: a button per step that puts a thread away (the sinks of the workflow, [0074](0074-a-step-says-what-it-is-to-the-workflow.md)), then **Always**, a menu with a group per sink (this address, everyone at its domain) and the way to the senders. They stand at the end of the line Reply begins, and go under it, whole, where the sheet is narrow.
 - **The words follow the number of sinks.** With one, the menu's button names it: *Always archive*. With several it says *Always…*, and each group names its own. Past two, the buttons of the sinks are one, *Set aside*, that lists them: a reply is never squeezed by what replaces it.
 - **The menu of the path holds the steps and nothing else again.** What a page added to it is gone, and the component with it.
-- A button of a sink is the move the path makes, and says the same; a row of *Always* writes the line, then moves the thread as the member's, as before.
+- A button of a sink is the move the path makes, and says the same; a row of *Always* writes the line, then has the rule applied to what is to sort, the thread read among it ([0077](0077-a-rule-is-applied-now-to-what-it-speaks-of.md)).
 
 It is the reading view's, so every board that opens a thread shows it: the list of the threads to sort and the sheet over a kanban alike.
 

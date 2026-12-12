@@ -40,3 +40,8 @@ export const domainPattern = (address: string): string | undefined => {
   const at = address.lastIndexOf('@');
   return at > 0 && at < address.length - 1 ? address.slice(at).toLowerCase() : undefined;
 };
+
+/** What applying a rule now did: how many threads it moved. */
+export interface RuleApplied {
+  changed: number;
+}

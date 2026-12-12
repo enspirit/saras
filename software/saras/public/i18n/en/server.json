@@ -144,7 +144,8 @@
     "notFound": "No such sender in the rules.",
     "invalidPattern": "A sender is an address, a domain (@example.com) or a pattern with *.",
     "invalidGives": "A sender is given a step of the workflow, and not the one to sort.",
-    "everyMailboxByAdministrators": "Only administrators say what a sender is given in every mailbox."
+    "everyMailboxByAdministrators": "Only administrators say what a sender is given in every mailbox.",
+    "noSuchRule": "No such rule."
   },
   "attributes": {
     "notFound": "Attribute not found.",

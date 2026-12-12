@@ -78,6 +78,7 @@ export const MESSAGES = {
   'boards.sharedByAdministrators': 'Only administrators share a board with the organisation.',
   'boards.notYours': 'A shared board is managed by administrators.',
   'rules.notFound': 'No such sender in the rules.',
+  'rules.noSuchRule': 'No such rule.',
   'rules.invalidPattern': 'A sender is an address, a domain (@example.com) or a pattern with *.',
   'rules.invalidGives': 'A sender is given a step of the workflow, and not the one to sort.',
   'rules.everyMailboxByAdministrators': 'Only administrators say what a sender is given in every mailbox.',
