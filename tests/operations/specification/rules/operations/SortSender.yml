@@ -8,7 +8,8 @@ description: >-
   a domain or a glob, kept without regard to case. With a mailbox, the line
   holds for that one; without, for every mailbox of the organisation, which is
   an administrator's to say. Nothing that is kept moves: a line speaks at the
-  next fetch, of the threads that start then (decision 0071).
+  next fetch, of the threads that start then (decision 0071), and of those to
+  sort when the rule is applied (ApplyRule).
 input: SenderGiven
 output: SenderLine
 

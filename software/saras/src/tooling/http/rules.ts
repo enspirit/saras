@@ -1,6 +1,7 @@
 // Routes: the rules of the organisation, of which the senders. The operations are in domain/rules;
 // what each is given is checked against the type the specification gives it.
 import type { SenderGiven } from '../../../shared/rule.ts';
+import { applyRule } from '../../domain/rules/apply-rule.ts';
 import { forgetSender } from '../../domain/rules/forget-sender.ts';
 import { listSenders } from '../../domain/rules/list-senders.ts';
 import { sortSender } from '../../domain/rules/sort-sender.ts';
@@ -17,8 +18,11 @@ const forget: Handle<{ id: number }> = async ({ world }, req, res, { id }) => {
   done(res);
 };
 
+const apply: Handle<{ kind: string }> = async ({ world }, req, res, { kind }) => void res.json(await run(world, applyRule, actorOf(req), kind));
+
 export const RULES: Route[] = [
   { operation: 'ListSenders', handle: list },
   { operation: 'SortSender', handle: sort },
   { operation: 'ForgetSender', handle: forget },
+  { operation: 'ApplyRule', handle: apply },
 ];

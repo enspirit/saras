@@ -1,0 +1,34 @@
+// A rule says everything of itself (decision 0077): the step a thread stands in for it to speak, what else is true of the thread,
+// and what it gives. Asked of one thread or applied now to many, the senders say the same.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { SENDERS, movedBy, saidBy } from '../../src/domain/rules/computations/rules.ts';
+import type { Asked } from '../../src/domain/rules/computations/rules.ts';
+import type { Line } from '../../src/domain/rules/computations/senders.ts';
+
+const lines: Line[] = [
+  { id: 1, pattern: 'news@letters.example', mailbox: 7, gives: { status: 'ignored' } },
+  { id: 2, pattern: '@client.example', mailbox: null, gives: { status: 'none' } },
+];
+const thread = (said: Partial<Asked>): Asked => ({ mailbox: 7, status: 'sort', fromAddr: 'news@letters.example', ours: false, ...said });
+
+const cases: [string, Partial<Asked>, string | undefined][] = [
+  ['to sort, from a sender a line speaks of', {}, 'ignored'],
+  ['to sort, from a sender of a domain that has a line for every mailbox', { fromAddr: 'ann@client.example', mailbox: 9 }, 'none'],
+  ['to sort, from a sender no line speaks of', { fromAddr: 'bob@elsewhere.example' }, undefined],
+  ['to sort, in a mailbox the line does not hold for', { mailbox: 9 }, undefined],
+  ['to sort, that we started', { ours: true }, undefined],
+  ['in our camp, where a member put it', { status: 'todo' }, undefined],
+  ['archived already', { status: 'ignored' }, undefined],
+];
+for (const [what, said, given] of cases) test(`of a thread ${what}, the senders say ${given ?? 'nothing'}`, () => assert.equal(saidBy(SENDERS, thread(said), lines)?.status, given));
+
+test('the senders are asked when a thread starts, and speak of what stands in the source of the workflow', () => {
+  assert.deepEqual([SENDERS.kind, SENDERS.events, SENDERS.from], ['senders', ['started'], 'sort']);
+});
+
+test('applied now, a rule moves the threads it speaks of, by the step it gives them, and no other', () => {
+  const standing = [thread({}), thread({ fromAddr: 'ann@client.example' }), thread({ fromAddr: 'bob@elsewhere.example' }), thread({ status: 'todo' }), thread({ fromAddr: 'cy@client.example' })].map((t, i) => ({ ...t, id: i + 1 }));
+  assert.deepEqual([...movedBy(SENDERS, standing, lines)], [['ignored', [1]], ['none', [2, 5]]]);
+  assert.deepEqual([...movedBy(SENDERS, standing, [])], []);
+});

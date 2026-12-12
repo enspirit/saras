@@ -144,7 +144,8 @@
     "notFound": "Cet expéditeur n’est pas dans les règles.",
     "invalidPattern": "Un expéditeur est une adresse, un domaine (@exemple.com) ou un motif avec *.",
     "invalidGives": "Un expéditeur reçoit une étape du flux, et pas celle à trier.",
-    "everyMailboxByAdministrators": "Seuls les administrateurs disent ce que reçoit un expéditeur dans toutes les boîtes."
+    "everyMailboxByAdministrators": "Seuls les administrateurs disent ce que reçoit un expéditeur dans toutes les boîtes.",
+    "noSuchRule": "Cette règle n’existe pas."
   },
   "attributes": {
     "notFound": "Attribut introuvable.",
