@@ -82,6 +82,9 @@ export interface ThreadSummary extends Omit<EmailSummary, 'id' | 'sent'> {
   lastDate: string;
   /** Whether its newest email is ours: sent by the mailbox, or written from the address of a mailbox connected in the organisation. */
   lastIsOurs: boolean;
+  /** Whether we began it: its first email is ours. It is then with whom that email went to, `firstTo`, and not with who wrote it. */
+  firstIsOurs: boolean;
+  firstTo: Address[];
   /**
    * Whether what waits to be sent for the newest email it received, the one `replyMode` is of, is as the AI wrote it with a prompt:
    * its draft, when nobody changed the proposal it started from; with no draft, the proposal put forward for it.

@@ -1,6 +1,6 @@
 // State: the threads a member may see, as a box lists them and counts them. A thread stands where
 // its status says, with the values of its attributes; it is titled by its first email, which says
-// when it began; it tells the text of its newest, who wrote it and when; and it is dated by the
+// when it began, and whether we began it, and then to whom; it tells the text of its newest, who wrote it and when; and it is dated by the
 // newest that is not ours, which is what orders a list: an answer of ours leaves its thread where it was. The reply said of it is that of the newest email
 // it received, the one a reply answers, and so is the proposal the AI wrote.
 import type { EmailStatus, ThreadSummary } from '../../../../shared/email.ts';
@@ -25,8 +25,8 @@ const AS_THE_AI_WROTE = `COALESCE(
   (SELECT COALESCE(p.action, 'prompt') = 'prompt' FROM proposals p WHERE p.email_id = l.id AND p.set_aside_at IS NULL ORDER BY p.id DESC LIMIT 1),
   FALSE)`;
 
-/** Each thread as a line of a box: its title, who began it and when, from its first email; its text from its newest, with who wrote that one, when, and whether it is ours; its date, when somebody else last wrote; its reply from the newest it received, and whether what waits for that one is as the AI wrote it; its standing, its attributes and its count. */
-const THREAD_LINE = `SELECT t.id, l.id AS "emailId", f.from_name AS "fromName", f.from_addr AS "fromAddr", f.subject, f.date AS started, ${LAST_HEARD} AS date, t.status,
+/** Each thread as a line of a box: its title, who began it, when, whether that is us and to whom it then went, from its first email; its text from its newest, with who wrote that one, when, and whether it is ours; its date, when somebody else last wrote; its reply from the newest it received, and whether what waits for that one is as the AI wrote it; its standing, its attributes and its count. */
+const THREAD_LINE = `SELECT t.id, l.id AS "emailId", f.from_name AS "fromName", f.from_addr AS "fromAddr", f.subject, f.date AS started, ${ours('f')} AS "firstIsOurs", f.to_json AS "toJson", ${LAST_HEARD} AS date, t.status,
   substr(n.body_text, 1, 160) AS snippet, n.from_name AS "lastFromName", n.from_addr AS "lastFromAddr", n.date AS "lastDate", ${ours('n')} AS "lastIsOurs", a.email AS mailbox, a.shared,
   t.attributes_json AS "attributesJson",
   (SELECT r.mode FROM replies r WHERE r.email_id = l.id ORDER BY r.id DESC LIMIT 1) AS "replyMode",
@@ -44,11 +44,11 @@ type Dated = 'started' | 'date' | 'lastDate';
 
 /** The threads a member may see that somebody else wrote in most recently, 200 unless `shown` says fewer, among those holding an email meeting these conditions, parameters numbered from $3. */
 export async function threadSummaries(db: Sql, { member, organization }: Actor, conditions: Conditions, shown = 200): Promise<ThreadSummary[]> {
-  const rows = await db.query<Omit<ThreadSummary, Dated | 'attributes'> & Record<Dated, Date> & { attributesJson: string }>(
+  const rows = await db.query<Omit<ThreadSummary, Dated | 'attributes' | 'firstTo'> & Record<Dated, Date> & { attributesJson: string; toJson: string }>(
     `${THREAD_LINE} WHERE t.id IN (${threadsMeeting(conditions)}) ORDER BY ${LAST_HEARD} DESC, t.id DESC LIMIT ${Math.min(Math.trunc(shown), 200)}`,
     [organization.id, member.id, ...conditions.params],
   );
-  return rows.map(({ attributesJson, ...thread }) => ({ ...thread, started: thread.started.toISOString(), date: thread.date.toISOString(), lastDate: thread.lastDate.toISOString(), attributes: JSON.parse(attributesJson) }));
+  return rows.map(({ attributesJson, toJson, ...thread }) => ({ ...thread, firstTo: JSON.parse(toJson || '[]'), started: thread.started.toISOString(), date: thread.date.toISOString(), lastDate: thread.lastDate.toISOString(), attributes: JSON.parse(attributesJson) }));
 }
 
 /** How many threads a member may see hold an email meeting each of these sets of conditions, in one read: their parameters are numbered one set after the other, from $3. */
