@@ -14,6 +14,7 @@ function linkAsText(_: string, href: string, label: string): string {
 /** Tags become the line breaks a person would type: paragraphs and lists are separated by a blank line. */
 const tagsAsLines = (html: string): string =>
   html
+    .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(script|style|head)[\s\S]*?<\/\1>/gi, '')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<a\b[^>]*\shref\s*=\s*["']([^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi, linkAsText)

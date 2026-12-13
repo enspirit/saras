@@ -15,6 +15,7 @@ test('anything else is removed: scripts and styles with their content, other tag
   assert.equal(sanitizeHtml('<h1>Titre</h1><span class="x">texte</span><img src="x" onerror="alert(1)">'), 'Titretexte');
   assert.equal(sanitizeHtml('<iframe src="https://evil.example"></iframe><svg><script>x</script></svg>ok'), 'ok');
   assert.equal(sanitizeHtml('<!-- note --><p>a<!-- <script>x</script> --></p>'), '<p>a</p>');
+  assert.equal(sanitizeHtml('<!DOCTYPE html>\n<html><body><p>a</p></body></html>'), '<p>a</p>');
   assert.equal(sanitizeHtml('<table><tr><td>cellule</td></tr></table>'), 'cellule');
 });
 
