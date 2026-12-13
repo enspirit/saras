@@ -16,6 +16,8 @@ const ATTRIBUTES = new Set('align alt bgcolor border cellpadding cellspacing cla
 
 /** Elements whose content is not text to show. */
 const DROPPED_WITH_CONTENT = /<(script|head|title|iframe|object|embed|noscript|template|svg|math|form|select|textarea|button)\b[\s\S]*?<\/\1\s*>/gi;
+/** What says how a document is to be read, and shows nothing: its doctype, what XML declares, what a mail program left outside a comment. */
+const DECLARATION = /<[!?][^>]*>/g;
 const STYLE = /<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi;
 /** A tag: its name, and its attributes, in which a quoted value may hold a ">". */
 const TAG = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/g;
@@ -92,7 +94,7 @@ pre{white-space:pre-wrap}
 
 /** A received email as a document of its own, to be shown in a frame. Links open elsewhere than in the frame. */
 export function receivedDocument(html: string): string {
-  const source = html.replace(/<!--[\s\S]*?-->/g, '');
+  const source = html.replace(/<!--[\s\S]*?-->/g, '').replace(DECLARATION, '');
   const shown = body(source.replace(STYLE, '').replace(DROPPED_WITH_CONTENT, ''));
   return `<!doctype html><html><head><meta charset="utf-8"><base target="_blank">${OURS}${styleSheets(source)}</head><body>${shown}</body></html>`;
 }

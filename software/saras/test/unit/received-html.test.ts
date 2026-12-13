@@ -29,6 +29,7 @@ const REBUILT: [string, string, string][] = [
   ['a "<" that opens nothing is text', 'a < b and <notatag', 'a &lt; b and &lt;notatag'],
   ['a script left open shows as text, and runs nothing', '<script>alert(1)', 'alert(1)'],
   ['comments go, and what a mail program hid in them', '<!--[if mso]><table><tr><td><![endif]-->t<!-- <script>x</script> -->', 't'],
+  ['so does what declares the document: its doctype, in any case, and what XML says of itself', '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">\n<!doctype html><html><body><![if !mso]>t<![endif]></body></html>', '\nt'],
 ];
 
 test('a received email is rebuilt from a list of elements and attributes', () => {

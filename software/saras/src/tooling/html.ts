@@ -23,7 +23,8 @@ function attribute(tag: string, name: string): string | null {
 /**
  * Rebuilds HTML from the allowed elements only: every tag of the result is written by this
  * function, with no attribute other than the `href` of a link to the web or to an address.
- * Other tags disappear and their text stays; scripts, styles and the like go with their content.
+ * Other tags disappear and their text stays; scripts, styles and the like go with their content,
+ * and so do comments and what declares a document (its doctype).
  *
  * It is applied to what the LLM returns and to what is stored and sent, so that a reply never
  * carries markup we did not mean, whatever produced it. The interface sanitises again before
@@ -32,6 +33,7 @@ function attribute(tag: string, name: string): string | null {
 export function sanitizeHtml(html: string | null | undefined): string {
   const source = String(html || '')
     .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<[!?][^>]*>/g, '')
     .replace(DROPPED_WITH_CONTENT, '');
   let out = '';
   let last = 0;
