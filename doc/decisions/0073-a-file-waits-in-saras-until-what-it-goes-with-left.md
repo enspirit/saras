@@ -4,7 +4,7 @@
 
 A reply carried no file: who had to send a quote or a signed form left for their mail client. A new email ([0072](0072-a-member-writes-an-email-that-answers-none.md)) has the same need.
 
-saras keeps the content of no file. Of one received it keeps a name, a type and a size, and reads it from the mailbox when it is opened; the privacy stories say so. A file to send is another matter: it comes from the member's machine, and what is written waits in saras, as a draft then for the ten seconds a send can be taken back ([0045](0045-a-draft-waits-in-saras.md), [0060](0060-a-reply-sent-waits-ten-seconds-and-can-be-taken-back.md)). The file has to wait somewhere for that long.
+saras keeps the content of no file. Of one received it keeps a name, a type and a size, and reads it from the mailbox when it is opened; the privacy stories say so. A file to send is another matter: it comes from the member's machine, and what is written waits in saras, as a draft then for the seven seconds a send can be taken back ([0045](0045-a-draft-waits-in-saras.md), [0060](0060-a-reply-sent-waits-seven-seconds-and-can-be-taken-back.md)). The file has to wait somewhere for that long.
 
 ## Decision
 
@@ -22,7 +22,7 @@ saras keeps the content of no file. Of one received it keeps a name, a type and 
 
 ## Alternatives
 
-- **Keep the files in the browser until Send.** Rejected: a draft resumed from another screen, or by a colleague, would have lost them without saying so, and the ten seconds are the server's to count.
+- **Keep the files in the browser until Send.** Rejected: a draft resumed from another screen, or by a colleague, would have lost them without saying so, and the seven seconds are the server's to count.
 - **File the draft, with its files, in the mailbox's Drafts.** Rejected as in [0045](0045-a-draft-waits-in-saras.md): three hosts, three ways, and a draft saras cannot take back.
 - **A multipart upload from the browser.** Not taken: it is the one request that would not be JSON, which is what keeps a form of another site from writing here. Base64 costs a third more on the wire and in the database, which 25 MB still bears.
 - **Files kept on a disk or in an object store.** Not taken: several servers share one database and nothing else, and a file waits for minutes or days, not for good. It is what to do if files grow large.

@@ -4,7 +4,7 @@ entry: POST /api/emails/:id/send
 description: >-
   A member sends their reply from the mailbox the email arrived in. Nothing is
   asked, and nothing leaves yet: the reply is leaving, for the few seconds the
-  installation says (SEND_DELAY_SECONDS, ten unless it says otherwise), and the
+  installation says (SEND_DELAY_SECONDS, seven unless it says otherwise), and the
   draft kept for the email, when there was one, becomes it. Until it left, the
   member who sent it may take it back (UndoSendReply) or have it leave at once
   (SendReplyNow); when its time is up the software hands it to the mailbox

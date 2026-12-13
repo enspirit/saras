@@ -40,7 +40,7 @@ const fetching = (env: Env) => ({
   syncMaxEmails: int(env.SYNC_MAX_EMAILS, 50),
   retentionDays: int(env.RETENTION_DAYS, 30),
   /** How long a reply sent waits before it leaves, and can be taken back (decision 0060). */
-  sendDelaySeconds: int(env.SEND_DELAY_SECONDS, 10),
+  sendDelaySeconds: int(env.SEND_DELAY_SECONDS, 7),
 });
 
 /**
