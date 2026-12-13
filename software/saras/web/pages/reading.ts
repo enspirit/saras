@@ -23,7 +23,8 @@ import { linesSaid } from '../ui/text-parts.ts';
 import { run } from '../operation.ts';
 
 /** After a decision about the email: says so, and shows what its list says follows. */
-export type Done = (message: string) => void;
+/** What follows a thing done, told by its message; with `undo`, the toast offers to take it back. */
+export type Done = (message: string, undo?: () => Promise<unknown>) => void;
 
 /**
  * A decision is taken once what the reply area holds is kept: the step it leads to may be one no draft is written from;

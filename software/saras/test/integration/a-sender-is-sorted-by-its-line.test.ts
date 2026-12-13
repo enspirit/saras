@@ -95,7 +95,10 @@ test('applied now, the senders move what is to sort from a sender a line speaks 
     const quote = await thread(/^Demande de devis/);
     assert.deepEqual([applied.status, applied.body.changed > 0, quote.status, await sortedBy(me, quote.emailId)], [200, true, 'ignored', 'senders'], 'what her domain started and is to sort is archived, by the rule');
     assert.equal((await thread(/^Report de/)).status, 'todo', 'what a member placed stays where they put it');
-    assert.deepEqual((await me('POST', '/rules/senders/apply')).body, { changed: 0 }, 'applied again, it has nothing left to move');
+    assert.deepEqual(applied.body.emails, [quote.emailId], 'it names what it moved by its first email');
+    assert.deepEqual((await me('POST', '/rules/senders/apply')).body, { changed: 0, emails: [] }, 'applied again, it has nothing left to move');
+    assert.equal((await me('POST', '/emails/selection/status', { selection: { ids: applied.body.emails }, status: 'sort' })).status, 200);
+    assert.deepEqual([(await thread(/^Demande de devis/)).status, await sortedBy(me, quote.emailId)], ['sort', null], 'moved back by a member, it says no rule');
     assert.equal((await me('POST', '/rules/weather/apply')).status, 400);
   } finally {
     await stack.stop();
@@ -108,10 +111,10 @@ test('applied now, the senders leave a thread to sort in which a member writes a
     const quote = await thread(/^Demande de devis/);
     assert.equal((await me('POST', `/emails/${quote.emailId}/save-as-draft`, { html: '<p>Bonjour Claire.</p>' })).status, 200);
     assert.equal((await me('POST', '/senders', { pattern: 'claire@client.example', mailbox, gives: { status: 'ignored' } })).status, 200);
-    assert.deepEqual((await me('POST', '/rules/senders/apply')).body, { changed: 0 });
+    assert.deepEqual((await me('POST', '/rules/senders/apply')).body, { changed: 0, emails: [] });
     assert.equal((await thread(/^Demande de devis/)).status, 'sort', 'a reply is a member\'s word, which a rule does not undo');
     assert.equal((await me('POST', `/emails/${quote.emailId}/discard-draft`)).status, 200);
-    assert.deepEqual((await me('POST', '/rules/senders/apply')).body, { changed: 1 });
+    assert.equal((await me('POST', '/rules/senders/apply')).body.changed, 1);
   } finally {
     await stack.stop();
   }

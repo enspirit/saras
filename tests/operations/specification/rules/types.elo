@@ -27,5 +27,6 @@ SenderNamed = { id: Id }
 # A rule, named by its kind. The senders are the one there is: a kind added is added to this list.
 RuleNamed = { kind: String(k | 'rules.noSuchRule': k == 'senders') }
 
-# What applying a rule now did: how many threads it moved.
-RuleApplied = { changed: Int }
+# What applying a rule now did: how many threads it moved, and the first email of each, by which
+# a member may move them back.
+RuleApplied = { changed: Int, emails: [Id] }

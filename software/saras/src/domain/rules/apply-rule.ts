@@ -16,8 +16,9 @@ export const applyRule = operation({
     if (!RULE_KINDS.some((known) => known === kind)) throw new Refusal('notFound', 'rules.noSuchRule');
     const lines = byDomain(await linesSeenBy(db, actor));
     const standing = (await threadsStandingIn(db, actor, SENDERS.from, [...lines.keys()])).map((thread) => ({ ...thread, status: SENDERS.from }));
-    let changed = 0;
-    for (const [status, ids] of movedBy(SENDERS, standing, lines)) changed += await sortByRule(db, ids, SENDERS.from, status, SENDERS.kind);
-    return { changed };
+    const moved: number[] = [];
+    for (const [status, ids] of movedBy(SENDERS, standing, lines)) moved.push(...(await sortByRule(db, ids, SENDERS.from, status, SENDERS.kind)));
+    const emails = standing.filter((thread) => moved.includes(thread.id)).map((thread) => thread.emailId);
+    return { changed: emails.length, emails };
   },
 });

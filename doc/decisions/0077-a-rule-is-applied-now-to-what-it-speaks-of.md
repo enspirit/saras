@@ -15,6 +15,7 @@ What was left to choose is where that is said. The browser could name the thread
 - **Asked at a fetch or applied now, it is the same definition.** `started.ts` asks it of the thread a batch starts, which stands in the source; `ApplyRule` of those that stand there still. One difference, of what is known and not of the rule: a fetch asks nothing of a thread that starts with an answer to an email saras does not hold, since we may have begun it.
 - **A thread a rule moves says so**, now as at a fetch (`status_rule`), and stops saying so when a member moves it.
 - **In the interface, *Always* writes the line, then has the rule applied**, and says *Applied to N conversations*. The thread read is one of the N: the rule moves it, not the member. Writing a line moves nothing by itself ([SortSender](../../tests/operations/specification/rules/operations/SortSender.yml)): who writes one elsewhere applies the rule or waits for the fetch.
+- **What *Always* did is taken back from its toast**, with two operations that exist: the line is put back as it was, or taken away when there was none, and the conversations the rule moved, which `ApplyRule` names by their first email, are moved back to sort by the member (`BulkMoveEmail`). A conversation moved back says no rule, as any a member moves.
 
 This replaces, in 0071, *a rule changes nothing that is kept*: it changes nothing a member placed.
 

@@ -23,6 +23,8 @@ ReqPost:
   - (x) it tells how many threads it moved, and each of them was to sort: >-
       output.changed == old.threadBoxes.sort - threadBoxes.sort
       && all(emails, e ~> e.status == old.email(e.id).status || old.email(e.id).status == 'sort')
+  - (x) it names the first email of each thread it moved, and of no other: >-
+      count(output.emails) == output.changed && all(output.emails, id ~> email(id).status != old.email(id).status)
   - (x) a thread it moved stands where a line gives: >-
       all(emails, e ~> e.status == old.email(e.id).status || contains(stepsGiven, e.status))
   - (x) no line changes, and no email does but in where it stands: >-
@@ -36,7 +38,7 @@ examples:
     input: { kind: senders }
     then: 200
     and:
-      - two threads move: output.changed == 2
+      - two threads move, named by their first email: output.changed == 2 && sort(output.emails) == [1008, 1010]
       - what hannah started is archived, as her line in the shared mailbox says, which speaks before the line of her domain: >-
           email(1010).status == 'ignored' && lineOf('@becker-partner.example', null).gives.status == 'none'
       - what priya started is solved, as the line of her domain says for every mailbox: email(1008).status == 'none'
@@ -57,7 +59,8 @@ examples:
     input: { kind: senders }
     then: 200
     and:
-      - nothing moves: output.changed == 0 && threadBoxes == old.threadBoxes
+      - nothing moves: >-
+          output == {changed: 0, emails: []} && threadBoxes == old.threadBoxes
 
   - when: the administrator of Bureau Sud has its own applied
     given: test/senders-late, as outsider

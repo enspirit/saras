@@ -49,7 +49,8 @@ export const domainOf = (address: string): string | undefined => {
 /** The pattern of everyone at the domain of an address; nothing, of what is no address. */
 export const domainPattern = (address: string): string | undefined => (address.lastIndexOf('@') > 0 && domainOf(address) ? `@${domainOf(address)}` : undefined);
 
-/** What applying a rule now did: how many threads it moved. */
+/** What applying a rule now did: how many threads it moved, and the first email of each, by which a member may move them back. */
 export interface RuleApplied {
   changed: number;
+  emails: number[];
 }

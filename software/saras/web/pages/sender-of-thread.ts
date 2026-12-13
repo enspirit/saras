@@ -7,7 +7,8 @@ import { isUs } from '../../shared/email.ts';
 import type { EmailSummary, EmailWithItsReply } from '../../shared/email.ts';
 import { domainPattern } from '../../shared/rule.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
-import { applyRule, sortSender } from '../api/rules.ts';
+import { correctSelection } from '../api/emails.ts';
+import { applyRule, forgetSender, readSenders, sortSender } from '../api/rules.ts';
 import { t } from '../i18n.ts';
 import { run } from '../operation.ts';
 import { FIRST_STEP, SINKS } from '../../shared/workflow.ts';
@@ -27,15 +28,28 @@ import { ThreadFootAside } from '../ui/molecules/thread-message.ts';
 /** So many steps that put a conversation away have a button each beside Reply; more of them are behind one. */
 const SINKS_SHOWN = 2;
 
+/** What Always did: how many conversations it moved, and how to take it back. */
+interface Applied {
+  count: number;
+  undo: () => Promise<unknown>;
+}
+
 /**
  * Always means always (decision 0077): SortSender, for the mailbox the email arrived in, which the member may use since they read the
- * email; then ApplyRule, which gives every conversation the senders speak of what they give, the one read among them. How many it moved.
+ * email; then ApplyRule, which gives every conversation the senders speak of what they give, the one read among them. Taken back, the
+ * line is as it was, or gone when there was none, and what the rule moved is to sort again, as a member's move.
  */
-async function alwaysIn(email: EmailWithItsReply, pattern: string, sink: StepKey): Promise<number> {
+async function alwaysIn(email: EmailWithItsReply, pattern: string, sink: StepKey): Promise<Applied> {
   const mailbox = (await readMailboxes()).find((kept) => kept.email === email.mailbox);
   if (!mailbox) throw new Error(t('server.mailboxes.notFound'));
-  await run(sortSender, { pattern, mailbox: mailbox.id, gives: { status: sink } });
-  return (await run(applyRule, 'senders')).changed;
+  const was = (await readSenders()).find((line) => line.pattern === pattern && line.mailbox === mailbox.id);
+  const line = await run(sortSender, { pattern, mailbox: mailbox.id, gives: { status: sink } });
+  const { changed, emails } = await run(applyRule, 'senders');
+  const undo = async (): Promise<void> => {
+    await (was ? run(sortSender, { pattern, mailbox: mailbox.id, gives: was.gives }) : run(forgetSender, line.id));
+    if (emails.length) await run(correctSelection, { ids: emails }, FIRST_STEP);
+  };
+  return { count: changed, undo };
 }
 
 /** What putting a conversation to sort away in a step is called: what the move that leads there says; the name of the step, when none does. */
@@ -50,7 +64,8 @@ function sinks(move: ThreadMove): Child {
 
 /**
  * "Always", a group per step that puts a conversation away (decision 0074): this address, then everyone at its domain, each said by
- * its pattern alone. Each writes the line and has the rule applied, then says how many conversations it moved; a failure is told.
+ * its pattern alone. Each writes the line and has the rule applied, then says how many conversations it moved, with the way to take
+ * it back; a failure is told.
  * Its button names the step while there is one, and the way to every sender ends it.
  */
 function always(email: EmailWithItsReply, patterns: string[], done: Done): Child {
@@ -58,8 +73,8 @@ function always(email: EmailWithItsReply, patterns: string[], done: Done): Child
     label: pattern,
     icon: iconOf(sink),
     onPick: guard(async () => {
-      const count = await alwaysIn(email, pattern, sink);
-      done(t(count === 1 ? 'rules.appliedToOne' : 'rules.applied', { count }));
+      const { count, undo } = await alwaysIn(email, pattern, sink);
+      done(t(count === 1 ? 'rules.appliedToOne' : 'rules.applied', { count }), undo);
     }),
   });
   const groups = SINKS.map(({ key }) => ({ title: t('rules.always', { move: putting(key).toLocaleLowerCase() }), choices: patterns.map((pattern) => choice(key, pattern)) }));

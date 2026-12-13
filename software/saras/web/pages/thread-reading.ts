@@ -119,7 +119,8 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const emails = await threadRead(threadId);
   if (!emails.length) return null;
   const shown = await shownOf(emails, opened, from);
-  const then = (what: () => void): Done => (message) => (toast(message), what());
+  const undoing = (what: () => void, undo: () => Promise<unknown>) => ({ label: t('common.undo'), onClick: () => void undo().then(what, (e) => toast(messageOf(e), true)) });
+  const then = (what: () => void): Done => (message, undo) => (toast(message, false, undo && undoing(what, undo)), what());
   const moved = then(route().query.has('welcome') ? () => void showThreadNow(threadId, shown.latest.id) : after.moved);
   const writing = writingOf(shown, prompts, after.replied, after.kept);
   const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied), setAside(emails[0]!, shown.latest, moveOf(shown.latest, moved), moved));
