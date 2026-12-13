@@ -17,7 +17,8 @@
    under the pointer, and the entry itself has none of its own. Its name takes the room, and gives way. */
 .shell__process { display: flex; align-items: center; min-width: 0; border-radius: var(--radius-sm); }
 .shell__process > .nav-item { flex: 1; }
-.shell__process > .grouped-menu { flex: none; padding-right: var(--space-1); }
+/* The cog stands inside the entry, as far from its end as from its top and its bottom. */
+.shell__process > .menu-anchor { flex: none; margin-inline-end: var(--space-1); }
 .shell__process:hover { background: var(--color-hover); }
 .shell__process:has(> .nav-item[aria-current="page"]) { background: var(--color-surface); box-shadow: var(--shadow-1); }
 .shell__process > .nav-item, .shell__nav .shell__process > .nav-item[aria-current="page"] { background: transparent; box-shadow: none; }
