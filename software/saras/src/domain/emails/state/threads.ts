@@ -8,7 +8,7 @@ import type { Sql } from '../../../tooling/db.ts';
 import { SIDES, answeredFirst, beginsOurs, firstFirst } from '../computations/sides.ts';
 import type { Conditions } from '../computations/conditions.ts';
 import type { Actor } from '../../world.ts';
-import { SEEN_BY_MEMBER } from './email-summaries.ts';
+import { SEEN_BY_MEMBER, textTold } from './email-summaries.ts';
 
 /** The threads holding an email the member may see and that meets these conditions, whose parameters are numbered from $3. */
 const threadsMeeting = ({ sql }: Conditions): string => `SELECT e.thread_ref ${[SEEN_BY_MEMBER, ...sql].join(' AND ')}`;
@@ -27,7 +27,7 @@ const AS_THE_AI_WROTE = `COALESCE(
 
 /** Each thread as a line of a box: its title, who began it, when, whether that is us and to whom it then went, from its first email; its text from its newest, with who wrote that one, when, and whether it is ours; its date, when somebody else last wrote; its reply from the newest it received, and whether what waits for that one is as the AI wrote it; its standing, its attributes and its count. */
 const THREAD_LINE = `SELECT t.id, l.id AS "emailId", f.from_name AS "fromName", f.from_addr AS "fromAddr", f.subject, f.date AS started, ${beginsOurs('f')} AS "firstIsOurs", f.to_json AS "toJson", ${LAST_HEARD} AS date, t.status,
-  substr(n.body_text, 1, 160) AS snippet, n.from_name AS "lastFromName", n.from_addr AS "lastFromAddr", n.date AS "lastDate", ${SIDES.ours('n')} AS "lastIsOurs", a.email AS mailbox, a.shared,
+  substr(${textTold('n')}, 1, 160) AS snippet, n.from_name AS "lastFromName", n.from_addr AS "lastFromAddr", n.date AS "lastDate", ${SIDES.ours('n')} AS "lastIsOurs", a.email AS mailbox, a.shared,
   t.attributes_json AS "attributesJson",
   (SELECT r.mode FROM replies r WHERE r.email_id = l.id ORDER BY r.id DESC LIMIT 1) AS "replyMode",
   ${AS_THE_AI_WROTE} AS proposed,
