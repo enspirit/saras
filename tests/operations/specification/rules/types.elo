@@ -1,0 +1,31 @@
+# Rules: what gives a thread its values without a member. The senders are the first.
+
+# Who a line of the senders speaks of: an address, a domain (`@client.example`) or a glob of who
+# writes at one (`no-reply*@client.example`). Something, and not a page of it; that it holds an `@`
+# and names one domain after it is the server's to say.
+SenderPattern = String(p | 'rules.invalidPattern': !isBlank(p) && length(p) <= 200)
+
+# What a line gives the threads its sender starts: a step of the workflow, and not its source,
+# where a thread nobody spoke of stands (decision 0074). The steps are listed here by their key:
+# one added to the workflow is added to this list.
+Gives = { status: String(s | 'rules.invalidGives': s == 'todo' || s == 'sent' || s == 'none' || s == 'ignored') }
+
+# What a member gives to say what a sender's mail is given: with a mailbox, in that one; without, in every one.
+SenderGiven = { pattern: SenderPattern, mailbox :? Id, gives: Gives }
+
+# A line of the senders as a member sees it: its mailbox, or none when it holds for every one,
+# the name of the member who wrote it or replaced it last, none once they are gone, and whether
+# they manage it.
+SenderLine = { id: Id, pattern: String, mailbox: Id|Null, gives: Gives, by: String|Null, canManage: Bool }
+
+# The lines of the senders a member sees.
+SenderLines = [SenderLine]
+
+# A line, named by its number.
+SenderNamed = { id: Id }
+
+# A rule, named by its kind. The senders are the one there is: a kind added is added to this list.
+RuleNamed = { kind: String(k | 'rules.noSuchRule': k == 'senders') }
+
+# What applying a rule now did: how many threads it moved.
+RuleApplied = { changed: Int }

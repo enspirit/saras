@@ -32,6 +32,31 @@ backgrounds:
     description: >-
       The same as `test/base`, with nothing fetched yet: no email, no reply.
 
+  - name: test/senders
+    description: >-
+      The same as `test/unfetched`, where the senders have lines: in Atelier
+      Nord, milo has `newsletter@news.example` archived in the shared mailbox
+      (1001), ada has everyone at `@northwind.example` solved in every mailbox
+      (1002), and milo has `claire@northwind.example` archived in the shared
+      mailbox (1003); in Bureau Sud, otto has everyone at
+      `@northwind.example` archived (1004), which says nothing in Atelier Nord.
+      A first fetch of the shared mailbox then starts fifteen threads to sort,
+      one solved and two archived.
+
+  - name: test/senders-late
+    description: >-
+      The same as `test/base`, where the senders have lines written after the
+      mail arrived: in Atelier Nord, milo has `hannah@becker-partner.example`
+      archived in the shared mailbox (1001), ada has everyone at
+      `@brightlane.example` solved in every mailbox (1002), and milo has
+      `@hosting.example` archived in the shared mailbox (1003), and ada has
+      everyone at `@becker-partner.example` solved in every mailbox (1005),
+      which hannah's own line speaks before; in Bureau Sud,
+      otto has `priya@brightlane.example` archived (1004), which says nothing in
+      Atelier Nord. Two of the five threads to sort
+      are of senders a line speaks of; the thread a notification of
+      `hosting.example` started stands solved.
+
   - name: test/unconnected
     description: The same as `test/base`, with no mailbox.
 

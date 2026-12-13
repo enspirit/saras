@@ -1,0 +1,16 @@
+# What the operations on the senders say in the same words.
+
+# Seen: of the member's organisation, and for every mailbox or for one they
+# may use. What one does not see does not exist for them.
+- description: it is a line of the senders the member sees
+  formaldef: seesSender(input.id)
+
+- description: the mailbox named is one the member may use
+  formaldef: input.mailbox == null || seesMailbox(input.mailbox)
+
+- description: only an administrator speaks for every mailbox
+  formaldef: input.mailbox != null || administrator
+
+# Said of a line the member sees, so that it holds of one they do not.
+- description: the member manages it, as an administrator or, for the line of a mailbox, as who may use it
+  formaldef: "!seesSender(input.id) || sender(input.id).canManage"

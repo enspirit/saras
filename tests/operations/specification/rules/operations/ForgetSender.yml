@@ -1,0 +1,67 @@
+name: ForgetSender
+agent: Member
+entry: DELETE /api/senders/:id
+description: >-
+  Who manages a line of the senders takes it away: what this sender writes
+  starts threads to sort again, from the next fetch. What the line gave stays
+  given: no thread moves.
+input: SenderNamed
+output: Done
+
+DomPre:
+  - (x) it is a line of the senders the member sees
+DomPost:
+  - (x) the line is gone: "!seesSender(input.id)"
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the member manages it, as an administrator or, for the line of a mailbox, as who may use it
+ReqPost:
+  - (x) no other line is gone, and each is as it was: >-
+      output.ok && count(senders) == count(old.senders) - 1 && all(senders, l ~> old.sender(l.id) == l)
+  - (x) no thread moves and no email changes: emails == old.emails && threadBoxes == old.threadBoxes
+  - (+) no line is gone but this one, of anybody: count(db.senders) == count(old.db.senders) - 1
+
+examples:
+  - when: a member takes away a line of the shared mailbox
+    given: test/senders, as member
+    input: { id: 1001 }
+    then: 200
+    and:
+      - the two others of the organisation are left: ids(senders) == [1002, 1003]
+      - no member sees it any more: "!seenBy.admin.seesSender(1001)"
+      - Bureau Sud keeps its own: seenBy.outsider.senders == old.seenBy.outsider.senders
+
+  - when: an administrator takes away the line for every mailbox
+    given: test/senders, as admin
+    input: { id: 1002 }
+    then: 200
+
+  - when: an administrator takes away a line a member wrote
+    given: test/senders, as coadmin
+    input: { id: 1003 }
+    then: 200
+
+counterexamples:
+  - when: the line is of another organisation
+    for: it is a line of the senders the member sees
+    given: test/senders, as outsider
+    input: { id: 1001 }
+    then: 404 rules.notFound
+
+  - when: an administrator names the line of Bureau Sud
+    for: it is a line of the senders the member sees
+    given: test/senders, as admin
+    input: { id: 1004 }
+    then: 404 rules.notFound
+
+  - when: no line has this number
+    for: it is a line of the senders the member sees
+    given: test/senders, as admin
+    input: { id: 9999 }
+    then: 404 rules.notFound
+
+  - when: a member takes away the line for every mailbox
+    for: the member manages it, as an administrator or, for the line of a mailbox, as who may use it
+    given: test/senders, as member
+    input: { id: 1002 }
+    then: 403 rules.everyMailboxByAdministrators

@@ -18,7 +18,7 @@ import { readEmail } from '../api/emails.ts';
 import { route } from '../navigation.ts';
 import { messageOf, toast } from './actions.ts';
 import { attributesOfEmail } from './email-attributes.ts';
-import { decisions } from './reading.ts';
+import { decisions, moveOf } from './reading.ts';
 import type { Done } from './reading.ts';
 import { leavingOf } from './reply-leaving.ts';
 import type { Leaves } from './reply-leaving.ts';
@@ -32,6 +32,7 @@ import { definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
 import { FIRST_STEP, isStep, stepOf } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
 import { session } from '../session.ts';
+import { setAside, sortedByRule } from './sender-of-thread.ts';
 import { Notice } from '../ui/atoms/notice.ts';
 import type { Child } from '../ui/dom.ts';
 import { Block } from '../ui/molecules/field.ts';
@@ -121,8 +122,8 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const then = (what: () => void): Done => (message) => (toast(message), what());
   const moved = then(route().query.has('welcome') ? () => void showThreadNow(threadId, shown.latest.id) : after.moved);
   const writing = writingOf(shown, prompts, after.replied, after.kept);
-  const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied));
+  const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied), setAside(emails[0]!, shown.latest, moveOf(shown.latest, moved), moved));
   const reveal = writing ?? (repliedIn === threadId ? last : null);
   repliedIn = null;
-  return Reading({ ...threadTop(emails[0]!.subject, shown.latest, moved), place: String(threadId), reveal }, firstWords(shown), sheet);
+  return Reading({ ...threadTop(emails[0]!.subject, shown.latest, moved), place: String(threadId), reveal }, firstWords(shown), sortedByRule(shown.latest), sheet);
 }

@@ -39,14 +39,19 @@ const deciding = (decide: (emailId: number) => Promise<unknown>, email: EmailWit
 /** The path of the workflow, in the reader's words. */
 export const pathWords = () => ({ label: t('attributes.status'), menuLabel: t('workflow.everyStep'), groups: { back: t('workflow.goBack'), forward: t('workflow.moveForward'), other: t('workflow.otherSteps') } });
 
+/** A move of the thread of the email to a step, a member's: it says so, unless the caller has other words for it, and a failure is told and moves nothing. */
+export type ThreadMove = (to: string, said?: string) => Promise<void>;
+export const moveOf = (email: EmailWithItsReply, done: Done): ThreadMove => (to, said = t('composer.marked', { label: nameOfStep(to) })) =>
+  guard(deciding((id: number) => run(markEmail, id, to), email, said, done))();
+
 /**
  * Where the thread of the email stands, and the way to every other step: the path of the workflow, a member's to walk and nobody else's
  * (decision 0058). Nothing for an email that stands in no step.
  */
 export function decisions(email: EmailWithItsReply, done: Done): Child {
-  const moveTo = (to: string) => guard(deciding((id: number) => run(markEmail, id, to), email, t('composer.marked', { label: nameOfStep(to) }), done))();
+  const move = moveOf(email, done);
   const steps = pathOf(email.status);
-  return steps.length > 0 && WorkflowPath({ steps, ...pathWords(), onMove: moveTo });
+  return steps.length > 0 && WorkflowPath({ steps, ...pathWords(), onMove: (to) => move(to) });
 }
 
 /** A reply kept as a draft: by whom, to whom, and whether the proposal was changed. */

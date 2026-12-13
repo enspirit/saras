@@ -1,0 +1,12 @@
+# What is true or false of the senders, as somebody sees them at one moment:
+# a line they do not see does not exist for them.
+
+- name: seesSender(id)
+  description: There is a line of the senders of this number, for who looks.
+  formaldef: any(senders, l ~> l.id == id)
+
+- name: speaksOf(pattern, mailbox)
+  description: >-
+    A line speaks of this pattern, read without regard to case, in this
+    mailbox; in every mailbox, when none is named.
+  formaldef: any(senders, l ~> l.pattern == lower(pattern) && l.mailbox == mailbox)

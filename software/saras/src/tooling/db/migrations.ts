@@ -35,6 +35,7 @@ import { anEmailIsFoundByItsMessageId } from './migrations/0027-an-email-is-foun
 import { anOrganisationChoosesItsWorkflow } from './migrations/0028-an-organisation-chooses-its-workflow.ts';
 import { aMemberWritesAnEmailThatAnswersNone } from './migrations/0029-a-member-writes-an-email-that-answers-none.ts';
 import { aFileWaitsToBeSent } from './migrations/0030-a-file-waits-to-be-sent.ts';
+import { aSenderHasALine } from './migrations/0031-a-sender-has-a-line.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -80,4 +81,5 @@ export const MIGRATIONS: Migration[] = [
   anOrganisationChoosesItsWorkflow,
   aMemberWritesAnEmailThatAnswersNone,
   aFileWaitsToBeSent,
+  aSenderHasALine,
 ];
