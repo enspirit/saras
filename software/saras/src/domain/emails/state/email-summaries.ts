@@ -10,9 +10,15 @@ import type { Actor } from '../../world.ts';
 /** The emails a member may see, among those of their organisation's mailboxes they may use: parameters $1 and $2. */
 export const SEEN_BY_MEMBER = `FROM emails e JOIN threads t ON t.id = e.thread_ref JOIN accounts a ON a.id = e.account_id WHERE ${mayUse('$1', '$2')}`;
 
-/** The start of an email's text; or, with a word searched, its text from a little before where that word first is. */
+/**
+ * The text of an email (of the row `e`) as a line of a list tells it: without the addresses a mail program writes between angle
+ * brackets after the words of a link, which read as markup and say nothing in a line.
+ */
+export const textTold = (e: string): string => `regexp_replace(${e}.body_text, '\\s*<(https?://|mailto:)[^<>\\s]*>', '', 'gi')`;
+
+/** The start of an email's text as told; or, with a word searched, that text from a little before where that word first is. */
 const snippetOf = (n: number | null): string =>
-  n === null ? 'substr(e.body_text, 1, 160)' : `substr(e.body_text, greatest(1, strpos(lower(e.body_text), lower($${n})) - 40), 160)`;
+  n === null ? `substr(${textTold('e')}, 1, 160)` : `substr(${textTold('e')}, greatest(1, strpos(lower(${textTold('e')}), lower($${n})) - 40), 160)`;
 
 /** The 200 most recent emails a member may see that meet these conditions (the oldest first when `oldestFirst`), whose parameters are numbered from $3; their snippet around `around`, when said. */
 export async function emailSummaries(db: Sql, { member, organization }: Actor, { sql, params }: Conditions, around = '', oldestFirst = false): Promise<EmailSummary[]> {
