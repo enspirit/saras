@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { MOVES, STEPS, STEP_KEYS, WORKFLOWS, WORKFLOW_KEYS, isWorkflow, pathFrom } from '../../shared/workflow.ts';
+import { FIRST_STEP, MOVES, SINKS, STEPS, STEP_KEYS, WORKFLOWS, WORKFLOW_KEYS, givenByRule, isWorkflow, onPath, pathFrom, replies } from '../../shared/workflow.ts';
 import { flatten, parameterNames } from '../../web/i18n/format.ts';
 import type { StepKey } from '../../shared/workflow.ts';
 
@@ -26,9 +26,17 @@ test('the path holds every step, in the order of the workflow, and what the move
   assert.deepEqual(pathFrom('sent').map((step) => step.move), [undefined, 'workflow.backToOurCamp', undefined, 'workflow.markSolved', undefined]);
 });
 
-test('the steps that leave the path are not shown on it: archived alone, and never the first step', () => {
-  assert.deepEqual(STEPS.filter((step) => !step.shown).map((step) => step.key), ['ignored']);
-  assert.deepEqual(pathFrom('sort').filter((step) => !step.shown).map((step) => step.key), ['ignored']);
+test('the steps that put a thread away are not drawn on the path: archived alone, and never the first step', () => {
+  assert.deepEqual(STEPS.filter((step) => !onPath(step)).map((step) => step.key), ['ignored']);
+  assert.deepEqual(pathFrom('sort').filter((step) => !step.onPath).map((step) => step.key), ['ignored']);
+});
+
+test('what a step allows follows from its kind: one source, where a thread starts; a reply from what is open; a rule gives all but the source', () => {
+  assert.deepEqual(STEPS.map((step) => step.kind), ['source', 'active', 'active', 'done', 'sink']);
+  assert.equal(FIRST_STEP, 'sort');
+  assert.deepEqual(STEPS.filter(replies).map((step) => step.key), ['sort', 'todo', 'sent']);
+  assert.deepEqual(SINKS.map((step) => step.key), ['ignored']);
+  assert.deepEqual([...STEP_KEYS, 'elsewhere', undefined].filter(givenByRule), ['todo', 'sent', 'none', 'ignored']);
 });
 
 // The workflows an organisation chooses among (decision 0066): the same steps and moves, in other words. The words of a workflow

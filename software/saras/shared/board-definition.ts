@@ -3,7 +3,7 @@
 // does from it and what its cards say are read from its definition, and from nowhere else (decision 0057).
 import { STATUS } from './attribute.ts';
 import type { Board, BoardFilter, BoardMode } from './board.ts';
-import { STEPS, replyableFrom } from './workflow.ts';
+import { STEPS, replies, replyableFrom } from './workflow.ts';
 import type { Step, StepKey } from './workflow.ts';
 
 /** Where a definition comes from: a board a member kept, by its number; or the workflow, by one of its steps, or every step at once. */
@@ -49,7 +49,7 @@ export const definitionOfStep = (step: Step): BoardDefinition => ({
   origin: { step: step.key },
   filter: { attributes: { [STATUS]: [step.key] } },
   mode: 'list',
-  behavior: { reply: step.replyable, bulk: false },
+  behavior: { reply: replies(step), bulk: false },
   display: EVERY_ATTRIBUTE,
 });
 
@@ -62,7 +62,7 @@ export const definitionOfEveryStep = (searched = false, filter: BoardFilter = {}
   origin: { step: 'all' },
   filter,
   mode: searched ? 'list' : 'kanban',
-  behavior: { reply: steps.some((step) => step.replyable), bulk: false },
+  behavior: { reply: steps.some(replies), bulk: false },
   display: EVERY_ATTRIBUTE,
 });
 
