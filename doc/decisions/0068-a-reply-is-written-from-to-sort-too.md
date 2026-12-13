@@ -8,7 +8,7 @@ Decision 0041 let a reply be written from the steps that take one, and *To sort*
 
 Shown to people, it is the first thing that surprises. An email is open, it asks a question whose answer is one line, and there is no *Reply*. The button that leads to one is named after a step (*Put in our camp*, *Open*, *Mark as To do*), not after what the member wants to do. In the words of a support desk or of tasks ([0066](0066-an-organisation-chooses-the-words-of-its-workflow.md)) it is stranger still: a conversation that is *New*, or *To clarify*, is exactly the one that gets a quick answer, and clarifying is done by writing back.
 
-And the reason 0041 had is weaker than it was. A reply moves nothing any more ([0060](0060-a-reply-sent-waits-ten-seconds-and-can-be-taken-back.md)): answering a thread and saying whose turn it is are two gestures already, in either order.
+And the reason 0041 had is weaker than it was. A reply moves nothing any more ([0060](0060-a-reply-sent-waits-seven-seconds-and-can-be-taken-back.md)): answering a thread and saying whose turn it is are two gestures already, in either order.
 
 ## Decision
 
@@ -16,7 +16,7 @@ And the reason 0041 had is weaker than it was. A reply moves nothing any more ([
 
 - **The reply area, *Reply* and *Reply all* are offered in *To sort***, on its board, on the process and on a board a member kept, as they are in a camp. A draft is kept there and resumed there.
 - **SendReply and SaveReplyAsDraft accept it**, and a reply that is leaving leaves from there (DeliverReply, SendReplyNow): what they refuse is *Solved* and *Archived*.
-- **The reply moves nothing.** The thread is still to sort after it, and reads *We wrote last* there: saying where it stands is the member's next gesture, and a move within the ten seconds has the reply leave first ([0067](0067-a-thread-is-moved-once-what-was-sent-has-left.md)).
+- **The reply moves nothing.** The thread is still to sort after it, and reads *We wrote last* there: saying where it stands is the member's next gesture, and a move within the seven seconds has the reply leave first ([0067](0067-a-thread-is-moved-once-what-was-sent-has-left.md)).
 - **No proposal is written for it.** The AI writes for what a member put in our camp ([0041](0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md), unchanged): nothing of an email nobody took up is sent to a model unless the member asks for help in its reply area.
 - **On the getting-started path**, the first email says that it is replied to, or sorted.
 
