@@ -1,6 +1,6 @@
 {
   "title": "Senders",
-  "intro": "What sorts without you. A line says where the conversations a sender starts go: those still to sort when it is written, and those that arrive after. Nothing you placed yourself moves. Add one from a conversation to sort, under its email, beside Reply. Where several lines fit a sender, the most precise speaks: an address before a domain.",
+  "intro": "What sorts without you. A line says where the conversations a sender starts go: those still to sort when it is written, and those that arrive after. Nothing you placed yourself moves. Add one here, or from a conversation to sort, under its email, beside Reply. Where several lines fit a sender, the most precise speaks: an address before a domain.",
   "sender": "Sender",
   "given": "Goes to",
   "mailbox": "In",
@@ -16,5 +16,15 @@
   "alwaysOne": "Always…",
   "setAside": "Set aside",
   "applied": "Applied to {count} conversations.",
-  "appliedToOne": "Applied to 1 conversation."
+  "appliedToOne": "Applied to 1 conversation.",
+  "new": "New line",
+  "newTitle": "A new line",
+  "editTitle": "What is said of {sender}",
+  "create": "Add the line",
+  "saved": "Saved.",
+  "who": "Who",
+  "whoHint": "An address, a domain, or a pattern where * is anything before the @ of one domain.",
+  "kindAddress": "This address",
+  "kindDomain": "Everyone at a domain",
+  "kindGlob": "Addresses at a domain, by a pattern"
 }

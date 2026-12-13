@@ -243,7 +243,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - Always means always ([decision 0077](decisions/0077-a-rule-is-applied-now-to-what-it-speaks-of.md)): the threads to sort that this sender started are archived at once, the one I read among them, and I am told how many, with **Undo**, which puts the line back as it was and the threads back to sort. A thread somebody placed stays where it is.
 - At the next fetch, a thread this sender starts is archived too; each says that a rule put it there; an answer in a thread I hold joins it, and moves nothing.
 - A thread I move is where I put it, and no rule's any more.
-- The senders are one table, a line per sender: the most precise line speaks, an address before a domain. I see its lines and take one away; an administrator also writes lines for every mailbox.
+- The senders are one table, a line per sender: the most precise line speaks, an address before a domain. I see its lines, write one (this address, everyone at a domain, or the addresses at a domain a pattern such as `no-reply*@client.example` says; in a mailbox I may use; to any step but **To sort**), change one, and take one away; an administrator also writes lines for every mailbox. Saving a line applies it at once, and I am told how many conversations it moved.
 
 ### US-23 — Work through five boxes
 **As** a member, **I want** my conversations in five lists — To sort, In our camp, In their camp, Solved, Archived — each with its count, **so that** I always know what is left.
