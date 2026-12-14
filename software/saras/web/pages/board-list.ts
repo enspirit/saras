@@ -172,7 +172,7 @@ export async function showBoardList({ board, threads, readAt }: BoardRead, { thr
     place: here, title: board.title, search: searchField(search, (text) => void searched(shown, text, again)),
     filters: filterButton(board, mailboxes, { list: true, search }),
     action: [fetchButton(mailboxes, true), boardControls(board)],
-    controls: [lastWordOnList(withWriting(board, shown.writing.length), search), 'step' in board.definition.origin && sinceControl(true)],
+    controls: [lastWordOnList(withWriting(board, shown.writing.length), search), sinceControl(true)],
     tools: [places.scope.element, places.bar.element],
     empty: null, backHref: here(), backLabel: t('mailbox.back'),
     idle: places.idle.element, detail, items: [places.items.element],

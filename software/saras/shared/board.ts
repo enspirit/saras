@@ -81,12 +81,6 @@ export interface BoardGiven {
   filter: BoardFilter;
 }
 
-/** A board with the most recent threads it shows. */
-export interface ThreadsOfBoard {
-  board: Board;
-  threads: ThreadSummary[];
-}
-
 /** What a filter being written would show: how many threads, and the most recent of them. */
 export interface FilterTried {
   count: number;

@@ -1,12 +1,10 @@
 // Boards: named views of threads. One function per operation of tests/operations, and what they show.
-import type { Board, BoardFilter, BoardGiven, FilterTried, ThreadsOfBoard } from '../../shared/board.ts';
+import type { Board, BoardFilter, BoardGiven, FilterTried } from '../../shared/board.ts';
 import type { ThreadsOfBox } from '../../shared/email.ts';
 import { api } from '../api.ts';
 import { operation } from '../operation.ts';
 
 export const readBoards = (): Promise<Board[]> => api<Board[]>('GET', '/boards');
-/** A board with the threads it shows. */
-export const readBoard = (id: number, search = ''): Promise<ThreadsOfBoard> => api<ThreadsOfBoard>('GET', `/boards/${id}/threads${search ? `?search=${encodeURIComponent(search)}` : ''}`);
 /** What a filter would show, before any board keeps it. */
 export const tryFilter = (filter: BoardFilter): Promise<FilterTried> => api<FilterTried>('POST', '/boards/try', { filter });
 /** The process as filtered: the threads of each step that the filter keeps, and how many each step holds of them. */

@@ -31,13 +31,15 @@ test('a request gives what it sends, its query for a read, with the parameters o
 
 test('what fits is converted to the type: a number of a path, a flag of a query', () => {
   assert.deepEqual(said('BoardNamed', { id: '3' }), { id: 3 });
-  assert.deepEqual(said('BoardAsked', { id: '3', search: 'devis' }), { id: 3, search: 'devis' });
+  assert.deepEqual(said('ProcessAsked', { filter: {}, search: 'devis' }), { filter: {}, search: 'devis' });
 });
 
 test('what does not fit is refused as invalid, by where it is, and never by what was given', () => {
   assert.equal(said('BoardNamed', { id: 'abc' }), 'invalid request.invalid {"at":".id"}');
   assert.equal(said('BoardNamed', { id: 0 }), 'invalid request.invalid {"at":".id"}');
   assert.equal(said('BoardGiven', { name: 'x', shared: 'yes', filter: {} }), 'invalid request.invalid {"at":".shared"}');
+  assert.equal(said('ProcessAsked', { filter: {}, search: 'x'.repeat(201) }), 'invalid request.invalid {"at":".search"}', 'a search is typed, not pasted');
+  assert.equal(said('ThreadsAsked', { search: 'x'.repeat(201) }), 'invalid request.invalid {"at":".search"}');
   assert.equal(said('BoardGiven', { name: 'x', shared: false, mode: 'list', filter: {}, owner: 2 }), 'invalid request.invalid {"at":".owner"}');
   assert.equal(said('BoardGiven', { name: 'x', shared: false, mode: 'list' }), 'invalid request.invalid {"at":".filter"}');
   assert.equal(said('BoardGiven', 'x'), 'invalid request.invalid {"at":"."}');

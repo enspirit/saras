@@ -7,7 +7,8 @@ import { STATUS } from '../../shared/attribute.ts';
 import { stepOf } from '../../shared/workflow.ts';
 import type { StepKey } from '../../shared/workflow.ts';
 import type { BoardFilter } from '../../shared/board.ts';
-import { readBoard, readProcess } from '../api/boards.ts';
+import { readProcess } from '../api/boards.ts';
+import { ApiError, problemText } from '../api.ts';
 import { readThreads } from '../api/threads.ts';
 import { heldForNext } from '../ahead.ts';
 import { refreshBoards, session } from '../session.ts';
@@ -69,16 +70,13 @@ async function readProcessOnScreen(filter: BoardFilter): Promise<BoardRead> {
 const total = (counts: Counts): number => Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0);
 
 /**
- * A board a member kept: unsearched as a kanban, a step at a time as the process is; as a list once the member filtered it otherwise on
- * screen, as the process tells it too, in one list. Otherwise, as the server tells it.
+ * A board a member kept, as the process tells it, filtered as kept or as the member changed its filter on screen, and since the moment
+ * highlighted: unsearched as a kanban, a step at a time; as a list, in one list. One the server does not tell them of is not found.
  */
 async function readKeptOnScreen(id: number, search: string, filter: BoardFilter): Promise<BoardRead> {
   const known = session.boards.find((b) => b.id === id) ?? (await refreshBoards()).find((b) => b.id === id);
-  const kanban = known?.mode === 'kanban' && !search;
-  if (!known || (!kanban && !isFiltered(filter))) {
-    const { board, threads } = await readBoard(id, search);
-    return { board: boardKept(board), threads, readAt: Date.now() };
-  }
+  if (!known) throw new ApiError(problemText({ code: 'boards.notFound', params: {}, message: '' }), 404, 'boards.notFound');
+  const kanban = known.mode === 'kanban' && !search;
   const shown = isFiltered(filter) ? filter : known.filter;
   const { threads, counts, changed, drafts, steps } = await readProcess(shown, changedSince(), search);
   if (steps) [session.counts, session.changed] = [steps.counts, steps.changed];

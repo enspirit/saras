@@ -4,7 +4,7 @@
 // thread too (decision 0044).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createClient, installTemplates, sendAndLeave, signUp } from '../support/client.ts';
+import { boardRead, createClient, installTemplates, sendAndLeave, signUp } from '../support/client.ts';
 import type { ApiClient } from '../support/client.ts';
 import { connectInbox, sayToReply } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
@@ -151,7 +151,7 @@ test('a board shows a thread once, whichever of its emails its filter keeps, and
     stack.arrives('INBOX', claireAgain(1));
     await fetch();
     const made = (await me('POST', '/boards', { name: 'Claire', shared: false, mode: 'list', filter: { from: 'claire@client.example' } })).body;
-    const { board, threads } = (await me('GET', `/boards/${made.id}/threads`)).body;
+    const { board, threads } = (await boardRead(me, made.id))!;
     assert.deepEqual([made.count, board.count, threads.length], [1, 1, 1], 'two emails of Claire, one conversation');
     assert.deepEqual(threads[0], await quote(), 'the thread as its box lists it: its title, its newest email, how many it holds');
     const licences = (await me('POST', '/boards/try', { filter: { keywords: 'ajouter' } })).body;

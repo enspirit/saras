@@ -66,17 +66,11 @@ BoardList = [Id]
 # The order a member gives to their boards: their numbers, first to last, each once.
 BoardsArranged = { boards: BoardList(l | count(unique(l)) == count(l)) }
 
-# A board asked for its threads, as searched.
-BoardAsked = { id: Id, search :? String(s | length(s) <= 200) }
-
-# The threads a board shows who asks.
-ThreadsOfBoard = { board: Board, threads: [ThreadSummary] }
-
 # A filter being written.
 FilterGiven = { filter: BoardFilter }
 
 # The process asked for, as filtered, and since a moment, what changed in it.
-ProcessAsked = { filter: BoardFilter, changedSince :? Datetime, search :? String }
+ProcessAsked = { filter: BoardFilter, changedSince :? Datetime, search :? String(s | length(s) <= 200) }
 
 # What a filter being written would show.
 FilterTried = { count: Int, threads: [ThreadSummary] }

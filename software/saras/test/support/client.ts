@@ -1,3 +1,5 @@
+import { inOneList } from '../../web/pages/in-one-list.ts';
+
 /** What a test sees of an API answer. Bodies are free-form JSON, checked by the assertions themselves. */
 export interface ApiResponse {
   status: number;
@@ -37,6 +39,15 @@ export async function installTemplates(admin: ApiClient): Promise<void> {
 export async function sendAndLeave(as: ApiClient, emailId: number, reply: unknown): Promise<ApiResponse> {
   const leaving = await as('POST', `/emails/${emailId}/send`, reply);
   return leaving.status === 200 ? as('POST', `/emails/${emailId}/send-now`) : leaving;
+}
+
+/** A board kept, as the browser reads it: found among those the member sees, then its threads as the process tells them, filtered as it is and as searched, the most recent first; null when the member sees no such board. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function boardRead(as: ApiClient, boardId: number, search = ''): Promise<{ board: { count: number; filter: unknown }; threads: any[] } | null> {
+  const board = ((await as('GET', '/boards')).body as { id: number; count: number; filter: unknown }[]).find((one) => one.id === boardId);
+  if (!board) return null;
+  const read = (await as('POST', '/boards/process', { filter: board.filter, ...(search ? { search } : {}) })).body;
+  return { board, threads: inOneList(read.threads, read.counts) };
 }
 
 /** Keeps what the server sets, by name; a cookie set to nothing is forgotten. */
