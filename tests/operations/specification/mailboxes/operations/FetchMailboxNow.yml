@@ -45,6 +45,8 @@ ReqPost:
   - ( ) what its host refuses, fails to hand over, or holds beyond what a fetch lists, is told as FetchMailbox tells it
   - ( ) the minute saras leaves between two fetches of a mailbox does not hold a member - a host that said stop does, and the member is told until when, the host not being asked
   - (x) how many that leaves for later fetches is told: output.toCome >= 0
+  - (x) when it brought emails in, when the oldest of them came in is told, so that what it brought can be shown: >-
+      (output.fetched > 0) == (output.oldest != null)
   - (x) what went wrong, fetching or preparing, is told and kept as the mailbox's last error: >-
       mailbox(input.id).lastError == output.error
   - (x) when it was fetched is kept: >-

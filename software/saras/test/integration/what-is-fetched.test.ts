@@ -85,7 +85,7 @@ test('a fetch takes a limited number, the most recent first, and says how many o
   }
   assert.ok(told.length > 1 && told[0]!.toCome > 0, 'the first fetch did not bring everything, and said so');
   assert.deepEqual(told.at(-1)!.kept, byAge);
-  assert.deepEqual((await bob('POST', `/mailboxes/${mailbox}/fetch`)).body, { fetched: 0, toCome: 0, error: null });
+  assert.deepEqual((await bob('POST', `/mailboxes/${mailbox}/fetch`)).body, { fetched: 0, toCome: 0, error: null, oldest: null });
 });
 
 test('who manages a mailbox reads its servers, never its password, and changes the name its replies show', async () => {

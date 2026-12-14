@@ -16,3 +16,9 @@ export function momentAt(moment: Moment, now: Date, looked?: Date): Date | undef
   const day = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return moment === 'yesterday' ? new Date(day.getFullYear(), day.getMonth(), day.getDate() - 1) : day;
 }
+
+/** The moments of the clock, the shortest back first. */
+const OF_THE_CLOCK: Moment[] = ['15m', '1h', '4h', 'today', 'yesterday', '7d'];
+
+/** The shortest moment of the clock that goes back as far as a time, from `now`: the last 7 days when none does. */
+export const covering = (at: Date, now: Date): Moment => OF_THE_CLOCK.find((m) => (momentAt(m, now)?.getTime() ?? 0) <= at.getTime()) ?? '7d';

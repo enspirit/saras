@@ -16,7 +16,7 @@ import { createMailService } from '../../src/tooling/mail/mail-service.ts';
 import { testDatabase } from './database.ts';
 import { fakeOpenRouter } from './language-model.ts';
 import { closed, listen } from './listen.ts';
-import { startMailbox } from './mailbox.ts';
+import { deliveredAt, startMailbox } from './mailbox.ts';
 import type { Messages } from './mailbox.ts';
 import { INBOX } from './received-emails.ts';
 
@@ -63,7 +63,7 @@ type Mailbox = Awaited<ReturnType<typeof startMailbox>>;
 /** What tests look at in the mailbox after the fact, and what arrives in it meanwhile. */
 const seenInMailbox = ({ imap }: Mailbox) => ({
   /** A message arrives in a folder of the mailbox, as from another server or from a mail client. */
-  arrives: (folder: string, lines: string[]) => imap.appendMessage(folder, [], new Date(), lines.join('\r\n')),
+  arrives: (folder: string, lines: string[]) => imap.appendMessage(folder, [], deliveredAt(lines.join('\r\n')), lines.join('\r\n')),
   /** A message is in a folder of the mailbox, received when it says, with its flags. */
   placed: (folder: string, flags: string[], at: Date, raw: string) => imap.appendMessage(folder, flags, at, raw),
   sentFolder: () => imap.getMailbox('Sent').messages,

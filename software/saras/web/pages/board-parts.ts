@@ -24,12 +24,13 @@ import { run } from '../operation.ts';
 /** FetchMailbox, for every mailbox in turn: says what came in, or what went wrong where. */
 async function fetchMailboxes(mailboxes: Mailbox[]): Promise<void> {
   if (!mailboxes.length) return void (location.hash = '#/mailboxes');
-  const all = { fetched: 0, toCome: 0 };
+  const all: { fetched: number; toCome: number; oldest: string | null } = { fetched: 0, toCome: 0, oldest: null };
   const errors: string[] = [];
   for (const a of mailboxes) {
     const r = await run(fetchMailbox, a.id);
     all.fetched += r.fetched;
     all.toCome += r.toCome;
+    if (r.oldest && (!all.oldest || r.oldest < all.oldest)) all.oldest = r.oldest;
     if (r.error) errors.push(t('mailbox.accountError', { account: a.email, error: problemText(r.error) }));
   }
   if (errors.length) toast(errors.join(' — '), true);

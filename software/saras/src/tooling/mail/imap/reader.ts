@@ -89,8 +89,8 @@ type Read = { uid: number; email: IncomingEmail };
 async function wholeOf(client: ImapFlow, validity: string, uids: number[]): Promise<Read[]> {
   const read: Read[] = [];
   if (!uids.length) return read;
-  for await (const msg of client.fetch(uids, { uid: true, source: true }, { uid: true })) {
-    if (msg.source) read.push({ uid: msg.uid, email: parsedToEmail(await simpleParser(msg.source), uidMark(validity, msg.uid)) });
+  for await (const msg of client.fetch(uids, { uid: true, source: true, internalDate: true }, { uid: true })) {
+    if (msg.source) read.push({ uid: msg.uid, email: parsedToEmail(await simpleParser(msg.source), uidMark(validity, msg.uid), msg.internalDate) });
   }
   return read;
 }
@@ -98,9 +98,9 @@ async function wholeOf(client: ImapFlow, validity: string, uids: number[]): Prom
 /** These messages, which carry files: their headers and the parts a member is shown, in one FETCH, and nothing of the files. */
 async function lightOf(client: ImapFlow, validity: string, uids: number[], parts: string[], structures: Map<number, MessageStructureObject>): Promise<Read[]> {
   const read: Read[] = [];
-  for await (const msg of client.fetch(uids, { uid: true, headers: true, bodyParts: parts }, { uid: true })) {
+  for await (const msg of client.fetch(uids, { uid: true, headers: true, bodyParts: parts, internalDate: true }, { uid: true })) {
     const message = rebuilt(msg.headers ?? Buffer.alloc(0), structures.get(msg.uid)!, msg.bodyParts ?? new Map(), `saras-${randomUUID()}`);
-    read.push({ uid: msg.uid, email: parsedToEmail(await simpleParser(message), uidMark(validity, msg.uid)) });
+    read.push({ uid: msg.uid, email: parsedToEmail(await simpleParser(message), uidMark(validity, msg.uid), msg.internalDate) });
   }
   return read;
 }

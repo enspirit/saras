@@ -14,13 +14,19 @@ export interface SentMail {
   raw: string;
 }
 
+/** When a message came into the mailbox, as a real server would say it: when it was written, by its Date header, unless told otherwise; now, when it has none. */
+export const deliveredAt = (raw: string): Date => ((said) => (said && !Number.isNaN(Date.parse(said)) ? new Date(said) : new Date()))(/^Date: (.*)$/im.exec(raw)?.[1]);
+
+/** Messages as a server keeps them, each with when it came in. */
+const delivered = (messages: Messages): Messages => messages.map((m) => ({ ...structuredClone(m), internaldate: m.internaldate ?? deliveredAt(m.raw) }));
+
 /** The inbox, Sent, Drafts, and the other folders given. */
 export function imapServer(messages: Messages, folders: Record<string, Messages>) {
-  const others = Object.fromEntries(Object.entries(folders).map(([name, list]) => [name, { messages: structuredClone(list) }]));
+  const others = Object.fromEntries(Object.entries(folders).map(([name, list]) => [name, { messages: delivered(list) }]));
   return hoodiecrow({
     plugins: ['ID', 'UIDPLUS', 'SPECIAL-USE', 'LITERALPLUS'],
     storage: {
-      INBOX: { messages: structuredClone(messages) },
+      INBOX: { messages: delivered(messages) },
       '': { separator: '/', folders: { Sent: { 'special-use': '\\Sent' }, Drafts: { 'special-use': '\\Drafts' }, ...others } },
     },
   });

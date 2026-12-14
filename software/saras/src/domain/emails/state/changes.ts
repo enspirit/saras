@@ -5,17 +5,17 @@ import type { Box, ThreadChanges, ThreadsOfBox } from '../../../../shared/email.
 import type { Sql } from '../../../tooling/db.ts';
 import { STEP_KEYS } from '../../../../shared/workflow.ts';
 import { SIDES } from '../computations/sides.ts';
-import { changedInEachStep } from '../computations/since.ts';
+import { cameInSince, changedInEachStep } from '../computations/since.ts';
 import type { Actor } from '../../world.ts';
 import { countThreadsMeeting } from './threads.ts';
 
 const CHANGES = `SELECT y.thread_ref AS id,
   (count(*) FILTER (WHERE NOT ${SIDES.ours('y')}))::int AS theirs, (count(*) FILTER (WHERE ${SIDES.ours('y')}))::int AS ours,
   (SELECT u.name FROM (SELECT z.account_id, z.message_id FROM emails z
-      WHERE z.thread_ref = y.thread_ref AND z.date > $3 AND ${SIDES.ours('z')} ORDER BY z.date DESC, z.id DESC LIMIT 1) z
+      WHERE z.thread_ref = y.thread_ref AND ${cameInSince('z', 3)} AND ${SIDES.ours('z')} ORDER BY z.date DESC, z.id DESC LIMIT 1) z
     JOIN replies r ON r.message_id = z.message_id AND r.mode = 'sent' AND COALESCE(r.account_id, (SELECT q.account_id FROM emails q WHERE q.id = r.email_id)) = z.account_id
     JOIN users u ON u.id = r.user_id) AS by
-  FROM emails y JOIN accounts a ON a.id = y.account_id AND a.org_id = $1 WHERE y.thread_ref = ANY($2) AND y.date > $3 GROUP BY y.thread_ref`;
+  FROM emails y JOIN accounts a ON a.id = y.account_id AND a.org_id = $1 WHERE y.thread_ref = ANY($2) AND ${cameInSince('y', 3)} GROUP BY y.thread_ref`;
 
 /** What changed since a moment in each of these threads, which the member may see, of the mailboxes of their organisation, by thread: those where nothing did are not there. */
 export async function changesIn(db: Sql, { organization }: Actor, threads: number[], since: Date): Promise<Map<number, ThreadChanges>> {
@@ -35,4 +35,14 @@ export async function withChanges(db: Sql, actor: Actor, read: ThreadsOfBox, sin
   if (!since) return read;
   const changes = await changesIn(db, actor, read.threads.map((t) => t.id), since);
   return { ...read, threads: read.threads.map((t) => (changes.has(t.id) ? { ...t, changes: changes.get(t.id) } : t)) };
+}
+
+/** The last email kept for a mailbox so far: what is kept after it is newer to saras. */
+export const lastKept = async (db: Sql, mailboxId: number): Promise<number> =>
+  (await db.one<{ id: number | null }>('SELECT max(id) AS id FROM emails WHERE account_id = $1', [mailboxId]))?.id ?? 0;
+
+/** When the oldest email kept for a mailbox after another came in (when it was written, but not after saras kept it): what a fetch brought; none when it brought none. */
+export async function oldestKeptAfter(db: Sql, mailboxId: number, after: number): Promise<Date | null> {
+  const row = await db.one<{ oldest: Date | null }>('SELECT min(LEAST(date, created_at)) AS oldest FROM emails WHERE account_id = $1 AND id > $2', [mailboxId, after]);
+  return row?.oldest ?? null;
 }
