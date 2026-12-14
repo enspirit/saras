@@ -1,6 +1,6 @@
 {
   "title": "Expéditeurs",
-  "intro": "Ce qui trie sans vous. Une ligne dit où vont les conversations qu’un expéditeur commence : celles encore à trier quand elle est écrite, et celles qui arrivent ensuite. Rien de ce que vous avez placé dans une autre étape ne bouge. Ajoutez-en une depuis une conversation à trier, sous son email, à côté de Répondre. Quand plusieurs lignes conviennent à un expéditeur, la plus précise parle : une adresse avant un domaine.",
+  "intro": "Ce qui trie sans vous. Une ligne dit où vont les conversations qu’un expéditeur commence : celles encore à trier quand elle est écrite, et celles qui arrivent ensuite. Rien de ce que vous avez placé dans une autre étape ne bouge. Ajoutez-en une ici, ou depuis une conversation à trier, sous son email, à côté de Répondre. Quand plusieurs lignes conviennent à un expéditeur, la plus précise parle : une adresse avant un domaine.",
   "sender": "Expéditeur",
   "given": "Va dans",
   "mailbox": "Dans",
@@ -16,5 +16,15 @@
   "alwaysOne": "Toujours…",
   "setAside": "Mettre de côté",
   "applied": "Appliqué à {count} conversations.",
-  "appliedToOne": "Appliqué à 1 conversation."
+  "appliedToOne": "Appliqué à 1 conversation.",
+  "new": "Nouvelle ligne",
+  "newTitle": "Une nouvelle ligne",
+  "editTitle": "Ce qui est dit de {sender}",
+  "create": "Ajouter la ligne",
+  "saved": "Enregistré.",
+  "who": "Qui",
+  "whoHint": "Une adresse, un domaine, ou un motif où * est n’importe quoi avant le @ d’un domaine.",
+  "kindAddress": "Cette adresse",
+  "kindDomain": "Tout le monde à un domaine",
+  "kindGlob": "Des adresses d’un domaine, par un motif"
 }
