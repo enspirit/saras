@@ -118,7 +118,11 @@ export interface ThreadChanges {
 export interface ThreadsOfBox {
   threads: ThreadSummary[];
   counts: Record<Box, number>;
+  /** How many of the threads asked for, whose turn it is aside, hold a reply waiting to be sent: a switch offers no drafts when there are none. */
+  drafts: number;
   changed?: Record<Box, number>;
+  /** What the menu says of each step, whatever was filtered or searched: how many threads stand in it, and since a moment how many changed. */
+  steps?: { counts: Record<Box, number>; changed?: Record<Box, number> };
 }
 
 /** Who a reply goes to. */

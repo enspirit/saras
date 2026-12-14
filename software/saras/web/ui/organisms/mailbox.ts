@@ -7,12 +7,14 @@ export interface MailboxOptions {
   title: string;
   /** How many emails the box holds: a number, or what says it (a Slot, when it changes). */
   count?: Child;
-  /** A short fact about the list, e.g. when mail was last fetched. */
+  /** A short fact about the list, e.g. when mail was last fetched: the controls after it are at the end of the head, said or not. */
   meta?: string;
   /** A control at the end of the head, e.g. a refresh button. */
   action?: Child;
   /** A list searched behind a button: the button beside the title, the field on a line of its own under the head. */
   search?: { button: Child; field: Child };
+  /** Beside the button of the search: the button of the filters. */
+  filters?: Child;
   /** Under the head, on one line of small controls: who wrote last, since when. */
   controls?: Child;
   /** Under the head, and staying with it as the list scrolls: a search field, what is ticked. */
@@ -44,11 +46,11 @@ function remembered(list: HTMLElement, place: (() => string) | undefined): HTMLE
 }
 
 /** List of emails on one side, reading pane on the other. */
-export function MailboxView({ title, count, meta, action, search, controls, tools, items, empty, backHref, backLabel, idle, detail, place }: MailboxOptions): HTMLDivElement {
+export function MailboxView({ title, count, meta, action, search, filters, controls, tools, items, empty, backHref, backLabel, idle, detail, place }: MailboxOptions): HTMLDivElement {
   return h('div', { class: cx('mailbox', Boolean(detail) && 'mailbox--reading') },
     remembered(h('section', { class: 'mailbox__list' },
       h('div', { class: 'mailbox__list-top' },
-        h('div', { class: 'mailbox__list-head' }, Heading(2, title), count ? h('span', { class: 'mailbox__count' }, count) : null, search?.button, meta && h('span', { class: 'mailbox__meta' }, meta), action),
+        h('div', { class: 'mailbox__list-head' }, Heading(2, title), count ? h('span', { class: 'mailbox__count' }, count) : null, search?.button, filters, h('span', { class: 'mailbox__meta' }, meta ?? ''), action),
         search && h('div', { class: 'mailbox__search' }, search.field),
         controls && h('div', { class: 'mailbox__controls' }, controls),
         tools),

@@ -1,31 +1,23 @@
-/* ---- Filter bar: quick filters on one line, beside the title of what they filter. Nothing of it is its own: a switch (Segmented), filters (a Button and
-   its cross, Joined), buttons and their Menu, all as tall as a control and with its radius. ---- */
+/* ---- Filter bar: quick filters on one line, beside the title of what they filter. Nothing of it is its own: a switch (Segmented), the Since control,
+   the button of the filters, all as tall as a control and with its radius. ---- */
 .filter-bar { display: flex; align-items: center; gap: var(--space-2); min-width: 0; white-space: nowrap; }
-/* One line, always: what holds the bar gives it another place when it is too long for this one. */
 .filter-bar > * { flex: none; }
-/* As wide as what it holds, so that where it is scrolled its end can stay in view. */
-.filter-bar:not(.filter-bar--said) { width: max-content; min-width: 100%; }
-/* What is done with what is filtered, after a hairline. It stays in view where the bar is scrolled: the filters pass under it. */
-.filter-bar__actions { position: sticky; right: 0; background: var(--color-surface); display: inline-flex; align-items: center; gap: var(--space-2); padding-left: var(--space-2); border-left: var(--border-width) solid var(--color-line); }
-.filter-bar__actions:empty { display: none; }
 
-/* The conditions that apply, said on one line whatever their number: what does not fit fades at its end, and a press shows them all. */
-.filter-bar--said { flex-wrap: nowrap; gap: var(--space-2); }
-.filter-bar__summary { position: relative; display: flex; flex: 1; min-width: 0; }
-.filter-bar__line {
-  display: flex; align-items: center; gap: var(--space-3); flex: 1; min-width: 0;
-  min-height: var(--control-sm);
-  padding: 0 var(--space-4) 0 var(--space-2); margin-left: calc(-1 * var(--space-2));
-  border: 0; border-radius: var(--control-radius);
-  background: transparent; color: var(--color-text-muted);
-  font: inherit; font-size: var(--text-sm); text-align: left;
-  overflow: hidden; white-space: nowrap;
-  -webkit-mask-image: linear-gradient(to right, currentColor calc(100% - var(--space-6)), transparent); mask-image: linear-gradient(to right, currentColor calc(100% - var(--space-6)), transparent);
-  cursor: pointer;
+/* The menu of the filters: a search over every value, then a section per thing filtered on, which unfolds to give its values. */
+.filter-menu__search { padding: var(--space-1) var(--space-1) var(--space-2); }
+.filter-menu__sections { display: grid; grid-template-columns: minmax(0, 1fr); width: 340px; }
+.filter-menu__head {
+  display: flex; align-items: center; gap: var(--space-2); width: 100%;
+  min-height: var(--control-sm); padding: 0 var(--space-2);
+  border: 0; border-radius: var(--control-radius-inner); background: transparent;
+  color: var(--color-text); font: inherit; text-align: left; cursor: pointer;
 }
-.filter-bar__line:hover, .filter-bar__line[aria-expanded="true"] { background: var(--color-hover); }
-.filter-bar__line:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: -2px; }
-.filter-bar__said { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); }
-.filter-bar__line > .filter-bar__said + .filter-bar__said { padding-left: var(--space-3); border-left: var(--border-width) solid var(--color-line); }
-.filter-bar__name, .filter-bar__verb { color: var(--color-text-muted); }
-.menu > .filter-bar__said { flex-wrap: wrap; }
+.filter-menu__head:hover { background: var(--color-hover); }
+.filter-menu__head:focus-visible { outline-offset: calc(var(--focus-width) * -1); }
+.filter-menu__head > .icon { color: var(--color-text-muted); transition: transform var(--duration-fast) var(--ease); }
+.filter-menu__head[aria-expanded="true"] > .icon { transform: rotate(90deg); }
+.filter-menu__name { flex: none; font-weight: var(--weight-strong); }
+.filter-menu__said { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-muted); font-size: var(--text-sm); }
+.filter-menu__values { display: grid; padding: 0 0 var(--space-1) var(--space-5); }
+.filter-menu__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); width: 340px; padding: var(--space-2); }
+.filter-menu__foot > .text--small { flex: 1 1 100%; }

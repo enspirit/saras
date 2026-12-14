@@ -2,7 +2,18 @@
 // piece of data as the filter of a board, so that what is filtered there is kept as a board without saying it again.
 
 import type { BoardDefinition } from '../../shared/board-definition.ts';
+import { STATUS } from '../../shared/attribute.ts';
 import type { BoardFilter, LastWord, WhoseTurn } from '../../shared/board.ts';
+
+/** A filter, or a part of it, said one way only: its keys in order, the values of each in order, so that two filters that say the same read the same. */
+const tidy = (said: unknown): unknown => {
+  if (Array.isArray(said)) return said.map(tidy).sort((one, other) => JSON.stringify(one).localeCompare(JSON.stringify(other)));
+  if (!said || typeof said !== 'object') return said;
+  return Object.fromEntries(Object.entries(said).sort(([one], [other]) => one.localeCompare(other)).map(([key, value]) => [key, tidy(value)]));
+};
+
+/** Whether two filters say the same, whatever the order their conditions and values were chosen in. */
+export const sameFilter = (one: BoardFilter | undefined, other: BoardFilter | undefined): boolean => JSON.stringify(tidy(one ?? {})) === JSON.stringify(tidy(other ?? {}));
 
 /** Whether a filter says anything. */
 export const isFiltered = (filter: BoardFilter): boolean => Object.keys(filter).length > 0;
@@ -34,8 +45,17 @@ export function withTurn({ lastWord: _, drafting: __, ...others }: BoardFilter, 
   return turn === 'drafting' ? { ...others, drafting: true } : { ...others, lastWord: turn };
 }
 
-/** What the address of a board says of its filter: that of the process, which is the member's to say there; of a step, whose turn it is, which the member says on its list; a board kept has its own. */
-export function filterSaidBy({ origin, filter }: BoardDefinition): Record<string, string> {
-  if ('board' in origin) return {};
-  return filterQuery(origin.step === 'all' ? filter : turnOf(filter));
+/** A filter without the step it is of: the list of a step says that by its address. */
+export function withoutStep({ attributes, ...others }: BoardFilter): BoardFilter {
+  const { [STATUS]: _, ...rest } = attributes ?? {};
+  return Object.keys(rest).length ? { ...others, attributes: rest as BoardFilter['attributes'] } : others;
 }
+
+/** What the address of a board says of its filter: that of the process, and of a step but the step, which the member says there; of a board kept, the filter on screen once it is no longer the one kept. */
+export function filterSaidBy({ origin, filter }: BoardDefinition, kept?: BoardFilter): Record<string, string> {
+  if ('board' in origin) return kept && !sameFilter(kept, filter) ? filterQuery(filter) : {};
+  return filterQuery(origin.step === 'all' ? filter : withoutStep(filter));
+}
+
+/** Whether a filter says more than whose turn it is: the server then reads it as it reads the process. */
+export const saysMore = (filter: BoardFilter): boolean => !sameFilter(withoutStep(filter), turnOf(filter));

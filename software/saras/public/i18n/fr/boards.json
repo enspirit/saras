@@ -54,9 +54,7 @@
   "filters": "Filtrer le processus",
   "keep": "Créer un tableau",
   "keepHint": "Fait un tableau de ce qui est filtré ici : il reste dans le menu, sous le nom que vous lui donnez.",
-  "conditionsSaid": "Ce que ce tableau affiche",
-  "filter": "Filtrer",
-  "filterMore": "Plus de filtres",
+  "filter": "Filtres",
   "filterEitherWord": "Toutes",
   "filterTheirs": "Ils ont écrit",
   "filterOurs": "Nous avons écrit",
@@ -65,6 +63,9 @@
   "listTheirs": "Eux",
   "listOurs": "Nous",
   "listDrafting": "Brouillons",
-  "filterClearAll": "Effacer",
-  "filterRemove": "Retirer le filtre sur {name}"
+  "filterSearch": "Chercher une valeur",
+  "filterSave": "Enregistrer dans ce tableau",
+  "filterBack": "Revenir aux conditions du tableau",
+  "filterOthers": "{count, plural, one {# autre condition} other {# autres conditions}}, dans le formulaire du tableau",
+  "filterClearAll": "Retirer tous les filtres"
 }

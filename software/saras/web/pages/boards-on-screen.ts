@@ -22,12 +22,16 @@ export interface BoardOnScreen {
   icon: IconName;
   /** How many threads it shows this member, unsearched. */
   count: number;
+  /** How many of its threads, whose turn it is aside, hold a reply waiting, where the server said it. */
+  drafts?: number;
   /** What it says when it shows none. */
   emptyText: string;
   /** What it is for, said while none of its threads is open. */
   about?: string;
   /** Whether this member may change what it is: one they kept, or one they manage. */
   canManage: boolean;
+  /** Of a board a member kept, the board as kept: its filter, which the one on screen may narrow or widen. */
+  kept?: Board;
 }
 
 /** How many threads stand in each step, as far as known. */
@@ -46,8 +50,8 @@ const WORDS: Record<StepKey, { label: string; empty: string; about: string }> = 
 export const iconOfBoard = ({ mode }: { mode: BoardMode }): IconName => (mode === 'kanban' ? 'kanban' : 'list');
 
 /** The board the workflow gives for one of its steps, which holds `count` threads. */
-export const boardOfStep = (step: Step, count = 0, turn: WhoseTurn = {}): BoardOnScreen => ({
-  definition: definitionOfStep(step, turn),
+export const boardOfStep = (step: Step, count = 0, filter: BoardFilter = {}): BoardOnScreen => ({
+  definition: definitionOfStep(step, filter),
   title: t(WORDS[step.key].label),
   icon: step.icon as IconName,
   count,
@@ -69,9 +73,10 @@ export const boardOfEveryStep = (counts: Counts = session.counts, searched = fal
   canManage: false,
 });
 
-/** A board a member kept, as the server tells it. */
-export const boardKept = (board: Board): BoardOnScreen => ({
-  definition: definitionOfBoard(board),
+/** A board a member kept, as the server tells it; filtered otherwise on screen, when the member changed its filter there. */
+export const boardKept = (board: Board, filter = board.filter): BoardOnScreen => ({
+  definition: definitionOfBoard({ ...board, filter }),
+  kept: board,
   title: board.name,
   icon: iconOfBoard(board),
   count: board.count,
@@ -80,10 +85,10 @@ export const boardKept = (board: Board): BoardOnScreen => ({
 });
 
 /** The address of a board on screen: as searched, as filtered when it is the process, and with one of its threads open. */
-export const hrefOf = ({ definition }: BoardOnScreen, search = '', threadId?: number): string => boardHref(definition.origin, search, threadId, null, filterSaidBy(definition));
+export const hrefOf = ({ definition, kept }: BoardOnScreen, search = '', threadId?: number): string => boardHref(definition.origin, search, threadId, null, filterSaidBy(definition, kept?.filter));
 
 /** The address of a board on screen with a new email written on it: one begun, for a thread that begins in `step`, or where the board says; or the one of a number. */
-export const newEmailHref = ({ definition }: BoardOnScreen, step: string | number = ''): string => boardHref(definition.origin, '', undefined, null, { ...filterSaidBy(definition), [NEW]: String(step) });
+export const newEmailHref = ({ definition, kept }: BoardOnScreen, step: string | number = ''): string => boardHref(definition.origin, '', undefined, null, { ...filterSaidBy(definition, kept?.filter), [NEW]: String(step) });
 
 /** A board as the server names a view: by its number, or by its step; and what is searched in it. */
 export const viewOf = ({ definition: { origin } }: BoardOnScreen, search: string): View => ('board' in origin ? { board: origin.board, search } : { box: origin.step, search });
@@ -92,7 +97,7 @@ export const viewOf = ({ definition: { origin } }: BoardOnScreen, search: string
 export const attributesShownBy = ({ definition }: BoardOnScreen): Attribute[] => attributesOnCards(definition.display, session.attributes);
 
 /** A thread read from a board, as searched. */
-export const readingFrom = ({ definition }: BoardOnScreen, search: string, threadId: number): ReadFrom => ({
-  hrefOf: (opened, more) => boardHref(definition.origin, search, threadId, opened, { ...filterSaidBy(definition), ...more }),
+export const readingFrom = ({ definition, kept }: BoardOnScreen, search: string, threadId: number): ReadFrom => ({
+  hrefOf: (opened, more) => boardHref(definition.origin, search, threadId, opened, { ...filterSaidBy(definition, kept?.filter), ...more }),
   replies: (status) => repliesAt(definition, status),
 });

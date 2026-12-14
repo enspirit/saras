@@ -27,6 +27,8 @@ export interface MenuChoice {
   mark?: IconName;
   /** The tick in front of the label, its place kept on every row, and what says more of it at the end: for moments, whose times line up on the right. */
   markFirst?: boolean;
+  /** One of several that may be chosen together: a box in front, ticked when it is, and pressing it again takes it back. */
+  multiple?: boolean;
   /** In strong letters, or quieter than the others. */
   weight?: 'strong' | 'quiet';
   /** The colour of the choice: its row is tinted with it once it is the one in force and can be taken back. */
@@ -37,18 +39,22 @@ export interface MenuChoice {
   onPick: () => void;
 }
 
-const roleOf = ({ current, onClear }: MenuChoice): Record<string, unknown> =>
-  onClear ? { 'aria-pressed': String(current === true) } : current === undefined ? { role: 'menuitem' } : { role: 'menuitemradio', 'aria-checked': String(current) };
+const roleOf = ({ current, onClear, multiple }: MenuChoice): Record<string, unknown> =>
+  onClear ? { 'aria-pressed': String(current === true) } : multiple ? { role: 'menuitemcheckbox', 'aria-checked': String(current === true) }
+    : current === undefined ? { role: 'menuitem' } : { role: 'menuitemradio', 'aria-checked': String(current) };
 
 const markOf = ({ mark, current, onClear, markFirst }: MenuChoice): Child =>
   (mark || (current && !onClear)) ? h('span', { class: 'menu__mark' }, Icon(mark ?? 'check', { size: 'small' })) : markFirst && h('span', { class: 'menu__mark' });
 
-/** A choice of a menu: its glyph, its label, what says more of it, its mark; with its cross when it is in force and can be taken back. */
+/** The box in front of a choice of several, ticked when it is chosen. */
+const boxOf = (current?: boolean): HTMLSpanElement => h('span', { class: cx('menu__box', current && 'menu__box--ticked') });
+
+/** A choice of a menu: its glyph, its label, what says more of it, its mark, or the box in front of a choice of several; with its cross when it is in force and can be taken back. */
 export function MenuItem(choice: MenuChoice): HTMLElement {
-  const { label, icon, hint, title, weight, current, tone, onClear, clearLabel = '', onPick, markFirst } = choice;
+  const { label, icon, hint, title, weight, current, tone, onClear, clearLabel = '', onPick, markFirst, multiple } = choice;
   const said = [icon && Icon(icon, { size: 'small' }), Label(label), hint && h('span', { class: 'menu__hint' }, hint)];
   const item = h('button', { class: cx('menu__item', weight && `menu__item--${weight}`, markFirst && 'menu__item--mark-first'), type: 'button', title, ...roleOf(choice), onclick: onPick },
-    markFirst ? [markOf(choice), said] : [said, markOf(choice)]);
+    multiple ? [boxOf(current), said] : markFirst ? [markOf(choice), said] : [said, markOf(choice)]);
   if (!onClear || !current) return item;
   return h('div', { class: cx('menu__row', toneClass(tone)) }, item, ClearButton(clearLabel, onClear, { tiny: true }));
 }
@@ -83,11 +89,16 @@ export const Menu = (rows: Child, { label, role = 'menu', foot }: MenuOptions = 
 /** The same surface for what is read and not chosen: a few lines of text. */
 export const MenuNote = (lines: Child, label: string): HTMLDivElement => h('div', { class: 'menu menu--note', role: 'dialog', 'aria-label': label }, lines);
 
-/** Ties a button to the menu it opens under itself; the menu is anchored to what holds the button, which is returned. `end`, the menu is flush with the end of the button. */
-export function opening<A extends HTMLElement>(anchor: A, button: HTMLButtonElement, make: (close: () => void) => HTMLElement, align: PopoverAlign = 'start'): A {
+/**
+ * Ties a button to the menu it opens under itself; the menu is anchored to what holds the button, which is returned. `end`, the menu is flush with the end of the button;
+ * `framed`, the menu opens under what holds it, a `Joined`, so that it does not move when the frame comes; `openNow`, the menu opens as soon as the button is on the page.
+ */
+export function opening<A extends HTMLElement>(anchor: A, button: HTMLButtonElement, make: (close: () => void) => HTMLElement, align: PopoverAlign = 'start', framed = false, openNow = false): A {
   if (!button.hasAttribute('aria-haspopup')) button.setAttribute('aria-haspopup', 'menu');
   button.setAttribute('aria-expanded', 'false');
-  button.addEventListener('click', popover(anchor, button, make, align));
+  const open = popover(anchor, button, make, align, framed ? anchor : button);
+  button.addEventListener('click', open);
+  if (openNow) requestAnimationFrame(() => void (button.isConnected && open()));
   return anchor;
 }
 

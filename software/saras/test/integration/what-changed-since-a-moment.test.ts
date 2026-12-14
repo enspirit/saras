@@ -1,0 +1,90 @@
+// What a board highlights: what changed in each thread since a moment, and who sent the newest of ours
+// (decision 0082); when the member last looked, theirs in each organisation (decision 0083); whose turn it
+// is, a reply waiting or not; and what the process tells of a search, with the steps of the menu.
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { createClient, join, signUp } from '../support/client.ts';
+import { connectInbox, sayToReply } from '../support/connected-mailbox.ts';
+import { startStack } from '../support/stack.ts';
+import type { Stack } from '../support/stack.ts';
+
+const TOKEN = 'the-software-token-of-the-test-0123456789';
+
+let stack: Stack;
+const alice = createClient(() => stack.url);
+const bruno = createClient(() => stack.url);
+const software = createClient(() => stack.url);
+let mailboxId: number;
+let start: Date;
+
+interface Line { id: number; emailId: number; subject: string; changes?: { theirs: number; ours: number; by: string | null } }
+
+const threads = async (query = ''): Promise<Line[]> => (await alice('GET', `/threads?box=all${query}`)).body.threads;
+const since = (moment: Date): string => `&changedSince=${encodeURIComponent(moment.toISOString())}`;
+const fetched = (): Promise<unknown> => alice('POST', `/mailboxes/${mailboxId}/fetch`);
+
+/** Our answer to an email, as a mail program sends it: from the mailbox's address, kept in its folder of what it sent. */
+const answered = (to: string, id: string): string[] => [
+  'From: "Moi Test" <me@corp.example>', 'To: claire@client.example', 'Subject: Re: the quote', `Message-ID: <${id}>`,
+  `References: ${to}`, `In-Reply-To: ${to}`, `Date: ${new Date().toUTCString()}`, 'Content-Type: text/plain; charset=utf-8', '', 'Sent from elsewhere.',
+];
+
+before(async () => {
+  stack = await startStack({ env: { SOFTWARE_TOKEN: TOKEN } });
+  start = new Date(Date.now() - 1000);
+  assert.equal((await signUp(alice, 'alice@acme.example', 'Acme')).status, 201);
+  await join(alice, bruno, 'bruno@acme.example');
+  mailboxId = await connectInbox(alice, stack.imapAccount, true);
+});
+after(() => stack.stop());
+
+test('since a moment before anything came, every thread changed, by emails of theirs; since now, none did', async () => {
+  const lines = await threads(since(new Date(0)));
+  assert.ok(lines.length > 1 && lines.every((t) => t.changes && t.changes.theirs > 0 && t.changes.ours === 0 && t.changes.by === null));
+  assert.ok((await threads(since(new Date(Date.now() + 60_000)))).every((t) => !t.changes));
+});
+
+test('our answer sent from saras is named by who sent it; a later one sent from elsewhere is named by nobody', async () => {
+  await stack.db.run(`UPDATE users SET name = 'Alice' WHERE email = 'alice@acme.example'`);
+  const [line] = await threads();
+  await sayToReply(alice, line!.emailId);
+  assert.equal((await alice('POST', `/emails/${line!.emailId}/send`, { html: '<p>Bien reçu.</p>', to: ['claire@client.example'], cc: [], bcc: [] })).status, 200);
+  await stack.db.run(`UPDATE replies SET leaves_at = now() - interval '1 second' WHERE email_id = $1`, [line!.emailId]);
+  assert.equal((await software('POST', '/software/deliver-replies', {}, { 'content-type': 'application/json', authorization: `Bearer ${TOKEN}` })).status, 200);
+  const changed = async (): Promise<Line['changes']> => (await threads(since(start))).find((t) => t.id === line!.id)?.changes;
+  assert.deepEqual([(await changed())?.ours, (await changed())?.by], [1, 'Alice']);
+  const [received] = await stack.db.query<{ message_id: string }>('SELECT message_id FROM emails WHERE thread_ref = $1 AND NOT sent ORDER BY date DESC LIMIT 1', [line!.id]);
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+  await stack.arrives('Sent', answered(`<${received!.message_id.replace(/^<|>$/g, '')}>`, 'elsewhere@corp.example'));
+  await fetched();
+  assert.deepEqual([(await changed())?.ours, (await changed())?.by], [2, null], 'the newest of ours left from elsewhere: nobody is named, not who sent the one before');
+});
+
+test('when a member last looked is told once they look again, in that organisation only', async () => {
+  const look = async (): Promise<string | null> => (await bruno('PUT', '/me/look')).body.before;
+  assert.equal(await look(), null, 'the first time, they never looked');
+  const first = await look();
+  assert.ok(first && Date.parse(first) >= start.getTime(), 'then, when they looked before');
+  assert.equal((await bruno('POST', '/organizations', { name: 'Other' })).status < 300, true);
+  assert.equal(await look(), null, 'in another organisation, they never looked');
+  const acme = (await bruno('GET', '/me')).body.organizations.find((o: { name: string }) => o.name === 'Acme').id;
+  assert.equal((await bruno('PUT', '/me/organization', { id: acme })).status, 200);
+  assert.ok(await look(), 'back in the first, it is still known there');
+});
+
+test('a list narrowed to whose turn it is: they wrote last, we did, a reply waits', async () => {
+  const [all, theirs, ours] = [await threads(), await threads('&lastWord=theirs'), await threads('&lastWord=ours')];
+  assert.equal(theirs.length + ours.length, all.length, 'every thread is one or the other');
+  const waiting = theirs[0]!;
+  assert.equal((await alice('POST', `/emails/${waiting.emailId}/save-as-draft`, { html: '<p>À suivre.</p>', to: [], cc: [], bcc: [] })).status, 200);
+  assert.deepEqual((await threads('&drafting=true')).map((t) => t.id), [waiting.id]);
+  assert.ok(!(await threads('&drafting=false')).some((t) => t.id === waiting.id));
+});
+
+test('the process searched tells only the threads holding every word, and the menu every step as it stands', async () => {
+  const unfiltered = (await alice('POST', '/boards/process', { filter: {} })).body;
+  const searched = (await alice('POST', '/boards/process', { filter: {}, search: 'zzz-nothing-holds-this' })).body;
+  assert.deepEqual([searched.threads, Object.values(searched.counts).every((n) => n === 0)], [[], true]);
+  assert.deepEqual(searched.steps.counts, unfiltered.steps.counts);
+  assert.deepEqual(unfiltered.steps.counts, unfiltered.counts, 'unfiltered, the process counts what the menu says');
+});

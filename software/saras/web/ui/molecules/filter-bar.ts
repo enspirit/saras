@@ -1,75 +1,112 @@
+// Filters, on the line of the title of what they filter: a switch maybe, then one button that says how many things are filtered
+// on and opens what can be: a section per thing, unfolded to give values, what is chosen in each said beside its name, and a search
+// over every value at once. Once something is filtered the button is pressed, and its cross takes every filter away.
+import { Badge } from '../atoms/badge.ts';
 import { Button, ClearButton } from '../atoms/button.ts';
-import type { Tone } from '../atoms/value-chip.ts';
+import { Icon } from '../atoms/icon.ts';
 import { h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 import { Joined } from './joined.ts';
-import { Menu, MenuItem, MenuNote, opening } from './menu.ts';
-import type { MenuChoice } from './menu.ts';
+import { Menu, MenuAnchor, MenuItem, opening } from './menu.ts';
+import { SearchField } from './search-field.ts';
 
-/** One value a filter can be given: pressed when it has it. Pressing it gives it or takes it back. */
+/** One value a thing can be filtered by: ticked when it is chosen; choosing it or taking it back filters again. */
 export interface FilterChoice {
   label: Child;
+  /** The value in words, as it is searched and said beside the name of what it is a value of. */
+  words: string;
   chosen: boolean;
-  /** The colour of the value: the row of one that is chosen is tinted with it. */
-  tone?: Tone;
-  /** What the cross that takes it back says. */
-  removeLabel: string;
   onToggle: () => void;
 }
 
-/** One filter that is set, as a button: its name and the values chosen, any of which will do; its menu holds the values to choose from, and the cross after it takes the filter away. */
-export interface FilterEntry {
+/** One thing filtered on, as a section of the menu: an attribute, the mailboxes. */
+export interface FilterSection {
+  key: string;
   name: string;
-  /** The values chosen, as they are shown. */
-  value: Child;
   choices: FilterChoice[];
-  /** What its cross says, and what it does: the filter is no longer set. */
+}
+
+/** What the menu keeps from one drawing of the page to the next: a value chosen draws the page again, and the menu opens again as it was left. */
+export interface FilterKept {
+  open: boolean;
+  unfolded: Set<string>;
+  search: string;
+}
+
+export interface FilterButtonOptions {
+  label: string;
+  /** How many things are filtered on: said on the button, which is pressed once there is one. */
+  count: number;
+  /** What its cross says, and what it does: nothing is filtered any more, or what was before. No cross without it. */
   clearLabel: string;
-  onClear: () => void;
+  onClear?: () => void;
+  searchLabel: string;
+  /** What the cross of the search says. */
+  searchClearLabel: string;
+  sections: FilterSection[];
+  kept: FilterKept;
+  /** Under the sections, after a hairline: what is done with what is filtered. */
+  foot?: Child;
+  /** On a line of small controls: its glyph and its count alone. */
+  small?: boolean;
 }
 
-/** A condition that applies, said and not changed: what it is on, how (unless it simply is), and its values. */
-export interface FilterSaid {
-  name: string;
-  verb?: string;
-  value: Child;
+const words = (section: FilterSection): string => section.choices.filter((c) => c.chosen).map((c) => c.words).join(', ');
+
+/** The head of a section, which folds and unfolds it: its name, what is chosen in it, and how many. */
+function Head(section: FilterSection, open: boolean, flip: () => void): HTMLButtonElement {
+  const chosen = section.choices.filter((c) => c.chosen).length;
+  return h('button', { class: 'filter-menu__head', type: 'button', 'aria-expanded': String(open), onclick: flip },
+    Icon('chevron-right', { size: 'small' }), h('span', { class: 'filter-menu__name' }, section.name),
+    h('span', { class: 'filter-menu__said' }, words(section)), chosen ? Badge(String(chosen)) : null);
 }
 
-const choiceOf = ({ label, chosen, tone, removeLabel, onToggle }: FilterChoice): MenuChoice => ({ label, current: chosen, tone, clearLabel: removeLabel, onClear: onToggle, onPick: onToggle });
+/** The values of a section that the search keeps: all of them when nothing is searched, or when its name is. */
+const shownOf = (section: FilterSection, search: string): FilterChoice[] =>
+  !search || section.name.toLowerCase().includes(search) ? section.choices : section.choices.filter((c) => c.words.toLowerCase().includes(search));
 
-/** One filter: a button, its name then the values chosen, and the cross that takes it away, joined as one control. Its menu holds the values to choose from. */
-function Filter({ name, value, choices, clearLabel, onClear }: FilterEntry): HTMLSpanElement {
-  const button = Button(name, { variant: 'ghost', flush: true, trailing: value, opens: 'dialog' });
-  return opening(Joined([button, ClearButton(clearLabel, onClear, { flush: true })]), button, () => Menu(choices.map(choiceOf).map(MenuItem), { label: name, role: 'dialog' }));
+/** The sections, each unfolded while it is or while something is searched, a section the search leaves no value of left out. */
+function sectionsOf({ sections, kept }: FilterButtonOptions, redraw: () => void): Child[] {
+  const search = kept.search.trim().toLowerCase();
+  return sections.map((section) => {
+    const shown = shownOf(section, search);
+    if (!shown.length) return null;
+    const open = Boolean(search) || kept.unfolded.has(section.key);
+    const flip = (): void => void (kept.unfolded.delete(section.key) || kept.unfolded.add(section.key), redraw());
+    const choose = (c: FilterChoice) => () => void ((kept.open = true), c.onToggle());
+    return h('div', { class: 'filter-menu__section' }, Head(section, open, flip),
+      open && h('div', { class: 'filter-menu__values' }, shown.map((c) => MenuItem({ label: c.label, current: c.chosen, multiple: true, onPick: choose(c) }))));
+  });
+}
+
+/** The menu: a search over every value, then the sections. Unfolding one, or searching, redraws the sections alone: the search keeps the keyboard. */
+function FilterMenu(options: FilterButtonOptions): HTMLElement {
+  const sections = h('div', { class: 'filter-menu__sections' });
+  const redraw = (): void => sections.replaceChildren(...(sectionsOf(options, redraw).filter(Boolean) as Node[]));
+  const search = SearchField({ label: options.searchLabel, clearLabel: options.searchClearLabel, value: options.kept.search, onSearch: (text) => ((options.kept.search = text), redraw()) });
+  redraw();
+  return Menu([h('div', { class: 'filter-menu__search' }, search), sections], { label: options.label, role: 'dialog', foot: options.foot && h('div', { class: 'filter-menu__foot' }, options.foot) });
+}
+
+/** The button of the filters and its menu: pressed, with its count and its cross, once something is filtered. Opened again at once when a value chosen drew the page again. */
+export function FilterButton(options: FilterButtonOptions): HTMLElement {
+  const { label, count, small = false, kept } = options;
+  const size = small ? 'small' : 'medium';
+  const button = Button(label, { variant: 'ghost', size, icon: 'funnel', iconOnly: small, flush: count > 0, title: label, opens: 'dialog', trailing: count ? Badge(String(count)) : undefined });
+  const anchor = count ? Joined([button, options.onClear && ClearButton(options.clearLabel, options.onClear, { flush: true })], { small, pressed: true }) : MenuAnchor(button);
+  const again = kept.open;
+  kept.open = false;
+  return opening(anchor, button, () => FilterMenu(options), 'start', count > 0, again);
 }
 
 export interface FilterBarOptions {
   label: string;
-  /** Before the filters, one that is always there and is not a menu: a few choices side by side. */
+  /** Before the filters, what is always there and is not a menu: who wrote last as a switch, since when. */
   first?: Child;
-  /** The filters that are set, and no other: the bar is as long as what is filtered, however many things can be filtered on. */
-  entries: FilterEntry[];
-  /** After them, the way to set another: a menu of what else can be filtered on. */
-  add: Child;
-  /** At the end, what is done with what is filtered: clearing it all, keeping it. */
-  actions?: Child;
+  /** The button of the filters. */
+  filters?: Child;
 }
 
 /** Quick filters, on one line beside the title of what they filter. */
-export const FilterBar = ({ label, first, entries, add, actions }: FilterBarOptions): HTMLDivElement =>
-  h('div', { class: 'filter-bar', role: 'toolbar', 'aria-label': label }, first, entries.map(Filter), add, h('span', { class: 'filter-bar__actions' }, actions));
-
-const Said = ({ name, verb, value }: FilterSaid): HTMLSpanElement =>
-  h('span', { class: 'filter-bar__said' }, h('span', { class: 'filter-bar__name' }, name), verb && h('span', { class: 'filter-bar__verb' }, verb), value);
-
-/**
- * The conditions that apply, as a reminder: on one line whatever their number, those that do not fit fading at its end; pressed, it
- * shows them all, one under the other.
- */
-export function FilterSummary({ label, said }: { label: string; said: FilterSaid[] }): HTMLDivElement {
-  const line = h('button', { class: 'filter-bar__line', type: 'button', title: label, 'aria-label': label, 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, said.map(Said));
-  // A value is one node, and stays on the line: what opens shows copies of them.
-  const all = (): Node[] => [...line.children].map((one) => one.cloneNode(true));
-  const wrap = opening(h('span', { class: 'filter-bar__summary' }, line), line, () => MenuNote(all(), label));
-  return h('div', { class: 'filter-bar filter-bar--said' }, wrap);
-}
+export const FilterBar = ({ label, first, filters }: FilterBarOptions): HTMLDivElement =>
+  h('div', { class: 'filter-bar', role: 'toolbar', 'aria-label': label }, first, filters);

@@ -59,6 +59,8 @@
 .btn--flush:not(.btn--icon-only) { padding: 0 var(--control-pad-sm); }
 .btn--flush:not(.btn--icon-only):has(+ .btn--flush) { padding-right: var(--space-1); }
 .btn--flush.btn--icon-only { width: var(--control-sm); }
+/* A glyph alone with a count after it, as the small button of the filters says how many: as wide as the two. */
+.btn--icon-only:has(> .badge) { width: auto; padding: 0 var(--control-pad-sm); gap: var(--space-1); }
 .btn--flush:focus-visible { outline-offset: calc(var(--focus-width) * -1); }
 /* What follows the label: the value it has, the chevron of what it opens. Its name is then quieter than its value. */
 .btn__name { color: var(--ink-pressed, var(--color-text-muted)); }

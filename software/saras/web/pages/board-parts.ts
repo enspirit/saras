@@ -37,8 +37,11 @@ async function fetchMailboxes(mailboxes: Mailbox[]): Promise<void> {
   showPage();
 }
 
-export const fetchButton = (mailboxes: Mailbox[]): HTMLButtonElement =>
-  ActionButton(t('mailbox.refresh'), t('mailbox.refreshing'), () => fetchMailboxes(mailboxes), { variant: 'ghost', icon: 'refresh-cw', iconOnly: true, title: t('mailbox.refreshTitle') });
+/** The button that fetches mail; on a list, where there is no room to say it beside the title, it says when mail was last fetched. */
+export const fetchButton = (mailboxes: Mailbox[], saysWhen = false): HTMLButtonElement =>
+  ActionButton(t('mailbox.refresh'), t('mailbox.refreshing'), () => fetchMailboxes(mailboxes), {
+    variant: 'ghost', icon: 'refresh-cw', iconOnly: true, title: (saysWhen && fetchedSaid(mailboxes)) || t('mailbox.refreshTitle'),
+  });
 
 /** The control of a board after fetching, however it is shown: the way to its definition, where it has one a member keeps, for who manages it. */
 export function boardControls({ definition, canManage }: BoardOnScreen): Child {
