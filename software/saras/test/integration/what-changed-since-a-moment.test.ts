@@ -94,7 +94,9 @@ const written = (id: string, date: Date, subject: string): string =>
   [`From: paul@autre.example`, 'To: me@corp.example', `Subject: ${subject}`, `Message-ID: <${id}>`, `Date: ${date.toUTCString()}`, 'Content-Type: text/plain; charset=utf-8', '', 'Bonjour.'].join('\r\n');
 
 test('an email is dated when it came into the mailbox, whatever the clock of its sender said; a fetch tells when the oldest it brought came in', async () => {
-  const moment = new Date(Date.now() - 1000);
+  // A server dates a message to the second: the moment is the start of a second, after what earlier cases brought.
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+  const moment = new Date(Math.floor(Date.now() / 1000) * 1000 - 1);
   const [late, ahead] = [new Date(Date.now() - 3 * 3_600_000), new Date(Date.now() + 86_400_000)];
   stack.placed('INBOX', [], new Date(), written('late@autre.example', late, 'Delivered late'));
   stack.placed('INBOX', [], new Date(), written('ahead@autre.example', ahead, 'Written ahead of the clock'));
