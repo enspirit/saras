@@ -44,6 +44,10 @@ services:
       # nothing from it: the real secrets are the QA stack's (docker-compose.qa.yml).
       - ./.env.commons
       - ./software/saras/env/devel.env
+    environment:
+      # The brand of the stack, from the shell: `BRAND_DIR=/app/brands/klaro emb up`.
+      # Here and not in an env file, which the shell cannot override; unset, the default brand.
+      BRAND_DIR: ${BRAND_DIR:-}
     # `npm run dev` runs two watchers under a shell: an init process hands
     # them the signal that stops the container.
     init: true

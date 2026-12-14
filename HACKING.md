@@ -78,6 +78,8 @@ The QA stack, which holds the real secrets and the real world, is started with i
 COMPOSE_PROJECT_NAME=saras-qa COMPOSE_FILE=docker-compose.base.yml:docker-compose.qa.yml emb up
 ```
 
+The development stack takes another brand from the shell, a folder of `software/saras/brands/` (the Klaro one is `klaro`), and the demo in French with it: `BRAND_DIR=/app/brands/klaro emb up`, then `S=demo-fr emb run demo`. Unset, the default brand.
+
 It is on http://localhost:7240 (`QA_PORT`), and reads [`software/saras/env/qa.env`](software/saras/env/qa.env) and `.env`.
 
 ## The demo and the seeds
