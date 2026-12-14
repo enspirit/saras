@@ -7,6 +7,7 @@
 // before their thread (migrations/0017-emails-belong-to-a-thread.ts) computes the same key in SQL
 // for the emails it has: those kept before In-Reply-To was kept, which have no answer to read.
 import type { ThreadHeaders } from '../../model/email.ts';
+import type { ValueOfEmail } from '../../../../shared/attribute.ts';
 import type { RuleKind } from '../../../../shared/rule.ts';
 import type { StepKey } from '../../../../shared/workflow.ts';
 
@@ -39,11 +40,15 @@ export interface ThreadsFound {
 /** The thread of an email of a batch: one that is kept, by its number; or one to start, by its key. */
 export type Placed = { id: number; key?: undefined } | { key: string; id?: undefined };
 
-/** A thread a batch starts, by its key: the step a rule gives it and which rule, or nothing of either, and it is to sort (decision 0071). */
+/**
+ * A thread a batch starts, by its key: the step a rule gives it and which rule, or nothing of either, and it is to sort; and the
+ * values a rule gives it, each saying which rule (decision 0071).
+ */
 export interface Starting {
   key: string;
   status?: StepKey;
   rule?: RuleKind;
+  values?: Record<string, ValueOfEmail>;
 }
 
 /**

@@ -2,7 +2,9 @@
 // address meets speaks, and what the threads a batch starts are given (rules/computations/). Tables of cases, no mock.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { Attribute } from '../../shared/attribute.ts';
 import { domainPattern, kindOfPattern } from '../../shared/rule.ts';
+import type { Gives } from '../../shared/rule.ts';
 import { byDomain, lineSpeaking, mayBePattern, mayGive, meets } from '../../src/domain/rules/computations/senders.ts';
 import type { Line } from '../../src/domain/rules/computations/senders.ts';
 import { startingBy } from '../../src/domain/rules/computations/started.ts';
@@ -10,7 +12,7 @@ import { SENDERS, saidBy } from '../../src/domain/rules/computations/rules.ts';
 import type { Asked } from '../../src/domain/rules/computations/rules.ts';
 
 /** The senders, asked at start of these lines, as the software asks them (rules/state/rules.ts). */
-const asking = (lines: Line[]) => [(thread: Asked) => ((gives) => gives && { status: gives.status, rule: SENDERS.kind })(saidBy(SENDERS, 'started', thread, byDomain(lines)))];
+const asking = (lines: Line[]) => [(thread: Asked) => ((gives) => gives && { gives, rule: SENDERS.kind })(saidBy(SENDERS, 'started', thread, byDomain(lines)))];
 
 const kept: [string, string, string | null][] = [
   ['an address is kept in lower case, without the spaces around it', '  Ann@Client.Example ', 'ann@client.example'],
@@ -80,9 +82,35 @@ for (const [what, lines, address, expected] of speaking) {
   test(`which line speaks, in the mailbox 7: ${what}`, () => assert.equal(lineSpeaking(byDomain(lines), 7, address)?.id, expected));
 }
 
-test('what a line gives is a step of the workflow, and not the one to sort', () => {
-  assert.deepEqual(['ignored', 'none', 'todo', 'sent', 'sort', 'elsewhere', undefined].map((status) => mayGive({ status }).ok), [true, true, true, true, false, false, false]);
+test('where a line puts a thread is a step of the workflow, and not the one to sort', () => {
+  assert.deepEqual(['ignored', 'none', 'todo', 'sent', 'sort', 'elsewhere'].map((status) => mayGive({ status }, ATTRIBUTES).ok), [true, true, true, true, false, false]);
 });
+
+const ATTRIBUTES: Attribute[] = [
+  { key: 'status', name: 'Stands in', kind: 'choice', values: [{ key: 'sort', label: 'To sort' }, { key: 'ignored', label: 'Archived' }], system: true },
+  { key: '12', name: 'Topic', kind: 'choice', values: [{ key: '1', label: 'Billing' }, { key: '2', label: 'Sales' }], system: false },
+  { key: '13', name: 'Who', kind: 'member', values: [{ key: '1001', label: 'ann@corp.example' }], system: false },
+];
+
+const gives: [string, unknown, string | Gives][] = [
+  ['a step and a topic', { status: 'ignored', 12: '1' }, { status: 'ignored', 12: '1' }],
+  ['a topic, and no step: the thread stays where it stands', { 12: '2' }, { 12: '2' }],
+  ['a member, for an attribute of members', { 13: '1001' }, { 13: '1001' }],
+  ['a value left blank is no value', { status: '', 12: '1', 13: null }, { 12: '1' }],
+  ['nothing', {}, 'rules.givesNothing'],
+  ['nothing but blanks', { status: '', 12: '' }, 'rules.givesNothing'],
+  ['no record', 'ignored', 'rules.givesNothing'],
+  ['a value the attribute does not have', { 12: '9' }, 'rules.invalidGives'],
+  ['a member who is not one', { 13: '4242' }, 'rules.invalidGives'],
+  ['an attribute the organisation does not have', { 99: '1' }, 'rules.invalidGives'],
+  ['the step where a thread starts, beside a topic', { status: 'sort', 12: '1' }, 'rules.invalidGives'],
+];
+for (const [what, given, expected] of gives) {
+  test(`what a line gives: ${what}`, () => {
+    const verdict = mayGive(given, ATTRIBUTES);
+    assert.deepEqual(verdict.ok ? verdict.value : verdict.refusal.problem.code, expected);
+  });
+}
 
 test('the threads a batch starts are given what the senders say of the email that starts each, and the others are only started', () => {
   const emails = ['news@letters.example', 'ann@client.example', 'bob@client.example', 'news@letters.example'].map((fromAddr) => ({ fromAddr, inReplyTo: '' }));
@@ -95,6 +123,15 @@ test('the threads a batch starts are given what the senders say of the email tha
     { key: 'm:<b>', status: 'ignored', rule: 'senders' },
   ]);
   assert.deepEqual(startingBy(emails, placed, 7, []), [{ key: 'm:<a>' }, { key: 'm:<b>' }], 'without rules, every thread starts to sort');
+});
+
+test('a thread that starts is given the values a line gives, each saying it is the rule\'s, and stays to sort when the line gives no step', () => {
+  const emails = [{ fromAddr: 'ann@client.example', inReplyTo: '' }, { fromAddr: 'news@letters.example', inReplyTo: '' }];
+  const lines: Line[] = [{ id: 1, pattern: '@client.example', mailbox: null, gives: { 12: '1' } }, { id: 2, pattern: 'news@letters.example', mailbox: 7, gives: { status: 'ignored', 12: '2' } }];
+  assert.deepEqual(startingBy(emails, [{ key: 'm:<a>' }, { key: 'm:<b>' }], 7, asking(lines)), [
+    { key: 'm:<a>', values: { 12: { value: '1', rule: 'senders' } } },
+    { key: 'm:<b>', status: 'ignored', rule: 'senders', values: { 12: { value: '2', rule: 'senders' } } },
+  ]);
 });
 
 test('a thread that starts with an email that answers one is to sort, whatever a line says of its sender: who began it is not known', () => {

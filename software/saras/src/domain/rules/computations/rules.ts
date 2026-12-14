@@ -4,6 +4,8 @@
 import type { Gives, RuleKind } from '../../../../shared/rule.ts';
 import { FIRST_STEP } from '../../../../shared/workflow.ts';
 import type { StepKey } from '../../../../shared/workflow.ts';
+import { heldOnceGiven } from './given.ts';
+import type { Held } from './given.ts';
 import { lineSpeaking } from './senders.ts';
 import type { LinesByDomain } from './senders.ts';
 
@@ -56,9 +58,13 @@ export const RULES = { senders: SENDERS } as const satisfies Record<RuleKind, Ru
 export const saidBy = <Kept>(rule: Rule<Kept>, event: RuleEvent, thread: Asked, kept: Kept): Gives | undefined =>
   rule.events.includes(event) && thread.status === rule.from && rule.when(thread) ? rule.gives(thread, kept) : undefined;
 
-/** What a rule gives, when a member asks that it be applied now, to the threads it changes something of: those it gives what they have already are left out. */
-export const givenNow = <Kept, T extends Asked & { id: number }>(rule: Rule<Kept>, threads: T[], kept: Kept): { thread: T; gives: Gives }[] =>
+/**
+ * What the threads a rule changes something of hold once it is applied now, as a member asked: those it gives what they have
+ * already, or only values a member gave them, are left out.
+ */
+export const givenNow = <Kept, T extends Asked & Held & { id: number }>(rule: Rule<Kept>, threads: T[], kept: Kept): { thread: T; held: Held }[] =>
   threads.flatMap((thread) => {
     const gives = saidBy(rule, 'requested', thread, kept);
-    return gives && gives.status !== thread.status ? [{ thread, gives }] : [];
+    const held = gives && heldOnceGiven(thread, gives, rule.kind);
+    return held ? [{ thread, held }] : [];
   });

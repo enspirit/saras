@@ -20,8 +20,8 @@ import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Table } from '../ui/molecules/table.ts';
 import { Page } from '../ui/organisms/page.ts';
 
-/** The step a line gives, as the chip of its value. */
-const given = ({ gives }: SenderLine): Child => ValueChip(nameOfStep(gives.status), { color: steps().find((step) => step.key === gives.status)?.color });
+/** The step a line gives, as the chip of its value; nothing for a line that gives values alone. */
+const given = ({ gives }: SenderLine): Child => gives.status && ValueChip(nameOfStep(gives.status), { color: steps().find((step) => step.key === gives.status)?.color });
 
 /** The mailbox a line holds for, by its address; every mailbox, when it names none. */
 const heldFor = (line: SenderLine, mailboxes: Mailbox[]): Child => (line.mailbox === null ? Muted(t('rules.everyMailbox')) : mailboxes.find((mailbox) => mailbox.id === line.mailbox)?.email ?? '');

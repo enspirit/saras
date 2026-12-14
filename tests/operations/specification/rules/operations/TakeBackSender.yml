@@ -5,9 +5,10 @@ description: >-
   A member takes back what they just said of a sender (SortSender): the line
   is put back as it was, or taken away when there was none and it still gives
   what it gave, so that a line somebody wrote since stays; and of the threads
-  the rule then moved, whichever line gave them their step, those that stand
+  the rule then changed, whichever line gave them their step, those that stand
   where it put them and say so, which nobody moved since, are to sort again,
-  as a member's move (decision 0077).
+  as a member's move (decision 0077); and each value it gave that nobody
+  changed since is what the rule gives once the line is put back, or none.
 input: SenderTakenBack
 output: RuleApplied
 
@@ -21,10 +22,11 @@ ReqPost:
       if input.was != null then sender(input.id).gives == input.was
       else (if old.sender(input.id).gives == input.gives then !seesSender(input.id) else sender(input.id) == old.sender(input.id))
   - (x) no other line changes: all(senders, l ~> l.id == input.id || old.sender(l.id) == l)
-  - (x) the threads it moved back were away from sort, and are to sort: >-
-      output.changed == threadBoxes.sort - old.threadBoxes.sort && count(output.emails) == output.changed
-      && all(output.emails, id ~> email(id).status == 'sort' && old.email(id).status != 'sort')
+  - (x) the threads it changed are told, and those it moved are to sort again: >-
+      output.changed >= threadBoxes.sort - old.threadBoxes.sort && count(output.emails) == output.changed
+      && all(output.emails, id ~> email(id) != old.email(id) && (email(id).status == old.email(id).status || email(id).status == 'sort'))
   - ( ) a thread it moves back is one the rule put there, which says so, and that nobody moved since
+  - ( ) a value it takes back is one the rule gave, which says so, and that nobody changed since
 
 examples:
   - when: a member takes back a line there was none of before

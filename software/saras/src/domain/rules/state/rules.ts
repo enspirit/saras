@@ -5,7 +5,8 @@ import type { RuleApplied, RuleKind } from '../../../../shared/rule.ts';
 import { domainOf } from '../../../../shared/rule.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import type { Placed, Starting } from '../../emails/computations/threads.ts';
-import { giveByRule, threadsStandingIn } from '../../emails/state/standing.ts';
+import { giveByRule, takeBackFromRule, threadsStandingIn } from '../../emails/state/standing.ts';
+import { heldOnceTakenBack } from '../computations/given.ts';
 import type { Actor } from '../../world.ts';
 import { RULES, givenNow, saidBy } from '../computations/rules.ts';
 import type { Rule } from '../computations/rules.ts';
@@ -33,9 +34,8 @@ const SENDERS: Running<LinesByDomain> = {
 /** Applies a rule now, as a member asked: what it gives, given to the threads it speaks of that it changes. Those, by their first email. */
 const applying = <Kept>({ rule, seenBy, startedAt }: Running<Kept>) => async (db: Sql, actor: Actor): Promise<RuleApplied> => {
   const kept = await seenBy(db, actor);
-  const standing = (await threadsStandingIn(db, actor, rule.from, startedAt(kept))).map((thread) => ({ ...thread, status: rule.from }));
-  const given = givenNow(rule, standing, kept);
-  const changed = new Set(await giveByRule(db, rule.kind, rule.from, given.map(({ thread, gives }) => ({ id: thread.id, gives }))));
+  const given = givenNow(rule, await threadsStandingIn(db, actor, rule.from, startedAt(kept)), kept);
+  const changed = new Set(await giveByRule(db, given.map(({ thread, held }) => ({ id: thread.id, was: thread, next: held }))));
   const emails = given.filter(({ thread }) => changed.has(thread.id)).map(({ thread }) => thread.emailId);
   return { changed: emails.length, emails };
 };
@@ -43,13 +43,36 @@ const applying = <Kept>({ rule, seenBy, startedAt }: Running<Kept>) => async (db
 /** What one rule says of a thread that starts in this mailbox, from what it keeps for the senders of a batch. */
 const askedAtStart = <Kept>({ rule, holdingFor }: Running<Kept>) => async (db: Sql, mailbox: number, senders: string[]): Promise<AskedAtStart> => {
   const kept = await holdingFor(db, mailbox, senders);
-  return (thread) => ((gives) => gives && { status: gives.status, rule: rule.kind })(saidBy(rule, 'started', thread, kept));
+  return (thread) => ((gives) => gives && { gives, rule: rule.kind })(saidBy(rule, 'started', thread, kept));
 };
 
 const APPLYING: Record<RuleKind, (db: Sql, actor: Actor) => Promise<RuleApplied>> = { senders: applying(SENDERS) };
 const AT_START = [askedAtStart(SENDERS)];
 
 export const applyNow = (db: Sql, actor: Actor, kind: RuleKind): Promise<RuleApplied> => APPLYING[kind](db, actor);
+
+/**
+ * Takes back what a rule gave the threads of these emails, in the mailboxes a member may use, where they still hold it: whichever of
+ * what it keeps gave it, read before `restore` puts that back as it was. Those it put in a step go back to sort, and each value it gave
+ * is what the rule gives once restored, or none (decision 0077).
+ */
+const takingBack = <Kept>({ rule, seenBy }: Running<Kept>) => async (db: Sql, actor: Actor, emails: number[], restore: () => Promise<void>): Promise<RuleApplied> => {
+  const [threads, now] = [await threadsStandingIn(db, actor, null, null, emails), await seenBy(db, actor)];
+  await restore();
+  const before = await seenBy(db, actor);
+  const back = threads.flatMap((thread) => {
+    const gave = rule.gives(thread, now);
+    const next = gave && heldOnceTakenBack(thread, gave, rule.gives(thread, before) ?? null, rule.kind);
+    return next ? [{ id: thread.id, emailId: thread.emailId, was: thread, next }] : [];
+  });
+  const changed = new Set(await takeBackFromRule(db, back));
+  const moved = back.filter(({ id }) => changed.has(id)).map(({ emailId }) => emailId);
+  return { changed: moved.length, emails: moved };
+};
+
+const TAKING_BACK: Record<RuleKind, ReturnType<typeof takingBack>> = { senders: takingBack(SENDERS) };
+
+export const takeBack = (db: Sql, actor: Actor, kind: RuleKind, emails: number[], restore: () => Promise<void>): Promise<RuleApplied> => TAKING_BACK[kind](db, actor, emails, restore);
 
 /** What the rules give the threads a batch of a mailbox starts, in their order. One statement per rule, for the senders of the batch. */
 export async function startingOf(db: Sql, mailbox: number, emails: { fromAddr: string; inReplyTo: string }[], placed: Placed[]): Promise<Starting[]> {

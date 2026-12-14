@@ -1,6 +1,6 @@
 # 0071 — A rule gives a thread its values when something happens to it
 
-> **Built as far as its first slice**: a sender is given a step from the threads to sort. [In what order it is built](#in-what-order-it-is-built) says what is still to come, and what this record says of it is the design, not the code. Where the interface offers it is [0076](0076-what-is-said-of-a-sender-is-offered-beside-reply.md)'s to say.
+> **Built as far as its second step**: a sender is given a step, values of the attributes, or both, from any email or the page of the senders ([0081](0081-a-line-of-the-senders-gives-values-and-is-written-from-any-email.md)). [In what order it is built](#in-what-order-it-is-built) says what is still to come, and what this record says of it is the design, not the code. Where the interface offers it is [0076](0076-what-is-said-of-a-sender-is-offered-beside-reply.md)'s to say.
 >
 > **Partly supersedes [0041](0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md) and [0043](0043-nothing-sorts-an-email-but-a-member.md)**: a rule of the organisation sorts too, as 0043 said it would come back: as an addition, told as the rule's, and never against a member.
 
@@ -44,7 +44,7 @@ The first need is the smallest: from the threads to sort, a member says that wha
 ## In what order it is built
 
 1. **A sender is archived from the threads to sort. Done.** The module `rules` ([SortSender](../../tests/operations/specification/rules/operations/SortSender.yml), which adds a line or replaces the one of its pattern and mailbox, [ForgetSender](../../tests/operations/specification/rules/operations/ForgetSender.yml) and [ListSenders](../../tests/operations/specification/rules/observations/ListSenders.yml), each specified), the table of the lines, the kind `senders`, the event `started`, the fetch that looks at it, the value that says a rule gave it, the entry *Always archive* on a thread to sort (this address, or everyone at its domain), one per step that puts a thread away ([0074](0074-a-step-says-what-it-is-to-the-workflow.md)), and a page of the senders where a line is removed.
-2. **The table, then any attribute.** The page of the senders is where a line is written and changed: an address, a domain or a pattern of one, the mailbox, any step but the source; what is still to sort from a sender is moved with its line. *Built.* Then a line gives any value, not only a step.
+2. **The table, then any attribute.** The page of the senders is where a line is written and changed: an address, a domain or a pattern of one, the mailbox, any step but the source; what is still to sort from a sender is moved with its line. *Built.* Then a line gives any value, not only a step, and is written from any email: *Built* ([0081](0081-a-line-of-the-senders-gives-values-and-is-written-from-any-email.md)).
 3. **The other events**, `heard` and `answered`, which is when a member's word first meets a rule.
 4. **The kind `elo`**: `src/tooling/elo.ts` as it was before 0043 (checked against the type of `_`, compiled once, run in a context of its own under a time limit), an expression that answers values or nothing, shown on the page of its attribute.
 5. **Async**: the work left in the state, its job, and a first kind that needs it.

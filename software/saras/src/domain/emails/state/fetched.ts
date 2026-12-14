@@ -51,14 +51,14 @@ async function threadsSought(db: Sql, mailboxId: number, emails: ThreadHeaders[]
 
 /**
  * The threads these keys start, in one statement: each stands where the rule that speaks of it says, with that rule's name, or in
- * the first step of the workflow. A thread another fetch started meanwhile stands where it stood.
+ * the first step of the workflow, with the values a rule gives it. A thread another fetch started meanwhile stands where it stood.
  */
 async function threadsStarted(db: Sql, mailboxId: number, starting: Starting[]): Promise<Map<string, number>> {
   if (!starting.length) return new Map();
   const rows = await db.query<{ id: number; key: string }>(
-    `INSERT INTO threads (account_id, key, status, status_rule) SELECT $1, x.key, COALESCE(x.status, $5), x.rule FROM unnest($2::text[], $3::text[], $4::text[]) AS x(key, status, rule)
+    `INSERT INTO threads (account_id, key, status, status_rule, attributes_json) SELECT $1, x.key, COALESCE(x.status, $6), x.rule, x.attributes FROM unnest($2::text[], $3::text[], $4::text[], $5::text[]) AS x(key, status, rule, attributes)
      ON CONFLICT (account_id, key) DO UPDATE SET key = EXCLUDED.key RETURNING id, key`,
-    [mailboxId, starting.map((s) => s.key), starting.map((s) => s.status ?? null), starting.map((s) => s.rule ?? null), FIRST_STEP],
+    [mailboxId, starting.map((s) => s.key), starting.map((s) => s.status ?? null), starting.map((s) => s.rule ?? null), starting.map((s) => JSON.stringify(s.values ?? {})), FIRST_STEP],
   );
   return new Map(rows.map((row) => [row.key, Number(row.id)]));
 }

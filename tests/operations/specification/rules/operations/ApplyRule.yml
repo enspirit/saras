@@ -4,12 +4,14 @@ entry: POST /api/rules/:kind/apply
 description: >-
   A member has a rule applied now: every thread it speaks of, in the mailboxes
   the member may use, is given what it gives, as it would have been had the
-  rule been there when the thread started, and says a rule put it there. What
+  rule been there when the thread started, and says a rule put it there, or
+  gave it a value. What
   a rule speaks of is its own to say: the senders speak of the threads to
   sort that somebody else started, that do not start with an answer to an
   email saras does not hold, and in which no reply was written; and the most
-  precise line a sender meets says where its threads go. A thread that stands anywhere else is where
-  somebody put it, and does not move (decision 0077).
+  precise line a sender meets says where its threads go, and what values they
+  are given where they have none, or one a rule gave. A thread that stands
+  anywhere else is where somebody put it, and does not move (decision 0077).
 input: RuleNamed
 output: RuleApplied
 
@@ -21,17 +23,18 @@ ReqPre:
   - (x) the requester is signed in
 ReqPost:
   - ( ) of the lines a sender meets, the most precise speaks, as at a fetch - an address before a domain, a domain before a glob, the line of the mailbox before the one for every mailbox
-  - (x) it tells how many threads it moved, and each of them was to sort: >-
-      output.changed == old.threadBoxes.sort - threadBoxes.sort
+  - (x) it tells how many threads it changed, and each that moved was to sort: >-
+      output.changed >= old.threadBoxes.sort - threadBoxes.sort
       && all(emails, e ~> e.status == old.email(e.id).status || old.email(e.id).status == 'sort')
-  - (x) it names the first email of each thread it moved, and of no other: >-
-      count(output.emails) == output.changed && all(output.emails, id ~> email(id).status != old.email(id).status)
+  - (x) it names the first email of each thread it changed: >-
+      count(output.emails) == output.changed && all(output.emails, id ~> email(id) != old.email(id))
   - (x) a thread it moved stands where a line gives: >-
       all(emails, e ~> e.status == old.email(e.id).status || contains(stepsGiven, e.status))
-  - (x) no line changes, and no email does but in where it stands: >-
+  - (x) no line changes, and no email does but in where it stands and its values: >-
       senders == old.senders && count(emails) == count(old.emails)
   - (+) what it moved says the senders put it there, and nothing else says so that did not: >-
-      count(filter(db.emails, e ~> e.status_rule == 'senders')) == count(filter(old.db.emails, e ~> e.status_rule == 'senders')) + output.changed
+      count(filter(db.emails, e ~> e.status_rule == 'senders')) <= count(filter(old.db.emails, e ~> e.status_rule == 'senders')) + output.changed
+      && count(filter(db.emails, e ~> e.status_rule == 'senders')) >= count(filter(old.db.emails, e ~> e.status_rule == 'senders'))
 
 examples:
   - when: a member has the senders applied, whose lines were written after the mail arrived

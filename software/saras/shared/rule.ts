@@ -1,15 +1,24 @@
 // The rules of an organisation: what gives a thread its values when something happens to it, without a member (decision 0071).
 // The first, and the only one yet, is the senders: a table of lines, each a pattern of an address and what a thread it starts is given.
 import type { StepKey } from './workflow.ts';
+import { STATUS } from './attribute.ts';
 
 /** The rules there are, by their kind. A thread says which one put it where it stands. */
 export const RULE_KINDS = ['senders'] as const;
 export type RuleKind = (typeof RULE_KINDS)[number];
 
-/** What a line gives the threads its sender starts: where they stand. Any step but the source of the workflow, where a thread nobody spoke of stands (`givenByRule`, workflow.ts). */
+/**
+ * What a line gives the threads its sender starts, by the key of each attribute (decision 0071): where they stand, any step but the
+ * source of the workflow, where a thread nobody spoke of stands (`givenByRule`, workflow.ts); and a value of any other attribute of
+ * the organisation, by its key. Something, at least: where they stand may be left as it is.
+ */
 export interface Gives {
-  status: StepKey;
+  status?: StepKey;
+  [key: string]: string | undefined;
 }
+
+/** The values a line gives besides where a thread stands, by the key of their attribute. */
+export const valuesGiven = (gives: Gives): [string, string][] => Object.entries(gives).flatMap(([key, value]) => (key === STATUS || value === undefined ? [] : [[key, value]]));
 
 /** What a member gives to say what a sender's mail is given: a line is added, or the one of this pattern and mailbox is replaced. */
 export interface SenderGiven {

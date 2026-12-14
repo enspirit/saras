@@ -1,6 +1,8 @@
 // Pure: the senders, a rule of the organisation (decision 0071). Whether a pattern is one, whether an address meets it, which of
 // the lines that an address meets speaks, and who may write a line.
 import { domainOf, kindOfPattern } from '../../../../shared/rule.ts';
+import { STATUS } from '../../../../shared/attribute.ts';
+import type { Attribute } from '../../../../shared/attribute.ts';
 import type { Gives, PatternKind } from '../../../../shared/rule.ts';
 import { givenByRule } from '../../../../shared/workflow.ts';
 import { accept, refuse } from '../../refusal.ts';
@@ -27,8 +29,16 @@ export const mayBePattern = (pattern: string): Verdict<string> => {
   return /^[^\s@]*@[^\s@*]+$/.test(kept) && kept.length <= 200 ? accept(kept) : refuse('invalid', 'rules.invalidPattern');
 };
 
-/** What a line gives is a step of the workflow, and not its source, where a thread starts. */
-export const mayGive = ({ status }: { status?: unknown }): Verdict<Gives> => (givenByRule(status) ? accept({ status }) : refuse('invalid', 'rules.invalidGives'));
+/** Whether a value is one a line may give for an attribute: a step but the source, where a thread starts, or a value of one of the organisation's own. */
+const fits = (attributes: Attribute[]) => ([key, value]: [string, unknown]): boolean =>
+  key === STATUS ? givenByRule(value) : attributes.some((attribute) => attribute.key === key && attribute.values.some((known) => known.key === value));
+
+/** What a line gives, by the key of each attribute: something, and only what `fits` says. */
+export function mayGive(given: unknown, attributes: Attribute[]): Verdict<Gives> {
+  const entries = given !== null && typeof given === 'object' ? Object.entries(given).filter(([, value]) => value !== null && value !== undefined && value !== '') : [];
+  if (!entries.length) return refuse('invalid', 'rules.givesNothing');
+  return entries.every(fits(attributes)) ? accept(Object.fromEntries(entries) as Gives) : refuse('invalid', 'rules.invalidGives');
+}
 
 /** Whether a text is what a glob says, `*` being anything: its parts are looked for in order, the first at the start and the last at the end.
  *  No expression is built of it: one made of many stars goes back on itself, and a pattern is a member's to write. */

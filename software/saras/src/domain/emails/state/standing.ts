@@ -1,17 +1,16 @@
 // State: the threads that stand in a step, as a rule reads them; what a rule gives them, written here and nowhere else; and what a
 // member takes back of it (decisions 0071, 0077).
 import type { Sql } from '../../../tooling/db.ts';
-import type { Gives } from '../../../../shared/rule.ts';
-import { FIRST_STEP } from '../../../../shared/workflow.ts';
+import type { Held } from '../../rules/computations/given.ts';
 import type { Actor } from '../../world.ts';
 import { firstFirst, us } from '../computations/sides.ts';
 import { mayUse } from '../../mailboxes/state/mailboxes.ts';
 
 /**
  * A thread as a rule reads it: its mailbox, who wrote its first email, whether that email is us and whether it answers an email the
- * thread does not hold (sides.ts says which is first, and us), and whether a reply was written in it: kept, leaving, or left.
+ * thread does not hold (sides.ts says which is first, and us), whether a reply was written in it: kept, leaving, or left; and what it holds.
  */
-export interface Standing {
+export interface Standing extends Held {
   id: number;
   /** Its first email, by which a member names the thread. */
   emailId: number;
@@ -28,40 +27,45 @@ const WRITTEN = 'EXISTS (SELECT 1 FROM replies r JOIN emails e ON e.id = r.email
 /** The domain of an address, as `domainOf` (shared/rule.ts) says it: what follows its last `@`, in lower case. */
 const domainOf = (address: string): string => `lower(btrim(substring(${address} from '@([^@]*)$')))`;
 
+const STANDING = `t.id, f.id AS "emailId", t.account_id AS mailbox, f.from_addr AS "fromAddr", f.us, f.in_reply_to <> '' AS answers, ${WRITTEN} AS written,
+  t.status, t.status_rule AS "statusRule", t.attributes_json AS values`;
+const FIRST = `JOIN LATERAL (SELECT y.id, y.from_addr, y.in_reply_to, ${us('y')} AS us FROM emails y WHERE y.thread_ref = t.id ORDER BY ${firstFirst('y')} LIMIT 1) f ON true`;
+const standingOf = (row: Omit<Standing, 'values'> & { values: string }): Standing => ({ ...row, values: JSON.parse(row.values) });
+
 /**
  * The threads of the mailboxes a member may use that stand in a step, with what a rule reads of them; of those, when `startedAt` names
  * domains, only the threads somebody at one of them began: those a rule that reads the sender may speak of, however many stand there.
+ * With `emails`, the threads these first emails name, wherever they stand (`status` null).
  */
-export const threadsStandingIn = (db: Sql, { member, organization }: Actor, status: string, startedAt: string[] | null): Promise<Standing[]> =>
-  db.query<Standing>(
-    `SELECT t.id, f.id AS "emailId", t.account_id AS mailbox, f.from_addr AS "fromAddr", f.us, f.in_reply_to <> '' AS answers, ${WRITTEN} AS written
-       FROM threads t JOIN accounts a ON a.id = t.account_id
-       JOIN LATERAL (SELECT y.id, y.from_addr, y.in_reply_to, ${us('y')} AS us FROM emails y WHERE y.thread_ref = t.id ORDER BY ${firstFirst('y')} LIMIT 1) f ON true
-      WHERE ${mayUse('$1', '$2')} AND t.status = $3 AND ($4::text[] IS NULL OR ${domainOf('f.from_addr')} = ANY($4::text[])) ORDER BY t.id`,
-    [organization.id, member.id, status, startedAt],
-  );
+export const threadsStandingIn = async (db: Sql, { member, organization }: Actor, status: string | null, startedAt: string[] | null, emails: number[] | null = null): Promise<Standing[]> =>
+  (await db.query<Omit<Standing, 'values'> & { values: string }>(
+    `SELECT ${STANDING} FROM threads t JOIN accounts a ON a.id = t.account_id ${FIRST}
+      WHERE ${mayUse('$1', '$2')} AND ($3::text IS NULL OR t.status = $3) AND ($4::text[] IS NULL OR ${domainOf('f.from_addr')} = ANY($4::text[]))
+        AND ($5::int[] IS NULL OR f.id = ANY($5::int[])) ORDER BY t.id`,
+    [organization.id, member.id, status, startedAt, emails],
+  )).map(standingOf);
 
-/**
- * Gives threads what a rule gives them, where they still stand where it read them and nobody wrote a reply in them since: they say
- * which rule did. The step only, yet: the values of the other attributes, when a rule gives them, are written here too. Those it changed.
- */
-export async function giveByRule(db: Sql, rule: string, from: string, given: { id: number; gives: Gives }[]): Promise<number[]> {
-  const changed: number[] = [];
-  for (const status of new Set(given.map(({ gives }) => gives.status))) {
-    const ids = given.filter(({ gives }) => gives.status === status).map(({ id }) => id);
-    const rows = await db.query<{ id: number }>(`UPDATE threads t SET status = $1, status_rule = $2 WHERE t.id = ANY($3::int[]) AND t.status = $4 AND NOT ${WRITTEN} RETURNING t.id`, [status, rule, ids, from]);
-    changed.push(...rows.map(({ id }) => Number(id)));
-  }
-  return changed;
+/** A thread a rule changes: what it held when it was read, and what it holds from now on. */
+export interface Rewritten {
+  id: number;
+  was: Held;
+  next: Held;
 }
 
-/**
- * What a member takes back of what a rule gave: of the threads of these emails, in the mailboxes they may use, those that stand where
- * the rule put them and say so, which nobody moved since, are to sort again, as a member's move. The emails of those it moved.
- */
-export const takenBackFromRule = async (db: Sql, { member, organization }: Actor, emails: number[], rule: string): Promise<number[]> =>
-  (await db.query<{ id: number }>(
-    `UPDATE threads t SET status = $4, status_rule = NULL FROM emails e JOIN accounts a ON a.id = e.account_id
-      WHERE e.id = ANY($3::int[]) AND t.id = e.thread_ref AND ${mayUse('$1', '$2')} AND t.status_rule = $5 RETURNING e.id`,
-    [organization.id, member.id, emails, FIRST_STEP, rule],
-  )).map(({ id }) => Number(id));
+/** Writes what threads hold from now on, where they still hold what was read of them, and `guard` is true: those it changed. */
+async function rewrite(db: Sql, threads: Rewritten[], guard: string): Promise<number[]> {
+  if (!threads.length) return [];
+  const rows = await db.query<{ id: number }>(
+    `UPDATE threads t SET status = g.status, status_rule = g.rule, attributes_json = g.next::text
+       FROM jsonb_to_recordset($1::jsonb) AS g(id int, status text, rule text, next jsonb, was_status text, was_rule text, was jsonb)
+      WHERE t.id = g.id AND t.status = g.was_status AND t.status_rule IS NOT DISTINCT FROM g.was_rule AND t.attributes_json::jsonb = g.was AND ${guard} RETURNING t.id`,
+    [JSON.stringify(threads.map(({ id, was, next }) => ({ id, status: next.status, rule: next.statusRule, next: next.values, was_status: was.status, was_rule: was.statusRule, was: was.values })))],
+  );
+  return rows.map(({ id }) => Number(id));
+}
+
+/** Gives threads what a rule gives them, where they still hold what it read and nobody wrote a reply in them since: those it changed. */
+export const giveByRule = (db: Sql, threads: Rewritten[]): Promise<number[]> => rewrite(db, threads, `NOT ${WRITTEN}`);
+
+/** Takes back what a rule gave threads, where they still hold what was read of them: those it changed. */
+export const takeBackFromRule = (db: Sql, threads: Rewritten[]): Promise<number[]> => rewrite(db, threads, 'true');

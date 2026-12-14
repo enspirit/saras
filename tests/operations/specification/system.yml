@@ -8,7 +8,7 @@ description: |
   connect mailboxes, their own or shared, and watch one folder of each. An email fetched starts a
   thread, which is to sort, or joins the one it answers; a thread stands where a member puts it,
   and nothing else moves it: no AI sorts the mail, and the one rule there is says where the threads
-  of a sender start, as a member asked. A member writes the reply, in full
+  of a sender start, and what values they have, as a member asked. A member writes the reply, in full
   or as notes, and may ask the AI to check its typos, improve its style, or write it with a
   prompt an administrator prepared. Nothing is sent without a member sending it.
 

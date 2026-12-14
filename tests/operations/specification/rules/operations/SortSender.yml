@@ -2,7 +2,8 @@ name: SortSender
 agent: Member
 entry: POST /api/senders
 description: >-
-  A member says what the threads a sender starts are given from now on: a line
+  A member says what the threads a sender starts are given from now on, where
+  they stand and values of the other attributes, or some of these: a line
   of the senders, the rule every organisation has, is added, or the one of
   this pattern and this mailbox says something else, or it replaces another
   line the member manages, which is taken away. A pattern is an address, a
@@ -10,7 +11,9 @@ description: >-
   the line holds for that one; without, for every mailbox of the organisation,
   which is an administrator's to say. Then the rule is applied now, as
   ApplyRule applies it: the member asked it (decision 0077). It tells what the
-  pattern and mailbox gave before, so that TakeBackSender can put it back.
+  pattern and mailbox gave before, so that TakeBackSender can put it back. A
+  line that gives no step leaves what it speaks of to sort, with its values
+  (decision 0081).
 input: SenderGiven
 output: SenderSorted
 
@@ -26,6 +29,8 @@ ReqPre:
   - ( ) the pattern says who - it holds an @, with something after it, and no space
   - ( ) the pattern names one domain - no star after its @
   - (x) a line it replaces is one the member manages
+  - ( ) it gives something - where the threads go, or a value of an attribute
+  - ( ) each value it gives is one of its attribute's, an attribute of the organisation
 ReqPost:
   - (x) the line told is the one kept, and the member manages it: >-
       output.line == lineOf(input.pattern, input.mailbox | null) && output.line.canManage
@@ -36,9 +41,11 @@ ReqPost:
         - (if input.replacing != null && input.replacing != output.line.id then 1 else 0)
   - (x) every other line is as it was: >-
       all(senders, l ~> l.id == output.line.id || old.sender(l.id) == l)
-  - (x) the threads it moved were to sort, stand where a line gives, and are told by their first email: >-
-      output.changed == old.threadBoxes.sort - threadBoxes.sort && count(output.emails) == output.changed
+  - (x) the threads it changed were to sort, stand where a line gives or to sort still, and are told by their first email: >-
+      output.changed >= old.threadBoxes.sort - threadBoxes.sort && count(output.emails) == output.changed
       && all(emails, e ~> e.status == old.email(e.id).status || (old.email(e.id).status == 'sort' && contains(stepsGiven, e.status)))
+      && all(output.emails, id ~> email(id) != old.email(id))
+  - ( ) a value of a thread it changed is given where the thread had none, or one a rule gave, and says the senders gave it
   - (+) no line of another organisation is touched: >-
       filter(db.senders, l ~> l.org_id != 1001) == filter(old.db.senders, l ~> l.org_id != 1001)
       || world.requester.name == 'outsider'
@@ -121,6 +128,24 @@ examples:
       - the line is another, and the one it replaces is gone: >-
           output.line.id == 5001 && output.was == null && !seesSender(1003)
 
+  - when: a member has what a sender starts given a priority, and says nothing of where it goes
+    given: test/base, as member
+    input: { pattern: sam@whitfield.example, mailbox: 1001, gives: { "1001": "1" } }
+    then: 200
+    and:
+      - the thread sam started is still to sort, and High, as the senders say: >-
+          email(1002).status == 'sort' && valueOf(1002, '1001') == {value: '1', rule: 'senders'}
+      - it is the one thread the rule changed: output.changed == 1 && output.emails == [1002]
+      - the line gives the priority: fetch(output.line.gives, ['1001']) == '1'
+
+  - when: a member has what a sender starts moved and given a topic, which a member gave already
+    given: test/base, as member
+    input: { pattern: hannah@becker-partner.example, mailbox: 1001, gives: { status: todo, "1002": "2" } }
+    then: 200
+    and:
+      - the thread hannah started moves, and keeps the topic a member gave it: >-
+          email(1010).status == 'todo' && valueOf(1010, '1002') == {value: '1'}
+
 counterexamples:
   - when: the pattern is blank
     for: SenderGiven
@@ -175,3 +200,21 @@ counterexamples:
     given: test/base, as member
     input: { pattern: promo@supplies.example, gives: { status: ignored } }
     then: 403 rules.everyMailboxByAdministrators
+
+  - when: a line gives nothing
+    for: it gives something - where the threads go, or a value of an attribute
+    given: test/base, as member
+    input: { pattern: promo@supplies.example, mailbox: 1001, gives: {} }
+    then: 400 rules.givesNothing
+
+  - when: a line gives a topic the attribute does not have
+    for: each value it gives is one of its attribute's, an attribute of the organisation
+    given: test/base, as member
+    input: { pattern: promo@supplies.example, mailbox: 1001, gives: { "1002": "9" } }
+    then: 400 rules.invalidGives
+
+  - when: a line gives a value of an attribute of another organisation
+    for: each value it gives is one of its attribute's, an attribute of the organisation
+    given: test/base, as member
+    input: { pattern: promo@supplies.example, mailbox: 1001, gives: { "1004": "1" } }
+    then: 400 rules.invalidGives

@@ -51,7 +51,7 @@ export const givenAt = async (db: Sql, { organization }: Actor, pattern: string,
 
 /** Takes a line away if it still gives what it gave: one somebody wrote since, of the same pattern and mailbox, stays. */
 export const forgetLineGiving = async (db: Sql, id: number, gives: Gives): Promise<void> =>
-  void (await db.run('DELETE FROM sender_lines WHERE id = $1 AND gives_json = $2', [id, JSON.stringify(gives)]));
+  void (await db.run('DELETE FROM sender_lines WHERE id = $1 AND gives_json::jsonb = $2::jsonb', [id, JSON.stringify(gives)]));
 
 /** The domain a line names, as the index of the lines keeps it (migration 0031). */
 const DOMAIN = "split_part(l.pattern, '@', 2)";
