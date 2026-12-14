@@ -38,5 +38,5 @@ export function SinceControl(options: SinceControlOptions): HTMLElement {
   const button = Button(said ?? label, { variant: 'ghost', size, icon: 'history', iconOnly: !said, title: label, flush: Boolean(said), trailing: said && !small ? Icon('chevron-down', { size: 'small' }) : undefined });
   const menu = (close: () => void): HTMLElement => Menu([rowsOf(options.moments, close), rowsOf(options.shows, close)], { label });
   if (!said) return opening(MenuAnchor(button), button, menu);
-  return opening(Joined([button, ClearButton(options.clearLabel, options.onClear, { flush: true })], { small }), button, menu);
+  return opening(Joined([button, ClearButton(options.clearLabel, options.onClear, { flush: true })], { small, pressed: true }), button, menu);
 }

@@ -39,7 +39,8 @@
   font-weight: var(--weight-strong);
 }
 .btn--destructive:hover { --btn-bg: var(--color-danger); --btn-border: var(--color-danger); filter: brightness(0.92); }
-.btn--ghost { --btn-bg: transparent; --btn-text: var(--color-text-soft); --btn-border: transparent; }
+/* A ghost and the name of a value take the ink of what holds them, when it says a choice in force (--ink-pressed). */
+.btn--ghost { --btn-bg: transparent; --btn-text: var(--ink-pressed, var(--color-text-soft)); --btn-border: transparent; }
 .btn--ghost:hover, .btn--ghost[aria-expanded="true"] { --btn-bg: var(--color-hover); --btn-text: var(--color-text); --btn-border: transparent; }
 .btn--link {
   --btn-bg: transparent;
@@ -60,7 +61,7 @@
 .btn--flush.btn--icon-only { width: var(--control-sm); }
 .btn--flush:focus-visible { outline-offset: calc(var(--focus-width) * -1); }
 /* What follows the label: the value it has, the chevron of what it opens. Its name is then quieter than its value. */
-.btn__name { color: var(--color-text-muted); }
+.btn__name { color: var(--ink-pressed, var(--color-text-muted)); }
 /* Tiny: the cross of what a chip holds, in the chip's own colour. */
 .btn--tiny, .btn--tiny:hover { --btn-height: var(--control-xs); --btn-bg: transparent; --btn-border: transparent; border-radius: var(--radius-pill); color: inherit; }
 .btn--tiny:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
