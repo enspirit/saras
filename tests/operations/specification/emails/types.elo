@@ -34,6 +34,12 @@ BoxCounts = { sort: Int, todo: Int, none: Int, sent: Int, ignored: Int }
 # The box asked for, or every box, and what is searched in it.
 EmailsAsked = { box :? String, search :? String }
 
+# Who wrote last in a thread, its newest email: somebody else, or us.
+LastWord = String(w | w == 'theirs' || w == 'ours')
+
+# The threads of a box asked for, as searched, and of those who wrote last in, when that is asked.
+ThreadsAsked = { box :? String, search :? String, lastWord :? LastWord }
+
 # The emails of a box, and how many each box holds.
 EmailsOfBox = { emails: [EmailSummary], counts: BoxCounts }
 

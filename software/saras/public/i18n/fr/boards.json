@@ -57,6 +57,9 @@
   "filterEitherWord": "Toutes",
   "filterTheirs": "Ils ont écrit",
   "filterOurs": "Nous avons écrit",
+  "listEither": "Tout",
+  "listTheirs": "Eux",
+  "listOurs": "Nous",
   "filterClearAll": "Effacer",
   "filterRemove": "Retirer le filtre sur {name}"
 }

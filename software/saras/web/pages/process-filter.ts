@@ -20,5 +20,8 @@ export function filterAt(query: URLSearchParams): BoardFilter {
 /** What an address says of a filter after its `?`: nothing, when the filter says nothing. */
 export const filterQuery = (filter: BoardFilter): Record<string, string> => (isFiltered(filter) ? { filter: JSON.stringify(filter) } : {});
 
-/** What the address of a board says of its filter: that of the process, which is the member's to say there; a step and a board kept have theirs. */
-export const filterSaidBy = ({ origin, filter }: BoardDefinition): Record<string, string> => ('step' in origin && origin.step === 'all' ? filterQuery(filter) : {});
+/** What the address of a board says of its filter: that of the process, which is the member's to say there; of a step, who wrote last, which the member says on its list; a board kept has its own. */
+export function filterSaidBy({ origin, filter }: BoardDefinition): Record<string, string> {
+  if ('board' in origin) return {};
+  return origin.step === 'all' ? filterQuery(filter) : filterQuery(filter.lastWord ? { lastWord: filter.lastWord } : {});
+}

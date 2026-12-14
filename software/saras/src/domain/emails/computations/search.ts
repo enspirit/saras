@@ -1,9 +1,11 @@
 // Pure: what a member searches in a list of emails, as conditions on the emails table. Each word
 // must be found somewhere among who sent the email, its subject and its text, in any case.
+import type { LastWord } from '../../../../shared/board.ts';
 import type { View } from '../../../../shared/email.ts';
 import { both, containing } from './conditions.ts';
 import type { Conditions } from './conditions.ts';
 import { boxOf } from './boxes.ts';
+import { SIDES } from './sides.ts';
 
 /** Longer than this, a search is cut: it is typed, not pasted from an email. */
 export const SEARCH_MAX = 200;
@@ -26,8 +28,11 @@ export function searchConditions(search: string, first: number): Conditions {
   };
 }
 
-/** The conditions of a box, or of every box, then of what is searched in it: their parameters numbered from $3. */
-export function boxConditions({ box, search }: Pick<View, 'box' | 'search'>): Conditions {
+/** Who wrote last in the thread of an email, as a condition that takes no parameter: somebody else, or us. */
+export const lastWordCondition = (lastWord: LastWord): string => `${SIDES.lastIsOurs} IS ${lastWord === 'ours' ? '' : 'NOT '}TRUE`;
+
+/** The conditions of a box, or of every box, then of what is searched in it, their parameters numbered from $3; then who wrote last, when that is asked. */
+export function boxConditions({ box, search }: Pick<View, 'box' | 'search'>, lastWord?: LastWord): Conditions {
   const own: Conditions = box === 'all' ? { sql: [], params: [] } : { sql: ['t.status = $3'], params: [boxOf(box)] };
-  return both(own, searchConditions(search ?? '', 3 + own.params.length));
+  return both(both(own, searchConditions(search ?? '', 3 + own.params.length)), { sql: lastWord ? [lastWordCondition(lastWord)] : [], params: [] });
 }

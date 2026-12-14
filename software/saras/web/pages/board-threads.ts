@@ -59,14 +59,16 @@ async function readProcessOnScreen(filter: BoardFilter): Promise<BoardRead> {
   return { board: boardOfEveryStep(counts, false, filter), threads, counts, readAt: Date.now() };
 }
 
-/** Reads the board a definition comes from, as searched; the process, unsearched, as filtered. The counts of the steps, told with the threads of one, are remembered for the menu. */
+/** Reads the board a definition comes from, as searched; the process, unsearched, as filtered; a step, or every step searched, of those who wrote last in. The counts of the steps, told with the threads of one, are remembered for the menu. */
 export async function readBoardOnScreen(origin: BoardOrigin, search = '', filter: BoardFilter = {}): Promise<BoardRead> {
   if ('board' in origin) {
     const { board, threads } = await readBoard(origin.board, search);
     return { board: boardKept(board), threads, readAt: Date.now() };
   }
   if (origin.step === 'all' && !search) return readProcessOnScreen(filter);
-  const { threads, counts } = await readThreads(origin.step, search);
+  const { lastWord } = filter;
+  const { threads, counts } = await readThreads(origin.step, search, lastWord);
   session.counts = counts;
-  return { board: origin.step === 'all' ? boardOfEveryStep(counts, true) : boardOfStep(stepOf(origin.step), counts[origin.step]), threads, readAt: Date.now() };
+  const board = origin.step === 'all' ? boardOfEveryStep(counts, true, lastWord ? { lastWord } : {}) : boardOfStep(stepOf(origin.step), counts[origin.step], lastWord);
+  return { board, threads, readAt: Date.now() };
 }

@@ -6,11 +6,11 @@ import type { ThreadSummary, View } from '../../shared/email.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import { t } from '../i18n.ts';
-import { fmtWhen } from '../i18n/dates.ts';
 import type { Open } from './board-addresses.ts';
-import { boardControls, emptyList, fetchButton, lastFetchOf, searchField, searchScope } from './board-parts.ts';
+import { boardControls, emptyList, fetchButton, fetchedSaid, searchField, searchScope } from './board-parts.ts';
 import { openFrom, readBoardOnScreen } from './board-threads.ts';
 import { conditionsSaid } from './filter-said.ts';
+import { lastWordOnList } from './list-last-word.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, hrefOf, readingFrom, viewOf } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
@@ -65,8 +65,11 @@ const entryOf = (e: ThreadSummary, shown: ListShown, mailboxes: Mailbox[]): Thre
 /** The list's places that change without the rest: the count, what is ticked, the threads, and the reading pane while none is open. */
 const slots = () => ({ count: Slot(), scope: Slot(), bar: Slot(), items: Slot(), idle: Slot() });
 
-/** The count beside the title: of the board, or of what is found in it. */
-const countOf = ({ board, view, threads }: ListShown): Child => (view.search ? t('mailbox.found', { count: threads.length, total: board.count }) : board.count || null);
+/** The count beside the title: of the board, or of what is found in it, searched or of a step narrowed to who wrote last. */
+function countOf({ board, view, threads }: ListShown): Child {
+  const { origin, filter } = board.definition;
+  return view.search || ('step' in origin && filter.lastWord) ? t('mailbox.found', { count: threads.length, total: board.count }) : board.count || null;
+}
 
 /** Shows the threads, what is ticked, and the reading pane while none is open, as they now are. A thread is ticked by the latest email it received: a selection names emails. */
 function redraw(shown: ListShown, places: ReturnType<typeof slots>, mailboxes: Mailbox[]): void {
@@ -100,7 +103,7 @@ let asked = 0;
 /** The threads of the board, as searched, read again: unless a later reading was asked since, or this one failed and may. */
 async function reread(shown: ListShown, search: string, mayFail = false): Promise<ThreadSummary[] | null> {
   const mine = (asked += 1);
-  const reading = readBoardOnScreen(shown.board.definition.origin, search);
+  const reading = readBoardOnScreen(shown.board.definition.origin, search, shown.board.definition.filter);
   const read = await (mayFail ? reading.catch(() => null) : reading);
   return read && mine === asked ? read.threads : null;
 }
@@ -150,7 +153,6 @@ const afterIn = (shown: ListShown, kept: () => void, detail: () => Child): After
 /** Shows a board as a list, with the thread the address names open beside it, or the new email written there. Searching and ticking change the list only: a thread open, a reply being written, stay as they are. */
 export async function showBoardList({ board, threads, readAt }: BoardRead, { threadId, search, opened, composing }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
   const shown: ListShown = { board, view: viewOf(board, search), threads, readAt, selectedId: threadId, cards: new Map(), writing: (await newEmailsOn(board, composing)).map(({ card }) => card) };
-  const lastFetch = lastFetchOf(mailboxes);
   const here = (): string => hrefOf(board, searchOf(shown));
   const places = slots();
   const again = (): void => redraw(shown, places, mailboxes);
@@ -160,9 +162,10 @@ export async function showBoardList({ board, threads, readAt }: BoardRead, { thr
   takesOver = false;
   shell(MailboxView({
     place: here, title: board.title, count: places.count.element,
-    meta: lastFetch ? t('mailbox.fetchedAt', { time: fmtWhen(lastFetch) }) : undefined,
+    meta: fetchedSaid(mailboxes),
     action: [fetchButton(mailboxes), boardControls(board)],
-    tools: [conditionsSaid(board, mailboxes), searchField(search, (text) => void searched(shown, text, again)), places.scope.element, places.bar.element],
+    controls: [lastWordOnList(board, search), searchField(search, (text) => void searched(shown, text, again))],
+    tools: [conditionsSaid(board, mailboxes), places.scope.element, places.bar.element],
     empty: null, backHref: here(), backLabel: t('mailbox.back'),
     idle: places.idle.element, detail, items: [places.items.element],
   }));

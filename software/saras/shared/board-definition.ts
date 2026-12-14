@@ -2,7 +2,7 @@
 // workflow gives (workflow.ts): a step, or every step at once, the process. Which threads it shows, how it shows them, what a member
 // does from it and what its cards say are read from its definition, and from nowhere else (decision 0057).
 import { STATUS } from './attribute.ts';
-import type { Board, BoardFilter, BoardMode } from './board.ts';
+import type { Board, BoardFilter, BoardMode, LastWord } from './board.ts';
 import { STEPS, replies, replyableFrom } from './workflow.ts';
 import type { Step, StepKey } from './workflow.ts';
 
@@ -44,10 +44,10 @@ export const definitionOfBoard = ({ id, filter, mode }: Pick<Board, 'id' | 'filt
   display: EVERY_ATTRIBUTE,
 });
 
-/** The definition the workflow gives for one of its steps: the threads that stand in it, as a list; a reply is written from it when the step says so. */
-export const definitionOfStep = (step: Step): BoardDefinition => ({
+/** The definition the workflow gives for one of its steps: the threads that stand in it, as a list, of those who wrote last in when a member says; a reply is written from it when the step says so. */
+export const definitionOfStep = (step: Step, lastWord?: LastWord): BoardDefinition => ({
   origin: { step: step.key },
-  filter: { attributes: { [STATUS]: [step.key] } },
+  filter: { attributes: { [STATUS]: [step.key] }, ...(lastWord ? { lastWord } : {}) },
   mode: 'list',
   behavior: { reply: replies(step), bulk: false },
   display: EVERY_ATTRIBUTE,

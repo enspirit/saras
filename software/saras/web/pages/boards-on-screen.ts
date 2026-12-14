@@ -4,7 +4,7 @@
 import { attributesOnCards, definitionOfBoard, definitionOfEveryStep, definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
 import type { BoardDefinition } from '../../shared/board-definition.ts';
 import type { Attribute } from '../../shared/attribute.ts';
-import type { Board, BoardFilter, BoardMode } from '../../shared/board.ts';
+import type { Board, BoardFilter, BoardMode, LastWord } from '../../shared/board.ts';
 import type { View } from '../../shared/email.ts';
 import { STEPS } from '../../shared/workflow.ts';
 import type { Step, StepKey } from '../../shared/workflow.ts';
@@ -46,8 +46,8 @@ const WORDS: Record<StepKey, { label: string; empty: string; about: string }> = 
 export const iconOfBoard = ({ mode }: { mode: BoardMode }): IconName => (mode === 'kanban' ? 'kanban' : 'list');
 
 /** The board the workflow gives for one of its steps, which holds `count` threads. */
-export const boardOfStep = (step: Step, count = 0): BoardOnScreen => ({
-  definition: definitionOfStep(step),
+export const boardOfStep = (step: Step, count = 0, lastWord?: LastWord): BoardOnScreen => ({
+  definition: definitionOfStep(step, lastWord),
   title: t(WORDS[step.key].label),
   icon: step.icon as IconName,
   count,
