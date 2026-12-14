@@ -9,7 +9,7 @@ import type { Tone } from '../ui/atoms/value-chip.ts';
 import { AttributeBar } from '../ui/molecules/attribute-bar.ts';
 import { Card, CardSection } from '../ui/molecules/card.ts';
 import { Block } from '../ui/molecules/field.ts';
-import { FilterBar } from '../ui/molecules/filter-bar.ts';
+import { FilterBar, FilterButton } from '../ui/molecules/filter-bar.ts';
 import { Actions } from '../ui/molecules/form.ts';
 import { Joined } from '../ui/molecules/joined.ts';
 import { ActionsMenu, GroupedMenu, Menu, MenuGroup, MenuItem } from '../ui/molecules/menu.ts';
@@ -54,9 +54,11 @@ const sampleSince = (): HTMLElement => SinceControl({
 const sampleFilters = (): HTMLElement => FilterBar({
   label: t('styleguide.control.filters'),
   first: sampleSwitch(false),
-  entries: [{ name: t('styleguide.control.priority'), value: chip(values()[0]!, true), clearLabel: t('styleguide.control.clear'), onClear: nothing, choices: values().map((value, place) => ({ label: chip(value), chosen: place === 0, tone: value.tone, removeLabel: t('styleguide.control.clear'), onToggle: nothing })) }],
-  add: sampleMenu('medium'),
-  actions: [Button(t('styleguide.control.clearAll'), { variant: 'ghost' }), Button(t('styleguide.control.keep'))],
+  filters: FilterButton({
+    label: t('styleguide.control.filters'), count: 1, clearLabel: t('styleguide.control.clear'), onClear: nothing, searchLabel: t('styleguide.control.search'),
+    kept: { open: false, unfolded: new Set(['priority']), search: '' }, foot: Button(t('styleguide.control.keep'), { size: 'small' }),
+    sections: [{ key: 'priority', name: t('styleguide.control.priority'), choices: values().map((value, place) => ({ label: chip(value), words: value.key, chosen: place === 0, onToggle: nothing })) }],
+  }),
 });
 
 const sampleAttributes = (): HTMLElement => AttributeBar([

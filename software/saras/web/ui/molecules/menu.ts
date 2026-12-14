@@ -27,6 +27,8 @@ export interface MenuChoice {
   mark?: IconName;
   /** The tick in front of the label, its place kept on every row, and what says more of it at the end: for moments, whose times line up on the right. */
   markFirst?: boolean;
+  /** One of several that may be chosen together: ticked when it is, and pressing it again takes it back. */
+  multiple?: boolean;
   /** In strong letters, or quieter than the others. */
   weight?: 'strong' | 'quiet';
   /** The colour of the choice: its row is tinted with it once it is the one in force and can be taken back. */
@@ -37,8 +39,9 @@ export interface MenuChoice {
   onPick: () => void;
 }
 
-const roleOf = ({ current, onClear }: MenuChoice): Record<string, unknown> =>
-  onClear ? { 'aria-pressed': String(current === true) } : current === undefined ? { role: 'menuitem' } : { role: 'menuitemradio', 'aria-checked': String(current) };
+const roleOf = ({ current, onClear, multiple }: MenuChoice): Record<string, unknown> =>
+  onClear ? { 'aria-pressed': String(current === true) } : multiple ? { role: 'menuitemcheckbox', 'aria-checked': String(current === true) }
+    : current === undefined ? { role: 'menuitem' } : { role: 'menuitemradio', 'aria-checked': String(current) };
 
 const markOf = ({ mark, current, onClear, markFirst }: MenuChoice): Child =>
   (mark || (current && !onClear)) ? h('span', { class: 'menu__mark' }, Icon(mark ?? 'check', { size: 'small' })) : markFirst && h('span', { class: 'menu__mark' });

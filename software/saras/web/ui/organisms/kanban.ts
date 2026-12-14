@@ -67,7 +67,7 @@ export interface KanbanViewOptions {
   meta?: string;
   /** Controls at the end of the head: the way back to the list, the board's rules, fetching. */
   action?: Child;
-  /** Beside the title, on its line: what filters the cards (a FilterBar), or what says the conditions that apply (a FilterSummary). */
+  /** Beside the title, on its line: what filters the cards (a FilterBar). */
   filters?: Child;
   /** KanbanColumn nodes. */
   columns: Node[];

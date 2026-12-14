@@ -20,7 +20,6 @@ import { openFrom, readBoardOnScreen } from './board-threads.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, boardOfStep, hrefOf, newEmailHref, readingFrom } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
-import { conditionsSaid } from './filter-said.ts';
 import { newEmailOn } from './new-email.ts';
 import { newEmailsOn } from './new-emails-on-board.ts';
 import type { NewEmailCard } from './new-emails-on-board.ts';
@@ -136,7 +135,7 @@ export async function showBoardKanban({ board, threads, counts, changed, readAt 
     title: board.title,
     meta: fetchedSaid(mailboxes),
     action: [fetchButton(mailboxes), boardControls(board)],
-    filters: 'board' in board.definition.origin ? conditionsSaid(board, mailboxes) : processFilters(board, mailboxes),
+    filters: 'board' in board.definition.origin ? null : processFilters(board, mailboxes),
     columns,
     detail: open,
     onClose: () => (location.hash = hrefOf(board)), closeLabel: t('boards.closeThread'),

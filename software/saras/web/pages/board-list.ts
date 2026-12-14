@@ -9,7 +9,6 @@ import { t } from '../i18n.ts';
 import type { Open } from './board-addresses.ts';
 import { boardControls, emptyList, fetchButton, fetchedSaid, searchField, searchScope } from './board-parts.ts';
 import { openFrom, readBoardOnScreen } from './board-threads.ts';
-import { conditionsSaid } from './filter-said.ts';
 import { lastWordOnList } from './list-last-word.ts';
 import { onlyChanged, sinceControl } from './since.ts';
 import type { BoardRead } from './board-threads.ts';
@@ -162,7 +161,7 @@ export async function showBoardList({ board, threads, readAt }: BoardRead, { thr
     meta: fetchedSaid(mailboxes),
     action: [fetchButton(mailboxes), boardControls(board)],
     controls: [lastWordOnList(board, search), 'step' in board.definition.origin && sinceControl(true)],
-    tools: [conditionsSaid(board, mailboxes), places.scope.element, places.bar.element],
+    tools: [places.scope.element, places.bar.element],
     empty: null, backHref: here(), backLabel: t('mailbox.back'),
     idle: places.idle.element, detail, items: [places.items.element],
   }));
