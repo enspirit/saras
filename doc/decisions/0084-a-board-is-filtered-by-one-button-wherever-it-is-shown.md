@@ -14,7 +14,8 @@ The kanban of the process was filtered by a line of buttons beside its title: on
 - **The button says a count, not values**: how many things are filtered on, those only the form of a board says included; its cross clears them all, or brings back the filter of a board kept.
 - **A board kept has the head of the process.** Filtered otherwise on screen, the menu offers to save that to the board, for who manages it, or to keep it as a new one.
 - **A list has the same button, small, beside its search**, and the switch of whose turn it is under its title, on every list. The list of a step leaves out where a thread stands, which its address says. A list filtered on more than whose turn it is is read as the process is read (ReadProcess, which now takes a search).
-- **Drafts is offered only where a reply waits.** ListThreads and ReadProcess say how many of the threads asked for, whoever wrote last, hold one; the switch leaves *Drafts* out at none, unless it is what is shown.
+- **Drafts is dimmed where no reply waits.** ListThreads and ReadProcess say how many of the threads asked for, whoever wrote last, hold one, and a new email being written counts too; at none, the switch dims *Drafts*, unless it is what is shown. It keeps its place: left out, it moved the button of the filters, and its open menu, under the pointer.
+- **The menu keeps its width**, whatever is ticked, and a value has a box in front, ticked when it is chosen.
 - **The head of a list says when mail was last fetched on the hover of its fetch button**, to leave room for the button of the filters.
 
 ## Alternatives

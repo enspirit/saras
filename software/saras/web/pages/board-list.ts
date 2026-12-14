@@ -10,7 +10,7 @@ import type { Open } from './board-addresses.ts';
 import { boardControls, emptyList, fetchButton, searchField, searchScope } from './board-parts.ts';
 import { filterButton } from './process-filters.ts';
 import { openFrom, readBoardOnScreen } from './board-threads.ts';
-import { lastWordOnList } from './list-last-word.ts';
+import { lastWordOnList, withWriting } from './list-last-word.ts';
 import { isFiltered, withoutStep } from './process-filter.ts';
 import { onlyChanged, sinceControl } from './since.ts';
 import type { BoardRead } from './board-threads.ts';
@@ -172,7 +172,7 @@ export async function showBoardList({ board, threads, readAt }: BoardRead, { thr
     place: here, title: board.title, search: searchField(search, (text) => void searched(shown, text, again)),
     filters: filterButton(board, mailboxes, { list: true, search }),
     action: [fetchButton(mailboxes, true), boardControls(board)],
-    controls: [lastWordOnList(board, search), 'step' in board.definition.origin && sinceControl(true)],
+    controls: [lastWordOnList(withWriting(board, shown.writing.length), search), 'step' in board.definition.origin && sinceControl(true)],
     tools: [places.scope.element, places.bar.element],
     empty: null, backHref: here(), backLabel: t('mailbox.back'),
     idle: places.idle.element, detail, items: [places.items.element],

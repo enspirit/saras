@@ -13,5 +13,6 @@
   font: inherit; font-weight: var(--weight-medium); line-height: var(--leading-tight);
   cursor: pointer; white-space: nowrap;
 }
-.segmented__option:hover { color: var(--color-text); }
+.segmented__option:hover:enabled { color: var(--color-text); }
+.segmented__option:disabled { opacity: 0.45; cursor: default; }
 .segmented__option[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-1); }

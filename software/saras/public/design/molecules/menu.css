@@ -28,6 +28,13 @@
 .menu__hint { color: var(--color-text-muted); font-size: var(--text-xs); }
 .menu__mark { display: inline-flex; margin-left: auto; padding-left: var(--space-3); color: var(--color-accent); }
 .menu__item--quiet > .menu__mark { color: inherit; }
+/* A choice of several: a box in front, as a checkbox is drawn, ticked when it is chosen. */
+.menu__box {
+  flex: none; display: inline-grid; place-content: center; width: var(--space-4); height: var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong); border-radius: calc(var(--radius-sm) * 0.5); background: var(--color-surface);
+}
+.menu__box--ticked { background: var(--color-accent); border-color: var(--color-accent); }
+.menu__box--ticked::before { content: "\e06c"; font-family: var(--font-icon); font-size: var(--text-xs); line-height: 1; color: var(--color-on-accent); }
 /* The tick in front, its place kept on every row; what says more at the end, lined up on the right. */
 .menu__item--mark-first > .menu__mark { order: -1; min-width: var(--icon-sm); margin-left: 0; padding-left: 0; }
 .menu__item--mark-first > .menu__hint { margin-left: auto; padding-left: var(--space-4); font-variant-numeric: tabular-nums; }

@@ -19,7 +19,7 @@ import { boardHref } from './board-addresses.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
 import { filterQuery, filterSaidBy, isFiltered, turnOf, turnSaid, withTurn } from './process-filter.ts';
 import type { Turn } from './process-filter.ts';
-import { turnsOffered } from './list-last-word.ts';
+import { TURNS, nothingIn } from './list-last-word.ts';
 import { sinceControl } from './since.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Muted, Small } from '../ui/atoms/text.ts';
@@ -70,7 +70,7 @@ const valuesOf = (attribute: Attribute, filter: BoardFilter): Filtered<Attribute
 
 /** Whose turn it is, said with the words a card says it with: them, us, or a reply being written, one at a time. */
 const lastWords = (board: BoardOnScreen, filter: BoardFilter): Filtered<Turn> => ({
-  name: t('boards.lastWord'), values: turnsOffered(board).filter(Boolean), chosen: turnSaid(filter) ? [turnSaid(filter)] : [],
+  name: t('boards.lastWord'), values: TURNS.filter((turn) => turn && !nothingIn(board, turn)), chosen: turnSaid(filter) ? [turnSaid(filter)] : [],
   label: (turn) => t(`mailbox.thread.${turn}`),
   chip: (turn, small) => (small ? ValueChip(t(`mailbox.thread.${turn}`), { small, plain: true }) : t(`mailbox.thread.${turn}`)),
   toggle: (turn) => (f) => withTurn(f, turnSaid(f) === turn ? '' : turn),
@@ -109,7 +109,7 @@ const SWITCH: Record<Turn, string> = { '': 'boards.filterEitherWord', theirs: 'b
 
 /** Whose turn it is as a switch, where there is room for it: everyone, them, us, and a reply being written. */
 const lastWordSwitch = (board: BoardOnScreen, filter: BoardFilter, change: Change): HTMLElement =>
-  Segmented(turnsOffered(board).map((turn) => ({ value: turn, label: t(SWITCH[turn]) })), {
+  Segmented(TURNS.map((turn) => ({ value: turn, label: t(SWITCH[turn]), disabled: nothingIn(board, turn) })), {
     current: turnSaid(filter), label: t('boards.lastWord'),
     onChoose: (turn) => change((f) => withTurn(f, turn as Turn)),
   });
