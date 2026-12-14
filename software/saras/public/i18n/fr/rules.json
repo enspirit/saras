@@ -1,6 +1,6 @@
 {
   "title": "Expéditeurs",
-  "intro": "Ce qui trie sans vous. Une ligne dit ce que reçoivent les conversations qu’un expéditeur commence : où elles vont, des valeurs des attributs, ou les deux. Elle le donne à celles encore à trier quand elle est écrite, et à celles qui arrivent ensuite. Rien de ce que vous avez placé dans une autre étape ne bouge, et aucune valeur que vous avez donnée ne change. Ajoutez-en une ici, ou depuis tout email qu’on vous a écrit, par le … à côté de Répondre une fois qu’il est ouvert. Quand plusieurs lignes conviennent à un expéditeur, la plus précise parle : une adresse avant un domaine.",
+  "intro": "Où vont les conversations d’un expéditeur, et les valeurs qu’elles reçoivent, sans vous. Une ligne s’applique à ce qui reste à trier et à ce qui arrive ensuite. Ajoutez-en une ici, ou depuis un email, par le … à côté de Répondre.",
   "sender": "Expéditeur",
   "given": "Va dans",
   "mailbox": "Dans",
