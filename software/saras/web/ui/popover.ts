@@ -20,26 +20,27 @@ function placeUnder(button: HTMLElement, opened: HTMLElement, align: PopoverAlig
   Object.assign(opened.style, { left: `${from}px`, top: `${bottom}px` });
 }
 
-/** Shows what was made as a popover anchored to the button; when it closes, however it does, it is taken away. */
-function show(anchor: HTMLElement, button: HTMLElement, opened: HTMLElement, align: PopoverAlign, closed: () => void): void {
+/** Shows what was made as a popover anchored to the button, or to the frame it is in; when it closes, however it does, it is taken away. */
+function show(anchor: HTMLElement, button: HTMLElement, opened: HTMLElement, align: PopoverAlign, closed: () => void, by: HTMLElement): void {
   const name = `--popover-${(made += 1)}`;
-  button.style.setProperty('anchor-name', name);
+  by.style.setProperty('anchor-name', name);
   opened.style.setProperty('position-anchor', name);
   opened.popover = 'auto';
   opened.dataset.align = align;
   opened.addEventListener('toggle', (event) => {
     if ((event as ToggleEvent).newState !== 'closed') return;
     opened.remove();
-    button.style.removeProperty('anchor-name');
+    by.style.removeProperty('anchor-name');
     button.setAttribute('aria-expanded', 'false');
     closed();
   });
   anchor.appendChild(opened).showPopover();
-  placeUnder(button, opened, align);
+  placeUnder(by, opened, align);
   button.setAttribute('aria-expanded', 'true');
 }
 
-export function popover(anchor: HTMLElement, button: HTMLElement, make: (close: () => void) => HTMLElement, align: PopoverAlign = 'start'): () => void {
+/** `by`: what it opens under, its button unless that is in a frame (a `Joined`), which it is then flush with, as it is with a button alone. */
+export function popover(anchor: HTMLElement, button: HTMLElement, make: (close: () => void) => HTMLElement, align: PopoverAlign = 'start', by: HTMLElement = button): () => void {
   let open: HTMLElement | null = null;
   // A press on the button of an open popover closes it, as a click elsewhere does: the click that follows must not open it again.
   let pressedWhileOpen = false;
@@ -50,6 +51,6 @@ export function popover(anchor: HTMLElement, button: HTMLElement, make: (close: 
     if (open) return open.hidePopover();
     if (reopening) return;
     open = make(() => open?.hidePopover());
-    show(anchor, button, open, align, () => (open = null));
+    show(anchor, button, open, align, () => (open = null), by);
   };
 }

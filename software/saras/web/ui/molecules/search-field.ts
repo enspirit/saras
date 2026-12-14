@@ -40,15 +40,20 @@ export interface FoldedSearch {
   open: () => void;
 }
 
-/** A search field folded behind its button, small, where room is scarce: the button beside a title, the field on a line of its own, open while it holds a search; left empty, it folds again. */
+/** A search field folded behind its button, small, where room is scarce: the button beside a title, the field on a line of its own, open while it holds a search; left empty, or the button pressed again, it folds again. */
 export function FoldedSearchField(options: SearchFieldOptions): FoldedSearch {
   const field = SearchField(options);
   const input = field.querySelector('input')!;
-  const open = (): void => void ((field.hidden = false), button.setAttribute('aria-expanded', 'true'), input.focus());
-  const button = Button(options.label, { variant: 'ghost', size: 'small', icon: 'search', iconOnly: true, onClick: open });
-  field.hidden = !options.value;
-  button.setAttribute('aria-expanded', String(!field.hidden));
-  input.addEventListener('blur', () => void (input.value || ((field.hidden = true), button.setAttribute('aria-expanded', 'false'))));
+  const shown = (yes: boolean): void => void ((field.hidden = !yes), button.setAttribute('aria-expanded', String(yes)));
+  const open = (): void => void (shown(true), input.focus());
+  // Pressed while the field is shown, the button folds it, what it held searched no more: the field may have lost the keyboard to it already.
+  let wasShown = false;
+  const fold = (): void => void (input.value && input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })), shown(false));
+  const button = Button(options.label, { variant: 'ghost', size: 'small', icon: 'search', iconOnly: true, onClick: () => (wasShown ? fold() : open()) });
+  button.addEventListener('pointerdown', () => (wasShown = !field.hidden));
+  button.addEventListener('keydown', () => (wasShown = !field.hidden));
+  shown(Boolean(options.value));
+  input.addEventListener('blur', () => void (input.value || shown(false)));
   return { button, field, open };
 }
 

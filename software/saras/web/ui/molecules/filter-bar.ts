@@ -96,7 +96,7 @@ export function FilterButton(options: FilterButtonOptions): HTMLElement {
   const anchor = count ? Joined([button, options.onClear && ClearButton(options.clearLabel, options.onClear, { flush: true })], { small, pressed: true }) : MenuAnchor(button);
   if (kept.open) requestAnimationFrame(() => void (button.isConnected && button.click()));
   kept.open = false;
-  return opening(anchor, button, () => FilterMenu(options));
+  return opening(anchor, button, () => FilterMenu(options), 'start', count > 0);
 }
 
 export interface FilterBarOptions {

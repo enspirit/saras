@@ -89,11 +89,11 @@ export const Menu = (rows: Child, { label, role = 'menu', foot }: MenuOptions = 
 /** The same surface for what is read and not chosen: a few lines of text. */
 export const MenuNote = (lines: Child, label: string): HTMLDivElement => h('div', { class: 'menu menu--note', role: 'dialog', 'aria-label': label }, lines);
 
-/** Ties a button to the menu it opens under itself; the menu is anchored to what holds the button, which is returned. `end`, the menu is flush with the end of the button. */
-export function opening<A extends HTMLElement>(anchor: A, button: HTMLButtonElement, make: (close: () => void) => HTMLElement, align: PopoverAlign = 'start'): A {
+/** Ties a button to the menu it opens under itself; the menu is anchored to what holds the button, which is returned. `end`, the menu is flush with the end of the button; `framed`, the menu opens under what holds it, a `Joined`, so that it does not move when the frame comes. */
+export function opening<A extends HTMLElement>(anchor: A, button: HTMLButtonElement, make: (close: () => void) => HTMLElement, align: PopoverAlign = 'start', framed = false): A {
   if (!button.hasAttribute('aria-haspopup')) button.setAttribute('aria-haspopup', 'menu');
   button.setAttribute('aria-expanded', 'false');
-  button.addEventListener('click', popover(anchor, button, make, align));
+  button.addEventListener('click', popover(anchor, button, make, align, framed ? anchor : button));
   return anchor;
 }
 
