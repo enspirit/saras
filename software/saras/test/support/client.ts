@@ -39,6 +39,15 @@ export async function sendAndLeave(as: ApiClient, emailId: number, reply: unknow
   return leaving.status === 200 ? as('POST', `/emails/${emailId}/send-now`) : leaving;
 }
 
+/** A board kept, as the browser reads it: found among those the member sees, then its threads as the process tells them, filtered as it is and as searched, the most recent first; null when the member sees no such board. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function boardRead(as: ApiClient, boardId: number, search = ''): Promise<{ board: { count: number; filter: unknown }; threads: any[] } | null> {
+  const board = ((await as('GET', '/boards')).body as { id: number; count: number; filter: unknown }[]).find((one) => one.id === boardId);
+  if (!board) return null;
+  const read = (await as('POST', '/boards/process', { filter: board.filter, ...(search ? { search } : {}) })).body;
+  return { board, threads: [...read.threads].sort((one: { lastDate: string }, other: { lastDate: string }) => other.lastDate.localeCompare(one.lastDate)) };
+}
+
 /** Keeps what the server sets, by name; a cookie set to nothing is forgotten. */
 function remember(jar: Map<string, string>, setCookies: string[]): void {
   for (const set of setCookies) {

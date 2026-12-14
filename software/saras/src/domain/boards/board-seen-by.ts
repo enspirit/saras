@@ -1,4 +1,4 @@
-// A board as a member sees it: what CreateBoard, EditBoard, ListBoards and ReadThreadsOfBoard tell
+// A board as a member sees it: what CreateBoard, EditBoard and ListBoards tell
 // of one.
 import type { Board, BoardFilter } from '../../../shared/board.ts';
 import type { Sql } from '../../tooling/db.ts';

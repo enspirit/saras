@@ -6,7 +6,7 @@ import { boardsArranged, conditionsInStep, conditionsOf, conditionsOfEach, filte
 import { RECEIVED } from '../../src/domain/emails/computations/sides.ts';
 import type { Verdict } from '../../src/domain/refusal.ts';
 import type { Actor } from '../../src/domain/world.ts';
-import { createClient, join } from '../support/client.ts';
+import { boardRead, createClient, join } from '../support/client.ts';
 import { connectInbox } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
@@ -97,7 +97,7 @@ after(() => stack.stop());
 const client = () => createClient(() => stack.url);
 const alice = client(); // administrator
 const bruno = client(); // member
-const subjectsOf = async (as: typeof alice, boardId: number): Promise<string[]> => (await as('GET', `/boards/${boardId}/threads`)).body.threads.map((e: { subject: string }) => e.subject).sort();
+const subjectsOf = async (as: typeof alice, boardId: number): Promise<string[]> => ((await boardRead(as, boardId))?.threads ?? []).map((e: { subject: string }) => e.subject).sort();
 let quotes: number;
 
 test('a member makes a board; it shows the emails its filter keeps, and says how many', async () => {
@@ -143,15 +143,15 @@ test('a condition is said the other way round: the sender is not, the keywords d
 });
 
 test('the list counts the emails of each board as the board itself does, however many boards and conditions', async () => {
-  const listed: { id: number; count: number }[] = (await alice('GET', '/boards')).body;
+  const listed: { id: number; count: number; filter: unknown }[] = (await alice('GET', '/boards')).body;
   assert.ok(listed.length > 15 && new Set(listed.map((board) => board.count)).size > 3, 'boards of every kind, showing different numbers');
-  for (const { id, count } of listed) assert.equal(count, (await alice('GET', `/boards/${id}/threads`)).body.board.count, `board ${id}`);
+  for (const { id, count, filter } of listed) assert.equal(count, Object.values<number>((await alice('POST', '/boards/process', { filter })).body.counts).reduce((sum, n) => sum + n, 0), `board ${id}`);
 });
 
 test('a personal board is its owner\'s alone; an administrator shares one with every member', async () => {
   await join(alice, bruno, 'bruno@acme.example');
   assert.deepEqual((await bruno('GET', '/boards')).body, []);
-  assert.equal((await bruno('GET', `/boards/${quotes}/threads`)).status, 404);
+  assert.equal(await boardRead(bruno, quotes), null);
   assert.equal((await bruno('POST', '/boards', { name: 'À moi', shared: true, mode: 'list', filter: {} })).body.code, 'boards.sharedByAdministrators');
   assert.equal((await alice('PUT', `/boards/${quotes}`, { name: 'Devis', shared: true, mode: 'kanban', filter: { keywords: 'devis' } })).status, 200);
   const [seen] = (await bruno('GET', '/boards')).body;
@@ -185,7 +185,7 @@ test('a member puts the boards of their menu in the order they want; it is their
 test('deleting a board leaves its emails where they were', async () => {
   assert.deepEqual((await alice('DELETE', '/boards/first')).body.params, { at: '.id' }, 'a board is named by its number');
   assert.equal((await alice('DELETE', `/boards/${quotes}`)).status, 200);
-  assert.equal((await alice('GET', `/boards/${quotes}/threads`)).status, 404);
+  assert.equal(await boardRead(alice, quotes), null);
   assert.equal((await alice('GET', '/emails?box=sort')).body.emails.length, 3);
 });
 

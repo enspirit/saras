@@ -32,7 +32,7 @@ Four menus were drawn side by side, and B was chosen:
 
 - The specification: ReadProcess takes `search`; ListThreads and ReadProcess answer `drafts`. Nothing is kept, no migration.
 - A list filtered on screen ticks only the threads it shows: a selection names a box and a search, not a filter.
-- A board kept and read as the server tells it (ReadThreadsOfBoard) says no count of drafts: its switch offers *Drafts* always.
+- Every board is read by ReadProcess, a board kept as a list too, which has Since as every list has. ReadThreadsOfBoard, which read a board kept as a list since before the process was a kanban ([0063](0063-the-process-is-a-kanban-and-the-first-thing-seen.md)), and knew no moment, is gone with its route, `GET /api/boards/:id/threads`. A list of a board kept tells the hundred most recent threads of each step, where it told the two hundred most recent.
 - The words of a filter beside the title, and of a value set, are gone from `public/i18n/`.
 
 ## What would reverse it

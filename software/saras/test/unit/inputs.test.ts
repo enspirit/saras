@@ -31,7 +31,7 @@ test('a request gives what it sends, its query for a read, with the parameters o
 
 test('what fits is converted to the type: a number of a path, a flag of a query', () => {
   assert.deepEqual(said('BoardNamed', { id: '3' }), { id: 3 });
-  assert.deepEqual(said('BoardAsked', { id: '3', search: 'devis' }), { id: 3, search: 'devis' });
+  assert.deepEqual(said('ProcessAsked', { filter: {}, search: 'devis' }), { filter: {}, search: 'devis' });
 });
 
 test('what does not fit is refused as invalid, by where it is, and never by what was given', () => {
