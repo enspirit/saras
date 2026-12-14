@@ -1,7 +1,7 @@
 // The conversation of the style guide, as its card says it: in each of its states, of one email
 // or of several, in a shared mailbox among several, open, searched, ticked.
 import { t } from '../i18n.ts';
-import { fmtDate, fmtFull, fmtWhen } from '../i18n/dates.ts';
+import { fmtDate, fmtFull, fmtWhen, fresh } from '../i18n/dates.ts';
 import { ThreadState } from '../ui/atoms/thread-state.ts';
 import type { ThreadStateIs } from '../ui/atoms/thread-state.ts';
 import { ValueChip } from '../ui/atoms/value-chip.ts';
@@ -41,12 +41,15 @@ const alone = (): Partial<ThreadCardEntry> => ({
   count: t('mailbox.thread.count', { count: 1 }),
 });
 
-/** A conversation as a line of a list: of one email, with its values; each of the four states; in a shared mailbox among several; open; searched; ticked. */
+/** What differs of a conversation whose last email is fresh, written two hours ago: how long ago it was, said again every minute. */
+const freshly = (is: ThreadStateIs): Partial<ThreadCardEntry> => ({ dates: { ...sampleEntry(is).dates, last: fresh(new Date(Date.now() - 7_200_000).toISOString(), fmtDate(LAST)) } });
+
+/** A conversation as a line of a list: of one email, with its values; each of the four states, one of them fresh; in a shared mailbox among several; open; searched; ticked. */
 export const threadsCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.threads') },
     sampleThread('theirs', { ...alone(), tags: [ValueChip(t('attributes.color.red'), { color: 'red', small: true }), ValueChip(t('attributes.color.green'), { color: 'green', small: true })] }),
     sampleThread('theirs', { party: 'Sophie Leroy', title: t('styleguide.sample.subject2'), shared: { label: 'contact', title: 'contact@client.example' } }),
-    sampleThread('ours', { party: 'Marc Dubois', title: t('styleguide.sample.subject3') }),
+    sampleThread('ours', { party: 'Marc Dubois', title: t('styleguide.sample.subject3'), ...freshly('ours') }),
     sampleThread('draft', { party: 'Paul Lambert', title: t('styleguide.sample.subject2') }),
     sampleThread('ai'),
     sampleThread('theirs', { current: true }),

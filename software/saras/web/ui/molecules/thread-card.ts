@@ -1,12 +1,13 @@
 // One conversation, said the same way as a line of a list and as a card of a kanban: who it is with
 // and where it stands between them and us, in words; its title; how its last email starts,
 // and not who wrote it: the state says whose it is, and the line is lighter for it; its values; then, under a line, when it began and when that last email was received
-// or sent, the shared mailbox it is in where that tells it apart, and how many emails it holds.
+// or sent (how long ago, under a day), the shared mailbox it is in where that tells it apart, and how many emails it holds.
 import { Icon } from '../atoms/icon.ts';
 import { ThreadState } from '../atoms/thread-state.ts';
 import { WayMark } from '../atoms/way-mark.ts';
 import type { ThreadStateIs } from '../atoms/thread-state.ts';
 import { played } from '../motion.ts';
+import { Ticking } from '../ticking.ts';
 import { cx, h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 
@@ -20,8 +21,11 @@ export interface ThreadCardEntry {
   snippet: string;
   /** Chips: the values of the conversation. */
   tags?: Child[];
-  /** When it began, unless it holds one email, and when its last email was written, both said short; whether that one was sent, by us, or received; and all of it in a sentence, where the pointer rests. */
-  dates: { started?: string; last: string; sent: boolean; title: string };
+  /**
+   * When it began, unless it holds one email, and when its last email was written, both said short; whether that one was sent, by us, or received; and all of it in a sentence, where the pointer rests.
+   * The last one, given as words to ask, is said again every minute: *2 h ago* while it is fresh.
+   */
+  dates: { started?: string; last: string | (() => string); sent: boolean; title: string };
   /** How many emails it holds, in words. */
   count: string;
   /** Short name of the shared mailbox it arrived in, with its full address as a tooltip: said only where there are several to tell apart. */
@@ -61,7 +65,7 @@ const DatesOf = ({ started, last, sent, title }: ThreadCardEntry['dates']): HTML
   h('span', { class: 'thread-card__dates', role: 'img', title, 'aria-label': title },
     started && [started, Icon('arrow-right', { size: 'small' })],
     WayMark(sent ? 'send' : 'mail', { ours: sent }),
-    last,
+    typeof last === 'string' ? last : Ticking(last),
   );
 
 /** Under a line: its dates to the left; to the right the shared mailbox, where it is said, then how many emails. */
