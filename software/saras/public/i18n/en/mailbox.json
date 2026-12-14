@@ -12,7 +12,6 @@
   "count": "{count, plural, one {# conversation} other {# conversations}}",
   "searchLabel": "Search this list",
   "searchClear": "Clear the search",
-  "found": "{count} of {total}",
   "noneFound": "No conversation matches “{search}”.",
   "searchEverywhere": "Search all boxes",
   "selection": {

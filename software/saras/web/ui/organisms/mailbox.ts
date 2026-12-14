@@ -11,7 +11,9 @@ export interface MailboxOptions {
   meta?: string;
   /** A control at the end of the head, e.g. a refresh button. */
   action?: Child;
-  /** Under the head, on one line of small controls: who wrote last, a search folded behind its button. */
+  /** A list searched behind a button: the button beside the title, the field on a line of its own under the head. */
+  search?: { button: Child; field: Child };
+  /** Under the head, on one line of small controls: who wrote last, since when. */
   controls?: Child;
   /** Under the head, and staying with it as the list scrolls: a search field, what is ticked. */
   tools?: Child;
@@ -42,11 +44,12 @@ function remembered(list: HTMLElement, place: (() => string) | undefined): HTMLE
 }
 
 /** List of emails on one side, reading pane on the other. */
-export function MailboxView({ title, count, meta, action, controls, tools, items, empty, backHref, backLabel, idle, detail, place }: MailboxOptions): HTMLDivElement {
+export function MailboxView({ title, count, meta, action, search, controls, tools, items, empty, backHref, backLabel, idle, detail, place }: MailboxOptions): HTMLDivElement {
   return h('div', { class: cx('mailbox', Boolean(detail) && 'mailbox--reading') },
     remembered(h('section', { class: 'mailbox__list' },
       h('div', { class: 'mailbox__list-top' },
-        h('div', { class: 'mailbox__list-head' }, Heading(2, title), count ? h('span', { class: 'mailbox__count' }, count) : null, meta && h('span', { class: 'mailbox__meta' }, meta), action),
+        h('div', { class: 'mailbox__list-head' }, Heading(2, title), count ? h('span', { class: 'mailbox__count' }, count) : null, search?.button, meta && h('span', { class: 'mailbox__meta' }, meta), action),
+        search && h('div', { class: 'mailbox__search' }, search.field),
         controls && h('div', { class: 'mailbox__controls' }, controls),
         tools),
       items.length ? items : empty,
