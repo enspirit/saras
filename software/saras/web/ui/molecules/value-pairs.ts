@@ -1,0 +1,98 @@
+// Values given one at a time, one per attribute: only the pairs given are shown, each its attribute and its value, which a click
+// changes and its cross takes away. Add a value asks for an attribute, then for its value, in one menu of two steps. Not the filters
+// of a board (FilterBar): an attribute there takes several values, and says what is shown; here it takes one, which is given.
+
+import { Button, ClearButton } from '../atoms/button.ts';
+import { Icon } from '../atoms/icon.ts';
+import { cx, h } from '../dom.ts';
+import type { Child } from '../dom.ts';
+import { Menu, MenuAnchor, MenuItem, opening } from './menu.ts';
+
+/** A value that can be given: its key, and its chip, made anew wherever it is shown. */
+export interface PairValue {
+  key: string;
+  chip: () => Child;
+}
+
+/** An attribute a value can be given of. */
+export interface PairAttribute {
+  key: string;
+  name: string;
+  values: PairValue[];
+}
+
+/** Every word the pairs show. */
+export interface PairWords {
+  add: string;
+  find: string;
+  back: string;
+  remove: (name: string) => string;
+}
+
+export interface ValuePairsOptions {
+  attributes: PairAttribute[];
+  /** The values given to start with, by the key of their attribute. */
+  given: Record<string, string | undefined>;
+  words: PairWords;
+  /** Side by side, wrapping (the default); or one under another. */
+  layout?: 'horizontal' | 'vertical';
+}
+
+export interface ValuePairsHandle {
+  element: HTMLDivElement;
+  /** The values given now, by the key of their attribute, in the order of the attributes. */
+  values(): Record<string, string>;
+}
+
+type Give = (attribute: string, value: string) => void;
+
+/** Step 2: the values of one attribute, the one given ticked; `back` goes to step 1, when there is one. */
+function valuesStep(rows: HTMLElement, attribute: PairAttribute, given: string | undefined, back: (() => void) | null, words: PairWords, give: Give): void {
+  const head = back && h('div', { class: 'value-pairs__head' }, Button(attribute.name, { variant: 'ghost', size: 'small', icon: 'chevron-left', title: words.back, onClick: back }));
+  rows.replaceChildren(...[head].filter(Boolean) as Node[], ...attribute.values.map((value) => MenuItem({ label: value.chip(), current: value.key === given, onPick: () => give(attribute.key, value.key) })));
+}
+
+/** Step 1: the attributes given no value yet, found by their name as it is typed. */
+function attributesStep(rows: HTMLElement, left: PairAttribute[], words: PairWords, next: (attribute: PairAttribute) => void): void {
+  const find = h('input', { class: 'value-pairs__input', type: 'search', placeholder: words.find, 'aria-label': words.find });
+  const list = h('div', { class: 'value-pairs__list' });
+  const shown = (): void => list.replaceChildren(...left.filter((a) => a.name.toLowerCase().includes(find.value.trim().toLowerCase())).map((a) => MenuItem({ label: a.name, mark: 'chevron-right', onPick: () => next(a) })));
+  find.addEventListener('input', shown);
+  shown();
+  rows.replaceChildren(h('label', { class: 'value-pairs__find' }, Icon('search', { size: 'small' }), find), list);
+  requestAnimationFrame(() => find.focus());
+}
+
+/** The menu of two steps: an attribute, then its value; or the values of `only`, to change the one it has. */
+function PairMenu(left: PairAttribute[], only: PairAttribute | null, chosen: Map<string, string>, words: PairWords, give: Give): HTMLDivElement {
+  const menu = Menu([], { role: 'dialog', label: words.add });
+  const rows = menu.firstElementChild as HTMLElement;
+  const first = (): void => attributesStep(rows, left, words, (a) => valuesStep(rows, a, chosen.get(a.key), first, words, give));
+  if (only) valuesStep(rows, only, chosen.get(only.key), null, words, give);
+  else first();
+  return menu;
+}
+
+/** One pair: the attribute and its value, which opens its values; then the cross that takes it away. */
+function Pair(attribute: PairAttribute, chosen: Map<string, string>, words: PairWords, give: Give, remove: () => void): HTMLSpanElement {
+  const value = attribute.values.find((v) => v.key === chosen.get(attribute.key));
+  const button = h('button', { class: 'value-pairs__change', type: 'button' }, h('span', { class: 'value-pairs__name' }, attribute.name), value?.chip());
+  const anchor = opening(h('span', { class: 'value-pairs__anchor' }, button), button, (close) => PairMenu([], attribute, chosen, words, (a, v) => (close(), give(a, v))));
+  return h('span', { class: 'value-pairs__pair', role: 'group', 'aria-label': attribute.name }, anchor, ClearButton(words.remove(attribute.name), remove, { tiny: true }));
+}
+
+/** Values given one at a time, as pairs one adds to: only those given are there, the other attributes wait in the menu of Add a value. */
+export function ValuePairs({ attributes, given, words, layout = 'horizontal' }: ValuePairsOptions): ValuePairsHandle {
+  const chosen = new Map(attributes.filter((a) => a.values.some((v) => v.key === given[a.key])).map((a) => [a.key, given[a.key]!]));
+  const element = h('div', { class: cx('value-pairs', layout === 'vertical' && 'value-pairs--vertical') });
+  const change = (make: () => void): void => (make(), render());
+  const give: Give = (key, value) => change(() => chosen.set(key, value));
+  function render(): void {
+    const left = attributes.filter((a) => !chosen.has(a.key) && a.values.length);
+    const add = Button(words.add, { variant: 'ghost', size: 'small', icon: 'plus' });
+    const pairs = attributes.filter((a) => chosen.has(a.key)).map((a) => Pair(a, chosen, words, give, () => change(() => chosen.delete(a.key))));
+    element.replaceChildren(...pairs, ...(left.length ? [opening(MenuAnchor(add), add, (close) => PairMenu(left, null, chosen, words, (a, v) => (close(), give(a, v))))] : []));
+  }
+  render();
+  return { element, values: () => Object.fromEntries(attributes.filter((a) => chosen.has(a.key)).map((a) => [a.key, chosen.get(a.key)!])) };
+}

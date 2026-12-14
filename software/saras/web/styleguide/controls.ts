@@ -15,6 +15,7 @@ import { Joined } from '../ui/molecules/joined.ts';
 import { ActionsMenu, GroupedMenu, Menu, MenuGroup, MenuItem } from '../ui/molecules/menu.ts';
 import { SearchField } from '../ui/molecules/search-field.ts';
 import { Segmented } from '../ui/molecules/segmented.ts';
+import { ValuePairs } from '../ui/molecules/value-pairs.ts';
 
 interface Sample { key: string; name: string; tone: Tone }
 /** Read when the card is made: the words are loaded by then. */
@@ -53,6 +54,13 @@ const sampleAttributes = (): HTMLElement => AttributeBar([
   { name: t('styleguide.control.who'), value: null, clearLabel: t('styleguide.control.clear'), addLabel: t('styleguide.control.add'), onPick: nothing, onClear: nothing, choices: [] },
 ], t('styleguide.control.attributes'));
 
+/** Values given one at a time: a pair given, and Add a value for the other attribute; side by side, then one under another. */
+const samplePairs = (layout: 'horizontal' | 'vertical'): HTMLElement => ValuePairs({
+  attributes: [t('styleguide.control.priority'), t('styleguide.control.who')].map((name, place) => ({ key: String(place), name, values: values().map((value) => ({ key: value.key, chip: () => chip(value) })) })),
+  given: { 0: 'high' }, layout,
+  words: { add: t('styleguide.control.add'), find: t('styleguide.control.search'), back: t('styleguide.control.back'), remove: () => t('styleguide.control.clear') },
+}).element;
+
 /** A menu as it stands once open: the name of a group, a choice in force that can be taken back, one that is ticked, one that says more, a move. */
 const sampleOpenMenu = (): HTMLElement => Menu([
   MenuGroup(t('styleguide.control.priority')),
@@ -71,5 +79,6 @@ export const controlsCard = (): HTMLDivElement =>
     CardSection(t('styleguide.control.small'), lineOf('small')),
     CardSection(t('styleguide.control.filters'), sampleFilters()),
     CardSection(t('styleguide.control.attributes'), sampleAttributes()),
+    CardSection(t('styleguide.control.pairs'), [samplePairs('horizontal'), samplePairs('vertical')]),
     CardSection(t('styleguide.control.openMenu'), sampleOpenMenu()),
   );

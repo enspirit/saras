@@ -49,6 +49,7 @@
 @import url("molecules/value-editor.css") layer(molecules);
 @import url("molecules/split-panel.css") layer(molecules);
 @import url("molecules/condition-list.css") layer(molecules);
+@import url("molecules/value-pairs.css") layer(molecules);
 @import url("molecules/form.css") layer(molecules);
 @import url("molecules/card.css") layer(molecules);
 @import url("molecules/page-header.css") layer(molecules);

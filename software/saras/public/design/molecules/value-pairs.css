@@ -1,0 +1,32 @@
+/* ---- Value pairs: values given one at a time, one per attribute, as pairs one adds to ---- */
+.value-pairs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.value-pairs--vertical { flex-direction: column; align-items: stretch; }
+.value-pairs--vertical > .menu-anchor { align-self: flex-start; }
+/* A pair is a small control of two: the attribute and its value, which opens its values; then its cross. */
+.value-pairs__pair {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  min-height: var(--control-sm);
+  padding: 0 var(--space-1) 0 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--control-radius);
+  background: var(--color-surface);
+}
+.value-pairs__anchor { position: relative; display: inline-flex; flex: 1; min-width: 0; }
+.value-pairs__change {
+  display: inline-flex; flex: 1; align-items: center; gap: var(--space-2);
+  min-height: calc(var(--control-sm) - 2 * var(--border-width));
+  padding: 0 var(--space-1) 0 var(--space-2);
+  border: 0; border-radius: var(--control-radius-inner);
+  background: transparent; color: var(--color-text-muted);
+  font: inherit; font-size: var(--text-sm); text-align: left; white-space: nowrap;
+  cursor: pointer;
+}
+.value-pairs__change:hover { background: var(--color-hover); }
+.value-pairs--vertical .value-pairs__name { min-width: 96px; }
+/* The menu: step 1 finds an attribute by its name; step 2 goes back to it. */
+.value-pairs__find { display: flex; align-items: center; gap: var(--space-2); margin: calc(var(--space-1) * -1) calc(var(--space-1) * -1) var(--space-1); padding: 0 var(--space-3); border-bottom: var(--border-width) solid var(--color-line); color: var(--color-text-muted); }
+.value-pairs__find:focus-within { color: var(--color-accent); }
+.value-pairs__input { flex: 1; min-width: 0; min-height: var(--control-md); border: 0; background: transparent; color: var(--color-text); font: inherit; font-size: var(--text-sm); }
+.value-pairs__input:focus { outline: none; }
+.value-pairs__list { display: grid; }
+.value-pairs__head { display: flex; margin: calc(var(--space-1) * -1) calc(var(--space-1) * -1) var(--space-1); padding: var(--space-1); border-bottom: var(--border-width) solid var(--color-line); }
