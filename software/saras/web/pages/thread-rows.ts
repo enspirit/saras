@@ -15,7 +15,7 @@ import { Button } from '../ui/atoms/button.ts';
 import { Chip } from '../ui/atoms/chip.ts';
 import { RichText } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
-import { ThreadFold, ThreadFoot, ThreadMessage, ThreadMessages } from '../ui/molecules/thread-message.ts';
+import { ThreadFold, ThreadFoot, ThreadMessage, ThreadMessages, ThreadSince } from '../ui/molecules/thread-message.ts';
 import type { ThreadStateIs } from '../ui/atoms/thread-state.ts';
 import type { ThreadMessageAction, ThreadMessageRow, ThreadMessageUnfolded } from '../ui/molecules/thread-message.ts';
 import { called } from './people.ts';
@@ -25,7 +25,8 @@ import { leavingOf, leavingRow } from './reply-leaving.ts';
 import type { Leaves } from './reply-leaving.ts';
 import type { Written } from './replying.ts';
 import { placesOf } from './thread-fold.ts';
-import { AT_END, showAt } from './thread-shown.ts';
+import { AT_END, showAt, sinceTheMoment } from './thread-shown.ts';
+import { changedSince } from './since.ts';
 import type { Shown } from './thread-shown.ts';
 
 /** The last email of the thread. */
@@ -162,12 +163,15 @@ const foldOf = (count: number, shown: Shown): HTMLElement => ThreadFold(count, t
 /**
  * The sheet of the thread, and the row of its last email. `writing` is the row of the reply being written, which goes under the email it answers.
  * `aside` is what its foot offers beside a reply, `about` what an email unfolded offers of its sender. Behind the number of a long thread, never
- * an email unfolded, answered, or with a draft waiting or a reply leaving; `leaves` is what follows what becomes of that reply.
+ * an email unfolded, answered, written since the moment highlighted (a band above the first of those), or with a draft waiting or a reply leaving;
+ * `leaves` is what follows what becomes of that reply.
  */
 export function sheetOf(shown: Shown, writing: Child, leaves: Leaves, aside: Child = null, about: AboutSender = () => null): { sheet: Child; last: HTMLElement } {
-  const kept = (e: EmailSummary): boolean => shown.whole || shown.open.has(e.id) || e.id === shown.answered?.id || e.replyMode === 'draft' || e.replyMode === 'leaving';
+  const since = sinceTheMoment(shown.emails);
+  const kept = (e: EmailSummary): boolean => shown.whole || shown.open.has(e.id) || since.includes(e) || e.id === shown.answered?.id || e.replyMode === 'draft' || e.replyMode === 'leaving';
   const last = emailOf(lastOf(shown), shown, about);
   const row = (e: EmailSummary): HTMLElement => (e.id === lastOf(shown).id ? last : emailOf(e, shown, about));
-  const rows = placesOf(shown.emails, kept).map((place) => ('folded' in place ? foldOf(place.folded.length, shown) : [row(place.email), underOf(place.email, shown, writing, leaves)]));
+  const line = (e: EmailSummary): Child => e === since[0] && ThreadSince(t('since.line', { when: fmtWhen(changedSince()!.toISOString()) }));
+  const rows = placesOf(shown.emails, kept).map((place) => ('folded' in place ? foldOf(place.folded.length, shown) : [line(place.email), row(place.email), underOf(place.email, shown, writing, leaves)]));
   return { sheet: ThreadMessages(rows, footOf(shown, aside)), last };
 }

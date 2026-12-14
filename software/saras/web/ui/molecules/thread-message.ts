@@ -116,6 +116,9 @@ export function ThreadMessage(row: ThreadMessageRow, unfolded?: ThreadMessageUnf
 export const ThreadFold = (count: number, words: string, label: string, onClick: () => void): HTMLButtonElement =>
   h('button', { class: 'thread-fold', type: 'button', 'aria-label': label, title: label, onclick: onClick }, h('span', { class: 'thread-fold__count' }, String(count)), h('span', { class: 'thread-fold__words' }, words));
 
+/** Above the first email written since the moment highlighted: a band of the accent that says it; every email under it is unfolded. */
+export const ThreadSince = (words: string): HTMLDivElement => h('div', { class: 'thread-since', role: 'separator', 'aria-label': words }, Icon('history', { size: 'small' }), words);
+
 /** The end of the sheet, under the last email: what is done next with the thread, Reply where one is written. */
 export const ThreadFoot = (...actions: Child[]): HTMLDivElement => h('div', { class: 'thread-foot' }, actions);
 

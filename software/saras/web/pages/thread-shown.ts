@@ -11,6 +11,7 @@ import { emailAhead, readEmail } from '../api/emails.ts';
 import { readThread, threadAhead } from '../api/threads.ts';
 import { heldForNext } from '../ahead.ts';
 import { route, showPage } from '../navigation.ts';
+import { changedSince } from './since.ts';
 
 /** What the address says after its `?`: the reply being written, and that every email of the thread is a row. */
 export const ANSWERED = 'reply';
@@ -81,15 +82,21 @@ interface Named {
   whole: number[];
 }
 
+/** The emails written since the moment highlighted, the oldest first; none while nothing is. */
+export function sinceTheMoment<E extends Pick<EmailSummary, 'id' | 'date'>>(emails: E[]): E[] {
+  const since = changedSince();
+  return since ? emails.filter((e) => new Date(e.date) > since) : [];
+}
+
 /**
- * What the address says of a thread's emails. Those unfolded are those named, else the latest: an empty list is every email folded, and stays so.
+ * What the address says of a thread's emails. Those unfolded are those named, else the latest and every one written since the moment highlighted: an empty list is every email folded, and stays so.
  * The email answered is the latest received when the reply goes on with the thread, else the one the address names, when it is one received:
  * a sent reply is not an answer to itself, unless the thread holds nothing else.
  * Read whole: the latest received, the email answered, those unfolded, and those a draft waits for or a reply is leaving for, whose first words their row says.
  */
 function namedIn(emails: EmailSummary[], opened: number[] | null, query: URLSearchParams): Named {
   const last = emails[emails.length - 1]!;
-  const open = new Set(opened ?? [last.id]);
+  const open = new Set(opened ?? [...sinceTheMoment(emails).map((e) => e.id), last.id]);
   const received = emails.filter((e) => !isUs(e));
   const latest = (received[received.length - 1] ?? last).id;
   const [atEnd, named] = [query.get(ANSWERED) === AT_END, Number(query.get(ANSWERED))];
