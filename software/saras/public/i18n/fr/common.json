@@ -7,5 +7,10 @@
   "copy": "Copier",
   "httpError": "Erreur {status}",
   "actions": "Actions",
-  "loading": "Chargement…"
+  "loading": "Chargement…",
+  "ago": {
+    "now": "à l’instant",
+    "minutes": "il y a {count} min",
+    "hours": "il y a {count} h"
+  }
 }

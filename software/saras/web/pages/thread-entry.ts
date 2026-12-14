@@ -6,7 +6,7 @@ import type { Attribute } from '../../shared/attribute.ts';
 import type { ThreadSummary } from '../../shared/email.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { t } from '../i18n.ts';
-import { fmtDate, fmtFull, fmtWhen } from '../i18n/dates.ts';
+import { fmtDate, fmtFull, fmtWhen, fresh } from '../i18n/dates.ts';
 import { chipFor } from './attribute-values.ts';
 import { session } from '../session.ts';
 import type { ThreadStateIs } from '../ui/atoms/thread-state.ts';
@@ -38,12 +38,12 @@ const STATES = { theirs: 'mailbox.thread.theirs', ours: 'mailbox.thread.ours', d
 /** How a state looks: a reply that is leaving is not done yet, as a draft is not. */
 const lookOf = (is: keyof typeof STATES): ThreadStateIs => (is === 'leaving' ? 'draft' : is);
 
-/** When it began and when its last email was received or sent; that email alone, with its time, when it is the only one. */
+/** When it began and when its last email was received or sent, how long ago while it is under a day; that email alone, with its time, when it is the only one. */
 function datesOf(e: ThreadSummary): ThreadCardEntry['dates'] {
   const sent = e.lastIsOurs;
-  if (e.messages < 2) return { last: fmtWhen(e.lastDate), sent, title: t(sent ? 'mailbox.thread.oneSent' : 'mailbox.thread.oneReceived', { when: fmtFull(e.lastDate) }) };
+  if (e.messages < 2) return { last: fresh(e.lastDate, fmtWhen(e.lastDate)), sent, title: t(sent ? 'mailbox.thread.oneSent' : 'mailbox.thread.oneReceived', { when: fmtFull(e.lastDate) }) };
   const said = { started: fmtFull(e.started), last: fmtFull(e.lastDate) };
-  return { started: fmtWhen(e.started), last: fmtDate(e.lastDate), sent, title: t(sent ? 'mailbox.thread.lastSent' : 'mailbox.thread.lastReceived', said) };
+  return { started: fmtWhen(e.started), last: fresh(e.lastDate, fmtDate(e.lastDate)), sent, title: t(sent ? 'mailbox.thread.lastSent' : 'mailbox.thread.lastReceived', said) };
 }
 
 /** The shared mailbox a thread is in, by the name before its domain: said when the member sees several, where it tells them apart. */
