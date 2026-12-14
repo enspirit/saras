@@ -73,7 +73,7 @@ Each is held by a test, which will tell you:
 
 - A fact lives in one place. Documents link to each other rather than repeat; `emb run lint` fails on a link that leads nowhere.
 - A choice between real alternatives is a record in `doc/decisions/`, with what would reverse it: [its README](doc/decisions/README.md) says what a record holds.
-- Commit messages say, in a sentence, what is now true, then why: see `git log`.
+- A commit message has no line over 80 characters. Its first line is short and says, concisely, what is now true; below it, after a blank line, one or two paragraphs say why, and what a reader of the history needs to know. Older commits put it all on one line: do not follow them.
 
 ## Read the one the task calls for
 
