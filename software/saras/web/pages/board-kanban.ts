@@ -133,7 +133,7 @@ export async function showBoardKanban({ board, threads, counts, changed, readAt 
   const open = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, '', threadId), { moved, replied: showPage, kept: () => {} }) : await newEmailOn(board, composing, mailboxes);
   const columns = columnsOf({ board, threads, counts, changed, readAt }, screen);
   kanban = KanbanView({
-    title: board.title, count: board.count || null,
+    title: board.title,
     meta: fetchedSaid(mailboxes),
     action: [fetchButton(mailboxes), boardControls(board)],
     filters: 'board' in board.definition.origin ? conditionsSaid(board, mailboxes) : processFilters(board, mailboxes),

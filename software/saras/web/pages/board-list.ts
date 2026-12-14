@@ -67,7 +67,7 @@ const entryOf = (e: ThreadSummary, shown: ListShown, mailboxes: Mailbox[]): Thre
 /** The list's places that change without the rest: the count, what is ticked, the threads, and the reading pane while none is open. */
 const slots = () => ({ count: Slot(), scope: Slot(), bar: Slot(), items: Slot(), idle: Slot() });
 
-/** The count beside the title: of the board, or of what is found in it, searched or of a step narrowed to who wrote last. */
+/** The count beside the title, only while the list is searched or narrowed to whose turn it is: how many it shows of how many there are. The board alone says none. */
 function countOf({ board, view, threads }: ListShown): Child {
   const { origin, filter } = board.definition;
   return view.search || ('step' in origin && turnSaid(filter)) ? t('mailbox.found', { count: threads.length, total: board.count }) : board.count || null;
