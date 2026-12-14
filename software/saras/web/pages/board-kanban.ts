@@ -135,7 +135,7 @@ export async function showBoardKanban({ board, threads, counts, changed, readAt 
     title: board.title,
     meta: fetchedSaid(mailboxes),
     action: [fetchButton(mailboxes), boardControls(board)],
-    filters: 'board' in board.definition.origin ? null : processFilters(board, mailboxes),
+    filters: processFilters(board, mailboxes),
     columns,
     detail: open,
     onClose: () => (location.hash = hrefOf(board)), closeLabel: t('boards.closeThread'),

@@ -34,8 +34,8 @@ export function withTurn({ lastWord: _, drafting: __, ...others }: BoardFilter, 
   return turn === 'drafting' ? { ...others, drafting: true } : { ...others, lastWord: turn };
 }
 
-/** What the address of a board says of its filter: that of the process, which is the member's to say there; of a step, whose turn it is, which the member says on its list; a board kept has its own. */
-export function filterSaidBy({ origin, filter }: BoardDefinition): Record<string, string> {
-  if ('board' in origin) return {};
+/** What the address of a board says of its filter: that of the process, which is the member's to say there; of a step, whose turn it is, which the member says on its list; of a board kept, the filter on screen once it is no longer the one kept. */
+export function filterSaidBy({ origin, filter }: BoardDefinition, kept?: BoardFilter): Record<string, string> {
+  if ('board' in origin) return kept && JSON.stringify(kept) !== JSON.stringify(filter) ? filterQuery(filter) : {};
   return filterQuery(origin.step === 'all' ? filter : turnOf(filter));
 }

@@ -64,5 +64,8 @@
   "listOurs": "Us",
   "listDrafting": "Draft",
   "filterSearch": "Find a value",
+  "filterSave": "Save to this board",
+  "filterBack": "Back to the board's own conditions",
+  "filterOthers": "{count, plural, one {# more condition} other {# more conditions}}, in the board's form",
   "filterClearAll": "Remove every filter"
 }

@@ -37,9 +37,9 @@ export interface FilterButtonOptions {
   label: string;
   /** How many things are filtered on: said on the button, which is pressed once there is one. */
   count: number;
-  /** What its cross says, and what it does: nothing is filtered any more. */
+  /** What its cross says, and what it does: nothing is filtered any more, or what was before. No cross without it. */
   clearLabel: string;
-  onClear: () => void;
+  onClear?: () => void;
   searchLabel: string;
   sections: FilterSection[];
   kept: FilterKept;
@@ -93,7 +93,7 @@ export function FilterButton(options: FilterButtonOptions): HTMLElement {
   const button = Button(label, { variant: 'ghost', size, icon: 'funnel', iconOnly: small && !count, flush: count > 0, title: label, opens: 'dialog', trailing: count ? Badge(String(count)) : undefined });
   if (small && count) button.querySelector('.btn__name')?.remove();
   if (small && count) button.setAttribute('aria-label', label);
-  const anchor = count ? Joined([button, ClearButton(options.clearLabel, options.onClear, { flush: true })], { small, pressed: true }) : MenuAnchor(button);
+  const anchor = count ? Joined([button, options.onClear && ClearButton(options.clearLabel, options.onClear, { flush: true })], { small, pressed: true }) : MenuAnchor(button);
   if (kept.open) requestAnimationFrame(() => void (button.isConnected && button.click()));
   kept.open = false;
   return opening(anchor, button, () => FilterMenu(options));

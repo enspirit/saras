@@ -8,8 +8,10 @@ import type { Attribute, AttributeValue } from '../../shared/attribute.ts';
 import type { BoardFilter } from '../../shared/board.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { t } from '../i18n.ts';
+import { editBoard } from '../api/boards.ts';
 import { goTo } from '../navigation.ts';
-import { session } from '../session.ts';
+import { run } from '../operation.ts';
+import { refreshBoards, session } from '../session.ts';
 import { attributeName, valueLabel } from './attribute-names.ts';
 import { chipOf } from './attribute-values.ts';
 import { boardHref } from './board-addresses.ts';
@@ -19,6 +21,7 @@ import type { Turn } from './process-filter.ts';
 import { TURNS } from './list-last-word.ts';
 import { sinceControl } from './since.ts';
 import { Button } from '../ui/atoms/button.ts';
+import { Muted, Small } from '../ui/atoms/text.ts';
 import { ValueChip } from '../ui/atoms/value-chip.ts';
 import type { Tone } from '../ui/atoms/value-chip.ts';
 import type { Child } from '../ui/dom.ts';
@@ -113,16 +116,47 @@ const lastWordSwitch = (filter: BoardFilter, change: Change): HTMLElement =>
 /** What the menu of the filters keeps while the page is drawn again: whether it is open, the sections unfolded, what is searched. */
 const kept: FilterKept = { open: false, unfolded: new Set(), search: '' };
 
-/** The filters of the process, beside its title: whose turn it is as a switch where there is room, since when, then the button of the filters, which says how many things are filtered on. */
-export function processFilters({ definition: { origin, filter } }: BoardOnScreen, all: Mailbox[]): HTMLElement {
+/** The conditions of a filter that its menu does not say, which the form of a board does: who wrote it, its words, how recent, its attachments, what it must not be. */
+const othersIn = (filter: BoardFilter): number => (['from', 'keywords', 'received', 'attachment', 'except'] as const).filter((key) => filter[key] !== undefined).length;
+
+/** A board kept, filtered otherwise on screen, keeps that filter: it is shown again as kept. */
+async function save({ kept: board }: BoardOnScreen, filter: BoardFilter): Promise<void> {
+  if (!board) return;
+  await run(editBoard, board.id, { name: board.name, shared: board.shared, mode: board.mode, filter });
+  await refreshBoards();
+  location.hash = boardHref({ board: board.id });
+}
+
+/** At the foot of the menu of a board kept: how many of its conditions only its form says; once filtered otherwise, the way to keep that, on this board when the member manages it, or as a new one. */
+function keptFoot(board: BoardOnScreen, filter: BoardFilter, edited: boolean): Child[] {
+  const others = othersIn(filter);
+  return [
+    others > 0 && Small(Muted(t('boards.filterOthers', { count: others }))),
+    edited && board.canManage && Button(t('boards.filterSave'), { size: 'small', variant: 'primary', onClick: () => void save(board, filter) }),
+    edited && keeping(filter),
+  ].filter(Boolean);
+}
+
+/** What the cross of the button does: on the process, every filter goes but whose turn it is where the switch says it; on a board kept, filtered otherwise, its own filter comes back. */
+function clearing(board: BoardOnScreen, wide: boolean, edited: boolean, show: (next: BoardFilter) => void): (() => void) | undefined {
+  const { origin, filter } = board.definition;
+  if (!board.kept) return () => show(wide ? turnOf(filter) : {});
+  return edited ? () => void (location.hash = boardHref(origin)) : undefined;
+}
+
+/** The filters of a board, beside its title: whose turn it is as a switch where there is room, since when, then the button of the filters, which says how many things are filtered on. */
+export function processFilters(board: BoardOnScreen, all: Mailbox[]): HTMLElement {
+  const { origin, filter } = board.definition;
   // The address alone is changed: the page of the new one is then shown, and the menu opens again as it was left.
   const show = (next: BoardFilter): void => void (location.hash = boardHref(origin, '', undefined, null, filterQuery(tidied(next))));
   const change: Change = (to) => show(to(filter));
   const wide = matchMedia('(min-width: 1100px)').matches;
   const things = [...everything(all, filter, change), ...(wide ? [] : [thing(lastWords(filter), change)])];
+  const edited = board.kept !== undefined && JSON.stringify(board.kept.filter) !== JSON.stringify(filter);
+  const foot = board.kept ? keptFoot(board, filter, edited) : [keeping(filter)].filter(Boolean);
   const filters = FilterButton({
-    label: t('boards.filter'), count: things.filter((one) => one.set).length, clearLabel: t('boards.filterClearAll'), onClear: () => show(wide ? turnOf(filter) : {}),
-    searchLabel: t('boards.filterSearch'), sections: things.map((one) => one.section), kept, foot: keeping(filter),
+    label: t('boards.filter'), count: things.filter((one) => one.set).length + othersIn(filter), clearLabel: t(board.kept ? 'boards.filterBack' : 'boards.filterClearAll'),
+    onClear: clearing(board, wide, edited, show), searchLabel: t('boards.filterSearch'), sections: things.map((one) => one.section), kept, foot: foot.length ? foot : undefined,
   });
   return FilterBar({ label: t('boards.filters'), first: [wide && lastWordSwitch(filter, change), sinceControl()], filters });
 }
