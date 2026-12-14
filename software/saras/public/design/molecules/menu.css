@@ -49,5 +49,9 @@
 .menu__add:focus-within { color: var(--color-accent); }
 .menu__input { flex: 1; min-width: 0; min-height: var(--control-md); border: 0; background: transparent; color: var(--color-text); font: inherit; font-size: var(--text-sm); }
 .menu__input:focus { outline: none; }
+/* The foot of the menu of what changed: what its moment means, wrapping, and what may be done with it. */
+.since-menu__foot { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-2) var(--space-3); font-size: var(--text-xs); color: var(--color-text-muted); }
+/* Its words wrap at the width the choices give the menu, and never widen it. */
+.since-menu__note { width: 0; min-width: 100%; margin: 0; white-space: normal; }
 /* What is read and not chosen: a few lines, each wrapping as it needs. */
 .menu--note { display: grid; max-width: 360px; gap: var(--space-2); padding: var(--space-3); font-size: var(--text-sm); color: var(--color-text-muted); }

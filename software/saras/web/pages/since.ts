@@ -10,6 +10,7 @@ import { lookIn } from '../api/access.ts';
 import { showPage } from '../navigation.ts';
 import { run } from '../operation.ts';
 import { SinceControl } from '../ui/molecules/since-control.ts';
+import { Button } from '../ui/atoms/button.ts';
 import { session } from '../session.ts';
 import { MINUTE, MOMENTS, covering, momentAt as momentFrom } from './moments.ts';
 import type { Moment } from './moments.ts';
@@ -72,6 +73,9 @@ function keepLooked(at: string | null): void {
   }
 }
 
+/** The member has seen everything: their last visit is now, and the boards highlight what changes from now on. */
+const seenEverything = (): void => (keepLooked(new Date().toISOString()), choose({ moment: 'looked' }));
+
 /** Forgets when the member last looked: they signed out. */
 export const forgetLooked = (): void => keepLooked(null);
 
@@ -122,8 +126,10 @@ export function sinceControl(small = false): HTMLElement {
   const since = changedSince();
   return SinceControl({
     label: t('since.label'), small, clearLabel: t('since.clear'), onClear: () => choose({ moment: 'none' }),
-    said: since && moment !== 'none' ? (small ? fmtDate(since.toISOString()) : t(NAMES[moment])) : null,
+    said: since && moment !== 'none' ? (small ? fmtDate(since.toISOString()) : moment === 'looked' ? t('since.lookedAt', { when: fmtDate(since.toISOString()) }) : t(NAMES[moment])) : null,
     moments: { title: t('since.moments'), choices: MOMENTS.filter((m) => momentAt(m)).map((m) => ({ label: t(NAMES[m]), hint: at(m), current: m === moment, onPick: () => choose({ moment: m }) })) },
     shows: { title: t('since.shows'), choices: SHOWS.map((s) => ({ label: t(SHOW_NAMES[s]), current: s === show, onPick: () => choose({ show: s }) })) },
+    note: momentAt('looked') ? t('since.visit') : undefined,
+    foot: Button(t('since.seen'), { size: 'small', onClick: seenEverything }),
   });
 }
