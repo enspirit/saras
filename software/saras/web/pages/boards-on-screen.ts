@@ -22,6 +22,8 @@ export interface BoardOnScreen {
   icon: IconName;
   /** How many threads it shows this member, unsearched. */
   count: number;
+  /** How many of its threads, whose turn it is aside, hold a reply waiting, where the server said it. */
+  drafts?: number;
   /** What it says when it shows none. */
   emptyText: string;
   /** What it is for, said while none of its threads is open. */

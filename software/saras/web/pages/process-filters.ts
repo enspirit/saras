@@ -19,7 +19,7 @@ import { boardHref } from './board-addresses.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
 import { filterQuery, filterSaidBy, isFiltered, turnOf, turnSaid, withTurn } from './process-filter.ts';
 import type { Turn } from './process-filter.ts';
-import { TURNS } from './list-last-word.ts';
+import { turnsOffered } from './list-last-word.ts';
 import { sinceControl } from './since.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Muted, Small } from '../ui/atoms/text.ts';
@@ -69,8 +69,8 @@ const valuesOf = (attribute: Attribute, filter: BoardFilter): Filtered<Attribute
 });
 
 /** Whose turn it is, said with the words a card says it with: them, us, or a reply being written, one at a time. */
-const lastWords = (filter: BoardFilter): Filtered<Turn> => ({
-  name: t('boards.lastWord'), values: TURNS.filter(Boolean), chosen: turnSaid(filter) ? [turnSaid(filter)] : [],
+const lastWords = (board: BoardOnScreen, filter: BoardFilter): Filtered<Turn> => ({
+  name: t('boards.lastWord'), values: turnsOffered(board).filter(Boolean), chosen: turnSaid(filter) ? [turnSaid(filter)] : [],
   label: (turn) => t(`mailbox.thread.${turn}`),
   chip: (turn, small) => (small ? ValueChip(t(`mailbox.thread.${turn}`), { small, plain: true }) : t(`mailbox.thread.${turn}`)),
   toggle: (turn) => (f) => withTurn(f, turnSaid(f) === turn ? '' : turn),
@@ -108,8 +108,8 @@ const everything = (all: Mailbox[], filter: BoardFilter, change: Change, step: b
 const SWITCH: Record<Turn, string> = { '': 'boards.filterEitherWord', theirs: 'boards.filterTheirs', ours: 'boards.filterOurs', drafting: 'boards.filterDrafting' };
 
 /** Whose turn it is as a switch, where there is room for it: everyone, them, us, and a reply being written. */
-const lastWordSwitch = (filter: BoardFilter, change: Change): HTMLElement =>
-  Segmented(TURNS.map((turn) => ({ value: turn, label: t(SWITCH[turn]) })), {
+const lastWordSwitch = (board: BoardOnScreen, filter: BoardFilter, change: Change): HTMLElement =>
+  Segmented(turnsOffered(board).map((turn) => ({ value: turn, label: t(SWITCH[turn]) })), {
     current: turnSaid(filter), label: t('boards.lastWord'),
     onChoose: (turn) => change((f) => withTurn(f, turn as Turn)),
   });
@@ -162,7 +162,7 @@ export function filterButton(board: BoardOnScreen, all: Mailbox[], { list = fals
   const change: Change = (to) => show(to(filter));
   const turnApart = list || wide();
   const step = 'step' in origin && origin.step !== 'all';
-  const things = [...everything(all, filter, change, step), ...(turnApart ? [] : [thing(lastWords(filter), change)])];
+  const things = [...everything(all, filter, change, step), ...(turnApart ? [] : [thing(lastWords(board, filter), change)])];
   const edited = board.kept !== undefined && JSON.stringify(board.kept.filter) !== JSON.stringify(filter);
   const foot = board.kept ? keptFoot(board, filter, edited) : [keeping(filter)].filter(Boolean);
   return FilterButton({
@@ -177,5 +177,5 @@ const wide = (): boolean => matchMedia('(min-width: 1100px)').matches;
 /** The filters of a kanban, beside its title: whose turn it is as a switch where there is room, since when, then the button of the filters. */
 export function processFilters(board: BoardOnScreen, all: Mailbox[]): HTMLElement {
   const change: Change = (to) => showing(board, '')(to(board.definition.filter));
-  return FilterBar({ label: t('boards.filters'), first: [wide() && lastWordSwitch(board.definition.filter, change), sinceControl()], filters: filterButton(board, all) });
+  return FilterBar({ label: t('boards.filters'), first: [wide() && lastWordSwitch(board, board.definition.filter, change), sinceControl()], filters: filterButton(board, all) });
 }

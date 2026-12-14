@@ -118,6 +118,8 @@ export interface ThreadChanges {
 export interface ThreadsOfBox {
   threads: ThreadSummary[];
   counts: Record<Box, number>;
+  /** How many of the threads asked for, whose turn it is aside, hold a reply waiting to be sent: a switch offers no drafts when there are none. */
+  drafts: number;
   changed?: Record<Box, number>;
 }
 

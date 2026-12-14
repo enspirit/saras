@@ -83,8 +83,9 @@ ThreadSummary = {
   changes :? ThreadChanges
 }
 
-# The threads of a box, and how many each box holds; since a moment, how many changed in each.
-ThreadsOfBox = { threads: [ThreadSummary], counts: BoxCounts, changed :? BoxCounts }
+# The threads of a box, and how many each box holds; how many of those asked, whose turn it is aside, hold a reply
+# waiting; since a moment, how many changed in each box.
+ThreadsOfBox = { threads: [ThreadSummary], counts: BoxCounts, drafts: Int, changed :? BoxCounts }
 
 # The emails exchanged in one thread, the oldest first.
 EmailsOfThread = [EmailSummary]
