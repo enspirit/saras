@@ -51,9 +51,35 @@ function AttributeProp(entry: AttributeEntry): HTMLSpanElement {
   return wrap;
 }
 
-/** The attributes of what is being read, as a tool bar under its header. */
-export const AttributeBar = (entries: AttributeEntry[], label: string): HTMLDivElement =>
-  h('div', { class: 'attribute-bar', role: 'toolbar', 'aria-label': label }, entries.map(AttributeProp));
+/** How the attributes without a value fold behind one button, and come back. */
+export interface AttributeFold {
+  /** They are all shown, in their order, and the button folds them again. */
+  unfolded: boolean;
+  /** The button that shows them, saying how many there are; the one that folds them. */
+  moreLabel: (hidden: number) => string;
+  fewerLabel: string;
+  toggle: () => void;
+}
+
+/** Folded only when that many would be hidden, at least: fewer take no more room than the button would. */
+const FOLDED_FROM = 4;
+
+/** What the bar shows: every attribute; folded, those with a value (or whose menu opens), then the button that shows the others. */
+function shownOf(entries: AttributeEntry[], fold: AttributeFold | undefined): Child[] {
+  const hidden = entries.filter((entry) => entry.value === null && !entry.open);
+  if (!fold || hidden.length < FOLDED_FROM) return entries.map(AttributeProp);
+  const toggle = (label: string, icon?: 'plus'): HTMLSpanElement =>
+    h('span', { class: 'attribute-prop' }, Button(label, { variant: 'ghost', size: 'small', icon, onClick: fold.toggle }));
+  if (fold.unfolded) return [...entries.map(AttributeProp), toggle(fold.fewerLabel)];
+  return [...entries.filter((entry) => !hidden.includes(entry)).map(AttributeProp), toggle(fold.moreLabel(hidden.length), 'plus')];
+}
+
+/**
+ * The attributes of what is being read, as a tool bar under its header, a hairline between two of them: none starts a line when the
+ * bar wraps. With a `fold`, many attributes without a value wait behind one button, and those that have one come first.
+ */
+export const AttributeBar = (entries: AttributeEntry[], label: string, fold?: AttributeFold): HTMLDivElement =>
+  h('div', { class: 'attribute-bar', role: 'toolbar', 'aria-label': label }, h('div', { class: 'attribute-bar__props' }, shownOf(entries, fold)));
 
 /** A few values side by side. */
 export const ValueList = (...values: Child[]): HTMLSpanElement => h('span', { class: 'value-list' }, values);

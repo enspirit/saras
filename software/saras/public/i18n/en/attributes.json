@@ -38,6 +38,8 @@
     "brown": "Brown"
   },
   "clearValue": "Clear {name}",
+  "more": "{count} more",
+  "fewer": "Fewer",
   "addPair": "Add a value",
   "findAttribute": "Find an attribute",
   "backToAttributes": "Back to the attributes",

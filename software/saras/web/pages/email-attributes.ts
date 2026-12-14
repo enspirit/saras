@@ -79,7 +79,8 @@ function entryOf(email: Valued, attribute: Attribute, shown: (open?: string) => 
 }
 
 /**
- * Every attribute but where the email stands, which is changed by acting on it. The bar is drawn
+ * Every attribute but where the email stands, which is changed by acting on it; many without a value fold behind one button, which
+ * stays as it was pressed while the bar is drawn again. The bar is drawn
  * again after each value set, with the menu of the attribute named open. Whatever answer comes
  * back, and from whichever drawing its menu was, it is the bar on screen that is replaced: a
  * value chosen while a clearing was under way is not shown on a bar that is gone.
@@ -87,7 +88,8 @@ function entryOf(email: Valued, attribute: Attribute, shown: (open?: string) => 
 export function attributesOf(email: Valued, attributes: Attribute[]): Child {
   const others = attributes.filter((a) => a.key !== STATUS);
   if (!others.length) return null;
-  const draw = (open?: string): HTMLElement => AttributeBar(others.map((attribute) => entryOf(email, attribute, shown, open)), t('attributes.ofConversation'));
+  const fold = { unfolded: false, moreLabel: (hidden: number) => t('attributes.more', { count: hidden }), fewerLabel: t('attributes.fewer'), toggle: () => ((fold.unfolded = !fold.unfolded), shown()) };
+  const draw = (open?: string): HTMLElement => AttributeBar(others.map((attribute) => entryOf(email, attribute, shown, open)), t('attributes.ofConversation'), fold);
   const shown = (reopen?: string): void => {
     const next = draw(reopen);
     bar.replaceWith(next);

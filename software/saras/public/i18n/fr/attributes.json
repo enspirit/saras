@@ -38,6 +38,8 @@
     "brown": "Brun"
   },
   "clearValue": "Effacer : {name}",
+  "more": "{count} de plus",
+  "fewer": "Moins",
   "addPair": "Ajouter une valeur",
   "findAttribute": "Trouver un attribut",
   "backToAttributes": "Retour aux attributs",
