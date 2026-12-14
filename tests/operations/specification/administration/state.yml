@@ -26,7 +26,7 @@
   item: membership(user_id, org_id)
   db:
     table: memberships
-    attributes: [user_id, org_id, role, acted_at]
+    attributes: [user_id, org_id, role, acted_at, looked_at]
 
 # Held by administration, which reads it: which organisation holds each mailbox connected, and
 # whether it is shared with the organisation or belongs to one member.

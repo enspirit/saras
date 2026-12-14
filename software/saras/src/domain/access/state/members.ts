@@ -74,6 +74,15 @@ export const organizationsOf = (db: Sql, memberId: number): Promise<Organization
 export const membershipsOf = (db: Sql, memberId: number): Promise<MembershipRow[]> =>
   db.query<MembershipRow>('SELECT * FROM memberships WHERE user_id = $1 ORDER BY created_at, org_id', [memberId]);
 
+/** A member looks in, in an organisation: it is kept that they look now; when they looked before is told, none the first time. */
+export async function lookIn(db: Sql, memberId: number, organizationId: number): Promise<Date | null> {
+  const row = await db.one<{ before: Date | null }>(
+    'UPDATE memberships m SET looked_at = now() FROM memberships o WHERE m.user_id = $1 AND m.org_id = $2 AND o.user_id = m.user_id AND o.org_id = m.org_id RETURNING o.looked_at AS before',
+    [memberId, organizationId],
+  );
+  return row?.before ?? null;
+}
+
 /** The role of a member in an organisation. */
 export const setRole = async (db: Sql, memberId: number, organizationId: number, role: Role): Promise<void> =>
   void (await db.run('UPDATE memberships SET role = $1 WHERE user_id = $2 AND org_id = $3', [role, memberId, organizationId]));

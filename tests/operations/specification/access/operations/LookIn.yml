@@ -1,0 +1,30 @@
+name: LookIn
+agent: Member
+entry: PUT /api/me/look
+description: >-
+  A member looks in on saras, in the organisation their browser acts in: it
+  is kept that they look now, and they are told when they looked before. A
+  board highlights by default what changed since then, once they come back
+  after a while away.
+output: LookedIn
+
+DomPre:
+  - (x) the requester is signed in
+DomPost:
+  - (+) it is kept that somebody looks now: any(db.memberships, m ~> m.looked_at != null)
+  - ( ) the requester, in the organisation their browser acts in
+ReqPost:
+  - (+) no membership is made or undone: count(db.memberships) == count(old.db.memberships)
+  - ( ) in no other organisation is it kept
+  - ( ) they are told when they looked in before there, none the first time
+  - ( ) nothing else is kept, of them or of anybody
+
+examples:
+  - when: a member looks in for the first time
+    given: test/base, as member
+    then: 200
+    and:
+      - they never looked in before: output.before == null
+      - (+) it is kept that milo looks now, in Atelier Nord, and of nobody else: >-
+          any(db.memberships, m ~> m.user_id == 1003 && m.org_id == 1001 && m.looked_at != null)
+          && count(filter(db.memberships, m ~> m.looked_at != null)) == 1

@@ -13,6 +13,7 @@ import { deleteOwnAccount } from '../../domain/access/delete-own-account.ts';
 import { giveSecondFactor } from '../../domain/access/give-second-factor.ts';
 import { requestPasswordReset } from '../../domain/access/request-password-reset.ts';
 import { chooseOrganization } from '../../domain/access/choose-organization.ts';
+import { lookIn } from '../../domain/access/look-in.ts';
 import { joinOrganization } from '../../domain/access/join-organization.ts';
 import { leaveOrganization } from '../../domain/access/leave-organization.ts';
 import { resetPassword } from '../../domain/access/reset-password.ts';
@@ -101,6 +102,8 @@ const choose: Handle<{ id: number }> = async ({ world }, req, res, { id }) => {
   done(res);
 };
 
+const look: Handle = async ({ world }, req, res) => void res.json(await run(world, lookIn, actorOf(req)));
+
 const leaveOne: Handle<{ password?: string }> = async ({ world }, req, res, given) => {
   await run(world, leaveOrganization, originOf(req), actorOf(req), req.user.sid, given);
   done(res);
@@ -122,6 +125,7 @@ export const ACCESS: Route[] = [
   { operation: 'JoinOrganization', handle: joinWithAccount },
   { operation: 'StartOrganization', handle: start },
   { operation: 'ChooseOrganization', handle: choose },
+  { operation: 'LookIn', handle: look },
   { operation: 'LeaveOrganization', handle: leaveOne },
   { method: 'delete', path: '/organization', handle: dissolve },
 ];

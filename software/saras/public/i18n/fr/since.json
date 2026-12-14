@@ -1,4 +1,5 @@
 {
+  "looked": "Depuis votre dernier passage",
   "label": "Mettre en évidence ce qui a changé",
   "clear": "Ne plus mettre en évidence",
   "moments": "Changé depuis",
@@ -15,5 +16,6 @@
   "newOf": "{count, plural, one {# nouveau} other {# nouveaux}} sur {total}",
   "sent": "envoyé",
   "sentBy": "envoyé par {name}",
-  "line": "Depuis {when}"
+  "line": "Depuis {when}",
+  "show": "Voir"
 }

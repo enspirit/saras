@@ -26,7 +26,7 @@ A member coming back to saras asked what moved while they were away: which conve
 - `ThreadSummary` has `changes` and `ThreadsOfBox` has `changed`, both only when a moment is asked; `ThreadsAsked` and `ProcessAsked` take `changedSince`, a `Datetime`.
 - No table, no column: a moment is a condition on the dates of emails, and who sent ours is read from the reply that carries its Message-ID.
 - A server of the previous version is not asked `changedSince`, and does not tell what it does not know.
-- The moment the member last looked, the default, comes with its own record and a column of the membership.
+- The moment the member last looked, the default, comes with its own record and a column of the membership ([0083](0083-a-member-is-told-what-changed-since-they-last-looked.md)).
 
 ## What would reverse it
 
