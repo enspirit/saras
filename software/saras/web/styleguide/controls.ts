@@ -41,7 +41,7 @@ const lineOf = (size: 'small' | 'medium'): HTMLElement => Actions(
   ActionsMenu(t('styleguide.control.menu'), [{ label: t('nav.newEmail'), icon: 'pen-line', onPick: nothing }, { label: t('styleguide.control.clear'), icon: 'x', onPick: nothing }], { size }),
   size === 'small' && SearchField({ label: t('styleguide.control.search'), clearLabel: t('styleguide.control.clear'), value: t('styleguide.control.typed'), onSearch: nothing }),
   size === 'small' && sampleSince(),
-  size === 'small' && FoldedSearchField({ label: t('styleguide.control.search'), clearLabel: t('styleguide.control.clear'), onSearch: nothing }).element,
+  size === 'small' && FoldedSearchField({ label: t('styleguide.control.search'), clearLabel: t('styleguide.control.clear'), onSearch: nothing }).button,
 );
 
 /** What a board highlights, a moment chosen: its time, its menu, its cross. */

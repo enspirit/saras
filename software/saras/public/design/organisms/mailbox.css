@@ -5,10 +5,11 @@
 /* While emails are ticked, their bar lies over the head of the list, title and search: the list does not move. */
 .mailbox__list-top > .slot > .selection-bar { position: absolute; inset: 0; align-content: center; }
 .mailbox__list-top > .search-field { margin: 0 var(--space-3) var(--space-3) var(--space-4); }
-/* Under the title, one line of small controls: who wrote last to the left, the search to the right, which takes the line once open. */
-.mailbox__controls { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-sm); margin: 0 var(--space-3) var(--space-3) var(--space-4); }
-.mailbox__controls > .segmented { flex: none; }
-.mailbox__controls > .search-folded > .btn { margin-left: auto; }
+/* Under the title, the search its loop opens, on a line of its own; then a line of small controls, who wrote last and since when, the second going under the first where a language or a font leaves no room. */
+.mailbox__search { margin: 0 var(--space-3) var(--space-3) var(--space-4); }
+.mailbox__search:has(> .search-field[hidden]) { display: none; }
+.mailbox__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: var(--control-sm); margin: 0 var(--space-3) var(--space-3) var(--space-4); }
+.mailbox__controls > * { flex: none; }
 /* The conditions of a board a member kept, said between its title and its search. */
 .mailbox__list-top > .filter-bar { margin: 0 var(--space-3) var(--space-2) var(--space-4); }
 .mailbox__list-head {

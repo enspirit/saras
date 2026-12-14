@@ -9,3 +9,5 @@
 }
 .joined:hover { border-color: var(--color-border-strong); }
 .joined--small { height: var(--control-sm); }
+/* A choice in force, as a segment pressed says it: the ink of the text, lifted. */
+.joined--pressed { --ink-pressed: var(--color-text); box-shadow: var(--shadow-1); }

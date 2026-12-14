@@ -72,13 +72,13 @@ export function searchScope({ view, title }: { view: View; title: string }): Chi
 let current: FoldedSearch | null = null;
 document.addEventListener('keydown', (event) => {
   const target = event.target as HTMLElement;
-  if (event.key !== '/' || !current?.element.isConnected || target.closest('input, textarea, select, [contenteditable]')) return;
+  if (event.key !== '/' || !current?.button.isConnected || target.closest('input, textarea, select, [contenteditable]')) return;
   event.preventDefault();
   current.open();
 });
 
-/** The search of a list, folded behind its button until it is pressed, or while nothing is searched. */
-export function searchField(value: string, onSearch: (text: string) => void): HTMLDivElement {
+/** The search of a list, folded behind its button until it is pressed, or while nothing is searched: the button beside the title, the field under it. */
+export function searchField(value: string, onSearch: (text: string) => void): FoldedSearch {
   current = FoldedSearchField({ label: t('mailbox.searchLabel'), clearLabel: t('mailbox.searchClear'), value, onSearch });
-  return current.element;
+  return current;
 }
