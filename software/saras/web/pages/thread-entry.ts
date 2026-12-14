@@ -42,9 +42,9 @@ const lookOf = (is: keyof typeof STATES): ThreadStateIs => (is === 'leaving' ? '
 /** When it began and when its last email was received or sent, how long ago while it is under a day; that email alone, with its time, when it is the only one. */
 function datesOf(e: ThreadSummary): ThreadCardEntry['dates'] {
   const sent = e.lastIsOurs;
-  if (e.messages < 2) return { last: fresh(e.lastDate, fmtWhen(e.lastDate)), sent, title: t(sent ? 'mailbox.thread.oneSent' : 'mailbox.thread.oneReceived', { when: fmtFull(e.lastDate) }) };
+  if (e.messages < 2) return { last: fresh(e.lastDate, fmtWhen(e.lastDate)), title: t(sent ? 'mailbox.thread.oneSent' : 'mailbox.thread.oneReceived', { when: fmtFull(e.lastDate) }) };
   const said = { started: fmtFull(e.started), last: fmtFull(e.lastDate) };
-  return { started: fmtWhen(e.started), last: fresh(e.lastDate, fmtDate(e.lastDate)), sent, title: t(sent ? 'mailbox.thread.lastSent' : 'mailbox.thread.lastReceived', said) };
+  return { started: fmtWhen(e.started), last: fresh(e.lastDate, fmtDate(e.lastDate)), title: t(sent ? 'mailbox.thread.lastSent' : 'mailbox.thread.lastReceived', said) };
 }
 
 /** The shared mailbox a thread is in, by the name before its domain: said when the member sees several, where it tells them apart. */

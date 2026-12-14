@@ -4,7 +4,6 @@
 // or sent (how long ago, under a day), the shared mailbox it is in where that tells it apart, and how many emails it holds.
 import { Icon } from '../atoms/icon.ts';
 import { ThreadState } from '../atoms/thread-state.ts';
-import { WayMark } from '../atoms/way-mark.ts';
 import type { ThreadStateIs } from '../atoms/thread-state.ts';
 import { played } from '../motion.ts';
 import { Ticking } from '../ticking.ts';
@@ -22,10 +21,10 @@ export interface ThreadCardEntry {
   /** Chips: the values of the conversation. */
   tags?: Child[];
   /**
-   * When it began, unless it holds one email, and when its last email was written, both said short; whether that one was sent, by us, or received; and all of it in a sentence, where the pointer rests.
+   * When it began, unless it holds one email, and when its last email was written, both said short; and all of it in a sentence, where the pointer rests: whether that one was sent, by us, or received.
    * The last one, given as words to ask, is said again every minute: *2 h ago* while it is fresh.
    */
-  dates: { started?: string; last: string | (() => string); sent: boolean; title: string };
+  dates: { started?: string; last: string | (() => string); title: string };
   /** How many emails it holds, in words. */
   count: string;
   /** What changed in it since the moment highlighted, in words, in the place of its count: a disc of the accent when emails of theirs came in, a ring when ours left. */
@@ -64,11 +63,10 @@ function marked(text: string, words: string[] = []): Child {
   return text.split(pattern).map((part, index) => (index % 2 ? h('mark', { class: 'thread-card__mark' }, part) : part));
 }
 
-/** When it began, an arrow, then when its last email was written, after an envelope in a disc of ink when it was received and the arrow of an email sent, in a ring, when it was sent. A conversation of one email says that one alone. */
-const DatesOf = ({ started, last, sent, title }: ThreadCardEntry['dates']): HTMLElement =>
+/** When it began, an arrow, then when its last email was written: whose it was, the state of the card says. A conversation of one email says that one alone. */
+const DatesOf = ({ started, last, title }: ThreadCardEntry['dates']): HTMLElement =>
   h('span', { class: 'thread-card__dates', role: 'img', title, 'aria-label': title },
     started && [started, Icon('arrow-right', { size: 'small' })],
-    WayMark(sent ? 'send' : 'mail', { ours: sent }),
     typeof last === 'string' ? last : Ticking(last),
   );
 

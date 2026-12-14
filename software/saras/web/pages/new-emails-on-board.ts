@@ -29,7 +29,7 @@ export const entryOfNewEmail = (n: NewEmailWaiting, attributes: Attribute[]): Th
   title: n.subject || t('mailbox.noSubject'),
   ...standing(n),
   tags: [attributes.filter((a) => !a.system).map((a) => chipFor(a, n.attributes[a.key]?.value, true))],
-  dates: { last: fmtWhen(n.savedAt), sent: true, title: t('newEmail.card.kept', { when: fmtFull(n.savedAt) }) },
+  dates: { last: fmtWhen(n.savedAt), title: t('newEmail.card.kept', { when: fmtFull(n.savedAt) }) },
   count: n.files.length ? t('files.sentWith', { count: n.files.length }) : t('newEmail.title'),
 });
 

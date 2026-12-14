@@ -27,7 +27,7 @@ export function sampleEntry(is: ThreadStateIs = 'theirs', over: Partial<ThreadCa
     party: 'Claire Martin', title: t('styleguide.sample.subject'),
     state: { is, label: t(STATES[is]) },
     snippet: t(sent ? 'styleguide.sample.reply' : 'styleguide.sample.snippet'),
-    dates: { started: fmtWhen(STARTED), last: fmtDate(LAST), sent, title: t(sent ? 'mailbox.thread.lastSent' : 'mailbox.thread.lastReceived', { started: fmtFull(STARTED), last: fmtFull(LAST) }) },
+    dates: { started: fmtWhen(STARTED), last: fmtDate(LAST), title: t(sent ? 'mailbox.thread.lastSent' : 'mailbox.thread.lastReceived', { started: fmtFull(STARTED), last: fmtFull(LAST) }) },
     count: t('mailbox.thread.count', { count: 3 }),
     ...over,
   };
@@ -37,7 +37,7 @@ export const sampleThread = (is?: ThreadStateIs, over?: Partial<ThreadCardEntry>
 
 /** What differs of a conversation of one email: that email's date alone, and its count. */
 const alone = (): Partial<ThreadCardEntry> => ({
-  dates: { last: fmtWhen(STARTED), sent: false, title: t('mailbox.thread.oneReceived', { when: fmtFull(STARTED) }) },
+  dates: { last: fmtWhen(STARTED), title: t('mailbox.thread.oneReceived', { when: fmtFull(STARTED) }) },
   count: t('mailbox.thread.count', { count: 1 }),
 });
 
