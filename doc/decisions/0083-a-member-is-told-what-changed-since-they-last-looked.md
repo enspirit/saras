@@ -10,7 +10,8 @@ A board highlights what changed since a moment the member chooses ([0082](0082-a
 
 - **LookIn** (`PUT /api/me/look`) moves `memberships.looked_at` to now and answers when it was before. A board says it when it opens, at most once every five minutes.
 - **A member is coming back once they were away half an hour or more**: the moment of the boards then becomes when they last looked before, and stays it until they come back again. Under half an hour, the moment does not move: a member who opens a board after another does not lose what they were reading.
-- **It is the default**, the first entry of the Since menu: *Since you last looked*. A member who chose another moment, or nothing, keeps their choice.
+- **It is the default**, the first entry of the Since menu: *Since your last visit*, which the button says with its time. A member who chose another moment, or nothing, keeps their choice.
+- **The menu says what a visit is, and the member may start one**: its foot says it ends after half an hour away, and *I have seen everything* makes the last visit now, in this browser, until the member comes back again. A member does not choose when a visit ended; they may say when they caught up.
 - **A fetch that brought emails in says so with *Show***, which highlights what changed since the shortest moment that goes back to the oldest email it brought ([0085](0085-an-email-is-dated-when-it-came-into-its-mailbox.md)).
 
 ## Alternatives

@@ -49,6 +49,7 @@ const sampleSince = (): HTMLElement => SinceControl({
   label: t('since.label'), said: '09:12', small: true, clearLabel: t('since.clear'), onClear: nothing,
   moments: { title: t('since.moments'), choices: [{ label: t('since.m15'), hint: '09:12', current: true, onPick: nothing }, { label: t('since.h1'), hint: '08:27', current: false, onPick: nothing }] },
   shows: { title: t('since.shows'), choices: [{ label: t('since.fade'), current: true, onPick: nothing }, { label: t('since.only'), current: false, onPick: nothing }] },
+  note: t('since.visit'), foot: Button(t('since.seen'), { size: 'small', onClick: nothing }),
 });
 
 const sampleFilters = (): HTMLElement => FilterBar({
