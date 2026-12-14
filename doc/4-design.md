@@ -79,7 +79,7 @@ Three tiers: **brand inputs**, declared by the default brand in `public/brand/th
 | Shape | `--radius-sm`, `--radius-md` (the brand's), `--radius-lg`, `--radius-pill`, `--border-width`, `--focus-width` | |
 | Elevation | `--shadow-1` (card, table, panel), `--shadow-2` (what floats over a page: a menu, a bar of what is ticked), `--shadow-3` (dialog), `--shadow-overlay` (toast) | Tinted with the brand's ink. |
 | Motion | `--duration-fast` 120 ms, `--duration-base` 200 ms, `--duration-spin`, `--ease` | Motion confirms an action; it never performs. |
-| Layout | `--nav-width`, `--list-width`, `--page-width` 1600, `--form-width` 720, `--auth-width`, `--dialog-width`, `--z-sticky`, `--z-overlay` | |
+| Layout | `--nav-width`, `--list-width`, `--page-width` 1600, `--form-width` 720, `--auth-width`, `--dialog-width`, `--dialog-form-width`, `--z-sticky`, `--z-overlay` | |
 
 ## 5. Components
 
@@ -123,7 +123,7 @@ The style guide shows them side by side at each height, and what is built from t
 | `Table`, `Person`, `Facts` | The same facts about several things; who (or which mailbox) with one fact; label and value line by line. |
 | `Choices` | One among a few, each explained, as cards or as rows. |
 | `Callout`, `Features`, `EmptyState`, `Loading` | Something to know, with room for a control; points of equal weight with their sign; what an empty region says; a screen on its way. |
-| `confirmDialog`, `promptDialog` | A question before something happens, in a native dialog. Destructive ones focus Cancel. |
+| `confirmDialog`, `promptDialog`, `formDialog` | A question before something happens, in a native dialog. Destructive ones focus Cancel. A form in a dialog, wider (`--dialog-form-width`), its fields under one another: confirmed, it stays open while what it does runs, says above its answers what failed, and closes once done ([decision 0081](decisions/0081-a-line-of-the-senders-gives-values-and-is-written-from-any-email.md)). |
 | `NavItem` | A navigation entry with icon and count. |
 | `FilterBar`, `FilterSummary` | Quick filters on the line of the title of what they filter. Only the filters that are set are there, however many things can be filtered on, after one that may always be there and is not a menu (a `Segmented`): each a `Joined`: a button, its name then the values chosen as chips, which opens a `Menu` to choose several from, and the cross that takes it away. Nothing of the bar is its own, and all of it is as tall as a medium control. After them, the menu of what else can be filtered on (`GroupedMenu`), then what is done with what is filtered. The summary says conditions that apply on one line whatever their number, those that do not fit fading at its end; pressed, it shows them all. |
 | `Sortable` | Entries put in order by dragging one onto another, a line showing where it lands, or with Alt and an arrow; the order is told to whoever keeps it. |

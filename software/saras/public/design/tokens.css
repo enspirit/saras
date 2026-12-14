@@ -194,6 +194,7 @@
   --form-width: 720px;
   --auth-width: 400px;
   --dialog-width: 440px;
+  --dialog-form-width: 560px;
   --z-sticky: 1;
   --z-overlay: 10;
 }

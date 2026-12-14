@@ -1,5 +1,6 @@
-import { Button } from '../atoms/button.ts';
+import { Button, setBusy } from '../atoms/button.ts';
 import { Input } from '../atoms/input.ts';
+import { Notice } from '../atoms/notice.ts';
 import { Heading } from '../atoms/text.ts';
 import { h } from '../dom.ts';
 import type { Child } from '../dom.ts';
@@ -58,4 +59,34 @@ export const confirmDialog = async (options: DialogOptions): Promise<boolean> =>
 /** Asks for one value. Resolves to it, or to null when dismissed. */
 export function promptDialog({ label, value = '', ...options }: DialogOptions & { label: string; value?: string }): Promise<string | null> {
   return openDialog(options, { label, input: Input({ value, required: true }) });
+}
+
+/** What a dialog that holds a form is given: its fields, and what is done with them, which answers what failed, or nothing once done. */
+export interface FormDialogOptions extends Pick<DialogOptions, 'title' | 'confirmLabel' | 'cancelLabel'> {
+  fields: Child;
+  submit: () => Promise<string | null>;
+}
+
+/** Runs what is done with the form, its button busy meanwhile: once done the dialog closes; what failed is said above the answers. */
+const submitting = (dialog: HTMLDialogElement, confirm: HTMLButtonElement, failed: HTMLElement, submit: () => Promise<string | null>) => async (event: Event): Promise<void> => {
+  event.preventDefault();
+  setBusy(confirm, true);
+  const said = await submit();
+  setBusy(confirm, false);
+  if (said === null) dialog.close('done');
+  else failed.replaceChildren(Notice('danger', said));
+};
+
+/** Opens a modal dialog that holds a form, wider than a question: a lot is asked in it. Resolves to whether what it does was done; Escape cancels. */
+export function formDialog({ title, confirmLabel, cancelLabel, fields, submit }: FormDialogOptions): Promise<boolean> {
+  const confirm = Button(confirmLabel, { variant: 'primary', type: 'submit' });
+  const cancel = Button(cancelLabel, { onClick: () => dialog.close() });
+  const failed = h('div', { class: 'dialog__failed', 'aria-live': 'polite' });
+  const form = h('form', {}, h('div', { class: 'dialog__body' }, title ? Heading(2, title) : null, fields, failed), h('div', { class: 'dialog__actions' }, cancel, confirm));
+  const dialog = h('dialog', { class: 'dialog dialog--form' }, form);
+  form.addEventListener('submit', submitting(dialog, confirm, failed, submit));
+  const answer = new Promise<boolean>((resolve) => dialog.addEventListener('close', () => (dialog.remove(), resolve(dialog.returnValue === 'done'))));
+  document.body.append(dialog);
+  dialog.showModal();
+  return answer;
 }
