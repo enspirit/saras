@@ -71,13 +71,13 @@ const inOneList = (threads: ThreadSummary[]): ThreadSummary[] => [...threads].so
 const total = (counts: Counts): number => Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0);
 
 /**
- * A board a member kept: unsearched as a kanban, a step at a time as the process is; as a list once the member filtered it otherwise on
- * screen, as the process tells it too, in one list. Otherwise, as the server tells it.
+ * A board a member kept, as the process tells it, filtered as kept or as the member changed its filter on screen, and since the moment
+ * highlighted: unsearched as a kanban, a step at a time; as a list, in one list. One the member does not know yet, as the server tells it.
  */
 async function readKeptOnScreen(id: number, search: string, filter: BoardFilter): Promise<BoardRead> {
   const known = session.boards.find((b) => b.id === id) ?? (await refreshBoards()).find((b) => b.id === id);
   const kanban = known?.mode === 'kanban' && !search;
-  if (!known || (!kanban && !isFiltered(filter))) {
+  if (!known) {
     const { board, threads } = await readBoard(id, search);
     return { board: boardKept(board), threads, readAt: Date.now() };
   }
