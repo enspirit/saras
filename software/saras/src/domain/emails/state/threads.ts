@@ -6,6 +6,7 @@
 import type { EmailStatus, ThreadSummary } from '../../../../shared/email.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import { SIDES, answeredFirst, beginsOurs, firstFirst } from '../computations/sides.ts';
+import { proposedOf, replyModeOf } from '../computations/waiting.ts';
 import type { Conditions } from '../computations/conditions.ts';
 import type { Actor } from '../../world.ts';
 import { SEEN_BY_MEMBER, textTold } from './email-summaries.ts';
@@ -22,14 +23,14 @@ const LAST_HEARD = 'COALESCE(r.date, n.date)';
  */
 const AS_THE_AI_WROTE = `COALESCE(
   (SELECT NOT d.was_edited AND p.id IS NOT NULL AND COALESCE(p.action, 'prompt') = 'prompt' FROM replies d LEFT JOIN proposals p ON p.id = d.proposal_id WHERE d.email_id = l.id AND d.mode = 'draft'),
-  (SELECT COALESCE(p.action, 'prompt') = 'prompt' FROM proposals p WHERE p.email_id = l.id AND p.set_aside_at IS NULL ORDER BY p.id DESC LIMIT 1),
+  ${proposedOf('l.id')},
   FALSE)`;
 
 /** Each thread as a line of a box: its title, who began it, when, whether that is us and to whom it then went, from its first email; its text from its newest, with who wrote that one, when, and whether it is ours; its date, when somebody else last wrote; its reply from the newest it received, and whether what waits for that one is as the AI wrote it; its standing, its attributes and its count. */
 const THREAD_LINE = `SELECT t.id, l.id AS "emailId", f.from_name AS "fromName", f.from_addr AS "fromAddr", f.subject, f.date AS started, ${beginsOurs('f')} AS "firstIsOurs", f.to_json AS "toJson", ${LAST_HEARD} AS date, t.status,
   substr(${textTold('n')}, 1, 160) AS snippet, n.from_name AS "lastFromName", n.from_addr AS "lastFromAddr", n.date AS "lastDate", ${SIDES.ours('n')} AS "lastIsOurs", a.email AS mailbox, a.shared,
   t.attributes_json AS "attributesJson",
-  (SELECT r.mode FROM replies r WHERE r.email_id = l.id ORDER BY r.id DESC LIMIT 1) AS "replyMode",
+  ${replyModeOf('l.id')} AS "replyMode",
   ${AS_THE_AI_WROTE} AS proposed,
   (SELECT count(*)::int FROM emails x WHERE x.thread_ref = t.id) AS messages
   FROM threads t

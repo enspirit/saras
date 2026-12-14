@@ -2,14 +2,16 @@ name: ListThreads
 agent: Member
 entry: GET /api/threads
 description: >-
-  Tells a member the threads of a box, or of every box, as searched: each by
+  Tells a member the threads of a box, or of every box, as searched, and of
+  those whose turn it is when that is asked (who wrote last, whether a reply
+  waits to be sent): each by
   its title, who began it and when, from its first email, the text of its
   newest, received or sent, who wrote that one, when, and whether it is ours,
   the attributes of the newest it received and whether the AI wrote a
   proposal for that one, with how many threads each box holds. A thread is dated
   from the last email somebody else wrote in it, and the most recent comes
   first: an answer of ours leaves its thread where it was.
-input: EmailsAsked
+input: ThreadsAsked
 output: ThreadsOfBox
 
 ReqPre:
@@ -17,10 +19,14 @@ ReqPre:
 ReqPost:
   - (x) each thread told stands in the box asked for, among the threads to sort when none is asked: >-
       input.box == 'all' || all(output.threads, t ~> t.status == statusOfBox(input.box | 'sort'))
+  - (x) when who wrote last is asked, each thread told ends with an email of theirs, or of ours: >-
+      input.lastWord == null || all(output.threads, t ~> t.lastIsOurs == (input.lastWord == 'ours'))
+  - (x) when a reply waiting is asked, each thread told has one, as a draft or as the AI wrote it, or has none, as asked: >-
+      input.drafting == null || all(output.threads, t ~> (t.replyMode == 'draft' || (t.replyMode == null && t.proposed && !t.lastIsOurs)) == input.drafting)
   - (x) the most recent comes first: mostRecentFirst(output.threads)
   - (x) at most the 200 most recent are told: count(output.threads) <= 200
   - (x) the boxes count every thread, each where it stands: >-
-      input.box != 'all' || input.search != null
+      input.box != 'all' || input.search != null || input.lastWord != null || input.drafting != null
       || output.counts == {
         sort: count(standing(output.threads, 'sort')), todo: count(standing(output.threads, 'todo')), sent: count(standing(output.threads, 'sent')),
         none: count(standing(output.threads, 'none')), ignored: count(standing(output.threads, 'ignored'))
@@ -87,6 +93,36 @@ examples:
     and:
       - they are the four an administrator put there: sort(ids(output.threads)) == [1007, 1011, 1013, 1014]
 
+  - when: a member asks for every box, of the threads we wrote last in
+    given: test/base, as member
+    input: { box: all, lastWord: ours }
+    then: 200
+    and:
+      - the thread an administrator replied in alone: ids(output.threads) == [1016]
+      - the boxes count every thread still: "output.counts == {sort: 5, todo: 4, sent: 1, none: 7, ignored: 1}"
+
+  - when: a member asks for every box, of the threads they wrote last in
+    given: test/base, as member
+    input: { box: all, lastWord: theirs }
+    then: 200
+    and:
+      - every other thread: count(output.threads) == 17 && all(output.threads, t ~> !t.lastIsOurs)
+
+  - when: a member asks for every box, of the threads where a reply waits
+    given: test/base, as member
+    input: { box: all, drafting: true }
+    then: 200
+    and:
+      - the thread of the draft milo kept for 1016, its newest email: >-
+          ids(output.threads) == [1014] && first(output.threads).replyMode == 'draft'
+
+  - when: a member asks for every box, of the threads where no reply waits
+    given: test/base, as member
+    input: { box: all, drafting: false }
+    then: 200
+    and:
+      - every other thread, the one replied in among them: count(output.threads) == 17 && any(output.threads, t ~> t.id == 1016)
+
   - when: somebody of another organisation asks for every box
     given: test/base, as outsider
     input: { box: all }
@@ -100,3 +136,10 @@ examples:
     then: 200
     and:
       - no thread is told: count(output.threads) == 0
+
+counterexamples:
+  - when: who wrote last is neither
+    for: ThreadsAsked
+    given: test/base, as member
+    input: { box: all, lastWord: nobody }
+    then: 400 request.invalid

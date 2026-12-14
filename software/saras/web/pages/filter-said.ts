@@ -44,11 +44,12 @@ function reversible(side: ReversibleConditions, { attributes, mailboxes }: Among
   ];
 }
 
-/** The conditions said one way only: how recent, with attachments or without, who wrote last. */
-const facts = ({ received, attachment, lastWord }: BoardFilter): FilterSaid[] => [
+/** The conditions said one way only: how recent, with attachments or without, who wrote last, whether a reply is being written. */
+const facts = ({ received, attachment, lastWord, drafting }: BoardFilter): FilterSaid[] => [
   ...(received ? [{ name: t('boards.received'), verb: t('boards.receivedIn'), value: plain(t('boards.receivedWithin', { days: received })) }] : []),
   ...(attachment !== undefined ? [{ name: t('boards.attachment'), value: plain(t(attachment ? 'boards.attachmentWith' : 'boards.attachmentWithout')) }] : []),
   ...(lastWord ? [{ name: t('boards.lastWord'), value: plain(t(`mailbox.thread.${lastWord}`)) }] : []),
+  ...(drafting !== undefined ? [{ name: t('boards.drafting'), verb: t('boards.is'), value: plain(t(drafting ? 'boards.draftingYes' : 'boards.draftingNo')) }] : []),
 ];
 
 /** Every condition of a filter, in the order the form of a board offers them, then what a thread must not be. */

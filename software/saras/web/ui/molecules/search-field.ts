@@ -1,4 +1,4 @@
-import { ClearButton } from '../atoms/button.ts';
+import { Button, ClearButton } from '../atoms/button.ts';
 import { Icon } from '../atoms/icon.ts';
 import { NOT_A_CREDENTIAL } from '../atoms/input.ts';
 import { h } from '../dom.ts';
@@ -30,6 +30,24 @@ export function SearchField({ label, clearLabel, value = '', onSearch }: SearchF
   input.addEventListener('input', () => search(input.value));
   input.addEventListener('keydown', (event) => event.key === 'Escape' && input.value && (event.preventDefault(), (input.value = ''), search('', true)));
   return h('div', { class: 'search-field', role: 'search' }, Icon('search', { size: 'small' }), input, clear);
+}
+
+/** A search field behind a button: who presses it is given the field, the keyboard in it. */
+export interface FoldedSearch {
+  element: HTMLDivElement;
+  /** Shows the field, and puts the keyboard in it. */
+  open: () => void;
+}
+
+/** A search field folded behind its button, small, where room is scarce: open while it holds a search; left empty, it folds again. */
+export function FoldedSearchField(options: SearchFieldOptions): FoldedSearch {
+  const field = SearchField(options);
+  const input = field.querySelector('input')!;
+  const open = (): void => void ((button.hidden = true), (field.hidden = false), input.focus());
+  const button = Button(options.label, { variant: 'ghost', size: 'small', icon: 'search', iconOnly: true, onClick: open });
+  [field.hidden, button.hidden] = [!options.value, Boolean(options.value)];
+  input.addEventListener('blur', () => void (input.value || ((field.hidden = true), (button.hidden = false))));
+  return { element: h('div', { class: 'search-folded' }, button, field), open };
 }
 
 /** Under a search field, while something is searched: where it was searched, and a way to search further. */

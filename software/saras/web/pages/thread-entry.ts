@@ -33,6 +33,9 @@ function standing(e: ThreadSummary): keyof typeof STATES {
   return e.lastIsOurs ? 'ours' : 'theirs';
 }
 
+/** Whether a reply waits to be sent in a thread, written by a member or by the AI: what *Draft* keeps on a switch of whose turn it is. */
+export const isDrafting = (e: ThreadSummary): boolean => ['draft', 'ai'].includes(standing(e));
+
 const STATES = { theirs: 'mailbox.thread.theirs', ours: 'mailbox.thread.ours', draft: 'mailbox.thread.drafting', ai: 'mailbox.thread.proposed', leaving: 'mailbox.thread.sending' } as const;
 
 /** How a state looks: a reply that is leaving is not done yet, as a draft is not. */

@@ -48,6 +48,9 @@
   "lastWord": "Dernier mot",
   "lastWordTheirs": "quelqu’un d’autre",
   "lastWordOurs": "nous",
+  "drafting": "Réponse",
+  "draftingYes": "en rédaction",
+  "draftingNo": "pas en rédaction",
   "filters": "Filtrer le processus",
   "keep": "Créer un tableau",
   "keepHint": "Fait un tableau de ce qui est filtré ici : il reste dans le menu, sous le nom que vous lui donnez.",
@@ -57,6 +60,10 @@
   "filterEitherWord": "Toutes",
   "filterTheirs": "Ils ont écrit",
   "filterOurs": "Nous avons écrit",
+  "listEither": "Tout",
+  "listTheirs": "Eux",
+  "listOurs": "Nous",
+  "listDrafting": "Brouillon",
   "filterClearAll": "Effacer",
   "filterRemove": "Retirer le filtre sur {name}"
 }

@@ -130,7 +130,7 @@ export async function showBoardKanban({ board, threads, counts, readAt }: BoardR
     title: board.title, count: board.count || null,
     meta: lastFetch ? t('mailbox.fetchedAt', { time: fmtWhen(lastFetch) }) : undefined,
     action: [fetchButton(mailboxes), boardControls(board)],
-    filters: 'board' in board.definition.origin ? conditionsSaid(board, mailboxes) : processFilters(board, mailboxes),
+    filters: 'board' in board.definition.origin ? conditionsSaid(board, mailboxes) : processFilters(board, threads, mailboxes),
     columns,
     detail: open,
     onClose: () => (location.hash = hrefOf(board)), closeLabel: t('boards.closeThread'),

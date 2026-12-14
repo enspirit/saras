@@ -36,6 +36,7 @@ export type LastWord = (typeof LAST_WORDS)[number];
  *   received    how recently it arrived, in days: ten years at most
  *   attachment  whether it came with attachments
  *   lastWord    who wrote last in its thread, its newest email: somebody else (`theirs`), or us (`ours`)
+ *   drafting    whether a reply waits to be sent in its thread, written by a member or by the AI: as its card says it
  *   except      what it must not be: an email is left out when it has one of these values for
  *               an attribute, arrived in one of these mailboxes, has this in its sender's name
  *               or address, or holds any of these keywords. An email without a value for an
@@ -45,8 +46,12 @@ export interface BoardFilter extends ReversibleConditions {
   received?: number;
   attachment?: boolean;
   lastWord?: LastWord;
+  drafting?: boolean;
   except?: ReversibleConditions;
 }
+
+/** Whose turn it is in a thread, as a list of a step is narrowed to it: who wrote last, or that we are writing. */
+export type WhoseTurn = Pick<BoardFilter, 'lastWord' | 'drafting'>;
 
 /** The ways a board shows its threads: as a list, each read beside it; or as a kanban, a column per step of the workflow. */
 export const BOARD_MODES = ['list', 'kanban'] as const;

@@ -13,7 +13,7 @@ import { FilterBar } from '../ui/molecules/filter-bar.ts';
 import { Actions } from '../ui/molecules/form.ts';
 import { Joined } from '../ui/molecules/joined.ts';
 import { ActionsMenu, GroupedMenu, Menu, MenuGroup, MenuItem } from '../ui/molecules/menu.ts';
-import { SearchField } from '../ui/molecules/search-field.ts';
+import { FoldedSearchField, SearchField } from '../ui/molecules/search-field.ts';
 import { Segmented } from '../ui/molecules/segmented.ts';
 import { ValuePairs } from '../ui/molecules/value-pairs.ts';
 
@@ -39,6 +39,7 @@ const lineOf = (size: 'small' | 'medium'): HTMLElement => Actions(
   Button(t('styleguide.control.glyph'), { variant: 'ghost', size, icon: 'settings', iconOnly: true }),
   ActionsMenu(t('styleguide.control.menu'), [{ label: t('nav.newEmail'), icon: 'pen-line', onPick: nothing }, { label: t('styleguide.control.clear'), icon: 'x', onPick: nothing }], { size }),
   size === 'small' && SearchField({ label: t('styleguide.control.search'), clearLabel: t('styleguide.control.clear'), value: t('styleguide.control.typed'), onSearch: nothing }),
+  size === 'small' && FoldedSearchField({ label: t('styleguide.control.search'), clearLabel: t('styleguide.control.clear'), onSearch: nothing }).element,
 );
 
 const sampleFilters = (): HTMLElement => FilterBar({

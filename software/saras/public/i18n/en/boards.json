@@ -48,6 +48,9 @@
   "lastWord": "Last word",
   "lastWordTheirs": "somebody else",
   "lastWordOurs": "us",
+  "drafting": "Reply",
+  "draftingYes": "being drafted",
+  "draftingNo": "not being drafted",
   "filters": "Filter the process",
   "keep": "Keep as a board",
   "keepHint": "Makes a board of what is filtered here: it stays in the menu, under the name you give it.",
@@ -57,6 +60,10 @@
   "filterEitherWord": "All",
   "filterTheirs": "They wrote",
   "filterOurs": "We wrote",
+  "listEither": "All",
+  "listTheirs": "Them",
+  "listOurs": "Us",
+  "listDrafting": "Draft",
   "filterClearAll": "Clear all",
   "filterRemove": "Remove the filter on {name}"
 }

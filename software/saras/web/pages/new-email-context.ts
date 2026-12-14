@@ -49,14 +49,14 @@ const holds = ({ attributes = {}, mailbox }: ReversibleConditions, n: Begins, ev
 };
 
 /** What a filter may say that is decided here, or said of an email received and not asked. */
-const KNOWN = ['attributes', 'mailbox', 'from', 'keywords', 'received', 'attachment', 'lastWord', 'except'];
+const KNOWN = ['attributes', 'mailbox', 'from', 'keywords', 'received', 'attachment', 'lastWord', 'drafting', 'except'];
 
 /** Whether a filter says nothing this page does not know: a kind of condition added since would show a new email where its thread will not be. */
 const known = (filter: BoardFilter): boolean => [...Object.keys(filter), ...Object.keys(filter.except ?? {})].every((kind) => KNOWN.includes(kind));
 
 /**
  * Whether a board shows a new email among its conversations: the thread it begins would stand there, by its step, its values and its
- * mailbox. What a filter says of an email received (its sender, its words, its age, who wrote last) is not asked of one that is not sent yet.
+ * mailbox. What a filter says of an email received (its sender, its words, its age, who wrote last, whether a reply is being written) is not asked of one that is not sent yet.
  * A filter that says something else, which this function was not taught, shows none.
  */
 export const standsOn = (filter: BoardFilter, n: Begins): boolean => known(filter) && holds(filter, n, true) && !(filter.except && holds(filter.except, n, false));

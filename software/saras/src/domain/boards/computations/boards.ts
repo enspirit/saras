@@ -7,7 +7,8 @@ import type { Verdict } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
 import { isAttributeKey } from '../../attributes/computations/attributes.ts';
 import { both, containing } from '../../emails/computations/conditions.ts';
-import { RECEIVED, SIDES } from '../../emails/computations/sides.ts';
+import { RECEIVED } from '../../emails/computations/sides.ts';
+import { turnConditions } from '../../emails/computations/search.ts';
 import type { Conditions } from '../../emails/computations/conditions.ts';
 
 /** The conditions on attributes a filter keeps: those of attributes we know how to name. */
@@ -65,12 +66,11 @@ const whatItSays = (filter: BoardFilter): Part[] => [
   ...(filter.keywords ?? '').split(/\s+/).filter(Boolean).map((word) => part('(e.subject ILIKE ? OR e.body_text ILIKE ?)', containing(word))),
 ];
 
-/** The conditions that take no parameter: whether an email came with attachments, and who wrote last in its thread. */
-function factsOf({ attachment, lastWord }: BoardFilter): string[] {
+/** The conditions that take no parameter: whether an email came with attachments, and whose turn it is in its thread. */
+function factsOf({ attachment, lastWord, drafting }: BoardFilter): string[] {
   const facts: string[] = [];
   if (attachment !== undefined) facts.push(attachment ? "e.attachments_json <> '[]'" : "e.attachments_json = '[]'");
-  if (lastWord) facts.push(`${SIDES.lastIsOurs} IS ${lastWord === 'ours' ? '' : 'NOT '}TRUE`);
-  return facts;
+  return [...facts, ...turnConditions({ lastWord, drafting })];
 }
 
 const partsOf = (filter: BoardFilter): Part[] => [...whatItIs(filter), ...whatItSays(filter)];

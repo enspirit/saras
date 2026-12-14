@@ -1,5 +1,5 @@
 // What a board has around its threads, as a list or as a kanban: the fetch button and the way to its
-// definition; and, as a list, the search field, what it says when empty, and the way from the board
+// definition; and, as a list, the search, folded behind its button, what it says when empty, and the way from the board
 // of a step, searched, to every step.
 
 import type { View } from '../../shared/email.ts';
@@ -7,6 +7,7 @@ import type { Mailbox } from '../../shared/mailbox.ts';
 import { problemText } from '../api.ts';
 import { fetchMailbox } from '../api/mailboxes.ts';
 import { t } from '../i18n.ts';
+import { fmtWhen } from '../i18n/dates.ts';
 import { showPage } from '../navigation.ts';
 import { ActionButton, toast } from './actions.ts';
 import { boardHref, editHref } from './board-addresses.ts';
@@ -16,7 +17,8 @@ import { Button, ButtonLink } from '../ui/atoms/button.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
 import type { Child } from '../ui/dom.ts';
 import { EmptyState } from '../ui/molecules/empty-state.ts';
-import { SearchField, SearchScope } from '../ui/molecules/search-field.ts';
+import { FoldedSearchField, SearchScope } from '../ui/molecules/search-field.ts';
+import type { FoldedSearch } from '../ui/molecules/search-field.ts';
 import { run } from '../operation.ts';
 
 /** FetchMailbox, for every mailbox in turn: says what came in, or what went wrong where. */
@@ -47,6 +49,12 @@ export function boardControls({ definition, canManage }: BoardOnScreen): Child {
 /** When mail was last fetched, whichever mailbox it was. */
 export const lastFetchOf = (mailboxes: Mailbox[]): string | undefined => mailboxes.map((a) => a.lastSyncAt ?? '').filter(Boolean).sort().pop();
 
+/** That, said beside the title of a list; nothing before mail was ever fetched. */
+export function fetchedSaid(mailboxes: Mailbox[]): string | undefined {
+  const last = lastFetchOf(mailboxes);
+  return last ? t('mailbox.fetchedAt', { time: fmtWhen(last) }) : undefined;
+}
+
 /** What the list shows when it is empty: that nothing matches what is searched; or, with no mailbox connected yet, where one is connected. */
 export function emptyList({ emptyText, icon, view }: { emptyText: string; icon: IconName; view: View }, mailboxes: Mailbox[]): HTMLDivElement {
   if (view.search) return EmptyState(t('mailbox.noneFound', { search: view.search }), { icon: 'search' });
@@ -60,17 +68,17 @@ export function searchScope({ view, title }: { view: View; title: string }): Chi
   return SearchScope(t('mailbox.searchedIn', { list: title }), everywhere);
 }
 
-/** The search field of the list on screen, which "/" reaches from anywhere but a field. */
-let current: HTMLInputElement | null = null;
+/** The search of the list on screen, which "/" opens from anywhere but a field. */
+let current: FoldedSearch | null = null;
 document.addEventListener('keydown', (event) => {
   const target = event.target as HTMLElement;
-  if (event.key !== '/' || !current?.isConnected || target.closest('input, textarea, select, [contenteditable]')) return;
+  if (event.key !== '/' || !current?.element.isConnected || target.closest('input, textarea, select, [contenteditable]')) return;
   event.preventDefault();
-  current.focus();
+  current.open();
 });
 
+/** The search of a list, folded behind its button until it is pressed, or while nothing is searched. */
 export function searchField(value: string, onSearch: (text: string) => void): HTMLDivElement {
-  const field = SearchField({ label: t('mailbox.searchLabel'), clearLabel: t('mailbox.searchClear'), value, onSearch });
-  current = field.querySelector('input');
-  return field;
+  current = FoldedSearchField({ label: t('mailbox.searchLabel'), clearLabel: t('mailbox.searchClear'), value, onSearch });
+  return current.element;
 }

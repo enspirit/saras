@@ -1,9 +1,12 @@
 // Pure: what a member searches in a list of emails, as conditions on the emails table. Each word
 // must be found somewhere among who sent the email, its subject and its text, in any case.
+import type { WhoseTurn } from '../../../../shared/board.ts';
 import type { View } from '../../../../shared/email.ts';
 import { both, containing } from './conditions.ts';
 import type { Conditions } from './conditions.ts';
 import { boxOf } from './boxes.ts';
+import { SIDES, answeredFirst } from './sides.ts';
+import { waitsFor } from './waiting.ts';
 
 /** Longer than this, a search is cut: it is typed, not pasted from an email. */
 export const SEARCH_MAX = 200;
@@ -26,8 +29,20 @@ export function searchConditions(search: string, first: number): Conditions {
   };
 }
 
-/** The conditions of a box, or of every box, then of what is searched in it: their parameters numbered from $3. */
-export function boxConditions({ box, search }: Pick<View, 'box' | 'search'>): Conditions {
+/**
+ * Whether a reply waits to be sent in the thread of email `e` (computations/waiting.ts), for the email a reply answers: the newest that is
+ * not ours, found once.
+ */
+const DRAFTING = `((SELECT ${waitsFor('w.id', SIDES.lastIsOurs)} FROM emails w WHERE w.id = (SELECT y.id FROM emails y WHERE y.thread_ref = e.thread_ref ORDER BY ${answeredFirst('y')} LIMIT 1)) IS TRUE)`;
+
+/** Whose turn it is in the thread of an email, as conditions that take no parameter: who wrote last, somebody else or us; whether we are writing. */
+export function turnConditions({ lastWord, drafting }: WhoseTurn): string[] {
+  const said = lastWord ? [`${SIDES.lastIsOurs} IS ${lastWord === 'ours' ? '' : 'NOT '}TRUE`] : [];
+  return drafting === undefined ? said : [...said, drafting ? DRAFTING : `${DRAFTING} IS NOT TRUE`];
+}
+
+/** The conditions of a box, or of every box, then of what is searched in it, their parameters numbered from $3; then whose turn it is, when that is asked. */
+export function boxConditions({ box, search }: Pick<View, 'box' | 'search'>, turn: WhoseTurn = {}): Conditions {
   const own: Conditions = box === 'all' ? { sql: [], params: [] } : { sql: ['t.status = $3'], params: [boxOf(box)] };
-  return both(own, searchConditions(search ?? '', 3 + own.params.length));
+  return both(both(own, searchConditions(search ?? '', 3 + own.params.length)), { sql: turnConditions(turn), params: [] });
 }
