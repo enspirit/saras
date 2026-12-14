@@ -23,6 +23,7 @@ import { Block } from '../ui/molecules/field.ts';
 import { GroupedMenu } from '../ui/molecules/menu.ts';
 import type { MenuChoice } from '../ui/molecules/menu.ts';
 import { ThreadFootAside } from '../ui/molecules/thread-message.ts';
+import { ruleDialog } from './sender-rule.ts';
 
 /** So many steps that put a conversation away have a button each beside Reply; more of them are behind one. */
 const SINKS_SHOWN = 2;
@@ -60,9 +61,10 @@ function sinks(move: ThreadMove): Child {
  * "Always", a group per step that puts a conversation away (decision 0074): this address, then everyone at its domain, each said by
  * its pattern alone. Each writes the line and has the rule applied, then says how many conversations it moved, with the way to take
  * it back; a failure is told.
- * Its button names the step while there is one, and the way to every sender ends it.
+ * Its button names the step while there is one; a rule written in full, which may give values too (decision 0081), and the way to
+ * every sender end it.
  */
-function always(email: EmailWithItsReply, patterns: string[], done: Done): Child {
+function always(started: EmailSummary, email: EmailWithItsReply, patterns: string[], done: Done): Child {
   const choice = (sink: StepKey, pattern: string): MenuChoice => ({
     label: pattern,
     icon: iconOf(sink),
@@ -72,7 +74,8 @@ function always(email: EmailWithItsReply, patterns: string[], done: Done): Child
     }),
   });
   const groups = SINKS.map(({ key }) => ({ title: t('rules.always', { move: putting(key).toLocaleLowerCase() }), choices: patterns.map((pattern) => choice(key, pattern)) }));
-  const list = { title: t('rules.title'), choices: [{ label: t('rules.seeSenders'), icon: 'list' as const, weight: 'quiet' as const, onPick: () => void (location.hash = '#/rules') }] };
+  const write = { label: t('rules.writeRule'), icon: 'pencil' as const, onPick: guard(() => ruleDialog(started, patterns[0]!, done)) };
+  const list = { title: t('rules.title'), choices: [write, { label: t('rules.seeSenders'), icon: 'list' as const, weight: 'quiet' as const, onPick: () => void (location.hash = '#/rules') }] };
   return GroupedMenu(groups.length === 1 ? groups[0]!.title : t('rules.alwaysOne'), [...groups, list], { size: 'medium', align: 'end' });
 }
 
@@ -86,8 +89,15 @@ export function setAside(started: EmailSummary, email: EmailWithItsReply, move: 
   const address = started.fromAddr.trim().toLowerCase();
   const domain = domainPattern(address);
   if (email.status !== FIRST_STEP || isUs(started) || !domain || SINKS.length === 0) return null;
-  return ThreadFootAside(sinks(move), always(email, [address, domain], done));
+  return ThreadFootAside(sinks(move), always(started, email, [address, domain], done));
 }
 
-/** What a conversation says when a rule put it where it stands, with the way to the rule; nothing once a member moved it. */
-export const sortedByRule = (email: EmailWithItsReply): Child => email.sortedBy === 'senders' && Block(Notice('info', t('rules.sortedBySenders'), ' ', Link(t('rules.seeSenders'), '#/rules')));
+/** What the senders gave a conversation, said: where it stands, else values of it; nothing once a member moved it and changed them. */
+const saidBySenders = (email: EmailWithItsReply): string | null =>
+  email.sortedBy === 'senders' ? t('rules.sortedBySenders') : Object.values(email.attributes).some((value) => value.rule === 'senders') ? t('rules.valuedBySenders') : null;
+
+/** What a conversation says when a rule put it where it stands, or gave it values, with the way to the rule. */
+export function sortedByRule(email: EmailWithItsReply): Child {
+  const said = saidBySenders(email);
+  return said && Block(Notice('info', said, ' ', Link(t('rules.seeSenders'), '#/rules')));
+}

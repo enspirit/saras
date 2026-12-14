@@ -37,5 +37,9 @@
     "teal": "Sarcelle",
     "brown": "Brun"
   },
-  "clearValue": "Effacer : {name}"
+  "clearValue": "Effacer : {name}",
+  "addPair": "Ajouter une valeur",
+  "findAttribute": "Trouver un attribut",
+  "backToAttributes": "Retour aux attributs",
+  "removePair": "Retirer {name}"
 }

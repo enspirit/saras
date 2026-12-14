@@ -23,3 +23,6 @@ export interface ValueChipOptions {
 export function ValueChip(label: Child, { color = 'grey', small = false, empty = false, plain = false, title }: ValueChipOptions = {}): HTMLSpanElement {
   return h('span', { class: cx('value-chip', toneClass(color), small && 'value-chip--small', empty && 'value-chip--empty', (plain || empty) && 'value-chip--plain'), title }, label);
 }
+
+/** Values side by side, as a line gives them: they wrap where the place is narrow. */
+export const ValueChips = (chips: Child): HTMLSpanElement => h('span', { class: 'value-chips' }, chips);

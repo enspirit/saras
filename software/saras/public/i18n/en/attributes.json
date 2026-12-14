@@ -37,5 +37,9 @@
     "teal": "Teal",
     "brown": "Brown"
   },
-  "clearValue": "Clear {name}"
+  "clearValue": "Clear {name}",
+  "addPair": "Add a value",
+  "findAttribute": "Find an attribute",
+  "backToAttributes": "Back to the attributes",
+  "removePair": "Remove {name}"
 }

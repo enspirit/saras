@@ -41,14 +41,18 @@ const goingOn = (shown: Shown, toAll = false): string => shown.at({ answered: AT
 const replyTo = (e: EmailSummary, shown: Shown): ThreadMessageAction | undefined =>
   isUs(e) || e.replyMode === 'leaving' || !shown.replies(e.status) ? undefined : { icon: 'reply', label: t('reading.reply'), pressed: e.id === shown.answered?.id, onClick: () => showAt(answering(shown, e.id)) };
 
+/** What the sheet offers of the sender of an email, once it is unfolded; nothing, of most. */
+export type AboutSender = (e: EmailSummary) => Child;
+
 /** The row of an email: a click on a folded one opens it alone, a click on the open one folds it. */
-function rowOf(e: EmailSummary, shown: Shown): ThreadMessageRow {
+function rowOf(e: EmailSummary, shown: Shown, about: AboutSender): ThreadMessageRow {
   const toggled = shown.open.has(e.id) ? [...shown.open].filter((id) => id !== e.id) : [e.id];
   return {
     who: e.fromName || e.fromAddr, snippet: e.snippet, when: fmtDate(e.date),
     sent: isUs(e), way: t(isUs(e) ? 'reading.sent' : 'reading.received'),
     onClick: () => (location.hash = shown.at({ open: toggled })),
     action: replyTo(e, shown),
+    more: shown.open.has(e.id) && about(e),
   };
 }
 
@@ -73,9 +77,9 @@ function unfoldedOf(email: EmailWithItsReply, shown: Shown): ThreadMessageUnfold
 }
 
 /** An email as a row of the sheet, unfolded where the address says so. */
-function emailOf(e: EmailSummary, shown: Shown): HTMLElement {
+function emailOf(e: EmailSummary, shown: Shown, about: AboutSender): HTMLElement {
   const email = shown.open.has(e.id) ? shown.full.get(e.id) : undefined;
-  return ThreadMessage(rowOf(e, shown), email && unfoldedOf(email, shown));
+  return ThreadMessage(rowOf(e, shown, about), email && unfoldedOf(email, shown));
 }
 
 /** The member, as the rows of what they write name them. */
@@ -157,12 +161,13 @@ const foldOf = (count: number, shown: Shown): HTMLElement => ThreadFold(count, t
 
 /**
  * The sheet of the thread, and the row of its last email. `writing` is the row of the reply being written, which goes under the email it answers.
- * `aside` is what its foot offers beside a reply. Behind the number of a long thread, never an email unfolded, answered, or with a draft waiting or a reply leaving; `leaves` is what follows what becomes of that reply.
+ * `aside` is what its foot offers beside a reply, `about` what an email unfolded offers of its sender. Behind the number of a long thread, never
+ * an email unfolded, answered, or with a draft waiting or a reply leaving; `leaves` is what follows what becomes of that reply.
  */
-export function sheetOf(shown: Shown, writing: Child, leaves: Leaves, aside: Child = null): { sheet: Child; last: HTMLElement } {
+export function sheetOf(shown: Shown, writing: Child, leaves: Leaves, aside: Child = null, about: AboutSender = () => null): { sheet: Child; last: HTMLElement } {
   const kept = (e: EmailSummary): boolean => shown.whole || shown.open.has(e.id) || e.id === shown.answered?.id || e.replyMode === 'draft' || e.replyMode === 'leaving';
-  const last = emailOf(lastOf(shown), shown);
-  const row = (e: EmailSummary): HTMLElement => (e.id === lastOf(shown).id ? last : emailOf(e, shown));
+  const last = emailOf(lastOf(shown), shown, about);
+  const row = (e: EmailSummary): HTMLElement => (e.id === lastOf(shown).id ? last : emailOf(e, shown, about));
   const rows = placesOf(shown.emails, kept).map((place) => ('folded' in place ? foldOf(place.folded.length, shown) : [row(place.email), underOf(place.email, shown, writing, leaves)]));
   return { sheet: ThreadMessages(rows, footOf(shown, aside)), last };
 }

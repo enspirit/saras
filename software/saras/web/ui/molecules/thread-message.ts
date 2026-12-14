@@ -39,6 +39,8 @@ export interface ThreadMessageRow {
   action?: ThreadMessageAction;
   /** What stands in the place of its action, when a button does not say it: the switch of the reply being written, to one or to all. */
   control?: Child;
+  /** What else is done with it, in a menu after its action, once it is unfolded: a rule for its sender. */
+  more?: Child;
   /** Its glyph when it is neither received nor sent yet: the pencil of a reply that waits, or is being written. */
   glyph?: IconName;
   /** Where it stands, in a pill before its first words: a draft kept, a proposal of the AI; or the pill of a reply that is leaving, which counts by itself (thread-leaving.ts). */
@@ -103,7 +105,7 @@ export function ThreadMessage(row: ThreadMessageRow, unfolded?: ThreadMessageUnf
   return h('article', { class: cx('thread-message', row.sent && 'thread-message--sent', open && 'thread-message--open') },
     h('div', { class: 'thread-message__head' },
       RowOf(row, unfolded),
-      h('span', { class: 'thread-message__actions' }, row.control ?? (row.action && ActionOf(row.action, open)), row.onClick && FoldOf(open, row.onClick)),
+      h('span', { class: 'thread-message__actions' }, row.control ?? (row.action && ActionOf(row.action, open)), open && row.more, row.onClick && FoldOf(open, row.onClick)),
     ),
     row.line,
     unfolded && h('div', { class: cx('thread-message__body', unfolded.flush && 'thread-message__body--flush') }, unfolded.files && h('div', { class: 'thread-message__files' }, unfolded.files), unfolded.body),
