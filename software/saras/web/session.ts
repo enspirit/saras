@@ -13,7 +13,7 @@ import { readMe } from './api/settings.ts';
 import { speak } from './i18n.ts';
 import type { Brand } from './ui/brand.ts';
 
-export const session: { me: Profile | null; counts: Partial<Record<Box, number>>; boards: Board[]; attributes: Attribute[]; brand: Brand } = {
+export const session: { me: Profile | null; counts: Partial<Record<Box, number>>; changed?: Partial<Record<Box, number>>; boards: Board[]; attributes: Attribute[]; brand: Brand } = {
   me: null,
   counts: {},
   boards: [],

@@ -4,7 +4,7 @@ entry: GET /api/threads
 description: >-
   Tells a member the threads of a box, or of every box, as searched, and of
   those whose turn it is when that is asked (who wrote last, whether a reply
-  waits to be sent): each by
+  waits to be sent), and since a moment, what changed in each: each by
   its title, who began it and when, from its first email, the text of its
   newest, received or sent, who wrote that one, when, and whether it is ours,
   the attributes of the newest it received and whether the AI wrote a
@@ -23,6 +23,13 @@ ReqPost:
       input.lastWord == null || all(output.threads, t ~> t.lastIsOurs == (input.lastWord == 'ours'))
   - (x) when a reply waiting is asked, each thread told has one, as a draft or as the AI wrote it, or has none, as asked: >-
       input.drafting == null || all(output.threads, t ~> (t.replyMode == 'draft' || (t.replyMode == null && t.proposed && !t.lastIsOurs)) == input.drafting)
+  - (x) since a moment, each thread changed says how many of its emails came after it, theirs and ours, which it holds: >-
+      all(output.threads, t ~> t.changes == null || (t.changes.theirs + t.changes.ours > 0 && t.changes.theirs + t.changes.ours <= t.messages))
+  - (x) since a moment, no box counts more threads changed than it holds: >-
+      input.changedSince == null || (output.changed.sort <= output.counts.sort && output.changed.todo <= output.counts.todo
+      && output.changed.sent <= output.counts.sent && output.changed.none <= output.counts.none && output.changed.ignored <= output.counts.ignored)
+  - ( ) a thread changed since a moment when one of its emails, theirs or ours, was written after it; moves between steps, values and drafts are not changes
+  - ( ) the member who sent the newest email of ours is named when it was sent from saras, and nobody otherwise
   - (x) the most recent comes first: mostRecentFirst(output.threads)
   - (x) at most the 200 most recent are told: count(output.threads) <= 200
   - (x) the boxes count every thread, each where it stands: >-
@@ -123,6 +130,23 @@ examples:
     and:
       - every other thread, the one replied in among them: count(output.threads) == 17 && any(output.threads, t ~> t.id == 1016)
 
+  - when: a member asks for every box, since long ago
+    given: test/base, as member
+    input: { box: all, changedSince: '2000-01-01T00:00:00Z' }
+    then: 200
+    and:
+      - every thread changed, each counted in its box: output.changed == output.counts
+      - the thread replied in has the email answered and the reply: >-
+          withId(output.threads, 1016).changes.theirs == 1 && withId(output.threads, 1016).changes.ours == 1
+
+  - when: a member asks for every box, since a moment to come
+    given: test/base, as member
+    input: { box: all, changedSince: '2100-01-01T00:00:00Z' }
+    then: 200
+    and:
+      - nothing changed: >-
+          output.changed == { sort: 0, todo: 0, sent: 0, none: 0, ignored: 0 } && all(output.threads, t ~> t.changes == null)
+
   - when: somebody of another organisation asks for every box
     given: test/base, as outsider
     input: { box: all }
@@ -138,6 +162,12 @@ examples:
       - no thread is told: count(output.threads) == 0
 
 counterexamples:
+  - when: the moment is no moment
+    for: ThreadsAsked
+    given: test/base, as member
+    input: { box: all, changedSince: yesterday }
+    then: 400 request.invalid
+
   - when: who wrote last is neither
     for: ThreadsAsked
     given: test/base, as member

@@ -1,5 +1,6 @@
 // Routes: the boards of a member, and the threads each shows. The operations are in domain/boards;
 // what each is given is checked against the type the specification gives it.
+import type { DateTime } from 'luxon';
 import type { BoardFilter, BoardGiven } from '../../../shared/board.ts';
 import { arrangeBoards } from '../../domain/boards/arrange-boards.ts';
 import { createBoard } from '../../domain/boards/create-board.ts';
@@ -21,7 +22,8 @@ const threads: Handle<Named & { search?: string }> = async ({ world }, req, res,
 
 const tryIt: Handle<{ filter: BoardFilter }> = async ({ world }, req, res, { filter }) => void res.json(await run(world, tryBoardFilter, actorOf(req), filter));
 
-const process: Handle<{ filter: BoardFilter }> = async ({ world }, req, res, { filter }) => void res.json(await run(world, readProcess, actorOf(req), filter));
+const process: Handle<{ filter: BoardFilter; changedSince?: DateTime }> = async ({ world }, req, res, { filter, changedSince }) =>
+  void res.json(await run(world, readProcess, actorOf(req), filter, changedSince?.toJSDate()));
 
 const create: Handle<BoardGiven> = async ({ world }, req, res, board) => void res.status(201).json(await run(world, createBoard, actorOf(req), board));
 

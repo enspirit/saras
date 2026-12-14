@@ -1,6 +1,7 @@
 // The frame of every signed-in screen: the process and the boards the workflow gives for its steps, those the member kept, the configuration pages,
 // who is signed in and the way out. On a phone, the page that leads to everything that is not a box.
 
+import { changedSince } from './since.ts';
 import { signOut } from '../api/access.ts';
 import { arrangeBoards } from '../api/boards.ts';
 import { t } from '../i18n.ts';
@@ -55,7 +56,11 @@ async function arrange(ids: number[]): Promise<void> {
 }
 
 /** A board as an entry of the menu, whichever it is: marked when the address is its own, or that of its form. */
-const entryOf = (board: BoardOnScreen): NavEntry => ({ href: hrefOf(board), label: board.title, icon: board.icon, count: board.count, current: sameOrigin(originAt(route()), board.definition.origin) });
+/** An entry of the menu for a board: while what changed is highlighted, a step says how many of its threads did. */
+const entryOf = (board: BoardOnScreen): NavEntry => ({
+  href: hrefOf(board), label: board.title, icon: board.icon, count: board.count, current: sameOrigin(originAt(route()), board.definition.origin),
+  changed: 'step' in board.definition.origin && board.definition.origin.step !== 'all' && changedSince() ? (session.changed?.[board.definition.origin.step] ?? 0) : undefined,
+});
 
 /** The boards the member kept, which they put in order by dragging them, then the entry that makes a new one. */
 function boardEntries(): Child[] {

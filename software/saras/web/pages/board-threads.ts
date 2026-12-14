@@ -12,12 +12,15 @@ import { session } from '../session.ts';
 import { boardKept, boardOfEveryStep, boardOfStep } from './boards-on-screen.ts';
 import type { BoardOnScreen, Counts } from './boards-on-screen.ts';
 import { filterSaidBy, isFiltered, turnOf } from './process-filter.ts';
+import { changedSince } from './since.ts';
 
 /** A board as it is now, and the most recent threads it shows, as searched. `counts`: how many it shows in each step, where it reads them a step at a time. */
 export interface BoardRead {
   board: BoardOnScreen;
   threads: ThreadSummary[];
   counts?: Counts;
+  /** Since the moment highlighted, how many changed in each step, where it reads them a step at a time. */
+  changed?: Counts;
   /** When the server said it. */
   readAt: number;
 }
@@ -54,9 +57,9 @@ export function boardOnScreen(origin: BoardOrigin, search: string, filter: Board
 
 /** The process, as filtered: a step at a time. What the menu says of each step is what stands in it, unfiltered. */
 async function readProcessOnScreen(filter: BoardFilter): Promise<BoardRead> {
-  const { threads, counts } = await readProcess(filter);
-  if (!isFiltered(filter)) session.counts = counts;
-  return { board: boardOfEveryStep(counts, false, filter), threads, counts, readAt: Date.now() };
+  const { threads, counts, changed } = await readProcess(filter, changedSince());
+  if (!isFiltered(filter)) [session.counts, session.changed] = [counts, changed];
+  return { board: boardOfEveryStep(counts, false, filter), threads, counts, changed, readAt: Date.now() };
 }
 
 /** Reads the board a definition comes from, as searched; the process, unsearched, as filtered; a step, or every step searched, of those whose turn it is. The counts of the steps, told with the threads of one, are remembered for the menu. */
@@ -67,8 +70,8 @@ export async function readBoardOnScreen(origin: BoardOrigin, search = '', filter
   }
   if (origin.step === 'all' && !search) return readProcessOnScreen(filter);
   const turn = turnOf(filter);
-  const { threads, counts } = await readThreads(origin.step, search, turn);
-  session.counts = counts;
+  const { threads, counts, changed } = await readThreads(origin.step, search, turn, changedSince());
+  [session.counts, session.changed] = [counts, changed];
   const board = origin.step === 'all' ? boardOfEveryStep(counts, true, turn) : boardOfStep(stepOf(origin.step), counts[origin.step], turn);
   return { board, threads, readAt: Date.now() };
 }

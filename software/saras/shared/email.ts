@@ -100,12 +100,25 @@ export interface ThreadSummary extends Omit<EmailSummary, 'id' | 'sent' | 'side'
    * its draft, when nobody changed the proposal it started from; with no draft, the proposal put forward for it.
    */
   proposed: boolean;
+  /** What changed in it since the moment asked, when that is asked and something did: see ThreadChanges. */
+  changes?: ThreadChanges;
 }
 
-/** The threads of a box, or of every box, most recent first, with how many threads each box holds. */
+/**
+ * What changed in a thread since a moment: how many of its emails came in that are theirs, how many left that are ours, and the member
+ * who sent the newest of ours from saras, when one did (an email sent from elsewhere names nobody). Moves, values and drafts are not changes.
+ */
+export interface ThreadChanges {
+  theirs: number;
+  ours: number;
+  by: string | null;
+}
+
+/** The threads of a box, or of every box, most recent first, with how many threads each box holds; since a moment, how many of them changed. */
 export interface ThreadsOfBox {
   threads: ThreadSummary[];
   counts: Record<Box, number>;
+  changed?: Record<Box, number>;
 }
 
 /** Who a reply goes to. */

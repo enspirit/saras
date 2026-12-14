@@ -4,7 +4,7 @@ import { cx, h } from '../dom.ts';
 export type IconName =
   | 'archive' | 'arrow-right' | 'ban' | 'bold' | 'book-open' | 'code' | 'download' | 'play' | 'sparkles' | 'tag' | 'check' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'copy' | 'folder' | 'key' | 'shield-check' | 'user-plus' | 'circle-alert' | 'ellipsis' | 'eye' | 'eye-off' | 'file-text' | 'globe' | 'inbox' | 'info' | 'italic' | 'kanban'
   | 'link' | 'list' | 'list-ordered' | 'lock' | 'log-out' | 'mail' | 'mail-check' | 'paperclip' | 'pen-line' | 'pencil' | 'plug' | 'plus'
-  | 'refresh-cw' | 'remove-formatting' | 'reply' | 'reply-all' | 'search' | 'send' | 'settings' | 'spell-check' | 'timer' | 'trash' | 'triangle-alert'
+  | 'history' | 'refresh-cw' | 'remove-formatting' | 'reply' | 'reply-all' | 'search' | 'send' | 'settings' | 'spell-check' | 'timer' | 'trash' | 'triangle-alert'
   | 'underline' | 'undo' | 'users' | 'x';
 
 export type Size = 'small' | 'medium' | 'large';

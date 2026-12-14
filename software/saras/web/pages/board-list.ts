@@ -12,6 +12,7 @@ import { openFrom, readBoardOnScreen } from './board-threads.ts';
 import { conditionsSaid } from './filter-said.ts';
 import { lastWordOnList } from './list-last-word.ts';
 import { turnSaid } from './process-filter.ts';
+import { onlyChanged, sinceControl } from './since.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, hrefOf, readingFrom, viewOf } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
@@ -98,6 +99,9 @@ function idlePane({ threads, board: { about, icon, title } }: ListShown): Child 
   return EmptyState(t('mailbox.select'), { icon, title: t('mailbox.count', { count: threads.length }), about: about ? { title: question, text: about } : undefined });
 }
 
+/** The threads a list shows of those read: only those that changed, when that is what is highlighted. */
+const shownOf = (threads: ThreadSummary[]): ThreadSummary[] => (onlyChanged() ? threads.filter((e) => e.changes) : threads);
+
 /** The last search asked: an answer to an earlier one, come late, is dropped. */
 let asked = 0;
 
@@ -106,7 +110,7 @@ async function reread(shown: ListShown, search: string, mayFail = false): Promis
   const mine = (asked += 1);
   const reading = readBoardOnScreen(shown.board.definition.origin, search, shown.board.definition.filter);
   const read = await (mayFail ? reading.catch(() => null) : reading);
-  return read && mine === asked ? read.threads : null;
+  return read && mine === asked ? shownOf(read.threads) : null;
 }
 
 /** The list as searched now: its address changes without the page being shown again, and its threads are read again. */
@@ -153,7 +157,7 @@ const afterIn = (shown: ListShown, kept: () => void, detail: () => Child): After
 
 /** Shows a board as a list, with the thread the address names open beside it, or the new email written there. Searching and ticking change the list only: a thread open, a reply being written, stay as they are. */
 export async function showBoardList({ board, threads, readAt }: BoardRead, { threadId, search, opened, composing }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
-  const shown: ListShown = { board, view: viewOf(board, search), threads, readAt, selectedId: threadId, cards: new Map(), writing: (await newEmailsOn(board, composing)).map(({ card }) => card) };
+  const shown: ListShown = { board, view: viewOf(board, search), threads: shownOf(threads), readAt, selectedId: threadId, cards: new Map(), writing: (await newEmailsOn(board, composing)).map(({ card }) => card) };
   const here = (): string => hrefOf(board, searchOf(shown));
   const places = slots();
   const again = (): void => redraw(shown, places, mailboxes);
@@ -165,7 +169,7 @@ export async function showBoardList({ board, threads, readAt }: BoardRead, { thr
     place: here, title: board.title, count: places.count.element,
     meta: fetchedSaid(mailboxes),
     action: [fetchButton(mailboxes), boardControls(board)],
-    controls: [lastWordOnList(board, search, threads), searchField(search, (text) => void searched(shown, text, again))],
+    controls: [lastWordOnList(board, search), 'step' in board.definition.origin && sinceControl(true), searchField(search, (text) => void searched(shown, text, again))],
     tools: [conditionsSaid(board, mailboxes), places.scope.element, places.bar.element],
     empty: null, backHref: here(), backLabel: t('mailbox.back'),
     idle: places.idle.element, detail, items: [places.items.element],

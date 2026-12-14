@@ -1,3 +1,4 @@
+import { Badge } from '../atoms/badge.ts';
 import { Button } from '../atoms/button.ts';
 import { Heading } from '../atoms/text.ts';
 import { h } from '../dom.ts';
@@ -15,6 +16,8 @@ export interface KanbanColumnOptions {
   title: string;
   /** How many emails stand in this column. */
   count: number;
+  /** While what changed is highlighted, how many did: a badge in the place of the count, when not zero. */
+  changed?: number;
   /** ThreadCard nodes, raised. */
   cards: Node[];
   /** What the column says when it holds no email. */
@@ -47,9 +50,10 @@ function droppable(column: HTMLElement, drop: KanbanDrop): HTMLElement {
 }
 
 /** One step of handling a mail: its name, how many emails stand there, and their cards. */
-export function KanbanColumn({ title, count, cards, empty, more, drop, action }: KanbanColumnOptions): HTMLElement {
+export function KanbanColumn({ title, count, changed, cards, empty, more, drop, action }: KanbanColumnOptions): HTMLElement {
+  const end = changed === undefined ? h('span', { class: 'kanban-column__count' }, count) : changed > 0 && Badge(String(changed));
   const column = h('section', { class: 'kanban-column', 'aria-label': title },
-    h('div', { class: 'kanban-column__head' }, Heading(3, title), h('span', { class: 'kanban-column__count' }, count), action && h('span', { class: 'kanban-column__action' }, action)),
+    h('div', { class: 'kanban-column__head' }, Heading(3, title), end, action && h('span', { class: 'kanban-column__action' }, action)),
     h('div', { class: 'kanban-column__cards' }, cards.length ? cards : h('p', { class: 'kanban-column__empty' }, empty), more),
   );
   return drop ? droppable(column, drop) : column;
