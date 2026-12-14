@@ -11,15 +11,25 @@
 export const STEP_KEYS = ['sort', 'todo', 'sent', 'none', 'ignored'] as const;
 export type StepKey = (typeof STEP_KEYS)[number];
 
-/** A step of a thread: its key, the name the server gives it, the colour it starts with, whether a reply can be written from it, its icon (a glyph of the interface),
- * and whether it is shown on the path of a thread: a step that leaves the path (archived) is not, and is reached by the menu of the path (decision 0058). */
+/**
+ * What a step is to the workflow, whatever it is called (decision 0074):
+ *   source  where a thread starts, and stands until somebody speaks of it: to sort
+ *   active  somebody's turn: in our camp, in their camp
+ *   done    where a thread ends on the path: solved
+ *   sink    where a thread is put away, off the path: archived, and one day spam or ignored
+ * What a step allows follows from its kind, and from nothing else: whether a reply is written from it (`replies`), whether the
+ * path of a thread draws it (`onPath`), where a thread starts (`FIRST_STEP`), what a rule may give (`givenByRule`).
+ */
+export const STEP_KINDS = ['source', 'active', 'done', 'sink'] as const;
+export type StepKind = (typeof STEP_KINDS)[number];
+
+/** A step of a thread: its key, what it is to the workflow, the name the server gives it, the colour it starts with and its icon (a glyph of the interface). */
 export interface Step {
   key: StepKey;
+  kind: StepKind;
   label: string;
   color: 'purple' | 'green' | 'grey' | 'blue';
-  replyable: boolean;
   icon: string;
-  shown: boolean;
 }
 
 /** A move a member makes from one step to another, as its button says it (a translation key). */
@@ -30,12 +40,21 @@ export interface Move {
 }
 
 export const STEPS: Step[] = [
-  { key: 'sort', label: 'To sort', color: 'blue', replyable: true, icon: 'tag', shown: true },
-  { key: 'todo', label: 'In our camp', color: 'purple', replyable: true, icon: 'inbox', shown: true },
-  { key: 'sent', label: 'In their camp', color: 'green', replyable: true, icon: 'timer', shown: true },
-  { key: 'none', label: 'Solved', color: 'grey', replyable: false, icon: 'mail-check', shown: true },
-  { key: 'ignored', label: 'Archived', color: 'grey', replyable: false, icon: 'archive', shown: false },
+  { key: 'sort', kind: 'source', label: 'To sort', color: 'blue', icon: 'tag' },
+  { key: 'todo', kind: 'active', label: 'In our camp', color: 'purple', icon: 'inbox' },
+  { key: 'sent', kind: 'active', label: 'In their camp', color: 'green', icon: 'timer' },
+  { key: 'none', kind: 'done', label: 'Solved', color: 'grey', icon: 'mail-check' },
+  { key: 'ignored', kind: 'sink', label: 'Archived', color: 'grey', icon: 'archive' },
 ];
+
+/** Whether a reply is written from a step: from where a thread is still open, and not from where it ended or was put away (decision 0068). */
+export const replies = ({ kind }: Step): boolean => kind === 'source' || kind === 'active';
+
+/** Whether the path of a thread draws a step: all but those that put a thread away, which its menu holds (decision 0058). */
+export const onPath = ({ kind }: Step): boolean => kind !== 'sink';
+
+/** The steps that put a thread away, in the order of the workflow. */
+export const SINKS: Step[] = STEPS.filter((step) => step.kind === 'sink');
 
 export const MOVES: Move[] = [
   { from: 'sort', to: 'todo', label: 'workflow.toOurCamp' },
@@ -63,8 +82,8 @@ export const WORKFLOWS: { key: WorkflowKey; label: string }[] = [
 /** Whether a key names a workflow. */
 export const isWorkflow = (key: unknown): key is WorkflowKey => WORKFLOW_KEYS.includes(key as WorkflowKey);
 
-/** The step a thread starts in. */
-export const FIRST_STEP: StepKey = STEP_KEYS[0];
+/** The step a thread starts in: the source of the workflow. */
+export const FIRST_STEP: StepKey = STEPS.find((step) => step.kind === 'source')!.key;
 
 /** Whether a key names a step of the workflow. */
 export const isStep = (key: unknown): key is StepKey => STEP_KEYS.includes(key as StepKey);
@@ -73,7 +92,10 @@ export const isStep = (key: unknown): key is StepKey => STEP_KEYS.includes(key a
 export const stepOf = (key: StepKey): Step => STEPS.find((step) => step.key === key)!;
 
 /** Whether a reply can be written from a step. */
-export const replyableFrom = (key: unknown): boolean => isStep(key) && stepOf(key).replyable;
+export const replyableFrom = (key: unknown): boolean => isStep(key) && replies(stepOf(key));
+
+/** Whether a rule may give a step to a thread that starts: any but the source, where a thread nobody spoke of stands (decision 0071). */
+export const givenByRule = (key: unknown): key is StepKey => isStep(key) && stepOf(key).kind !== 'source';
 
 /** The moves a step offers, in the order of the workflow. */
 export const movesFrom = (key: StepKey): Move[] => MOVES.filter((move) => move.from === key);
@@ -81,11 +103,11 @@ export const movesFrom = (key: StepKey): Move[] => MOVES.filter((move) => move.f
 /** Which way a step lies for a thread: the step it stands in, one before it in the order of the workflow, or one after it. */
 export type Way = 'here' | 'back' | 'forward';
 
-/** A step as the path of a thread says it: which way it lies, whether the path shows it, and what the natural move that leads to it says (a translation key), when there is one. */
+/** A step as the path of a thread says it: which way it lies, whether the path draws it or leaves it to its menu, and what the natural move that leads to it says (a translation key), when there is one. */
 export interface StepOnPath {
   key: StepKey;
   way: Way;
-  shown: boolean;
+  onPath: boolean;
   move?: string;
 }
 
@@ -96,5 +118,5 @@ const wayOf = (place: number, from: number): Way => (place === from ? 'here' : p
 export function pathFrom(key: StepKey): StepOnPath[] {
   const from = STEP_KEYS.indexOf(key);
   const moves = movesFrom(key);
-  return STEPS.map((step, place) => ({ key: step.key, way: wayOf(place, from), shown: step.shown, move: moves.find((move) => move.to === step.key)?.label }));
+  return STEPS.map((step, place) => ({ key: step.key, way: wayOf(place, from), onPath: onPath(step), move: moves.find((move) => move.to === step.key)?.label }));
 }
