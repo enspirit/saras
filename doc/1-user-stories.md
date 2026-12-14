@@ -609,6 +609,7 @@ These are behaviours of the system rather than screens, but they are what the pr
 
 - A change is an email of theirs that came in or one of ours that left; a move between steps, a value set and a draft are not ([decision 0082](decisions/0082-a-board-highlights-what-changed-since-a-moment.md)). I choose the moment beside the filters: the last 15 minutes, hour, 4 hours, today, since yesterday, the last 7 days, or nothing; and whether what did not change is faded or left out.
 - A card that changed says it where it says how many emails it holds: *2 new of 7*, or *sent by Marc*. A column of the kanban and a step of the menu show a badge of how many changed in the place of their count. A card under a day old says how long ago its last email was: *2 h ago*.
+- Coming back after half an hour or more away, the moment is *since I last looked*, until I choose another ([decision 0083](decisions/0083-a-member-is-told-what-changed-since-they-last-looked.md)). A fetch that brought emails in offers to show them: what changed in the last 15 minutes.
 - Opening a conversation, a band above its first email since that moment says *Since 09:12*, and every email under it is open.
 - Above the cards, whose turn it is is a switch: all, they wrote, we wrote, and we are drafting (where a reply waits); in short words on a list.
 

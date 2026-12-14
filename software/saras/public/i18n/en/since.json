@@ -1,4 +1,5 @@
 {
+  "looked": "Since you last looked",
   "label": "Highlight what changed",
   "clear": "Stop highlighting",
   "moments": "Changed since",
@@ -15,5 +16,6 @@
   "newOf": "{count} new of {total}",
   "sent": "sent",
   "sentBy": "sent by {name}",
-  "line": "Since {when}"
+  "line": "Since {when}",
+  "show": "Show"
 }

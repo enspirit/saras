@@ -14,6 +14,7 @@ import { showBoardList } from './board-list.ts';
 import { boardOnScreen, boardShown, readBoardOnScreen } from './board-threads.ts';
 import { filterAt } from './process-filter.ts';
 import { threadComing } from './thread-shown.ts';
+import { lookingIn } from './since.ts';
 
 /**
  * Shows the board a definition comes from, as its address opens it. The boards of the menu are read again with one a member kept: its name, its count.
@@ -23,6 +24,7 @@ import { threadComing } from './thread-shown.ts';
  */
 export const boardPage = guard(async (origin: BoardOrigin, open: Open) => {
   const { query } = route();
+  await lookingIn();
   if (open.threadId) threadComing(open.threadId, undefined, open.opened, query);
   const handed = boardOnScreen(origin, open.search, filterAt(query), open.threadId);
   const [read, prompts, mailboxes] = await Promise.all([handed ?? readBoardOnScreen(origin, open.search, filterAt(query)), readPrompts(), readMailboxes(), refreshAttributes(), !handed && 'board' in origin && refreshBoards()]);

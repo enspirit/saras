@@ -42,6 +42,9 @@ Refusal = { error: String, code: String, params: . }
 # The answer of an operation that tells nothing back.
 Done = { ok: Bool }
 
+# When a member looked in before, in the organisation their browser acts in: none the first time.
+LookedIn = { before: String|Null }
+
 # Members, invitations, leaving.
 
 # What a member is in their organisation: an administrator, or not.

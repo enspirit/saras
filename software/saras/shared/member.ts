@@ -81,3 +81,8 @@ export interface WhatVisitorsAreTold {
   firstAccount: boolean;
   retentionDays: number;
 }
+
+/** When a member looked in before, in the organisation their browser acts in: none the first time. */
+export interface LookedIn {
+  before: string | null;
+}

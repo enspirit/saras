@@ -1,7 +1,7 @@
 // The frame of every signed-in screen: the process and the boards the workflow gives for its steps, those the member kept, the configuration pages,
 // who is signed in and the way out. On a phone, the page that leads to everything that is not a box.
 
-import { changedSince } from './since.ts';
+import { changedSince, forgetLooked } from './since.ts';
 import { signOut } from '../api/access.ts';
 import { arrangeBoards } from '../api/boards.ts';
 import { t } from '../i18n.ts';
@@ -72,6 +72,7 @@ function boardEntries(): Child[] {
 const pagesOfUser = () => CONFIGURATION.filter((p) => (!p.admin || isAdmin()) && (!p.operator || isOperator()));
 const signOutButton = (options: ButtonOptions): HTMLButtonElement => ActionButton(t('nav.signOut'), '…', async () => {
   await run(signOut);
+  forgetLooked();
   location.hash = '';
   await start();
 }, options);
