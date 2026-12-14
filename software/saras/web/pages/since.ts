@@ -11,7 +11,7 @@ import { showPage } from '../navigation.ts';
 import { run } from '../operation.ts';
 import { SinceControl } from '../ui/molecules/since-control.ts';
 import { session } from '../session.ts';
-import { MINUTE, MOMENTS, momentAt as momentFrom } from './moments.ts';
+import { MINUTE, MOMENTS, covering, momentAt as momentFrom } from './moments.ts';
 import type { Moment } from './moments.ts';
 
 const SHOWS = ['fade', 'only'] as const;
@@ -84,8 +84,8 @@ export const changedSince = (): Date | undefined => ((m) => (m === 'none' ? unde
 /** Whether only what changed is shown, what did not being left out rather than faded. */
 export const onlyChanged = (): boolean => changedSince() !== undefined && chosen().show === 'only';
 
-/** What changed in the last 15 minutes, highlighted: what a fetch brought in. */
-export const showLastMinutes = (): void => choose({ moment: '15m' });
+/** What a fetch brought in, highlighted: since the shortest moment that goes back to the oldest of it, the last 15 minutes when that is not told. */
+export const showBrought = (oldest?: string | null): void => choose({ moment: oldest ? covering(new Date(oldest), new Date()) : '15m' });
 
 /** How long a member is away before they are taken as coming back, and how often their browser says they are looking, in milliseconds. */
 const [AWAY, SAYS_EVERY] = [30 * MINUTE, 5 * MINUTE];

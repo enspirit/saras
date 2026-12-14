@@ -88,3 +88,23 @@ test('the process searched tells only the threads holding every word, and the me
   assert.deepEqual(searched.steps.counts, unfiltered.steps.counts);
   assert.deepEqual(unfiltered.steps.counts, unfiltered.counts, 'unfiltered, the process counts what the menu says');
 });
+
+/** An email that starts a thread of its own, its Date header written by the sender's clock. */
+const written = (id: string, date: Date, subject: string): string =>
+  [`From: paul@autre.example`, 'To: me@corp.example', `Subject: ${subject}`, `Message-ID: <${id}>`, `Date: ${date.toUTCString()}`, 'Content-Type: text/plain; charset=utf-8', '', 'Bonjour.'].join('\r\n');
+
+test('an email is dated when it came into the mailbox, whatever the clock of its sender said; a fetch tells when the oldest it brought came in', async () => {
+  const moment = new Date(Date.now() - 1000);
+  const [late, ahead] = [new Date(Date.now() - 3 * 3_600_000), new Date(Date.now() + 86_400_000)];
+  stack.placed('INBOX', [], new Date(), written('late@autre.example', late, 'Delivered late'));
+  stack.placed('INBOX', [], new Date(), written('ahead@autre.example', ahead, 'Written ahead of the clock'));
+  const told = (await alice('POST', `/mailboxes/${mailboxId}/fetch`)).body;
+  assert.equal(told.fetched, 2);
+  assert.ok(Date.parse(told.oldest) >= moment.getTime() - 1000, 'what it brought came in a moment ago');
+  const changed = (await threads(since(moment))).filter((t) => t.changes).map((t) => t.subject).sort();
+  assert.deepEqual(changed, ['Delivered late', 'Written ahead of the clock'], 'both came in since the moment');
+  const later = new Date(Date.now() + 2000);
+  await new Promise((resolve) => setTimeout(resolve, 2100));
+  assert.deepEqual((await threads(since(later))).filter((t) => t.changes), [], 'and neither counts once that moment is past');
+  assert.equal((await alice('POST', `/mailboxes/${mailboxId}/fetch`)).body.oldest, null, 'a fetch that brings nothing tells no time');
+});

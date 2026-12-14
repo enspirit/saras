@@ -56,6 +56,8 @@ export interface FetchResult {
   /** How many more emails the folder holds that later fetches will bring: a fetch takes a limited number, the most recent first. */
   toCome: number;
   error: Problem | null;
+  /** When the oldest email it brought came in, as a member fetching is told: none when it brought none. */
+  oldest?: string | null;
 }
 
 /** How far back a mailbox can be fetched, in days. Never further than what the server keeps. */

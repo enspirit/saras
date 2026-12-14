@@ -88,8 +88,9 @@ FolderToWatch = { id: Int, folder :? String, days :? Int, unreadOnly :? Bool }
 # The folder a mailbox now watches.
 FolderWatched = { ok: Bool, folder: String, folderName: String }
 
-# What a fetch brought in, how many it left for later ones, and what went wrong.
-FetchResult = { fetched: Int, toCome: Int, error: MailboxProblem|Null }
+# What a fetch brought in, how many it left for later ones, and what went wrong; to a member who
+# fetched, when the oldest email it brought came in, none when it brought none.
+FetchResult = { fetched: Int, toCome: Int, error: MailboxProblem|Null, oldest :? Datetime|Null }
 
 # What a member asks to sign in at a mail host with: the host, whether the mailbox is to be
 # shared (`1`), and the mailbox to renew the access of, when it is for that.

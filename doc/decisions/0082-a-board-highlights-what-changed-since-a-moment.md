@@ -8,7 +8,7 @@ A member coming back to saras asked what moved while they were away: which conve
 
 **A board highlights what changed since a moment the member chooses; nothing else is kept.**
 
-- **A change is an email written after the moment**, theirs that came in or ours that left. A move between steps, a value set and a draft are not changes: what a thread is now says them.
+- **A change is an email that came into its mailbox after the moment** ([0085](0085-an-email-is-dated-when-it-came-into-its-mailbox.md)), theirs that came in or ours that left. A move between steps, a value set and a draft are not changes: what a thread is now says them.
 - **The moment is chosen in a control of the board** (`SinceControl`): the last 15 minutes, hour, 4 hours, today, since yesterday, the last 7 days; or nothing. Then whether what did not change is faded or left out. The choice is the browser's, as the language is.
 - **ListThreads and ReadProcess take `changedSince`**: each thread changed says how many of its emails written after it are theirs, how many ours, and the member who sent the newest of ours from saras; and the answer counts how many threads changed in each step.
 - **A card says it in the place of its count**: *● 2 new of 7*, *○ sent by Marc*; a column of the kanban and a step of the menu show a badge of how many changed in the place of their count.

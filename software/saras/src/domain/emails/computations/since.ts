@@ -1,10 +1,15 @@
 // Pure: what changed in a thread since a moment, as conditions on the emails table: an email of it,
-// theirs or ours, written after that moment. Moves between steps, values and drafts are not changes.
+// theirs or ours, that came into its mailbox after that moment (its date), and that saras did not
+// keep before it: a date ahead of the clock counts no longer than that. Moves between steps, values
+// and drafts are not changes (decisions 0082, 0085).
 import { STEP_KEYS } from '../../../../shared/workflow.ts';
 import type { Conditions } from './conditions.ts';
 
-/** That the thread of email `e` holds an email written after the moment given as parameter `n`. */
-export const changedSince = (n: number): string => `EXISTS (SELECT 1 FROM emails z WHERE z.thread_ref = e.thread_ref AND z.date > $${n})`;
+/** That email `z` came in after the moment given as parameter `n`: dated after it, and kept by saras after it. */
+export const cameInSince = (z: string, n: number): string => `LEAST(${z}.date, ${z}.created_at) > $${n}`;
+
+/** That the thread of email `e` holds an email that came in after the moment given as parameter `n`. */
+export const changedSince = (n: number): string => `EXISTS (SELECT 1 FROM emails z WHERE z.thread_ref = e.thread_ref AND ${cameInSince('z', n)})`;
 
 /** The conditions, one set per step, of the threads that stand in it and changed since a moment: their parameters numbered one set after the other, from `first`. */
 export const changedInEachStep = (since: Date, first = 3): Conditions[] =>

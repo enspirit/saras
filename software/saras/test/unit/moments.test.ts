@@ -3,7 +3,7 @@
 //   node --test test/unit/moments.test.ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { momentAt } from '../../web/pages/moments.ts';
+import { covering, momentAt } from '../../web/pages/moments.ts';
 import type { Moment } from '../../web/pages/moments.ts';
 
 /** Local times, as the member's clock says them. */
@@ -33,3 +33,17 @@ test('yesterday is the midnight before, the day after the clock changed (a day o
   const day = at(2026, 3, 30, 12);
   assert.deepEqual(momentAt('yesterday', day), at(2026, 3, 29));
 });
+
+const COVERING: [string, Date, Moment][] = [
+  ['brought a moment ago: the last 15 minutes', at(2026, 12, 14, 15, 0), '15m'],
+  ['brought 40 minutes ago: the last hour', at(2026, 12, 14, 14, 27), '1h'],
+  ['brought 3 hours ago: the last 4 hours', at(2026, 12, 14, 12, 7), '4h'],
+  ['brought this morning: today', at(2026, 12, 14, 8, 0), 'today'],
+  ['brought yesterday evening: since yesterday', at(2026, 12, 13, 22, 0), 'yesterday'],
+  ['brought three days ago: the last 7 days', at(2026, 12, 11, 9, 0), '7d'],
+  ['brought a month ago: the last 7 days, the furthest back', at(2026, 11, 14, 9, 0), '7d'],
+];
+
+for (const [name, oldest, moment] of COVERING) {
+  test(`what a fetch brought is shown since the shortest moment covering it: ${name}`, () => assert.equal(covering(oldest, NOW), moment));
+}

@@ -32,7 +32,11 @@ function correspondents(parsed: ParsedMail) {
   return { fromName: from.name, fromAddr: from.address, replyTo: addresses(parsed.replyTo)[0]?.address || '', to: addresses(parsed.to), cc: addresses(parsed.cc), bcc: addresses(parsed.bcc) };
 }
 
-export const parsedToEmail = (parsed: ParsedMail, providerId: string): IncomingEmail => ({
+/** When a message came into the mailbox, as its server says (INTERNALDATE): Gmail and Microsoft say the same of theirs. Its Date header, which the sender's clock wrote, only when the server says nothing of it. */
+const arrivedAt = (internal: Date | string | undefined, parsed: ParsedMail): Date =>
+  ((at) => (Number.isNaN(at.getTime()) ? parsed.date || new Date() : at))(new Date(internal ?? Number.NaN));
+
+export const parsedToEmail = (parsed: ParsedMail, providerId: string, internalDate?: Date | string): IncomingEmail => ({
   providerId,
   messageId: parsed.messageId || null,
   threadId: null,
@@ -40,7 +44,7 @@ export const parsedToEmail = (parsed: ParsedMail, providerId: string): IncomingE
   inReplyTo: String(parsed.inReplyTo || ''),
   ...correspondents(parsed),
   subject: parsed.subject || '',
-  date: (parsed.date || new Date()).toISOString(),
+  date: arrivedAt(internalDate, parsed).toISOString(),
   bodyText: (parsed.text || htmlToText(parsed.html)).trim(),
   bodyHtml: parsed.html || '',
   attachments: attachmentsOf(parsed),
