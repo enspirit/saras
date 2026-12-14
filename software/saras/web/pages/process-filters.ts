@@ -118,8 +118,8 @@ const everything = (all: Mailbox[], filter: BoardFilter, change: Change): Thing[
   ...attributes(false, filter, change),
 ];
 
-/** The words of the switch: shorter than those of a card, which stand alone; these stand side by side under the name of what they filter. A reply being written is said as its card says it. */
-const SWITCH: Record<Turn, string> = { '': 'boards.filterEitherWord', theirs: 'boards.filterTheirs', ours: 'boards.filterOurs', drafting: 'mailbox.thread.drafting' };
+/** The words of the switch: shorter than those of a card, which stand alone; these stand side by side under the name of what they filter. *
+const SWITCH: Record<Turn, string> = { '': 'boards.filterEitherWord', theirs: 'boards.filterTheirs', ours: 'boards.filterOurs', drafting: 'boards.filterDrafting' };
 
 /** Whose turn it is as a switch, where there is room for it: everyone, them, us, and a reply being written. It is the first of the filters, and the only one there before it is set. */
 const lastWordSwitch = (filter: BoardFilter, change: Change): HTMLElement =>
