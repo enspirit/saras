@@ -1,6 +1,7 @@
 // What a board highlights: what changed since a moment, chosen in a menu whose moments say their time on
 // the right, then whether what did not change is faded or left out. Once a moment is chosen, the button
-// says it and its cross takes it away; before, it is its glyph alone.
+// says it and the foot of the menu takes it away, as its cross does beside it where the line has room
+// (not on a list's, too narrow for it, where the button says the time alone); before, it is its glyph alone.
 import { Button, ClearButton } from '../atoms/button.ts';
 import { Icon } from '../atoms/icon.ts';
 import type { Child } from '../dom.ts';
@@ -32,11 +33,15 @@ export interface SinceControlOptions {
 const rowsOf = ({ title, choices }: SinceControlOptions['moments'], close: () => void): Child =>
   [MenuGroup(title), choices.map((choice): HTMLElement => MenuItem({ ...choice, markFirst: true, onPick: () => (close(), choice.onPick()) } satisfies MenuChoice))];
 
+const clearRow = ({ clearLabel, onClear }: SinceControlOptions, close: () => void): HTMLElement =>
+  MenuItem({ label: clearLabel, icon: 'x', onPick: () => (close(), onClear()) });
+
 export function SinceControl(options: SinceControlOptions): HTMLElement {
   const { label, said, small = false } = options;
   const size = small ? 'small' : 'medium';
-  const button = Button(said ?? label, { variant: 'ghost', size, icon: 'history', iconOnly: !said, title: label, flush: Boolean(said), trailing: said ? Icon('chevron-down', { size: 'small' }) : undefined });
-  const menu = (close: () => void): HTMLElement => Menu([rowsOf(options.moments, close), rowsOf(options.shows, close)], { label });
-  if (!said) return opening(MenuAnchor(button), button, menu);
+  const joined = Boolean(said) && !small;
+  const button = Button(said ?? label, { variant: 'ghost', size, icon: said && small ? undefined : 'history', iconOnly: !said, title: label, flush: joined, trailing: joined ? Icon('chevron-down', { size: 'small' }) : undefined });
+  const menu = (close: () => void): HTMLElement => Menu([rowsOf(options.moments, close), rowsOf(options.shows, close)], { label, foot: said && clearRow(options, close) });
+  if (!joined) return opening(MenuAnchor(button), button, menu);
   return opening(Joined([button, ClearButton(options.clearLabel, options.onClear, { flush: true })], { small }), button, menu);
 }
