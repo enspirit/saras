@@ -26,6 +26,7 @@ import { wayOfWorkingPage } from './pages/getting-started/way-of-working.ts';
 import { mailboxesPage } from './pages/mailboxes.ts';
 import { membersPage } from './pages/members.ts';
 import { promptsPage } from './pages/prompts.ts';
+import { sendersPage } from './pages/senders.ts';
 import { screenIsBlank, showScreen } from './pages/screen.ts';
 import { settingsPage } from './pages/settings.ts';
 import { morePage } from './pages/shell.ts';
@@ -100,6 +101,7 @@ function showPageNow(): void {
   else if (r.page === 'attributes' && isAdmin()) showAttributes(r.part);
   // Where a new email was written before it was written on a board (decision 0075): an address kept still leads to it.
   else if (r.page === 'new-email') location.hash = composingAt(r, originAt({ page: home(), id: null })!, r.query.get('step') ?? '');
+  else if (r.page === 'rules') void sendersPage();
   else if (r.page === 'more') morePage();
   else if (r.page === 'welcome') showGettingStarted(r.part);
   else location.hash = `#/${home()}`;

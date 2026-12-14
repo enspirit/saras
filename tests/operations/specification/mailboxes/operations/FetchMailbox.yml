@@ -33,9 +33,9 @@ ReqPre:
   - (+) a mailbox of this number is kept: db.mailbox(input.id) != null
 ReqPost:
   - (+) no other email is kept, for anybody: count(db.emails) == count(old.db.emails) + output.fetched
-  - (x) an email that arrived stands where its thread stood, to sort when it starts one: >-
+  - (x) an email that arrived stands where its thread stood; when it starts one, to sort, or where a line of the senders puts it, as FetchMailboxNow says: >-
       all(seenBy.admin.emailsTold, e ~> old.seenBy.admin.seesEmail(e.id) || e.status == 'sort'
-        || any(old.seenBy.admin.emailsTold, k ~> k.status == e.status))
+        || any(old.seenBy.admin.emailsTold, k ~> k.status == e.status) || contains(old.seenBy.admin.stepsGiven, e.status))
   - (x) an email already kept is left as it is: all(old.seenBy.admin.emails, was ~> seenBy.admin.email(was.id) == was)
   - (x) no thread moves: all(old.seenBy.admin.emails, was ~> seenBy.admin.email(was.id).status == was.status)
   - ( ) a reply the mailbox sent is kept once, in the thread it answers, and one that answers no email kept is not kept

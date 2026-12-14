@@ -25,9 +25,9 @@ async function changeThreads(db: Sql, actor: Actor, conditions: Conditions, { se
   return done?.changed ?? 0;
 }
 
-/** Where a member puts the threads of the emails of a selection. */
+/** Where a member puts the threads of the emails of a selection: no rule put them there. */
 export const sortSelectionByMember = (db: Sql, actor: Actor, conditions: Conditions, status: string): Promise<number> =>
-  changeThreads(db, actor, conditions, { set: (n) => `status = $${n}`, param: status });
+  changeThreads(db, actor, conditions, { set: (n) => `status = $${n}, status_rule = NULL`, param: status });
 
 /** The value a member gives the threads of the emails of a selection for an attribute, kept with their others; or taken away, when null. */
 export const giveValueToSelection = (db: Sql, actor: Actor, conditions: Conditions, key: string, value: string | null): Promise<number> =>

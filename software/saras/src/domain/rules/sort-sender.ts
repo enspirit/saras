@@ -1,0 +1,26 @@
+// SortSender — a member says what the threads a sender starts are given from now on: a line of the senders is added, or the one of
+// this pattern and mailbox says something else, or it replaces another line the member manages; then the rule is applied now, as
+// the member asked (decision 0077). One transaction: the line is never written without its effect, nor two lines left for one.
+import type { SenderGiven, SenderSorted } from '../../../shared/rule.ts';
+import { operation } from '../operation.ts';
+import { accepted } from '../refusal.ts';
+import { mailboxFor } from '../mailboxes/state/mailboxes.ts';
+import type { Actor } from '../world.ts';
+import { managesLine, mayBePattern, mayGive, mayManageLine } from './computations/senders.ts';
+import { applyNow } from './state/rules.ts';
+import { forgetLine, givenAt, keepLine, lineFor } from './state/senders.ts';
+
+export const sortSender = operation({
+  name: 'SortSender',
+  call: async ({ db }, actor: Actor, given: SenderGiven): Promise<SenderSorted> => {
+    const [pattern, gives] = [accepted(mayBePattern(given.pattern)), accepted(mayGive(given.gives))];
+    const mailbox = given.mailbox === undefined ? null : (await mailboxFor(db, actor, given.mailbox)).id;
+    accepted(mayManageLine(actor, { mailbox }));
+    const replaced = given.replacing === undefined ? null : await lineFor(db, actor, given.replacing);
+    if (replaced) accepted(mayManageLine(actor, replaced));
+    const was = await givenAt(db, actor, pattern, mailbox);
+    const line = await keepLine(db, actor, { pattern, mailbox, gives });
+    if (replaced && replaced.id !== line.id) await forgetLine(db, replaced.id);
+    return { line: { ...line, canManage: managesLine(actor, line) }, was, ...(await applyNow(db, actor, 'senders')) };
+  },
+});

@@ -96,19 +96,19 @@ export interface GroupedMenuOptions {
   size?: ButtonOptions['size'];
   /** A glyph that is the whole button: its label is then its tooltip and its name, and it has no chevron. */
   icon?: IconName;
+  /** The edge of its button the menu is flush with: the start, unless the button ends a line. */
+  align?: PopoverAlign;
 }
 
 /** A button that opens a menu of choices in groups, e.g. the values of each attribute. A choice made closes it. */
-export function GroupedMenu(label: string, groups: { title: string; choices: MenuChoice[] }[], { variant = 'default', size = 'small', icon }: GroupedMenuOptions = {}): HTMLSpanElement {
+export function GroupedMenu(label: string, groups: { title: string; choices: MenuChoice[] }[], { variant = 'default', size = 'small', icon, align = 'start' }: GroupedMenuOptions = {}): HTMLSpanElement {
   const button = Button(label, { variant, size, icon, iconOnly: icon !== undefined, trailing: !icon && Icon('chevron-down', { size: 'small' }) });
   const closing = (choice: MenuChoice, close: () => void): MenuChoice => ({ ...choice, onPick: () => (close(), choice.onPick()) });
-  return opening(MenuAnchor(button), button, (close) => Menu(groups.map((group) => [MenuGroup(group.title), group.choices.map((choice) => MenuItem(closing(choice, close)))])));
+  return opening(MenuAnchor(button), button, (close) => Menu(groups.map((group) => [MenuGroup(group.title), group.choices.map((choice) => MenuItem(closing(choice, close)))])), align);
 }
 
-export interface ActionsMenuOptions extends GroupedMenuOptions {
-  /** The edge of its button the menu is flush with: the end, as the button is most often the last thing of a head; the start for one that begins a line. */
-  align?: PopoverAlign;
-}
+/** The same options: the menu is flush with the end of its button unless said, as the button is most often the last thing of a head. */
+export type ActionsMenuOptions = GroupedMenuOptions;
 
 /**
  * The menu of what is done to the thing it sits on: a column of a kanban, a card, a line. A glyph, three dots unless another is said, whose
