@@ -76,7 +76,7 @@ ThreadsOfBoard = { board: Board, threads: [ThreadSummary] }
 FilterGiven = { filter: BoardFilter }
 
 # The process asked for, as filtered, and since a moment, what changed in it.
-ProcessAsked = { filter: BoardFilter, changedSince :? Datetime }
+ProcessAsked = { filter: BoardFilter, changedSince :? Datetime, search :? String }
 
 # What a filter being written would show.
 FilterTried = { count: Int, threads: [ThreadSummary] }

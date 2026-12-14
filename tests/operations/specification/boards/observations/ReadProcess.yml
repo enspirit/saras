@@ -6,7 +6,8 @@ description: >-
   how many threads stand in it that hold an email received the filter keeps, and
   the most recent of them. It is what the kanban of the process shows, a column
   per step; with no condition, every thread they may see. Since a moment, it
-  tells what changed in each thread, and how many of each step did. Nothing is kept.
+  tells what changed in each thread, and how many of each step did. Searched, it
+  tells only the threads holding such an email that holds every word. Nothing is kept.
 input: ProcessAsked
 output: ThreadsOfBox
 
@@ -36,6 +37,7 @@ ReqPost:
   - ( ) a reply waits in a thread when the latest reply to the email a reply answers is a draft, or when it has none, somebody else wrote last, and the latest proposal put forward for that email was written with a prompt
   - ( ) who wrote last in a thread is who wrote its newest email, ours when the mailbox sent it or when it is written from the address of a mailbox of the organisation
   - ( ) only the threads of mailboxes the member may use are counted
+  - ( ) when something is searched, only the threads with such an email that holds every word in its sender, its subject or its text
 
 examples:
   - when: the filter has no condition
@@ -108,6 +110,14 @@ examples:
   - when: a mailbox is asked for that is nobody's
     given: test/base, as admin
     input: { filter: { mailbox: [9999] } }
+    then: 200
+    and:
+      - no thread, in any step: >-
+          output.threads == [] && output.counts == { sort: 0, todo: 0, sent: 0, none: 0, ignored: 0 }
+
+  - when: a word is searched that no email holds
+    given: test/base, as admin
+    input: { filter: {}, search: zzyzx-nowhere }
     then: 200
     and:
       - no thread, in any step: >-

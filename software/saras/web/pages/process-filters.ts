@@ -4,6 +4,7 @@
 // which will do. Each choice is kept in the address, and the kanban is read again as filtered. What is filtered is a
 // click from a board.
 
+import { STATUS } from '../../shared/attribute.ts';
 import type { Attribute, AttributeValue } from '../../shared/attribute.ts';
 import type { BoardFilter } from '../../shared/board.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
@@ -16,7 +17,7 @@ import { attributeName, valueLabel } from './attribute-names.ts';
 import { chipOf } from './attribute-values.ts';
 import { boardHref } from './board-addresses.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
-import { filterQuery, isFiltered, turnOf, turnSaid, withTurn } from './process-filter.ts';
+import { filterQuery, filterSaidBy, isFiltered, turnOf, turnSaid, withTurn } from './process-filter.ts';
 import type { Turn } from './process-filter.ts';
 import { TURNS } from './list-last-word.ts';
 import { sinceControl } from './since.ts';
@@ -93,12 +94,12 @@ interface Thing {
 
 const thing = <V>(one: Filtered<V>, change: Change): Thing => ({ set: one.chosen.length > 0, section: sectionOf(one, change) });
 
-const attributes = (system: boolean, filter: BoardFilter, change: Change): Thing[] =>
-  session.attributes.filter((a) => a.system === system && a.values.length).map((a) => thing(valuesOf(a, filter), change));
+const attributes = (system: boolean, filter: BoardFilter, change: Change, step = false): Thing[] =>
+  session.attributes.filter((a) => a.system === system && a.values.length && !(step && a.key === STATUS)).map((a) => thing(valuesOf(a, filter), change));
 
-/** Everything the process can be filtered on: where a thread stands, the mailboxes when there are several, the attributes of the organisation that have values, who wrote last. */
-const everything = (all: Mailbox[], filter: BoardFilter, change: Change): Thing[] => [
-  ...attributes(true, filter, change),
+/** Everything the process can be filtered on: where a thread stands, but on the list of a step, which says it; the mailboxes when there are several, the attributes of the organisation that have values. */
+const everything = (all: Mailbox[], filter: BoardFilter, change: Change, step: boolean): Thing[] => [
+  ...attributes(true, filter, change, step),
   ...(all.length > 1 ? [thing(mailboxes(all, filter), change)] : []),
   ...attributes(false, filter, change),
 ];
@@ -137,26 +138,44 @@ function keptFoot(board: BoardOnScreen, filter: BoardFilter, edited: boolean): C
   ].filter(Boolean);
 }
 
-/** What the cross of the button does: on the process, every filter goes but whose turn it is where the switch says it; on a board kept, filtered otherwise, its own filter comes back. */
-function clearing(board: BoardOnScreen, wide: boolean, edited: boolean, show: (next: BoardFilter) => void): (() => void) | undefined {
+/** What the cross of the button does: every filter goes but whose turn it is where a switch says it; on a board kept, filtered otherwise, its own filter comes back. */
+function clearing(board: BoardOnScreen, turnApart: boolean, edited: boolean, show: (next: BoardFilter) => void, search: string): (() => void) | undefined {
   const { origin, filter } = board.definition;
-  if (!board.kept) return () => show(wide ? turnOf(filter) : {});
-  return edited ? () => void (location.hash = boardHref(origin)) : undefined;
+  if (!board.kept) return () => show(turnApart ? turnOf(filter) : {});
+  return edited ? () => void (location.hash = boardHref(origin, search)) : undefined;
 }
 
-/** The filters of a board, beside its title: whose turn it is as a switch where there is room, since when, then the button of the filters, which says how many things are filtered on. */
-export function processFilters(board: BoardOnScreen, all: Mailbox[]): HTMLElement {
+/** Where the button is: beside the title of a kanban, or small beside the search of a list, whose switch says whose turn it is and whose address the step, and which is searched. */
+export interface FiltersWhere {
+  list?: boolean;
+  search?: string;
+}
+
+/** How a board is shown filtered otherwise: the address alone is changed, the page of the new one is then shown, and the menu opens again as it was left. */
+const showing = ({ definition, kept: own }: BoardOnScreen, search: string) => (next: BoardFilter): void =>
+  void (location.hash = boardHref(definition.origin, search, undefined, null, filterSaidBy({ ...definition, filter: tidied(next) }, own?.filter)));
+
+/** The button of the filters, which says how many things are filtered on: every choice is kept in the address, the board shown again as filtered, as searched. */
+export function filterButton(board: BoardOnScreen, all: Mailbox[], { list = false, search = '' }: FiltersWhere = {}): HTMLElement {
   const { origin, filter } = board.definition;
-  // The address alone is changed: the page of the new one is then shown, and the menu opens again as it was left.
-  const show = (next: BoardFilter): void => void (location.hash = boardHref(origin, '', undefined, null, filterQuery(tidied(next))));
+  const show = showing(board, search);
   const change: Change = (to) => show(to(filter));
-  const wide = matchMedia('(min-width: 1100px)').matches;
-  const things = [...everything(all, filter, change), ...(wide ? [] : [thing(lastWords(filter), change)])];
+  const turnApart = list || wide();
+  const step = 'step' in origin && origin.step !== 'all';
+  const things = [...everything(all, filter, change, step), ...(turnApart ? [] : [thing(lastWords(filter), change)])];
   const edited = board.kept !== undefined && JSON.stringify(board.kept.filter) !== JSON.stringify(filter);
   const foot = board.kept ? keptFoot(board, filter, edited) : [keeping(filter)].filter(Boolean);
-  const filters = FilterButton({
-    label: t('boards.filter'), count: things.filter((one) => one.set).length + othersIn(filter), clearLabel: t(board.kept ? 'boards.filterBack' : 'boards.filterClearAll'),
-    onClear: clearing(board, wide, edited, show), searchLabel: t('boards.filterSearch'), sections: things.map((one) => one.section), kept, foot: foot.length ? foot : undefined,
+  return FilterButton({
+    label: t('boards.filter'), count: things.filter((one) => one.set).length + othersIn(filter), clearLabel: t(board.kept ? 'boards.filterBack' : 'boards.filterClearAll'), small: list,
+    onClear: clearing(board, turnApart, edited, show, search), searchLabel: t('boards.filterSearch'), sections: things.map((one) => one.section), kept, foot: foot.length ? foot : undefined,
   });
-  return FilterBar({ label: t('boards.filters'), first: [wide && lastWordSwitch(filter, change), sinceControl()], filters });
+}
+
+/** Whether there is room for the switch of whose turn it is beside the title of a kanban. */
+const wide = (): boolean => matchMedia('(min-width: 1100px)').matches;
+
+/** The filters of a kanban, beside its title: whose turn it is as a switch where there is room, since when, then the button of the filters. */
+export function processFilters(board: BoardOnScreen, all: Mailbox[]): HTMLElement {
+  const change: Change = (to) => showing(board, '')(to(board.definition.filter));
+  return FilterBar({ label: t('boards.filters'), first: [wide() && lastWordSwitch(board.definition.filter, change), sinceControl()], filters: filterButton(board, all) });
 }

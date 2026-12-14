@@ -7,9 +7,11 @@ import type { Mailbox } from '../../shared/mailbox.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import { t } from '../i18n.ts';
 import type { Open } from './board-addresses.ts';
-import { boardControls, emptyList, fetchButton, fetchedSaid, searchField, searchScope } from './board-parts.ts';
+import { boardControls, emptyList, fetchButton, searchField, searchScope } from './board-parts.ts';
+import { filterButton } from './process-filters.ts';
 import { openFrom, readBoardOnScreen } from './board-threads.ts';
 import { lastWordOnList } from './list-last-word.ts';
+import { isFiltered, withoutStep } from './process-filter.ts';
 import { onlyChanged, sinceControl } from './since.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, hrefOf, readingFrom, viewOf } from './boards-on-screen.ts';
@@ -62,6 +64,16 @@ const entryOf = (e: ThreadSummary, shown: ListShown, mailboxes: Mailbox[]): Thre
   marks: searchOf(shown).split(/\s+/).filter(Boolean),
 });
 
+/**
+ * How many threads ticking every one would tick: those the board counts; any matching, while searched. A list filtered on screen
+ * is read as filtered, which a selection does not say: only those shown can then be ticked.
+ */
+function totalOf({ board, view, threads }: ListShown): number | null {
+  const { origin, filter } = board.definition;
+  const filtered = 'board' in origin ? JSON.stringify(board.kept?.filter) !== JSON.stringify(filter) : isFiltered(withoutStep(filter));
+  return filtered ? threads.length : view.search ? null : board.count;
+}
+
 /** The list's places that change without the rest: what is ticked, the threads, and the reading pane while none is open. The menu says how many a step holds: the title says none. */
 const slots = () => ({ scope: Slot(), bar: Slot(), items: Slot(), idle: Slot() });
 
@@ -69,7 +81,7 @@ const slots = () => ({ scope: Slot(), bar: Slot(), items: Slot(), idle: Slot() }
 function redraw(shown: ListShown, places: ReturnType<typeof slots>, mailboxes: Mailbox[]): void {
   const { board, view, threads } = shown;
   const { bulk } = board.definition.behavior;
-  const listed: Listed = { view, ids: threads.map((e) => e.emailId), total: view.search ? null : board.count, redraw: () => redraw(shown, places, mailboxes) };
+  const listed: Listed = { view, ids: threads.map((e) => e.emailId), total: totalOf(shown), redraw: () => redraw(shown, places, mailboxes) };
   const own = ticksOf(view);
   const tick = (e: ThreadSummary, index: number) => ({ checked: own.all || own.ids.has(e.emailId), label: t('mailbox.selection.tick'), shown: anyTicked(view), onToggle: (range: boolean) => toggle(listed, index, range) });
   const card = (e: ThreadSummary, index: number) => (bulk ? TickableThreadCard(entryOf(e, shown, mailboxes), tick(e, index)) : ThreadCard(entryOf(e, shown, mailboxes)));
@@ -158,8 +170,8 @@ export async function showBoardList({ board, threads, readAt }: BoardRead, { thr
   takesOver = false;
   shell(MailboxView({
     place: here, title: board.title, search: searchField(search, (text) => void searched(shown, text, again)),
-    meta: fetchedSaid(mailboxes),
-    action: [fetchButton(mailboxes), boardControls(board)],
+    filters: filterButton(board, mailboxes, { list: true, search }),
+    action: [fetchButton(mailboxes, true), boardControls(board)],
     controls: [lastWordOnList(board, search), 'step' in board.definition.origin && sinceControl(true)],
     tools: [places.scope.element, places.bar.element],
     empty: null, backHref: here(), backLabel: t('mailbox.back'),

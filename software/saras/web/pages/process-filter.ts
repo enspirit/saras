@@ -2,6 +2,7 @@
 // piece of data as the filter of a board, so that what is filtered there is kept as a board without saying it again.
 
 import type { BoardDefinition } from '../../shared/board-definition.ts';
+import { STATUS } from '../../shared/attribute.ts';
 import type { BoardFilter, LastWord, WhoseTurn } from '../../shared/board.ts';
 
 /** Whether a filter says anything. */
@@ -34,8 +35,17 @@ export function withTurn({ lastWord: _, drafting: __, ...others }: BoardFilter, 
   return turn === 'drafting' ? { ...others, drafting: true } : { ...others, lastWord: turn };
 }
 
-/** What the address of a board says of its filter: that of the process, which is the member's to say there; of a step, whose turn it is, which the member says on its list; of a board kept, the filter on screen once it is no longer the one kept. */
+/** A filter without the step it is of: the list of a step says that by its address. */
+export function withoutStep({ attributes, ...others }: BoardFilter): BoardFilter {
+  const { [STATUS]: _, ...rest } = attributes ?? {};
+  return Object.keys(rest).length ? { ...others, attributes: rest as BoardFilter['attributes'] } : others;
+}
+
+/** What the address of a board says of its filter: that of the process, and of a step but the step, which the member says there; of a board kept, the filter on screen once it is no longer the one kept. */
 export function filterSaidBy({ origin, filter }: BoardDefinition, kept?: BoardFilter): Record<string, string> {
   if ('board' in origin) return kept && JSON.stringify(kept) !== JSON.stringify(filter) ? filterQuery(filter) : {};
-  return filterQuery(origin.step === 'all' ? filter : turnOf(filter));
+  return filterQuery(origin.step === 'all' ? filter : withoutStep(filter));
 }
+
+/** Whether a filter says more than whose turn it is: the server then reads it as it reads the process. */
+export const saysMore = (filter: BoardFilter): boolean => JSON.stringify(withoutStep(filter)) !== JSON.stringify(turnOf(filter));

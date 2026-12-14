@@ -3,7 +3,9 @@
 
 import type { BoardOrigin } from '../../shared/board-definition.ts';
 import type { ThreadSummary } from '../../shared/email.ts';
+import { STATUS } from '../../shared/attribute.ts';
 import { stepOf } from '../../shared/workflow.ts';
+import type { StepKey } from '../../shared/workflow.ts';
 import type { BoardFilter } from '../../shared/board.ts';
 import { readBoard, readProcess } from '../api/boards.ts';
 import { readThreads } from '../api/threads.ts';
@@ -11,7 +13,7 @@ import { heldForNext } from '../ahead.ts';
 import { refreshBoards, session } from '../session.ts';
 import { boardKept, boardOfEveryStep, boardOfStep } from './boards-on-screen.ts';
 import type { BoardOnScreen, Counts } from './boards-on-screen.ts';
-import { filterSaidBy, isFiltered, turnOf } from './process-filter.ts';
+import { filterSaidBy, isFiltered, saysMore, turnOf } from './process-filter.ts';
 import { changedSince } from './since.ts';
 
 /** A board as it is now, and the most recent threads it shows, as searched. `counts`: how many it shows in each step, where it reads them a step at a time. */
@@ -62,24 +64,42 @@ async function readProcessOnScreen(filter: BoardFilter): Promise<BoardRead> {
   return { board: boardOfEveryStep(counts, false, filter), threads, counts, changed, readAt: Date.now() };
 }
 
+/** The threads of every step, as the process tells them a step at a time, in one list, the most recent first. */
+const inOneList = (threads: ThreadSummary[]): ThreadSummary[] => [...threads].sort((one, other) => other.lastDate.localeCompare(one.lastDate));
+
+/** How many threads the process counts, all steps together. */
+const total = (counts: Counts): number => Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0);
+
 /**
- * A board a member kept: as a kanban, a step at a time as the process is, filtered as kept or as the member changed its filter on screen;
- * as a list, or searched, as the server tells it.
+ * A board a member kept: unsearched as a kanban, a step at a time as the process is; as a list once the member filtered it otherwise on
+ * screen, as the process tells it too, in one list. Otherwise, as the server tells it.
  */
 async function readKeptOnScreen(id: number, search: string, filter: BoardFilter): Promise<BoardRead> {
   const known = session.boards.find((b) => b.id === id) ?? (await refreshBoards()).find((b) => b.id === id);
-  if (!known || known.mode !== 'kanban' || search) {
+  const kanban = known?.mode === 'kanban' && !search;
+  if (!known || (!kanban && !isFiltered(filter))) {
     const { board, threads } = await readBoard(id, search);
     return { board: boardKept(board), threads, readAt: Date.now() };
   }
-  const { threads, counts, changed } = await readProcess(isFiltered(filter) ? filter : known.filter, changedSince());
-  return { board: boardKept(known, isFiltered(filter) ? filter : known.filter), threads, counts, changed, readAt: Date.now() };
+  const shown = isFiltered(filter) ? filter : known.filter;
+  const { threads, counts, changed } = await readProcess(shown, changedSince(), search);
+  const board = { ...boardKept(known, shown), count: total(counts) };
+  return kanban ? { board, threads, counts, changed, readAt: Date.now() } : { board, threads: inOneList(threads), readAt: Date.now() };
 }
 
-/** Reads the board a definition comes from, as searched; the process, unsearched, as filtered; a step, or every step searched, of those whose turn it is. The counts of the steps, told with the threads of one, are remembered for the menu. */
+/** A list filtered on more than whose turn it is: a step, or every step searched, as the process tells it. The menu keeps the counts it has. */
+async function readFilteredOnScreen(step: StepKey | 'all', search: string, filter: BoardFilter): Promise<BoardRead> {
+  const asked = step === 'all' ? filter : ({ ...filter, attributes: { ...filter.attributes, [STATUS]: [step] } } as BoardFilter);
+  const { threads, counts } = await readProcess(asked, changedSince(), search);
+  const board = step === 'all' ? boardOfEveryStep(counts, true, filter) : boardOfStep(stepOf(step), counts[step], filter);
+  return { board, threads: inOneList(threads), readAt: Date.now() };
+}
+
+/** Reads the board a definition comes from, as searched; the process, unsearched, as filtered; a step, or every step searched, as filtered. The counts of the steps, told with the threads of one, are remembered for the menu. */
 export async function readBoardOnScreen(origin: BoardOrigin, search = '', filter: BoardFilter = {}): Promise<BoardRead> {
   if ('board' in origin) return readKeptOnScreen(origin.board, search, filter);
   if (origin.step === 'all' && !search) return readProcessOnScreen(filter);
+  if (saysMore(filter)) return readFilteredOnScreen(origin.step, search, filter);
   const turn = turnOf(filter);
   const { threads, counts, changed } = await readThreads(origin.step, search, turn, changedSince());
   [session.counts, session.changed] = [counts, changed];
