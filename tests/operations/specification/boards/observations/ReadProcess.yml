@@ -5,8 +5,9 @@ description: >-
   Tells a member the process as they filter it: for each step of the workflow,
   how many threads stand in it that hold an email received the filter keeps, and
   the most recent of them. It is what the kanban of the process shows, a column
-  per step; with no condition, every thread they may see. Nothing is kept.
-input: FilterGiven
+  per step; with no condition, every thread they may see. Since a moment, it
+  tells what changed in each thread, and how many of each step did. Nothing is kept.
+input: ProcessAsked
 output: ThreadsOfBox
 
 ReqPre:
@@ -24,6 +25,9 @@ ReqPost:
       && count(filter(output.threads, t ~> t.status == 'ignored')) == min(output.counts.ignored, 100)
   - (x) each thread is told by the newest email received in it, one the member sees, and stands where that email does: >-
       all(output.threads, t ~> old.email(t.emailId).status == t.status)
+  - (x) since a moment, no step counts more threads changed than it counts: >-
+      input.changedSince == null || (output.changed.sort <= output.counts.sort && output.changed.todo <= output.counts.todo
+      && output.changed.sent <= output.counts.sent && output.changed.none <= output.counts.none && output.changed.ignored <= output.counts.ignored)
   - (x) nothing is kept, and nothing changes: nothingChanged
   - ( ) the steps are told in the order of the workflow, and the threads of each the most recent first
   - ( ) every condition given must hold, and within one made of several values, any of them
@@ -75,6 +79,23 @@ examples:
       - the thread of the draft milo kept, in our camp: >-
           ids(output.threads) == [1014] && output.counts == { sort: 0, todo: 1, sent: 0, none: 0, ignored: 0 }
 
+  - when: what changed since long ago is asked for
+    given: test/base, as admin
+    input: { filter: {}, changedSince: '2000-01-01T00:00:00Z' }
+    then: 200
+    and:
+      - every thread changed, each counted in its step: output.changed == output.counts
+      - each thread says its emails, theirs and ours: >-
+          all(output.threads, t ~> t.changes.theirs + t.changes.ours == t.messages)
+
+  - when: what changed since a moment to come is asked for
+    given: test/base, as admin
+    input: { filter: {}, changedSince: '2100-01-01T00:00:00Z' }
+    then: 200
+    and:
+      - nothing changed: >-
+          output.changed == { sort: 0, todo: 0, sent: 0, none: 0, ignored: 0 } && all(output.threads, t ~> t.changes == null)
+
   - when: a value of an attribute is asked for
     given: test/base, as admin
     input: { filter: { attributes: { "1002": ["2"] } } }
@@ -94,7 +115,7 @@ examples:
 
 counterexamples:
   - when: who wrote last is neither
-    for: FilterGiven
+    for: ProcessAsked
     given: test/base, as admin
     input: { filter: { lastWord: nobody } }
     then: 400 request.invalid

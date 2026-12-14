@@ -34,6 +34,13 @@
 }
 .thread-card__dates, .thread-card__shared { display: inline-flex; align-items: center; gap: var(--space-1); }
 .thread-card__aside { display: inline-flex; align-items: center; gap: var(--space-3); margin-left: auto; }
+/* What changed since the moment highlighted, in the place of the count: a disc of the accent for emails of theirs that came in, a ring for ours that left. */
+.thread-card__fresh { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-accent); font-weight: var(--weight-strong); white-space: nowrap; }
+.thread-card__fresh::before { content: ""; width: var(--space-2); height: var(--space-2); border: calc(var(--border-width) * 1.5) solid currentColor; border-radius: var(--radius-pill); background: currentColor; box-sizing: border-box; }
+.thread-card__fresh--ours::before { background: transparent; }
+/* While what changed is highlighted, a card where nothing did. */
+.thread-card--faded { opacity: 0.5; }
+.thread-card--faded:hover, .thread-card--faded:focus-visible { opacity: 1; }
 .thread-card__mark { padding: 0 1px; border-radius: 2px; background: var(--color-warn-soft); color: inherit; }
 
 /* ---- As a card of a kanban: raised on its column. Its ground and blur are tokens (--color-kanban-card, --kanban-blur): plain today, glass later. ---- */

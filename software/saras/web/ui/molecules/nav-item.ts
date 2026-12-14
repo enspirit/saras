@@ -1,6 +1,8 @@
 import { Icon } from '../atoms/icon.ts';
 import type { IconName } from '../atoms/icon.ts';
+import { Badge } from '../atoms/badge.ts';
 import { h } from '../dom.ts';
+import type { Child } from '../dom.ts';
 
 export interface NavEntry {
   href: string;
@@ -8,6 +10,8 @@ export interface NavEntry {
   icon?: IconName;
   /** Shown at the end of the entry when not zero. */
   count?: number;
+  /** While what changed is highlighted, how many did: a badge in the place of the count, when not zero; nothing otherwise. */
+  changed?: number;
   current?: boolean;
 }
 
@@ -25,6 +29,10 @@ export const NavButton = ({ label, short, icon, onClick }: NavAction): HTMLButto
   h('button', { class: 'nav-item nav-item--action', type: 'button', 'aria-label': short ? label : null, onclick: onClick }, icon && Icon(icon), h('span', { class: 'nav-item__label', title: label }, short ?? label));
 
 /** An entry of the menu, on one line: a name too long for it is cut, and read in full on hover. */
-export function NavItem({ href, label, icon, count, current }: NavEntry): HTMLAnchorElement {
-  return h('a', { class: 'nav-item', href, 'aria-current': current ? 'page' : null }, icon && Icon(icon), h('span', { class: 'nav-item__label', title: label }, label), count ? h('span', { class: 'nav-item__count' }, count) : null);
+/** The end of an entry: how many changed, while that is highlighted, else how many there are. */
+const endOf = ({ count, changed }: NavEntry): Child => (changed === undefined ? count && h('span', { class: 'nav-item__count' }, count) : changed ? Badge(String(changed)) : null);
+
+export function NavItem(entry: NavEntry): HTMLAnchorElement {
+  const { href, label, icon, current } = entry;
+  return h('a', { class: 'nav-item', href, 'aria-current': current ? 'page' : null }, icon && Icon(icon), h('span', { class: 'nav-item__label', title: label }, label), endOf(entry));
 }

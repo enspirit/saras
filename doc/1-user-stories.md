@@ -604,6 +604,14 @@ These are behaviours of the system rather than screens, but they are what the pr
 - Opening one shows it beside the list as a box shows it: its emails, those unfolded named in the address, with the same buttons and the same reply area. Once I moved it with a button of its top, the next conversation of the list opens in its place, in a box as on a board, so that I go down my list; once I replied, the conversation stays open.
 - A board defined as a kanban shows its conversations as cards in the columns of the steps, dragged from one to another to say where they stand. A card opens its conversation in a panel over the columns, which closes once I moved it or replied. Who manages the board changes the way it is shown in its form, for everyone who sees it.
 
+### US-98 — See what moved since a moment
+**As** a member, **I want** a board to highlight the conversations that changed since a moment I choose, **so that** I see at once what came in and what left while I was away, mine and my team's.
+
+- A change is an email of theirs that came in or one of ours that left; a move between steps, a value set and a draft are not ([decision 0082](decisions/0082-a-board-highlights-what-changed-since-a-moment.md)). I choose the moment beside the filters: the last 15 minutes, hour, 4 hours, today, since yesterday, the last 7 days, or nothing; and whether what did not change is faded or left out.
+- A card that changed says it where it says how many emails it holds: *2 new of 7*, or *sent by Marc*. A column of the kanban and a step of the menu show a badge of how many changed in the place of their count. A card under a day old says how long ago its last email was: *2 h ago*.
+- Opening a conversation, a band above its first email since that moment says *Since 09:12*, and every email under it is open.
+- Above the cards, whose turn it is is a switch: all, they wrote, we wrote, and we are drafting (where a reply waits); in short words on a list.
+
 ### US-92 — Share a board with the organisation
 **As** an administrator, **I want** to share a board with every member, **so that** the team looks at its mail the same way.
 

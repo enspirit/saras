@@ -48,10 +48,10 @@ const freshly = (is: ThreadStateIs): Partial<ThreadCardEntry> => ({ dates: { ...
 export const threadsCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.threads') },
     sampleThread('theirs', { ...alone(), tags: [ValueChip(t('attributes.color.red'), { color: 'red', small: true }), ValueChip(t('attributes.color.green'), { color: 'green', small: true })] }),
-    sampleThread('theirs', { party: 'Sophie Leroy', title: t('styleguide.sample.subject2'), shared: { label: 'contact', title: 'contact@client.example' } }),
-    sampleThread('ours', { party: 'Marc Dubois', title: t('styleguide.sample.subject3'), ...freshly('ours') }),
+    sampleThread('theirs', { party: 'Sophie Leroy', fresh: { label: t('since.newOf', { count: 2, total: 3 }), ours: false }, title: t('styleguide.sample.subject2'), shared: { label: 'contact', title: 'contact@client.example' } }),
+    sampleThread('ours', { party: 'Marc Dubois', title: t('styleguide.sample.subject3'), ...freshly('ours'), fresh: { label: t('since.sentBy', { name: 'Marc' }), ours: true } }),
     sampleThread('draft', { party: 'Paul Lambert', title: t('styleguide.sample.subject2') }),
-    sampleThread('ai'),
+    sampleThread('ai', { faded: true }),
     sampleThread('theirs', { current: true }),
     sampleThread('theirs', { marks: ['Claire'] }),
     TickableThreadCard(sampleEntry('ai'), { checked: true, label: t('mailbox.selection.tick'), shown: true, onToggle: () => {} }),

@@ -1,0 +1,19 @@
+{
+  "label": "Highlight what changed",
+  "clear": "Stop highlighting",
+  "moments": "Changed since",
+  "shows": "Show",
+  "m15": "Last 15 minutes",
+  "h1": "Last hour",
+  "h4": "Last 4 hours",
+  "today": "Today",
+  "yesterday": "Since yesterday",
+  "d7": "Last 7 days",
+  "fade": "Everything, the rest faded",
+  "only": "Only what changed",
+  "new": "new",
+  "newOf": "{count} new of {total}",
+  "sent": "sent",
+  "sentBy": "sent by {name}",
+  "line": "Since {when}"
+}

@@ -28,6 +28,7 @@ EmailSummary = {
   attributes: .
 }
 
+
 # How many emails each box holds.
 BoxCounts = { sort: Int, todo: Int, none: Int, sent: Int, ignored: Int }
 
@@ -38,14 +39,19 @@ EmailsAsked = { box :? String, search :? String }
 LastWord = String(w | w == 'theirs' || w == 'ours')
 
 # The threads of a box asked for, as searched, and of those whose turn it is, when that is asked: who wrote
-# last, and whether a reply waits to be sent, written by a member or by the AI.
-ThreadsAsked = { box :? String, search :? String, lastWord :? LastWord, drafting :? Bool }
+# last, and whether a reply waits to be sent, written by a member or by the AI;
+# and since a moment, what changed in each.
+ThreadsAsked = { box :? String, search :? String(s | length(s) <= 200), lastWord :? LastWord, drafting :? Bool, changedSince :? Datetime }
 
 # The emails of a box, and how many each box holds.
 EmailsOfBox = { emails: [EmailSummary], counts: BoxCounts }
 
 # Who wrote an email, or received it: a name and an address.
 Correspondent = { name: String, address: String }
+
+# What changed in a thread since a moment: how many of its emails written after it are theirs, how many
+# ours, and the member who sent the newest of ours from saras, when one did.
+ThreadChanges = { theirs: Int, ours: Int, by: String|Null }
 
 # A thread as a line of a box: its title, who began it and when, whether its mailbox sent that email and whom
 # it then went to, the text of its newest email,
@@ -73,11 +79,12 @@ ThreadSummary = {
   mailbox: String,
   shared: Bool,
   replyMode: ReplyMode|Null,
-  attributes: .
+  attributes: .,
+  changes :? ThreadChanges
 }
 
-# The threads of a box, and how many each box holds.
-ThreadsOfBox = { threads: [ThreadSummary], counts: BoxCounts }
+# The threads of a box, and how many each box holds; since a moment, how many changed in each.
+ThreadsOfBox = { threads: [ThreadSummary], counts: BoxCounts, changed :? BoxCounts }
 
 # The emails exchanged in one thread, the oldest first.
 EmailsOfThread = [EmailSummary]

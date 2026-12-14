@@ -54,6 +54,7 @@
 .icon--settings::before { content: "\e154"; }
 .icon--spell-check::before { content: "\e49a"; }
 .icon--timer::before { content: "\e1e0"; }
+.icon--history::before { content: "\e1f5"; }
 .icon--trash::before { content: "\e18e"; }
 .icon--triangle-alert::before { content: "\e193"; }
 .icon--underline::before { content: "\e19a"; }

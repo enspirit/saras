@@ -25,6 +25,8 @@ export interface MenuChoice {
   current?: boolean;
   /** What ends the row instead of the tick of the choice in force: the arrow of a move. */
   mark?: IconName;
+  /** The tick in front of the label, its place kept on every row, and what says more of it at the end: for moments, whose times line up on the right. */
+  markFirst?: boolean;
   /** In strong letters, or quieter than the others. */
   weight?: 'strong' | 'quiet';
   /** The colour of the choice: its row is tinted with it once it is the one in force and can be taken back. */
@@ -38,14 +40,15 @@ export interface MenuChoice {
 const roleOf = ({ current, onClear }: MenuChoice): Record<string, unknown> =>
   onClear ? { 'aria-pressed': String(current === true) } : current === undefined ? { role: 'menuitem' } : { role: 'menuitemradio', 'aria-checked': String(current) };
 
-const markOf = ({ mark, current, onClear }: MenuChoice): Child =>
-  (mark || (current && !onClear)) && h('span', { class: 'menu__mark' }, Icon(mark ?? 'check', { size: 'small' }));
+const markOf = ({ mark, current, onClear, markFirst }: MenuChoice): Child =>
+  (mark || (current && !onClear)) ? h('span', { class: 'menu__mark' }, Icon(mark ?? 'check', { size: 'small' })) : markFirst && h('span', { class: 'menu__mark' });
 
 /** A choice of a menu: its glyph, its label, what says more of it, its mark; with its cross when it is in force and can be taken back. */
 export function MenuItem(choice: MenuChoice): HTMLElement {
-  const { label, icon, hint, title, weight, current, tone, onClear, clearLabel = '', onPick } = choice;
-  const item = h('button', { class: cx('menu__item', weight && `menu__item--${weight}`), type: 'button', title, ...roleOf(choice), onclick: onPick },
-    icon && Icon(icon, { size: 'small' }), Label(label), hint && h('span', { class: 'menu__hint' }, hint), markOf(choice));
+  const { label, icon, hint, title, weight, current, tone, onClear, clearLabel = '', onPick, markFirst } = choice;
+  const said = [icon && Icon(icon, { size: 'small' }), Label(label), hint && h('span', { class: 'menu__hint' }, hint)];
+  const item = h('button', { class: cx('menu__item', weight && `menu__item--${weight}`, markFirst && 'menu__item--mark-first'), type: 'button', title, ...roleOf(choice), onclick: onPick },
+    markFirst ? [markOf(choice), said] : [said, markOf(choice)]);
   if (!onClear || !current) return item;
   return h('div', { class: cx('menu__row', toneClass(tone)) }, item, ClearButton(clearLabel, onClear, { tiny: true }));
 }

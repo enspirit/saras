@@ -23,7 +23,8 @@
     "reading",
     "reply",
     "composer",
-    "newEmail", "files",
+    "newEmail",
+    "files",
     "prompts",
     "members",
     "mailboxes",
@@ -38,6 +39,7 @@
     "boards",
     "attributes",
     "rules",
-    "administration"
+    "administration",
+    "since"
   ]
 }

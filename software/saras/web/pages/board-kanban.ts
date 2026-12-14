@@ -11,11 +11,11 @@ import type { Prompt } from '../../shared/prompt.ts';
 import { STEPS } from '../../shared/workflow.ts';
 import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
-import { fmtWhen } from '../i18n/dates.ts';
 import { showPage } from '../navigation.ts';
 import { messageOf, toast } from './actions.ts';
 import type { Open } from './board-addresses.ts';
-import { boardControls, fetchButton, lastFetchOf } from './board-parts.ts';
+import { boardControls, fetchButton, fetchedSaid } from './board-parts.ts';
+import { changedSince, onlyChanged } from './since.ts';
 import { openFrom, readBoardOnScreen } from './board-threads.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, boardOfStep, hrefOf, newEmailHref, readingFrom } from './boards-on-screen.ts';
@@ -101,13 +101,16 @@ const dropOn = (to: Box, screen: OnScreen) => ({
   },
 });
 
-/** A column of the kanban: the threads of one box, the first ones as cards, the others a click away; `count` of them stand there, more than are read when there are many. */
-function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnScreen, count = emails.length): HTMLElement {
+/** How a column counts its threads: `count` stand there, more than are read when there are many; while what changed is highlighted, `changed` of them did. */
+type Counted = { count?: number; changed?: number };
+
+/** A column of the kanban: the threads of one box, the first ones as cards, the others a click away. */
+function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnScreen, { count = emails.length, changed }: Counted): HTMLElement {
   const column = (shown: number): HTMLElement => {
     const rest = emails.length - shown;
     const more = rest > 0 && Button(t('boards.showMore', { count: Math.min(rest, SHOWN_AT_FIRST) }), { variant: 'ghost', size: 'small', block: true, onClick: () => { const next = column(shown + SHOWN_AT_FIRST); built.replaceWith(next); built = next; } });
     return KanbanColumn({
-      title: label, count, empty: t('boards.columnEmpty'), more,
+      title: label, count, changed, empty: t('boards.columnEmpty'), more,
       cards: [...screen.writing.filter(({ step }) => step === box).map(({ card }) => card), ...emails.slice(0, shown).map((e) => cardOf(e, box, screen))],
       drop: dropOn(box, screen),
       action: ActionsMenu(t('boards.columnMenu', { step: label }), [{ label: t('nav.newEmail'), icon: 'pen-line', onPick: () => void (location.hash = newEmailHref(screen.board, box)) }]),
@@ -118,19 +121,22 @@ function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnSc
 }
 
 /** A board as a kanban: its threads in the columns of the steps, with the board's controls. A move of the thread open that takes it off the board closes it. Another move, or a reply, leaves it open. */
-export async function showBoardKanban({ board, threads, counts, readAt }: BoardRead, { threadId, opened, composing }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
+/** The columns of the kanban, one per step: while what changed is highlighted, each says how many did; with only those shown, the others are left out. */
+const columnsOf = ({ threads, counts, changed }: BoardRead, screen: OnScreen): HTMLElement[] => STEPS.map((step) => columnOf(step.key, boardOfStep(step).title,
+  threads.filter((e) => e.status === step.key && (!onlyChanged() || e.changes)), screen, { count: counts?.[step.key], changed: changedSince() && changed?.[step.key] }));
+
+export async function showBoardKanban({ board, threads, counts, changed, readAt }: BoardRead, { threadId, opened, composing }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
   // While a thread is open or a new email is written, the board is not read again under it: its cards say what waits once the thread is closed.
   const screen: OnScreen = { board, read: { board, threads, counts, readAt }, mailboxes, dragged: null, cards: new Map(), writing: await newEmailsOn(board, composing, true), waiting: Boolean(threadId) || composing !== null };
   let kanban: HTMLElement | undefined;
   const moved = (): void => void movedOn(screen, threadId ?? 0, kanban);
   const open = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, '', threadId), { moved, replied: showPage, kept: () => {} }) : await newEmailOn(board, composing, mailboxes);
-  const columns = STEPS.map((step) => columnOf(step.key, boardOfStep(step).title, threads.filter((e) => e.status === step.key), screen, counts?.[step.key]));
-  const lastFetch = lastFetchOf(mailboxes);
+  const columns = columnsOf({ board, threads, counts, changed, readAt }, screen);
   kanban = KanbanView({
     title: board.title, count: board.count || null,
-    meta: lastFetch ? t('mailbox.fetchedAt', { time: fmtWhen(lastFetch) }) : undefined,
+    meta: fetchedSaid(mailboxes),
     action: [fetchButton(mailboxes), boardControls(board)],
-    filters: 'board' in board.definition.origin ? conditionsSaid(board, mailboxes) : processFilters(board, threads, mailboxes),
+    filters: 'board' in board.definition.origin ? conditionsSaid(board, mailboxes) : processFilters(board, mailboxes),
     columns,
     detail: open,
     onClose: () => (location.hash = hrefOf(board)), closeLabel: t('boards.closeThread'),

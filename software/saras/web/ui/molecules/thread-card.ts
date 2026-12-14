@@ -28,6 +28,10 @@ export interface ThreadCardEntry {
   dates: { started?: string; last: string | (() => string); sent: boolean; title: string };
   /** How many emails it holds, in words. */
   count: string;
+  /** What changed in it since the moment highlighted, in words, in the place of its count: a disc of the accent when emails of theirs came in, a ring when ours left. */
+  fresh?: { label: string; ours: boolean };
+  /** While what changed is highlighted, a card where nothing did: quieter. */
+  faded?: boolean;
   /** Short name of the shared mailbox it arrived in, with its full address as a tooltip: said only where there are several to tell apart. */
   shared?: { label: string; title: string };
   current?: boolean;
@@ -68,20 +72,24 @@ const DatesOf = ({ started, last, sent, title }: ThreadCardEntry['dates']): HTML
     typeof last === 'string' ? last : Ticking(last),
   );
 
-/** Under a line: its dates to the left; to the right the shared mailbox, where it is said, then how many emails. */
-const FootOf = ({ dates, shared, count }: ThreadCardEntry): HTMLElement =>
+/** What changed since the moment highlighted: a disc, or a ring, then its words. */
+const FreshOf = ({ label, ours }: NonNullable<ThreadCardEntry['fresh']>): HTMLElement =>
+  h('span', { class: cx('thread-card__fresh', ours && 'thread-card__fresh--ours') }, label);
+
+/** Under a line: its dates to the left; to the right the shared mailbox, where it is said, then how many emails, or what changed since the moment highlighted. */
+const FootOf = ({ dates, shared, count, fresh }: ThreadCardEntry): HTMLElement =>
   h('span', { class: 'thread-card__foot' },
     DatesOf(dates),
     h('span', { class: 'thread-card__aside' },
       shared && h('span', { class: 'thread-card__shared', title: shared.title }, Icon('users', { size: 'small' }), shared.label),
-      h('span', { class: 'thread-card__count' }, count),
+      fresh ? FreshOf(fresh) : h('span', { class: 'thread-card__count' }, count),
     ),
   );
 
 export function ThreadCard(entry: ThreadCardEntry): HTMLButtonElement {
-  const { party, title, state, snippet, tags = [], current, raised, onClick, onComing, marks, drag } = entry;
+  const { party, title, state, snippet, tags = [], current, raised, faded, onClick, onComing, marks, drag } = entry;
   const chips = tags.flat(Infinity as 1).filter(Boolean);
-  const card = h('button', { class: cx('thread-card', raised && 'thread-card--raised'), type: 'button', 'aria-current': current ? 'true' : null, onclick: onClick, draggable: drag ? 'true' : null },
+  const card = h('button', { class: cx('thread-card', raised && 'thread-card--raised', faded && 'thread-card--faded'), type: 'button', 'aria-current': current ? 'true' : null, onclick: onClick, draggable: drag ? 'true' : null },
     h('span', { class: 'thread-card__head' }, h('span', { class: 'thread-card__party' }, marked(party, marks)), ThreadState(state.label, state.is)),
     h('span', { class: 'thread-card__title' }, marked(title, marks)),
     h('span', { class: 'thread-card__last' }, marked(snippet, marks)),

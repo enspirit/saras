@@ -5,9 +5,10 @@ import type { Box, EmailSummary, ThreadsOfBox } from '../../shared/email.ts';
 import { readAhead } from '../ahead.ts';
 import { api } from '../api.ts';
 
-/** A box, or every box, as searched, and of those whose turn it is when that is said: its threads, most recent first. */
-export function readThreads(box: Box | 'all', search = '', { lastWord, drafting }: WhoseTurn = {}): Promise<ThreadsOfBox> {
-  const asked = new URLSearchParams({ box, ...(search ? { search } : {}), ...(lastWord ? { lastWord } : {}), ...(drafting === undefined ? {} : { drafting: String(drafting) }) });
+/** A box, or every box, as searched, and of those whose turn it is when that is said: its threads, most recent first; since a moment, with what changed. */
+export function readThreads(box: Box | 'all', search = '', { lastWord, drafting }: WhoseTurn = {}, since?: Date): Promise<ThreadsOfBox> {
+  const turn = { ...(lastWord ? { lastWord } : {}), ...(drafting === undefined ? {} : { drafting: String(drafting) }) };
+  const asked = new URLSearchParams({ box, ...(search ? { search } : {}), ...turn, ...(since ? { changedSince: since.toISOString() } : {}) });
   return api<ThreadsOfBox>('GET', `/threads?${asked}`);
 }
 

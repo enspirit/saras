@@ -9,6 +9,7 @@ import { t } from '../i18n.ts';
 import { fmtDate, fmtFull, fmtWhen, fresh } from '../i18n/dates.ts';
 import { chipFor } from './attribute-values.ts';
 import { session } from '../session.ts';
+import { changedSince } from './since.ts';
 import type { ThreadStateIs } from '../ui/atoms/thread-state.ts';
 import type { Child } from '../ui/dom.ts';
 import type { ThreadCardEntry } from '../ui/molecules/thread-card.ts';
@@ -32,9 +33,6 @@ function standing(e: ThreadSummary): keyof typeof STATES {
   if (e.proposed && !e.replyMode && !e.lastIsOurs) return 'ai';
   return e.lastIsOurs ? 'ours' : 'theirs';
 }
-
-/** Whether a reply waits to be sent in a thread, written by a member or by the AI: what *Draft* keeps on a switch of whose turn it is. */
-export const isDrafting = (e: ThreadSummary): boolean => ['draft', 'ai'].includes(standing(e));
 
 const STATES = { theirs: 'mailbox.thread.theirs', ours: 'mailbox.thread.ours', draft: 'mailbox.thread.drafting', ai: 'mailbox.thread.proposed', leaving: 'mailbox.thread.sending' } as const;
 
@@ -62,6 +60,13 @@ function partyOf({ fromName, fromAddr, firstIsOurs, firstTo: [first, ...others] 
   return t('mailbox.thread.to', { who: first.name || first.address, others: others.length });
 }
 
+/** What changed in a thread since the moment highlighted, in words: emails of theirs that came in, else ours that left and who sent them. */
+function freshOf({ changes, messages }: ThreadSummary): ThreadCardEntry['fresh'] {
+  if (!changes) return undefined;
+  if (changes.theirs) return { label: messages < 2 ? t('since.new') : t('since.newOf', { count: changes.theirs, total: messages }), ours: false };
+  return { label: changes.by ? t('since.sentBy', { name: changes.by }) : t('since.sent'), ours: true };
+}
+
 /** What the card of a thread says, wherever it is shown. */
 export const entryOfThread = (e: ThreadSummary, { mailboxes, attributes }: Among): ThreadCardEntry => ({
   party: partyOf(e),
@@ -72,4 +77,6 @@ export const entryOfThread = (e: ThreadSummary, { mailboxes, attributes }: Among
   dates: datesOf(e),
   count: t('mailbox.thread.count', { count: e.messages }),
   shared: sharedOf(e, mailboxes),
+  fresh: freshOf(e),
+  faded: changedSince() !== undefined && !e.changes,
 });

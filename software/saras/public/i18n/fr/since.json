@@ -1,0 +1,19 @@
+{
+  "label": "Mettre en évidence ce qui a changé",
+  "clear": "Ne plus mettre en évidence",
+  "moments": "Changé depuis",
+  "shows": "Afficher",
+  "m15": "15 dernières minutes",
+  "h1": "Dernière heure",
+  "h4": "4 dernières heures",
+  "today": "Aujourd’hui",
+  "yesterday": "Depuis hier",
+  "d7": "7 derniers jours",
+  "fade": "Tout, le reste estompé",
+  "only": "Seulement ce qui a changé",
+  "new": "nouveau",
+  "newOf": "{count, plural, one {# nouveau} other {# nouveaux}} sur {total}",
+  "sent": "envoyé",
+  "sentBy": "envoyé par {name}",
+  "line": "Depuis {when}"
+}

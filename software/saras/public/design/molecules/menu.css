@@ -28,6 +28,9 @@
 .menu__hint { color: var(--color-text-muted); font-size: var(--text-xs); }
 .menu__mark { display: inline-flex; margin-left: auto; padding-left: var(--space-3); color: var(--color-accent); }
 .menu__item--quiet > .menu__mark { color: inherit; }
+/* The tick in front, its place kept on every row; what says more at the end, lined up on the right. */
+.menu__item--mark-first > .menu__mark { order: -1; min-width: var(--icon-sm); margin-left: 0; padding-left: 0; }
+.menu__item--mark-first > .menu__hint { margin-left: auto; padding-left: var(--space-4); font-variant-numeric: tabular-nums; }
 /* The choice in force that can be taken back: its row is tinted with its colour, and ends with its cross, in that colour. */
 .menu__row { display: flex; align-items: center; padding-right: var(--space-1); border-radius: var(--control-radius-inner); background: color-mix(in srgb, var(--value) 8%, var(--color-surface)); color: var(--value); }
 .menu__row:hover { background: color-mix(in srgb, var(--value) 12%, var(--color-surface)); }
