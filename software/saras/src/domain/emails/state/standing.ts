@@ -35,14 +35,23 @@ const standingOf = (row: Omit<Standing, 'values'> & { values: string }): Standin
 /**
  * The threads of the mailboxes a member may use that stand in a step, with what a rule reads of them; of those, when `startedAt` names
  * domains, only the threads somebody at one of them began: those a rule that reads the sender may speak of, however many stand there.
- * With `emails`, the threads these first emails name, wherever they stand (`status` null).
  */
-export const threadsStandingIn = async (db: Sql, { member, organization }: Actor, status: string | null, startedAt: string[] | null, emails: number[] | null = null): Promise<Standing[]> =>
+export const threadsStandingIn = async (db: Sql, { member, organization }: Actor, status: string, startedAt: string[] | null): Promise<Standing[]> =>
   (await db.query<Omit<Standing, 'values'> & { values: string }>(
     `SELECT ${STANDING} FROM threads t JOIN accounts a ON a.id = t.account_id ${FIRST}
-      WHERE ${mayUse('$1', '$2')} AND ($3::text IS NULL OR t.status = $3) AND ($4::text[] IS NULL OR ${domainOf('f.from_addr')} = ANY($4::text[]))
-        AND ($5::int[] IS NULL OR f.id = ANY($5::int[])) ORDER BY t.id`,
-    [organization.id, member.id, status, startedAt, emails],
+      WHERE ${mayUse('$1', '$2')} AND t.status = $3 AND ($4::text[] IS NULL OR ${domainOf('f.from_addr')} = ANY($4::text[])) ORDER BY t.id`,
+    [organization.id, member.id, status, startedAt],
+  )).map(standingOf);
+
+/**
+ * The threads these emails begin, in the mailboxes a member may use, wherever they stand, with what a rule reads of them: reached from
+ * the emails, so that only those threads are read. An email that does not begin its thread names none.
+ */
+export const threadsBegunBy = async (db: Sql, { member, organization }: Actor, emails: number[]): Promise<Standing[]> =>
+  (await db.query<Omit<Standing, 'values'> & { values: string }>(
+    `SELECT ${STANDING} FROM emails e JOIN threads t ON t.id = e.thread_ref JOIN accounts a ON a.id = t.account_id ${FIRST}
+      WHERE e.id = ANY($3::int[]) AND f.id = e.id AND ${mayUse('$1', '$2')} ORDER BY t.id`,
+    [organization.id, member.id, emails],
   )).map(standingOf);
 
 /** A thread a rule changes: what it held when it was read, and what it holds from now on. */

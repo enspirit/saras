@@ -5,7 +5,7 @@ import type { RuleApplied, RuleKind } from '../../../../shared/rule.ts';
 import { domainOf } from '../../../../shared/rule.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import type { Placed, Starting } from '../../emails/computations/threads.ts';
-import { giveByRule, takeBackFromRule, threadsStandingIn } from '../../emails/state/standing.ts';
+import { giveByRule, takeBackFromRule, threadsBegunBy, threadsStandingIn } from '../../emails/state/standing.ts';
 import { heldOnceTakenBack } from '../computations/given.ts';
 import type { Actor } from '../../world.ts';
 import { RULES, givenNow, saidBy } from '../computations/rules.ts';
@@ -57,7 +57,7 @@ export const applyNow = (db: Sql, actor: Actor, kind: RuleKind): Promise<RuleApp
  * is what the rule gives once restored, or none (decision 0077).
  */
 const takingBack = <Kept>({ rule, seenBy }: Running<Kept>) => async (db: Sql, actor: Actor, emails: number[], restore: () => Promise<void>): Promise<RuleApplied> => {
-  const [threads, now] = [await threadsStandingIn(db, actor, null, null, emails), await seenBy(db, actor)];
+  const [threads, now] = [await threadsBegunBy(db, actor, emails), await seenBy(db, actor)];
   await restore();
   const before = await seenBy(db, actor);
   const back = threads.flatMap((thread) => {
