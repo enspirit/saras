@@ -5,14 +5,14 @@ import { t, tIn } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
 import { run } from '../operation.ts';
 import { dialectOf, isAdmin, me, refreshMe } from '../session.ts';
-import { STEPS, WORKFLOWS } from '../../shared/workflow.ts';
+import { STEPS, WORKFLOWS, onPath } from '../../shared/workflow.ts';
 import type { WorkflowKey } from '../../shared/workflow.ts';
 import type { Child } from '../ui/dom.ts';
 import { GroupedMenu } from '../ui/molecules/menu.ts';
 import { messageOf, toast } from './actions.ts';
 
 /** The steps the path of a thread shows, as a workflow names them. */
-const stepsIn = (workflow: WorkflowKey): string => STEPS.filter((step) => step.shown).map((step) => tIn(dialectOf(workflow), `box.${step.key}.label`)).join(' · ');
+const stepsIn = (workflow: WorkflowKey): string => STEPS.filter(onPath).map((step) => tIn(dialectOf(workflow), `box.${step.key}.label`)).join(' · ');
 
 /** ChooseWorkflow: who is signed in is read again, which says the workflow, and the page is shown in its words. Refused, it is said. */
 async function choose(workflow: WorkflowKey): Promise<void> {
