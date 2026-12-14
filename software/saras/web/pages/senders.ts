@@ -48,8 +48,8 @@ const done: Done = (message, undo) => {
   void sendersPage();
 };
 
-/** A new line, in the dialog: what its sender starts is archived, until the member says otherwise. */
-const NEW_LINE = { pattern: '', gives: { status: 'ignored' as const } };
+/** A new line, in the dialog: it gives nothing yet, and what its sender starts stays to sort until the member says otherwise. */
+const NEW_LINE = { pattern: '', gives: {} };
 const newButton = (): Child => Button(t('rules.new'), { variant: 'primary', onClick: guard(() => lineDialog(NEW_LINE, null, t('rules.newTitle'), done)) });
 
 /** Change the line, in the dialog, where the member manages it. */
