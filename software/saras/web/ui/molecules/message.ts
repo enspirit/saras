@@ -11,9 +11,11 @@ export const Message = (prose: Child): HTMLDivElement => h('div', { class: 'mess
  * runs nothing and asks nothing of any host. Its links open in a tab of their own. Nothing of
  * that document can be read from here, its height included: given the `lines` its text says, the
  * frame is as tall as those, and scrolls by itself past them; without, it fills what holds it.
+ * On a dark screen a veil dims its white a little: nothing of the page can be restyled.
  */
-export function MessageAsWritten(src: string, title: string, lines?: number): HTMLIFrameElement {
-  const frame = h('iframe', { class: cx('message-frame', lines ? 'message-frame--fitted' : null), src, title, sandbox: 'allow-popups allow-popups-to-escape-sandbox', referrerpolicy: 'no-referrer' });
+export function MessageAsWritten(src: string, title: string, lines?: number): HTMLDivElement {
+  const page = h('iframe', { class: 'message-frame__page', src, title, sandbox: 'allow-popups allow-popups-to-escape-sandbox', referrerpolicy: 'no-referrer' });
+  const frame = h('div', { class: cx('message-frame', lines ? 'message-frame--fitted' : null) }, page);
   if (lines) frame.style.setProperty('--message-lines', String(lines));
   return frame;
 }
