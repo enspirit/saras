@@ -32,6 +32,9 @@ ReqPost:
       all(emails, e ~> e.status == old.email(e.id).status || contains(stepsGiven, e.status))
   - (x) no line changes, and no email does but in where it stands and its values: >-
       senders == old.senders && count(emails) == count(old.emails)
+  - (x) a value changes only where the thread had none, or one a rule gave, and then says the senders gave it: >-
+      all(emails, e ~> all(keys(attributesTold), k ~> valueFor(e, k) == old.valueOf(e.id, k)
+        || ((old.valueOf(e.id, k) == null || old.valueOf(e.id, k).rule == 'senders') && valueFor(e, k) != null && valueFor(e, k).rule == 'senders')))
   - (+) what it moved says the senders put it there, and nothing else says so that did not: >-
       count(filter(db.emails, e ~> e.status_rule == 'senders')) <= count(filter(old.db.emails, e ~> e.status_rule == 'senders')) + output.changed
       && count(filter(db.emails, e ~> e.status_rule == 'senders')) >= count(filter(old.db.emails, e ~> e.status_rule == 'senders'))

@@ -25,8 +25,11 @@ ReqPost:
   - (x) the threads it changed are told, and those it moved are to sort again: >-
       output.changed >= threadBoxes.sort - old.threadBoxes.sort && count(output.emails) == output.changed
       && all(output.emails, id ~> email(id) != old.email(id) && (email(id).status == old.email(id).status || email(id).status == 'sort'))
-  - ( ) a thread it moves back is one the rule put there, which says so, and that nobody moved since
-  - ( ) a value it takes back is one the rule gave, which says so, and that nobody changed since
+  - (+) a thread it moves back is one the rule put there, which says so, and that nobody moved since: >-
+      all(db.emails, e ~> e.status == withId(old.db.emails, e.id).status || (e.status == 'sort' && withId(old.db.emails, e.id).status_rule == 'senders'))
+  - (x) a value it takes back is one the rule gave, which says so, and what it is then is the senders' or none: >-
+      all(emails, e ~> all(keys(attributesTold), k ~> valueFor(e, k) == old.valueOf(e.id, k)
+        || (old.valueOf(e.id, k) != null && old.valueOf(e.id, k).rule == 'senders' && (valueFor(e, k) == null || valueFor(e, k).rule == 'senders'))))
 
 examples:
   - when: a member takes back a line there was none of before
@@ -57,6 +60,14 @@ examples:
     then: 200
     and:
       - it stays where it stands: output.changed == 0 && email(1010).status == old.email(1010).status
+
+  - when: a member takes back a line that gave a topic, of a thread whose topic a member gave
+    given: test/senders-late, as member
+    input: { id: 1001, gives: { status: ignored, "1002": "2" }, was: null, emails: [1010] }
+    then: 200
+    and:
+      - the thread stays to sort, and keeps the topic the member gave it: >-
+          output.changed == 0 && email(1010).status == 'sort' && valueOf(1010, '1002') == {value: '1'}
 
 counterexamples:
   - when: a member takes back the line for every mailbox

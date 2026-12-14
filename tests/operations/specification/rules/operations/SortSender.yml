@@ -45,7 +45,9 @@ ReqPost:
       output.changed >= old.threadBoxes.sort - threadBoxes.sort && count(output.emails) == output.changed
       && all(emails, e ~> e.status == old.email(e.id).status || (old.email(e.id).status == 'sort' && contains(stepsGiven, e.status)))
       && all(output.emails, id ~> email(id) != old.email(id))
-  - ( ) a value of a thread it changed is given where the thread had none, or one a rule gave, and says the senders gave it
+  - (x) a value changes only where the thread had none, or one a rule gave, and then says the senders gave it: >-
+      all(emails, e ~> all(keys(attributesTold), k ~> valueFor(e, k) == old.valueOf(e.id, k)
+        || ((old.valueOf(e.id, k) == null || old.valueOf(e.id, k).rule == 'senders') && valueFor(e, k) != null && valueFor(e, k).rule == 'senders')))
   - (+) no line of another organisation is touched: >-
       filter(db.senders, l ~> l.org_id != 1001) == filter(old.db.senders, l ~> l.org_id != 1001)
       || world.requester.name == 'outsider'
