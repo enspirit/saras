@@ -11,6 +11,7 @@ import { boardControls, emptyList, fetchButton, fetchedSaid, searchField, search
 import { openFrom, readBoardOnScreen } from './board-threads.ts';
 import { conditionsSaid } from './filter-said.ts';
 import { lastWordOnList } from './list-last-word.ts';
+import { turnSaid } from './process-filter.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, hrefOf, readingFrom, viewOf } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
@@ -68,7 +69,7 @@ const slots = () => ({ count: Slot(), scope: Slot(), bar: Slot(), items: Slot(),
 /** The count beside the title: of the board, or of what is found in it, searched or of a step narrowed to who wrote last. */
 function countOf({ board, view, threads }: ListShown): Child {
   const { origin, filter } = board.definition;
-  return view.search || ('step' in origin && filter.lastWord) ? t('mailbox.found', { count: threads.length, total: board.count }) : board.count || null;
+  return view.search || ('step' in origin && turnSaid(filter)) ? t('mailbox.found', { count: threads.length, total: board.count }) : board.count || null;
 }
 
 /** Shows the threads, what is ticked, and the reading pane while none is open, as they now are. A thread is ticked by the latest email it received: a selection names emails. */
@@ -164,7 +165,7 @@ export async function showBoardList({ board, threads, readAt }: BoardRead, { thr
     place: here, title: board.title, count: places.count.element,
     meta: fetchedSaid(mailboxes),
     action: [fetchButton(mailboxes), boardControls(board)],
-    controls: [lastWordOnList(board, search), searchField(search, (text) => void searched(shown, text, again))],
+    controls: [lastWordOnList(board, search, threads), searchField(search, (text) => void searched(shown, text, again))],
     tools: [conditionsSaid(board, mailboxes), places.scope.element, places.bar.element],
     empty: null, backHref: here(), backLabel: t('mailbox.back'),
     idle: places.idle.element, detail, items: [places.items.element],

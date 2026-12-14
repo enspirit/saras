@@ -35,6 +35,7 @@ BoardFilter = {
   received :? Days,
   attachment :? Bool,
   lastWord :? LastWord,
+  drafting :? Bool,
   except :? ReversibleConditions
 }
 

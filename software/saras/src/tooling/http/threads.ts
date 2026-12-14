@@ -1,15 +1,15 @@
 // Routes: the threads of the boxes, and the emails exchanged in one thread. The operations are in
 // domain/emails.
-import type { LastWord } from '../../../shared/board.ts';
+import type { WhoseTurn } from '../../../shared/board.ts';
 import { listThreads } from '../../domain/emails/list-threads.ts';
 import { readThread } from '../../domain/emails/read-thread.ts';
 import { run } from '../../domain/operation.ts';
 import { actorOf } from './route.ts';
 import type { Handle, Route } from './route.ts';
 
-type Asked = { box?: string; search?: string; lastWord?: LastWord };
+type Asked = WhoseTurn & { box?: string; search?: string };
 
-const boxOfThreads: Handle<Asked> = async ({ world }, req, res, { box, search, lastWord }) => void res.json(await run(world, listThreads, actorOf(req), box, search, lastWord));
+const boxOfThreads: Handle<Asked> = async ({ world }, req, res, { box, search, ...turn }) => void res.json(await run(world, listThreads, actorOf(req), box, search, turn));
 
 const thread: Handle = async ({ world }, req, res) => void res.json(await run(world, readThread, actorOf(req), req.params.id));
 

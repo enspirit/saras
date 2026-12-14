@@ -68,6 +68,11 @@ function onLastWord(filter: BoardFilter, changed: () => void): BoardCondition {
   return { key: 'lastWord', name: t('boards.lastWord'), group: t('boards.groupEmail'), verb: t('boards.is'), control: who, has: filter.lastWord !== undefined, write: (written) => void (written.lastWord = who.value as LastWord) };
 }
 
+function onDrafting(filter: BoardFilter, changed: () => void): BoardCondition {
+  const which = Select([{ value: 'yes', label: t('boards.draftingYes'), selected: filter.drafting !== false }, { value: 'no', label: t('boards.draftingNo'), selected: filter.drafting === false }], { onchange: changed });
+  return { key: 'drafting', name: t('boards.drafting'), group: t('boards.groupEmail'), verb: t('boards.is'), control: which, has: filter.drafting !== undefined, write: (written) => void (written.drafting = which.value === 'yes') };
+}
+
 /** A condition on a text the email holds: its sender, or words of its subject and text. */
 function onText(key: 'from' | 'keywords', name: string, placeholder: string, filter: BoardFilter, changed: () => void): BoardCondition {
   const way = twoWay(filter, (side) => side[key], [t('boards.contains'), t('boards.containsNot')], changed);
@@ -90,6 +95,7 @@ const everyCondition = (filter: BoardFilter, attributes: Attribute[], mailboxes:
   onText('keywords', t('boards.keywords'), t('boards.keywordsPlaceholder'), filter, changed),
   onAttachment(filter, changed),
   onLastWord(filter, changed),
+  onDrafting(filter, changed),
 ];
 
 /** The conditions of a board: those `filter` has are there, the others can be added. `changed` is told whenever what they say changes. */

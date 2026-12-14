@@ -1,11 +1,11 @@
 // Pure: what a member searches in a list of emails, as conditions on the emails table. Each word
 // must be found somewhere among who sent the email, its subject and its text, in any case.
-import type { LastWord } from '../../../../shared/board.ts';
+import type { WhoseTurn } from '../../../../shared/board.ts';
 import type { View } from '../../../../shared/email.ts';
 import { both, containing } from './conditions.ts';
 import type { Conditions } from './conditions.ts';
 import { boxOf } from './boxes.ts';
-import { SIDES } from './sides.ts';
+import { SIDES, answeredFirst } from './sides.ts';
 
 /** Longer than this, a search is cut: it is typed, not pasted from an email. */
 export const SEARCH_MAX = 200;
@@ -28,11 +28,24 @@ export function searchConditions(search: string, first: number): Conditions {
   };
 }
 
-/** Who wrote last in the thread of an email, as a condition that takes no parameter: somebody else, or us. */
-export const lastWordCondition = (lastWord: LastWord): string => `${SIDES.lastIsOurs} IS ${lastWord === 'ours' ? '' : 'NOT '}TRUE`;
+/** The email of the thread of `e` that a reply answers: the newest that is not ours. */
+const ANSWERED = `(SELECT y.id FROM emails y WHERE y.thread_ref = e.thread_ref ORDER BY ${answeredFirst('y')} LIMIT 1)`;
 
-/** The conditions of a box, or of every box, then of what is searched in it, their parameters numbered from $3; then who wrote last, when that is asked. */
-export function boxConditions({ box, search }: Pick<View, 'box' | 'search'>, lastWord?: LastWord): Conditions {
+/**
+ * Whether a reply waits to be sent in the thread of email `e`, as its card says *We are drafting* or *The AI wrote a draft*: the latest reply to
+ * the email a reply answers is a draft; or there is none yet, somebody else wrote last, and the latest proposal put forward for that email was written with a prompt.
+ */
+const DRAFTING = `(COALESCE((SELECT r.mode FROM replies r WHERE r.email_id = ${ANSWERED} ORDER BY r.id DESC LIMIT 1) = 'draft',
+  ${SIDES.lastIsOurs} IS NOT TRUE AND (SELECT COALESCE(p.action, 'prompt') = 'prompt' FROM proposals p WHERE p.email_id = ${ANSWERED} AND p.set_aside_at IS NULL ORDER BY p.id DESC LIMIT 1)) IS TRUE)`;
+
+/** Whose turn it is in the thread of an email, as conditions that take no parameter: who wrote last, somebody else or us; whether we are writing. */
+export function turnConditions({ lastWord, drafting }: WhoseTurn): string[] {
+  const said = lastWord ? [`${SIDES.lastIsOurs} IS ${lastWord === 'ours' ? '' : 'NOT '}TRUE`] : [];
+  return drafting === undefined ? said : [...said, drafting ? DRAFTING : `${DRAFTING} IS NOT TRUE`];
+}
+
+/** The conditions of a box, or of every box, then of what is searched in it, their parameters numbered from $3; then whose turn it is, when that is asked. */
+export function boxConditions({ box, search }: Pick<View, 'box' | 'search'>, turn: WhoseTurn = {}): Conditions {
   const own: Conditions = box === 'all' ? { sql: [], params: [] } : { sql: ['t.status = $3'], params: [boxOf(box)] };
-  return both(both(own, searchConditions(search ?? '', 3 + own.params.length)), { sql: lastWord ? [lastWordCondition(lastWord)] : [], params: [] });
+  return both(both(own, searchConditions(search ?? '', 3 + own.params.length)), { sql: turnConditions(turn), params: [] });
 }

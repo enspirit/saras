@@ -5,8 +5,7 @@
 // read again as filtered. What is filtered is a click from a board.
 
 import type { Attribute, AttributeValue } from '../../shared/attribute.ts';
-import { LAST_WORDS } from '../../shared/board.ts';
-import type { BoardFilter, LastWord } from '../../shared/board.ts';
+import type { BoardFilter } from '../../shared/board.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { t } from '../i18n.ts';
 import { goTo } from '../navigation.ts';
@@ -15,7 +14,10 @@ import { attributeName, valueLabel } from './attribute-names.ts';
 import { chipOf } from './attribute-values.ts';
 import { boardHref } from './board-addresses.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
-import { filterQuery, isFiltered } from './process-filter.ts';
+import { filterQuery, isFiltered, turnSaid, withTurn } from './process-filter.ts';
+import type { Turn } from './process-filter.ts';
+import { turnsOffered } from './list-last-word.ts';
+import type { ThreadSummary } from '../../shared/email.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { ValueChip } from '../ui/atoms/value-chip.ts';
 import type { Tone } from '../ui/atoms/value-chip.ts';
@@ -70,13 +72,13 @@ const valuesOf = (attribute: Attribute, filter: BoardFilter): Filtered<Attribute
   clear: (f) => ({ ...f, attributes: { ...f.attributes, [attribute.key]: [] } as unknown as BoardFilter['attributes'] }),
 });
 
-/** Who wrote last, said with the words a card says it with: them or us, one at a time. */
-const lastWords = (filter: BoardFilter): Filtered<LastWord> => ({
-  name: t('boards.lastWord'), values: [...LAST_WORDS], chosen: filter.lastWord ? [filter.lastWord] : [],
-  label: (word) => t(`mailbox.thread.${word}`),
-  chip: (word, small) => (small ? ValueChip(t(`mailbox.thread.${word}`), { small, plain: true }) : t(`mailbox.thread.${word}`)),
-  toggle: (word) => ({ lastWord, ...others }) => (lastWord === word ? others : { ...others, lastWord: word }),
-  clear: ({ lastWord: _, ...others }) => others,
+/** Whose turn it is, said with the words a card says it with: them, us, or a reply being written where one is, one at a time. */
+const lastWords = (filter: BoardFilter, threads: ThreadSummary[]): Filtered<Turn> => ({
+  name: t('boards.lastWord'), values: turnsOffered(turnSaid(filter), threads).filter(Boolean), chosen: turnSaid(filter) ? [turnSaid(filter)] : [],
+  label: (turn) => t(`mailbox.thread.${turn}`),
+  chip: (turn, small) => (small ? ValueChip(t(`mailbox.thread.${turn}`), { small, plain: true }) : t(`mailbox.thread.${turn}`)),
+  toggle: (turn) => (f) => withTurn(f, turnSaid(f) === turn ? '' : turn),
+  clear: (f) => withTurn(f, ''),
 });
 
 /** A filter on the line: its values and its cross when it is set, and its menu to choose others. */
@@ -116,26 +118,26 @@ const everything = (all: Mailbox[], filter: BoardFilter, change: Change): Thing[
   ...attributes(false, filter, change),
 ];
 
-/** The words of the switch: shorter than those of a card, which stand alone; these stand side by side under the name of what they filter. */
-const SWITCH = { theirs: 'boards.filterTheirs', ours: 'boards.filterOurs' } as const;
+/** The words of the switch: shorter than those of a card, which stand alone; these stand side by side under the name of what they filter. A reply being written is said as its card says it. */
+const SWITCH: Record<Turn, string> = { '': 'boards.filterEitherWord', theirs: 'boards.filterTheirs', ours: 'boards.filterOurs', drafting: 'mailbox.thread.drafting' };
 
-/** Who wrote last as a switch, where there is room for it: everyone, them, us. It is the first of the filters, and the only one there before it is set. */
-const lastWordSwitch = (filter: BoardFilter, change: Change): HTMLElement =>
-  Segmented([{ value: '', label: t('boards.filterEitherWord') }, ...LAST_WORDS.map((word) => ({ value: word, label: t(SWITCH[word]) }))], {
-    current: filter.lastWord ?? '', label: t('boards.lastWord'),
-    onChoose: (word) => change(({ lastWord: _, ...others }) => (word ? { ...others, lastWord: word as LastWord } : others)),
+/** Whose turn it is as a switch, where there is room for it: everyone, them, us, and a reply being written where one is. It is the first of the filters, and the only one there before it is set. */
+const lastWordSwitch = (filter: BoardFilter, threads: ThreadSummary[], change: Change): HTMLElement =>
+  Segmented(turnsOffered(turnSaid(filter), threads).map((turn) => ({ value: turn, label: t(SWITCH[turn]) })), {
+    current: turnSaid(filter), label: t('boards.lastWord'),
+    onChoose: (turn) => change((f) => withTurn(f, turn as Turn)),
   });
 
 /** The filters of the process, beside its title: those that are set, then the menu of the others. However many attributes there are, the line holds what is filtered and nothing else. */
-export function processFilters({ definition: { origin, filter } }: BoardOnScreen, all: Mailbox[]): HTMLElement {
+export function processFilters({ definition: { origin, filter } }: BoardOnScreen, threads: ThreadSummary[], all: Mailbox[]): HTMLElement {
   // The address alone is changed: the page of the new one is then shown once, and the menu a value was chosen in is closed: one value is what is wanted most often, and another is a press away.
   const show = (next: BoardFilter): void => void (location.hash = boardHref(origin, '', undefined, null, filterQuery(tidied(next))));
   const change: Change = (to) => show(to(filter));
   const wide = matchMedia('(min-width: 1100px)').matches;
-  const things = [...everything(all, filter, change), ...(wide ? [] : [thing(lastWords(filter), change)])];
+  const things = [...everything(all, filter, change), ...(wide ? [] : [thing(lastWords(filter, threads), change)])];
   const shown = things.filter((one) => one.set);
-  const set = shown.length + (wide && filter.lastWord ? 1 : 0);
+  const set = shown.length + (wide && turnSaid(filter) ? 1 : 0);
   const others = things.filter((one) => !shown.includes(one)).map((one) => one.group);
   const add = others.length > 0 && GroupedMenu(t(wide ? 'boards.filterMore' : 'boards.filter'), others, { variant: 'ghost', size: 'medium' });
-  return FilterBar({ label: t('boards.filters'), first: wide && lastWordSwitch(filter, change), entries: shown.map((one) => one.entry), add, actions: kept(filter, set, show) });
+  return FilterBar({ label: t('boards.filters'), first: wide && lastWordSwitch(filter, threads, change), entries: shown.map((one) => one.entry), add, actions: kept(filter, set, show) });
 }
