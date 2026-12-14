@@ -28,8 +28,10 @@ ReqPre:
   - (x) the requester may use the mailbox
 ReqPost:
   - (+) no other email is kept, for anybody: count(db.emails) == count(old.db.emails) + output.fetched
-  - (x) an email that arrived stands where its thread stood, to sort when it starts one: >-
-      all(emailsTold, e ~> old.seesEmail(e.id) || e.status == 'sort' || any(old.emailsTold, k ~> k.status == e.status))
+  - (x) an email that arrived stands where its thread stood; when it starts one, to sort, or where a line of the senders puts it: >-
+      all(emailsTold, e ~> old.seesEmail(e.id) || e.status == 'sort' || any(old.emailsTold, k ~> k.status == e.status)
+        || contains(old.stepsGiven, e.status))
+  - ( ) of the lines of the senders that hold for the mailbox and that the address of who starts a thread meets, the most precise speaks - an address before a domain, a domain before a glob, the line of the mailbox before the one for every mailbox
   - (x) an email already kept is left as it is: all(old.emails, was ~> email(was.id) == was)
   - (x) no thread moves: all(old.emails, was ~> email(was.id).status == was.status) && (output.fetched > 0 || threadBoxes == old.threadBoxes)
   - ( ) a reply the mailbox sent is kept once, in the thread it answers, and one that answers no email kept is not kept
@@ -72,6 +74,23 @@ examples:
       - each is to sort, the two that answer another in its thread: >-
           boxes == {sort: 20, todo: 0, none: 0, sent: 0, ignored: 0} && threadBoxes == {sort: 18, todo: 0, none: 0, sent: 0, ignored: 0}
       - nobody of another organisation does: count(seenBy.outsider.emailsTold) == 0
+
+  - when: a member has it fetched for the first time, and the senders have lines
+    given: test/senders, as member
+    input: { id: 1001 }
+    then: 200
+    and:
+      - the twenty emails are brought in: output.fetched == 20 && output.error == null
+      - the newsletter starts a thread archived, as its line in the mailbox says: >-
+          map(filter(emailsTold, e ~> e.fromAddr == 'newsletter@news.example'), e ~> e.status) == ['ignored']
+      - what accounts at northwind writes is solved, by the line of its domain, and its answer with it: >-
+          map(filter(emailsTold, e ~> e.fromAddr == 'accounts@northwind.example'), e ~> e.status) == ['none', 'none']
+      - what claire at northwind writes is archived, her address speaking before her domain: >-
+          map(filter(emailsTold, e ~> e.fromAddr == 'claire@northwind.example'), e ~> e.status) == ['ignored']
+      - the glob of Bureau Sud says nothing here, and every other thread is to sort: >-
+          threadBoxes == {sort: 15, todo: 0, none: 1, sent: 0, ignored: 2}
+      - (+) each of the four says the senders put its thread there, and no other email does: >-
+          count(filter(db.emails, e ~> e.status_rule == 'senders')) == 4 && count(filter(db.emails, e ~> e.status_rule == null)) == 16
 
   - when: an administrator has it fetched again, and nothing arrived since
     given: test/base, as admin

@@ -117,5 +117,8 @@ export const ThreadFold = (count: number, words: string, label: string, onClick:
 /** The end of the sheet, under the last email: what is done next with the thread, Reply where one is written. */
 export const ThreadFoot = (...actions: Child[]): HTMLDivElement => h('div', { class: 'thread-foot' }, actions);
 
+/** What the foot offers beside a reply, at its end: it goes under the reply buttons, whole, where the sheet is narrow. */
+export const ThreadFootAside = (...actions: Child[]): HTMLSpanElement => h('span', { class: 'thread-foot__aside' }, actions);
+
 /** The emails of a thread on one sheet, in the order they were written, with what stands between them: a thick line separates two rows. */
 export const ThreadMessages = (...messages: Child[]): HTMLDivElement => h('div', { class: 'thread-messages' }, messages);

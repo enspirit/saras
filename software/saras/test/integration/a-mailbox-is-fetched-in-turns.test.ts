@@ -25,8 +25,8 @@ const ARRIVING = [received('new-1', 0.5), received('new-2', 0.4), received('thei
 /** A burst: 120 emails at once, each a second after the other, the oldest first. */
 const burst = (): Held[] => Array.from({ length: 120 }, (_, i) => ({ ...received(numbered('burst', i + 1), 0), at: new Date(Date.now() - (120 - i) * 1000) }));
 
-/** The most statements a fetch runs, whatever the number of emails it brings: fifty emails kept one by one would be 150. */
-const STATEMENTS = 16;
+/** The most statements a fetch runs, whatever the number of emails it brings: fifty emails kept one by one would be 150. One of them reads the lines of the senders, where a thread starts (decision 0071). */
+const STATEMENTS = 17;
 
 /**
  * What each turn asks of its host, by kind of mailbox: [calls, units]. A call is a SEARCH or a FETCH over IMAP, where the messages of a list are read in two (their structure, then what is read of them), a request at Google

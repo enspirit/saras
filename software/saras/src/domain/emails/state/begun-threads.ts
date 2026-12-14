@@ -38,9 +38,9 @@ async function threadBegun(tx: Sql, mailboxId: number, key: string, status: stri
 const keptAlready = (tx: Sql, mailboxId: number, messageId: string): Promise<{ id: number; thread_ref: number } | undefined> =>
   tx.one<{ id: number; thread_ref: number }>('SELECT id, thread_ref FROM emails WHERE account_id = $1 AND message_id = $2 AND sent', [mailboxId, messageId]);
 
-/** The thread the mailbox's own copy began stands where the email was written for, with its values: the fetch knew neither. */
+/** The thread the mailbox's own copy began stands where the email was written for, with its values: the fetch knew neither. A member put it there, whatever a rule said of it. */
 async function standsAsWritten(tx: Sql, already: { id: number; thread_ref: number }, status: string, values: string): Promise<{ emailId: number; threadId: number }> {
-  await tx.run('UPDATE threads SET status = $2, attributes_json = $3 WHERE id = $1', [already.thread_ref, status, values]);
+  await tx.run('UPDATE threads SET status = $2, status_rule = NULL, attributes_json = $3 WHERE id = $1', [already.thread_ref, status, values]);
   return { emailId: Number(already.id), threadId: Number(already.thread_ref) };
 }
 
