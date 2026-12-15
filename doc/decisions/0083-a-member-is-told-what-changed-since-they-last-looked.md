@@ -1,5 +1,7 @@
 # 0083 — A member is told what changed since they last looked
 
+> **Partly superseded by [0086](0086-a-last-visit-is-of-a-board.md)**: a last visit is of each board, the process and its steps sharing one, and the server keeps it, the browser nothing. The rest stands.
+
 ## Context
 
 A board highlights what changed since a moment the member chooses ([0082](0082-a-board-highlights-what-changed-since-a-moment.md)). The moment a member coming back wants most is the one they left at, and no span of the clock says it: away for a night or for a lunch, *the last 4 hours* is too much or too little. Nothing of saras knew when a member last looked.

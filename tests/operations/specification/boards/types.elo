@@ -70,7 +70,7 @@ BoardsArranged = { boards: BoardList(l | count(unique(l)) == count(l)) }
 FilterGiven = { filter: BoardFilter }
 
 # The process asked for, as filtered, and since a moment, what changed in it.
-ProcessAsked = { filter: BoardFilter, changedSince :? Datetime, search :? String(s | length(s) <= 200) }
+ProcessAsked = { filter: BoardFilter, changedSince :? Datetime, stepsChangedSince :? Datetime, search :? String(s | length(s) <= 200) }
 
 # What a filter being written would show.
 FilterTried = { count: Int, threads: [ThreadSummary] }

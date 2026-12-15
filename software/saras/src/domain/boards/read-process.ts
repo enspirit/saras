@@ -2,7 +2,8 @@
 // many threads stand in it that hold an email the filter keeps, and the 100 most recent of them; how
 // many, whose turn it is aside, hold a reply waiting; since a moment, what changed in each, and how
 // many of each step changed; searched, only those with an email that holds every word. And what the
-// menu says of each step, unfiltered: how many threads stand in it, and how many changed.
+// menu says of each step, unfiltered: how many threads stand in it, and how many changed, since a
+// moment of its own when one is given: a board a member kept and the process each have theirs.
 import type { BoardFilter } from '../../../shared/board.ts';
 import type { Box, ThreadsOfBox } from '../../../shared/email.ts';
 import { STEP_KEYS } from '../../../shared/workflow.ts';
@@ -73,8 +74,8 @@ async function stepsOfMenu(db: Sql, actor: Actor, since?: Date): Promise<NonNull
 
 export const readProcess = operation({
   name: 'ReadProcess',
-  call: async (world, actor: Actor, given: BoardFilter, since?: Date, search = ''): Promise<ThreadsOfBox> => ({
+  call: async (world, actor: Actor, given: BoardFilter, since?: Date, search = '', ofMenu: Date | undefined = since): Promise<ThreadsOfBox> => ({
     ...(await withChanges(world.db, actor, await readSteps(world, actor, filterKept(given), search, since), since)),
-    steps: await stepsOfMenu(world.db, actor, since),
+    steps: await stepsOfMenu(world.db, actor, ofMenu),
   }),
 });

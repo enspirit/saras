@@ -22,12 +22,12 @@
 - name: memberships
   description: >-
     Who is a member of what, and with which role, as the database keeps it. What
-    a person chose last is kept there too, and when they last looked in that
-    organisation (LookIn).
+    a person chose last is kept there too, and where they looked in that
+    organisation, by place (LookIn).
   item: membership(user_id, org_id)
   db:
     table: memberships
-    attributes: [user_id, org_id, role, acted_at, looked_at]
+    attributes: [user_id, org_id, role, acted_at, looked_at, looks_json]
 
 # Held by administration, which reads it: which organisation holds each mailbox connected, and
 # whether it is shared with the organisation or belongs to one member.

@@ -1,7 +1,7 @@
 // Access: creating the organisation, signing in and out, invitations, members and their roles,
 // passwords, and leaving. One function per operation of tests/operations, and the lists they act on.
 import type { Admitted, PasswordResetLink } from '../../shared/access.ts';
-import type { Invitation, InvitationOpened, LookedIn, Member, NewInvitation, WhatVisitorsAreTold } from '../../shared/member.ts';
+import type { Invitation, InvitationOpened, LookAsked, LookedIn, Member, NewInvitation, WhatVisitorsAreTold } from '../../shared/member.ts';
 import { api } from '../api.ts';
 import { operation } from '../operation.ts';
 
@@ -48,8 +48,8 @@ export const changePassword = operation({ name: 'ChangePassword', call: (current
 export const deleteOwnAccount = operation({ name: 'DeleteOwnAccount', forgets: 'everything', call: (password: string) => api('DELETE', '/me', { password }) });
 /** What a person does of their own memberships: another organisation started, the one their browser acts in chosen, the one it acts in left. */
 export const startOrganization = operation({ name: 'StartOrganization', forgets: 'everything', call: (name: string) => api('POST', '/organizations', { name }) });
-/** LookIn: that the member looks now is kept, and they are told when they looked before. */
-export const lookIn = operation({ name: 'LookIn', call: () => api<LookedIn>('PUT', '/me/look') });
+/** LookIn: that the member looks at a place now is kept, and they are told when their last visit to it ended. */
+export const lookIn = operation({ name: 'LookIn', call: (asked: LookAsked = {}) => api<LookedIn>('PUT', '/me/look', asked) });
 export const chooseOrganization = operation({ name: 'ChooseOrganization', forgets: 'everything', call: (id: number) => api('PUT', '/me/organization', { id }) });
 export const leaveOrganization = operation({ name: 'LeaveOrganization', forgets: 'everything', call: (password: string) => api('DELETE', '/me/membership', { password }) });
 /** `name` is the organisation's, typed as it is: the server checks it. */

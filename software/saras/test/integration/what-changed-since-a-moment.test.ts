@@ -60,16 +60,43 @@ test('our answer sent from saras is named by who sent it; a later one sent from 
   assert.deepEqual([(await changed())?.ours, (await changed())?.by], [2, null], 'the newest of ours left from elsewhere: nobody is named, not who sent the one before');
 });
 
-test('when a member last looked is told once they look again, in that organisation only', async () => {
-  const look = async (): Promise<string | null> => (await bruno('PUT', '/me/look')).body.before;
-  assert.equal(await look(), null, 'the first time, they never looked');
+test('when the last visit of a member ended is told once they look again, in that organisation only', async () => {
+  const look = async (): Promise<string | null> => (await bruno('PUT', '/me/look')).body.since;
+  assert.equal(await look(), null, 'the first time, no visit ended');
   const first = await look();
   assert.ok(first && Date.parse(first) >= start.getTime(), 'then, when they looked before');
+  assert.equal(await look(), first, 'and it stays, while they are there');
   assert.equal((await bruno('POST', '/organizations', { name: 'Other' })).status < 300, true);
   assert.equal(await look(), null, 'in another organisation, they never looked');
   const acme = (await bruno('GET', '/me')).body.organizations.find((o: { name: string }) => o.name === 'Acme').id;
   assert.equal((await bruno('PUT', '/me/organization', { id: acme })).status, 200);
-  assert.ok(await look(), 'back in the first, it is still known there');
+  assert.equal(await look(), first, 'back in the first, it is still known there');
+});
+
+test('a board a member kept has a last visit of its own, the process and its steps share one', async () => {
+  const look = async (asked: object = {}): Promise<{ since: string | null; process: string | null }> => (await bruno('PUT', '/me/look', asked)).body;
+  const process = (await look()).since;
+  assert.deepEqual(await look({ board: 7 }), { since: process, process }, 'a board never looked at goes by the process');
+  const seen = await look({ board: 7, seen: true });
+  assert.ok(seen.since && seen.since > process!, 'everything seen on the board: its last visit ends now');
+  assert.equal(seen.process, process, 'and that of the process does not move');
+  assert.deepEqual(await look({ board: 7 }), seen, 'it stays, while they are there');
+  assert.equal((await look({ board: 8 })).since, process, 'another board is not told of it');
+  // Bruno left the board three hours ago: what is kept says so.
+  const ago = new Date(Date.now() - 3 * 3_600_000).toISOString();
+  await stack.db.query(`UPDATE memberships SET looks_json = jsonb_set(looks_json::jsonb, '{7,at}', to_jsonb($1::text))::text WHERE looks_json LIKE '%"7"%'`, [ago]);
+  assert.equal((await look({ board: 7 })).since, ago, 'back after a while away, the visit before ended when they last looked');
+  assert.equal((await look()).since, process, 'and the process is as it was');
+  assert.equal((await bruno('PUT', '/me/look', { board: 'x' })).status, 400, 'a board is named by its number');
+});
+
+test('the menu counts its steps since a moment of its own, when a board is read since another', async () => {
+  const [long, now] = [new Date(start.getTime() - 86_400_000).toISOString(), new Date().toISOString()];
+  const read = async (asked: object): Promise<Record<string, number> | undefined> => (await alice('POST', '/boards/process', { filter: {}, ...asked })).body.steps.changed;
+  const total = (changed?: Record<string, number>): number => Object.values(changed ?? {}).reduce((sum, n) => sum + n, 0);
+  assert.equal(total(await read({ changedSince: now })), 0, 'since now, nothing changed');
+  assert.ok(total(await read({ changedSince: now, stepsChangedSince: long })) > 0, 'the steps are counted since their own moment');
+  assert.ok(total(await read({ stepsChangedSince: long })) > 0, 'and when the board highlights nothing');
 });
 
 test('a list narrowed to whose turn it is: they wrote last, we did, a reply waits', async () => {

@@ -19,6 +19,6 @@
   "line": "Since {when}",
   "show": "Show",
   "lookedAt": "Since your visit, {when}",
-  "visit": "Your last visit: when you were last here before being away 30 minutes or more.",
-  "seen": "I have seen everything"
+  "visit": "Your last visit to this board: when you were last on it before being away 30 minutes or more.",
+  "seen": "I have seen everything here"
 }

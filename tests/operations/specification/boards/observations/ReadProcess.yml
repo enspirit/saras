@@ -10,7 +10,9 @@ description: >-
   tells what changed in each thread, and how many of each step did. Searched, it
   tells only the threads holding such an email that holds every word. Whatever is
   filtered or searched, it tells what the menu says of each step: how many threads
-  stand in it, and since a moment how many changed. Nothing is kept.
+  stand in it, and since a moment how many changed: the moment of the threads,
+  or one of its own, as a board a member kept and the process each have their
+  last visit. Nothing is kept.
 input: ProcessAsked
 output: ThreadsOfBox
 

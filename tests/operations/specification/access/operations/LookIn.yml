@@ -2,29 +2,50 @@ name: LookIn
 agent: Member
 entry: PUT /api/me/look
 description: >-
-  A member looks in on saras, in the organisation their browser acts in: it
-  is kept that they look now, and they are told when they looked before. A
-  board highlights by default what changed since then, once they come back
-  after a while away.
+  A member looks at a place of saras, in the organisation their browser acts
+  in: the process, with its steps, or a board they kept. It is kept that they
+  look at it now, and they are told when their last visit to it ended: a board
+  highlights by default what changed since then; and when the one to the
+  process did, which the menu counts its steps from. A visit ends once they were
+  away from the place half an hour or more; saying they have seen everything
+  ends it now.
+input: LookAsked
 output: LookedIn
 
 DomPre:
   - (x) the requester is signed in
 DomPost:
-  - (+) it is kept that somebody looks now: any(db.memberships, m ~> m.looked_at != null)
-  - ( ) the requester, in the organisation their browser acts in
+  - (+) it is kept that somebody looks now: any(db.memberships, m ~> m.looks_json != '{}')
+  - ( ) the requester, in the organisation their browser acts in, at the place named and at no other
 ReqPost:
   - (+) no membership is made or undone: count(db.memberships) == count(old.db.memberships)
   - ( ) in no other organisation is it kept
-  - ( ) they are told when they looked in before there, none the first time
+  - ( ) they are told when their last visit to the place ended - none during the first, when they looked before once they come back after half an hour or more, and what it was under that
+  - (x) having seen everything, their last visit ends now: input.seen != true || output.since != null
+  - (x) at the process, the two are one: input.board != null || output.since == output.process
+  - ( ) a board they never looked at goes by the process - its first visit highlights what the process does
+  - ( ) the fifty places looked at most recently are remembered, and a board is not asked to be one they see - what is kept is theirs alone
   - ( ) nothing else is kept, of them or of anybody
 
 examples:
-  - when: a member looks in for the first time
+  - when: a member looks at the process for the first time
     given: test/base, as member
     then: 200
     and:
-      - they never looked in before: output.before == null
+      - no visit of theirs ended yet: output.since == null
       - (+) it is kept that milo looks now, in Atelier Nord, and of nobody else: >-
-          any(db.memberships, m ~> m.user_id == 1003 && m.org_id == 1001 && m.looked_at != null)
-          && count(filter(db.memberships, m ~> m.looked_at != null)) == 1
+          any(db.memberships, m ~> m.user_id == 1003 && m.org_id == 1001 && m.looks_json != '{}')
+          && count(filter(db.memberships, m ~> m.looks_json != '{}')) == 1
+  - when: a member says they have seen everything on a board
+    given: test/base, as member
+    input: { board: 1, seen: true }
+    then: 200
+    and:
+      - their last visit to it ends now: output.since != null
+
+counterexamples:
+  - when: a board is named by what is no number
+    for: LookAsked
+    given: test/base, as member
+    input: { board: none }
+    then: 400 request.invalid

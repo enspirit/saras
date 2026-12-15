@@ -1,8 +1,9 @@
 // What a board highlights: what changed since a moment the member chooses, since they last looked (the
 // first time they choose nothing), the last 15 minutes to the last 7 days, or nothing; and whether what
 // did not change is faded or left out. The choice is the browser's, kept from one page to the next and
-// one visit to the next, as the language is. When they last looked is the server's (LookIn): it moves on
-// once they come back after half an hour away.
+// one visit to the next, as the language is, and the same on every board. When their last visit ended is
+// the server's (LookIn), and of each place: a board they kept has its own, the process and its steps
+// share one (decision 0086).
 
 import { t } from '../i18n.ts';
 import { fmtDate, fmtWhen } from '../i18n/dates.ts';
@@ -14,6 +15,8 @@ import { Button } from '../ui/atoms/button.ts';
 import { session } from '../session.ts';
 import { MINUTE, MOMENTS, covering, momentAt as momentFrom } from './moments.ts';
 import type { Moment } from './moments.ts';
+import type { BoardOrigin } from '../../shared/board-definition.ts';
+import type { LookedIn } from '../../shared/member.ts';
 
 const SHOWS = ['fade', 'only'] as const;
 type Show = (typeof SHOWS)[number];
@@ -45,45 +48,37 @@ function choose(change: Partial<Chosen>): void {
   showPage();
 }
 
-/** When the member last looked, before they came back, in the organisation they are in: none before the server first told it. */
-const LOOKED_KEY = 'saras.looked';
+/** Who is looking, and where: what the server said of their visits is theirs there alone. Kept while the page lives, and nowhere else. */
+const looker = (): string => (session.me ? `${session.me.email}/${session.me.organization.id}` : '');
 
-/** A short mark of a text, which does not say it: the browser keeps no address. */
-const markOf = (text: string): string => [...text].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261).toString(36);
+/** The board a member kept that is on screen, by its number; none on the process and its steps, which share one visit. */
+let place: number | undefined;
+const keyOf = (board?: number): string => `${looker()}/${board ?? 'process'}`;
 
-/** Who is looking, and where: what the browser keeps of when they last looked is theirs there alone. */
-const looker = (): string => (session.me ? `${markOf(session.me.email)}.${session.me.organization.id}` : '');
+/** When the last visit to each place ended, as the server said, and when the browser last said the member was looking at it. */
+const [visits, said] = [new Map<string, Date | undefined>(), new Map<string, number>()];
+const dateOf = (at: string | null): Date | undefined => (at ? new Date(at) : undefined);
 
-function lastLooked(): Date | undefined {
-  try {
-    const { who, at } = JSON.parse(localStorage.getItem(LOOKED_KEY) ?? '{}') as { who?: string; at?: string };
-    return who === looker() && at ? new Date(at) : undefined;
-  } catch {
-    return undefined;
-  }
+/** The server said when the last visit to a place ended, and when the one to the process did. */
+function told(board: number | undefined, { since, process }: LookedIn): void {
+  visits.set(keyOf(), dateOf(process));
+  visits.set(keyOf(board), dateOf(since));
 }
 
-/** Keeps when the member last looked, theirs, in that organisation; or forgets it, once they signed out. Without storage, nothing is kept. */
-function keepLooked(at: string | null): void {
-  try {
-    if (at) localStorage.setItem(LOOKED_KEY, JSON.stringify({ who: looker(), at }));
-    else localStorage.removeItem(LOOKED_KEY);
-  } catch {
-    // Without storage, the boards highlight nothing since the member last looked.
-  }
-}
+/** The member has seen everything on the board on screen: their last visit to it ends now, and it highlights what changes from now on. */
+const seenEverything = (): void => void run(lookIn, { board: place, seen: true }).then((look) => (told(place, look), choose({ moment: 'looked' })), () => undefined);
 
-/** The member has seen everything: their last visit is now, and the boards highlight what changes from now on. */
-const seenEverything = (): void => (keepLooked(new Date().toISOString()), choose({ moment: 'looked' }));
+/** Forgets what the server said of the visits: the member signed out. */
+export const forgetLooked = (): void => (visits.clear(), said.clear());
 
-/** Forgets when the member last looked: they signed out. */
-export const forgetLooked = (): void => keepLooked(null);
-
-/** When a moment is, from now. */
-const momentAt = (moment: Moment): Date | undefined => momentFrom(moment, new Date(), lastLooked());
+/** When a moment is, from now, on the board on screen or, `ofProcess`, on the process. */
+const momentAt = (moment: Moment, ofProcess = false): Date | undefined => momentFrom(moment, new Date(), visits.get(keyOf(ofProcess ? undefined : place)));
 
 /** The moment chosen, as a date: what changed since it is highlighted; none when nothing is. */
 export const changedSince = (): Date | undefined => ((m) => (m === 'none' ? undefined : momentAt(m)))(chosen().moment);
+
+/** The moment the menu counts the steps from: the one chosen, and since the last visit that of the process, whichever board is on screen. */
+export const stepsChangedSince = (): Date | undefined => ((m) => (m === 'none' ? undefined : momentAt(m, true)))(chosen().moment);
 
 /** Whether only what changed is shown, what did not being left out rather than faded. */
 export const onlyChanged = (): boolean => changedSince() !== undefined && chosen().show === 'only';
@@ -91,28 +86,21 @@ export const onlyChanged = (): boolean => changedSince() !== undefined && chosen
 /** What a fetch brought in, highlighted: since the shortest moment that goes back to the oldest of it, the last 15 minutes when that is not told. */
 export const showBrought = (oldest?: string | null): void => choose({ moment: oldest ? covering(new Date(oldest), new Date()) : '15m' });
 
-/** How long a member is away before they are taken as coming back, and how often their browser says they are looking, in milliseconds. */
+/** How long a member is away from a place before they are taken as coming back to it, and how often their browser says they are looking at it, in milliseconds. */
 const [AWAY, SAYS_EVERY] = [30 * MINUTE, 5 * MINUTE];
-/** When the browser last said it, and of whom, where. */
-let said = { at: 0, by: '' };
-
-/** Asks when the member looked before: once they come back after a while away, or with nothing kept, that is the moment of the boards. */
-async function lookedBefore(): Promise<void> {
-  const { before } = await run(lookIn).catch(() => ({ before: null }));
-  if (before && (Date.now() - Date.parse(before) > AWAY || !lastLooked())) keepLooked(before);
-}
 
 /**
- * Says the member is looking, now and then, in the organisation they are in. Waited for only where it may move the moment of the boards:
- * the first time, of another member or organisation, or after a while away; otherwise it is said without holding the page.
+ * Says the member is looking at a place, now and then: the board they kept that the page comes from, or the process. Waited for only where it
+ * may move the moment of the board: the first time, or after a while away; otherwise it is said without holding the page.
  */
-export async function lookingIn(): Promise<void> {
-  const [now, by] = [Date.now(), looker()];
-  if (by === said.by && now - said.at < SAYS_EVERY) return;
-  const back = by !== said.by || now - said.at > AWAY;
-  said = { at: now, by };
-  const asked = lookedBefore();
-  if (back) await asked;
+export async function lookingIn(origin: BoardOrigin): Promise<void> {
+  place = 'board' in origin ? origin.board : undefined;
+  const [now, key, board] = [Date.now(), keyOf(place), place];
+  const last = said.get(key);
+  if (last !== undefined && now - last < SAYS_EVERY) return;
+  said.set(key, now);
+  const asked = run(lookIn, { board }).then((look) => told(board, look), () => undefined);
+  if (last === undefined || now - last > AWAY) await asked;
 }
 
 const NAMES: Record<Moment, string> = { looked: 'since.looked', '15m': 'since.m15', '1h': 'since.h1', '4h': 'since.h4', today: 'since.today', yesterday: 'since.yesterday', '7d': 'since.d7' };
