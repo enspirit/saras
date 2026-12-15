@@ -23,12 +23,12 @@ function startingWith(key: string, said: { gives: Gives; rule: RuleKind } | unde
  * once what it copies is kept, and then it joins that thread), and no reply is written yet. Its first email may answer an
  * email saras does not hold.
  */
-export function startingBy(emails: { fromAddr: string; inReplyTo: string }[], placed: Placed[], mailbox: number, rules: AskedAtStart[]): Starting[] {
+export function startingBy(emails: { fromAddr: string; subject: string; inReplyTo: string }[], placed: Placed[], mailbox: number, rules: AskedAtStart[]): Starting[] {
   const starting = new Map<string, Starting>();
   placed.forEach(({ key }, i) => {
     if (key === undefined || starting.has(key)) return;
-    const { fromAddr, inReplyTo } = emails[i]!;
-    const thread: Asked = { mailbox, status: FIRST_STEP, fromAddr, us: false, answers: inReplyTo !== '', written: false };
+    const { fromAddr, subject, inReplyTo } = emails[i]!;
+    const thread: Asked = { mailbox, status: FIRST_STEP, fromAddr, subject, us: false, answers: inReplyTo !== '', written: false };
     starting.set(key, startingWith(key, rules.map((asked) => asked(thread)).find(Boolean)));
   });
   return [...starting.values()];

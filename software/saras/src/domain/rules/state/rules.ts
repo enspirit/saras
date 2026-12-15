@@ -10,13 +10,13 @@ import { heldOnceTakenBack } from '../computations/given.ts';
 import type { Actor } from '../../world.ts';
 import { RULES, givenNow, saidBy } from '../computations/rules.ts';
 import type { Rule } from '../computations/rules.ts';
-import { byDomain } from '../computations/sorting-lines.ts';
+import { ANYONE, byDomain } from '../computations/sorting-lines.ts';
 import type { LinesByDomain } from '../computations/sorting-lines.ts';
 import { startingBy } from '../computations/started.ts';
 import type { AskedAtStart } from '../computations/started.ts';
 import { linesHoldingFor, linesSeenBy } from './sorting-lines.ts';
 
-/** How the software runs a rule: what it keeps, read two ways, and the domains of who began the threads it may speak of (none named: any). */
+/** How the software runs a rule: what it keeps, read two ways, and the domains of who began the threads it may speak of (none named: any, as when a line speaks of anyone). */
 interface Running<Kept> {
   rule: Rule<Kept>;
   seenBy: (db: Sql, actor: Actor) => Promise<Kept>;
@@ -28,7 +28,7 @@ const SORTING: Running<LinesByDomain> = {
   rule: RULES.sorting,
   seenBy: async (db, actor) => byDomain(await linesSeenBy(db, actor)),
   holdingFor: async (db, mailbox, senders) => byDomain(await linesHoldingFor(db, mailbox, [...new Set(senders.flatMap((sender) => domainOf(sender) ?? []))])),
-  startedAt: (lines) => [...lines.keys()],
+  startedAt: (lines) => (lines.has(ANYONE) ? null : [...lines.keys()]),
 };
 
 /** Applies a rule now, as a member asked: what it gives, given to the threads it speaks of that it changes. Those, by their first email. */
@@ -75,7 +75,7 @@ const TAKING_BACK: Record<RuleKind, ReturnType<typeof takingBack>> = { sorting: 
 export const takeBack = (db: Sql, actor: Actor, kind: RuleKind, emails: number[], restore: () => Promise<void>): Promise<RuleApplied> => TAKING_BACK[kind](db, actor, emails, restore);
 
 /** What the rules give the threads a batch of a mailbox starts, in their order. One statement per rule, for who began the threads of the batch. */
-export async function startingOf(db: Sql, mailbox: number, emails: { fromAddr: string; inReplyTo: string }[], placed: Placed[]): Promise<Starting[]> {
+export async function startingOf(db: Sql, mailbox: number, emails: { fromAddr: string; subject: string; inReplyTo: string }[], placed: Placed[]): Promise<Starting[]> {
   const rules = await Promise.all(AT_START.map((asked) => asked(db, mailbox, emails.map((email) => email.fromAddr))));
   return startingBy(emails, placed, mailbox, rules);
 }

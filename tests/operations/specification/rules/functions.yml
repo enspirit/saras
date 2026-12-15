@@ -4,15 +4,20 @@
   description: The sorting lines who looks sees.
   formaldef: sortingLines
 
-- name: lineOf(pattern, mailbox)
+- name: keptAs(text)
+  description: A pattern or words of a subject as a line keeps them, in lower case; nothing, of nothing.
+  formaldef: if text == null then null else lower(text)
+
+- name: lineOf(pattern, subject, mailbox)
   description: >-
-    The line that speaks of this pattern, read without regard to case, in this
-    mailbox; in every mailbox, when none is named.
-  formaldef: find(sortingLines, l ~> l.pattern == lower(pattern) && l.mailbox == mailbox)
+    The line that speaks of this pattern and these words of the subject, read
+    without regard to case, of anyone or of any subject when either is none, in
+    this mailbox; in every mailbox, when none is named.
+  formaldef: find(sortingLines, l ~> l.pattern == keptAs(pattern) && l.subject == keptAs(subject) && l.mailbox == mailbox)
 
 - name: patterns(lines)
-  description: The patterns of these lines.
-  formaldef: map(lines, l ~> l.pattern)
+  description: The patterns of these lines, of those that name who began a thread.
+  formaldef: map(filter(lines, l ~> l.pattern != null), l ~> l.pattern)
 
 - name: stepsGiven
   description: The steps the lines who looks sees give a thread that starts.
