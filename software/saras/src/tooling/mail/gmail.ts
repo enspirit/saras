@@ -1,8 +1,10 @@
-// Gmail through its REST API (scopes gmail.readonly + gmail.compose).
+// Gmail through its REST API (scopes gmail.readonly + gmail.compose; gmail.modify, where the member granted it, for what its switches
+// ask: decision 0091).
 import type { MailFolder, MailProvider, Sender, SentAs } from '../../domain/model/mailbox.ts';
 import type { OutgoingReply } from '../../domain/model/reply.ts';
 import { failure } from '../errors.ts';
 import type { Fetch } from '../fetch.ts';
+import { mirror } from './gmail/mirror.ts';
 import { readerOf } from './gmail/reader.ts';
 import { related, UPLOAD } from './gmail/upload.ts';
 import type { OutgoingNewEmail } from '../../domain/model/new-email.ts';
@@ -21,7 +23,8 @@ export type Api = <T>(path: string, init?: RequestInit, type?: string) => Promis
 
 const apiWith = ({ getAccessToken, fetchImpl = fetch }: HostAccess): Api => async <T>(path: string, init: RequestInit = {}, type = 'application/json'): Promise<T> => {
   const res = await fetchImpl(path.startsWith('https://') ? path : `${API}${path}`, { ...init, headers: { authorization: `Bearer ${await getAccessToken()}`, 'content-type': type } });
-  if (res.ok) return (await res.json()) as T;
+  // What changes and says nothing back (a batch of changes) answers with an empty body.
+  if (res.ok) return (await res.text().then((text) => (text ? JSON.parse(text) : {}))) as T;
   if (saysStop(res.status, await res.text().catch(() => ''))) throw new HostSaysWait(waitUntil(res.headers.get('retry-after')));
   throw failure(`Gmail API ${res.status} on ${path.split('?')[0]}`, { status: res.status });
 };
@@ -80,5 +83,6 @@ export function createGmailProvider(account: Sender, access: HostAccess): MailPr
     reading: (fn) => fn(readerOf(api, access)),
     send: (reply) => send(api, account, reply),
     begin: (email) => begin(api, account, email),
+    mirror: (moved) => mirror(api, moved),
   };
 }

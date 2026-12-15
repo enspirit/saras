@@ -44,6 +44,7 @@ import { theSendersAreSortingLines } from './migrations/0036-the-senders-are-sor
 import { aSortingLineMaySpeakOfTheSubject } from './migrations/0037-a-sorting-line-may-speak-of-the-subject.ts';
 import { aSortingLineMaySpeakOfNewsletters } from './migrations/0038-a-sorting-line-may-speak-of-newsletters.ts';
 import { theMailboxFollowsTheSteps } from './migrations/0039-the-mailbox-follows-the-steps.ts';
+import { aMailboxMayBeChanged } from './migrations/0040-a-mailbox-may-be-changed.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -98,4 +99,5 @@ export const MIGRATIONS: Migration[] = [
   aSortingLineMaySpeakOfTheSubject,
   aSortingLineMaySpeakOfNewsletters,
   theMailboxFollowsTheSteps,
+  aMailboxMayBeChanged,
 ];

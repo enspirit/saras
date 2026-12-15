@@ -25,7 +25,8 @@ Mailbox = {
   unreadOnly: Bool,
   lastSyncAt: String|Null,
   lastError: MailboxProblem|Null,
-  mirror: MailboxMirror
+  mirror: MailboxMirror,
+  mayChange: Bool
 }
 
 # The switches a manager turns, for a mailbox: a switch not said is off.

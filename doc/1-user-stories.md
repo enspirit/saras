@@ -225,7 +225,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - Whatever moves a conversation counts: I, a colleague, a selection, a sorting rule, a reply that left. A rule that archives the newsletters archives them in the mailbox too.
 - It happens a few seconds after the move, once **Undo** can no longer take it back; a move taken back does nothing in the mailbox.
 - Only the emails a conversation holds when it moves are touched: an answer that comes later stays unread in the inbox until the conversation moves again.
-- A mailbox reached by its servers archives in a folder I choose, its own `Archive` offered first; Outlook archives in its own. A Gmail mailbox has no switch yet: saras only reads it.
+- A mailbox reached by its servers archives in a folder I choose, its own `Archive` offered first; Outlook archives in its own. A Gmail mailbox archives by losing the label of the folder watched; connected before saras asked Google to change it, its switches ask me to sign in at Google again.
 
 ---
 

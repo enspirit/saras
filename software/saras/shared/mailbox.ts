@@ -24,6 +24,8 @@ export interface Mailbox {
   lastError: Problem | null;
   /** What the mailbox does when a thread moves (decision 0091). */
   mirror: MailboxMirror;
+  /** Whether saras may change the mailbox, which its switches need: a Gmail mailbox, once its manager let it at Google. */
+  mayChange: boolean;
 }
 
 /**

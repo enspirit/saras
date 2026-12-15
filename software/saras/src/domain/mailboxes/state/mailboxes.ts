@@ -45,10 +45,12 @@ export interface NewMailbox {
   address: string;
   displayName: string;
   sealedCredentials: string;
+  /** Whether the access held lets saras change the mailbox. */
+  mayChange: boolean;
 }
 
 export const addMailbox = async (db: Sql, m: NewMailbox): Promise<AccountRow> =>
-  (await db.one<AccountRow>('INSERT INTO accounts (org_id, user_id, shared, kind, email, display_name, config_enc) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *', [
+  (await db.one<AccountRow>('INSERT INTO accounts (org_id, user_id, shared, kind, email, display_name, config_enc, may_change) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *', [
     m.organizationId,
     m.ownerId,
     m.shared,
@@ -56,14 +58,15 @@ export const addMailbox = async (db: Sql, m: NewMailbox): Promise<AccountRow> =>
     m.address,
     m.displayName,
     m.sealedCredentials,
+    m.mayChange,
   ]))!;
 
 /** What was known of the folders of a mailbox is forgotten: they are read whole next (decision 0061). Said before the statement that leaves it to be fetched. */
 const FORGETTING_MARKS = (mailbox: string): string => `WITH forgotten AS (DELETE FROM folder_marks WHERE account_id = ${mailbox}) `;
 
 /** New credentials for a mailbox; what went wrong with the old ones is forgotten, and it is to be fetched anew: it has no last fetch, and no mark. */
-export const renewCredentials = async (db: Sql, mailboxId: number, sealedCredentials: string, displayName: string): Promise<AccountRow> =>
-  (await db.one<AccountRow>(FORGETTING_MARKS('$3') + 'UPDATE accounts SET config_enc = $1, display_name = $2, last_error = NULL, last_sync_at = NULL, fetch_after = NULL WHERE id = $3 RETURNING *', [sealedCredentials, displayName, mailboxId]))!;
+export const renewCredentials = async (db: Sql, mailboxId: number, sealedCredentials: string, displayName: string, mayChange: boolean): Promise<AccountRow> =>
+  (await db.one<AccountRow>(FORGETTING_MARKS('$3') + 'UPDATE accounts SET config_enc = $1, display_name = $2, last_error = NULL, last_sync_at = NULL, fetch_after = NULL, may_change = $4 WHERE id = $3 RETURNING *', [sealedCredentials, displayName, mailboxId, mayChange]))!;
 
 export const nameMailbox = async (db: Sql, mailboxId: number, displayName: string): Promise<void> =>
   void (await db.run('UPDATE accounts SET display_name = $1 WHERE id = $2', [displayName, mailboxId]));
@@ -111,7 +114,7 @@ export const keepMirror = async (db: Sql, mailboxId: number, { read, archive, ba
 export const mailboxesListed = (db: Sql, { member, organization }: Actor, { syncDays, retentionDays }: { syncDays: number; retentionDays: number }): Promise<MailboxListed[]> =>
   db.query<MailboxListed>(
     `SELECT a.id, a.kind, a.email, a.display_name AS "displayName", a.shared, a.user_id, a.folder, a.folder_name AS "folderName", LEAST(COALESCE(a.fetch_days, $3), $4)::int AS "fetchDays", a.unread_only AS "unreadOnly",
-            a.last_sync_at AS "lastSyncAt", a.last_error AS "lastError", ${MIRROR} AS mirror
+            a.last_sync_at AS "lastSyncAt", a.last_error AS "lastError", ${MIRROR} AS mirror, a.may_change AS "mayChange"
      FROM accounts a WHERE ${mayUse('$1', '$2')} ORDER BY a.shared DESC, a.id`,
     [organization.id, member.id, syncDays, retentionDays],
   );

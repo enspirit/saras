@@ -36,6 +36,8 @@ export interface AccountRow {
   mirror_archive: boolean;
   mirror_back: boolean;
   archive_folder: string | null;
+  /** Whether the access saras holds lets it change the mailbox: always, but through Google once the member let it (gmail.modify). */
+  may_change: boolean;
   created_at: Date;
 }
 
@@ -61,6 +63,8 @@ export interface OAuthTokens {
   refreshToken: string | null;
   /** Epoch milliseconds. */
   expiresAt: number;
+  /** Whether the host lets saras change the mailbox, as it said when it granted the access: Google, once gmail.modify is granted. */
+  changes?: boolean;
 }
 
 /** What is read of a folder: no further back than a date, only what is unread when the mailbox says so, and with what says the thread of each message where saras chooses by it. */

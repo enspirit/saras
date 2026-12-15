@@ -5,7 +5,7 @@
   "syncNow": "Relever maintenant",
   "disconnect": "Déconnecter",
   "confirmDisconnect": "Déconnecter {email} ? Les emails et réponses enregistrés ici seront supprimés (votre boîte n’est pas touchée).",
-  "oauthIntro": "Aucun mot de passe n’est saisi ici : vous autorisez l’accès chez Google ou Microsoft (lecture de la boîte de réception, brouillons et envoi).",
+  "oauthIntro": "Aucun mot de passe n’est saisi ici : vous autorisez l’accès chez Google ou Microsoft (lecture de la boîte de réception, brouillons et envoi ; marquer comme lu et archiver, pour les interrupteurs que vous pourrez activer).",
   "connectGoogle": "Gmail / Google Workspace",
   "connectMicrosoft": "Outlook / Microsoft 365",
   "oauthUnavailable": "Indisponible : la connexion par ce fournisseur n’est pas configurée sur ce serveur (variables {prefix}_CLIENT_ID / _SECRET).",
@@ -108,6 +108,8 @@
   "mirrorArchiveFolder": "Archiver dans",
   "mirrorArchiveFolderHint": "Un dossier de la boîte, autre que celui qui est suivi.",
   "mirrorOwnArchive": "Outlook archive dans son propre dossier Archive.",
-  "mirrorGmailLater": "Pour l’instant, saras lit seulement une boîte Gmail : il ne peut pas encore marquer ses emails comme lus ni les archiver.",
+  "mirrorGmailArchive": "Gmail archive en retirant à ses emails le dossier suivi : ils restent dans Tous les messages.",
+  "mirrorAllow": "Se reconnecter chez Google",
+  "mirrorAllowGmail": "Pour marquer ses emails comme lus ou les archiver, saras doit être autorisé par Google à modifier cette boîte, ce qui ne lui a pas été accordé quand elle a été connectée. Reconnectez-vous chez Google, en laissant cette autorisation cochée.",
   "mirrorSaved": "Enregistré : ce qui change d’étape à partir de maintenant suit dans la boîte."
 }

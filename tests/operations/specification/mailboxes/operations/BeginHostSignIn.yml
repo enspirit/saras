@@ -27,9 +27,9 @@ ReqPre:
   - (x) to renew - the requester manages the mailbox: >-
       !signedIn || (input.renew | null) == null || any(mailboxes, m ~> m.id == input.renew && m.canManage)
 ReqPost:
-  - (x) the member is sent to the host, to sign in there and grant reading, drafts and sending, for good: >-
+  - (x) the member is sent to the host, to sign in there and grant reading, drafts and sending, and changing the mailbox for its switches, for good: >-
       contains(output, '/accounts.google.com/o/oauth2/v2/auth?')
-      && contains(output, 'gmail.readonly') && contains(output, 'gmail.compose') && contains(output, 'access_type=offline')
+      && contains(output, 'gmail.readonly') && contains(output, 'gmail.compose') && contains(output, 'gmail.modify') && contains(output, 'access_type=offline')
   - (x) the address they are sent to names the application of this server, and where the host is to answer: >-
       contains(output, 'client_id=') && contains(output, 'response_type=code')
       && contains(output, 'api%2Foauth%2F' + input.kind + '%2Fcallback')

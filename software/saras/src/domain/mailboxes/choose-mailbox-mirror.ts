@@ -27,7 +27,7 @@ export const chooseMailboxMirror = operation({
     const mailbox = await world.db.transaction((tx) => mailboxFor(tx, actor, mailboxId));
     accepted(mayManage(actor, mailbox));
     const switches = switchesGiven(given ?? {});
-    accepted(mayMirror(mailbox.kind, switches));
+    accepted(mayMirror(mailbox.may_change, switches));
     const mirror = { ...switches, archiveFolder: await archiveFolderOf(world, mailbox, switches, given?.archiveFolder) };
     await world.db.transaction((tx) => keepMirror(tx, mailbox.id, mirror));
     return mirror;

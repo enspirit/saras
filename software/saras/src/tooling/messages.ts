@@ -66,7 +66,7 @@ export const MESSAGES = {
   'organization.notFound': 'Organisation not found.',
   'mailboxes.folderRequired': 'Choose the folder to watch.',
   'mailboxes.unknownFolder': 'This folder does not exist in the mailbox.',
-  'mailboxes.mirrorNotYet': 'saras cannot change a Gmail mailbox yet: it only reads it.',
+  'mailboxes.mirrorNotAllowed': 'saras may not change this mailbox: let it at Google first.',
   'mailboxes.archiveIsWatched': 'Choose another folder to archive in than the one watched.',
   'mailboxes.foldersFailed': 'Could not list the folders: {detail}',
 

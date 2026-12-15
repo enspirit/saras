@@ -47,6 +47,8 @@ interface Host {
   /** How many lists it answers a turn, and the messages it fails to hand over. */
   lists: number;
   failing: Set<string>;
+  /** What it was asked to change, a batch at a time: the labels taken off and given (decision 0091). */
+  changed: unknown[];
 }
 
 /** Spends units, unless that goes past what the host allows a turn. */
@@ -58,7 +60,7 @@ function list(host: Host, url: URL): Response {
   spend(host, UNITS.list);
   const labelOf = (m: Held): string => (m.folder === 'sent' ? 'SENT' : host.watched);
   const [size, from] = [Number(url.searchParams.get('maxResults')), Number(url.searchParams.get('pageToken') ?? 0)];
-  const found = host.held.filter((m) => labelOf(m) === url.searchParams.get('labelIds')).filter(matching(url.searchParams.get('q') ?? '')).sort((a, b) => b.at.getTime() - a.at.getTime());
+  const found = host.held.filter((m) => !url.searchParams.has('labelIds') || labelOf(m) === url.searchParams.get('labelIds')).filter(matching(url.searchParams.get('q') ?? '')).sort((a, b) => b.at.getTime() - a.at.getTime());
   const page = found.slice(from, from + size).map((m) => ({ id: m.id, threadId: m.thread }));
   return json({ messages: page, resultSizeEstimate: found.length, ...(from + size < found.length ? { nextPageToken: String(from + size) } : {}) });
 }
@@ -85,6 +87,7 @@ const answering = (host: Host): Fetch => async (input, init) => {
   host.spent.calls += 1;
   if (url.pathname === '/batch/gmail/v1') return batch(host, String(init?.body ?? ''));
   if (url.pathname.endsWith('/messages')) return list(host, url);
+  if (url.pathname.endsWith('/messages/batchModify')) return (host.changed.push(JSON.parse(String(init?.body))), new Response(null, { status: 204 }));
   const { status, body } = one(host, `${url.pathname}${url.search}`);
   return json(body, status, status === 429 ? { 'retry-after': '120' } : {});
 };
@@ -96,12 +99,14 @@ export const refusals = (host: { lists: number; failing: Set<string> }) => ({
 });
 
 export function gmailHost(held: Held[], watched = 'INBOX') {
-  const host: Host = { held, watched, spent: nothingSpent(), allowed: Infinity, lists: Infinity, failing: new Set() };
+  const host: Host = { held, watched, spent: nothingSpent(), allowed: Infinity, lists: Infinity, failing: new Set(), changed: [] };
   return {
     fetch: answering(host),
     holds: (...messages: Held[]): void => void held.push(...messages),
     /** What was asked since the last turn. */
     turn: (): Spent => [host.spent, (host.spent = nothingSpent())][0]!,
+    /** What it was asked to change. */
+    changed: (): unknown[] => host.changed,
     /** How many units the host allows a turn, from now on. */
     allows: (units: number): void => void (host.allowed = units),
     ...refusals(host),

@@ -8,8 +8,9 @@ description: >-
   the folder watched, what comes back from one. Each is off until turned on. A
   mailbox reached by its servers names the folder it archives in, one of its
   own other than the one it watches; Outlook archives in its own; a Gmail
-  mailbox, which saras only reads, has none on yet. Only what moves next is
-  handed over (MirrorMoves).
+  mailbox takes the folder watched off, and has a switch on only once Google
+  granted saras to change it. Only what moves next is handed over
+  (MirrorMoves).
 input: MirrorGiven
 output: MailboxMirror
 
@@ -23,7 +24,8 @@ ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use the mailbox
   - (x) the requester manages the mailbox
-  - ( ) saras may change a mailbox of its kind - not Gmail yet, when a switch is on
+  - (x) saras may change the mailbox, when a switch is on - a Gmail one, once Google granted it: >-
+      !((input.read | false) || (input.archive | false) || (input.back | false)) || (mailbox(input.id).mayChange | true)
   - ( ) the mailbox answers, when it is to name the folder it archives in
   # On this stack, the folders of the mailbox of world/mailbox.
   - (x) a mailbox reached by its servers that archives, or puts back, names one of its folders to archive in: >-
@@ -88,6 +90,12 @@ counterexamples:
     given: test/base, as admin
     input: { id: 1001, archive: true, archiveFolder: Spam }
     then: 400 mailboxes.unknownFolder
+
+  - when: ada turns a switch on for her Gmail mailbox, connected before saras asked Google to change it
+    for: saras may change the mailbox, when a switch is on - a Gmail one, once Google granted it
+    given: test/renewing-at-a-host, as admin
+    input: "{ id: world.hostRenewal.mailbox, read: true }"
+    then: 403 mailboxes.mirrorNotAllowed
 
   - when: it is to archive in the folder it watches
     for: the folder it archives in is not the one it watches

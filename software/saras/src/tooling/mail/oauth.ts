@@ -19,8 +19,9 @@ const PROVIDERS: Record<OAuthKind, ProviderSpec> = {
   google: {
     authUrl: () => 'https://accounts.google.com/o/oauth2/v2/auth',
     tokenUrl: () => 'https://oauth2.googleapis.com/token',
-    // gmail.compose is what sends; it covers drafts too, which saras files none of (decision 0045).
-    scope: 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose',
+    // gmail.compose is what sends; it covers drafts too, which saras files none of (decision 0045). gmail.modify is what marks read
+    // and archives, for the switches (decision 0091): asked of every mailbox, needed by none to connect.
+    scope: 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose https://www.googleapis.com/auth/gmail.modify',
     extra: { access_type: 'offline', prompt: 'consent' },
   },
   microsoft: {
@@ -30,6 +31,9 @@ const PROVIDERS: Record<OAuthKind, ProviderSpec> = {
     extra: { prompt: 'select_account' },
   },
 };
+
+/** What lets saras change a Gmail mailbox, for its switches: a member who unticks it at Google connects all the same (decision 0091). */
+const CHANGING = 'https://www.googleapis.com/auth/gmail.modify';
 
 export const isOAuthKind = (kind: unknown): kind is OAuthKind => typeof kind === 'string' && Object.hasOwn(PROVIDERS, kind);
 export const isConfigured = (config: OAuthConfig, kind: OAuthKind): boolean => Boolean(config[kind].clientId && config[kind].clientSecret);
@@ -63,11 +67,15 @@ interface TokenResponse {
 /** The member granted only part of what was asked: the mailbox could not be read, or replies not filed. */
 export class PartialGrant extends Error {}
 
-/** Google lets a member untick permissions one by one, and says which were granted. Without all of them nothing works. */
+/** Pure. Whether what was granted lets saras change the mailbox: Microsoft's access always does; Google's, once gmail.modify is granted. */
+export const changesGranted = (kind: OAuthKind, granted: string | undefined): boolean => kind !== 'google' || (granted ?? '').split(' ').includes(CHANGING);
+
+/** Google lets a member untick permissions one by one, and says which were granted. Without reading and sending nothing works; without
+ * changing, the switches alone wait. */
 function grantedInFull(kind: OAuthKind, granted: string | undefined): boolean {
   if (kind !== 'google' || !granted) return true;
   const have = new Set(granted.split(' '));
-  return PROVIDERS.google.scope.split(' ').every((scope) => have.has(scope));
+  return PROVIDERS.google.scope.split(' ').every((scope) => scope === CHANGING || have.has(scope));
 }
 
 /** What the host says when it grants nothing: told with its own code where it gives one of the standard's (`invalid_grant`: the access it gave is taken back), for who decides by it. */
@@ -89,6 +97,7 @@ async function tokenRequest(config: OAuthConfig, kind: OAuthKind, params: Record
     accessToken: body.access_token,
     refreshToken: body.refresh_token || null,
     expiresAt: Date.now() + (Number(body.expires_in) || 3600) * 1000,
+    changes: changesGranted(kind, body.scope),
   };
 }
 
