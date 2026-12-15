@@ -1,4 +1,4 @@
-// TakeBackSortingLine — a member takes back what they just said of a sender: the line is put back as it was, or taken away when there was
+// TakeBackSortingLine — a member takes back the sorting line they just wrote: the line is put back as it was, or taken away when there was
 // none and it still gives what it gave; and of the threads it changed, those that stand where the rule put them, which nobody moved
 // since, are to sort again, and the values it gave that nobody changed since are what the line gave before, or none (decision 0077).
 import type { RuleApplied, SortingLineTakenBack } from '../../../shared/rule.ts';

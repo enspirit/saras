@@ -11,7 +11,8 @@ description: >-
   (decisions 0089, 0090). A pattern is an
   address, a domain or a glob of one domain, kept without regard to case;
   words of a subject are kept without the Re: or Fwd: before them, in lower
-  case, and looked for anywhere in a subject, whatever its case and accents. With a mailbox,
+  case, and looked for where a word of a subject starts, whatever its case
+  and accents. With a mailbox,
   the line holds for that one; without, for every mailbox of the organisation,
   which is an administrator's to say. Then the rule is applied now, as
   ApplyRule applies it: the member asked it (decision 0077). It tells what the
@@ -185,6 +186,14 @@ examples:
     then: 200
     and:
       - nothing moves: output.changed == 0 && email(1008).status == 'sort'
+
+  - when: a member has what speaks of an unpaid invoice moved, though its sender has a line
+    given: test/senders-late, as member
+    input: { subject: impayee, mailbox: 1001, gives: { status: todo } }
+    then: 200
+    and:
+      - the line of the sender speaks before the line of the words, and the thread hannah started goes where hers says: >-
+          email(1010).status == 'ignored'
 
   - when: an administrator has every newsletter archived, in every mailbox
     given: test/base, as admin

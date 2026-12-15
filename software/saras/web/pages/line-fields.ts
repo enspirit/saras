@@ -41,7 +41,7 @@ export interface LineStart {
   gives: Gives;
 }
 
-export interface SenderFields {
+export interface LineFields {
   kind: HTMLSelectElement;
   who: HTMLInputElement;
   subject: HTMLInputElement;
@@ -74,7 +74,7 @@ const stepChoices = (start: LineStart | null) => [
 /** The attributes a line may give a value of: the organisation's own. */
 const ownAttributes = (): Attribute[] => session.attributes.filter((attribute) => attribute.key !== STATUS);
 
-export function senderFields(start: LineStart | null, mailboxes: Mailbox[]): SenderFields {
+export function lineFields(start: LineStart | null, mailboxes: Mailbox[]): LineFields {
   const kind = Select(KINDS.map((k) => ({ value: k, label: t(KIND_LABEL[k]), selected: kindOf(start) === k })));
   const who = Input({ maxLength: 200, value: typed(start) });
   const subject = Input({ maxLength: 200, value: start?.subject ?? '', placeholder: t('rules.subjectPlaceholder') });
@@ -97,7 +97,7 @@ const alsoGiven = (start: LineStart | null): ValuePairsHandle => ValuePairs({
 });
 
 /** The pattern and what it may be, hidden while the line speaks of anyone. */
-function whoShown(f: SenderFields): HTMLElement {
+function whoShown(f: LineFields): HTMLElement {
   const field = Field(null, f.who, { hint: t('rules.whoHint') });
   const shown = (): void => void (field.hidden = f.kind.value === 'anyone');
   f.kind.addEventListener('change', shown);
@@ -106,7 +106,7 @@ function whoShown(f: SenderFields): HTMLElement {
 }
 
 /** The fields, under their labels: who, the words of the subject, where, then what the line gives. */
-export const senderFieldsShown = (f: SenderFields): Child[] => [
+export const lineFieldsShown = (f: LineFields): Child[] => [
   Field(t('rules.who'), f.kind), whoShown(f), Field(t('rules.subject'), f.subject, { hint: t('rules.subjectHint') }),
   CheckField(t('rules.newslettersOnly'), f.newsletter),
   Field(t('rules.mailbox'), f.mailbox), Field(t('rules.given'), f.goes),
@@ -117,7 +117,7 @@ export const senderFieldsShown = (f: SenderFields): Child[] => [
  * The line as written: a domain gets its `@`, whatever was typed before it; anyone, no pattern; words left blank, no subject; a step left
  * blank, or an attribute not in the list, is not given. The server says whether the pattern is one, and whether it gives something.
  */
-export function written(f: SenderFields): SortingLineGiven {
+export function written(f: LineFields): SortingLineGiven {
   const [who, subject] = [f.who.value.trim(), f.subject.value.trim()];
   const pattern = f.kind.value === 'anyone' ? undefined : f.kind.value === 'domain' ? `@${who.replace(/^.*@/, '')}` : who;
   const chosen = [[STATUS, f.goes.value], ...Object.entries(f.also.values())].filter(([, value]) => value !== '');

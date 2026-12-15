@@ -85,8 +85,19 @@ export const subjectWithoutPrefixes = (subject: string): string => subject.repla
 /** A subject as a line compares it: without its prefixes, its case or its accents. */
 export const subjectCompared = (subject: string): string => subjectWithoutPrefixes(subject).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-/** Whether a subject holds the words of a line: those words, compared alike, anywhere in it. */
-export const subjectMeets = (words: string, subject: string): boolean => subjectCompared(subject).includes(subjectCompared(words));
+/** A letter or a digit: what a word is made of. */
+const IN_A_WORD = /[\p{L}\p{N}]/u;
+
+/** Whether `words` are found in `text` where a word starts: `art` is not in `party`, `factur` is in `factures`. */
+const atAWordStart = (text: string, words: string): boolean => {
+  for (let at = text.indexOf(words); at >= 0; at = text.indexOf(words, at + 1)) {
+    if (at === 0 || !IN_A_WORD.test(words[0]!) || !IN_A_WORD.test(text[at - 1]!)) return true;
+  }
+  return false;
+};
+
+/** Whether a subject holds the words of a line: those words, compared alike, where a word of it starts. */
+export const subjectMeets = (words: string, subject: string): boolean => atAWordStart(subjectCompared(subject), subjectCompared(words));
 
 /** The pattern of everyone at the domain of an address; nothing, of what is no address. */
 export const domainPattern = (address: string): string | undefined => (address.lastIndexOf('@') > 0 && domainOf(address) ? `@${domainOf(address)}` : undefined);
@@ -97,13 +108,13 @@ export interface RuleApplied {
   emails: number[];
 }
 
-/** What saying something of a sender did: the line kept, what that pattern and mailbox gave before (nothing, when it had no line), and what the rule then moved. */
+/** What writing a sorting line did: the line kept, what a line of these conditions and mailbox gave before (nothing, when it had no line), and what the rule then moved. */
 export interface SortingLineWritten extends RuleApplied {
   line: SortingLine;
   was: Gives | null;
 }
 
-/** What a member gives to take back what they said of a sender: what the line gives now, what it gave before, and the threads the rule then moved, by their first email. */
+/** What a member gives to take back the sorting line they wrote: what the line gives now, what it gave before, and the threads the rule then moved, by their first email. */
 export interface SortingLineTakenBack {
   gives: Gives;
   was: Gives | null;

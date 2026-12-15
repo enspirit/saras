@@ -31,7 +31,7 @@ ReqPost:
   - (x) an email that arrived stands where its thread stood; when it starts one, to sort, or where a sorting line puts it: >-
       all(emailsTold, e ~> old.seesEmail(e.id) || e.status == 'sort' || any(old.emailsTold, k ~> k.status == e.status)
         || contains(old.stepsGiven, e.status))
-  - ( ) of the sorting lines that hold for the mailbox and that the address of who starts a thread meets, the most precise speaks - an address before a domain, a domain before a glob, the line of the mailbox before the one for every mailbox
+  - ( ) of the sorting lines that hold for the mailbox and that a thread meets, by who starts it, the words of its subject and whether it is a newsletter, the most precise speaks - an address before a domain, a domain before a glob, a glob before anyone, then a line with words before one without, a line of newsletters before one of any email, the line of the mailbox before the one for every mailbox (decisions 0089, 0090)
   - (x) an email already kept is left as it is: all(old.emails, was ~> email(was.id) == was)
   - (x) no thread moves: all(old.emails, was ~> email(was.id).status == was.status) && (output.fetched > 0 || threadBoxes == old.threadBoxes)
   - ( ) a reply the mailbox sent is kept once, in the thread it answers, and one that answers no email kept is not kept

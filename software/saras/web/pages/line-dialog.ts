@@ -13,7 +13,7 @@ import { t } from '../i18n.ts';
 import { run } from '../operation.ts';
 import { guard, messageOf } from './actions.ts';
 import type { Done } from './reading.ts';
-import { senderFields, senderFieldsShown, written } from './line-fields.ts';
+import { lineFields, lineFieldsShown, written } from './line-fields.ts';
 import type { LineStart } from './line-fields.ts';
 import { lineName } from './line-fields.ts';
 import type { Child } from '../ui/dom.ts';
@@ -54,10 +54,10 @@ const undoOf = (sorted: SortingLineWritten, line: SortingLine | null): (() => Pr
  * or mailbox changed; then `done` says what it did, with TakeBackSortingLine to take it back.
  */
 export async function lineDialog(start: LineStart, line: SortingLine | null, title: string, done: Done): Promise<void> {
-  const fields = senderFields(start, await readMailboxes());
+  const fields = lineFields(start, await readMailboxes());
   const answer: { sorted?: SortingLineWritten } = {};
   const submit = (): Promise<string | null> => run(writeSortingLine, { ...written(fields), ...(line ? { replacing: line.id } : {}) }).then((sorted) => ((answer.sorted = sorted), null), messageOf);
-  const saved = await formDialog({ title, confirmLabel: line ? t('common.save') : t('rules.createRule'), cancelLabel: t('common.cancel'), fields: senderFieldsShown(fields), submit });
+  const saved = await formDialog({ title, confirmLabel: line ? t('common.save') : t('rules.createRule'), cancelLabel: t('common.cancel'), fields: lineFieldsShown(fields), submit });
   if (saved && answer.sorted) done(saidOf(answer.sorted), undoOf(answer.sorted, line));
 }
 
@@ -76,7 +76,8 @@ const wordsOf = (email: From): { words: string; label: string } => {
 /**
  * What an email somebody else wrote offers of itself, beside Reply once it is unfolded: a rule for this address, for everyone at its
  * domain, for its subject, or for every newsletter when it is one. Nothing for an email of ours, which no rule reads, nor for a sender
- * with no address.
+ * with no address. A rule reads the first email of a thread: one written from a later email speaks of the threads such an email
+ * begins, which may not be the one it is read in.
  */
 export function aboutSender(email: From, done: Done): Child {
   const address = email.fromAddr.trim().toLowerCase();

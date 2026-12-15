@@ -5,7 +5,7 @@ import { operation } from '../operation.ts';
 
 /** The sorting lines the member sees. */
 export const readSortingLines = (): Promise<SortingLine[]> => api<SortingLine[]>('GET', '/sorting-lines');
-/** WriteSortingLine: what the threads a sender starts are given, from now on and now, the rule applied. */
+/** WriteSortingLine: what the threads a line speaks of are given, from now on and now, the rule applied. */
 export const writeSortingLine = operation({ name: 'WriteSortingLine', call: (given: SortingLineGiven) => api<SortingLineWritten>('POST', '/sorting-lines', given) });
 /** TakeBackSortingLine: what WriteSortingLine did, taken back where nobody changed it since. */
 export const takeBackSortingLine = operation({ name: 'TakeBackSortingLine', call: (id: number, taken: SortingLineTakenBack) => api<RuleApplied>('POST', `/sorting-lines/${id}/take-back`, taken) });

@@ -42,7 +42,7 @@ export interface Rule<Kept> {
 
 /**
  * The sorting lines: of a thread somebody else began, which stands in the source of the workflow, where nobody spoke of it yet, the most
- * precise line its sender and its subject meet says where it goes. Not of one whose first email answers an email saras does not hold: we may have
+ * precise line its sender, its subject and whether it is a newsletter meet says where it goes. Not of one whose first email answers an email saras does not hold: we may have
  * begun it. Not of one a member wrote a reply in, kept, leaving or left: that is a member's word, which a rule does not undo (decision 0071).
  */
 export const SORTING: Rule<LinesByDomain> = {

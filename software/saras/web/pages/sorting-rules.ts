@@ -1,5 +1,5 @@
-// The sorting lines, the rule every organisation has (decisions 0071, 0088): a table, a line per sender, with what the conversations it starts
-// are given, the mailbox the line holds for and who wrote it. A line is written from a conversation to sort (sender-of-thread.ts),
+// The sorting lines, the rule every organisation has (decisions 0071, 0088): a table, a line per conditions (who wrote, words of the subject,
+// newsletters) with what the conversations they meet are given, the mailbox the line holds for and who wrote it. A line is written from a conversation to sort (sender-of-thread.ts),
 // from any email somebody else wrote, or here, in the same dialog (line-dialog.ts); it is changed and taken away here.
 
 import type { Mailbox } from '../../shared/mailbox.ts';

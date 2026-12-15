@@ -24,6 +24,10 @@ const meets: [string, string, string, boolean][] = [
   ['spaces counted as one', 'your invoice', 'Your   invoice', true],
   ['not words the subject does not hold', 'invoice', 'Your quote', false],
   ['not words in another order', 'invoice your', 'Your invoice', false],
+  ['not inside a word', 'art', 'Party tonight', false],
+  ['where a word starts, though it goes on', 'factur', 'Vos factures de mars', true],
+  ['where a later word starts, once an earlier one held them inside', 'art', 'Party art show', true],
+  ['words that start with a sign, wherever they are', '#118', 'Invoice#118', true],
 ];
 for (const [what, words, subject, expected] of meets) test(`a subject meets the words of a line: ${what}`, () => assert.equal(subjectMeets(words, subject), expected));
 
