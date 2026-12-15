@@ -38,3 +38,29 @@ textarea.input--tall { min-height: 240px; }
   color: var(--color-on-accent);
 }
 .checkbox:disabled { opacity: 0.55; cursor: not-allowed; }
+/* A toggle: a checkbox drawn as a switch, for a setting that is on or off. Its knob is set in from its track as what a control holds. */
+.toggle {
+  --toggle-knob: calc(var(--control-xs) - var(--control-inset) * 2);
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: calc(var(--control-xs) * 2 - var(--control-inset) * 2); height: var(--control-xs);
+  margin: 0;
+  vertical-align: middle;
+  background: var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+.toggle::before {
+  content: "";
+  position: absolute; top: var(--control-inset); left: var(--control-inset);
+  width: var(--toggle-knob); height: var(--toggle-knob);
+  background: var(--color-surface);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-1);
+  transition: translate var(--duration-fast) var(--ease);
+}
+.toggle:checked { background: var(--color-accent); }
+.toggle:checked::before { translate: calc(var(--control-xs) - var(--control-inset) * 2) 0; }
+.toggle:disabled { opacity: 0.55; cursor: not-allowed; }

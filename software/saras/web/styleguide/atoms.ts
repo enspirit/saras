@@ -10,7 +10,7 @@ import { Button, ButtonLink } from '../ui/atoms/button.ts';
 import { Chip } from '../ui/atoms/chip.ts';
 import { Icon } from '../ui/atoms/icon.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
-import { Checkbox, Input, Select, Textarea } from '../ui/atoms/input.ts';
+import { Checkbox, Input, Select, Textarea, Toggle } from '../ui/atoms/input.ts';
 import { Notice } from '../ui/atoms/notice.ts';
 import { Spinner } from '../ui/atoms/spinner.ts';
 import { Code, Heading, Link, List, Muted, Small, Strong, Text } from '../ui/atoms/text.ts';
@@ -68,7 +68,7 @@ const controlsCard = (): HTMLDivElement =>
     Field(t('styleguide.textarea'), Textarea({ placeholder: t('styleguide.textareaPlaceholder') })),
     Field(t('styleguide.disabled'), Input({ value: t('styleguide.disabledValue'), disabled: true })),
     Field(t('styleguide.fieldError'), Input({ type: 'email', value: 'claire@' }), { error: t('styleguide.errorText') }),
-    Actions(Checkbox({ checked: true }), Checkbox()),
+    Actions(Checkbox({ checked: true }), Checkbox(), Toggle({ checked: true }), Toggle(), Toggle({ disabled: true })),
   );
 
 export const atomsSection = (brand: Brand): Child[] => [

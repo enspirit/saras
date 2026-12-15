@@ -35,3 +35,8 @@ export function Textarea({ value = '', tall = false, ...attrs }: Attrs & { value
 export function Checkbox(attrs: Attrs = {}): HTMLInputElement {
   return h('input', { ...attrs, type: 'checkbox', class: 'checkbox' });
 }
+
+/** A setting that is on or off, drawn as a switch: a checkbox to the form, a switch to whoever reads the page aloud. */
+export function Toggle(attrs: Attrs = {}): HTMLInputElement {
+  return h('input', { ...attrs, type: 'checkbox', role: 'switch', class: 'toggle' });
+}
