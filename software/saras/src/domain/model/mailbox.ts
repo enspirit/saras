@@ -36,8 +36,9 @@ export interface AccountRow {
   mirror_archive: boolean;
   mirror_back: boolean;
   archive_folder: string | null;
-  /** Whether the access saras holds lets it change the mailbox: always, but through Google once the member let it (gmail.modify). */
-  may_change: boolean;
+  /** Whether the access saras holds lets it change the mailbox: always, but through Google once it granted gmail.modify. Null where a
+   * server of a previous version connected it, which said nothing: its kind decides (`mayChange`). */
+  may_change: boolean | null;
   created_at: Date;
 }
 
@@ -63,8 +64,6 @@ export interface OAuthTokens {
   refreshToken: string | null;
   /** Epoch milliseconds. */
   expiresAt: number;
-  /** Whether the host lets saras change the mailbox, as it said when it granted the access: Google, once gmail.modify is granted. */
-  changes?: boolean;
 }
 
 /** What is read of a folder: no further back than a date, only what is unread when the mailbox says so, and with what says the thread of each message where saras chooses by it. */
@@ -161,8 +160,18 @@ export interface MailProvider {
    * does not hand files over yet.
    */
   attachment?(email: Pick<Email, 'providerId' | 'folder'>, index: number): Promise<AttachedFile | null>;
-  /** Does to the messages of a thread what its move asks (decision 0091). Absent for a kind of mailbox saras may not change yet. */
-  mirror?(moved: Mirrored): Promise<void>;
+  /**
+   * Does to the messages of threads what their moves ask (decision 0091), on one connection, and says where those it moved are now:
+   * a host numbers a message anew when it moves it, and saras must know it by that number to read its files and answer it.
+   */
+  mirror?(moves: Mirrored[]): Promise<Relocated[]>;
+}
+
+/** A message a move put elsewhere: its Message-ID, the number the host gives it now, and the folder it is in. */
+export interface Relocated {
+  messageId: string;
+  providerId: string;
+  folder: string;
 }
 
 /**

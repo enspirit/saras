@@ -1,7 +1,8 @@
-// What a move asks of an Outlook mailbox (decision 0091), through Microsoft Graph: its messages, found by their Message-ID in the
-// folder watched, are marked read and moved to the mailbox's own Archive folder; or, found there, moved back to the folder watched.
-// Graph numbers a message anew when it moves it: it is found by its Message-ID each time. A message no longer there is passed.
-import type { Mirrored } from '../../../domain/model/mailbox.ts';
+// What moves ask of an Outlook mailbox (decision 0091), through Microsoft Graph: the messages of each thread, found by their
+// Message-ID in the folder watched, are marked read and moved to the mailbox's own Archive folder; or, found there, moved back to the
+// folder watched. Graph numbers a message anew when it moves it: it is found by its Message-ID each time, and the number it gives
+// the message it moved is said, for saras to know it by it. A message no longer there is passed.
+import type { Mirrored, Relocated } from '../../../domain/model/mailbox.ts';
 import type { Api } from '../graph.ts';
 
 interface Found {
@@ -18,19 +19,36 @@ async function carrying(api: Api, messageId: string): Promise<Found[]> {
 /** A folder by its well-known name or its number, as Graph numbers it. */
 const folderId = async (api: Api, folder: string): Promise<string> => (await api<{ id: string }>(`/me/mailFolders/${encodeURIComponent(folder)}?$select=id`)).id;
 
-const moved = (api: Api, id: string, destinationId: string): Promise<unknown> => api(`/me/messages/${id}/move`, { method: 'POST', body: JSON.stringify({ destinationId }) });
+/** Moves a message, and says where it is now, under the name saras gives that folder. */
+const moved = async (api: Api, messageId: string, id: string, destinationId: string, folder: string): Promise<Relocated> => {
+  const landed = await api<{ id: string }>(`/me/messages/${id}/move`, { method: 'POST', body: JSON.stringify({ destinationId }) });
+  return { messageId, providerId: landed.id, folder };
+};
+
+interface Folders {
+  watched: string;
+  archive: string;
+}
 
 /** What the move asks, of one message of the thread. */
-async function mirrorOne(api: Api, messageId: string, { read, archive, back }: Mirrored, folders: { watched: string; archive: string }): Promise<void> {
+async function mirrorOne(api: Api, messageId: string, { read, archive, back, watched }: Mirrored, folders: Folders): Promise<Relocated[]> {
+  const relocated: Relocated[] = [];
   for (const found of await carrying(api, messageId)) {
     if (found.parentFolderId === folders.watched) {
       if (read) await api(`/me/messages/${found.id}`, { method: 'PATCH', body: JSON.stringify({ isRead: true }) });
-      if (archive) await moved(api, found.id, folders.archive);
-    } else if (back && found.parentFolderId === folders.archive) await moved(api, found.id, folders.watched);
+      if (archive) relocated.push(await moved(api, messageId, found.id, folders.archive, 'archive'));
+    } else if (back && found.parentFolderId === folders.archive) relocated.push(await moved(api, messageId, found.id, folders.watched, watched));
   }
+  return relocated;
 }
 
-export async function mirror(api: Api, asked: Mirrored): Promise<void> {
-  const folders = { watched: await folderId(api, asked.watched), archive: await folderId(api, 'archive') };
-  for (const messageId of asked.messageIds) await mirrorOne(api, messageId, asked, folders);
+export async function mirror(api: Api, moves: Mirrored[]): Promise<Relocated[]> {
+  const relocated: Relocated[] = [];
+  const known = new Map<string, Folders>();
+  for (const move of moves) {
+    const folders = known.get(move.watched) ?? { watched: await folderId(api, move.watched), archive: await folderId(api, 'archive') };
+    known.set(move.watched, folders);
+    for (const messageId of move.messageIds) relocated.push(...(await mirrorOne(api, messageId, move, folders)));
+  }
+  return relocated;
 }

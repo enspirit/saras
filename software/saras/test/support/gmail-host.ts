@@ -34,8 +34,9 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
 const matching = (q: string) => (m: Held): boolean => {
   const term = (name: string): number | null => (new RegExp(`${name}:(\\d+)`).exec(q) ? Number(new RegExp(`${name}:(\\d+)`).exec(q)![1]) * 1000 : null);
   const [after, before] = [term('after'), term('before')];
-  const named = [...q.matchAll(/rfc822msgid:([^\s}]+)/g)].map(([, id]) => id);
-  return (after === null || m.at.getTime() >= after) && (before === null || m.at.getTime() < before) && (!q.includes('is:unread') || !m.read) && (!named.length || named.includes(m.messageId));
+  // Gmail names a Message-ID with or without its angle brackets.
+  const named = [...q.matchAll(/rfc822msgid:([^\s}]+)/g)].map(([, id]) => id!.replace(/[<>]/g, ''));
+  return (after === null || m.at.getTime() >= after) && (before === null || m.at.getTime() < before) && (!q.includes('is:unread') || !m.read) && (!named.length || named.includes(m.messageId.replace(/[<>]/g, '')));
 };
 
 /** What the stand-in holds and counts: its messages, the label of the folder watched, what the turn spent, and the units it allows a turn. */

@@ -2,8 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { askedOf, asksNothing } from '../../src/domain/sorting/computations/mirror.ts';
-import { archiveAway, mayChangeWith, mayMirror, namesArchiveFolder, switchesGiven } from '../../src/domain/mailboxes/computations/mirror-switches.ts';
-import type { ImapCredentials } from '../../src/domain/model/mailbox.ts';
+import { archiveAway, mayMirror, namesArchiveFolder, switchesGiven } from '../../src/domain/mailboxes/computations/mirror-switches.ts';
 import { authorizationUrl, changesGranted } from '../../src/tooling/mail/oauth.ts';
 import { labelsOf } from '../../src/tooling/mail/gmail/mirror.ts';
 
@@ -38,12 +37,6 @@ test('a switch is on only where saras may change the mailbox; all off, any mailb
   assert.equal(mayMirror(false, { ...NONE, read: true }).ok, false);
   assert.equal(mayMirror(false, NONE).ok, true);
   assert.equal(mayMirror(true, ALL).ok, true);
-});
-
-test('a password lets saras change the mailbox; an access a host granted, where the host said so', () => {
-  const tokens = { accessToken: 'a', refreshToken: 'r', expiresAt: 0 };
-  const password = { imap: { host: 'imap.example', port: 993, secure: true, user: 'u', pass: 'p' } } as unknown as ImapCredentials;
-  assert.deepEqual([mayChangeWith(password), mayChangeWith({ ...tokens, changes: true }), mayChangeWith({ ...tokens, changes: false }), mayChangeWith(tokens)], [true, true, false, false]);
 });
 
 test('Google is asked to let saras change every mailbox; Microsoft is not asked for Gmail', () => {

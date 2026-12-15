@@ -11,7 +11,6 @@ import { isTheMailboxHeld, mayContest, passes, trialOf, uses } from './computati
 import type { Trial } from './computations/contest.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import { addMailbox, forgetMailboxHolding, mailboxAt } from './state/mailboxes.ts';
-import { mayChangeWith } from './computations/mirror-switches.ts';
 import type { NewMailbox } from './state/mailboxes.ts';
 import { organizationById } from '../access/state/members.ts';
 import type { AccountKind, AccountRow, ImapCredentials, OAuthTokens, ServerCredentials } from '../model/mailbox.ts';
@@ -22,6 +21,8 @@ export interface MailboxToConnect {
   address: string;
   displayName: string;
   shared: boolean;
+  /** Whether the access given lets saras change the mailbox: a password does; a host says (decision 0091). */
+  mayChange: boolean;
 }
 
 type Credentials = ImapCredentials | OAuthTokens;
@@ -60,8 +61,8 @@ const connectedUnlessHeld = (db: Units, mailbox: NewMailbox): Promise<{ connecte
   });
 
 /** What ConnectMailboxByServers and ConnectMailboxByHostSignIn end with. No transaction is held while the credentials held are tried. */
-export async function connectMailbox(world: Untransacted, actor: Actor, { kind, address, displayName, shared }: MailboxToConnect, credentials: Credentials): Promise<AccountRow> {
-  const mailbox: NewMailbox = { organizationId: actor.organization.id, ownerId: actor.member.id, shared, kind, address, displayName, sealedCredentials: world.vault.seal(credentials), mayChange: mayChangeWith(credentials) };
+export async function connectMailbox(world: Untransacted, actor: Actor, { kind, address, displayName, shared, mayChange }: MailboxToConnect, credentials: Credentials): Promise<AccountRow> {
+  const mailbox: NewMailbox = { organizationId: actor.organization.id, ownerId: actor.member.id, shared, kind, address, displayName, sealedCredentials: world.vault.seal(credentials), mayChange };
   const first = await connectedUnlessHeld(world.db, mailbox);
   if ('connected' in first) return first.connected;
   const { held } = first;

@@ -20,5 +20,5 @@ export const createImapProvider = (account: Sender, cfg: ImapCredentials): MailP
   send: (reply) => send(account, cfg, reply),
   begin: (email) => begin(account, cfg, email),
   attachment: (email, index) => attachment(cfg, email, index),
-  mirror: (moved) => mirror(cfg, moved),
+  mirror: (moves) => mirror(cfg, moves),
 });

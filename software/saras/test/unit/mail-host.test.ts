@@ -75,7 +75,7 @@ const oauthConfig = { baseUrl: 'https://mail.example', google: { clientId: 'gid'
 test('a member who unticks part of what Google asks is told so, not left with a mailbox that cannot work', async () => {
   const granted = (scope: string) => answering(200, { access_token: 'a', refresh_token: 'r', expires_in: 3600, scope });
   const all = 'https://www.googleapis.com/auth/gmail.compose https://www.googleapis.com/auth/gmail.readonly openid';
-  assert.equal((await exchangeCode(oauthConfig, 'google', 'code', granted(all))).accessToken, 'a');
+  assert.equal((await exchangeCode(oauthConfig, 'google', 'code', granted(all))).tokens.accessToken, 'a');
   await assert.rejects(exchangeCode(oauthConfig, 'google', 'code', granted('https://www.googleapis.com/auth/gmail.compose')), PartialGrant);
 });
 

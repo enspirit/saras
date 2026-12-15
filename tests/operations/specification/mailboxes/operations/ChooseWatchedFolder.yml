@@ -24,6 +24,8 @@ ReqPre:
   - ( ) the mailbox answers
   # On this stack, the folders of the mailbox of world/mailbox.
   - (x) the folder is one of its folders: contains(['INBOX', 'Archive', 'Drafts', 'Sent'], input.folder | '')
+  - (x) it is not the folder the mailbox archives in, where archiving would move nothing: >-
+      (mailbox(input.id).mirror.archiveFolder | null) == null || (input.folder | '') != mailbox(input.id).mirror.archiveFolder
 ReqPost:
   - (x) this far back, when it is one of the spans offered: >-
       !contains([1, 7, 14, 30], input.days | 0) || mailbox(input.id).fetchDays == input.days

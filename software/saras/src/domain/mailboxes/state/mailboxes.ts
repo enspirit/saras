@@ -103,6 +103,9 @@ export const recordFetch = async (db: Sql, mailboxId: number, error: ServerProbl
 /** A mailbox as it is listed: with its owner, its last error encoded, its last fetch as a date, and how many of its emails are to handle. */
 export type MailboxListed = Omit<Mailbox, 'canManage' | 'lastError' | 'lastSyncAt'> & { user_id: number; lastError: string | null; lastSyncAt: Date | null };
 
+/** Whether saras may change a mailbox, as SQL of its row (decision 0091): as it was said, or, where not, by its kind. */
+export const MAY_CHANGE = (a: string): string => `COALESCE(${a}.may_change, ${a}.kind <> 'google')`;
+
 /** The switches of a mailbox, as one object (decision 0091). */
 const MIRROR = `json_build_object('read', a.mirror_read, 'archive', a.mirror_archive, 'back', a.mirror_back, 'archiveFolder', a.archive_folder)`;
 
@@ -114,7 +117,7 @@ export const keepMirror = async (db: Sql, mailboxId: number, { read, archive, ba
 export const mailboxesListed = (db: Sql, { member, organization }: Actor, { syncDays, retentionDays }: { syncDays: number; retentionDays: number }): Promise<MailboxListed[]> =>
   db.query<MailboxListed>(
     `SELECT a.id, a.kind, a.email, a.display_name AS "displayName", a.shared, a.user_id, a.folder, a.folder_name AS "folderName", LEAST(COALESCE(a.fetch_days, $3), $4)::int AS "fetchDays", a.unread_only AS "unreadOnly",
-            a.last_sync_at AS "lastSyncAt", a.last_error AS "lastError", ${MIRROR} AS mirror, a.may_change AS "mayChange"
+            a.last_sync_at AS "lastSyncAt", a.last_error AS "lastError", ${MIRROR} AS mirror, ${MAY_CHANGE('a')} AS "mayChange"
      FROM accounts a WHERE ${mayUse('$1', '$2')} ORDER BY a.shared DESC, a.id`,
     [organization.id, member.id, syncDays, retentionDays],
   );

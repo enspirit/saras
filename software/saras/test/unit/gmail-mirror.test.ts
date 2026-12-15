@@ -14,14 +14,14 @@ function mailboxOf() {
   const asked: string[] = [];
   const fetchImpl: typeof host.fetch = (input, init) => (asked.push(decodeURIComponent(String(input))), host.fetch(input, init));
   const provider = createGmailProvider({ email: 'me@corp.example', display_name: '' }, { getAccessToken: async () => 'access', fetchImpl });
-  return { host, asked, mirror: (moved: Partial<Mirrored>) => provider.mirror!({ ...NOTHING, ...moved }) };
+  return { host, asked, mirror: (moved: Partial<Mirrored>) => provider.mirror!([{ ...NOTHING, ...moved }]) };
 }
 
 test('read and archived: its messages are found by their Message-ID, then lose UNREAD and the label of the folder watched, at once', async () => {
   const { host, asked, mirror } = mailboxOf();
   await mirror({ messageIds: ['<quote@client.example>', '<again@client.example>', '<gone@client.example>'], read: true, archive: true });
   assert.equal(asked.length, 2, 'one list, one change');
-  assert.match(asked[0]!, /\/messages\?maxResults=100&q=\{rfc822msgid:<quote@client\.example> rfc822msgid:<again@client\.example> rfc822msgid:<gone@client\.example>\}$/);
+  assert.match(asked[0]!, /\/messages\?maxResults=100&q=\{rfc822msgid:quote@client\.example rfc822msgid:again@client\.example rfc822msgid:gone@client\.example\}$/);
   assert.deepEqual(host.changed(), [{ ids: ['id-again', 'id-quote'], removeLabelIds: ['UNREAD', 'INBOX'], addLabelIds: [] }]);
 });
 

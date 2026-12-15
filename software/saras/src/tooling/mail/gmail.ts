@@ -83,6 +83,6 @@ export function createGmailProvider(account: Sender, access: HostAccess): MailPr
     reading: (fn) => fn(readerOf(api, access)),
     send: (reply) => send(api, account, reply),
     begin: (email) => begin(api, account, email),
-    mirror: (moved) => mirror(api, moved),
+    mirror: (moves) => mirror(api, moves),
   };
 }

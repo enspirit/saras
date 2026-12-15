@@ -103,6 +103,6 @@ export function createGraphProvider(_account: Sender, access: HostAccess): MailP
     reading: (fn) => fn(readerOf(api)),
     send: (reply) => send(reach, reply),
     begin: (email) => begin(reach, email),
-    mirror: (moved) => mirror(api, moved),
+    mirror: (moves) => mirror(api, moves),
   };
 }

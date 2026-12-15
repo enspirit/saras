@@ -84,7 +84,13 @@ function notGranted(kind: OAuthKind, body: TokenResponse, status: number): Error
   return failure(`${kind} OAuth failed: ${body.error_description || body.error || status}`, code);
 }
 
-async function tokenRequest(config: OAuthConfig, kind: OAuthKind, params: Record<string, string>, fetchImpl: Fetch): Promise<OAuthTokens> {
+/** What a host granted: the tokens, which are sealed, and whether they let saras change the mailbox, which the mailbox says (decision 0091). */
+export interface Granted {
+  tokens: OAuthTokens;
+  changes: boolean;
+}
+
+async function tokenRequest(config: OAuthConfig, kind: OAuthKind, params: Record<string, string>, fetchImpl: Fetch): Promise<Granted> {
   const res = await fetchImpl(PROVIDERS[kind].tokenUrl(config), {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -93,19 +99,15 @@ async function tokenRequest(config: OAuthConfig, kind: OAuthKind, params: Record
   const body = (await res.json().catch(() => ({}))) as TokenResponse;
   if (!res.ok || !body.access_token) throw notGranted(kind, body, res.status);
   if (!grantedInFull(kind, body.scope)) throw new PartialGrant(`${kind} granted only: ${body.scope}`);
-  return {
-    accessToken: body.access_token,
-    refreshToken: body.refresh_token || null,
-    expiresAt: Date.now() + (Number(body.expires_in) || 3600) * 1000,
-    changes: changesGranted(kind, body.scope),
-  };
+  const tokens = { accessToken: body.access_token, refreshToken: body.refresh_token || null, expiresAt: Date.now() + (Number(body.expires_in) || 3600) * 1000 };
+  return { tokens, changes: changesGranted(kind, body.scope) };
 }
 
 export const exchangeCode = (config: OAuthConfig, kind: OAuthKind, code: string, fetchImpl: Fetch = fetch) =>
   tokenRequest(config, kind, { grant_type: 'authorization_code', code, redirect_uri: redirectUri(config, kind) }, fetchImpl);
 
-export const refreshTokens = (config: OAuthConfig, kind: OAuthKind, refreshToken: string, fetchImpl: Fetch = fetch) =>
-  tokenRequest(config, kind, { grant_type: 'refresh_token', refresh_token: refreshToken }, fetchImpl);
+export const refreshTokens = async (config: OAuthConfig, kind: OAuthKind, refreshToken: string, fetchImpl: Fetch = fetch): Promise<OAuthTokens> =>
+  (await tokenRequest(config, kind, { grant_type: 'refresh_token', refresh_token: refreshToken }, fetchImpl)).tokens;
 
 const PROFILE_URL: Record<OAuthKind, string> = {
   google: 'https://gmail.googleapis.com/gmail/v1/users/me/profile',

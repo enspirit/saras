@@ -1,8 +1,9 @@
-// What a move asks of a mailbox reached by its servers (decision 0091): its messages, found by their Message-ID in the folder
-// watched, are flagged \Seen and moved to the folder it archives in; or, found there, moved back to the folder watched. A message
-// the folder no longer holds is passed.
+// What moves ask of a mailbox reached by its servers (decision 0091), on one connection: the messages of each thread, found by their
+// Message-ID in the folder watched, are flagged \Seen and moved to the folder it archives in; or, found there, moved back to the
+// folder watched. A message the folder no longer holds is passed. A moved message has another UID where it lands: it is found there
+// by its Message-ID, and said, for saras to know it by it.
 import type { ImapFlow } from 'imapflow';
-import type { ImapCredentials, Mirrored } from '../../../domain/model/mailbox.ts';
+import type { ImapCredentials, Mirrored, Relocated } from '../../../domain/model/mailbox.ts';
 import { withMailbox } from './connection.ts';
 
 /** The messages of the folder selected that carry one of these Message-IDs, by their UID: one SEARCH of their header. */
@@ -12,25 +13,44 @@ async function named(client: ImapFlow, messageIds: string[]): Promise<number[]> 
 }
 
 /** Runs `fn` on the messages of a folder that carry these Message-IDs, if it holds any. */
-async function inFolder(client: ImapFlow, folder: string, messageIds: string[], fn: (uids: number[]) => Promise<unknown>): Promise<void> {
+async function inFolder<T>(client: ImapFlow, folder: string, messageIds: string[], fn: (uids: number[]) => Promise<T>): Promise<T | null> {
   const lock = await client.getMailboxLock(folder);
   try {
     const uids = await named(client, messageIds);
-    if (uids.length) await fn(uids);
+    return uids.length ? await fn(uids) : null;
   } finally {
     lock.release();
   }
 }
 
-/** Marked read, archived, or put back, on one connection. */
-export const mirror = (cfg: ImapCredentials, { messageIds, read, archive, back, watched, archiveFolder }: Mirrored): Promise<void> =>
-  withMailbox(cfg, async (client) => {
-    const archived = archive && archiveFolder;
-    if (read || archived) {
-      await inFolder(client, watched, messageIds, async (uids) => {
-        if (read) await client.messageFlagsAdd(uids, ['\\Seen'], { uid: true });
-        if (archived) await client.messageMove(uids, archiveFolder, { uid: true });
-      });
+/** Where these messages are in a folder: their UID there, under the folder's UID validity, as saras numbers an IMAP message. */
+const landed = (client: ImapFlow, folder: string, messageIds: string[]): Promise<Relocated[] | null> =>
+  inFolder(client, folder, messageIds, async (uids) => {
+    const validity = client.mailbox ? String(client.mailbox.uidValidity) : '';
+    const found: Relocated[] = [];
+    for await (const m of client.fetch(uids, { uid: true, envelope: true }, { uid: true })) {
+      if (m.envelope?.messageId) found.push({ messageId: m.envelope.messageId, providerId: `${validity}:${m.uid}`, folder });
     }
-    if (back && archiveFolder) await inFolder(client, archiveFolder, messageIds, (uids) => client.messageMove(uids, watched, { uid: true }));
+    return found;
+  });
+
+/** One move: marked read, archived, or put back; and where what it moved is now. */
+async function mirrorOne(client: ImapFlow, { messageIds, read, archive, back, watched, archiveFolder }: Mirrored): Promise<Relocated[]> {
+  const archived = archive && archiveFolder;
+  const moved = await inFolder(client, watched, messageIds, async (uids) => {
+    if (read) await client.messageFlagsAdd(uids, ['\\Seen'], { uid: true });
+    if (archived) await client.messageMove(uids, archiveFolder, { uid: true });
+    return Boolean(archived);
+  });
+  if (moved) return (await landed(client, archiveFolder!, messageIds)) ?? [];
+  if (!back || !archiveFolder) return [];
+  const backed = await inFolder(client, archiveFolder, messageIds, (uids) => client.messageMove(uids, watched, { uid: true }));
+  return backed ? ((await landed(client, watched, messageIds)) ?? []) : [];
+}
+
+export const mirror = (cfg: ImapCredentials, moves: Mirrored[]): Promise<Relocated[]> =>
+  withMailbox(cfg, async (client) => {
+    const relocated: Relocated[] = [];
+    for (const move of moves) relocated.push(...(await mirrorOne(client, move)));
+    return relocated;
   });

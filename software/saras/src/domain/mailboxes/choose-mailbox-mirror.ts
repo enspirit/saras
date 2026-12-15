@@ -4,7 +4,7 @@
 import type { MailboxMirror } from '../../../shared/mailbox.ts';
 import { clipped } from '../given.ts';
 import { folderAmong, mayManage } from './computations/mailboxes.ts';
-import { archiveAway, mayMirror, namesArchiveFolder, switchesGiven } from './computations/mirror-switches.ts';
+import { archiveAway, mayChange, mayMirror, namesArchiveFolder, switchesGiven } from './computations/mirror-switches.ts';
 import type { MirrorGiven, Switches } from './computations/mirror-switches.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
@@ -27,7 +27,7 @@ export const chooseMailboxMirror = operation({
     const mailbox = await world.db.transaction((tx) => mailboxFor(tx, actor, mailboxId));
     accepted(mayManage(actor, mailbox));
     const switches = switchesGiven(given ?? {});
-    accepted(mayMirror(mailbox.may_change, switches));
+    accepted(mayMirror(mayChange(mailbox), switches));
     const mirror = { ...switches, archiveFolder: await archiveFolderOf(world, mailbox, switches, given?.archiveFolder) };
     await world.db.transaction((tx) => keepMirror(tx, mailbox.id, mirror));
     return mirror;
