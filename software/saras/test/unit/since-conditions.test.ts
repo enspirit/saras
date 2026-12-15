@@ -25,7 +25,7 @@ function numberedInTurn(sets: Conditions[], first: number): void {
 }
 
 test('a thread changed since a moment holds an email that came in after it, kept by saras after it, the moment being the parameter named', () => {
-  assert.equal(changedSince(7), 'EXISTS (SELECT 1 FROM emails z WHERE z.thread_ref = e.thread_ref AND LEAST(z.date, z.created_at) > $7)');
+  assert.equal(changedSince(7), 'EXISTS (SELECT 1 FROM emails z WHERE z.thread_ref = e.thread_ref AND (z.date > $7 AND z.created_at > $7))');
 });
 
 const EACH: [string, number][] = [['from $3, as a statement of a member names them', 3], ['from wherever the sets before end', 11]];

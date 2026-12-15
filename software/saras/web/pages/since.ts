@@ -12,7 +12,7 @@ import { showPage } from '../navigation.ts';
 import { run } from '../operation.ts';
 import { SinceControl } from '../ui/molecules/since-control.ts';
 import { Button } from '../ui/atoms/button.ts';
-import { session } from '../session.ts';
+import { boardsChanged, boardsCountSince, session } from '../session.ts';
 import { MINUTE, MOMENTS, covering, momentAt as momentFrom } from './moments.ts';
 import type { Moment } from './moments.ts';
 import type { BoardOrigin } from '../../shared/board-definition.ts';
@@ -66,7 +66,8 @@ function told(board: number | undefined, { since, process }: LookedIn): void {
 }
 
 /** The member has seen everything on the board on screen: their last visit to it ends now, and it highlights what changes from now on. */
-const seenEverything = (): void => void run(lookIn, { board: place, seen: true }).then((look) => (told(place, look), choose({ moment: 'looked' })), () => undefined);
+const seenEverything = (): void =>
+  void run(lookIn, { board: place, seen: true }).then((look) => (told(place, look), boardsChanged(), choose({ moment: 'looked' })), () => undefined);
 
 /** Forgets what the server said of the visits: the member signed out. */
 export const forgetLooked = (): void => (visits.clear(), said.clear());
@@ -77,8 +78,18 @@ const momentAt = (moment: Moment, ofProcess = false): Date | undefined => moment
 /** The moment chosen, as a date: what changed since it is highlighted; none when nothing is. */
 export const changedSince = (): Date | undefined => ((m) => (m === 'none' ? undefined : momentAt(m)))(chosen().moment);
 
+/** Whether what changed is highlighted at all. */
+export const highlighting = (): boolean => chosen().moment !== 'none';
+
 /** The moment the menu counts the steps from: the one chosen, and since the last visit that of the process, whichever board is on screen. */
 export const stepsChangedSince = (): Date | undefined => ((m) => (m === 'none' ? undefined : momentAt(m, true)))(chosen().moment);
+
+/** The boards of the menu count what changed since the moment chosen: since the last visit to each, which the server knows; since a span of the clock, from now. */
+boardsCountSince(() => {
+  const [{ moment }, since] = [chosen(), changedSince()];
+  if (moment === 'looked') return { moment, since: { sinceVisit: true } };
+  return { moment, since: since ? { changedSince: since.toISOString() } : {} };
+});
 
 /** Whether only what changed is shown, what did not being left out rather than faded. */
 export const onlyChanged = (): boolean => changedSince() !== undefined && chosen().show === 'only';

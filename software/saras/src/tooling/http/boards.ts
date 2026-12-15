@@ -15,7 +15,8 @@ import type { Handle, Route } from './route.ts';
 
 type Named = { id: number };
 
-const list: Handle = async ({ world }, req, res) => void res.json(await run(world, listBoards, actorOf(req)));
+const list: Handle<{ changedSince?: DateTime; sinceVisit?: boolean }> = async ({ world }, req, res, { changedSince, sinceVisit }) =>
+  void res.json(await run(world, listBoards, actorOf(req), { changedSince: changedSince?.toJSDate(), sinceVisit }));
 
 
 const tryIt: Handle<{ filter: BoardFilter }> = async ({ world }, req, res, { filter }) => void res.json(await run(world, tryBoardFilter, actorOf(req), filter));
