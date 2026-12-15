@@ -31,6 +31,7 @@ const JOBS: { operation: string; job: JobName }[] = [
   { operation: 'FetchEveryMailbox', job: 'fetch-mailboxes' },
   { operation: 'FetchWhatIsLeft', job: 'fetch-what-is-left' },
   { operation: 'DeliverDueReplies', job: 'deliver-replies' },
+  { operation: 'MirrorMoves', job: 'mirror-moves' },
   { operation: 'DeliverDueNewEmails', job: 'deliver-new-emails' },
 ];
 

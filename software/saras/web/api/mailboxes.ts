@@ -1,6 +1,6 @@
 // Mailboxes: connecting one, renewing its access, choosing the folder to watch, fetching it,
 // disconnecting it. One function per operation of tests/operations.
-import type { FetchResult, MailFolder, MailHost, Mailbox, MailboxServers, WhatIsFetched } from '../../shared/mailbox.ts';
+import type { FetchResult, MailFolder, MailHost, Mailbox, MailboxMirror, MailboxServers, WhatIsFetched } from '../../shared/mailbox.ts';
 import { api } from '../api.ts';
 import { operation } from '../operation.ts';
 import { kept } from '../kept.ts';
@@ -36,6 +36,8 @@ export const readMailboxServers = (id: number): Promise<MailboxServers> => api<M
 /** ChangeMailboxServers: an empty password keeps the one the mailbox has. */
 export const changeMailboxServers = operation({ name: 'ChangeMailboxServers', forgets: ['mailboxes'], call: (id: number, servers: MailboxServers & { password: string }) => api('PUT', `/mailboxes/${id}/servers`, servers) });
 /** NameMailbox: the name its replies show to recipients. */
+/** ChooseMailboxMirror: what the mailbox does when a thread moves (decision 0091). */
+export const chooseMailboxMirror = operation({ name: 'ChooseMailboxMirror', forgets: ['mailboxes'], call: (id: number, mirror: MailboxMirror) => api<MailboxMirror>('PUT', `/mailboxes/${id}/mirror`, mirror) });
 export const nameMailbox = operation({ name: 'NameMailbox', forgets: ['mailboxes'], call: (id: number, displayName: string) => api('PUT', `/mailboxes/${id}/name`, { displayName }) });
 /** ShareMailbox: every member of the organisation uses it from then on. */
 export const shareMailbox = operation({ name: 'ShareMailbox', forgets: ['mailboxes'], call: (id: number) => api('PUT', `/mailboxes/${id}/shared`) });

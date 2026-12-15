@@ -8,10 +8,11 @@ import { run } from '../domain/operation.ts';
 import { deliverDueNewEmails } from '../domain/composing/deliver-due-new-emails.ts';
 import { deliverDueReplies } from '../domain/replying/deliver-due-replies.ts';
 import { erasePastRetention } from '../domain/emails/erase-past-retention.ts';
+import { mirrorMoves } from '../domain/sorting/mirror-moves.ts';
 import type { World } from '../domain/world.ts';
 import type { Job } from './clock.ts';
 
-export type JobName = 'expire-sessions' | 'erase-past-retention' | 'fetch-mailboxes' | 'fetch-what-is-left' | 'deliver-replies' | 'deliver-new-emails';
+export type JobName = 'expire-sessions' | 'erase-past-retention' | 'fetch-mailboxes' | 'fetch-what-is-left' | 'deliver-replies' | 'deliver-new-emails' | 'mirror-moves';
 
 /** The jobs of the server: each an operation, run. A period of 0 means the clock does not run it: it is asked for, by the software, all the same. */
 export function jobsOf(world: World): Job[] {
@@ -25,6 +26,8 @@ export function jobsOf(world: World): Job[] {
     { name: 'deliver-replies', everySeconds: 15, run: () => run(world, deliverDueReplies) },
     // The same of the new emails that are leaving (decision 0072).
     { name: 'deliver-new-emails', everySeconds: 15, run: () => run(world, deliverDueNewEmails) },
+    // What the moves of threads ask of their mailboxes, once the time to take a move back has passed (decision 0091).
+    { name: 'mirror-moves', everySeconds: 15, run: () => run(world, mirrorMoves) },
   ];
 }
 

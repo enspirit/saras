@@ -1,0 +1,96 @@
+name: ChooseMailboxMirror
+agent: Member
+entry: PUT /api/mailboxes/:id/mirror
+description: >-
+  The one who manages a mailbox turns its switches on or off: what saras does
+  in the mailbox when a thread moves (decision 0091). Marked read, what leaves
+  the source step; archived, what reaches a done or a sink step; put back in
+  the folder watched, what comes back from one. Each is off until turned on. A
+  mailbox reached by its servers names the folder it archives in, one of its
+  own other than the one it watches; Outlook archives in its own; a Gmail
+  mailbox, which saras only reads, has none on yet. Only what moves next is
+  handed over (MirrorMoves).
+input: MirrorGiven
+output: MailboxMirror
+
+DomPre:
+  - ( ) the mailbox does something else when a thread moves
+DomPost:
+  - (x) the mailbox does what its switches now say, and is told so: >-
+      let a = mailbox(input.id).mirror
+      in output == a && a.read == (input.read | false) && a.archive == (input.archive | false) && a.back == (input.back | false)
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester may use the mailbox
+  - (x) the requester manages the mailbox
+  - ( ) saras may change a mailbox of its kind - not Gmail yet, when a switch is on
+  - ( ) the mailbox answers, when it is to name the folder it archives in
+  # On this stack, the folders of the mailbox of world/mailbox.
+  - (x) a mailbox reached by its servers that archives, or puts back, names one of its folders to archive in: >-
+      !((input.archive | false) || (input.back | false)) || contains(['INBOX', 'Archive', 'Drafts', 'Sent'], input.archiveFolder | '')
+  - (x) the folder it archives in is not the one it watches: >-
+      !((input.archive | false) || (input.back | false)) || (input.archiveFolder | '') != mailbox(input.id).folder
+ReqPost:
+  - (x) a mailbox that neither archives nor puts back names no folder to archive in: >-
+      (input.archive | false) || (input.back | false) || mailbox(input.id).mirror.archiveFolder == null
+  - ( ) what moved before is not handed to the mailbox, only what moves from now on
+  - (x) what it watches and its name do not change: >-
+      let b = old.mailbox(input.id), a = mailbox(input.id)
+      in a.folder == b.folder && a.displayName == b.displayName && a.fetchDays == b.fetchDays
+  - (+) its credentials do not change: >-
+      withId(db.mailboxes, input.id).config_enc == withId(old.db.mailboxes, input.id).config_enc
+  - (x) every member who may use it is told what it does, and nobody else: >-
+      seenBy.member.mailbox(input.id).mirror == mailbox(input.id).mirror && !seenBy.outsider.seesMailbox(input.id)
+  - (x) no thread moves: emails == old.emails
+
+examples:
+  - when: an administrator has the shared mailbox mark read and archive in its Archive folder
+    given: test/base, as admin
+    input: { id: 1001, read: true, archive: true, archiveFolder: Archive }
+    then: 200
+    and:
+      - it marks read and archives there, and puts nothing back: >-
+          output == {read: true, archive: true, back: false, archiveFolder: 'Archive'}
+      - every switch was off: >-
+          old.mailbox(1001).mirror == {read: false, archive: false, back: false, archiveFolder: null}
+
+  - when: another administrator has it only mark read, and names a folder all the same
+    given: test/base, as coadmin
+    input: { id: 1001, read: true, archiveFolder: Archive }
+    then: 200
+    and:
+      - it names no folder to archive in: >-
+          output == {read: true, archive: false, back: false, archiveFolder: null}
+
+  - when: an administrator turns every switch off
+    given: test/base, as admin
+    input: { id: 1001 }
+    then: 200
+    and:
+      - nothing is done in the mailbox: >-
+          mailbox(1001).mirror == {read: false, archive: false, back: false, archiveFolder: null}
+
+counterexamples:
+  - when: no mailbox has this number
+    for: the requester may use the mailbox
+    given: test/base, as admin
+    input: { id: 4242, read: true }
+    then: 404 mailboxes.notFound
+
+  - when: a member who is not an administrator asks, of the shared mailbox
+    for: the requester manages the mailbox
+    given: test/base, as member
+    input: { id: 1001, read: true }
+    then: 403 mailboxes.adminOnly
+
+  - when: the mailbox has no folder of this name to archive in
+    for: a mailbox reached by its servers that archives, or puts back, names one of its folders to archive in
+    given: test/base, as admin
+    input: { id: 1001, archive: true, archiveFolder: Spam }
+    then: 400 mailboxes.unknownFolder
+
+  - when: it is to archive in the folder it watches
+    for: the folder it archives in is not the one it watches
+    given: test/base, as admin
+    input: { id: 1001, back: true, archiveFolder: INBOX }
+    then: 400 mailboxes.archiveIsWatched

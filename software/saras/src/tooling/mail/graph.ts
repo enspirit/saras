@@ -1,4 +1,4 @@
-// Outlook / Microsoft 365 through Microsoft Graph (scopes Mail.ReadWrite + Mail.Send).
+// Outlook / Microsoft 365 through Microsoft Graph (scopes Mail.ReadWrite + Mail.Send): Mail.ReadWrite also marks read and moves (decision 0091).
 import type { MailFolder, MailProvider, Sender, SentAs } from '../../domain/model/mailbox.ts';
 import type { OutgoingNewEmail } from '../../domain/model/new-email.ts';
 import type { OutgoingReply } from '../../domain/model/reply.ts';
@@ -7,6 +7,7 @@ import type { Fetch } from '../fetch.ts';
 import type { HostAccess } from './gmail.ts';
 import { attach } from './graph/attaching.ts';
 import { injectReplyHtml, toRecipients } from './graph/message.ts';
+import { mirror } from './graph/mirror.ts';
 import { readerOf } from './graph/reader.ts';
 import { HostSaysWait, waitUntil } from './wait.ts';
 import type { GraphMessage } from './graph/message.ts';
@@ -102,5 +103,6 @@ export function createGraphProvider(_account: Sender, access: HostAccess): MailP
     reading: (fn) => fn(readerOf(api)),
     send: (reply) => send(reach, reply),
     begin: (email) => begin(reach, email),
+    mirror: (moved) => mirror(api, moved),
   };
 }

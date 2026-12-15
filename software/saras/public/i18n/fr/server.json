@@ -50,6 +50,8 @@
     "notDirectTls": "Connexion impossible : un serveur ne démarre pas en TLS sur ce port. Décochez « TLS direct » pour lui : la connexion passe alors en TLS par STARTTLS, comme sur les ports 587 et 143.",
     "folderRequired": "Choisissez le dossier à surveiller.",
     "unknownFolder": "Ce dossier n’existe pas dans la boîte.",
+    "mirrorNotYet": "saras ne peut pas encore modifier une boîte Gmail : il la lit seulement.",
+    "archiveIsWatched": "Choisissez pour archiver un autre dossier que celui qui est suivi.",
     "foldersFailed": "Impossible de lister les dossiers : {detail}",
     "adminOnly": "Une boîte partagée est gérée par les administrateurs.",
     "sharedByAdministrators": "Seuls les administrateurs partagent une boîte avec l’organisation.",

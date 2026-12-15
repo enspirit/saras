@@ -19,7 +19,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 | --- | --- |
 | [A. Access and organisation](#a-access-and-organisation) | US-01 – US-09, US-0A – US-0E |
 | [J. Boards and attributes](#j-boards) | US-90 – US-97 |
-| [B. Mailboxes](#b-mailboxes) | US-10 – US-18 |
+| [B. Mailboxes](#b-mailboxes) | US-10 – US-19 |
 | [C. Sorting and the five boxes](#c-sorting-and-the-five-boxes) | US-20 – US-27 |
 | [D. Writing and sending a reply](#d-writing-and-sending-a-reply) | US-30 – US-41 |
 | [E. Prompts](#e-prompts) | US-50 – US-54 |
@@ -217,6 +217,15 @@ How the screens are designed and built is in [the design document](4-design.md).
 - From then on it is a shared mailbox like any other (US-14): every member sees its emails, those already fetched included, and replies from it; administrators manage it.
 - Only an administrator shares a mailbox, and only their own: nobody shares the mailbox of someone else.
 - A shared mailbox does not become personal again: for that it is disconnected and connected anew.
+
+### US-19 — My mailbox follows what I sort
+**As** a member, **I want** my mailbox to mark read what I took out of **To sort** and to archive what I solved or archived, **so that** I do not sort my mail twice, in saras and in my mail program.
+
+- On the page of a mailbox I manage (US-17), **In the mailbox** has three switches, all off until I turn one on: mark its emails read when a conversation leaves **To sort**; archive them when it is put in **Solved** or **Archived**; put them back in the folder watched when it comes back from either. They are said with the names of my organisation's workflow, and speak of what each step is, not of its name ([decision 0091](decisions/0091-the-mailbox-follows-the-steps-when-its-switches-say-so.md)).
+- Whatever moves a conversation counts: I, a colleague, a selection, a sorting rule, a reply that left. A rule that archives the newsletters archives them in the mailbox too.
+- It happens a few seconds after the move, once **Undo** can no longer take it back; a move taken back does nothing in the mailbox.
+- Only the emails a conversation holds when it moves are touched: an answer that comes later stays unread in the inbox until the conversation moves again.
+- A mailbox reached by its servers archives in a folder I choose, its own `Archive` offered first; Outlook archives in its own. A Gmail mailbox has no switch yet: saras only reads it.
 
 ---
 

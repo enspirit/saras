@@ -20,14 +20,14 @@ export const deliveredAt = (raw: string): Date => ((said) => (said && !Number.is
 /** Messages as a server keeps them, each with when it came in. */
 const delivered = (messages: Messages): Messages => messages.map((m) => ({ ...structuredClone(m), internaldate: m.internaldate ?? deliveredAt(m.raw) }));
 
-/** The inbox, Sent, Drafts, and the other folders given. */
+/** The inbox, Sent, Drafts, Archive, and the other folders given. */
 export function imapServer(messages: Messages, folders: Record<string, Messages>) {
   const others = Object.fromEntries(Object.entries(folders).map(([name, list]) => [name, { messages: delivered(list) }]));
   return hoodiecrow({
-    plugins: ['ID', 'UIDPLUS', 'SPECIAL-USE', 'LITERALPLUS'],
+    plugins: ['ID', 'UIDPLUS', 'SPECIAL-USE', 'LITERALPLUS', 'MOVE'],
     storage: {
       INBOX: { messages: delivered(messages) },
-      '': { separator: '/', folders: { Sent: { 'special-use': '\\Sent' }, Drafts: { 'special-use': '\\Drafts' }, ...others } },
+      '': { separator: '/', folders: { Sent: { 'special-use': '\\Sent' }, Drafts: { 'special-use': '\\Drafts' }, Archive: { 'special-use': '\\Archive' }, ...others } },
     },
   });
 }

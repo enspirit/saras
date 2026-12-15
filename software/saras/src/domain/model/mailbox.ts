@@ -31,6 +31,11 @@ export interface AccountRow {
   last_error: string | null;
   /** Until when its host is not to be asked: something is left to come, or the host said stop. Null when it may be asked now. */
   fetch_after: Date | null;
+  /** Its switches (decision 0091): what it does when a thread moves; and the folder an IMAP mailbox archives in. */
+  mirror_read: boolean;
+  mirror_archive: boolean;
+  mirror_back: boolean;
+  archive_folder: string | null;
   created_at: Date;
 }
 
@@ -152,4 +157,21 @@ export interface MailProvider {
    * does not hand files over yet.
    */
   attachment?(email: Pick<Email, 'providerId' | 'folder'>, index: number): Promise<AttachedFile | null>;
+  /** Does to the messages of a thread what its move asks (decision 0091). Absent for a kind of mailbox saras may not change yet. */
+  mirror?(moved: Mirrored): Promise<void>;
+}
+
+/**
+ * What a move asks of a mailbox: its messages, by their Message-ID, marked read, archived, or put back in the folder watched, from
+ * the folder it archives in. A message the mailbox no longer has is passed.
+ */
+export interface Mirrored {
+  messageIds: string[];
+  read: boolean;
+  archive: boolean;
+  back: boolean;
+  /** The folder watched, by its provider id. */
+  watched: string;
+  /** The folder an IMAP mailbox archives in; null where the mailbox has its own. */
+  archiveFolder: string | null;
 }

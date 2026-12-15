@@ -1,0 +1,55 @@
+name: MirrorMoves
+agent: Software
+entry: POST /api/software/mirror-moves
+description: >-
+  The software hands each mailbox what the moves of its threads ask of it
+  (decision 0091), once the time a member has to take a move back has passed,
+  the time a reply waits: the emails each thread held when it moved are marked
+  read, archived, or put back in the folder watched, as the kinds of the step
+  the mailbox knew it in and of the step it stands in say, and as far as the
+  switches of the mailbox let them. Whatever moved a thread - a member, a
+  selection, a rule at a fetch or applied now, a reply that left - is a move;
+  a thread that came back to the step the mailbox knew owes nothing. The stack
+  under the suites has a move wait an hour, so that none is due during a case.
+output: Done
+# What each mailbox holds, flagged and filed; and what each thread owes its mailbox. No thread moves.
+
+DomPre:
+  - ( ) a thread moved, and the time to take the move back has passed
+DomPost:
+  - ( ) the emails it held when it moved are marked read in the mailbox when it left the source step and the mailbox marks read
+  - ( ) they are archived when it reached a done or a sink step from another kind, and the mailbox archives
+  - ( ) they are put back in the folder watched when it came back from a done or a sink step, and the mailbox puts back
+  - ( ) the thread owes its mailbox nothing more, unless it moved again meanwhile
+ReqPre:
+  - ( ) the requester is the software, by its token
+ReqPost:
+  - (x) where a thread stands is not touched, for all that a member of a mailbox sees: >-
+      all(seenBy.admin.emailsTold, e ~> e.status == old.seenBy.admin.email(e.id).status)
+  - ( ) a move whose time is not up is left for a later look
+  - ( ) one server at a time hands them; fifty at most at a time, the oldest first
+  - ( ) what a mailbox none of whose switches is on is owed is forgotten - a switch turned on later acts on what moves next
+  - ( ) a mailbox that fails is asked again at the next look, and a message it no longer holds is passed
+  - ( ) nothing of a mail is told to the software, nor logged, where a thread and a mailbox are numbers
+
+ReqTrig:
+  - on the server's clock, at each of its looks
+  - when the software asks
+
+examples:
+  - when: the software asks for it, and nothing moved
+    given: test/base, as software
+    then: 200
+    and:
+      - (+) no email changed, and none is kept more: count(db.emails) == count(old.db.emails)
+
+counterexamples:
+  - when: nobody signs in, and no token is sent
+    for: the requester is the software, by its token
+    given: test/base, as visitor
+    then: 401 auth.softwareOnly
+
+  - when: a member asks, with the session of a browser and no token
+    for: the requester is the software, by its token
+    given: test/base, as member
+    then: 401 auth.softwareOnly

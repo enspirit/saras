@@ -49,6 +49,9 @@ async function threadsSought(db: Sql, mailboxId: number, emails: ThreadHeaders[]
   return { byMessage: by('message'), byKey: by('key') };
 }
 
+/** A thread a rule starts in another step than the first moved from it, for its mailbox (decision 0091): it owes it what that move does. */
+const OWED_FROM_THE_FIRST_STEP = 'CASE WHEN x.status <> $6 THEN $6 END, CASE WHEN x.status <> $6 THEN now() END';
+
 /**
  * The threads these keys start, in one statement: each stands where the rule that speaks of it says, with that rule's name, or in
  * the first step of the workflow, with the values a rule gives it. A thread another fetch started meanwhile stands where it stood.
@@ -56,7 +59,9 @@ async function threadsSought(db: Sql, mailboxId: number, emails: ThreadHeaders[]
 async function threadsStarted(db: Sql, mailboxId: number, starting: Starting[]): Promise<Map<string, number>> {
   if (!starting.length) return new Map();
   const rows = await db.query<{ id: number; key: string }>(
-    `INSERT INTO threads (account_id, key, status, status_rule, attributes_json) SELECT $1, x.key, COALESCE(x.status, $6), x.rule, x.attributes FROM unnest($2::text[], $3::text[], $4::text[], $5::text[]) AS x(key, status, rule, attributes)
+    `INSERT INTO threads (account_id, key, status, status_rule, attributes_json, mirror_from, mirror_since)
+     SELECT $1, x.key, COALESCE(x.status, $6), x.rule, x.attributes, ${OWED_FROM_THE_FIRST_STEP}
+     FROM unnest($2::text[], $3::text[], $4::text[], $5::text[]) AS x(key, status, rule, attributes)
      ON CONFLICT (account_id, key) DO UPDATE SET key = EXCLUDED.key RETURNING id, key`,
     [mailboxId, starting.map((s) => s.key), starting.map((s) => s.status ?? null), starting.map((s) => s.rule ?? null), starting.map((s) => JSON.stringify(s.values ?? {})), FIRST_STEP],
   );

@@ -3,6 +3,7 @@ import type { ImapCredentials, MailProvider, Sender } from '../../domain/model/m
 import { attachment } from './imap/attachments.ts';
 import { smtpVerified, withFolder } from './imap/connection.ts';
 import { listFolders } from './imap/folders.ts';
+import { mirror } from './imap/mirror.ts';
 import { reading } from './imap/reader.ts';
 import { begin, send } from './imap/replies.ts';
 
@@ -19,4 +20,5 @@ export const createImapProvider = (account: Sender, cfg: ImapCredentials): MailP
   send: (reply) => send(account, cfg, reply),
   begin: (email) => begin(account, cfg, email),
   attachment: (email, index) => attachment(cfg, email, index),
+  mirror: (moved) => mirror(cfg, moved),
 });

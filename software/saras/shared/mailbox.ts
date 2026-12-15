@@ -22,6 +22,20 @@ export interface Mailbox {
   unreadOnly: boolean;
   lastSyncAt: string | null;
   lastError: Problem | null;
+  /** What the mailbox does when a thread moves (decision 0091). */
+  mirror: MailboxMirror;
+}
+
+/**
+ * The switches of a mailbox, all off until its manager turns one on (decision 0091): mark read what leaves the source step; archive what
+ * reaches a done or a sink step; put back in the folder watched what comes back from one. An IMAP mailbox archives in a folder it names.
+ */
+export interface MailboxMirror {
+  read: boolean;
+  archive: boolean;
+  back: boolean;
+  /** The folder an IMAP mailbox archives in, by its path; null for a mailbox that has its own, or that archives nothing. */
+  archiveFolder: string | null;
 }
 
 export interface MailFolder {

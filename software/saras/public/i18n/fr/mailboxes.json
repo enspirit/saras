@@ -98,5 +98,16 @@
   "fromTheTopSent": "une réponse envoyée depuis votre logiciel de messagerie manque dans sa conversation ;",
   "fromTheTopNotRead": "une relève a signalé que l’hébergeur n’a pas remis certains emails.",
   "fromTheTopHint": "Rien de ce qui est déjà ici ne change, et aucun email n’est relevé deux fois. Cela demande plus à votre hébergeur qu’une relève : inutile pour voir ce qui vient d’arriver.",
-  "fromTheTop": "Tout relever à nouveau"
+  "fromTheTop": "Tout relever à nouveau",
+  "mirrorTitle": "Dans la boîte",
+  "mirrorIntro": "Ce que saras fait dans cette boîte quand une conversation change d’étape, quelques secondes après, quand on ne peut plus l’annuler. Seuls les emails qu’elle contient alors sont touchés.",
+  "mirrorRead": "Quand une conversation quitte {step}, marquer ses emails comme lus",
+  "mirrorArchive": "Quand elle est mise dans {steps}, archiver ses emails",
+  "mirrorBack": "Quand elle revient de {steps}, remettre ses emails dans le dossier suivi",
+  "mirrorOr": " ou ",
+  "mirrorArchiveFolder": "Archiver dans",
+  "mirrorArchiveFolderHint": "Un dossier de la boîte, autre que celui qui est suivi.",
+  "mirrorOwnArchive": "Outlook archive dans son propre dossier Archive.",
+  "mirrorGmailLater": "Pour l’instant, saras lit seulement une boîte Gmail : il ne peut pas encore marquer ses emails comme lus ni les archiver.",
+  "mirrorSaved": "Enregistré : ce qui change d’étape à partir de maintenant suit dans la boîte."
 }

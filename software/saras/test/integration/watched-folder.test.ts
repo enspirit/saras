@@ -50,7 +50,7 @@ test('a connected mailbox watches nothing until its folder is chosen', async () 
 
 test('the folders of the mailbox are offered, the inbox first', async () => {
   const folders = (await me('GET', `/mailboxes/${accountId}/folders`)).body;
-  assert.deepEqual(folders.map((f: { id: string }) => f.id), ['INBOX', 'Clients', 'Drafts', 'Sent']);
+  assert.deepEqual(folders.map((f: { id: string }) => f.id), ['INBOX', 'Archive', 'Clients', 'Drafts', 'Sent']);
   const unknown = await me('PUT', `/mailboxes/${accountId}/folder`, { folder: 'Nope' });
   assert.equal(unknown.status, 400);
   assert.equal(unknown.body.code, 'mailboxes.unknownFolder');

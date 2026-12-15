@@ -27,13 +27,13 @@ const IMAP_PORT = 1143;
 const SMTP_PORT = 1025;
 const PASSWORD = 'testpass';
 
-/** Every sample email in the inbox, the oldest first as a mailbox has them, each dated from now; and the folders a reply or a draft is filed in, empty. */
+/** Every sample email in the inbox, the oldest first as a mailbox has them, each dated from now; and the folders a reply or a draft is filed in, and the one saras archives in when it is asked to (decision 0091), empty. */
 const asItStarts = () => ({
   INBOX: { messages: [...CLIENTS, ...AUTOMATED].sort((a, b) => b.hoursAgo - a.hoursAgo).map(message) },
-  '': { separator: '/', folders: { Sent: { 'special-use': '\\Sent' }, Drafts: { 'special-use': '\\Drafts' } } },
+  '': { separator: '/', folders: { Sent: { 'special-use': '\\Sent' }, Drafts: { 'special-use': '\\Drafts' }, Archive: { 'special-use': '\\Archive' } } },
 });
 
-const imap = hoodiecrow({ plugins: ['ID', 'UIDPLUS', 'SPECIAL-USE', 'LITERALPLUS'], storage: asItStarts() });
+const imap = hoodiecrow({ plugins: ['ID', 'UIDPLUS', 'SPECIAL-USE', 'LITERALPLUS', 'MOVE'], storage: asItStarts() });
 
 /** Puts the mailbox back as it starts: what was filed, flagged or taken away since is forgotten, and its messages are numbered anew. */
 function putBack(): void {

@@ -50,6 +50,8 @@
     "notDirectTls": "Could not connect: a server does not start in TLS on that port. Untick \"Direct TLS\" for it: the connection is then upgraded with STARTTLS, as on ports 587 and 143.",
     "folderRequired": "Choose the folder to watch.",
     "unknownFolder": "This folder does not exist in the mailbox.",
+    "mirrorNotYet": "saras cannot change a Gmail mailbox yet: it only reads it.",
+    "archiveIsWatched": "Choose another folder to archive in than the one watched.",
     "foldersFailed": "Could not list the folders: {detail}",
     "adminOnly": "A shared mailbox is managed by administrators.",
     "sharedByAdministrators": "Only administrators share a mailbox with the organisation.",

@@ -98,5 +98,16 @@
   "fromTheTopSent": "a reply sent from your mail program is missing from its conversation;",
   "fromTheTopNotRead": "a fetch said that the mail host did not hand over some emails.",
   "fromTheTopHint": "Nothing already here changes, and no email is fetched twice. It asks more of your mail host than a fetch: no need to use it to see what just arrived.",
-  "fromTheTop": "Fetch everything again"
+  "fromTheTop": "Fetch everything again",
+  "mirrorTitle": "In the mailbox",
+  "mirrorIntro": "What saras does in this mailbox when a conversation moves, a few seconds after, once it can no longer be undone. Only the emails it holds then are touched.",
+  "mirrorRead": "When a conversation leaves {step}, mark its emails read",
+  "mirrorArchive": "When it is put in {steps}, archive its emails",
+  "mirrorBack": "When it comes back from {steps}, put its emails back in the folder watched",
+  "mirrorOr": " or ",
+  "mirrorArchiveFolder": "Archive in",
+  "mirrorArchiveFolderHint": "A folder of the mailbox, other than the one watched.",
+  "mirrorOwnArchive": "Outlook archives in its own Archive folder.",
+  "mirrorGmailLater": "saras only reads a Gmail mailbox for now: it cannot mark its emails read or archive them yet.",
+  "mirrorSaved": "Saved: what moves from now on follows in the mailbox."
 }

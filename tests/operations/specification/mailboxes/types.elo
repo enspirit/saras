@@ -6,6 +6,11 @@ MailboxKind = String(k | k == 'imap' || k == 'google' || k == 'microsoft')
 # Something that went wrong with a mailbox: a code, its parameters, its English text.
 MailboxProblem = { code: String, params: ., message: String }
 
+# What a mailbox does when a thread moves (decision 0091): marks read what leaves the source step,
+# archives what reaches a done or a sink step, puts back what comes back from one; and the folder an
+# IMAP mailbox archives in, none where it has its own or archives nothing.
+MailboxMirror = { read: Bool, archive: Bool, back: Bool, archiveFolder: String|Null }
+
 # A mailbox, as a member who may use it sees it.
 Mailbox = {
   id: Int,
@@ -19,8 +24,12 @@ Mailbox = {
   fetchDays: Int,
   unreadOnly: Bool,
   lastSyncAt: String|Null,
-  lastError: MailboxProblem|Null
+  lastError: MailboxProblem|Null,
+  mirror: MailboxMirror
 }
+
+# The switches a manager turns, for a mailbox: a switch not said is off.
+MirrorGiven = { id: Int, read :? Bool, archive :? Bool, back :? Bool, archiveFolder :? String|Null }
 
 # The mailboxes a member may use.
 Mailboxes = [Mailbox]
