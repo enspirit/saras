@@ -67,6 +67,8 @@ export interface KanbanViewOptions {
   meta?: string;
   /** Controls at the end of the head: the way back to the list, the board's rules, fetching. */
   action?: Child;
+  /** Beside the title, before the filters, and on its line whatever room there is: what the board highlights, since when. */
+  highlight?: Child;
   /** Beside the title, on its line: what filters the cards (a FilterBar). */
   filters?: Child;
   /** KanbanColumn nodes. */
@@ -100,11 +102,12 @@ export async function panelClosed(kanban: HTMLElement): Promise<void> {
 }
 
 /** The head of a kanban, whose filters go under the title when its line cannot hold them, and come back beside it when it can: they are never cut in two. */
-function Head({ title, count, meta, action, filters }: KanbanViewOptions): HTMLDivElement {
+function Head({ title, count, meta, action, highlight, filters }: KanbanViewOptions): HTMLDivElement {
   const beside = filters ? h('div', { class: 'kanban__filters' }, filters) : null;
   const head = h('div', { class: 'kanban__head' },
     Heading(2, title),
     count != null && count !== '' && h('span', { class: 'kanban__count' }, count),
+    highlight && h('span', { class: 'kanban__highlight' }, highlight),
     beside,
     meta && h('span', { class: 'kanban__meta' }, meta),
     h('div', { class: 'kanban__action' }, action),

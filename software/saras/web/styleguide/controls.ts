@@ -40,13 +40,13 @@ const lineOf = (size: 'small' | 'medium'): HTMLElement => Actions(
   Button(t('styleguide.control.glyph'), { variant: 'ghost', size, icon: 'settings', iconOnly: true }),
   ActionsMenu(t('styleguide.control.menu'), [{ label: t('nav.newEmail'), icon: 'pen-line', onPick: nothing }, { label: t('styleguide.control.clear'), icon: 'x', onPick: nothing }], { size }),
   size === 'small' && SearchField({ label: t('styleguide.control.search'), clearLabel: t('styleguide.control.clear'), value: t('styleguide.control.typed'), onSearch: nothing }),
-  size === 'small' && sampleSince(),
-  size === 'small' && FoldedSearchField({ label: t('styleguide.control.search'), clearLabel: t('styleguide.control.clear'), onSearch: nothing }).button,
+  sampleSince(size),
+  size === 'medium' && FoldedSearchField({ label: t('styleguide.control.search'), clearLabel: t('styleguide.control.clear'), onSearch: nothing }).button,
 );
 
-/** What a board highlights, a moment chosen: its time, its menu, its cross. */
-const sampleSince = (): HTMLElement => SinceControl({
-  label: t('since.label'), said: '09:12', small: true, clearLabel: t('since.clear'), onClear: nothing,
+/** What a board highlights, a moment chosen: its time, its menu, its cross; beside the title of a list, short, how many changed in place of its time. */
+const sampleSince = (size: 'small' | 'medium'): HTMLElement => SinceControl({
+  label: t('since.label'), said: '09:12', small: size === 'small', short: size === 'medium', changed: size === 'medium' ? 3 : undefined, clearLabel: t('since.clear'), onClear: nothing,
   moments: { title: t('since.moments'), choices: [{ label: t('since.m15'), hint: '09:12', current: true, onPick: nothing }, { label: t('since.h1'), hint: '08:27', current: false, onPick: nothing }] },
   shows: { title: t('since.shows'), choices: [{ label: t('since.fade'), current: true, onPick: nothing }, { label: t('since.only'), current: false, onPick: nothing }] },
   note: t('since.visit'), foot: Button(t('since.seen'), { size: 'small', onClick: nothing }),

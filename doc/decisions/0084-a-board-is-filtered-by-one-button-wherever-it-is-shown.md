@@ -1,5 +1,7 @@
 # 0084 — A board is filtered by one button, wherever it is shown
 
+> **Partly superseded by [0087](0087-a-board-header-says-the-board-above-what-narrows-it-below.md)**: the button of a list ends the line of its switch, not beside its search. The rest stands.
+>
 > Partly supersedes [0063](0063-the-process-is-a-kanban-and-the-first-thing-seen.md): its line of filters, one button per thing filtered on, and the conditions of a board kept said as a reminder.
 
 ## Context

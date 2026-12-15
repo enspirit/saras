@@ -67,5 +67,6 @@
   "filterSave": "Enregistrer dans ce tableau",
   "filterBack": "Revenir aux conditions du tableau",
   "filterOthers": "{count, plural, one {# autre condition} other {# autres conditions}}, dans le formulaire du tableau",
-  "filterClearAll": "Retirer tous les filtres"
+  "filterClearAll": "Retirer tous les filtres",
+  "more": "Plus"
 }

@@ -10,6 +10,8 @@
 .mailbox__search:has(> .search-field[hidden]) { display: none; }
 .mailbox__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: var(--control-sm); margin: 0 var(--space-3) var(--space-3) var(--space-4); }
 .mailbox__controls > * { flex: none; }
+/* The filters end the line of who wrote last: what narrows further. */
+.mailbox__filters { display: flex; margin-left: auto; }
 /* The conditions of a board a member kept, said between its title and its search. */
 .mailbox__list-top > .filter-bar { margin: 0 var(--space-3) var(--space-2) var(--space-4); }
 .mailbox__list-head {
@@ -17,7 +19,14 @@
   min-height: calc(var(--control-lg) + var(--space-4));
   padding: 0 var(--space-3) 0 var(--space-4);
 }
+/* The title gives way, and is cut, before what follows it on its line. */
+.mailbox__list-head > h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mailbox__list-head > :not(h2) { flex: none; }
 .mailbox__count { font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+/* At the end of the head, close together: the search, then what is done to the list. */
+.mailbox__end { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; }
+.mailbox__meta + .mailbox__end { margin-left: 0; }
+@media (max-width: 600px) { .mailbox__list-head { gap: var(--space-1); } }
 .mailbox__meta { margin-left: auto; font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; }
 .mailbox__detail { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
 .mailbox__detail > .empty, .mailbox__detail > .slot > .empty { flex: 1; }

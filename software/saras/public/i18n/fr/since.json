@@ -20,5 +20,6 @@
   "show": "Voir",
   "lookedAt": "Depuis votre visite, {when}",
   "visit": "Votre dernière visite de ce tableau : la dernière fois que vous y étiez, avant une absence de 30 minutes ou plus.",
-  "seen": "J’ai tout vu ici"
+  "seen": "J’ai tout vu ici",
+  "changed": "{count, plural, one {# conversation a changé} other {# conversations ont changé}} depuis {when}"
 }
