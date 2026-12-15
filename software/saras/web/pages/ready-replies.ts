@@ -4,7 +4,8 @@
 
 import type { Prompt } from '../../shared/prompt.ts';
 import { t } from '../i18n.ts';
-import { me } from '../session.ts';
+import { knownValue } from './blanks.ts';
+import type { Known } from './blanks.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Icon } from '../ui/atoms/icon.ts';
 import { Input } from '../ui/atoms/input.ts';
@@ -19,24 +20,6 @@ const escaped = (text: string): string => text.replace(/&/g, '&amp;').replace(/<
 /** A text as it is kept, as the editor's HTML: a paragraph by blank line, a line break by line. */
 export const textAsHtml = (text: string): string =>
   text.trim().split(/\n\s*\n/).map((paragraph) => `<p>${escaped(paragraph.trim()).replace(/\n/g, '<br>')}</p>`).join('');
-
-/** What saras knows without asking: the first name of who wrote, and the member's own name. */
-export interface Known {
-  sender: string;
-  me: string;
-}
-
-/** The blanks saras fills by itself, by the words they say in each language. */
-const FILLED_BY_ITSELF: Record<string, keyof Known> = { 'first name': 'sender', prénom: 'sender', 'my name': 'me', 'mon nom': 'me' };
-
-/** What a blank is given at once: what saras knows of it, else nothing. */
-export const knownValue = (blank: string, known: Known): string => {
-  const which = FILLED_BY_ITSELF[blank.slice(1, -1).trim().toLowerCase()];
-  return which ? known[which] : '';
-};
-
-/** The first word of a name as an email gives it: the first name, as far as saras can tell. */
-export const firstNameOf = (name: string): string => name.trim().split(/[\s,]+/)[0] ?? '';
 
 /** The HTML, each blank given its value: one left empty stays as it is. */
 export const filled = (html: string, values: Record<string, string>): string =>
@@ -93,6 +76,3 @@ export function readyReplies(prompts: Prompt[], blanks: Blanks, suggested?: numb
   }));
   return opening(MenuAnchor(button), button, (close) => Menu(rows(close), { label: t('composer.readyReplies') }), 'start');
 }
-
-/** What saras knows of a reply to someone, or of a new email, which answers nobody yet. */
-export const knownFor = (fromName = ''): Known => ({ sender: firstNameOf(fromName), me: me().name });

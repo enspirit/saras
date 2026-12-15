@@ -9,21 +9,25 @@ import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
 import { SubmitForm, toast } from './actions.ts';
 import { attributeConditions } from './attribute-conditions.ts';
+import { blanksGuide } from './blanks-guide.ts';
 import { shell } from './shell.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Input, Textarea } from '../ui/atoms/input.ts';
 import { Text } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
-import { Card, CardSection } from '../ui/molecules/card.ts';
+import { CardSection } from '../ui/molecules/card.ts';
 import { Block, Field } from '../ui/molecules/field.ts';
 import { Actions } from '../ui/molecules/form.ts';
 import { PageHeader } from '../ui/molecules/page-header.ts';
+import { SplitPanel } from '../ui/molecules/split-panel.ts';
 import { Page } from '../ui/organisms/page.ts';
 import { run } from '../operation.ts';
 import { me } from '../session.ts';
 
 export interface PromptFields {
   name: HTMLInputElement;
+  /** The text of the reply, where a blank is put from beside the form. */
+  text: HTMLTextAreaElement;
   /** The fields under their labels, in the order of the form. */
   fields: Child[];
   /** What was written, as the server expects it. */
@@ -43,6 +47,7 @@ export function promptFields(prompt: Prompt | null | undefined, rows: number, at
   const system = Textarea({ rows: Math.ceil(rows / 2), value: prompt?.systemPrompt || '' });
   return {
     name,
+    text,
     fields: [
       Field(t('prompts.name'), name),
       Field(t('prompts.when'), description, { hint: t('prompts.whenHint') }),
@@ -76,7 +81,7 @@ export async function editPromptPage(prompt: Prompt | null): Promise<void> {
   const form = promptForm(prompt, written);
   shell(Page(
     PageHeader({ title: prompt ? t('prompts.edit') : t('prompts.new'), crumbs: [{ label: t('prompts.title'), href: '#/prompts' }] }),
-    Card({ form: true }, form),
+    SplitPanel(form, blanksGuide(written.text)),
   ));
   written.name.focus();
 }
