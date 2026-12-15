@@ -29,11 +29,39 @@
   "suitsAnyShort": "Tout email",
   "suitsColumn": "Convient à",
   "text": "La réponse",
-  "textHint": "Écrivez-la comme elle doit partir. Ce qui change, entre crochets : [prénom], [numéro de commande]. [prénom] et [mon nom] se remplissent seuls. Laissez-la vide pour que l’IA écrive toute la réponse.",
+  "textHint": "Écrivez-la comme elle doit partir. Ce qui change, entre crochets : [prénom], [numéro de commande]. Laissez-la vide pour que l’IA écrive toute la réponse.",
   "instructionsUnused": "Gardés, mais inutilisés : l’organisation a choisi que l’IA ne rédige jamais.",
   "hasColumn": "A",
   "hasText": "Un texte",
   "hasAdvice": "Des conseils pour l’IA",
   "needsAi": "Pas de texte : il lui faut l’IA",
-  "writingNeverHint": "Aucune proposition, ni correction, ni style : rien n’est jamais envoyé à l’IA. Les réponses types qui ont un texte restent."
+  "writingNeverHint": "Aucune proposition, ni correction, ni style : rien n’est jamais envoyé à l’IA. Les réponses types qui ont un texte restent.",
+  "blanksKnown": "Blancs qui se remplissent seuls",
+  "blanksKnownHint": "Écrits dans la réponse, ils sont remplis quand on l’utilise : dans la langue de qui l’utilise, ou en anglais. Cliquez sur l’un d’eux pour le mettre où se trouve le curseur.",
+  "blankPut": "Le mettre dans la réponse",
+  "blank": {
+    "firstName": "Prénom de qui a écrit",
+    "name": "Nom complet de qui a écrit",
+    "email": "Son adresse email",
+    "subject": "Objet de son email",
+    "myFirstName": "Votre prénom",
+    "myName": "Votre nom",
+    "myEmail": "Votre adresse email",
+    "organisation": "Le nom de votre organisation",
+    "today": "La date du jour"
+  },
+  "blanksOthers": "Tout autre blanc",
+  "blanksOthersHint": "[jour], [numéro de commande], tout ce qui est entre crochets : il est demandé quand on utilise la réponse, dans un seul dialogue. Avec des conseils pour l’IA, l’IA remplit ce que dit l’email, et laisse le reste.",
+  "blanksOthersNever": "[jour], [numéro de commande], tout ce qui est entre crochets : il est demandé quand on utilise la réponse, dans un seul dialogue. Un blanc laissé vide reste surligné jusqu’à ce qu’il soit rempli.",
+  "blankWords": {
+    "firstName": "prénom",
+    "name": "nom, nom complet",
+    "email": "email, son email, adresse",
+    "subject": "objet, sujet",
+    "myFirstName": "mon prénom",
+    "myName": "mon nom",
+    "myEmail": "mon email, mon adresse",
+    "organisation": "mon organisation, ma société, mon entreprise, organisation, société, entreprise",
+    "today": "aujourd’hui, aujourd'hui, date"
+  }
 }

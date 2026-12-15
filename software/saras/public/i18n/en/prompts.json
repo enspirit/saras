@@ -29,11 +29,39 @@
   "suitsAnyShort": "Any email",
   "suitsColumn": "Suits",
   "text": "The reply",
-  "textHint": "Write it as it should leave. What changes goes in square brackets: [first name], [order number]. [first name] and [my name] fill themselves. Leave it empty for the AI to write the whole reply.",
+  "textHint": "Write it as it should leave. What changes goes in square brackets: [first name], [order number]. Leave it empty for the AI to write the whole reply.",
   "instructionsUnused": "Kept, but unused: the organisation chose that the AI never writes.",
   "hasColumn": "Has",
   "hasText": "A text",
   "hasAdvice": "AI advice",
   "needsAi": "No text: it needs the AI",
-  "writingNeverHint": "No proposal, no typo check, no style: nothing is ever sent to the AI. Ready replies with a text stay."
+  "writingNeverHint": "No proposal, no typo check, no style: nothing is ever sent to the AI. Ready replies with a text stay.",
+  "blanksKnown": "Blanks that fill themselves",
+  "blanksKnownHint": "Written in the reply, they are filled when it is used: in the language of who uses it, or in English. Click one to put it where the cursor is.",
+  "blankPut": "Put it in the reply",
+  "blank": {
+    "firstName": "First name of who wrote",
+    "name": "Full name of who wrote",
+    "email": "Their email address",
+    "subject": "Subject of their email",
+    "myFirstName": "Your first name",
+    "myName": "Your name",
+    "myEmail": "Your email address",
+    "organisation": "Your organisation's name",
+    "today": "Today's date"
+  },
+  "blanksOthers": "Any other blank",
+  "blanksOthersHint": "[day], [order number], anything in square brackets: it is asked when the reply is used, in one dialog. With advice for the AI, the AI fills what the email says, and leaves the rest.",
+  "blanksOthersNever": "[day], [order number], anything in square brackets: it is asked when the reply is used, in one dialog. One left empty stays highlighted until it is filled.",
+  "blankWords": {
+    "firstName": "first name",
+    "name": "name, full name",
+    "email": "email, their email",
+    "subject": "subject",
+    "myFirstName": "my first name",
+    "myName": "my name",
+    "myEmail": "my email",
+    "organisation": "my organisation, my organization, my company, organisation, organization, company",
+    "today": "today, date"
+  }
 }

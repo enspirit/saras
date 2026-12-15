@@ -99,6 +99,9 @@ export function tRich(key: string, params: Params, tags: Record<string, (text: s
   return formatRich(template(key), params, current).map((part) => (typeof part === 'string' ? part : (tags[part.tag]?.(part.text) ?? part.text)));
 }
 
+/** The message of a key in the current language and in the default one, without its parameters: the words a reader may use. */
+export const inLanguagesLoaded = (key: string): string[] => [...new Set([messages[key], fallback[key]].filter((said): said is string => !!said))];
+
 /** The current language tag. */
 export const language = (): string => current;
 

@@ -436,7 +436,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** a member, **I want** to put a ready reply in what I write and fill its blanks in one dialog, **so that** a standard answer takes seconds, with or without the AI.
 
 - **Ready replies**, in the tool bar of the editor of a reply or a new email, lists the ready replies that have a text; the one that suits the email by its attributes comes first, marked.
-- Picking one puts its text where the cursor is, and opens a dialog with one field per blank. Blanks saras knows are filled already: the first name of who wrote, mine. A blank left empty stays in square brackets, highlighted.
+- Picking one puts its text where the cursor is, and opens a dialog with one field per blank. Blanks saras knows are filled already: the first name, name, address and subject of who wrote, my first name, name and address, my organisation, today's date. The form of a ready reply lists them beside the text, each put in it in a click, with the words they are written with in my language or in English. A blank left empty stays in square brackets, highlighted.
 - While blanks remain, the reply says how many beside **Fill in**, which opens the same dialog. A proposal of the AI that left blanks is filled the same way.
 - Applying a ready reply with the AI (US-33) is unchanged: with a text, the AI follows it.
 
