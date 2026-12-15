@@ -1,6 +1,6 @@
 // The rules of an organisation: what gives a thread its values when something happens to it, without a member (decision 0071).
 // The first, and the only one yet, is the sorting lines: a table of lines, each its conditions, who began a thread (a pattern of an
-// address), words of its subject, or both, and what a thread it speaks of is given (decisions 0088, 0089).
+// address), words of its subject, whether it is a newsletter, and what a thread it speaks of is given (decisions 0088 to 0090).
 import type { StepKey } from './workflow.ts';
 import { STATUS } from './attribute.ts';
 
@@ -33,6 +33,8 @@ export interface SortingLineGiven {
   pattern?: string;
   /** Words the subject of the thread holds, read without regard to case nor accents, after its Re: or Fwd:; 200 characters at most. None: any subject. */
   subject?: string;
+  /** Whether it speaks of newsletters only (decision 0090). None, or false: of any email. */
+  newsletter?: boolean;
   /** The mailbox the line holds for; every mailbox of the organisation, when none is named. */
   mailbox?: number;
   gives: Gives;
@@ -45,6 +47,7 @@ export interface SortingLine {
   id: number;
   pattern: string | null;
   subject: string | null;
+  newsletter: boolean;
   mailbox: number | null;
   gives: Gives;
   /** The name of the member who wrote it, or replaced it last; none once they are gone. */
@@ -63,6 +66,15 @@ export const domainOf = (address: string): string | undefined => {
   const at = address.lastIndexOf('@');
   return at >= 0 && at < address.length - 1 ? address.slice(at + 1).trim().toLowerCase() : undefined;
 };
+
+/** The headers that say an email is a newsletter, or of a mailing list, as a fetch keeps them (decision 0043). */
+export interface ListHeaders {
+  listUnsubscribe?: string;
+  listId?: string;
+}
+
+/** Whether an email is a newsletter: it says how to unsubscribe, or names the list it is sent to (decision 0090). */
+export const isNewsletter = (headers: ListHeaders): boolean => Boolean(headers.listUnsubscribe || headers.listId);
 
 /** What answers or forwards an email says before its subject, once or several times: `Re:`, `Fwd:`, `TR:`, `AW:`, `RE[2]:`… */
 const PREFIXES = /^(\s*(re|fwd?|tr|aw|wg|sv|antw|réf)\s*(\[\d+\])?\s*:)+\s*/iu;

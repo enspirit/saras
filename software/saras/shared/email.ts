@@ -158,6 +158,8 @@ export interface EmailWithItsReply {
   thread: number;
   /** The rule that put its thread where it stands, by its kind: none once a member moved it, or when nothing did (decision 0071). */
   sortedBy: RuleKind | null;
+  /** Whether it is a newsletter, as its headers say (decision 0090): a line may speak of every newsletter. */
+  newsletter: boolean;
   /** Whether it was sent from the mailbox rather than received. */
   sent: boolean;
   /** Whose it is: a reply to one that is us goes to whom it went. */

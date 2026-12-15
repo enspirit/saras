@@ -3,7 +3,7 @@ import type { Address, Attachment, EmailStatus } from '../../../shared/email.ts'
 
 export type { Address, Attachment, EmailStatus } from '../../../shared/email.ts';
 
-/** The few headers that tell automated mail. They are kept with the email; nothing reads them yet. */
+/** The few headers that tell automated mail, kept with the email: its List-* headers make it a newsletter (decision 0090). */
 export interface MailHeaders {
   listUnsubscribe?: string;
   listId?: string;

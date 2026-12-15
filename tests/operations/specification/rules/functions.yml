@@ -8,12 +8,13 @@
   description: A pattern or words of a subject as a line keeps them, in lower case; nothing, of nothing.
   formaldef: if text == null then null else lower(text)
 
-- name: lineOf(pattern, subject, mailbox)
+- name: lineOf(pattern, subject, newsletter, mailbox)
   description: >-
     The line that speaks of this pattern and these words of the subject, read
-    without regard to case, of anyone or of any subject when either is none, in
-    this mailbox; in every mailbox, when none is named.
-  formaldef: find(sortingLines, l ~> l.pattern == keptAs(pattern) && l.subject == keptAs(subject) && l.mailbox == mailbox)
+    without regard to case, of anyone or of any subject when either is none, of
+    newsletters or of any email, in this mailbox; in every mailbox, when none
+    is named.
+  formaldef: find(sortingLines, l ~> l.pattern == keptAs(pattern) && l.subject == keptAs(subject) && l.newsletter == newsletter && l.mailbox == mailbox)
 
 - name: patterns(lines)
   description: The patterns of these lines, of those that name who began a thread.

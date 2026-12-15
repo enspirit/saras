@@ -7,7 +7,8 @@ description: >-
   sorting line, the rule every organisation has, is added, or the one of
   these conditions and this mailbox says something else, or it replaces another
   line the member manages, which is taken away. A line speaks of who began a
-  thread, of words of its subject, or of both (decision 0089). A pattern is an
+  thread, of words of its subject, of newsletters, or of several of these
+  (decisions 0089, 0090). A pattern is an
   address, a domain or a glob of one domain, kept without regard to case;
   words of a subject are kept without the Re: or Fwd: before them, in lower
   case, and looked for anywhere in a subject, whatever its case and accents. With a mailbox,
@@ -24,12 +25,12 @@ DomPre:
   - ( ) what the line speaks of is not given this yet
 DomPost:
   - (x) what the line speaks of is given it, in this mailbox or in every one: >-
-      lineOf(input.pattern | null, input.subject | null, input.mailbox | null).gives == input.gives
+      lineOf(input.pattern | null, input.subject | null, input.newsletter | false, input.mailbox | null).gives == input.gives
 ReqPre:
   - (x) the requester is signed in
   - (x) the mailbox named is one the member may use
   - (x) only an administrator speaks for every mailbox
-  - ( ) it speaks of something - who began a thread, words of its subject, or both
+  - ( ) it speaks of something - who began a thread, words of its subject, newsletters, or several
   - ( ) the pattern says who - it holds an @, with something after it, and no space
   - ( ) the pattern names one domain - no star after its @
   - ( ) the words of the subject are something once what answers or forwards an email is dropped
@@ -38,11 +39,11 @@ ReqPre:
   - ( ) each value it gives is one of its attribute's, an attribute of the organisation
 ReqPost:
   - (x) the line told is the one kept, and the member manages it: >-
-      output.line == lineOf(input.pattern | null, input.subject | null, input.mailbox | null) && output.line.canManage
+      output.line == lineOf(input.pattern | null, input.subject | null, input.newsletter | false, input.mailbox | null) && output.line.canManage
   - (x) it tells what the line of these conditions and mailbox gave before, nothing when there was no line: >-
-      output.was == (if old.speaksOf(input.pattern | null, input.subject | null, input.mailbox | null) then old.lineOf(input.pattern | null, input.subject | null, input.mailbox | null).gives else null)
+      output.was == (if old.speaksOf(input.pattern | null, input.subject | null, input.newsletter | false, input.mailbox | null) then old.lineOf(input.pattern | null, input.subject | null, input.newsletter | false, input.mailbox | null).gives else null)
   - (x) it is one line more, or the same line when these conditions had one there, less the one it replaces: >-
-      count(sortingLines) == count(old.sortingLines) + (if old.speaksOf(input.pattern | null, input.subject | null, input.mailbox | null) then 0 else 1)
+      count(sortingLines) == count(old.sortingLines) + (if old.speaksOf(input.pattern | null, input.subject | null, input.newsletter | false, input.mailbox | null) then 0 else 1)
         - (if input.replacing != null && input.replacing != output.line.id then 1 else 0)
   - (x) every other line is as it was: >-
       all(sortingLines, l ~> l.id == output.line.id || old.sortingLine(l.id) == l)
@@ -64,7 +65,7 @@ examples:
     then: 200
     and:
       - it is the first line of the organisation: >-
-          count(old.sortingLines) == 0 && output.line == {id: 5001, pattern: 'promo@supplies.example', subject: null, mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
+          count(old.sortingLines) == 0 && output.line == {id: 5001, pattern: 'promo@supplies.example', subject: null, newsletter: false, mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
       - who else may use the mailbox sees it: seenBy.admin.seesSortingLine(output.line.id)
       - nobody of another organisation does: "!seenBy.outsider.seesSortingLine(output.line.id)"
       - the thread this sender started before stands where it stood: email(1004).status == 'none'
@@ -159,7 +160,7 @@ examples:
     then: 200
     and:
       - the line speaks of anyone, and of the words kept in lower case: >-
-          output.line == {id: 5001, pattern: null, subject: 'facture', mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
+          output.line == {id: 5001, pattern: null, subject: 'facture', newsletter: false, mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
       - the thread hannah started, whose subject holds them, is archived, and no other: >-
           output.changed == 1 && output.emails == [1010] && email(1010).status == 'ignored'
 
@@ -185,9 +186,19 @@ examples:
     and:
       - nothing moves: output.changed == 0 && email(1008).status == 'sort'
 
+  - when: an administrator has every newsletter archived, in every mailbox
+    given: test/base, as admin
+    input: { newsletter: true, gives: { status: ignored } }
+    then: 200
+    and:
+      - the line speaks of newsletters, of anyone and any subject: >-
+          output.line.newsletter && output.line.pattern == null && output.line.subject == null && output.line.mailbox == null
+      - the newsletters a member solved stay where they were put: >-
+          output.changed == 0 && email(1009).status == 'none' && email(1019).status == 'none'
+
 counterexamples:
   - when: a line speaks of nothing
-    for: it speaks of something - who began a thread, words of its subject, or both
+    for: it speaks of something - who began a thread, words of its subject, newsletters, or several
     given: test/base, as member
     input: { mailbox: 1001, gives: { status: ignored } }
     then: 400 rules.speaksOfNothing

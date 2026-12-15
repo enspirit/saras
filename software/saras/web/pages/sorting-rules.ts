@@ -56,9 +56,10 @@ const newButton = (): Child => Button(t('rules.new'), { variant: 'primary', onCl
 /** Change the line, in the dialog, where the member manages it. */
 const editButton = (line: SortingLine): Child => line.canManage && Button(t('common.edit'), { size: 'small', onClick: guard(() => lineDialog(line, line, t('rules.editTitle', { line: lineName(line) }), done)) });
 
-/** Who a line speaks of, and the words of its subject: anyone, and any subject, where it names none. */
+/** Who a line speaks of, and what of the email: anyone, and any email, where it names none; newsletters only, where it says so. */
 const who = (line: SortingLine): Child => (line.pattern === null ? Muted(t('rules.anyone')) : Code(line.pattern));
-const words = (line: SortingLine): Child => (line.subject === null ? Muted(t('rules.anySubject')) : t('rules.quoted', { subject: line.subject }));
+const subjectOf = (line: SortingLine): Child => (line.subject === null ? !line.newsletter && Muted(t('rules.anySubject')) : t('rules.quoted', { subject: line.subject }));
+const words = (line: SortingLine): Child => [line.newsletter && ValueChip(t('rules.newsletters'), { small: true }), subjectOf(line)];
 
 const lineRow = (mailboxes: Mailbox[]) => (line: SortingLine): Child[] => [who(line), words(line), given(line), heldFor(line, mailboxes), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)]];
 

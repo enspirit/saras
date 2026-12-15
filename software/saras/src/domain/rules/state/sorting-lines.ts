@@ -11,6 +11,7 @@ interface LineRow {
   id: number;
   pattern: string | null;
   subject: string | null;
+  newsletter: boolean;
   mailbox: number | null;
   gives_json: string;
   by: string | null;
@@ -19,7 +20,7 @@ interface LineRow {
 /** A line as it is kept: with the name of the member who wrote it last, none once they are gone. */
 export type LineKept = Line & { by: string | null };
 
-const LINE = 'l.id, l.pattern, l.subject, l.account_id AS mailbox, l.gives_json, (SELECT u.name FROM users u WHERE u.id = l.user_id) AS by';
+const LINE = 'l.id, l.pattern, l.subject, l.newsletter, l.account_id AS mailbox, l.gives_json, (SELECT u.name FROM users u WHERE u.id = l.user_id) AS by';
 const SEEN = `l.org_id = $1 AND (l.account_id IS NULL OR l.account_id IN (SELECT a.id FROM accounts a WHERE ${mayUse('$1', '$2')}))`;
 const lineOf = ({ gives_json, ...line }: LineRow): LineKept => ({ ...line, gives: JSON.parse(gives_json) });
 
@@ -35,11 +36,12 @@ export async function lineFor(db: Sql, { member, organization }: Actor, id: numb
 }
 
 /** Keeps a line: one more, or what the one of these conditions and this mailbox gives from now on, which is then of who says so. */
-export async function keepLine(db: Sql, { member, organization }: Actor, { pattern, subject, mailbox, gives }: Omit<Line, 'id'>): Promise<LineKept> {
+export async function keepLine(db: Sql, { member, organization }: Actor, { pattern, subject, newsletter, mailbox, gives }: Omit<Line, 'id'>): Promise<LineKept> {
   const kept = await db.one<LineRow>(
-    `INSERT INTO sorting_lines AS l (org_id, account_id, user_id, pattern, subject, gives_json) VALUES ($1, $2, $3, $4, $5, $6)
-     ON CONFLICT (org_id, COALESCE(account_id, 0), COALESCE(pattern, ''), COALESCE(subject, '')) DO UPDATE SET gives_json = EXCLUDED.gives_json, user_id = EXCLUDED.user_id RETURNING ${LINE}`,
-    [organization.id, mailbox, member.id, pattern, subject, JSON.stringify(gives)],
+    `INSERT INTO sorting_lines AS l (org_id, account_id, user_id, pattern, subject, newsletter, gives_json) VALUES ($1, $2, $3, $4, $5, $6, $7)
+     ON CONFLICT (org_id, COALESCE(account_id, 0), COALESCE(pattern, ''), COALESCE(subject, ''), newsletter)
+     DO UPDATE SET gives_json = EXCLUDED.gives_json, user_id = EXCLUDED.user_id RETURNING ${LINE}`,
+    [organization.id, mailbox, member.id, pattern, subject, newsletter, JSON.stringify(gives)],
   );
   return lineOf(kept!);
 }
@@ -47,10 +49,11 @@ export async function keepLine(db: Sql, { member, organization }: Actor, { patte
 export const forgetLine = async (db: Sql, id: number): Promise<void> => void (await db.run('DELETE FROM sorting_lines WHERE id = $1', [id]));
 
 /** What the line of these conditions and this mailbox gives now, in the member's organisation; nothing, when there is none. */
-export const givenAt = async (db: Sql, { organization }: Actor, { pattern, subject, mailbox }: Pick<Line, 'pattern' | 'subject' | 'mailbox'>): Promise<Gives | null> =>
+export const givenAt = async (db: Sql, { organization }: Actor, { pattern, subject, newsletter, mailbox }: Omit<Line, 'id' | 'gives'>): Promise<Gives | null> =>
   ((row) => (row ? JSON.parse(row.gives_json) : null))(await db.one<{ gives_json: string }>(
-    'SELECT gives_json FROM sorting_lines WHERE org_id = $1 AND COALESCE(account_id, 0) = COALESCE($2, 0) AND pattern IS NOT DISTINCT FROM $3 AND subject IS NOT DISTINCT FROM $4',
-    [organization.id, mailbox, pattern, subject],
+    `SELECT gives_json FROM sorting_lines WHERE org_id = $1 AND COALESCE(account_id, 0) = COALESCE($2, 0)
+       AND pattern IS NOT DISTINCT FROM $3 AND subject IS NOT DISTINCT FROM $4 AND newsletter = $5`,
+    [organization.id, mailbox, pattern, subject, newsletter],
   ));
 
 /** Takes a line away if it still gives what it gave: one somebody wrote since, of the same conditions and mailbox, stays. */
