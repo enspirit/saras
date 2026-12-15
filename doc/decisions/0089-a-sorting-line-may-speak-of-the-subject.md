@@ -25,7 +25,7 @@ A sorting line spoke of who began a thread and of nothing else ([0071](0071-a-ru
 
 ## Consequences
 
-- Migration `0037-a-sorting-line-may-speak-of-the-subject` makes the pattern optional, adds `subject`, asks one condition at least of a line, and keys a line by its conditions and mailbox. A server of the version before writes no line while an upgrade lasts (its statement names the key as it was), and fails to list or apply the lines once one speaks of anyone; its fetch is not affected.
+- Migration `0037-a-sorting-line-may-speak-of-the-subject` makes the pattern optional, adds `subject`, asks one condition at least of a line, and keys a line by its conditions and mailbox. A server of the version before writes no line while an upgrade lasts (its statement names the key as it was), and reads the lines through the view `sender_lines`, which shows it only the lines of a sender alone: a line of a sender and words is not read as a line of the sender, and a line of anyone does not fail it.
 - `SortingLineGiven` takes an optional `pattern` and `subject`; `SortingLine` says both, each or none. The refusal `rules.invalidSubject` says words that are nothing once their prefixes are dropped, or a page.
 - The subject of a thread, which a rule reads, is the one of its first email, as who began it is (`emails/state/standing.ts`); it is a setting of the organisation once written in a line, as a pattern is, and no log names it ([0012](0012-the-server-logs-json-lines-and-never-what-it-protects.md)).
 - Nothing sweeps a line differently: it goes with its organisation, and a line of a mailbox with that mailbox.

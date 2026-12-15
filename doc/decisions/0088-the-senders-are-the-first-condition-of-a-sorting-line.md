@@ -23,7 +23,7 @@ The product owner's next needs are lines that speak of something else as well as
 
 ## Consequences
 
-- Migration `0036-the-senders-are-sorting-lines` renames the table, its indexes and its sequence, and names `sorting` the rule each thread says put it where it stands or gave it a value. It leaves `sender_lines` as a view of the table, which a server of the previous version reads and writes as before; a later migration drops it. During an upgrade, that server does not tell a thread the rule placed as the rule's, and Undo from it takes nothing back: it reads `senders` where the database says `sorting`. Both last as long as the upgrade.
+- Migration `0036-the-senders-are-sorting-lines` renames the table, its indexes and its sequence, and names `sorting` the rule each thread says put it where it stands or gave it a value. It leaves `sender_lines` as a view of the table, which a server of the previous version reads and writes as before; a later migration drops it, and renames again what that server marked `senders` meanwhile. During an upgrade, that server does not tell a thread the rule placed as the rule's, and Undo from it takes nothing back: it reads `senders` where the database says `sorting`. Both last as long as the upgrade.
 - An interface loaded before this version asks `/api/senders`, which is gone: it is told the route does not exist until it is loaded again.
 - The seeds name the table `sorting_lines`; the Backgrounds `test/senders` and `test/senders-late` keep their names, as their lines all speak of senders.
 - The specification of the rules says `sortingLines` and `sortingLine(id)` where it said `senders` and `sender(id)`.

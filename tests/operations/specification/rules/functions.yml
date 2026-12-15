@@ -5,7 +5,11 @@
   formaldef: sortingLines
 
 - name: keptAs(text)
-  description: A pattern or words of a subject as a line keeps them, in lower case; nothing, of nothing.
+  description: >-
+    A pattern or words of a subject as a line keeps them, in lower case;
+    nothing, of nothing. The words of a line also lose what answers or forwards
+    an email (Re:, Fwd:), which this does not say: an example that reads a line
+    by its words writes them without.
   formaldef: if text == null then null else lower(text)
 
 - name: lineOf(pattern, subject, newsletter, mailbox)

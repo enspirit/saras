@@ -5,7 +5,7 @@
 
 import { isUs } from '../../shared/email.ts';
 import type { EmailWithItsReply } from '../../shared/email.ts';
-import { domainPattern, subjectWithoutPrefixes } from '../../shared/rule.ts';
+import { domainPattern, subjectCompared, subjectWithoutPrefixes } from '../../shared/rule.ts';
 import type { SortingLine, SortingLineWritten } from '../../shared/rule.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { readSortingLines, writeSortingLine, takeBackSortingLine } from '../api/rules.ts';
@@ -30,11 +30,14 @@ export interface Speaking {
   newsletter?: boolean;
 }
 
+/** Whether a line's words are those of an email, as the server keeps them: in lower case, whatever their accents. */
+const sameWords = (kept: string | null, words: string | null): boolean => (kept === null || words === null ? kept === words : subjectCompared(kept) === subjectCompared(words));
+
 /** What the dialog starts from: the line kept for these conditions in the mailbox of the email, which the member manages; else the conditions alone, which give nothing yet. */
 async function startOf(email: From, { pattern, subject, newsletter = false }: Speaking): Promise<{ start: LineStart; line: SortingLine | null }> {
   const [mailboxes, lines] = await Promise.all([readMailboxes(), readSortingLines()]);
   const mailbox = mailboxes.find((kept) => kept.email === email.mailbox)?.id;
-  const same = (kept: SortingLine): boolean => kept.pattern === pattern && kept.subject === subject && kept.newsletter === newsletter && kept.mailbox === mailbox;
+  const same = (kept: SortingLine): boolean => kept.pattern === pattern && sameWords(kept.subject, subject) && kept.newsletter === newsletter && kept.mailbox === mailbox;
   const line = lines.find((kept) => same(kept) && kept.canManage) ?? null;
   return { start: line ?? { pattern, subject, newsletter, mailbox, gives: {} }, line };
 }

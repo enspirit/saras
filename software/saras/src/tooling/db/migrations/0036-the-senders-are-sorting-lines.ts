@@ -2,6 +2,7 @@
 // says put it where it stands, or gave it a value, is named `sorting`. A server of the version
 // before still reads and writes `sender_lines`, a view of the table that a later migration drops;
 // during the upgrade it does not tell what the rule gave as a rule's, nor take it back with Undo.
+// What it marks `senders` meanwhile is renamed again by the migration that drops the view.
 import type { Migration } from '../migrations.ts';
 
 const sql = `
