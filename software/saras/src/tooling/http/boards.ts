@@ -20,8 +20,8 @@ const list: Handle = async ({ world }, req, res) => void res.json(await run(worl
 
 const tryIt: Handle<{ filter: BoardFilter }> = async ({ world }, req, res, { filter }) => void res.json(await run(world, tryBoardFilter, actorOf(req), filter));
 
-const process: Handle<{ filter: BoardFilter; changedSince?: DateTime; search?: string }> = async ({ world }, req, res, { filter, changedSince, search }) =>
-  void res.json(await run(world, readProcess, actorOf(req), filter, changedSince?.toJSDate(), search));
+const process: Handle<{ filter: BoardFilter; changedSince?: DateTime; stepsChangedSince?: DateTime; search?: string }> = async ({ world }, req, res, { filter, changedSince, stepsChangedSince, search }) =>
+  void res.json(await run(world, readProcess, actorOf(req), filter, changedSince?.toJSDate(), search, (stepsChangedSince ?? changedSince)?.toJSDate()));
 
 const create: Handle<BoardGiven> = async ({ world }, req, res, board) => void res.status(201).json(await run(world, createBoard, actorOf(req), board));
 

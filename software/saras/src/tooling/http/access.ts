@@ -2,6 +2,7 @@
 // those a visitor may attempt are braked against guessing, per origin.
 import type { Response } from 'express';
 import type { Admitted } from '../../../shared/access.ts';
+import type { LookAsked } from '../../../shared/member.ts';
 import { acceptInvitation } from '../../domain/access/accept-invitation.ts';
 import type { Admission } from '../../domain/access/admit.ts';
 import { changePassword } from '../../domain/access/change-password.ts';
@@ -102,7 +103,7 @@ const choose: Handle<{ id: number }> = async ({ world }, req, res, { id }) => {
   done(res);
 };
 
-const look: Handle = async ({ world }, req, res) => void res.json(await run(world, lookIn, actorOf(req)));
+const look: Handle<LookAsked> = async ({ world }, req, res, asked) => void res.json(await run(world, lookIn, actorOf(req), asked));
 
 const leaveOne: Handle<{ password?: string }> = async ({ world }, req, res, given) => {
   await run(world, leaveOrganization, originOf(req), actorOf(req), req.user.sid, given);

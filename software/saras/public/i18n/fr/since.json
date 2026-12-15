@@ -19,6 +19,6 @@
   "line": "Depuis {when}",
   "show": "Voir",
   "lookedAt": "Depuis votre visite, {when}",
-  "visit": "Votre dernière visite : la dernière fois que vous étiez là, avant une absence de 30 minutes ou plus.",
-  "seen": "J’ai tout vu"
+  "visit": "Votre dernière visite de ce tableau : la dernière fois que vous y étiez, avant une absence de 30 minutes ou plus.",
+  "seen": "J’ai tout vu ici"
 }

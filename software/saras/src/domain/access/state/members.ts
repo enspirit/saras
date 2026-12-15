@@ -5,6 +5,7 @@
 import { defaultPrompts } from '../../prompts/ready-made-prompts.ts';
 import type { Member, OrganizationOfMine } from '../../../../shared/member.ts';
 import type { Sql } from '../../../tooling/db.ts';
+import type { Looks } from '../computations/looks.ts';
 import type { MemberRow, MembershipRow, Role, UserRow } from '../../model/member.ts';
 import type { OrganizationRow } from '../../model/organization.ts';
 import { Refusal } from '../../refusal.ts';
@@ -74,14 +75,15 @@ export const organizationsOf = (db: Sql, memberId: number): Promise<Organization
 export const membershipsOf = (db: Sql, memberId: number): Promise<MembershipRow[]> =>
   db.query<MembershipRow>('SELECT * FROM memberships WHERE user_id = $1 ORDER BY created_at, org_id', [memberId]);
 
-/** A member looks in, in an organisation: it is kept that they look now; when they looked before is told, none the first time. */
-export async function lookIn(db: Sql, memberId: number, organizationId: number): Promise<Date | null> {
-  const row = await db.one<{ before: Date | null }>(
-    'UPDATE memberships m SET looked_at = now() FROM memberships o WHERE m.user_id = $1 AND m.org_id = $2 AND o.user_id = m.user_id AND o.org_id = m.org_id RETURNING o.looked_at AS before',
-    [memberId, organizationId],
-  );
-  return row?.before ?? null;
+/** Where a member looked in an organisation, by place; held for the transaction when it is to be changed. */
+export async function looksOf(db: Sql, memberId: number, organizationId: number, toChange = false): Promise<Looks> {
+  const row = await db.one<{ looks_json: string }>(`SELECT looks_json FROM memberships WHERE user_id = $1 AND org_id = $2${toChange ? ' FOR UPDATE' : ''}`, [memberId, organizationId]);
+  return JSON.parse(row?.looks_json ?? '{}') as Looks;
 }
+
+/** Keeps where a member looked in an organisation. */
+export const keepLooks = async (db: Sql, memberId: number, organizationId: number, looks: Looks): Promise<void> =>
+  void (await db.run('UPDATE memberships SET looks_json = $3 WHERE user_id = $1 AND org_id = $2', [memberId, organizationId, JSON.stringify(looks)]));
 
 /** The role of a member in an organisation. */
 export const setRole = async (db: Sql, memberId: number, organizationId: number, role: Role): Promise<void> =>

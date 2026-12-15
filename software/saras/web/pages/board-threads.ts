@@ -15,7 +15,7 @@ import { refreshBoards, session } from '../session.ts';
 import { boardKept, boardOfEveryStep, boardOfStep } from './boards-on-screen.ts';
 import type { BoardOnScreen, Counts } from './boards-on-screen.ts';
 import { filterSaidBy, isFiltered, saysMore, turnOf } from './process-filter.ts';
-import { changedSince } from './since.ts';
+import { changedSince, stepsChangedSince } from './since.ts';
 import { inOneList } from './in-one-list.ts';
 
 /** A board as it is now, and the most recent threads it shows, as searched. `counts`: how many it shows in each step, where it reads them a step at a time. */
@@ -78,7 +78,7 @@ async function readKeptOnScreen(id: number, search: string, filter: BoardFilter)
   if (!known) throw new ApiError(problemText({ code: 'boards.notFound', params: {}, message: '' }), 404, 'boards.notFound');
   const kanban = known.mode === 'kanban' && !search;
   const shown = isFiltered(filter) ? filter : known.filter;
-  const { threads, counts, changed, drafts, steps } = await readProcess(shown, changedSince(), search);
+  const { threads, counts, changed, drafts, steps } = await readProcess(shown, changedSince(), search, stepsChangedSince());
   if (steps) [session.counts, session.changed] = [steps.counts, steps.changed];
   const board = { ...boardKept(known, shown), count: total(counts), drafts };
   return kanban ? { board, threads, counts, changed, readAt: Date.now() } : { board, threads: inOneList(threads, counts), readAt: Date.now() };

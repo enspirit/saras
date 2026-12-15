@@ -5,7 +5,8 @@
     "role": "admin",
     "created_at": "2026-12-09 13:43:49 +0000",
     "acted_at": null,
-    "looked_at": null
+    "looked_at": null,
+    "looks_json": "{}"
   },
   {
     "user_id": 1002,
@@ -13,7 +14,8 @@
     "role": "admin",
     "created_at": "2026-12-09 13:43:49 +0000",
     "acted_at": null,
-    "looked_at": null
+    "looked_at": null,
+    "looks_json": "{}"
   },
   {
     "user_id": 1003,
@@ -21,7 +23,8 @@
     "role": "user",
     "created_at": "2026-12-09 13:43:49 +0000",
     "acted_at": null,
-    "looked_at": null
+    "looked_at": null,
+    "looks_json": "{}"
   },
   {
     "user_id": 1004,
@@ -29,6 +32,7 @@
     "role": "admin",
     "created_at": "2026-12-09 13:43:50 +0000",
     "acted_at": null,
-    "looked_at": null
+    "looked_at": null,
+    "looks_json": "{}"
   }
 ]
