@@ -1,35 +1,35 @@
-name: TakeBackSender
+name: TakeBackSortingLine
 agent: Member
-entry: POST /api/senders/:id/take-back
+entry: POST /api/sorting-lines/:id/take-back
 description: >-
-  A member takes back what they just said of a sender (SortSender): the line
+  A member takes back what they just said of a sender (WriteSortingLine): the line
   is put back as it was, or taken away when there was none and it still gives
   what it gave, so that a line somebody wrote since stays; and of the threads
   the rule then changed, whichever line gave them their step, those that stand
   where it put them and say so, which nobody moved since, are to sort again,
   as a member's move (decision 0077); and each value it gave that nobody
   changed since is what the rule gives once the line is put back, or none.
-input: SenderTakenBack
+input: SortingLineTakenBack
 output: RuleApplied
 
 DomPre:
-  - (x) it is a line of the senders the member sees
+  - (x) it is a sorting line the member sees
 ReqPre:
   - (x) the requester is signed in
   - (x) the member manages it, as an administrator or, for the line of a mailbox, as who may use it
 ReqPost:
   - (x) the line gives what it gave, or is gone when it gave nothing and still gave what the member said: >-
-      if input.was != null then sender(input.id).gives == input.was
-      else (if old.sender(input.id).gives == input.gives then !seesSender(input.id) else sender(input.id) == old.sender(input.id))
-  - (x) no other line changes: all(senders, l ~> l.id == input.id || old.sender(l.id) == l)
+      if input.was != null then sortingLine(input.id).gives == input.was
+      else (if old.sortingLine(input.id).gives == input.gives then !seesSortingLine(input.id) else sortingLine(input.id) == old.sortingLine(input.id))
+  - (x) no other line changes: all(sortingLines, l ~> l.id == input.id || old.sortingLine(l.id) == l)
   - (x) the threads it changed are told, and those it moved are to sort again: >-
       output.changed >= threadBoxes.sort - old.threadBoxes.sort && count(output.emails) == output.changed
       && all(output.emails, id ~> email(id) != old.email(id) && (email(id).status == old.email(id).status || email(id).status == 'sort'))
   - (+) a thread it moves back is one the rule put there, which says so, and that nobody moved since: >-
-      all(db.emails, e ~> e.status == withId(old.db.emails, e.id).status || (e.status == 'sort' && withId(old.db.emails, e.id).status_rule == 'senders'))
-  - (x) a value it takes back is one the rule gave, which says so, and what it is then is the senders' or none: >-
+      all(db.emails, e ~> e.status == withId(old.db.emails, e.id).status || (e.status == 'sort' && withId(old.db.emails, e.id).status_rule == 'sorting'))
+  - (x) a value it takes back is one the rule gave, which says so, and what it is then is the sorting lines' or none: >-
       all(emails, e ~> all(keys(attributesTold), k ~> valueFor(e, k) == old.valueOf(e.id, k)
-        || (old.valueOf(e.id, k) != null && old.valueOf(e.id, k).rule == 'senders' && (valueFor(e, k) == null || valueFor(e, k).rule == 'senders'))))
+        || (old.valueOf(e.id, k) != null && old.valueOf(e.id, k).rule == 'sorting' && (valueFor(e, k) == null || valueFor(e, k).rule == 'sorting'))))
 
 examples:
   - when: a member takes back a line there was none of before
@@ -37,7 +37,7 @@ examples:
     input: { id: 1001, gives: { status: ignored }, was: null, emails: [] }
     then: 200
     and:
-      - the line is gone, and nothing moves: "!seesSender(1001) && output == {changed: 0, emails: []}"
+      - the line is gone, and nothing moves: "!seesSortingLine(1001) && output == {changed: 0, emails: []}"
 
   - when: a member takes back what they said of a sender who had a line
     given: test/senders, as member
@@ -45,14 +45,14 @@ examples:
     then: 200
     and:
       - the line gives what it gave: >-
-          sender(1001).gives == {status: 'ignored'}
+          sortingLine(1001).gives == {status: 'ignored'}
 
   - when: the line gives something else since
     given: test/senders, as member
     input: { id: 1001, gives: { status: none }, was: null, emails: [] }
     then: 200
     and:
-      - the line somebody wrote since stays: sender(1001) == old.sender(1001)
+      - the line somebody wrote since stays: sortingLine(1001) == old.sortingLine(1001)
 
   - when: a member names a thread to sort that no rule put there
     given: test/senders-late, as member
@@ -77,7 +77,7 @@ counterexamples:
     then: 403 rules.everyMailboxByAdministrators
 
   - when: the administrator of Bureau Sud names a line of Atelier Nord
-    for: it is a line of the senders the member sees
+    for: it is a sorting line the member sees
     given: test/senders, as outsider
     input: { id: 1001, gives: { status: ignored }, was: null, emails: [] }
     then: 404 rules.notFound

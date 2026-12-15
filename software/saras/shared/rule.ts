@@ -1,10 +1,11 @@
 // The rules of an organisation: what gives a thread its values when something happens to it, without a member (decision 0071).
-// The first, and the only one yet, is the senders: a table of lines, each a pattern of an address and what a thread it starts is given.
+// The first, and the only one yet, is the sorting lines: a table of lines, each a condition, who began a thread (a pattern of an
+// address), and what a thread it speaks of is given (decision 0088).
 import type { StepKey } from './workflow.ts';
 import { STATUS } from './attribute.ts';
 
 /** The rules there are, by their kind. A thread says which one put it where it stands. */
-export const RULE_KINDS = ['senders'] as const;
+export const RULE_KINDS = ['sorting'] as const;
 export type RuleKind = (typeof RULE_KINDS)[number];
 
 /**
@@ -21,7 +22,7 @@ export interface Gives {
 export const valuesGiven = (gives: Gives): [string, string][] => Object.entries(gives).flatMap(([key, value]) => (key === STATUS || value === undefined ? [] : [[key, value]]));
 
 /** What a member gives to say what a sender's mail is given: a line is added, or the one of this pattern and mailbox is replaced. */
-export interface SenderGiven {
+export interface SortingLineGiven {
   /**
    * An address (`ann@client.example`), a domain (`@client.example`) or a glob of who writes at one (`no-reply*@client.example`): one
    * domain, written as it is, after the `@`; 200 characters at most. Kept in lower case.
@@ -34,8 +35,8 @@ export interface SenderGiven {
   replacing?: number;
 }
 
-/** A line of the senders as a member sees it. */
-export interface SenderLine {
+/** A sorting line as a member sees it. */
+export interface SortingLine {
   id: number;
   pattern: string;
   mailbox: number | null;
@@ -66,14 +67,14 @@ export interface RuleApplied {
   emails: number[];
 }
 
-/** What saying something of a sender did: the line kept, what that pattern and mailbox gave before (nothing, when it had no line), and what the rule then moved. */
-export interface SenderSorted extends RuleApplied {
-  line: SenderLine;
+/** What writing a sorting line did: the line kept, what a line of these conditions and mailbox gave before (nothing, when it had no line), and what the rule then moved. */
+export interface SortingLineWritten extends RuleApplied {
+  line: SortingLine;
   was: Gives | null;
 }
 
-/** What a member gives to take back what they said of a sender: what the line gives now, what it gave before, and the threads the rule then moved, by their first email. */
-export interface SenderTakenBack {
+/** What a member gives to take back the sorting line they wrote: what the line gives now, what it gave before, and the threads the rule then moved, by their first email. */
+export interface SortingLineTakenBack {
   gives: Gives;
   was: Gives | null;
   emails: number[];

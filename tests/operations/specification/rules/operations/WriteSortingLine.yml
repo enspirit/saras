@@ -1,21 +1,21 @@
-name: SortSender
+name: WriteSortingLine
 agent: Member
-entry: POST /api/senders
+entry: POST /api/sorting-lines
 description: >-
   A member says what the threads a sender starts are given from now on, where
-  they stand and values of the other attributes, or some of these: a line
-  of the senders, the rule every organisation has, is added, or the one of
+  they stand and values of the other attributes, or some of these: a
+  sorting line, the rule every organisation has, is added, or the one of
   this pattern and this mailbox says something else, or it replaces another
   line the member manages, which is taken away. A pattern is an address, a
   domain or a glob of one domain, kept without regard to case. With a mailbox,
   the line holds for that one; without, for every mailbox of the organisation,
   which is an administrator's to say. Then the rule is applied now, as
   ApplyRule applies it: the member asked it (decision 0077). It tells what the
-  pattern and mailbox gave before, so that TakeBackSender can put it back. A
+  pattern and mailbox gave before, so that TakeBackSortingLine can put it back. A
   line that gives no step leaves what it speaks of to sort, with its values
   (decision 0081).
-input: SenderGiven
-output: SenderSorted
+input: SortingLineGiven
+output: SortingLineWritten
 
 DomPre:
   - ( ) the sender is not given this yet
@@ -37,19 +37,19 @@ ReqPost:
   - (x) it tells what the pattern and mailbox gave before, nothing when there was no line: >-
       output.was == (if old.speaksOf(input.pattern, input.mailbox | null) then old.lineOf(input.pattern, input.mailbox | null).gives else null)
   - (x) it is one line more, or the same line when the sender had one there, less the one it replaces: >-
-      count(senders) == count(old.senders) + (if old.speaksOf(input.pattern, input.mailbox | null) then 0 else 1)
+      count(sortingLines) == count(old.sortingLines) + (if old.speaksOf(input.pattern, input.mailbox | null) then 0 else 1)
         - (if input.replacing != null && input.replacing != output.line.id then 1 else 0)
   - (x) every other line is as it was: >-
-      all(senders, l ~> l.id == output.line.id || old.sender(l.id) == l)
+      all(sortingLines, l ~> l.id == output.line.id || old.sortingLine(l.id) == l)
   - (x) the threads it changed were to sort, stand where a line gives or to sort still, and are told by their first email: >-
       output.changed >= old.threadBoxes.sort - threadBoxes.sort && count(output.emails) == output.changed
       && all(emails, e ~> e.status == old.email(e.id).status || (old.email(e.id).status == 'sort' && contains(stepsGiven, e.status)))
       && all(output.emails, id ~> email(id) != old.email(id))
-  - (x) a value changes only where the thread had none, or one a rule gave, and then says the senders gave it: >-
+  - (x) a value changes only where the thread had none, or one a rule gave, and then says the sorting lines gave it: >-
       all(emails, e ~> all(keys(attributesTold), k ~> valueFor(e, k) == old.valueOf(e.id, k)
-        || ((old.valueOf(e.id, k) == null || old.valueOf(e.id, k).rule == 'senders') && valueFor(e, k) != null && valueFor(e, k).rule == 'senders')))
+        || ((old.valueOf(e.id, k) == null || old.valueOf(e.id, k).rule == 'sorting') && valueFor(e, k) != null && valueFor(e, k).rule == 'sorting')))
   - (+) no line of another organisation is touched: >-
-      filter(db.senders, l ~> l.org_id != 1001) == filter(old.db.senders, l ~> l.org_id != 1001)
+      filter(db.sortingLines, l ~> l.org_id != 1001) == filter(old.db.sortingLines, l ~> l.org_id != 1001)
       || world.requester.name == 'outsider'
 
 examples:
@@ -59,9 +59,9 @@ examples:
     then: 200
     and:
       - it is the first line of the organisation: >-
-          count(old.senders) == 0 && output.line == {id: 5001, pattern: 'promo@supplies.example', mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
-      - who else may use the mailbox sees it: seenBy.admin.seesSender(output.line.id)
-      - nobody of another organisation does: "!seenBy.outsider.seesSender(output.line.id)"
+          count(old.sortingLines) == 0 && output.line == {id: 5001, pattern: 'promo@supplies.example', mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
+      - who else may use the mailbox sees it: seenBy.admin.seesSortingLine(output.line.id)
+      - nobody of another organisation does: "!seenBy.outsider.seesSortingLine(output.line.id)"
       - the thread this sender started before stands where it stood: email(1004).status == 'none'
 
   - when: a member writes an address in capitals
@@ -78,7 +78,7 @@ examples:
     and:
       - the line names no mailbox: output.line.mailbox == null && output.line.gives.status == 'none'
       - a member sees it, and does not manage it: >-
-          seenBy.member.seesSender(output.line.id) && !seenBy.member.sender(output.line.id).canManage
+          seenBy.member.seesSortingLine(output.line.id) && !seenBy.member.sortingLine(output.line.id).canManage
 
   - when: a member says something else of a sender who has a line in the mailbox
     given: test/senders, as member
@@ -86,8 +86,8 @@ examples:
     then: 200
     and:
       - the line is the one there was, and gives what is said now: >-
-          output.line.id == 1001 && output.line.gives.status == 'none' && old.sender(1001).gives.status == 'ignored'
-      - there are as many lines: count(senders) == count(old.senders)
+          output.line.id == 1001 && output.line.gives.status == 'none' && old.sortingLine(1001).gives.status == 'ignored'
+      - there are as many lines: count(sortingLines) == count(old.sortingLines)
 
   - when: an administrator says something else of a sender a member wrote a line for
     given: test/senders, as admin
@@ -95,7 +95,7 @@ examples:
     then: 200
     and:
       - the line is the administrator's from now on, who said what it gives: >-
-          output.line.id == 1001 && old.sender(1001).by == 'Milo Member' && output.line.by == 'Ada Admin'
+          output.line.id == 1001 && old.sortingLine(1001).by == 'Milo Member' && output.line.by == 'Ada Admin'
 
   - when: an administrator speaks in one mailbox of a domain that has a line for every one
     given: test/senders, as admin
@@ -103,14 +103,14 @@ examples:
     then: 200
     and:
       - it is another line, and the one for every mailbox is as it was: >-
-          output.line.id == 5001 && sender(1002) == old.sender(1002)
+          output.line.id == 5001 && sortingLine(1002) == old.sortingLine(1002)
 
   - when: the administrator of Bureau Sud writes a glob
     given: test/senders, as outsider
     input: { pattern: "no-reply*@rail.example", gives: { status: ignored } }
     then: 200
     and:
-      - Atelier Nord sees what it saw: seenBy.admin.senders == old.seenBy.admin.senders
+      - Atelier Nord sees what it saw: seenBy.admin.sortingLines == old.seenBy.admin.sortingLines
 
   - when: a member says something else of a sender whose line was written after the mail arrived
     given: test/senders-late, as member
@@ -128,15 +128,15 @@ examples:
     then: 200
     and:
       - the line is another, and the one it replaces is gone: >-
-          output.line.id == 5001 && output.was == null && !seesSender(1003)
+          output.line.id == 5001 && output.was == null && !seesSortingLine(1003)
 
   - when: a member has what a sender starts given a priority, and says nothing of where it goes
     given: test/base, as member
     input: { pattern: sam@whitfield.example, mailbox: 1001, gives: { "1001": "1" } }
     then: 200
     and:
-      - the thread sam started is still to sort, and High, as the senders say: >-
-          email(1002).status == 'sort' && valueOf(1002, '1001') == {value: '1', rule: 'senders'}
+      - the thread sam started is still to sort, and High, as the sorting lines say: >-
+          email(1002).status == 'sort' && valueOf(1002, '1001') == {value: '1', rule: 'sorting'}
       - it is the one thread the rule changed: output.changed == 1 && output.emails == [1002]
       - the line gives the priority: fetch(output.line.gives, ['1001']) == '1'
 
@@ -150,13 +150,13 @@ examples:
 
 counterexamples:
   - when: the pattern is blank
-    for: SenderGiven
+    for: SortingLineGiven
     given: test/base, as member
     input: { pattern: "  ", mailbox: 1001, gives: { status: ignored } }
     then: 400 rules.invalidPattern
 
   - when: what is given is to sort
-    for: SenderGiven
+    for: SortingLineGiven
     given: test/base, as member
     input: { pattern: promo@supplies.example, mailbox: 1001, gives: { status: sort } }
     then: 400 rules.invalidGives

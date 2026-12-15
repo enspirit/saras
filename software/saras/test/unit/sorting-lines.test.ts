@@ -1,18 +1,18 @@
-// The senders, a rule of the organisation (decision 0071): what a pattern is, whether an address meets it, which of the lines an
+// The sorting lines, a rule of the organisation (decision 0071): what a pattern is, whether an address meets it, which of the lines an
 // address meets speaks, and what the threads a batch starts are given (rules/computations/). Tables of cases, no mock.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Attribute } from '../../shared/attribute.ts';
 import { domainPattern, kindOfPattern } from '../../shared/rule.ts';
 import type { Gives } from '../../shared/rule.ts';
-import { byDomain, lineSpeaking, mayBePattern, mayGive, meets } from '../../src/domain/rules/computations/senders.ts';
-import type { Line } from '../../src/domain/rules/computations/senders.ts';
+import { byDomain, lineSpeaking, mayBePattern, mayGive, meets } from '../../src/domain/rules/computations/sorting-lines.ts';
+import type { Line } from '../../src/domain/rules/computations/sorting-lines.ts';
 import { startingBy } from '../../src/domain/rules/computations/started.ts';
-import { SENDERS, saidBy } from '../../src/domain/rules/computations/rules.ts';
+import { SORTING, saidBy } from '../../src/domain/rules/computations/rules.ts';
 import type { Asked } from '../../src/domain/rules/computations/rules.ts';
 
-/** The senders, asked at start of these lines, as the software asks them (rules/state/rules.ts). */
-const asking = (lines: Line[]) => [(thread: Asked) => ((gives) => gives && { gives, rule: SENDERS.kind })(saidBy(SENDERS, 'started', thread, byDomain(lines)))];
+/** The sorting lines, asked at start of these lines, as the software asks them (rules/state/rules.ts). */
+const asking = (lines: Line[]) => [(thread: Asked) => ((gives) => gives && { gives, rule: SORTING.kind })(saidBy(SORTING, 'started', thread, byDomain(lines)))];
 
 const kept: [string, string, string | null][] = [
   ['an address is kept in lower case, without the spaces around it', '  Ann@Client.Example ', 'ann@client.example'],
@@ -112,15 +112,15 @@ for (const [what, given, expected] of gives) {
   });
 }
 
-test('the threads a batch starts are given what the senders say of the email that starts each, and the others are only started', () => {
+test('the threads a batch starts are given what the sorting lines say of the email that starts each, and the others are only started', () => {
   const emails = ['news@letters.example', 'ann@client.example', 'bob@client.example', 'news@letters.example'].map((fromAddr) => ({ fromAddr, inReplyTo: '' }));
   // The second joins a thread that is kept; the third answers in the thread the first started; the fourth starts its own.
   const placed = [{ key: 'm:<a>' }, { id: 12 }, { key: 'm:<a>' }, { key: 'm:<b>' }];
   const lines: Line[] = [{ id: 1, pattern: '@client.example', mailbox: null, gives: { status: 'none' } }];
   assert.deepEqual(startingBy(emails, placed, 7, asking(lines)), [{ key: 'm:<a>' }, { key: 'm:<b>' }]);
   assert.deepEqual(startingBy(emails, placed, 7, asking([...lines, { id: 2, pattern: 'news@letters.example', mailbox: 7, gives: { status: 'ignored' } }])), [
-    { key: 'm:<a>', status: 'ignored', rule: 'senders' },
-    { key: 'm:<b>', status: 'ignored', rule: 'senders' },
+    { key: 'm:<a>', status: 'ignored', rule: 'sorting' },
+    { key: 'm:<b>', status: 'ignored', rule: 'sorting' },
   ]);
   assert.deepEqual(startingBy(emails, placed, 7, []), [{ key: 'm:<a>' }, { key: 'm:<b>' }], 'without rules, every thread starts to sort');
 });
@@ -129,13 +129,13 @@ test('a thread that starts is given the values a line gives, each saying it is t
   const emails = [{ fromAddr: 'ann@client.example', inReplyTo: '' }, { fromAddr: 'news@letters.example', inReplyTo: '' }];
   const lines: Line[] = [{ id: 1, pattern: '@client.example', mailbox: null, gives: { 12: '1' } }, { id: 2, pattern: 'news@letters.example', mailbox: 7, gives: { status: 'ignored', 12: '2' } }];
   assert.deepEqual(startingBy(emails, [{ key: 'm:<a>' }, { key: 'm:<b>' }], 7, asking(lines)), [
-    { key: 'm:<a>', values: { 12: { value: '1', rule: 'senders' } } },
-    { key: 'm:<b>', status: 'ignored', rule: 'senders', values: { 12: { value: '2', rule: 'senders' } } },
+    { key: 'm:<a>', values: { 12: { value: '1', rule: 'sorting' } } },
+    { key: 'm:<b>', status: 'ignored', rule: 'sorting', values: { 12: { value: '2', rule: 'sorting' } } },
   ]);
 });
 
 test('a thread that starts with an email that answers one is to sort, whatever a line says of its sender: who began it is not known', () => {
   const lines: Line[] = [{ id: 1, pattern: '@client.example', mailbox: null, gives: { status: 'ignored' } }];
   const emails = [{ fromAddr: 'ann@client.example', inReplyTo: '<ours@corp.example>' }, { fromAddr: 'ann@client.example', inReplyTo: '' }];
-  assert.deepEqual(startingBy(emails, [{ key: 'm:<a>' }, { key: 'm:<b>' }], 7, asking(lines)), [{ key: 'm:<a>' }, { key: 'm:<b>', status: 'ignored', rule: 'senders' }]);
+  assert.deepEqual(startingBy(emails, [{ key: 'm:<a>' }, { key: 'm:<b>' }], 7, asking(lines)), [{ key: 'm:<a>' }, { key: 'm:<b>', status: 'ignored', rule: 'sorting' }]);
 });

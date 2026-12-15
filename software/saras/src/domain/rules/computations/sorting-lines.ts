@@ -1,4 +1,4 @@
-// Pure: the senders, a rule of the organisation (decision 0071). Whether a pattern is one, whether an address meets it, which of
+// Pure: the sorting lines, a rule of the organisation (decisions 0071, 0088), whose one condition yet is who began a thread. Whether a pattern is one, whether an address meets it, which of
 // the lines that an address meets speaks, and who may write a line.
 import { domainOf, kindOfPattern } from '../../../../shared/rule.ts';
 import { STATUS } from '../../../../shared/attribute.ts';
@@ -96,5 +96,5 @@ export function lineSpeaking(lines: LinesByDomain, mailbox: number, address: str
 /** Derived notion "manages a line": an administrator, any they see; a member, those of a mailbox, which they see when they may use it. */
 export const managesLine = ({ membership }: Actor, line: { mailbox: number | null }): boolean => membership.role === 'admin' || line.mailbox !== null;
 
-/** ReqPre of SortSender and ForgetSender: a line for every mailbox is an administrator's. */
+/** ReqPre of WriteSortingLine and ForgetSortingLine: a line for every mailbox is an administrator's. */
 export const mayManageLine = (actor: Actor, line: { mailbox: number | null }): Verdict<true> => (managesLine(actor, line) ? accept(true) : refuse('forbidden', 'rules.everyMailboxByAdministrators'));

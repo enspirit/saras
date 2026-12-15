@@ -1,5 +1,7 @@
 # 0077 — A rule is applied now, to what it speaks of
 
+> **Renamed by [0088](0088-the-senders-are-the-first-condition-of-a-sorting-line.md)**: the senders are the sorting lines, whose first condition is who wrote; what this record decides stands.
+
 ## Context
 
 A line of the senders spoke at the next fetch, and of nothing that was kept ([0071](0071-a-rule-gives-a-thread-its-values-when-something-happens-to-it.md)): the thread a member wrote it from was moved by that member, and the sender's other threads to sort stayed to sort. A member who says *always archive* of a newsletter, with three of its issues before their eyes, then archives two by hand.
@@ -14,8 +16,8 @@ What was left to choose is where that is said. The browser could name the thread
 - **One operation applies a rule now**: [ApplyRule](../../tests/operations/specification/rules/operations/ApplyRule.yml), named by the rule's kind and nothing else. It reads the threads that stand where the rule speaks, in the mailboxes the member may use, asks the rule of each, and writes what it gives; it tells how many threads it moved. It knows nothing of senders: a rule added is applied by it.
 - **Asked at a fetch or applied now, it is the same definition.** `started.ts` asks it of the thread a batch starts, which stands in the source; `ApplyRule` of those that stand there still. A thread that starts with an answer to an email saras does not hold is left alone either way: we may have begun it, and the rule says so (`answers`).
 - **A thread a rule moves says so**, now as at a fetch (`status_rule`), and stops saying so when a member moves it.
-- **Writing a line applies the rule**: [SortSender](../../tests/operations/specification/rules/operations/SortSender.yml) keeps the line, or replaces the one it names, then applies the senders as `ApplyRule` does, in one transaction, and says what the line gave before (`was`) and which threads moved. *Always* and the page of the senders call it alike, and say *Applied to N conversations*. The thread read is one of the N: the rule moves it, not the member.
-- **What *Always* did is taken back from its toast**, by [TakeBackSender](../../tests/operations/specification/rules/operations/TakeBackSender.yml): the line is put back as it was, or taken away when there was none and it still gives what it gave; and of the conversations `SortSender` named, those that still stand where the senders put them go back to sort. One a member moved since, or another rule placed, stays where it is.
+- **Writing a line applies the rule**: [WriteSortingLine](../../tests/operations/specification/rules/operations/WriteSortingLine.yml) keeps the line, or replaces the one it names, then applies the senders as `ApplyRule` does, in one transaction, and says what the line gave before (`was`) and which threads moved. *Always* and the page of the senders call it alike, and say *Applied to N conversations*. The thread read is one of the N: the rule moves it, not the member.
+- **What *Always* did is taken back from its toast**, by [TakeBackSortingLine](../../tests/operations/specification/rules/operations/TakeBackSortingLine.yml): the line is put back as it was, or taken away when there was none and it still gives what it gave; and of the conversations `WriteSortingLine` named, those that still stand where the senders put them go back to sort. One a member moved since, or another rule placed, stays where it is.
 
 This replaces, in 0071, *a rule changes nothing that is kept*: it changes nothing a member placed.
 

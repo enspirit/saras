@@ -6,7 +6,7 @@ description: >-
   the member may use, is given what it gives, as it would have been had the
   rule been there when the thread started, and says a rule put it there, or
   gave it a value. What
-  a rule speaks of is its own to say: the senders speak of the threads to
+  a rule speaks of is its own to say: the sorting lines speak of the threads to
   sort that somebody else started, that do not start with an answer to an
   email saras does not hold, and in which no reply was written; and the most
   precise line a sender meets says where its threads go, and what values they
@@ -31,18 +31,18 @@ ReqPost:
   - (x) a thread it moved stands where a line gives: >-
       all(emails, e ~> e.status == old.email(e.id).status || contains(stepsGiven, e.status))
   - (x) no line changes, and no email does but in where it stands and its values: >-
-      senders == old.senders && count(emails) == count(old.emails)
-  - (x) a value changes only where the thread had none, or one a rule gave, and then says the senders gave it: >-
+      sortingLines == old.sortingLines && count(emails) == count(old.emails)
+  - (x) a value changes only where the thread had none, or one a rule gave, and then says the sorting lines gave it: >-
       all(emails, e ~> all(keys(attributesTold), k ~> valueFor(e, k) == old.valueOf(e.id, k)
-        || ((old.valueOf(e.id, k) == null || old.valueOf(e.id, k).rule == 'senders') && valueFor(e, k) != null && valueFor(e, k).rule == 'senders')))
-  - (+) what it moved says the senders put it there, and nothing else says so that did not: >-
-      count(filter(db.emails, e ~> e.status_rule == 'senders')) <= count(filter(old.db.emails, e ~> e.status_rule == 'senders')) + output.changed
-      && count(filter(db.emails, e ~> e.status_rule == 'senders')) >= count(filter(old.db.emails, e ~> e.status_rule == 'senders'))
+        || ((old.valueOf(e.id, k) == null || old.valueOf(e.id, k).rule == 'sorting') && valueFor(e, k) != null && valueFor(e, k).rule == 'sorting')))
+  - (+) what it moved says the sorting lines put it there, and nothing else says so that did not: >-
+      count(filter(db.emails, e ~> e.status_rule == 'sorting')) <= count(filter(old.db.emails, e ~> e.status_rule == 'sorting')) + output.changed
+      && count(filter(db.emails, e ~> e.status_rule == 'sorting')) >= count(filter(old.db.emails, e ~> e.status_rule == 'sorting'))
 
 examples:
-  - when: a member has the senders applied, whose lines were written after the mail arrived
+  - when: a member has the sorting lines applied, whose lines were written after the mail arrived
     given: test/senders-late, as member
-    input: { kind: senders }
+    input: { kind: sorting }
     then: 200
     and:
       - two threads move, named by their first email: output.changed == 2 && sort(output.emails) == [1008, 1010]
@@ -56,14 +56,14 @@ examples:
 
   - when: an administrator has them applied
     given: test/senders-late, as admin
-    input: { kind: senders }
+    input: { kind: sorting }
     then: 200
     and:
       - the same two threads move: output.changed == 2 && email(1010).status == 'ignored' && email(1008).status == 'none'
 
-  - when: the senders have no line
+  - when: there is no sorting line
     given: test/base, as member
-    input: { kind: senders }
+    input: { kind: sorting }
     then: 200
     and:
       - nothing moves: >-
@@ -71,7 +71,7 @@ examples:
 
   - when: the administrator of Bureau Sud has its own applied
     given: test/senders-late, as outsider
-    input: { kind: senders }
+    input: { kind: sorting }
     then: 200
     and:
       - nothing of Atelier Nord moves: output.changed == 0 && seenBy.member.threadBoxes == old.seenBy.member.threadBoxes
