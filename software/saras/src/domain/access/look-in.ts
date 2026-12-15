@@ -15,6 +15,7 @@ export const lookIn = operation({
     const look = looked(lookAt(before, placeOf(board)), now, seen);
     const looks = withLook(before, placeOf(board), look);
     await keepLooks(db, member.id, membership.org_id, looks);
-    return { since: look.since, process: momentOf(looks, PROCESS, now) };
+    // At the process the two are one: what was just looked at is told as it is, not as were it looked at again.
+    return { since: look.since, process: placeOf(board) === PROCESS ? look.since : momentOf(looks, PROCESS, now) };
   },
 });

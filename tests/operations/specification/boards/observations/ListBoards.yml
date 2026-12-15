@@ -12,7 +12,7 @@ output: Boards
 ReqPre:
   - (x) the requester is signed in
 ReqPost:
-  - (x) the boards the member sees are told, those of their organisation that are theirs or shared: output == old.boards
+  - (x) the boards the member sees are told, those of their organisation that are theirs or shared: asTold(output) == asTold(old.boards)
   - (x) a shared board is managed by the administrators, a personal one by its owner, who alone sees it: >-
       all(output, b ~> b.canManage == (!b.shared || old.administrator))
   - (x) each says how many threads it shows the member, of the mailboxes they may use: >-
@@ -43,6 +43,7 @@ examples:
 
   - when: an administrator asks
     given: test/base, as admin
+    input: {}
     then: 200
     and:
       - the shared board, then their own, and not another member's: ids(output) == [1001, 1002]
@@ -57,12 +58,14 @@ examples:
 
   - when: another administrator asks
     given: test/base, as coadmin
+    input: {}
     then: 200
     and:
       - the shared board alone, which they manage: ids(output) == [1001] && first(output).canManage
 
   - when: a member asks
     given: test/base, as member
+    input: {}
     then: 200
     and:
       - the shared board, then their own, and not an administrator's own: ids(output) == [1001, 1003]
@@ -72,12 +75,14 @@ examples:
 
   - when: nothing was fetched yet
     given: test/unfetched, as admin
+    input: {}
     then: 200
     and:
       - the boards are told, each showing nothing: ids(output) == [1001, 1002] && all(output, b ~> b.count == 0)
 
   - when: somebody of another organisation asks
     given: test/base, as outsider
+    input: {}
     then: 200
     and:
       - the board of their organisation alone: ids(output) == [1004]

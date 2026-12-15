@@ -30,6 +30,7 @@ ReqPost:
 examples:
   - when: a member looks at the process for the first time
     given: test/base, as member
+    input: {}
     then: 200
     and:
       - no visit of theirs ended yet: output.since == null
