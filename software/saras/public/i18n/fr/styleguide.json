@@ -54,6 +54,7 @@
   "hint": "Texte d’aide sous le champ.",
   "narrow": "Étroit",
   "checkbox": "Case à cocher",
+  "toggle": "Interrupteur",
   "confirm": "Valider",
   "toast": "Notification affichée.",
   "error": "Erreur",
