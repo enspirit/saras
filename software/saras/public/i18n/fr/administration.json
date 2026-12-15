@@ -23,7 +23,8 @@
   "writing": "Rédaction",
   "writings": {
     "none": "À la demande",
-    "fetch": "À la récupération"
+    "fetch": "À la récupération",
+    "never": "Jamais"
   },
   "hasKey": "Clé IA propre",
   "memberCount": "Membres",

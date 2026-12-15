@@ -49,5 +49,6 @@
   "chosenIn": "{page} →",
   "sentWritingAsked": "An email is sent to the AI only then.",
   "sentWritingFetch": "The content of the latest email of each conversation in our camp is sent to the AI at fetch.",
-  "profileTitle": "Profile"
+  "profileTitle": "Profile",
+  "sentWritingNever": "Nothing is ever sent to the AI."
 }

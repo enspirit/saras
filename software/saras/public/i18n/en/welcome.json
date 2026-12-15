@@ -17,5 +17,7 @@
   "writingNone": "When I ask",
   "writingNoneHint": "I open the email and ask for a proposal, or write myself. The content of an email is sent to the AI only then.",
   "writingFetch": "At fetch, to review here",
-  "writingFetchHint": "A proposal waits for me in each conversation I put in our camp. Their content is sent to the AI without anyone asking."
+  "writingFetchHint": "A proposal waits for me in each conversation I put in our camp. Their content is sent to the AI without anyone asking.",
+  "writingNever": "Never",
+  "writingNeverHint": "No AI at all: I write myself, from our ready replies. Nothing of an email is ever sent to the AI."
 }

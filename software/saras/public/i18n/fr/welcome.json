@@ -17,5 +17,7 @@
   "writingNone": "Quand je le demande",
   "writingNoneHint": "J’ouvre l’email et je demande une proposition, ou j’écris moi-même. Le contenu d’un email n’est envoyé à l’IA qu’à ce moment-là.",
   "writingFetch": "Au relevé, à relire ici",
-  "writingFetchHint": "Une proposition m’attend dans chaque conversation que je mets dans notre camp. Leur contenu est envoyé à l’IA sans que personne ne le demande."
+  "writingFetchHint": "Une proposition m’attend dans chaque conversation que je mets dans notre camp. Leur contenu est envoyé à l’IA sans que personne ne le demande.",
+  "writingNever": "Jamais",
+  "writingNeverHint": "Pas d’IA du tout : j’écris moi-même, à partir de nos réponses types. Rien d’un email n’est jamais envoyé à l’IA."
 }

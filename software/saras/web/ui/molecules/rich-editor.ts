@@ -18,6 +18,12 @@ export interface RichEditorHandle {
   setProposal(note: Element | null, tinted?: boolean): void;
   /** How many passages match `highlight` at the moment. */
   countHighlights(): number;
+  /** The passages that match `highlight` at the moment, as written, each once. */
+  highlights(): string[];
+  /** Puts this HTML where the cursor is, in place of what is selected. */
+  insertHtml(html: string): void;
+  /** Adds a control at the end of the toolbar, after a separator. */
+  addTool(tool: HTMLElement): void;
 }
 
 /** What an editor is made of, for the functions below. */
@@ -73,9 +79,24 @@ function proposalSlot(element: HTMLElement, toolbar: HTMLElement): RichEditorHan
   };
 }
 
+/** What a page may do with the editor beyond its text: the passages to complete, and what it inserts. */
+function whatIsInserted(parts: EditorParts): Pick<RichEditorHandle, 'countHighlights' | 'highlights' | 'insertHtml' | 'addTool'> {
+  const { surface, toolbar, squire, highlight, listeners } = parts;
+  return {
+    countHighlights: () => passages(surface, highlight).length,
+    highlights: () => [...new Set(passages(surface, highlight).map((range) => range.toString()))],
+    insertHtml(html) {
+      squire.insertHTML(html);
+      refresh(parts);
+      for (const listener of listeners) listener();
+    },
+    addTool: (tool) => void toolbar.element.append(h('span', { class: 'editor__sep', 'aria-hidden': 'true' }), tool),
+  };
+}
+
 /** What a page may do with the editor. */
 function handleOf(parts: EditorParts): RichEditorHandle {
-  const { element, surface, toolbar, squire, highlight, listeners } = parts;
+  const { element, surface, toolbar, squire, listeners } = parts;
   return {
     element,
     getHtml: () => (isEmpty(surface) ? '' : squire.getHTML()),
@@ -88,7 +109,7 @@ function handleOf(parts: EditorParts): RichEditorHandle {
     onChange: (listener) => void listeners.push(listener),
     focus: () => void squire.focus(),
     setProposal: proposalSlot(element, toolbar.element),
-    countHighlights: () => passages(surface, highlight).length,
+    ...whatIsInserted(parts),
   };
 }
 

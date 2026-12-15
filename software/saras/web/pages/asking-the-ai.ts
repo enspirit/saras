@@ -46,6 +46,9 @@ const asking = (reply: ReplyInProgress, help: Help) => async (): Promise<void> =
 const noPrompt = (): HTMLElement =>
   Notice('warn', isAdmin() ? tRich('composer.noPromptAdmin', {}, { link: (label) => Link(label, '#/prompts') }) : t('composer.noPrompt'));
 
+/** The organisation chose that the AI never writes: no help of it is offered, nor said to be missing (decision 0087). */
+const noAi = (): boolean => me().organization.writing === 'never';
+
 /** While the organisation has no AI key: what the AI will do, and who can set it up. */
 const aiNotSetUp = (): HTMLDivElement => AiHelpOff({
   title: t('composer.noAiTitle'),
@@ -68,7 +71,8 @@ function replaced(editor: RichEditorHandle, html: string, changed: () => void, s
 }
 
 /** The help with a new email: what is written is corrected or improved where it stands, what was done is said above it, and undone there. */
-export function newEmailHelp(editor: RichEditorHandle, changed: () => void): HTMLDivElement {
+export function newEmailHelp(editor: RichEditorHandle, changed: () => void): HTMLDivElement | null {
+  if (noAi()) return null;
   if (!me().hasKey) return aiNotSetUp();
   const ask = (help: Help) => async (): Promise<void> => {
     const proposal = await help(null, editor.getHtml());
@@ -78,7 +82,8 @@ export function newEmailHelp(editor: RichEditorHandle, changed: () => void): HTM
 }
 
 /** The three kinds of help, as equals, each asked for with what is written at that moment. */
-export function replyHelp(reply: ReplyInProgress, prompts: Prompt[]): HTMLDivElement {
+export function replyHelp(reply: ReplyInProgress, prompts: Prompt[]): HTMLDivElement | null {
+  if (noAi()) return null;
   if (!me().hasKey) return aiNotSetUp();
   const pick = promptPick(reply.email, prompts);
   const [typos, style] = typosAndStyle((help) => asking(reply, help));

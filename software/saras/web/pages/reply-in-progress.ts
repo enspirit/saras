@@ -12,6 +12,8 @@ import { Caution } from '../ui/molecules/caution.ts';
 import { RecipientField } from '../ui/molecules/recipient-field.ts';
 import type { RecipientFieldHandle } from '../ui/molecules/recipient-field.ts';
 import { RichEditor } from '../ui/molecules/rich-editor.ts';
+import { fillButton, knownFor } from './ready-replies.ts';
+import type { Blanks } from './ready-replies.ts';
 import type { RichEditorHandle } from '../ui/molecules/rich-editor.ts';
 
 /** A passage in square brackets: what a prompt leaves for the user to complete. */
@@ -114,12 +116,15 @@ function noteProposal(reply: ReplyInProgress, edited: boolean): void {
   }
 }
 
+/** The blanks of a reply: in its editor, what saras knows of who it answers, and the reply told once they are filled. */
+export const blanksOf = (reply: ReplyInProgress): Blanks => ({ editor: reply.editor, known: knownFor(reply.email.fromName), changed: () => syncReply(reply) });
+
 /** Brings what surrounds the text in line with it: the AI's note, what is left to complete. */
 export function syncReply(reply: ReplyInProgress): void {
   const edited = reply.proposal !== null && norm(reply.editor.getText()) !== norm(reply.proposal.text);
   noteProposal(reply, edited);
   const open = reply.editor.countHighlights();
-  const next = Caution(open ? t('composer.toComplete', { count: open }) : '');
+  const next = Caution(open ? t('composer.toComplete', { count: open }) : '', open > 0 && fillButton(blanksOf(reply)));
   next.hidden = !open;
   reply.caution.replaceWith(next);
   reply.caution = next;

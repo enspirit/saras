@@ -1,4 +1,4 @@
-// Writing a prompt, new or existing: its name, when to use it, its instructions, the emails it suits.
+// Writing a prompt, a ready reply, new or existing: its name, when to use it, its text, its instructions, the emails it suits.
 
 import type { Attribute } from '../../shared/attribute.ts';
 import type { Prompt } from '../../shared/prompt.ts';
@@ -20,10 +20,11 @@ import { Actions } from '../ui/molecules/form.ts';
 import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Page } from '../ui/organisms/page.ts';
 import { run } from '../operation.ts';
+import { me } from '../session.ts';
 
 export interface PromptFields {
   name: HTMLInputElement;
-  /** The three fields under their labels, in the order of the form. */
+  /** The fields under their labels, in the order of the form. */
   fields: Child[];
   /** What was written, as the server expects it. */
   content(): PromptContent;
@@ -38,16 +39,18 @@ export function promptFields(prompt: Prompt | null | undefined, rows: number, at
   const suits = attributes && attributeConditions(prompt?.affinity ?? {}, attributes, t('prompts.suitsAny'));
   const name = Input({ required: true, value: prompt?.name || '' });
   const description = Input({ value: prompt?.description || '' });
-  const system = Textarea({ required: true, rows, value: prompt?.systemPrompt || '' });
+  const text = Textarea({ rows, value: prompt?.text || '' });
+  const system = Textarea({ rows: Math.ceil(rows / 2), value: prompt?.systemPrompt || '' });
   return {
     name,
     fields: [
       Field(t('prompts.name'), name),
       Field(t('prompts.when'), description, { hint: t('prompts.whenHint') }),
-      Field(t('prompts.instructions'), system, { hint: t('prompts.instructionsHint') }),
+      Field(t('prompts.text'), text, { hint: t('prompts.textHint') }),
+      Field(t('prompts.instructions'), system, { hint: me().organization.writing === 'never' ? t('prompts.instructionsUnused') : t('prompts.instructionsHint') }),
       suits && CardSection(t('prompts.suits'), Block(Text({ muted: true, small: true }, t('prompts.suitsHint'))), suits.element),
     ],
-    content: () => ({ name: name.value, description: description.value, systemPrompt: system.value, affinity: suits ? suits.values() : (prompt?.affinity ?? {}) }),
+    content: () => ({ name: name.value, description: description.value, text: text.value, systemPrompt: system.value, affinity: suits ? suits.values() : (prompt?.affinity ?? {}) }),
   };
 }
 

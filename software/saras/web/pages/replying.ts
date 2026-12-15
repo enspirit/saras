@@ -14,7 +14,8 @@ import { filesAttached } from './files-attached.ts';
 import { keepDraft } from './keeping-a-draft.ts';
 import type { DraftKeeper, Dropped } from './keeping-a-draft.ts';
 import { replyHelp } from './asking-the-ai.ts';
-import { draftOf, replyToHandOver, resumeDraft, showProposal, startReply, syncReply } from './reply-in-progress.ts';
+import { blanksOf, draftOf, replyToHandOver, resumeDraft, showProposal, startReply, syncReply } from './reply-in-progress.ts';
+import { readyReplies } from './ready-replies.ts';
 import type { ReplyInProgress } from './reply-in-progress.ts';
 import { addressing } from './reply-recipients.ts';
 import { Notice } from '../ui/atoms/notice.ts';
@@ -102,13 +103,21 @@ export interface Written {
   choice: Child;
 }
 
+/** A reply begun, with the ready replies of the organisation in the tool bar of its editor, when it has some. */
+function begun(email: EmailWithItsReply, prompts: Prompt[]): ReturnType<typeof startReply> {
+  const reply = startReply(email);
+  const tool = readyReplies(prompts, blanksOf(reply), email.suggestedPromptId);
+  if (tool) reply.editor.addTool(tool);
+  return reply;
+}
+
 /**
  * The reply area of an email, with the member in its editor: the page of the row the thread shows under that email (thread-rows.ts).
  * It opens on the draft kept for the email, else on the proposal prepared for it, and keeps what is written as a draft from then on;
  * `toAll`, it opens addressed to everyone the email went to.
  */
 export function replyArea(email: EmailWithItsReply, prompts: Prompt[], follows: Follows, toAll = false): Written {
-  const reply = startReply(email);
+  const reply = begun(email, prompts);
   const draft = draftOf(email);
   fill(reply, draft, toAll);
   const { lines, choice } = addressing(reply);

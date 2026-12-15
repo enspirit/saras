@@ -22,7 +22,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 | [B. Mailboxes](#b-mailboxes) | US-10 – US-18 |
 | [C. Sorting and the five boxes](#c-sorting-and-the-five-boxes) | US-20 – US-27 |
 | [D. Writing and sending a reply](#d-writing-and-sending-a-reply) | US-30 – US-41 |
-| [E. Prompts](#e-prompts) | US-50 – US-53 |
+| [E. Prompts](#e-prompts) | US-50 – US-54 |
 | [F. Settings](#f-settings) | US-60 – US-69 |
 | [G. Privacy guarantees](#g-privacy-guarantees) | US-70 – US-74 |
 | [H. Installation, brand and languages](#h-installation-brand-and-languages) | US-80 – US-86 |
@@ -406,11 +406,13 @@ How the screens are designed and built is in [the design document](4-design.md).
 ## E. Prompts
 
 ### US-50 — Write the organisation's prompts
-**As** an administrator, **I want** to create, edit and delete prompts — a name, when to use it, and the instructions, **so that** replies follow our tone and our rules.
+**As** an administrator, **I want** to create, edit and delete ready replies — a name, when to use it, a text, and instructions for the AI, **so that** replies follow our tone and our rules.
 
 - "When to use it" is what members read to choose a prompt.
 - **The emails it suits**: conditions on the attributes of an email, as a list I add to (Topic is Sales; Priority is High). An email suits a prompt when it has one of the values given for every attribute named. Among the prompts an email suits, the one that names the most attributes is the best; the first of the list when several do. A prompt with no condition suits every email alike, and is never preferred. The list of prompts shows what each suits.
+- A ready reply has a text, instructions, or both. A text is the reply itself, with blanks in square brackets (`[first name]`, `[date]`) to fill in when it is used. Instructions say how the AI writes: with a text, it follows it as a model and fills what it can; without one, it writes the whole reply. Under **Never**, the instructions are kept but unused.
 - The instructions cover tone, structure and business rules; the common rules (language of the email, invent nothing, signature, format) are added automatically.
+- The list says of each what it has: a text, advice for the AI, or both.
 - Deleting asks for confirmation.
 
 ### US-51 — Start with sensible prompts
@@ -429,6 +431,14 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** a member, **I want** to choose among the organisation's prompts by name, **so that** I use the house style without having to manage it.
 
 - Members see the name and the description of each prompt, not the instructions, and have no **Prompts** page.
+
+### US-54 — Answer with a ready reply, and fill in its blanks
+**As** a member, **I want** to put a ready reply in what I write and fill its blanks in one dialog, **so that** a standard answer takes seconds, with or without the AI.
+
+- **Ready replies**, in the tool bar of the editor of a reply or a new email, lists the ready replies that have a text; the one that suits the email by its attributes comes first, marked.
+- Picking one puts its text where the cursor is, and opens a dialog with one field per blank. Blanks saras knows are filled already: the first name of who wrote, mine. A blank left empty stays in square brackets, highlighted.
+- While blanks remain, the reply says how many beside **Fill in**, which opens the same dialog. A proposal of the AI that left blanks is filled the same way.
+- Applying a ready reply with the AI (US-33) is unchanged: with a text, the AI follows it.
 
 ---
 
@@ -463,7 +473,8 @@ How the screens are designed and built is in [the design document](4-design.md).
 ### US-66 — Choose when the AI writes
 **As** an administrator, **I want** to choose when the AI writes a proposal of reply, **so that** it does as much, or as little, before a member opens an email as suits us.
 
-- The last step of getting started asks one choice: when the AI writes a proposal for a conversation a member put in our camp. When a member asks; or at fetch, to review in saras. Neither sends anything, nor files anything in the mailbox.
+- The last step of getting started asks one choice: when the AI writes a proposal for a conversation a member put in our camp. When a member asks; or at fetch, to review in saras; or never. Neither sends anything, nor files anything in the mailbox.
+- **Never** is never: nothing of the organisation is sent to the AI, not even to check typos or improve style. The help that asks the AI is gone from the composer, and the server refuses it. Ready replies with a text are still offered, and filled in by hand (US-54) ([decision 0087](decisions/0087-a-prompt-is-a-ready-reply-and-never-is-never.md)).
 - Each choice says what the AI is sent. Those that write at fetch cannot be made without a key.
 - Afterwards, it is changed in **Configuration → Writing** (the page of the prompts), under the list. Settings says so and leads there.
 - A proposal is written for the newest email received of each conversation in our camp, at most ten per fetch and mailbox. Nothing a member did not put there is sent to the AI: what a first fetch brings in is to sort, and gets none.

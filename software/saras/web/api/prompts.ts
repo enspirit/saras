@@ -10,6 +10,8 @@ export interface PromptContent {
   name: string;
   description: string;
   systemPrompt: string;
+  /** The reply as it should leave, its blanks in square brackets; empty when the AI writes it all. */
+  text: string;
   /** The emails it suits: values by the key of an attribute. */
   affinity: PromptAffinity;
 }

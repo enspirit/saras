@@ -24,9 +24,10 @@ const withAi = (hint: string) => (me().hasKey ? { hint } : { hint: t('welcome.ne
 
 /** When a proposal is written for an email to handle. */
 const writingChoice = (): ChoicesHandle =>
-  Choices({ legend: t('welcome.writingLegend'), name: 'writing', value: me().hasKey ? me().organization.writing : 'none', options: [
+  Choices({ legend: t('welcome.writingLegend'), name: 'writing', value: me().hasKey || me().organization.writing === 'never' ? me().organization.writing : 'none', options: [
     { value: 'none', title: t('welcome.writingNone'), hint: t('welcome.writingNoneHint') },
     { value: 'fetch', title: t('welcome.writingFetch'), ...withAi(t('welcome.writingFetchHint')) },
+    { value: 'never', title: t('welcome.writingNever'), hint: t('welcome.writingNeverHint') },
   ] });
 
 /** ChooseWriting, then a fetch: the mailbox holds its emails, each to sort, before the first one is opened. */
