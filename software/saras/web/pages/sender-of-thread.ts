@@ -7,7 +7,7 @@ import { isUs } from '../../shared/email.ts';
 import type { EmailSummary, EmailWithItsReply } from '../../shared/email.ts';
 import { domainPattern } from '../../shared/rule.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
-import { sortSender, takeBackSender } from '../api/rules.ts';
+import { writeSortingLine, takeBackSortingLine } from '../api/rules.ts';
 import { t } from '../i18n.ts';
 import { run } from '../operation.ts';
 import { FIRST_STEP, SINKS } from '../../shared/workflow.ts';
@@ -23,7 +23,7 @@ import { Block } from '../ui/molecules/field.ts';
 import { GroupedMenu } from '../ui/molecules/menu.ts';
 import type { MenuChoice } from '../ui/molecules/menu.ts';
 import { ThreadFootAside } from '../ui/molecules/thread-message.ts';
-import { ruleDialog } from './sender-rule.ts';
+import { ruleDialog } from './line-dialog.ts';
 
 /** So many steps that put a conversation away have a button each beside Reply; more of them are behind one. */
 const SINKS_SHOWN = 2;
@@ -35,16 +35,16 @@ interface Applied {
 }
 
 /**
- * Always means always (decision 0077): SortSender, for the mailbox the email arrived in, which the member may use since they read the
- * email, writes the line and applies the rule, the conversation read among what it moves. Taken back (TakeBackSender), the line is as
+ * Always means always (decision 0077): WriteSortingLine, for the mailbox the email arrived in, which the member may use since they read the
+ * email, writes the line and applies the rule, the conversation read among what it moves. Taken back (TakeBackSortingLine), the line is as
  * it was, and what the rule moved and nobody moved since is to sort again.
  */
 async function alwaysIn(email: EmailWithItsReply, pattern: string, sink: StepKey): Promise<Applied> {
   const mailbox = (await readMailboxes()).find((kept) => kept.email === email.mailbox);
   if (!mailbox) throw new Error(t('server.mailboxes.notFound'));
   const gives = { status: sink };
-  const { line, was, changed, emails } = await run(sortSender, { pattern, mailbox: mailbox.id, gives });
-  return { count: changed, undo: () => run(takeBackSender, line.id, { gives, was, emails }) };
+  const { line, was, changed, emails } = await run(writeSortingLine, { pattern, mailbox: mailbox.id, gives });
+  return { count: changed, undo: () => run(takeBackSortingLine, line.id, { gives, was, emails }) };
 }
 
 /** What putting a conversation to sort away in a step is called: what the move that leads there says; the name of the step, when none does. */
@@ -75,7 +75,7 @@ function always(started: EmailSummary, email: EmailWithItsReply, patterns: strin
   });
   const groups = SINKS.map(({ key }) => ({ title: t('rules.always', { move: putting(key).toLocaleLowerCase() }), choices: patterns.map((pattern) => choice(key, pattern)) }));
   const write = { label: t('rules.writeRule'), icon: 'pencil' as const, onPick: guard(() => ruleDialog(started, patterns[0]!, done)) };
-  const list = { title: t('rules.title'), choices: [write, { label: t('rules.seeSenders'), icon: 'list' as const, weight: 'quiet' as const, onPick: () => void (location.hash = '#/rules') }] };
+  const list = { title: t('rules.title'), choices: [write, { label: t('rules.seeRules'), icon: 'list' as const, weight: 'quiet' as const, onPick: () => void (location.hash = '#/rules') }] };
   return GroupedMenu(groups.length === 1 ? groups[0]!.title : t('rules.alwaysOne'), [...groups, list], { size: 'medium', align: 'end' });
 }
 
@@ -92,12 +92,12 @@ export function setAside(started: EmailSummary, email: EmailWithItsReply, move: 
   return ThreadFootAside(sinks(move), always(started, email, [address, domain], done));
 }
 
-/** What the senders gave a conversation, said: where it stands, else values of it; nothing once a member moved it and changed them. */
-const saidBySenders = (email: EmailWithItsReply): string | null =>
-  email.sortedBy === 'senders' ? t('rules.sortedBySenders') : Object.values(email.attributes).some((value) => value.rule === 'senders') ? t('rules.valuedBySenders') : null;
+/** What the sorting lines gave a conversation, said: where it stands, else values of it; nothing once a member moved it and changed them. */
+const saidByRule = (email: EmailWithItsReply): string | null =>
+  email.sortedBy === 'sorting' ? t('rules.sortedByLines') : Object.values(email.attributes).some((value) => value.rule === 'sorting') ? t('rules.valuedByLines') : null;
 
 /** What a conversation says when a rule put it where it stands, or gave it values, with the way to the rule. */
 export function sortedByRule(email: EmailWithItsReply): Child {
-  const said = saidBySenders(email);
-  return said && Block(Notice('info', said, ' ', Link(t('rules.seeSenders'), '#/rules')));
+  const said = saidByRule(email);
+  return said && Block(Notice('info', said, ' ', Link(t('rules.seeRules'), '#/rules')));
 }

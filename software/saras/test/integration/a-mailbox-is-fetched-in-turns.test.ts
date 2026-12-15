@@ -25,7 +25,7 @@ const ARRIVING = [received('new-1', 0.5), received('new-2', 0.4), received('thei
 /** A burst: 120 emails at once, each a second after the other, the oldest first. */
 const burst = (): Held[] => Array.from({ length: 120 }, (_, i) => ({ ...received(numbered('burst', i + 1), 0), at: new Date(Date.now() - (120 - i) * 1000) }));
 
-/** The most statements a fetch runs, whatever the number of emails it brings: fifty emails kept one by one would be 150. One of them reads the lines of the senders, where a thread starts (decision 0071). */
+/** The most statements a fetch runs, whatever the number of emails it brings: fifty emails kept one by one would be 150. One of them reads the sorting lines, where a thread starts (decision 0071). */
 const STATEMENTS = 17;
 
 /**

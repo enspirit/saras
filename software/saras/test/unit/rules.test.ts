@@ -1,11 +1,11 @@
 // A rule says everything of itself (decision 0077): the step a thread stands in for it to speak, what else is true of the thread,
-// and what it gives. Asked of one thread or applied now to many, the senders say the same.
+// and what it gives. Asked of one thread or applied now to many, the sorting lines say the same.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SENDERS, givenNow, saidBy } from '../../src/domain/rules/computations/rules.ts';
+import { SORTING, givenNow, saidBy } from '../../src/domain/rules/computations/rules.ts';
 import type { Asked } from '../../src/domain/rules/computations/rules.ts';
 import type { Held } from '../../src/domain/rules/computations/given.ts';
-import { byDomain } from '../../src/domain/rules/computations/senders.ts';
+import { byDomain } from '../../src/domain/rules/computations/sorting-lines.ts';
 
 const lines = byDomain([
   { id: 1, pattern: 'news@letters.example', mailbox: 7, gives: { status: 'ignored' } },
@@ -24,26 +24,26 @@ const cases: [string, Partial<Asked & Held>, string | undefined][] = [
   ['in our camp, where a member put it', { status: 'todo' }, undefined],
   ['archived already', { status: 'ignored' }, undefined],
 ];
-for (const [what, said, given] of cases) test(`of a thread ${what}, the senders say ${given ?? 'nothing'}`, () => assert.equal(saidBy(SENDERS, 'requested', thread(said), lines)?.status, given));
+for (const [what, said, given] of cases) test(`of a thread ${what}, the sorting lines say ${given ?? 'nothing'}`, () => assert.equal(saidBy(SORTING, 'requested', thread(said), lines)?.status, given));
 
-test('the senders are asked when a thread starts and when a member asks, and speak of what stands in the source of the workflow', () => {
-  assert.deepEqual([SENDERS.kind, SENDERS.events, SENDERS.from], ['senders', ['started', 'requested'], 'sort']);
-  assert.equal(saidBy(SENDERS, 'started', thread({}), lines)?.status, 'ignored');
-  assert.equal(saidBy({ ...SENDERS, events: ['started'] }, 'requested', thread({}), lines), undefined, 'on an event a rule does not name, it says nothing');
+test('the sorting lines are asked when a thread starts and when a member asks, and speak of what stands in the source of the workflow', () => {
+  assert.deepEqual([SORTING.kind, SORTING.events, SORTING.from], ['sorting', ['started', 'requested'], 'sort']);
+  assert.equal(saidBy(SORTING, 'started', thread({}), lines)?.status, 'ignored');
+  assert.equal(saidBy({ ...SORTING, events: ['started'] }, 'requested', thread({}), lines), undefined, 'on an event a rule does not name, it says nothing');
 });
 
 test('applied now, a rule moves the threads it speaks of, by the step it gives them, and no other', () => {
   const standing = [thread({}), thread({ fromAddr: 'ann@client.example' }), thread({ fromAddr: 'bob@elsewhere.example' }), thread({ status: 'todo' }), thread({ fromAddr: 'cy@client.example' })].map((t, i) => ({ ...t, id: i + 1 }));
-  assert.deepEqual(givenNow(SENDERS, standing, lines).map(({ thread, held }) => [thread.id, held.status]), [[1, 'ignored'], [2, 'none'], [5, 'none']]);
-  assert.deepEqual(givenNow(SENDERS, standing, byDomain([])), []);
+  assert.deepEqual(givenNow(SORTING, standing, lines).map(({ thread, held }) => [thread.id, held.status]), [[1, 'ignored'], [2, 'none'], [5, 'none']]);
+  assert.deepEqual(givenNow(SORTING, standing, byDomain([])), []);
 });
 
 test('applied now, a rule that gives a value and no step changes the threads that lack it, and leaves those a member gave one', () => {
   const topics = byDomain([{ id: 3, pattern: '@client.example', mailbox: null, gives: { 12: '1' } }]);
-  const standing = [{}, { values: { 12: { value: '1', rule: 'senders' } } }, { values: { 12: { value: '2' } } }, { values: { 12: { value: '2', rule: 'senders' } } }]
+  const standing = [{}, { values: { 12: { value: '1', rule: 'sorting' } } }, { values: { 12: { value: '2' } } }, { values: { 12: { value: '2', rule: 'sorting' } } }]
     .map((said, i) => ({ ...thread({ fromAddr: 'ann@client.example', ...said }), id: i + 1 }));
-  assert.deepEqual(givenNow(SENDERS, standing, topics).map(({ thread, held }) => [thread.id, held]), [
-    [1, { status: 'sort', statusRule: null, values: { 12: { value: '1', rule: 'senders' } } }],
-    [4, { status: 'sort', statusRule: null, values: { 12: { value: '1', rule: 'senders' } } }],
+  assert.deepEqual(givenNow(SORTING, standing, topics).map(({ thread, held }) => [thread.id, held]), [
+    [1, { status: 'sort', statusRule: null, values: { 12: { value: '1', rule: 'sorting' } } }],
+    [4, { status: 'sort', statusRule: null, values: { 12: { value: '1', rule: 'sorting' } } }],
   ]);
 });

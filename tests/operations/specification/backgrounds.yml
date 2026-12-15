@@ -34,7 +34,7 @@ backgrounds:
 
   - name: test/senders
     description: >-
-      The same as `test/unfetched`, where the senders have lines: in Atelier
+      The same as `test/unfetched`, where the organisation has sorting lines: in Atelier
       Nord, milo has `newsletter@news.example` archived in the shared mailbox
       (1001), ada has everyone at `@northwind.example` solved in every mailbox
       (1002), and milo has `claire@northwind.example` archived in the shared
@@ -45,7 +45,7 @@ backgrounds:
 
   - name: test/senders-late
     description: >-
-      The same as `test/base`, where the senders have lines written after the
+      The same as `test/base`, where the organisation has sorting lines written after the
       mail arrived: in Atelier Nord, milo has `hannah@becker-partner.example`
       archived in the shared mailbox (1001), ada has everyone at
       `@brightlane.example` solved in every mailbox (1002), and milo has

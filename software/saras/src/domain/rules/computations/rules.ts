@@ -6,8 +6,8 @@ import { FIRST_STEP } from '../../../../shared/workflow.ts';
 import type { StepKey } from '../../../../shared/workflow.ts';
 import { heldOnceGiven } from './given.ts';
 import type { Held } from './given.ts';
-import { lineSpeaking } from './senders.ts';
-import type { LinesByDomain } from './senders.ts';
+import { lineSpeaking } from './sorting-lines.ts';
+import type { LinesByDomain } from './sorting-lines.ts';
 
 /** What happens to a thread, for which a rule is asked: it starts, at a fetch; or a member asks that the rule be applied now. Nothing else has a rule speak. */
 export type RuleEvent = 'started' | 'requested';
@@ -25,7 +25,7 @@ export interface Asked {
   written: boolean;
 }
 
-/** A rule, of which `Kept` is what the organisation keeps for it: the lines of the senders. */
+/** A rule, of which `Kept` is what the organisation keeps for it: the sorting lines. */
 export interface Rule<Kept> {
   kind: RuleKind;
   /** What happens to a thread for the rule to be asked of it. */
@@ -39,12 +39,12 @@ export interface Rule<Kept> {
 }
 
 /**
- * The senders: of a thread somebody else began, which stands in the source of the workflow, where nobody spoke of it yet, the most
+ * The sorting lines: of a thread somebody else began, which stands in the source of the workflow, where nobody spoke of it yet, the most
  * precise line its sender meets says where it goes. Not of one whose first email answers an email saras does not hold: we may have
  * begun it. Not of one a member wrote a reply in, kept, leaving or left: that is a member's word, which a rule does not undo (decision 0071).
  */
-export const SENDERS: Rule<LinesByDomain> = {
-  kind: 'senders',
+export const SORTING: Rule<LinesByDomain> = {
+  kind: 'sorting',
   events: ['started', 'requested'],
   from: FIRST_STEP,
   when: (thread) => !thread.us && !thread.answers && !thread.written,
@@ -52,7 +52,7 @@ export const SENDERS: Rule<LinesByDomain> = {
 };
 
 /** The rules, in the order they are asked: the first that gives an attribute a value gives it. */
-export const RULES = { senders: SENDERS } as const satisfies Record<RuleKind, Rule<never>>;
+export const RULES = { sorting: SORTING } as const satisfies Record<RuleKind, Rule<never>>;
 
 /** What a rule gives a thread when something happens: nothing on an event it does not name, of a thread that stands elsewhere than where it speaks, or of which its condition is not true. */
 export const saidBy = <Kept>(rule: Rule<Kept>, event: RuleEvent, thread: Asked, kept: Kept): Gives | undefined =>

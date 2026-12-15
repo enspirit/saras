@@ -1,15 +1,15 @@
-// Rules: what gives a thread its values without a member (decision 0071). The senders are the one there is, a table of lines.
-import type { RuleApplied, RuleKind, SenderGiven, SenderLine, SenderSorted, SenderTakenBack } from '../../shared/rule.ts';
+// Rules: what gives a thread its values without a member (decision 0071). The sorting lines are the one there is, a table of lines.
+import type { RuleApplied, RuleKind, SortingLineGiven, SortingLine, SortingLineWritten, SortingLineTakenBack } from '../../shared/rule.ts';
 import { api } from '../api.ts';
 import { operation } from '../operation.ts';
 
-/** The lines of the senders the member sees. */
-export const readSenders = (): Promise<SenderLine[]> => api<SenderLine[]>('GET', '/senders');
-/** SortSender: what the threads a sender starts are given, from now on and now, the rule applied. */
-export const sortSender = operation({ name: 'SortSender', call: (given: SenderGiven) => api<SenderSorted>('POST', '/senders', given) });
-/** TakeBackSender: what SortSender did, taken back where nobody changed it since. */
-export const takeBackSender = operation({ name: 'TakeBackSender', call: (id: number, taken: SenderTakenBack) => api<RuleApplied>('POST', `/senders/${id}/take-back`, taken) });
-/** ForgetSender: a line taken away. */
-export const forgetSender = operation({ name: 'ForgetSender', call: (id: number) => api('DELETE', `/senders/${id}`) });
+/** The sorting lines the member sees. */
+export const readSortingLines = (): Promise<SortingLine[]> => api<SortingLine[]>('GET', '/sorting-lines');
+/** WriteSortingLine: what the threads a line speaks of are given, from now on and now, the rule applied. */
+export const writeSortingLine = operation({ name: 'WriteSortingLine', call: (given: SortingLineGiven) => api<SortingLineWritten>('POST', '/sorting-lines', given) });
+/** TakeBackSortingLine: what WriteSortingLine did, taken back where nobody changed it since. */
+export const takeBackSortingLine = operation({ name: 'TakeBackSortingLine', call: (id: number, taken: SortingLineTakenBack) => api<RuleApplied>('POST', `/sorting-lines/${id}/take-back`, taken) });
+/** ForgetSortingLine: a line taken away. */
+export const forgetSortingLine = operation({ name: 'ForgetSortingLine', call: (id: number) => api('DELETE', `/sorting-lines/${id}`) });
 /** ApplyRule: the rule gives now what it gives, to the threads it speaks of; how many it moved. */
 export const applyRule = operation({ name: 'ApplyRule', call: (kind: RuleKind) => api<RuleApplied>('POST', `/rules/${kind}/apply`) });
