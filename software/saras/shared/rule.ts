@@ -1,6 +1,6 @@
 // The rules of an organisation: what gives a thread its values when something happens to it, without a member (decision 0071).
-// The first, and the only one yet, is the sorting lines: a table of lines, each a condition, who began a thread (a pattern of an
-// address), and what a thread it speaks of is given (decision 0088).
+// The first, and the only one yet, is the sorting lines: a table of lines, each its conditions, who began a thread (a pattern of an
+// address), words of its subject, or both, and what a thread it speaks of is given (decisions 0088, 0089).
 import type { StepKey } from './workflow.ts';
 import { STATUS } from './attribute.ts';
 
@@ -21,13 +21,18 @@ export interface Gives {
 /** The values a line gives besides where a thread stands, by the key of their attribute. */
 export const valuesGiven = (gives: Gives): [string, string][] => Object.entries(gives).flatMap(([key, value]) => (key === STATUS || value === undefined ? [] : [[key, value]]));
 
-/** What a member gives to say what a sender's mail is given: a line is added, or the one of this pattern and mailbox is replaced. */
+/**
+ * What a member gives to say what the threads a line speaks of are given: a line is added, or the one of these conditions and this
+ * mailbox is replaced. It names who began the thread, words of its subject, or both (decision 0089).
+ */
 export interface SortingLineGiven {
   /**
-   * An address (`ann@client.example`), a domain (`@client.example`) or a glob of who writes at one (`no-reply*@client.example`): one
-   * domain, written as it is, after the `@`; 200 characters at most. Kept in lower case.
+   * Who began the thread: an address (`ann@client.example`), a domain (`@client.example`) or a glob of who writes at one
+   * (`no-reply*@client.example`): one domain, written as it is, after the `@`; 200 characters at most. Kept in lower case. None: anyone.
    */
-  pattern: string;
+  pattern?: string;
+  /** Words the subject of the thread holds, read without regard to case nor accents, after its Re: or Fwd:; 200 characters at most. None: any subject. */
+  subject?: string;
   /** The mailbox the line holds for; every mailbox of the organisation, when none is named. */
   mailbox?: number;
   gives: Gives;
@@ -38,7 +43,8 @@ export interface SortingLineGiven {
 /** A sorting line as a member sees it. */
 export interface SortingLine {
   id: number;
-  pattern: string;
+  pattern: string | null;
+  subject: string | null;
   mailbox: number | null;
   gives: Gives;
   /** The name of the member who wrote it, or replaced it last; none once they are gone. */
@@ -57,6 +63,29 @@ export const domainOf = (address: string): string | undefined => {
   const at = address.lastIndexOf('@');
   return at >= 0 && at < address.length - 1 ? address.slice(at + 1).trim().toLowerCase() : undefined;
 };
+
+/** What answers or forwards an email says before its subject, once or several times: `Re:`, `Fwd:`, `TR:`, `AW:`, `RE[2]:`… */
+const PREFIXES = /^(\s*(re|fwd?|tr|aw|wg|sv|antw|réf)\s*(\[\d+\])?\s*:)+\s*/iu;
+
+/** A subject without what answers or forwards it says first, its spaces as one: what a line of a subject is written from. */
+export const subjectWithoutPrefixes = (subject: string): string => subject.replace(PREFIXES, '').replace(/\s+/g, ' ').trim();
+
+/** A subject as a line compares it: without its prefixes, its case or its accents. */
+export const subjectCompared = (subject: string): string => subjectWithoutPrefixes(subject).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** A letter or a digit: what a word is made of. */
+const IN_A_WORD = /[\p{L}\p{N}]/u;
+
+/** Whether `words` are found in `text` where a word starts: `art` is not in `party`, `factur` is in `factures`. */
+const atAWordStart = (text: string, words: string): boolean => {
+  for (let at = text.indexOf(words); at >= 0; at = text.indexOf(words, at + 1)) {
+    if (at === 0 || !IN_A_WORD.test(words[0]!) || !IN_A_WORD.test(text[at - 1]!)) return true;
+  }
+  return false;
+};
+
+/** Whether a subject holds the words of a line: those words, compared alike, where a word of it starts. */
+export const subjectMeets = (words: string, subject: string): boolean => atAWordStart(subjectCompared(subject), subjectCompared(words));
 
 /** The pattern of everyone at the domain of an address; nothing, of what is no address. */
 export const domainPattern = (address: string): string | undefined => (address.lastIndexOf('@') > 0 && domainOf(address) ? `@${domainOf(address)}` : undefined);

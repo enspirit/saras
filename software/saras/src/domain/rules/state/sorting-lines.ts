@@ -9,7 +9,8 @@ import type { Gives } from '../../../../shared/rule.ts';
 
 interface LineRow {
   id: number;
-  pattern: string;
+  pattern: string | null;
+  subject: string | null;
   mailbox: number | null;
   gives_json: string;
   by: string | null;
@@ -18,13 +19,13 @@ interface LineRow {
 /** A line as it is kept: with the name of the member who wrote it last, none once they are gone. */
 export type LineKept = Line & { by: string | null };
 
-const LINE = 'l.id, l.pattern, l.account_id AS mailbox, l.gives_json, (SELECT u.name FROM users u WHERE u.id = l.user_id) AS by';
+const LINE = 'l.id, l.pattern, l.subject, l.account_id AS mailbox, l.gives_json, (SELECT u.name FROM users u WHERE u.id = l.user_id) AS by';
 const SEEN = `l.org_id = $1 AND (l.account_id IS NULL OR l.account_id IN (SELECT a.id FROM accounts a WHERE ${mayUse('$1', '$2')}))`;
 const lineOf = ({ gives_json, ...line }: LineRow): LineKept => ({ ...line, gives: JSON.parse(gives_json) });
 
-/** The lines a member sees, in the order of their patterns. */
+/** The lines a member sees, in the order of their patterns, those of anyone last, then of their subjects. */
 export const linesSeenBy = async (db: Sql, { member, organization }: Actor): Promise<LineKept[]> =>
-  (await db.query<LineRow>(`SELECT ${LINE} FROM sorting_lines l WHERE ${SEEN} ORDER BY l.pattern COLLATE "C", l.account_id NULLS FIRST`, [organization.id, member.id])).map(lineOf);
+  (await db.query<LineRow>(`SELECT ${LINE} FROM sorting_lines l WHERE ${SEEN} ORDER BY l.pattern COLLATE "C" NULLS LAST, l.subject COLLATE "C" NULLS FIRST, l.account_id NULLS FIRST`, [organization.id, member.id])).map(lineOf);
 
 /** The line with this number, if the member sees it. Refused as not found otherwise: what one may not see does not exist. */
 export async function lineFor(db: Sql, { member, organization }: Actor, id: number): Promise<LineKept> {
@@ -33,32 +34,35 @@ export async function lineFor(db: Sql, { member, organization }: Actor, id: numb
   return lineOf(line);
 }
 
-/** Keeps a line: one more, or what the one of this pattern and mailbox gives from now on, which is then of who says so. */
-export async function keepLine(db: Sql, { member, organization }: Actor, { pattern, mailbox, gives }: Omit<Line, 'id'>): Promise<LineKept> {
+/** Keeps a line: one more, or what the one of these conditions and this mailbox gives from now on, which is then of who says so. */
+export async function keepLine(db: Sql, { member, organization }: Actor, { pattern, subject, mailbox, gives }: Omit<Line, 'id'>): Promise<LineKept> {
   const kept = await db.one<LineRow>(
-    `INSERT INTO sorting_lines AS l (org_id, account_id, user_id, pattern, gives_json) VALUES ($1, $2, $3, $4, $5)
-     ON CONFLICT (org_id, COALESCE(account_id, 0), pattern) DO UPDATE SET gives_json = EXCLUDED.gives_json, user_id = EXCLUDED.user_id RETURNING ${LINE}`,
-    [organization.id, mailbox, member.id, pattern, JSON.stringify(gives)],
+    `INSERT INTO sorting_lines AS l (org_id, account_id, user_id, pattern, subject, gives_json) VALUES ($1, $2, $3, $4, $5, $6)
+     ON CONFLICT (org_id, COALESCE(account_id, 0), COALESCE(pattern, ''), COALESCE(subject, '')) DO UPDATE SET gives_json = EXCLUDED.gives_json, user_id = EXCLUDED.user_id RETURNING ${LINE}`,
+    [organization.id, mailbox, member.id, pattern, subject, JSON.stringify(gives)],
   );
   return lineOf(kept!);
 }
 
 export const forgetLine = async (db: Sql, id: number): Promise<void> => void (await db.run('DELETE FROM sorting_lines WHERE id = $1', [id]));
 
-/** What the line of this pattern and mailbox gives now, in the member's organisation; nothing, when there is none. */
-export const givenAt = async (db: Sql, { organization }: Actor, pattern: string, mailbox: number | null): Promise<Gives | null> =>
-  ((row) => (row ? JSON.parse(row.gives_json) : null))(await db.one<{ gives_json: string }>('SELECT gives_json FROM sorting_lines WHERE org_id = $1 AND COALESCE(account_id, 0) = COALESCE($2, 0) AND pattern = $3', [organization.id, mailbox, pattern]));
+/** What the line of these conditions and this mailbox gives now, in the member's organisation; nothing, when there is none. */
+export const givenAt = async (db: Sql, { organization }: Actor, { pattern, subject, mailbox }: Pick<Line, 'pattern' | 'subject' | 'mailbox'>): Promise<Gives | null> =>
+  ((row) => (row ? JSON.parse(row.gives_json) : null))(await db.one<{ gives_json: string }>(
+    'SELECT gives_json FROM sorting_lines WHERE org_id = $1 AND COALESCE(account_id, 0) = COALESCE($2, 0) AND pattern IS NOT DISTINCT FROM $3 AND subject IS NOT DISTINCT FROM $4',
+    [organization.id, mailbox, pattern, subject],
+  ));
 
-/** Takes a line away if it still gives what it gave: one somebody wrote since, of the same pattern and mailbox, stays. */
+/** Takes a line away if it still gives what it gave: one somebody wrote since, of the same conditions and mailbox, stays. */
 export const forgetLineGiving = async (db: Sql, id: number, gives: Gives): Promise<void> =>
   void (await db.run('DELETE FROM sorting_lines WHERE id = $1 AND gives_json::jsonb = $2::jsonb', [id, JSON.stringify(gives)]));
 
 /** The domain a line names, as the index of the lines keeps it (migration 0031). */
 const DOMAIN = "split_part(l.pattern, '@', 2)";
 
-/** The lines that hold for a mailbox and name one of these domains, whoever sees them: what a fetch of it looks at, for who began the threads it starts. */
+/** The lines that hold for a mailbox and name one of these domains, or speak of anyone, whoever sees them: what a fetch of it looks at, for who began the threads it starts. */
 export const linesHoldingFor = async (db: Sql, mailboxId: number, domains: string[]): Promise<Line[]> =>
   (await db.query<LineRow>(
-    `SELECT ${LINE} FROM sorting_lines l JOIN accounts a ON a.org_id = l.org_id WHERE a.id = $1 AND (l.account_id IS NULL OR l.account_id = a.id) AND ${DOMAIN} = ANY($2::text[])`,
+    `SELECT ${LINE} FROM sorting_lines l JOIN accounts a ON a.org_id = l.org_id WHERE a.id = $1 AND (l.account_id IS NULL OR l.account_id = a.id) AND (l.pattern IS NULL OR ${DOMAIN} = ANY($2::text[]))`,
     [mailboxId, domains],
   )).map(lineOf);

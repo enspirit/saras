@@ -1,6 +1,6 @@
-// Pure: the sorting lines, a rule of the organisation (decisions 0071, 0088), whose one condition yet is who began a thread. Whether a pattern is one, whether an address meets it, which of
-// the lines that an address meets speaks, and who may write a line.
-import { domainOf, kindOfPattern } from '../../../../shared/rule.ts';
+// Pure: the sorting lines, a rule of the organisation (decisions 0071, 0088): whether a pattern is one, and a subject; whether a thread
+// meets a line, by who began it and the words of its subject (decision 0089); which of the lines it meets speaks; who may write one.
+import { domainOf, kindOfPattern, subjectMeets, subjectWithoutPrefixes } from '../../../../shared/rule.ts';
 import { STATUS } from '../../../../shared/attribute.ts';
 import type { Attribute } from '../../../../shared/attribute.ts';
 import type { Gives, PatternKind } from '../../../../shared/rule.ts';
@@ -9,10 +9,11 @@ import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
 
-/** A line as the decision reads it: its pattern, the mailbox it holds for (none: every mailbox), and what it gives. */
+/** A line as the decision reads it: who began the thread and words of its subject (none: any), the mailbox it holds for (none: every mailbox), and what it gives. */
 export interface Line {
   id: number;
-  pattern: string;
+  pattern: string | null;
+  subject: string | null;
   mailbox: number | null;
   gives: Gives;
 }
@@ -28,6 +29,22 @@ export const mayBePattern = (pattern: string): Verdict<string> => {
   const kept = patternKept(pattern);
   return /^[^\s@]*@[^\s@*]+$/.test(kept) && kept.length <= 200 ? accept(kept) : refuse('invalid', 'rules.invalidPattern');
 };
+
+/** A subject as it is kept: its prefixes dropped, its spaces as one, in lower case. Something, of 200 characters at most. */
+export const mayBeSubject = (subject: string): Verdict<string> => {
+  const kept = subjectWithoutPrefixes(subject).toLowerCase();
+  return kept !== '' && kept.length <= 200 ? accept(kept) : refuse('invalid', 'rules.invalidSubject');
+};
+
+/** What a line speaks of: who began a thread, words of its subject, or both, each kept as it is; something, at least (decision 0089). */
+export function mayBeConditions(given: { pattern?: unknown; subject?: unknown }): Verdict<{ pattern: string | null; subject: string | null }> {
+  const [pattern, subject] = [given.pattern, given.subject].map((said) => (typeof said === 'string' ? said : undefined));
+  if (pattern === undefined && subject === undefined) return refuse('invalid', 'rules.speaksOfNothing');
+  const who = pattern === undefined ? accept(null) : mayBePattern(pattern);
+  const words = subject === undefined ? accept(null) : mayBeSubject(subject);
+  if (!who.ok) return who;
+  return words.ok ? accept({ pattern: who.value, subject: words.value }) : words;
+}
 
 /** Whether a value is one a line may give for an attribute: a step but the source, where a thread starts, or a value of one of the organisation's own. */
 const fits = (attributes: Attribute[]) => ([key, value]: [string, unknown]): boolean =>
@@ -70,16 +87,26 @@ export function meets(pattern: string, address: string): boolean {
 /** The lines by the domain each names: those an address may meet are found at once, however many the organisation keeps. */
 export type LinesByDomain = Map<string, Line[]>;
 
+/** The domain a line is found by: the one its pattern names; none (`ANYONE`), for a line that speaks of anyone. */
+export const ANYONE = '';
+const domainOfLine = (line: Line): string => (line.pattern === null ? ANYONE : (domainOf(line.pattern) ?? ANYONE));
+
 export function byDomain(lines: Line[]): LinesByDomain {
   const found: LinesByDomain = new Map();
-  for (const line of lines) found.set(domainOf(line.pattern) ?? '', [...(found.get(domainOf(line.pattern) ?? '') ?? []), line]);
+  for (const line of lines) found.set(domainOfLine(line), [...(found.get(domainOfLine(line)) ?? []), line]);
   return found;
 }
 
-const PRECISION: Record<PatternKind, number> = { address: 2, domain: 1, glob: 0 };
+const PRECISION: Record<PatternKind, number> = { address: 3, domain: 2, glob: 1 };
 
-/** How a line ranks among those an address meets: by what its pattern is, then for the mailbox before for all, then the longer glob, then the older line. */
-const rank = (line: Line): number[] => [PRECISION[kindOfPattern(line.pattern)], line.mailbox === null ? 0 : 1, line.pattern.length, -line.id];
+/**
+ * How a line ranks among those a thread meets: by who it speaks of (an address, a domain, a glob, anyone), then with words of the
+ * subject before without, then for the mailbox before for all, then the longer glob, then the longer words, then the older line.
+ */
+const rank = (line: Line): number[] => [
+  line.pattern === null ? 0 : PRECISION[kindOfPattern(line.pattern)], line.subject === null ? 0 : 1, line.mailbox === null ? 0 : 1,
+  line.pattern?.length ?? 0, line.subject?.length ?? 0, -line.id,
+];
 
 /** Which of two ranks comes first: the higher at the first place they differ. */
 const before = (a: number[], b: number[]): number => {
@@ -87,10 +114,15 @@ const before = (a: number[], b: number[]): number => {
   return place === -1 ? 0 : b[place]! - a[place]!;
 };
 
-/** Of the lines that hold for a mailbox, the one that speaks of a sender: the most precise of those of its domain its address meets. None, when none does. */
-export function lineSpeaking(lines: LinesByDomain, mailbox: number, address: string): Line | undefined {
-  const met = (lines.get(domainOf(address) ?? '') ?? []).filter((line) => (line.mailbox === null || line.mailbox === mailbox) && meets(line.pattern, address));
-  return met.sort((a, b) => before(rank(a), rank(b)))[0];
+/** Whether a thread meets a line: in its mailbox, begun by who it speaks of, with a subject that holds its words; a condition it does not name holds. */
+const metBy = (mailbox: number, address: string, subject: string) => (line: Line): boolean =>
+  (line.mailbox === null || line.mailbox === mailbox) && (line.pattern === null || meets(line.pattern, address)) && (line.subject === null || subjectMeets(line.subject, subject));
+
+/** Of the lines that hold for a mailbox, the one that speaks of a thread: the most precise of those of its sender's domain, and of anyone, it meets. None, when none does. */
+export function lineSpeaking(lines: LinesByDomain, mailbox: number, address: string, subject: string): Line | undefined {
+  const domain = domainOf(address) ?? ANYONE;
+  const candidates = [...(lines.get(domain) ?? []), ...(domain === ANYONE ? [] : (lines.get(ANYONE) ?? []))];
+  return candidates.filter(metBy(mailbox, address, subject)).sort((a, b) => before(rank(a), rank(b)))[0];
 }
 
 /** Derived notion "manages a line": an administrator, any they see; a member, those of a mailbox, which they see when they may use it. */

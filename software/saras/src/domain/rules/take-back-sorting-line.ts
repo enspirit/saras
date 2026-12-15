@@ -17,7 +17,7 @@ export const takeBackSortingLine = operation({
     accepted(mayManageLine(actor, line));
     const attributes = await attributesOf(db, actor.organization);
     const [gives, was] = [accepted(mayGive(taken.gives, attributes)), taken.was ? accepted(mayGive(taken.was, attributes)) : null];
-    const restore = async (): Promise<void> => void (was ? await keepLine(db, actor, { pattern: line.pattern, mailbox: line.mailbox, gives: was }) : await forgetLineGiving(db, line.id, gives));
+    const restore = async (): Promise<void> => void (was ? await keepLine(db, actor, { pattern: line.pattern, subject: line.subject, mailbox: line.mailbox, gives: was }) : await forgetLineGiving(db, line.id, gives));
     return takeBack(db, actor, 'sorting', taken.emails, restore);
   },
 });

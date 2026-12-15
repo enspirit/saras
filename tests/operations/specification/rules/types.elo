@@ -12,13 +12,20 @@ SenderPattern = String(p | 'rules.invalidPattern': !isBlank(p) && length(p) <= 2
 # something, and that each value is one of its attribute's, is the server's to say.
 Gives = { status :? String(s | 'rules.invalidGives': s == 'todo' || s == 'sent' || s == 'none' || s == 'ignored'), ...: String }
 
-# What a member gives to say what a sender's mail is given: with a mailbox, in that one; without, in every one.
-SortingLineGiven = { pattern: SenderPattern, mailbox :? Id, gives: Gives, replacing :? Id }
+# Words a line looks for in the subject of a thread: something, and not a page of it; that something
+# is left once its Re: or Fwd: is dropped is the server's to say.
+SubjectWords = String(s | 'rules.invalidSubject': !isBlank(s) && length(s) <= 200)
 
-# A sorting line as a member sees it: its mailbox, or none when it holds for every one,
+# What a member gives to say what the threads a line speaks of are given: who began them, words of
+# their subject, or both, and one at least, which is the server's to say; with a mailbox, in that
+# one; without, in every one.
+SortingLineGiven = { pattern :? SenderPattern, subject :? SubjectWords, mailbox :? Id, gives: Gives, replacing :? Id }
+
+# A sorting line as a member sees it: who began the threads it speaks of and words of their
+# subject, none when it names them not; its mailbox, or none when it holds for every one,
 # the name of the member who wrote it or replaced it last, none once they are gone, and whether
 # they manage it.
-SortingLine = { id: Id, pattern: String, mailbox: Id|Null, gives: Gives, by: String|Null, canManage: Bool }
+SortingLine = { id: Id, pattern: String|Null, subject: String|Null, mailbox: Id|Null, gives: Gives, by: String|Null, canManage: Bool }
 
 # The sorting lines a member sees.
 SortingLines = [SortingLine]

@@ -14,6 +14,7 @@ import { chipFor } from './attribute-values.ts';
 import { ActionButton, confirmAction, guard, messageOf, toast } from './actions.ts';
 import type { Done } from './reading.ts';
 import { lineDialog } from './line-dialog.ts';
+import { lineName } from './line-fields.ts';
 import { nameOfStep, steps } from './marks.ts';
 import { shell } from './shell.ts';
 import { Button } from '../ui/atoms/button.ts';
@@ -36,7 +37,7 @@ const heldFor = (line: SortingLine, mailboxes: Mailbox[]): Child => (line.mailbo
 
 /** ForgetSortingLine, once confirmed. */
 const forgetButton = (line: SortingLine): Child => line.canManage && ActionButton(t('rules.forget'), '…', async () => {
-  if (!(await confirmAction(t('rules.confirmForget', { sender: line.pattern }), t('rules.forget')))) return;
+  if (!(await confirmAction(t('rules.confirmForget', { line: lineName(line) }), t('rules.forget')))) return;
   await run(forgetSortingLine, line.id);
   void sortingRulesPage();
 }, { variant: 'danger', size: 'small', icon: 'trash', iconOnly: true });
@@ -53,16 +54,20 @@ const NEW_LINE = { pattern: '', gives: {} };
 const newButton = (): Child => Button(t('rules.new'), { variant: 'primary', onClick: guard(() => lineDialog(NEW_LINE, null, t('rules.newTitle'), done)) });
 
 /** Change the line, in the dialog, where the member manages it. */
-const editButton = (line: SortingLine): Child => line.canManage && Button(t('common.edit'), { size: 'small', onClick: guard(() => lineDialog(line, line, t('rules.editTitle', { sender: line.pattern }), done)) });
+const editButton = (line: SortingLine): Child => line.canManage && Button(t('common.edit'), { size: 'small', onClick: guard(() => lineDialog(line, line, t('rules.editTitle', { line: lineName(line) }), done)) });
 
-const lineRow = (mailboxes: Mailbox[]) => (line: SortingLine): Child[] => [Code(line.pattern), given(line), heldFor(line, mailboxes), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)]];
+/** Who a line speaks of, and the words of its subject: anyone, and any subject, where it names none. */
+const who = (line: SortingLine): Child => (line.pattern === null ? Muted(t('rules.anyone')) : Code(line.pattern));
+const words = (line: SortingLine): Child => (line.subject === null ? Muted(t('rules.anySubject')) : t('rules.quoted', { subject: line.subject }));
+
+const lineRow = (mailboxes: Mailbox[]) => (line: SortingLine): Child[] => [who(line), words(line), given(line), heldFor(line, mailboxes), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)]];
 
 export const sortingRulesPage = guard(async () => {
   const [lines, mailboxes] = await Promise.all([readSortingLines(), readMailboxes()]);
   shell(Page(
     PageHeader({ title: t('rules.title'), intro: t('rules.intro') }, newButton()),
     lines.length
-      ? Table({ columns: [t('rules.sender'), t('rules.gives'), t('rules.mailbox'), t('rules.by')], actions: t('common.actions') }, lines.map(lineRow(mailboxes)))
+      ? Table({ columns: [t('rules.sender'), t('rules.subject'), t('rules.gives'), t('rules.mailbox'), t('rules.by')], actions: t('common.actions') }, lines.map(lineRow(mailboxes)))
       : EmptyState(t('rules.none'), { icon: 'play' }),
   ));
 });
