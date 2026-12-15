@@ -73,7 +73,7 @@
   },
   "prompts": {
     "notFound": "Prompt not found.",
-    "incomplete": "Name and instructions are required."
+    "incomplete": "A name is required, and a text or instructions."
   },
   "emails": {
     "notFound": "Email not found.",
@@ -124,7 +124,8 @@
     "noZdrProvider": "No provider of the model \"{model}\" guarantees zero data retention (ZDR). Choose another model in Settings. {detail}",
     "rateLimited": "OpenRouter rate limit reached, try again in a moment.",
     "failed": "OpenRouter error ({status}). {detail}",
-    "emptyAnswer": "The model returned an empty answer."
+    "emptyAnswer": "The model returned an empty answer.",
+    "turnedOff": "This organisation chose to use no AI."
   },
   "organization": {
     "nameMismatch": "This is not the name of the organisation.",

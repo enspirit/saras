@@ -2,6 +2,7 @@
 // or the emails it suits.
 import { isAdministrator } from '../access/computations/access.ts';
 import { promptContent } from './computations/prompts.ts';
+import type { PromptGiven } from './computations/prompts.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { changePrompt, promptOf } from './state/prompts.ts';
@@ -9,7 +10,7 @@ import type { Actor } from '../world.ts';
 
 export const editPrompt = operation({
   name: 'EditPrompt',
-  call: async ({ db }, actor: Actor, promptId: unknown, given: { name?: unknown; description?: unknown; systemPrompt?: unknown; affinity?: unknown }): Promise<void> => {
+  call: async ({ db }, actor: Actor, promptId: unknown, given: PromptGiven): Promise<void> => {
     accepted(isAdministrator(actor));
     const content = accepted(promptContent(given));
     const prompt = await promptOf(db, actor.organization.id, promptId);

@@ -2,30 +2,31 @@ name: EditPrompt
 agent: Administrator
 entry: PUT /api/prompts/:id
 description: >-
-  An administrator changes the name, the description, the instructions of a
-  prompt, or the emails it suits. What is given replaces what was kept, whole.
+  An administrator changes the name, the description, the text, the
+  instructions of a prompt, or the emails it suits. What is given replaces what was kept, whole.
 input: PromptChanged
 output: Done
 
 DomPre:
   - (x) the prompt is one of the organisation's
 DomPost:
-  - (x) the prompt has this name, description and instructions, and suits the emails with these values: >-
+  - (x) the prompt has this name, description, text and instructions, and suits the emails with these values: >-
       let now = prompt(input.id)
       in now != null && now.name == trim(input.name) && now.description == trim(input.description | '')
-         && now.systemPrompt == trim(input.systemPrompt) && now.affinity == (input.affinity | {})
+         && now.text == trim(input.text | '') && now.systemPrompt == trim(input.systemPrompt | '')
+         && now.affinity == (input.affinity | {})
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester is an administrator
-  - (x) the prompt has a name and instructions
+  - (x) the prompt has a name, and a text or instructions
 ReqPost:
   - (x) how often it was used stays: >-
       let was = old.prompt(input.id), is = prompt(input.id) in
         is.used == was.used && is.edited == was.edited
-  - (x) every member is offered it as it is now, without its instructions: >-
+  - (x) every member is offered it as it is now, with its text, without its instructions: >-
       let theirs = seenBy.member.prompt(input.id)
       in theirs != null && theirs.name == trim(input.name) && theirs.description == trim(input.description | '')
-         && theirs.affinity == (input.affinity | {}) && theirs.systemPrompt == null
+         && theirs.text == trim(input.text | '') && theirs.affinity == (input.affinity | {}) && theirs.systemPrompt == null
   - (x) nobody of another organisation is told anything of it: seenBy.outsider.prompts == old.seenBy.outsider.prompts
 
 examples:
@@ -48,6 +49,13 @@ examples:
           let was = old.prompt(1002), now = prompt(1002)
           in was != null && was.description != '' && was.affinity != {} && now.description == '' && now.affinity == {}
 
+  - when: an administrator gives a prompt a text in place of its instructions
+    given: test/base, as admin
+    input: { id: 1002, name: Quote, text: "Hello [first name],\n\nOur price list is attached. Shall we call?\n\n[my name]" }
+    then: 200
+    and:
+      - its instructions are forgotten, its text kept: prompt(1002).systemPrompt == '' && prompt(1002).text == input.text
+
 counterexamples:
   - when: the prompt is of another organisation
     for: the prompt is one of the organisation's
@@ -62,13 +70,13 @@ counterexamples:
     then: 404 prompts.notFound
 
   - when: the name is blank
-    for: the prompt has a name and instructions
+    for: the prompt has a name, and a text or instructions
     given: test/base, as admin
     input: { id: 1002, name: "", description: Nameless, systemPrompt: Be brief. }
     then: 400 prompts.incomplete
 
-  - when: the instructions are blank
-    for: the prompt has a name and instructions
+  - when: the instructions are blank, and no text is given
+    for: the prompt has a name, and a text or instructions
     given: test/base, as admin
     input: { id: 1002, name: Quote, description: Says nothing, systemPrompt: "   " }
     then: 400 prompts.incomplete

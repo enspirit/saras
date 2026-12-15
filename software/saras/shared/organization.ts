@@ -6,10 +6,11 @@ import type { WorkflowKey } from './workflow.ts';
  * organisation chooses when the AI writes.
  *
  * Writing — when a proposal is written for the newest email of a thread in our camp:
+ *   never    the AI writes nothing, and is asked nothing (decision 0087)
  *   none     on demand: when a member asks
  *   fetch    at fetch: it waits in saras, to review
  */
-export const WRITING = ['none', 'fetch'] as const;
+export const WRITING = ['never', 'none', 'fetch'] as const;
 export type Writing = (typeof WRITING)[number];
 
 /** The organisation as one of its members sees it. Its model and key are told to administrators only. */

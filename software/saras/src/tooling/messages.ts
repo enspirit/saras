@@ -85,7 +85,7 @@ export const MESSAGES = {
   'rules.givesNothing': 'Say what a sender is given: where its conversations go, or a value of an attribute.',
   'rules.everyMailboxByAdministrators': 'Only administrators say what a sender is given in every mailbox.',
   'prompts.notFound': 'Prompt not found.',
-  'prompts.incomplete': 'Name and instructions are required.',
+  'prompts.incomplete': 'A name is required, and a text or instructions.',
   'emails.notFound': 'Email not found.',
   'emails.invalidStatus': 'Invalid status.',
   'emails.selectionInvalid': 'Choose the emails to act on: those ticked (at most {max}), or all of a box or a board.',
@@ -123,6 +123,7 @@ export const MESSAGES = {
   'newEmail.mayHaveLeft': 'The server stopped while this email was being sent: it may have left. Look at what the mailbox sent before sending it again.',
 
   // LLM
+  'llm.turnedOff': 'This organisation chose to use no AI.',
   'llm.noKey': 'No OpenRouter key configured. Add one in Settings.',
   'llm.unreachable': 'OpenRouter cannot be reached ({detail}).',
   'llm.keyRefused': 'OpenRouter refused the key. Check it in Settings.',

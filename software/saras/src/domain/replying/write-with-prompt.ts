@@ -2,7 +2,7 @@
 // prompts describes, from the email received and from what they wrote: notes, instructions,
 // a draft to rework, or nothing.
 import { buildPromptMessages } from './computations/llm-prompts.ts';
-import { llmSettings } from '../settings/computations/key-in-force.ts';
+import { aiAllowed, llmSettings } from '../settings/computations/key-in-force.ts';
 import { rowToEmail } from '../emails/computations/emails.ts';
 import { contentIsKept } from './computations/replying.ts';
 import type { Sql } from '../../tooling/db.ts';
@@ -17,6 +17,7 @@ import type { Proposal } from './proposal.ts';
 /** What the proposal is written from, read together: the email, with content, and the prompt. */
 async function writtenFrom(db: Sql, actor: Actor, request: { emailId: unknown; promptId: unknown }) {
   const email = await emailFor(db, actor, request.emailId);
+  accepted(aiAllowed(actor.organization));
   accepted(contentIsKept(email.body_text));
   const prompt = await promptOf(db, actor.organization.id, request.promptId);
   return { email, prompt };
@@ -29,7 +30,7 @@ export const writeWithPrompt = operation({
     const { email, prompt } = await world.db.transaction((tx) => writtenFrom(tx, actor, request));
     const messages = buildPromptMessages({
       email: rowToEmail(email),
-      prompt: { systemPrompt: prompt.system_prompt },
+      prompt: { systemPrompt: prompt.system_prompt, text: prompt.reply_text },
       ownAddress: email.account_email,
       signature: actor.member.signature,
       html: writtenSoFar(request.html),

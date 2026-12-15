@@ -130,7 +130,7 @@ async function broughtIn({ db, mail, config }: Dependencies, account: AccountRow
 /** Proposals are prepared last, as the mailbox's owner, when the organisation writes them at fetch: the trigger of PrepareProposals. */
 const prepared = async (deps: Dependencies, account: AccountRow): Promise<ServerProblem | null> => {
   const as = await deps.db.transaction((tx) => asOwnerOf(tx, account));
-  return as.organization.automation === 'none' ? null : prepareAs(deps, account, as);
+  return as.organization.automation !== 'fetch' ? null : prepareAs(deps, account, as);
 };
 
 /** A mailbox whose host is not to be asked yet is not fetched, and says until when: nothing is recorded of it. */

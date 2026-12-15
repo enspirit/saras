@@ -23,6 +23,7 @@ ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use its mailbox
   - (x) the help asked for is one of the three
+  - (x) the organisation did not choose that the AI never writes
   - (x) the prompt asked for is one of the organisation's: seesPrompt(input.promptId)
   - ( ) a key is in force
   - ( ) the model has a provider that keeps nothing
@@ -74,3 +75,9 @@ counterexamples:
     given: test/base, as member
     input: { id: 1017, action: prompt, promptId: 1001 }
     then: 502 llm.noKey
+
+  - when: a member asks, in an organisation that chose that the AI never writes
+    for: the organisation did not choose that the AI never writes
+    given: test/never-writes, as member
+    input: { id: 1001, action: prompt, html: "<p>Thnak you for the paiement.</p>", promptId: 1001 }
+    then: 403 llm.turnedOff

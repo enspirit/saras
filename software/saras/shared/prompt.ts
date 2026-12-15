@@ -15,6 +15,8 @@ export interface Prompt {
   description: string;
   /** The emails it suits, by their attributes. */
   affinity: PromptAffinity;
+  /** The reply as it should leave, what changes in square brackets: a member inserts it, the AI follows it. Empty when the AI writes it all (decision 0087). */
+  text: string;
   systemPrompt?: string;
   /** How many replies it wrote, and how many of those the member edited. */
   used?: number;

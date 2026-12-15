@@ -14,7 +14,7 @@ interface AssistBase {
 /** Applying a response prompt also needs the email, the prompt and whose reply it is. */
 export interface PromptInput extends AssistBase {
   email: EmailContent;
-  prompt: { systemPrompt: string };
+  prompt: { systemPrompt: string; text: string };
   ownAddress: string;
   signature?: string;
 }
@@ -109,8 +109,17 @@ const whatWasWritten = (ownAddress: string, html: string | undefined): string =>
     ? `${ownAddress} wrote nothing yet: write the whole reply.`
     : `Between the <draft> tags is what ${ownAddress} wrote for this reply. It may be notes, instructions to you, or a text to rework: in every case it is what the reply must say. Build the reply from it, keeping its facts and decisions.`;
 
+/** What the model is told of the text of the prompt, when it has one: a model to follow, its blanks to fill from the email or to leave. */
+const modelToFollow = (text: string): string | undefined =>
+  text &&
+  [
+    `Follow the model reply between the <model> tags: keep its structure, its sentences and its tone, and adapt them to the email received.`,
+    `Its passages in square brackets are to fill: fill each from the email where the email says it, and leave the others in square brackets, as they are.`,
+    `<model>\n${text}\n</model>`,
+  ].join('\n');
+
 export function buildPromptMessages({ email, prompt, ownAddress, signature, html }: PromptInput): ChatMessage[] {
-  const system = [prompt.systemPrompt, rulesOfReply(ownAddress, signature), whatWasWritten(ownAddress, html), UNTRUSTED, FORMAT];
+  const system = [prompt.systemPrompt, modelToFollow(prompt.text), rulesOfReply(ownAddress, signature), whatWasWritten(ownAddress, html), UNTRUSTED, FORMAT].filter(Boolean);
   const user = isBlankHtml(html) ? [renderEmail(email, MAX_BODY_DRAFT)] : [renderEmail(email, MAX_BODY_DRAFT), draftBlock(html)];
   return [
     { role: 'system', content: system.join('\n\n') },

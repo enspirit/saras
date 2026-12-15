@@ -2,10 +2,10 @@
 import type { WorkflowKey } from '../../../shared/workflow.ts';
 
 /** The tenant: who signs up creates one and administers it; everything else lives inside it. */
-/** 'none': proposals on demand. 'fetch': one is prepared at fetch, to review here. Nothing is ever sent. */
-export type Automation = 'none' | 'fetch';
+/** 'never': the AI is asked nothing. 'none': proposals on demand. 'fetch': one is prepared at fetch, to review here. Nothing is ever sent. */
+export type Automation = 'never' | 'none' | 'fetch';
 
-export const AUTOMATIONS: readonly Automation[] = ['none', 'fetch'];
+export const AUTOMATIONS: readonly Automation[] = ['never', 'none', 'fetch'];
 
 export interface OrganizationRow {
   id: number;

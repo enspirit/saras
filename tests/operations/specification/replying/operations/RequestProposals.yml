@@ -17,6 +17,7 @@ DomPost:
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester may use the mailbox
+  - (x) the organisation did not choose that the AI never writes
 ReqPost:
   - (+) what went wrong is told, and the mailbox keeps none of it: >-
       mailbox(input.id).lastError == old.mailbox(input.id).lastError
@@ -47,3 +48,9 @@ counterexamples:
     given: test/proposals-waiting, as outsider
     input: { id: 1001 }
     then: 404 mailboxes.notFound
+
+  - when: a member asks, in an organisation that chose that the AI never writes
+    for: the organisation did not choose that the AI never writes
+    given: test/never-writes, as member
+    input: { id: 1001 }
+    then: 403 llm.turnedOff

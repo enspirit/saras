@@ -44,7 +44,7 @@ interface Means {
 async function prepareOne(world: UntransactedReach, mailbox: AccountRow, { owner }: Owner, { prompts, settings }: Means, row: EmailRow): Promise<void> {
   const email = rowToEmail(row);
   const prompt = promptToPrepareWith(prompts, valuesOf({ status: row.status, attributes: JSON.parse(row.attributes_json) }))!;
-  const messages = buildPromptMessages({ email, prompt: { systemPrompt: prompt.system_prompt }, ownAddress: mailbox.email, signature: owner.signature, html: '' });
+  const messages = buildPromptMessages({ email, prompt: { systemPrompt: prompt.system_prompt, text: prompt.reply_text }, ownAddress: mailbox.email, signature: owner.signature, html: '' });
   await writeProposal(world, { emailId: row.id, action: 'prompt', promptId: prompt.id, messages, ...settings });
 }
 
@@ -52,7 +52,7 @@ async function prepareOne(world: UntransactedReach, mailbox: AccountRow, { owner
 export async function prepareAs(world: UntransactedReach, mailbox: AccountRow, as: Owner): Promise<ServerProblem | null> {
   const settings = llmSettings(as.organization, world);
   const prompts = await world.db.transaction((tx) => promptsWithAffinity(tx, as.organization.id));
-  if (!settings.apiKey || !prompts.length) return null;
+  if (as.organization.automation === 'never' || !settings.apiKey || !prompts.length) return null;
   try {
     const awaiting = await world.db.transaction((tx) => emailsAwaitingProposal(tx, mailbox.id, MAX_PREPARED));
     for (const row of awaiting) await prepareOne(world, mailbox, as, { prompts, settings }, row);
