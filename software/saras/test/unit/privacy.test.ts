@@ -24,7 +24,7 @@ test('a refusal for data-policy reasons is explained to the user', () => {
 test('applying a prompt: its instructions, the email, the signature, and what the user wrote', () => {
   const [system, user] = buildPromptMessages({
     email: { ...email, attachments: [{ name: 'cahier-des-charges.pdf', type: 'application/pdf', size: 1000 }] },
-    prompt: { systemPrompt: 'STYLE-COMMERCIAL' },
+    prompt: { systemPrompt: 'STYLE-COMMERCIAL', text: '' },
     ownAddress: 'me@corp.example',
     signature: 'Bernard',
     html: '<p>proposer 1200 €</p>',
@@ -39,9 +39,16 @@ test('applying a prompt: its instructions, the email, the signature, and what th
 });
 
 test('applying a prompt when the user wrote nothing: the whole reply is asked for, from the email alone', () => {
-  const [bare, onlyEmail] = buildPromptMessages({ email, prompt: { systemPrompt: 'S' }, ownAddress: 'me@corp.example', signature: '', html: '<p><br></p>' });
+  const [bare, onlyEmail] = buildPromptMessages({ email, prompt: { systemPrompt: 'S', text: '' }, ownAddress: 'me@corp.example', signature: '', html: '<p><br></p>' });
   assert.match(bare!.content, /wrote nothing yet: write the whole reply/);
   assert.doesNotMatch(onlyEmail!.content, /<draft>/);
+});
+
+test('applying a ready reply with a text: the text is the model, its blanks kept where the email says nothing', () => {
+  const [system] = buildPromptMessages({ email, prompt: { systemPrompt: '', text: 'Hello [first name], your order [number].' }, ownAddress: 'me@corp.example', signature: '', html: '' });
+  assert.match(system!.content, /^Follow the model reply/, 'no empty instructions come first');
+  assert.match(system!.content, /<model>\nHello \[first name\], your order \[number\]\.\n<\/model>/);
+  assert.match(system!.content, /leave the others in square brackets/);
 });
 
 test('checking typos and improving style see only what the user wrote, never the email', () => {

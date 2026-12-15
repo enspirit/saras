@@ -122,7 +122,7 @@ OrganizationLeft = { password :? String, name :? String }
 
 # When the AI writes a proposal: on demand, or at fetch.
 # Nothing sends by itself.
-Writing = String(w | w == 'none' || w == 'fetch')
+Writing = String(w | w == 'never' || w == 'none' || w == 'fetch')
 
 # The workflow the threads of an organisation are shown in: the words of its steps and of
 # its moves, out of those saras offers. The steps themselves are the same under each.

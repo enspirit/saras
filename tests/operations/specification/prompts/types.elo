@@ -1,13 +1,17 @@
 # Prompts.
 
-# A prompt as a member is told it. `affinity` is the emails it suits: by the key
-# of an attribute, the values that suit. An administrator is also told the
-# instructions, and how many replies it wrote and how many of those were edited.
+# A prompt as a member is told it: a ready reply (decision 0087). `affinity` is
+# the emails it suits: by the key of an attribute, the values that suit. `text`
+# is the reply as it should leave, its blanks in square brackets, empty when the
+# AI writes it all. An administrator is also told the instructions, which may be
+# empty when there is a text, and how many replies it wrote and how many of
+# those were edited.
 Prompt = {
   id: Int,
   name: String,
   description: String,
   affinity: .,
+  text: String,
   systemPrompt :? String,
   used :? Int,
   edited :? Int
@@ -17,10 +21,10 @@ Prompt = {
 Prompts = [Prompt]
 
 # What an administrator gives to add a prompt.
-PromptGiven = { name :? String, description :? String, systemPrompt :? String, affinity :? . }
+PromptGiven = { name :? String, description :? String, systemPrompt :? String, text :? String, affinity :? . }
 
 # The same, to change the prompt of this number.
-PromptChanged = { id: Int, name :? String, description :? String, systemPrompt :? String, affinity :? . }
+PromptChanged = { id: Int, name :? String, description :? String, systemPrompt :? String, text :? String, affinity :? . }
 
 # A prompt, named by its number.
 PromptNamed = { id: Int }
@@ -29,7 +33,7 @@ PromptNamed = { id: Int }
 PromptAdded = { id: Int }
 
 # A ready-made prompt the organisation does not have yet.
-ReadyMadePrompt = { name: String, description: String, systemPrompt: String }
+ReadyMadePrompt = { name: String, description: String, systemPrompt: String, text :? String }
 
 # The ready-made prompts the organisation does not have yet.
 ReadyMadePrompts = [ReadyMadePrompt]

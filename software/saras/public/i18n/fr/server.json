@@ -73,7 +73,7 @@
   },
   "prompts": {
     "notFound": "Prompt introuvable.",
-    "incomplete": "Nom et instructions requis."
+    "incomplete": "Un nom est requis, et un texte ou des instructions."
   },
   "emails": {
     "notFound": "Email introuvable.",
@@ -124,7 +124,8 @@
     "noZdrProvider": "Aucun fournisseur du modèle « {model} » ne garantit la non-conservation des données (ZDR). Choisissez un autre modèle dans Réglages. {detail}",
     "rateLimited": "Limite de débit OpenRouter atteinte, réessayez dans un instant.",
     "failed": "Erreur OpenRouter ({status}). {detail}",
-    "emptyAnswer": "Réponse vide du modèle."
+    "emptyAnswer": "Réponse vide du modèle.",
+    "turnedOff": "Cette organisation a choisi de ne pas utiliser d’IA."
   },
   "organization": {
     "nameMismatch": "Ce n’est pas le nom de l’organisation.",

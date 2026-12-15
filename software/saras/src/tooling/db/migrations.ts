@@ -39,6 +39,7 @@ import { aSenderHasALine } from './migrations/0031-a-sender-has-a-line.ts';
 import { aMemberLastLooked } from './migrations/0032-a-member-last-looked.ts';
 import { aMemberLooksAtEachBoard } from './migrations/0033-a-member-looks-at-each-board.ts';
 import { emailsAreFoundByTheirDate } from './migrations/0034-emails-are-found-by-their-date.ts';
+import { aPromptHasAText } from './migrations/0035-a-prompt-has-a-text.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -88,4 +89,5 @@ export const MIGRATIONS: Migration[] = [
   aMemberLastLooked,
   aMemberLooksAtEachBoard,
   emailsAreFoundByTheirDate,
+  aPromptHasAText,
 ];

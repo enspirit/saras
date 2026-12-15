@@ -1,6 +1,8 @@
 import type { Config } from '../../../tooling/config.ts';
 import type { Vault } from '../../../tooling/crypto.ts';
 import type { OrganizationRow } from '../../model/organization.ts';
+import { accept, refuse } from '../../refusal.ts';
+import type { Verdict } from '../../refusal.ts';
 
 /**
  * Which key and model does the LLM traffic of an organisation use? Its own, else the server's:
@@ -13,3 +15,6 @@ export function llmSettings(org: Pick<OrganizationRow, 'openrouter_key_enc' | 'm
     model: org.model || config.openrouter.model,
   };
 }
+
+/** ReqPre of every help of the AI: the organisation did not choose that the AI never writes (decision 0087). */
+export const aiAllowed = (org: Pick<OrganizationRow, 'automation'>): Verdict<true> => (org.automation === 'never' ? refuse('forbidden', 'llm.turnedOff') : accept(true));

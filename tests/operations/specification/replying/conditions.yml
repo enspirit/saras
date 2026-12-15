@@ -108,3 +108,7 @@
 # Until it left, a reply is no email: none is kept for it, and the mailbox was asked nothing.
 - description: no email is kept for it, and every email is as it was
   formaldef: count(db.emails) == count(old.db.emails) && among(old.db.emails, db.emails)
+
+# Decision 0087: an organisation that chose that the AI never writes asks it nothing.
+- description: the organisation did not choose that the AI never writes
+  formaldef: myOrganization.writing != 'never'

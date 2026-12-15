@@ -10,7 +10,7 @@ output: Done
 DomPre:
   - ( ) proposals are written as they were
 DomPost:
-  - (x) proposals are written on demand, or at fetch: myOrganization.writing == input.writing
+  - (x) proposals are written never, on demand, or at fetch: myOrganization.writing == input.writing
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester is an administrator
@@ -30,6 +30,20 @@ examples:
     then: 200
     and:
       - they were written on demand: old.myOrganization.writing == 'none'
+
+  - when: an administrator chooses that the AI never writes
+    given: test/base, as admin
+    input: { writing: never }
+    then: 200
+    and:
+      - the key in force, if any, is kept: me.organization.hasKey == old.me.organization.hasKey
+
+  - when: an administrator lets the AI write again, on demand
+    given: test/never-writes, as coadmin
+    input: { writing: none }
+    then: 200
+    and:
+      - it never wrote: old.myOrganization.writing == 'never'
 
   - when: an administrator chooses what is already so, on demand
     given: test/base, as admin

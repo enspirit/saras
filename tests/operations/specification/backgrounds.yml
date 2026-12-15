@@ -103,6 +103,11 @@ backgrounds:
       keeps nothing serves (`nozdr/model`): the stand-in refuses it, as OpenRouter
       does.
 
+  - name: test/never-writes
+    description: >-
+      The same as `test/base`, where the organisation chose that the AI never
+      writes (`never`): it asks the AI nothing, and has no key of its own.
+
   - name: test/proposals-waiting
     description: >-
       The same as `test/base`, its emails fetched, with a key of the organisation

@@ -2,8 +2,9 @@ name: CreatePrompt
 agent: Administrator
 entry: POST /api/prompts
 description: >-
-  An administrator adds a way of replying to the organisation's: a name, when
-  to use it, the instructions, and the emails it suits.
+  An administrator adds a way of replying to the organisation's, a ready reply:
+  a name, when to use it, the text of the reply, the instructions for the AI,
+  one of the two at least, and the emails it suits.
 input: PromptGiven
 output: PromptAdded
 
@@ -14,19 +15,19 @@ DomPost:
 ReqPre:
   - (x) the requester is signed in
   - (x) the requester is an administrator
-  - (x) the prompt has a name and instructions
+  - (x) the prompt has a name, and a text or instructions
 ReqPost:
-  - (x) it is one prompt more, with this name, description and instructions: >-
+  - (x) it is one prompt more, with this name, description, text and instructions: >-
       let made = prompt(output.id)
       in count(prompts) == count(old.prompts) + 1
          && made.name == trim(input.name) && made.description == trim(input.description | '')
-         && made.systemPrompt == trim(input.systemPrompt)
+         && made.text == trim(input.text | '') && made.systemPrompt == trim(input.systemPrompt | '')
   - (x) it comes last, and wrote no reply yet: >-
       last(prompts).id == output.id && last(prompts).used == 0 && last(prompts).edited == 0
-  - (x) every member is offered it, by its name and description, without its instructions: >-
+  - (x) every member is offered it, by its name, description and text, without its instructions: >-
       let theirs = seenBy.member.prompt(output.id)
-      in theirs != null && theirs.name == trim(input.name)
-         && theirs.description == trim(input.description | '') && theirs.systemPrompt == null
+      in theirs != null && theirs.name == trim(input.name) && theirs.description == trim(input.description | '')
+         && theirs.text == trim(input.text | '') && theirs.systemPrompt == null
   - (x) nobody of another organisation is told it: seenBy.outsider.prompts == old.seenBy.outsider.prompts
   - ( ) what it suits is kept reduced to the attributes we know, each with a value
 
@@ -46,6 +47,19 @@ examples:
     and:
       - it has no description and suits no email in particular: >-
           prompt(output.id).description == '' && prompt(output.id).affinity == {}
+
+  - when: an administrator adds a ready reply with a text and no instructions
+    given: test/base, as admin
+    input: { name: Delivery delay, description: A client asks where their order is, text: "Hello [first name],\n\nYour order [order number] left yesterday.\n\n[my name]" }
+    then: 201
+    and:
+      - it has the text and no instructions: >-
+          prompt(output.id).text == input.text && prompt(output.id).systemPrompt == ''
+
+  - when: an administrator adds one with a text and instructions both
+    given: test/base, as admin
+    input: { name: Quote follow-up, text: "Hello [first name], any question on our quote?", systemPrompt: Never offer a discount. }
+    then: 201
 
   - when: what is given has spaces around it
     given: test/base, as admin
@@ -83,13 +97,19 @@ examples:
 
 counterexamples:
   - when: the name is blank
-    for: the prompt has a name and instructions
+    for: the prompt has a name, and a text or instructions
     given: test/base, as admin
     input: { name: "  ", description: Nameless, systemPrompt: Be brief. }
     then: 400 prompts.incomplete
 
-  - when: no instructions are given
-    for: the prompt has a name and instructions
+  - when: neither a text nor instructions are given
+    for: the prompt has a name, and a text or instructions
     given: test/base, as admin
     input: { name: Empty, description: Says nothing }
+    then: 400 prompts.incomplete
+
+  - when: the text and the instructions are blank
+    for: the prompt has a name, and a text or instructions
+    given: test/base, as admin
+    input: { name: Blank, text: "   ", systemPrompt: "  " }
     then: 400 prompts.incomplete
