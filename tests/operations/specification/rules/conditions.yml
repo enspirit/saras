@@ -1,9 +1,9 @@
-# What the operations on the senders say in the same words.
+# What the operations on the sorting lines say in the same words.
 
 # Seen: of the member's organisation, and for every mailbox or for one they
 # may use. What one does not see does not exist for them.
-- description: it is a line of the senders the member sees
-  formaldef: seesSender(input.id)
+- description: it is a sorting line the member sees
+  formaldef: seesSortingLine(input.id)
 
 - description: the mailbox named is one the member may use
   formaldef: input.mailbox == null || seesMailbox(input.mailbox)
@@ -13,8 +13,8 @@
 
 # Said of a line the member sees, so that it holds of one they do not.
 - description: the member manages it, as an administrator or, for the line of a mailbox, as who may use it
-  formaldef: "!seesSender(input.id) || sender(input.id).canManage"
+  formaldef: "!seesSortingLine(input.id) || sortingLine(input.id).canManage"
 
-# The line a member rewrites from the page of the senders, by its id.
+# The line a member rewrites from the page of the sorting rules, by its id.
 - description: a line it replaces is one the member manages
-  formaldef: "input.replacing == null || !seesSender(input.replacing) || sender(input.replacing).canManage"
+  formaldef: "input.replacing == null || !seesSortingLine(input.replacing) || sortingLine(input.replacing).canManage"

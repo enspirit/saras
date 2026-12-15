@@ -1,4 +1,4 @@
-// The fields of a line of the senders (decisions 0071, 0081), on its page and in the dialog an email opens: who it speaks of, an
+// The fields of a sorting line (decisions 0071, 0081), on its page and in the dialog an email opens: who it speaks of, an
 // address, everyone at a domain or the addresses at a domain that a pattern says; the mailbox it holds for; the step the
 // conversations it speaks of go to, or none, where they stay to sort; and also a value of the organisation's own attributes, given
 // one at a time (ValuePairs): an attribute, then its value, again; only the pairs given are shown.
@@ -7,7 +7,7 @@ import { STATUS } from '../../shared/attribute.ts';
 import type { Attribute } from '../../shared/attribute.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { domainOf, kindOfPattern } from '../../shared/rule.ts';
-import type { Gives, PatternKind, SenderGiven } from '../../shared/rule.ts';
+import type { Gives, PatternKind, SortingLineGiven } from '../../shared/rule.ts';
 import { STEPS, givenByRule } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
 import { isAdmin, session } from '../session.ts';
@@ -81,7 +81,7 @@ export const senderFieldsShown = (f: SenderFields): Child[] => [
 ];
 
 /** The line as written: a domain gets its `@`, whatever was typed before it; a step left blank, or an attribute not in the list, is not given. The server says whether the pattern is one, and whether it gives something. */
-export function written(f: SenderFields): SenderGiven {
+export function written(f: SenderFields): SortingLineGiven {
   const who = f.who.value.trim();
   const pattern = f.kind.value === 'domain' ? `@${who.replace(/^.*@/, '')}` : who;
   const chosen = [[STATUS, f.goes.value], ...Object.entries(f.also.values())].filter(([, value]) => value !== '');

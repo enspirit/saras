@@ -1,32 +1,32 @@
-// Routes: the rules of the organisation, of which the senders. The operations are in domain/rules;
+// Routes: the rules of the organisation, of which the sorting lines. The operations are in domain/rules;
 // what each is given is checked against the type the specification gives it.
-import type { SenderGiven, SenderTakenBack } from '../../../shared/rule.ts';
+import type { SortingLineGiven, SortingLineTakenBack } from '../../../shared/rule.ts';
 import { applyRule } from '../../domain/rules/apply-rule.ts';
-import { forgetSender } from '../../domain/rules/forget-sender.ts';
-import { listSenders } from '../../domain/rules/list-senders.ts';
-import { sortSender } from '../../domain/rules/sort-sender.ts';
-import { takeBackSender } from '../../domain/rules/take-back-sender.ts';
+import { forgetSortingLine } from '../../domain/rules/forget-sorting-line.ts';
+import { listSortingLines } from '../../domain/rules/list-sorting-lines.ts';
+import { writeSortingLine } from '../../domain/rules/write-sorting-line.ts';
+import { takeBackSortingLine } from '../../domain/rules/take-back-sorting-line.ts';
 import { run } from '../../domain/operation.ts';
 import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
 
-const list: Handle = async ({ world }, req, res) => void res.json(await run(world, listSenders, actorOf(req)));
+const list: Handle = async ({ world }, req, res) => void res.json(await run(world, listSortingLines, actorOf(req)));
 
-const sort: Handle<SenderGiven> = async ({ world }, req, res, given) => void res.json(await run(world, sortSender, actorOf(req), given));
+const sort: Handle<SortingLineGiven> = async ({ world }, req, res, given) => void res.json(await run(world, writeSortingLine, actorOf(req), given));
 
 const forget: Handle<{ id: number }> = async ({ world }, req, res, { id }) => {
-  await run(world, forgetSender, actorOf(req), id);
+  await run(world, forgetSortingLine, actorOf(req), id);
   done(res);
 };
 
-const takeBack: Handle<SenderTakenBack & { id: number }> = async ({ world }, req, res, { id, ...taken }) => void res.json(await run(world, takeBackSender, actorOf(req), id, taken));
+const takeBack: Handle<SortingLineTakenBack & { id: number }> = async ({ world }, req, res, { id, ...taken }) => void res.json(await run(world, takeBackSortingLine, actorOf(req), id, taken));
 
 const apply: Handle<{ kind: string }> = async ({ world }, req, res, { kind }) => void res.json(await run(world, applyRule, actorOf(req), kind));
 
 export const RULES: Route[] = [
-  { operation: 'ListSenders', handle: list },
-  { operation: 'SortSender', handle: sort },
-  { operation: 'ForgetSender', handle: forget },
-  { operation: 'TakeBackSender', handle: takeBack },
+  { operation: 'ListSortingLines', handle: list },
+  { operation: 'WriteSortingLine', handle: sort },
+  { operation: 'ForgetSortingLine', handle: forget },
+  { operation: 'TakeBackSortingLine', handle: takeBack },
   { operation: 'ApplyRule', handle: apply },
 ];

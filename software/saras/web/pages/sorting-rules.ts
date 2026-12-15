@@ -1,19 +1,19 @@
-// The senders, the rule every organisation has (decision 0071): a table, a line per sender, with what the conversations it starts
+// The sorting lines, the rule every organisation has (decisions 0071, 0088): a table, a line per sender, with what the conversations it starts
 // are given, the mailbox the line holds for and who wrote it. A line is written from a conversation to sort (sender-of-thread.ts),
-// from any email somebody else wrote, or here, in the same dialog (sender-rule.ts); it is changed and taken away here.
+// from any email somebody else wrote, or here, in the same dialog (line-dialog.ts); it is changed and taken away here.
 
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { STATUS } from '../../shared/attribute.ts';
-import type { SenderLine } from '../../shared/rule.ts';
+import type { SortingLine } from '../../shared/rule.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
-import { forgetSender, readSenders } from '../api/rules.ts';
+import { forgetSortingLine, readSortingLines } from '../api/rules.ts';
 import { t } from '../i18n.ts';
 import { run } from '../operation.ts';
 import { session } from '../session.ts';
 import { chipFor } from './attribute-values.ts';
 import { ActionButton, confirmAction, guard, messageOf, toast } from './actions.ts';
 import type { Done } from './reading.ts';
-import { lineDialog } from './sender-rule.ts';
+import { lineDialog } from './line-dialog.ts';
 import { nameOfStep, steps } from './marks.ts';
 import { shell } from './shell.ts';
 import { Button } from '../ui/atoms/button.ts';
@@ -26,26 +26,26 @@ import { Table } from '../ui/molecules/table.ts';
 import { Page } from '../ui/organisms/page.ts';
 
 /** What a line gives, each value as its chip: the step first, or that what it speaks of stays to sort; a value of an attribute that is gone is not shown. */
-const given = ({ gives }: SenderLine): Child => ValueChips([
+const given = ({ gives }: SortingLine): Child => ValueChips([
   gives.status ? ValueChip(nameOfStep(gives.status), { color: steps().find((step) => step.key === gives.status)?.color }) : Muted(t('rules.staysToSort')),
   session.attributes.filter((attribute) => attribute.key !== STATUS && gives[attribute.key] !== undefined).map((attribute) => chipFor(attribute, gives[attribute.key])),
 ]);
 
 /** The mailbox a line holds for, by its address; every mailbox, when it names none. */
-const heldFor = (line: SenderLine, mailboxes: Mailbox[]): Child => (line.mailbox === null ? Muted(t('rules.everyMailbox')) : mailboxes.find((mailbox) => mailbox.id === line.mailbox)?.email ?? '');
+const heldFor = (line: SortingLine, mailboxes: Mailbox[]): Child => (line.mailbox === null ? Muted(t('rules.everyMailbox')) : mailboxes.find((mailbox) => mailbox.id === line.mailbox)?.email ?? '');
 
-/** ForgetSender, once confirmed. */
-const forgetButton = (line: SenderLine): Child => line.canManage && ActionButton(t('rules.forget'), '…', async () => {
+/** ForgetSortingLine, once confirmed. */
+const forgetButton = (line: SortingLine): Child => line.canManage && ActionButton(t('rules.forget'), '…', async () => {
   if (!(await confirmAction(t('rules.confirmForget', { sender: line.pattern }), t('rules.forget')))) return;
-  await run(forgetSender, line.id);
-  void sendersPage();
+  await run(forgetSortingLine, line.id);
+  void sortingRulesPage();
 }, { variant: 'danger', size: 'small', icon: 'trash', iconOnly: true });
 
 /** What follows a line saved: it says what it did, with Undo where there is one, and the page is drawn again, as after Undo. */
 const done: Done = (message, undo) => {
-  const takeBack = (): void => void undo?.().then(() => sendersPage(), (e) => toast(messageOf(e), true));
+  const takeBack = (): void => void undo?.().then(() => sortingRulesPage(), (e) => toast(messageOf(e), true));
   toast(message, false, undo && { label: t('common.undo'), onClick: takeBack });
-  void sendersPage();
+  void sortingRulesPage();
 };
 
 /** A new line, in the dialog: it gives nothing yet, and what its sender starts stays to sort until the member says otherwise. */
@@ -53,12 +53,12 @@ const NEW_LINE = { pattern: '', gives: {} };
 const newButton = (): Child => Button(t('rules.new'), { variant: 'primary', onClick: guard(() => lineDialog(NEW_LINE, null, t('rules.newTitle'), done)) });
 
 /** Change the line, in the dialog, where the member manages it. */
-const editButton = (line: SenderLine): Child => line.canManage && Button(t('common.edit'), { size: 'small', onClick: guard(() => lineDialog(line, line, t('rules.editTitle', { sender: line.pattern }), done)) });
+const editButton = (line: SortingLine): Child => line.canManage && Button(t('common.edit'), { size: 'small', onClick: guard(() => lineDialog(line, line, t('rules.editTitle', { sender: line.pattern }), done)) });
 
-const lineRow = (mailboxes: Mailbox[]) => (line: SenderLine): Child[] => [Code(line.pattern), given(line), heldFor(line, mailboxes), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)]];
+const lineRow = (mailboxes: Mailbox[]) => (line: SortingLine): Child[] => [Code(line.pattern), given(line), heldFor(line, mailboxes), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)]];
 
-export const sendersPage = guard(async () => {
-  const [lines, mailboxes] = await Promise.all([readSenders(), readMailboxes()]);
+export const sortingRulesPage = guard(async () => {
+  const [lines, mailboxes] = await Promise.all([readSortingLines(), readMailboxes()]);
   shell(Page(
     PageHeader({ title: t('rules.title'), intro: t('rules.intro') }, newButton()),
     lines.length

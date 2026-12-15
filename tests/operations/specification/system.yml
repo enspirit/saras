@@ -23,9 +23,9 @@ description: |
     answers or in one of its own, to sort; the replies sent from the mailbox join their thread;
     and, where the organisation chose it, a [proposal is written](#op-PrepareProposals) for each
     thread a member put in our camp.
-  - **Senders**: a member [says what the threads a sender starts are given](#op-SortSender), which
-    moves at once those to sort and gives those of the next fetches, [takes back](#op-TakeBackSender)
-    what they just said, [forgets a line](#op-ForgetSender), and [has a rule applied now](#op-ApplyRule).
+  - **Sorting rules**: a member [says what the threads a sender starts are given](#op-WriteSortingLine), which
+    moves at once those to sort and gives those of the next fetches, [takes back](#op-TakeBackSortingLine)
+    what they just said, [forgets a line](#op-ForgetSortingLine), and [has a rule applied now](#op-ApplyRule).
   - **Sorting**: a member [moves a thread](#op-MoveEmail), or [several at once](#op-BulkMoveEmail),
     and [says what a thread is](#op-SetEmailAttribute) for an attribute of the organisation.
   - **Answering**: a member [writes with a prompt](#op-WriteWithPrompt),
@@ -97,7 +97,7 @@ description: |
     in. Once it left it is an email like any other, and only who wrote it is kept besides.
   - **Files to send**: what a member attached to a reply or to a new email, whole, until that
     left or was discarded. Nothing is kept of the content of a file after that, nor ever of one received.
-  - **The senders**, the one rule of the organisation: a line per pattern of an address and mailbox,
+  - **The sorting lines**, the one rule of the organisation: a line per pattern of who begins a thread and mailbox,
     with the step the threads it starts are given.
   - **Prompts**, ways of replying; **attributes**, what the organisation wants to know of each
     email, and the value a member gave each email for each; **boards**,
@@ -158,8 +158,9 @@ modules:
   - name: rules
     description: >-
       The rules of the organisation: what gives a thread its values when it
-      starts, without a member. The senders are the one there is: a table of
-      lines, each a pattern of an address and what its threads are given.
+      starts, without a member. The sorting lines are the one there is: a table of
+      lines, each a condition, who began a thread (a pattern of an address), and
+      what the threads it speaks of are given.
 
   - name: replying
     description: >-

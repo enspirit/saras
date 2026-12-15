@@ -33,7 +33,7 @@ import { FIRST_STEP, isStep, stepOf } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
 import { session } from '../session.ts';
 import { setAside, sortedByRule } from './sender-of-thread.ts';
-import { aboutSender } from './sender-rule.ts';
+import { aboutSender } from './line-dialog.ts';
 import { Notice } from '../ui/atoms/notice.ts';
 import type { Child } from '../ui/dom.ts';
 import { Block } from '../ui/molecules/field.ts';
