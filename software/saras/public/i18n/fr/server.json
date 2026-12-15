@@ -148,7 +148,7 @@
     "noSuchRule": "Cette règle n’existe pas.",
     "invalidPattern": "Un expéditeur est une adresse, un domaine (@exemple.com) ou un motif avec * avant le @ d’un domaine.",
     "invalidSubject": "Des mots d’un objet sont quelque chose, de 200 caractères au plus, outre Re: ou Fwd:.",
-    "speaksOfNothing": "Dites de quoi parle une ligne : qui a écrit, des mots de l’objet, ou les deux.",
+    "speaksOfNothing": "Dites de quoi parle une ligne : qui a écrit, des mots de l’objet, des newsletters, ou plusieurs à la fois.",
     "invalidGives": "Une ligne donne une étape du flux, mais pas celle à trier, et des valeurs des attributs de l’organisation.",
     "givesNothing": "Dites ce que donne une ligne : où vont ses conversations, ou une valeur d’un attribut.",
     "everyMailboxByAdministrators": "Seuls les administrateurs écrivent une ligne pour toutes les boîtes."

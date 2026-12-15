@@ -4,6 +4,7 @@
 import type { ValueOfEmail } from '../../../shared/attribute.ts';
 import type { EmailWithItsReply } from '../../../shared/email.ts';
 import type { RuleKind } from '../../../shared/rule.ts';
+import { isNewsletter } from '../../../shared/rule.ts';
 import type { Config } from '../../tooling/config.ts';
 import { holdsHostedImages } from '../../tooling/received-html.ts';
 import { isPastRetention, rowToEmail } from './computations/emails.ts';
@@ -18,13 +19,14 @@ import { filesToSend } from './state/files-to-send.ts';
 import { latestReply, proposalToResume, whatWaits } from './state/proposals.ts';
 import type { Actor } from '../world.ts';
 
-/** Where an email arrived, and how it can be looked at beyond its text: as it was written, and with its files. */
+/** Where an email arrived, how it can be looked at beyond its text (as it was written, with its files), and whether it is a newsletter. */
 const shownAs = (row: OwnedEmailRow, { retentionDays }: Pick<Config, 'retentionDays'>) => ({
   mailbox: row.account_email,
   shared: row.account_shared,
   hasHtml: row.body_html !== '',
   hostedImagesHeld: holdsHostedImages(row.body_html),
   attachmentsOpen: handsFilesOver(row.account_kind) && !isPastRetention(row.date, retentionDays),
+  newsletter: isNewsletter(JSON.parse(row.headers_json || '{}')),
 });
 
 export const readEmail = operation({

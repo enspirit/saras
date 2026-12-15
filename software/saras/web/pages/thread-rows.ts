@@ -42,8 +42,8 @@ const goingOn = (shown: Shown, toAll = false): string => shown.at({ answered: AT
 const replyTo = (e: EmailSummary, shown: Shown): ThreadMessageAction | undefined =>
   isUs(e) || e.replyMode === 'leaving' || !shown.replies(e.status) ? undefined : { icon: 'reply', label: t('reading.reply'), pressed: e.id === shown.answered?.id, onClick: () => showAt(answering(shown, e.id)) };
 
-/** What the sheet offers of the sender of an email, once it is unfolded; nothing, of most. */
-export type AboutSender = (e: EmailSummary) => Child;
+/** What the sheet offers of the sender of an email, once it is unfolded, as it was read whole; nothing, of most. */
+export type AboutSender = (e: EmailSummary | EmailWithItsReply) => Child;
 
 /** The row of an email: a click on a folded one opens it alone, a click on the open one folds it. */
 function rowOf(e: EmailSummary, shown: Shown, about: AboutSender): ThreadMessageRow {
@@ -53,7 +53,7 @@ function rowOf(e: EmailSummary, shown: Shown, about: AboutSender): ThreadMessage
     sent: isUs(e), way: t(isUs(e) ? 'reading.sent' : 'reading.received'),
     onClick: () => (location.hash = shown.at({ open: toggled })),
     action: replyTo(e, shown),
-    more: shown.open.has(e.id) && about(e),
+    more: shown.open.has(e.id) && about(shown.full.get(e.id) ?? e),
   };
 }
 

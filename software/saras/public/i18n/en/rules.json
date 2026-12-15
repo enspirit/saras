@@ -1,6 +1,6 @@
 {
   "title": "Sorting rules",
-  "intro": "Where conversations go, and the values they get, without you. A line speaks of who wrote, of words of the subject, or of both, and applies to what is still to sort and to what arrives next. Add one here, or from an email, by the … beside Reply.",
+  "intro": "Where conversations go, and the values they get, without you. A line speaks of who wrote, of words of the subject, of newsletters, or of several, and applies to what is still to sort and to what arrives next. Add one here, or from an email, by the … beside Reply.",
   "sender": "Who",
   "given": "Goes to",
   "mailbox": "In",
@@ -41,5 +41,8 @@
   "writeRule": "Write a rule…",
   "valuedByLines": "A sorting rule gave this conversation values.",
   "createRule": "Add the rule",
-  "andAlso": "And also"
+  "andAlso": "And also",
+  "newsletters": "Newsletters",
+  "newslettersOnly": "Newsletters only",
+  "everyNewsletter": "Every newsletter"
 }

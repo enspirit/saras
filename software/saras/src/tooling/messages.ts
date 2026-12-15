@@ -82,7 +82,7 @@ export const MESSAGES = {
   'rules.noSuchRule': 'No such rule.',
   'rules.invalidPattern': 'A sender is an address, a domain (@example.com) or a pattern with * before the @ of one domain.',
   'rules.invalidSubject': 'Words of a subject are something, of 200 characters at most, besides Re: or Fwd:.',
-  'rules.speaksOfNothing': 'Say what a line speaks of: who wrote, words of the subject, or both.',
+  'rules.speaksOfNothing': 'Say what a line speaks of: who wrote, words of the subject, newsletters, or several.',
   'rules.invalidGives': 'A line gives a step of the workflow, but not the one to sort, and values of the attributes of the organisation.',
   'rules.givesNothing': 'Say what a line gives: where its conversations go, or a value of an attribute.',
   'rules.everyMailboxByAdministrators': 'Only administrators write a line for every mailbox.',

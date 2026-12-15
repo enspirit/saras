@@ -47,7 +47,7 @@ examples:
     and:
       - two threads move, named by their first email: output.changed == 2 && sort(output.emails) == [1008, 1010]
       - what hannah started is archived, as her line in the shared mailbox says, which speaks before the line of her domain: >-
-          email(1010).status == 'ignored' && lineOf('@becker-partner.example', null, null).gives.status == 'none'
+          email(1010).status == 'ignored' && lineOf('@becker-partner.example', null, false, null).gives.status == 'none'
       - what priya started is solved, as the line of her domain says for every mailbox: email(1008).status == 'none'
       - the three other threads to sort are to sort, and every other thread is where it stood: >-
           threadBoxes.sort == 3 && threadBoxes.none == old.threadBoxes.none + 1 && threadBoxes.ignored == old.threadBoxes.ignored + 1

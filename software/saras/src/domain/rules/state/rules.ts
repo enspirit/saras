@@ -3,6 +3,7 @@
 // so that applying it does not read every thread to sort. The rules are asked in their order; what they give is written in one place.
 import type { RuleApplied, RuleKind } from '../../../../shared/rule.ts';
 import { domainOf } from '../../../../shared/rule.ts';
+import type { ListHeaders } from '../../../../shared/rule.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import type { Placed, Starting } from '../../emails/computations/threads.ts';
 import { giveByRule, takeBackFromRule, threadsBegunBy, threadsStandingIn } from '../../emails/state/standing.ts';
@@ -75,7 +76,7 @@ const TAKING_BACK: Record<RuleKind, ReturnType<typeof takingBack>> = { sorting: 
 export const takeBack = (db: Sql, actor: Actor, kind: RuleKind, emails: number[], restore: () => Promise<void>): Promise<RuleApplied> => TAKING_BACK[kind](db, actor, emails, restore);
 
 /** What the rules give the threads a batch of a mailbox starts, in their order. One statement per rule, for who began the threads of the batch. */
-export async function startingOf(db: Sql, mailbox: number, emails: { fromAddr: string; subject: string; inReplyTo: string }[], placed: Placed[]): Promise<Starting[]> {
+export async function startingOf(db: Sql, mailbox: number, emails: { fromAddr: string; subject: string; inReplyTo: string; headers?: ListHeaders }[], placed: Placed[]): Promise<Starting[]> {
   const rules = await Promise.all(AT_START.map((asked) => asked(db, mailbox, emails.map((email) => email.fromAddr))));
   return startingBy(emails, placed, mailbox, rules);
 }

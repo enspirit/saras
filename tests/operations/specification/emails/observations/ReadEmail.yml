@@ -43,6 +43,7 @@ ReqPost:
       || any(old.db.replies, r ~> r.email_id == input.id && r.mode == output.reply.mode
            && r.was_edited == output.reply.wasEdited)
   - ( ) whether it can be shown as it was written, and whether its files can be opened, are told
+  - ( ) it is a newsletter when its headers say how to unsubscribe or name its list (decision 0090)
 
 examples:
   - when: a member reads an email whose thread an administrator solved, with its question
@@ -58,10 +59,18 @@ examples:
       - no prompt names that topic, so none is suggested: output.suggestedPromptId == null
       - a reply would go to who sent it: "output.recipients == {to: ['accounts@northwind.example'], cc: []}"
       - it has no proposal and no reply: output.proposal == null && output.reply == null
+      - it is no newsletter: "!output.newsletter"
       - it was kept as text only, with no file: "!output.hasHtml && !output.hostedImagesHeld && output.attachments == []"
       - where the mailbox keeps it is told too: >-
           output.accountId == 1001 && output.folder == 'INBOX' && output.providerId == '1:1'
           && startsWith(output.messageId, '<') && output.threadId == null && output.refs == '' && output.replyTo == ''
+
+  - when: a member reads a newsletter
+    given: test/base, as member
+    input: { id: 1009 }
+    then: 200
+    and:
+      - it says it is one: output.newsletter
 
   - when: an administrator reads an email a member archived
     given: test/base, as admin

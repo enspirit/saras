@@ -4,7 +4,7 @@
 // Always applies it (decision 0077), and what it changed is told, with the way to take it back.
 
 import { isUs } from '../../shared/email.ts';
-import type { EmailSummary } from '../../shared/email.ts';
+import type { EmailWithItsReply } from '../../shared/email.ts';
 import { domainPattern, subjectCompared, subjectWithoutPrefixes } from '../../shared/rule.ts';
 import type { SortingLine, SortingLineWritten } from '../../shared/rule.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
@@ -20,32 +20,37 @@ import type { Child } from '../ui/dom.ts';
 import { formDialog } from '../ui/molecules/dialog.ts';
 import { GroupedMenu } from '../ui/molecules/menu.ts';
 
-/** What a line is written for: who began the thread, words of its subject, or both. */
+/** The email a line is written from: who wrote it, its subject, where it arrived, and whether it is a newsletter, once it was read whole. */
+type From = Pick<EmailWithItsReply, 'fromAddr' | 'side' | 'subject' | 'mailbox'> & { newsletter?: boolean };
+
+/** What a line is written for: who began the thread, words of its subject, whether it is a newsletter, or several. */
 export interface Speaking {
   pattern: string | null;
   subject: string | null;
+  newsletter?: boolean;
 }
 
 /** Whether a line's words are those of an email, as the server keeps them: in lower case, whatever their accents. */
 const sameWords = (kept: string | null, words: string | null): boolean => (kept === null || words === null ? kept === words : subjectCompared(kept) === subjectCompared(words));
 
 /** What the dialog starts from: the line kept for these conditions in the mailbox of the email, which the member manages; else the conditions alone, which give nothing yet. */
-async function startOf(email: EmailSummary, { pattern, subject }: Speaking): Promise<{ start: LineStart; line: SortingLine | null }> {
+async function startOf(email: From, { pattern, subject, newsletter = false }: Speaking): Promise<{ start: LineStart; line: SortingLine | null }> {
   const [mailboxes, lines] = await Promise.all([readMailboxes(), readSortingLines()]);
   const mailbox = mailboxes.find((kept) => kept.email === email.mailbox)?.id;
-  const line = lines.find((kept) => kept.pattern === pattern && sameWords(kept.subject, subject) && kept.mailbox === mailbox && kept.canManage) ?? null;
-  return { start: line ?? { pattern, subject, mailbox, gives: {} }, line };
+  const same = (kept: SortingLine): boolean => kept.pattern === pattern && sameWords(kept.subject, subject) && kept.newsletter === newsletter && kept.mailbox === mailbox;
+  const line = lines.find((kept) => same(kept) && kept.canManage) ?? null;
+  return { start: line ?? { pattern, subject, newsletter, mailbox, gives: {} }, line };
 }
 
 /** What saving did, said: that it is saved, and how many conversations the rule changed. */
 const saidOf = ({ changed }: SortingLineWritten): string => [t('rules.saved'), changed > 0 && t(changed === 1 ? 'rules.appliedToOne' : 'rules.applied', { count: changed })].filter(Boolean).join(' ');
 
-/** Undo, where it puts back what was: not for a line whose pattern or mailbox changed, which replaced another that Undo would not bring back. */
+/** Undo, where it puts back what was: not for a line whose conditions or mailbox changed, which replaced another that Undo would not bring back. */
 const undoOf = (sorted: SortingLineWritten, line: SortingLine | null): (() => Promise<unknown>) | undefined =>
   line && line.id !== sorted.line.id ? undefined : () => run(takeBackSortingLine, sorted.line.id, { gives: sorted.line.gives, was: sorted.was, emails: sorted.emails });
 
 /**
- * The dialog of a line, a new one or `line`, which the member manages: WriteSortingLine once confirmed, replacing `line` when its pattern
+ * The dialog of a line, a new one or `line`, which the member manages: WriteSortingLine once confirmed, replacing `line` when its conditions
  * or mailbox changed; then `done` says what it did, with TakeBackSortingLine to take it back.
  */
 export async function lineDialog(start: LineStart, line: SortingLine | null, title: string, done: Done): Promise<void> {
@@ -57,28 +62,31 @@ export async function lineDialog(start: LineStart, line: SortingLine | null, tit
 }
 
 /** The dialog of the line of these conditions, from an email: the line kept for them, or a new one. */
-export async function ruleDialog(email: EmailSummary, speaking: Speaking, done: Done): Promise<void> {
+export async function ruleDialog(email: From, speaking: Speaking, done: Done): Promise<void> {
   const { start, line } = await startOf(email, speaking);
   await lineDialog(start, line, t(line ? 'rules.editTitle' : 'rules.ruleTitle', { line: lineName(speaking) }), done);
 }
 
 /** The words a line of the subject of an email starts from, without its Re: or Fwd:, and how a menu names them: their first words. */
-const wordsOf = (email: EmailSummary): { words: string; label: string } => {
+const wordsOf = (email: From): { words: string; label: string } => {
   const words = subjectWithoutPrefixes(email.subject);
   return { words, label: t('rules.quoted', { subject: words.length > 48 ? `${words.slice(0, 47)}…` : words }) };
 };
 
 /**
  * What an email somebody else wrote offers of itself, beside Reply once it is unfolded: a rule for this address, for everyone at its
- * domain, or for its subject. Nothing for an email of ours, which no rule reads, nor for a sender with no address.
+ * domain, for its subject, or for every newsletter when it is one. Nothing for an email of ours, which no rule reads, nor for a sender
+ * with no address. A rule reads the first email of a thread: one written from a later email speaks of the threads such an email
+ * begins, which may not be the one it is read in.
  */
-export function aboutSender(email: EmailSummary, done: Done): Child {
+export function aboutSender(email: From, done: Done): Child {
   const address = email.fromAddr.trim().toLowerCase();
   const domain = domainPattern(address);
   if (isUs(email) || !domain) return null;
   const choice = (label: string, speaking: Speaking) => ({ label, icon: 'play' as const, onPick: guard(() => ruleDialog(email, speaking, done)) });
   const { words, label } = wordsOf(email);
   const ofSubject = words ? [choice(label, { pattern: null, subject: words })] : [];
-  const choices = [choice(address, { pattern: address, subject: null }), choice(domain, { pattern: domain, subject: null }), ...ofSubject];
+  const ofNewsletters = email.newsletter ? [choice(t('rules.everyNewsletter'), { pattern: null, subject: null, newsletter: true })] : [];
+  const choices = [choice(address, { pattern: address, subject: null }), choice(domain, { pattern: domain, subject: null }), ...ofSubject, ...ofNewsletters];
   return GroupedMenu(t('rules.ofSender'), [{ title: t('rules.ruleFor'), choices }], { variant: 'tool', size: 'medium', icon: 'ellipsis', align: 'end' });
 }

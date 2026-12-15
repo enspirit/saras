@@ -17,15 +17,15 @@ Gives = { status :? String(s | 'rules.invalidGives': s == 'todo' || s == 'sent' 
 SubjectWords = String(s | 'rules.invalidSubject': !isBlank(s) && length(s) <= 200)
 
 # What a member gives to say what the threads a line speaks of are given: who began them, words of
-# their subject, or both, and one at least, which is the server's to say; with a mailbox, in that
+# their subject, newsletters (decision 0090), several of these, and one at least, which is the server's to say; with a mailbox, in that
 # one; without, in every one.
-SortingLineGiven = { pattern :? SenderPattern, subject :? SubjectWords, mailbox :? Id, gives: Gives, replacing :? Id }
+SortingLineGiven = { pattern :? SenderPattern, subject :? SubjectWords, newsletter :? Bool, mailbox :? Id, gives: Gives, replacing :? Id }
 
 # A sorting line as a member sees it: who began the threads it speaks of and words of their
 # subject, none when it names them not; its mailbox, or none when it holds for every one,
 # the name of the member who wrote it or replaced it last, none once they are gone, and whether
 # they manage it.
-SortingLine = { id: Id, pattern: String|Null, subject: String|Null, mailbox: Id|Null, gives: Gives, by: String|Null, canManage: Bool }
+SortingLine = { id: Id, pattern: String|Null, subject: String|Null, newsletter: Bool, mailbox: Id|Null, gives: Gives, by: String|Null, canManage: Bool }
 
 # The sorting lines a member sees.
 SortingLines = [SortingLine]
