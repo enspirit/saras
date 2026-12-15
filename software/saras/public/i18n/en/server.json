@@ -144,12 +144,14 @@
     "notYours": "A shared board is managed by administrators."
   },
   "rules": {
-    "notFound": "No such sender in the rules.",
+    "notFound": "No such line in the sorting rules.",
+    "noSuchRule": "No such rule.",
     "invalidPattern": "A sender is an address, a domain (@example.com) or a pattern with * before the @ of one domain.",
-    "invalidGives": "A sender is given a step of the workflow, but not the one to sort, and values of the attributes of the organisation.",
-    "givesNothing": "Say what a sender is given: where its conversations go, or a value of an attribute.",
-    "everyMailboxByAdministrators": "Only administrators say what a sender is given in every mailbox.",
-    "noSuchRule": "No such rule."
+    "invalidSubject": "Words of a subject are something, of 200 characters at most, besides Re: or Fwd:.",
+    "speaksOfNothing": "Say what a line speaks of: who wrote, words of the subject, or both.",
+    "invalidGives": "A line gives a step of the workflow, but not the one to sort, and values of the attributes of the organisation.",
+    "givesNothing": "Say what a line gives: where its conversations go, or a value of an attribute.",
+    "everyMailboxByAdministrators": "Only administrators write a line for every mailbox."
   },
   "attributes": {
     "notFound": "Attribute not found.",

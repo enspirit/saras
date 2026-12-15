@@ -3,15 +3,15 @@ agent: Member
 entry: GET /api/sorting-lines
 description: >-
   Tells a member the sorting lines, the rule every organisation has:
-  each a pattern, what the threads it starts are given, the mailbox it
-  holds for and who wrote it. Those for every mailbox of the organisation, and those of the
+  each who began the threads it speaks of, words of their subject, or both,
+  what they are given, the mailbox it holds for and who wrote it. Those for every mailbox of the organisation, and those of the
   mailboxes the member may use.
 output: SortingLines
 
 ReqPre:
   - (x) the requester is signed in
 ReqPost:
-  - (x) they are in the order of their patterns, a line for every mailbox before the one of a mailbox: >-
+  - (x) they are in the order of their patterns, those of anyone last, then of their words, a line for every mailbox before the one of a mailbox: >-
       patterns(output) == sort(patterns(output))
   - (x) an administrator manages each, a member those of a mailbox: >-
       all(output, l ~> l.canManage == (administrator || l.mailbox != null))
@@ -28,9 +28,9 @@ examples:
     and:
       - they are the domain for every mailbox, and the two addresses of the shared mailbox: >-
           output == [
-            {id: 1002, pattern: '@northwind.example', mailbox: null, gives: {status: 'none'}, by: 'Ada Admin', canManage: false},
-            {id: 1003, pattern: 'claire@northwind.example', mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true},
-            {id: 1001, pattern: 'newsletter@news.example', mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
+            {id: 1002, pattern: '@northwind.example', subject: null, mailbox: null, gives: {status: 'none'}, by: 'Ada Admin', canManage: false},
+            {id: 1003, pattern: 'claire@northwind.example', subject: null, mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true},
+            {id: 1001, pattern: 'newsletter@news.example', subject: null, mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
           ]
 
   - when: an administrator of Atelier Nord asks
@@ -45,7 +45,7 @@ examples:
     then: 200
     and:
       - it is its one line: >-
-          output == [{id: 1004, pattern: '@northwind.example', mailbox: null, gives: {status: 'ignored'}, by: 'Otto Outsider', canManage: true}]
+          output == [{id: 1004, pattern: '@northwind.example', subject: null, mailbox: null, gives: {status: 'ignored'}, by: 'Otto Outsider', canManage: true}]
 
   - when: an organisation that said nothing of any sender asks
     given: test/base, as member

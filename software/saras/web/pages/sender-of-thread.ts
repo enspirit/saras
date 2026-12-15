@@ -74,7 +74,7 @@ function always(started: EmailSummary, email: EmailWithItsReply, patterns: strin
     }),
   });
   const groups = SINKS.map(({ key }) => ({ title: t('rules.always', { move: putting(key).toLocaleLowerCase() }), choices: patterns.map((pattern) => choice(key, pattern)) }));
-  const write = { label: t('rules.writeRule'), icon: 'pencil' as const, onPick: guard(() => ruleDialog(started, patterns[0]!, done)) };
+  const write = { label: t('rules.writeRule'), icon: 'pencil' as const, onPick: guard(() => ruleDialog(started, { pattern: patterns[0]!, subject: null }, done)) };
   const list = { title: t('rules.title'), choices: [write, { label: t('rules.seeRules'), icon: 'list' as const, weight: 'quiet' as const, onPick: () => void (location.hash = '#/rules') }] };
   return GroupedMenu(groups.length === 1 ? groups[0]!.title : t('rules.alwaysOne'), [...groups, list], { size: 'medium', align: 'end' });
 }

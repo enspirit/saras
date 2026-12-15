@@ -7,7 +7,7 @@ import { firstFirst, us } from '../computations/sides.ts';
 import { mayUse } from '../../mailboxes/state/mailboxes.ts';
 
 /**
- * A thread as a rule reads it: its mailbox, who wrote its first email, whether that email is us and whether it answers an email the
+ * A thread as a rule reads it: its mailbox, who wrote its first email and its subject, whether that email is us and whether it answers an email the
  * thread does not hold (sides.ts says which is first, and us), whether a reply was written in it: kept, leaving, or left; and what it holds.
  */
 export interface Standing extends Held {
@@ -16,6 +16,7 @@ export interface Standing extends Held {
   emailId: number;
   mailbox: number;
   fromAddr: string;
+  subject: string;
   us: boolean;
   answers: boolean;
   written: boolean;
@@ -27,9 +28,9 @@ const WRITTEN = 'EXISTS (SELECT 1 FROM replies r JOIN emails e ON e.id = r.email
 /** The domain of an address, as `domainOf` (shared/rule.ts) says it: what follows its last `@`, in lower case. */
 const domainOf = (address: string): string => `lower(btrim(substring(${address} from '@([^@]*)$')))`;
 
-const STANDING = `t.id, f.id AS "emailId", t.account_id AS mailbox, f.from_addr AS "fromAddr", f.us, f.in_reply_to <> '' AS answers, ${WRITTEN} AS written,
+const STANDING = `t.id, f.id AS "emailId", t.account_id AS mailbox, f.from_addr AS "fromAddr", f.subject, f.us, f.in_reply_to <> '' AS answers, ${WRITTEN} AS written,
   t.status, t.status_rule AS "statusRule", t.attributes_json AS values`;
-const FIRST = `JOIN LATERAL (SELECT y.id, y.from_addr, y.in_reply_to, ${us('y')} AS us FROM emails y WHERE y.thread_ref = t.id ORDER BY ${firstFirst('y')} LIMIT 1) f ON true`;
+const FIRST = `JOIN LATERAL (SELECT y.id, y.from_addr, y.subject, y.in_reply_to, ${us('y')} AS us FROM emails y WHERE y.thread_ref = t.id ORDER BY ${firstFirst('y')} LIMIT 1) f ON true`;
 const standingOf = (row: Omit<Standing, 'values'> & { values: string }): Standing => ({ ...row, values: JSON.parse(row.values) });
 
 /**

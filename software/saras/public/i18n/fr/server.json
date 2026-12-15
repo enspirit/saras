@@ -144,12 +144,14 @@
     "notYours": "Un tableau partagé est géré par les administrateurs."
   },
   "rules": {
-    "notFound": "Cet expéditeur n’est pas dans les règles.",
+    "notFound": "Cette ligne n’est pas dans les règles de tri.",
+    "noSuchRule": "Cette règle n’existe pas.",
     "invalidPattern": "Un expéditeur est une adresse, un domaine (@exemple.com) ou un motif avec * avant le @ d’un domaine.",
-    "invalidGives": "Un expéditeur reçoit une étape du flux, mais pas celle à trier, et des valeurs des attributs de l’organisation.",
-    "givesNothing": "Dites ce que reçoit un expéditeur : où vont ses conversations, ou une valeur d’un attribut.",
-    "everyMailboxByAdministrators": "Seuls les administrateurs disent ce que reçoit un expéditeur dans toutes les boîtes.",
-    "noSuchRule": "Cette règle n’existe pas."
+    "invalidSubject": "Des mots d’un objet sont quelque chose, de 200 caractères au plus, outre Re: ou Fwd:.",
+    "speaksOfNothing": "Dites de quoi parle une ligne : qui a écrit, des mots de l’objet, ou les deux.",
+    "invalidGives": "Une ligne donne une étape du flux, mais pas celle à trier, et des valeurs des attributs de l’organisation.",
+    "givesNothing": "Dites ce que donne une ligne : où vont ses conversations, ou une valeur d’un attribut.",
+    "everyMailboxByAdministrators": "Seuls les administrateurs écrivent une ligne pour toutes les boîtes."
   },
   "attributes": {
     "notFound": "Attribut introuvable.",

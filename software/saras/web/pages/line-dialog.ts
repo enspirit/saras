@@ -5,7 +5,7 @@
 
 import { isUs } from '../../shared/email.ts';
 import type { EmailSummary } from '../../shared/email.ts';
-import { domainPattern } from '../../shared/rule.ts';
+import { domainPattern, subjectCompared, subjectWithoutPrefixes } from '../../shared/rule.ts';
 import type { SortingLine, SortingLineWritten } from '../../shared/rule.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { readSortingLines, writeSortingLine, takeBackSortingLine } from '../api/rules.ts';
@@ -15,16 +15,26 @@ import { guard, messageOf } from './actions.ts';
 import type { Done } from './reading.ts';
 import { lineFields, lineFieldsShown, written } from './line-fields.ts';
 import type { LineStart } from './line-fields.ts';
+import { lineName } from './line-fields.ts';
 import type { Child } from '../ui/dom.ts';
 import { formDialog } from '../ui/molecules/dialog.ts';
 import { GroupedMenu } from '../ui/molecules/menu.ts';
 
-/** What the dialog starts from: the line kept for this pattern in the mailbox of the email, which the member manages; else the pattern alone, which gives nothing yet. */
-async function startOf(email: EmailSummary, pattern: string): Promise<{ start: LineStart; line: SortingLine | null }> {
+/** What a line is written for: who began the thread, words of its subject, or both. */
+export interface Speaking {
+  pattern: string | null;
+  subject: string | null;
+}
+
+/** Whether a line's words are those of an email, as the server keeps them: in lower case, whatever their accents. */
+const sameWords = (kept: string | null, words: string | null): boolean => (kept === null || words === null ? kept === words : subjectCompared(kept) === subjectCompared(words));
+
+/** What the dialog starts from: the line kept for these conditions in the mailbox of the email, which the member manages; else the conditions alone, which give nothing yet. */
+async function startOf(email: EmailSummary, { pattern, subject }: Speaking): Promise<{ start: LineStart; line: SortingLine | null }> {
   const [mailboxes, lines] = await Promise.all([readMailboxes(), readSortingLines()]);
   const mailbox = mailboxes.find((kept) => kept.email === email.mailbox)?.id;
-  const line = lines.find((kept) => kept.pattern === pattern && kept.mailbox === mailbox && kept.canManage) ?? null;
-  return { start: line ?? { pattern, mailbox, gives: {} }, line };
+  const line = lines.find((kept) => kept.pattern === pattern && sameWords(kept.subject, subject) && kept.mailbox === mailbox && kept.canManage) ?? null;
+  return { start: line ?? { pattern, subject, mailbox, gives: {} }, line };
 }
 
 /** What saving did, said: that it is saved, and how many conversations the rule changed. */
@@ -46,20 +56,29 @@ export async function lineDialog(start: LineStart, line: SortingLine | null, tit
   if (saved && answer.sorted) done(saidOf(answer.sorted), undoOf(answer.sorted, line));
 }
 
-/** The dialog of the line of a pattern, from an email: the line kept for it, or a new one. */
-export async function ruleDialog(email: EmailSummary, pattern: string, done: Done): Promise<void> {
-  const { start, line } = await startOf(email, pattern);
-  await lineDialog(start, line, line ? t('rules.editTitle', { sender: pattern }) : t('rules.ruleTitle', { sender: pattern }), done);
+/** The dialog of the line of these conditions, from an email: the line kept for them, or a new one. */
+export async function ruleDialog(email: EmailSummary, speaking: Speaking, done: Done): Promise<void> {
+  const { start, line } = await startOf(email, speaking);
+  await lineDialog(start, line, t(line ? 'rules.editTitle' : 'rules.ruleTitle', { line: lineName(speaking) }), done);
 }
 
+/** The words a line of the subject of an email starts from, without its Re: or Fwd:, and how a menu names them: their first words. */
+const wordsOf = (email: EmailSummary): { words: string; label: string } => {
+  const words = subjectWithoutPrefixes(email.subject);
+  return { words, label: t('rules.quoted', { subject: words.length > 48 ? `${words.slice(0, 47)}…` : words }) };
+};
+
 /**
- * What an email somebody else wrote offers of its sender, beside Reply once it is unfolded: a rule for this address, or for everyone
- * at its domain. Nothing for an email of ours, which no rule reads, nor for a sender with no address.
+ * What an email somebody else wrote offers of itself, beside Reply once it is unfolded: a rule for this address, for everyone at its
+ * domain, or for its subject. Nothing for an email of ours, which no rule reads, nor for a sender with no address.
  */
 export function aboutSender(email: EmailSummary, done: Done): Child {
   const address = email.fromAddr.trim().toLowerCase();
   const domain = domainPattern(address);
   if (isUs(email) || !domain) return null;
-  const choice = (pattern: string) => ({ label: pattern, icon: 'play' as const, onPick: guard(() => ruleDialog(email, pattern, done)) });
-  return GroupedMenu(t('rules.ofSender'), [{ title: t('rules.ruleFor'), choices: [choice(address), choice(domain)] }], { variant: 'tool', size: 'medium', icon: 'ellipsis', align: 'end' });
+  const choice = (label: string, speaking: Speaking) => ({ label, icon: 'play' as const, onPick: guard(() => ruleDialog(email, speaking, done)) });
+  const { words, label } = wordsOf(email);
+  const ofSubject = words ? [choice(label, { pattern: null, subject: words })] : [];
+  const choices = [choice(address, { pattern: address, subject: null }), choice(domain, { pattern: domain, subject: null }), ...ofSubject];
+  return GroupedMenu(t('rules.ofSender'), [{ title: t('rules.ruleFor'), choices }], { variant: 'tool', size: 'medium', icon: 'ellipsis', align: 'end' });
 }

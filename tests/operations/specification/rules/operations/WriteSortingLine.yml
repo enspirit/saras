@@ -2,12 +2,16 @@ name: WriteSortingLine
 agent: Member
 entry: POST /api/sorting-lines
 description: >-
-  A member says what the threads a sender starts are given from now on, where
+  A member says what the threads a line speaks of are given from now on, where
   they stand and values of the other attributes, or some of these: a
   sorting line, the rule every organisation has, is added, or the one of
-  this pattern and this mailbox says something else, or it replaces another
-  line the member manages, which is taken away. A pattern is an address, a
-  domain or a glob of one domain, kept without regard to case. With a mailbox,
+  these conditions and this mailbox says something else, or it replaces another
+  line the member manages, which is taken away. A line speaks of who began a
+  thread, of words of its subject, or of both (decision 0089). A pattern is an
+  address, a domain or a glob of one domain, kept without regard to case;
+  words of a subject are kept without the Re: or Fwd: before them, in lower
+  case, and looked for where a word of a subject starts, whatever its case
+  and accents. With a mailbox,
   the line holds for that one; without, for every mailbox of the organisation,
   which is an administrator's to say. Then the rule is applied now, as
   ApplyRule applies it: the member asked it (decision 0077). It tells what the
@@ -18,26 +22,28 @@ input: SortingLineGiven
 output: SortingLineWritten
 
 DomPre:
-  - ( ) the sender is not given this yet
+  - ( ) what the line speaks of is not given this yet
 DomPost:
-  - (x) the sender is given it, in this mailbox or in every one: >-
-      lineOf(input.pattern, input.mailbox | null).gives == input.gives
+  - (x) what the line speaks of is given it, in this mailbox or in every one: >-
+      lineOf(input.pattern | null, input.subject | null, input.mailbox | null).gives == input.gives
 ReqPre:
   - (x) the requester is signed in
   - (x) the mailbox named is one the member may use
   - (x) only an administrator speaks for every mailbox
+  - ( ) it speaks of something - who began a thread, words of its subject, or both
   - ( ) the pattern says who - it holds an @, with something after it, and no space
   - ( ) the pattern names one domain - no star after its @
+  - ( ) the words of the subject are something once what answers or forwards an email is dropped
   - (x) a line it replaces is one the member manages
   - ( ) it gives something - where the threads go, or a value of an attribute
   - ( ) each value it gives is one of its attribute's, an attribute of the organisation
 ReqPost:
   - (x) the line told is the one kept, and the member manages it: >-
-      output.line == lineOf(input.pattern, input.mailbox | null) && output.line.canManage
-  - (x) it tells what the pattern and mailbox gave before, nothing when there was no line: >-
-      output.was == (if old.speaksOf(input.pattern, input.mailbox | null) then old.lineOf(input.pattern, input.mailbox | null).gives else null)
-  - (x) it is one line more, or the same line when the sender had one there, less the one it replaces: >-
-      count(sortingLines) == count(old.sortingLines) + (if old.speaksOf(input.pattern, input.mailbox | null) then 0 else 1)
+      output.line == lineOf(input.pattern | null, input.subject | null, input.mailbox | null) && output.line.canManage
+  - (x) it tells what the line of these conditions and mailbox gave before, nothing when there was no line: >-
+      output.was == (if old.speaksOf(input.pattern | null, input.subject | null, input.mailbox | null) then old.lineOf(input.pattern | null, input.subject | null, input.mailbox | null).gives else null)
+  - (x) it is one line more, or the same line when these conditions had one there, less the one it replaces: >-
+      count(sortingLines) == count(old.sortingLines) + (if old.speaksOf(input.pattern | null, input.subject | null, input.mailbox | null) then 0 else 1)
         - (if input.replacing != null && input.replacing != output.line.id then 1 else 0)
   - (x) every other line is as it was: >-
       all(sortingLines, l ~> l.id == output.line.id || old.sortingLine(l.id) == l)
@@ -59,7 +65,7 @@ examples:
     then: 200
     and:
       - it is the first line of the organisation: >-
-          count(old.sortingLines) == 0 && output.line == {id: 5001, pattern: 'promo@supplies.example', mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
+          count(old.sortingLines) == 0 && output.line == {id: 5001, pattern: 'promo@supplies.example', subject: null, mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
       - who else may use the mailbox sees it: seenBy.admin.seesSortingLine(output.line.id)
       - nobody of another organisation does: "!seenBy.outsider.seesSortingLine(output.line.id)"
       - the thread this sender started before stands where it stood: email(1004).status == 'none'
@@ -148,7 +154,65 @@ examples:
       - the thread hannah started moves, and keeps the topic a member gave it: >-
           email(1010).status == 'todo' && valueOf(1010, '1002') == {value: '1'}
 
+  - when: a member has what speaks of an invoice in its subject archived, whoever wrote it
+    given: test/base, as member
+    input: { subject: Facture, mailbox: 1001, gives: { status: ignored } }
+    then: 200
+    and:
+      - the line speaks of anyone, and of the words kept in lower case: >-
+          output.line == {id: 5001, pattern: null, subject: 'facture', mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
+      - the thread hannah started, whose subject holds them, is archived, and no other: >-
+          output.changed == 1 && output.emails == [1010] && email(1010).status == 'ignored'
+
+  - when: a member writes words without their accents
+    given: test/base, as member
+    input: { subject: impayee, mailbox: 1001, gives: { status: todo } }
+    then: 200
+    and:
+      - the subject that holds them with its accents is met: email(1010).status == 'todo'
+
+  - when: a member speaks of a sender and of words of the subject at once
+    given: test/base, as member
+    input: { pattern: "@brightlane.example", subject: pricing, mailbox: 1001, gives: { status: todo } }
+    then: 200
+    and:
+      - the thread priya started about pricing moves: output.changed == 1 && email(1008).status == 'todo'
+      - the line is told with both: output.line.pattern == '@brightlane.example' && output.line.subject == 'pricing'
+
+  - when: a member speaks of a sender and of words its threads to sort do not hold
+    given: test/base, as member
+    input: { pattern: "@brightlane.example", subject: invoice, mailbox: 1001, gives: { status: todo } }
+    then: 200
+    and:
+      - nothing moves: output.changed == 0 && email(1008).status == 'sort'
+
+  - when: a member has what speaks of an unpaid invoice moved, though its sender has a line
+    given: test/senders-late, as member
+    input: { subject: impayee, mailbox: 1001, gives: { status: todo } }
+    then: 200
+    and:
+      - the line of the sender speaks before the line of the words, and the thread hannah started goes where hers says: >-
+          email(1010).status == 'ignored'
+
 counterexamples:
+  - when: a line speaks of nothing
+    for: it speaks of something - who began a thread, words of its subject, or both
+    given: test/base, as member
+    input: { mailbox: 1001, gives: { status: ignored } }
+    then: 400 rules.speaksOfNothing
+
+  - when: the words of the subject are blank
+    for: SortingLineGiven
+    given: test/base, as member
+    input: { subject: "  ", mailbox: 1001, gives: { status: ignored } }
+    then: 400 rules.invalidSubject
+
+  - when: the words of the subject are only what answers an email
+    for: the words of the subject are something once what answers or forwards an email is dropped
+    given: test/base, as member
+    input: { subject: "Re:", mailbox: 1001, gives: { status: ignored } }
+    then: 400 rules.invalidSubject
+
   - when: the pattern is blank
     for: SortingLineGiven
     given: test/base, as member
