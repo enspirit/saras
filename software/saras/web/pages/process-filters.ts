@@ -1,4 +1,4 @@
-// The filters of the process, beside its title: on a large screen who wrote last, as a switch; since when; then one button
+// The filters of the process, beside its title: on a large screen who wrote last, as a switch; then one button
 // that says how many things are filtered on and opens them all. It is filtered on where a thread stands, the mailboxes,
 // the values of each attribute of the organisation, who wrote last. Several values of one of them may be chosen, any of
 // which will do. Each choice is kept in the address, and the kanban is read again as filtered. What is filtered is a
@@ -20,7 +20,6 @@ import type { BoardOnScreen } from './boards-on-screen.ts';
 import { filterQuery, filterSaidBy, isFiltered, sameFilter, turnOf, turnSaid, withTurn } from './process-filter.ts';
 import type { Turn } from './process-filter.ts';
 import { TURNS, nothingIn } from './list-last-word.ts';
-import { sinceControl } from './since.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Muted, Small } from '../ui/atoms/text.ts';
 import { ValueChip } from '../ui/atoms/value-chip.ts';
@@ -180,8 +179,8 @@ export function filterButton(board: BoardOnScreen, all: Mailbox[], { list = fals
 /** Whether there is room for the switch of whose turn it is beside the title of a kanban. */
 const wide = (): boolean => matchMedia('(min-width: 1100px)').matches;
 
-/** The filters of a kanban, beside its title: whose turn it is as a switch where there is room, since when, then the button of the filters. */
+/** The filters of a kanban, beside its title and what it highlights: whose turn it is as a switch where there is room, then the button of the filters. */
 export function processFilters(board: BoardOnScreen, all: Mailbox[]): HTMLElement {
   const change: Change = (to) => showing(board, '')(to(board.definition.filter));
-  return FilterBar({ label: t('boards.filters'), first: [wide() && lastWordSwitch(board, board.definition.filter, change), sinceControl()], filters: filterButton(board, all) });
+  return FilterBar({ label: t('boards.filters'), first: [wide() && lastWordSwitch(board, board.definition.filter, change)], filters: filterButton(board, all) });
 }

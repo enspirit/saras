@@ -1,4 +1,4 @@
-// What a board has around its threads, as a list or as a kanban: the fetch button and the way to its
+// What a board has around its threads, as a list or as a kanban: the fetch button and its menu, which leads to its
 // definition; and, as a list, the search, folded behind its button, what it says when empty, and the way from the board
 // of a step, searched, to every step.
 
@@ -12,11 +12,13 @@ import { showPage } from '../navigation.ts';
 import { ActionButton, toast } from './actions.ts';
 import { boardHref, editHref } from './board-addresses.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
+import { seenEverything } from './since.ts';
 import { sayFetched } from './what-was-fetched.ts';
-import { Button, ButtonLink } from '../ui/atoms/button.ts';
+import { ButtonLink } from '../ui/atoms/button.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
 import type { Child } from '../ui/dom.ts';
 import { EmptyState } from '../ui/molecules/empty-state.ts';
+import { ActionsMenu } from '../ui/molecules/menu.ts';
 import { FoldedSearchField, SearchScope } from '../ui/molecules/search-field.ts';
 import type { FoldedSearch } from '../ui/molecules/search-field.ts';
 import { run } from '../operation.ts';
@@ -38,16 +40,19 @@ async function fetchMailboxes(mailboxes: Mailbox[]): Promise<void> {
   showPage();
 }
 
-/** The button that fetches mail; on a list, where there is no room to say it beside the title, it says when mail was last fetched. */
+/** The button that fetches mail; where its board does not say beside its title when mail was last fetched (a list, a phone), it says it. */
 export const fetchButton = (mailboxes: Mailbox[], saysWhen = false): HTMLButtonElement =>
   ActionButton(t('mailbox.refresh'), t('mailbox.refreshing'), () => fetchMailboxes(mailboxes), {
     variant: 'ghost', icon: 'refresh-cw', iconOnly: true, title: (saysWhen && fetchedSaid(mailboxes)) || t('mailbox.refreshTitle'),
   });
 
-/** The control of a board after fetching, however it is shown: the way to its definition, where it has one a member keeps, for who manages it. */
-export function boardControls({ definition, canManage }: BoardOnScreen): Child {
+/** The menu of a board after fetching, however it is shown, for what is done to it now and then: the way to its definition, where it has one a member keeps, for who manages it; that everything on it was seen. */
+export function boardMenu({ definition, canManage }: BoardOnScreen): HTMLSpanElement {
   const href = editHref(definition.origin);
-  return canManage && href ? Button(t('boards.edit'), { variant: 'ghost', icon: 'pencil', iconOnly: true, title: t('boards.edit'), onClick: () => (location.hash = href) }) : null;
+  return ActionsMenu(t('boards.more'), [
+    ...(canManage && href ? [{ label: t('boards.edit'), icon: 'pencil' as const, onPick: () => void (location.hash = href) }] : []),
+    { label: t('since.seen'), icon: 'check' as const, onPick: seenEverything },
+  ], { size: 'medium' });
 }
 
 /** When mail was last fetched, whichever mailbox it was. */

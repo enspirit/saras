@@ -66,7 +66,7 @@ function told(board: number | undefined, { since, process }: LookedIn): void {
 }
 
 /** The member has seen everything on the board on screen: their last visit to it ends now, and it highlights what changes from now on. */
-const seenEverything = (): void =>
+export const seenEverything = (): void =>
   void run(lookIn, { board: place, seen: true }).then((look) => (told(place, look), boardsChanged(), choose({ moment: 'looked' })), () => undefined);
 
 /** Forgets what the server said of the visits: the member signed out. */
@@ -118,14 +118,20 @@ const NAMES: Record<Moment, string> = { looked: 'since.looked', '15m': 'since.m1
 
 const SHOW_NAMES: Record<Show, string> = { fade: 'since.fade', only: 'since.only' };
 
-/** The control of a board: `small` on a list, where it says the time of its moment alone; on a kanban, the moment by its name. */
-export function sinceControl(small = false): HTMLElement {
+/** Where the control of a board is: `short` on a list, where it says the time of its moment alone, and on a kanban the moment by its name; how many changed since, on the board on screen. */
+export interface SinceWhere {
+  short?: boolean;
+  changed?: number;
+}
+
+/** The control of a board, beside its title. */
+export function sinceControl({ short = false, changed }: SinceWhere = {}): HTMLElement {
   const { moment, show } = chosen();
   const at = (m: Moment): string => ((when) => (when ? fmtWhen(when.toISOString()) : ''))(momentAt(m));
   const since = changedSince();
   return SinceControl({
-    label: t('since.label'), small, clearLabel: t('since.clear'), onClear: () => choose({ moment: 'none' }),
-    said: since && moment !== 'none' ? (small ? fmtDate(since.toISOString()) : moment === 'looked' ? t('since.lookedAt', { when: fmtDate(since.toISOString()) }) : t(NAMES[moment])) : null,
+    label: t('since.label'), short, changed: since ? changed : undefined, changedLabel: since && t('since.changed', { count: changed ?? 0, when: fmtDate(since.toISOString()) }), clearLabel: t('since.clear'), onClear: () => choose({ moment: 'none' }),
+    said: since && moment !== 'none' ? (short ? fmtDate(since.toISOString()) : moment === 'looked' ? t('since.lookedAt', { when: fmtDate(since.toISOString()) }) : t(NAMES[moment])) : null,
     moments: { title: t('since.moments'), choices: MOMENTS.filter((m) => momentAt(m)).map((m) => ({ label: t(NAMES[m]), hint: at(m), current: m === moment, onPick: () => choose({ moment: m }) })) },
     shows: { title: t('since.shows'), choices: SHOWS.map((s) => ({ label: t(SHOW_NAMES[s]), current: s === show, onPick: () => choose({ show: s }) })) },
     note: momentAt('looked') ? t('since.visit') : undefined,

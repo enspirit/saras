@@ -1,5 +1,7 @@
 # 0082 — A board highlights what changed since a moment
 
+> **Partly superseded by [0087](0087-a-board-header-says-the-board-above-what-narrows-it-below.md)**: the control of a moment is beside the title of a board, and says how many changed. The rest stands.
+
 ## Context
 
 A member coming back to saras asked what moved while they were away: which conversations got an email, which got an answer of ours, and in which steps. A board said where each conversation stands and who wrote last ([0059](0059-theirs-is-solid-ours-is-hollow.md), [0063](0063-the-process-is-a-kanban-and-the-first-thing-seen.md)), and a card when its last email was written, but nothing said what changed since a given moment. Several ways were drawn and compared: a read and unread state per email, a timeline, a dashboard, and a moment chosen on the board. The product owner chose the last, with a configurable moment, so that it serves as a time machine too.

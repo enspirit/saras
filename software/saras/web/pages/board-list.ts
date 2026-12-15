@@ -7,7 +7,7 @@ import type { Mailbox } from '../../shared/mailbox.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import { t } from '../i18n.ts';
 import type { Open } from './board-addresses.ts';
-import { boardControls, emptyList, fetchButton, searchField, searchScope } from './board-parts.ts';
+import { boardMenu, emptyList, fetchButton, searchField, searchScope } from './board-parts.ts';
 import { filterButton } from './process-filters.ts';
 import { openFrom, readBoardOnScreen } from './board-threads.ts';
 import { lastWordOnList, withWriting } from './list-last-word.ts';
@@ -169,10 +169,10 @@ export async function showBoardList({ board, threads, readAt }: BoardRead, { thr
   if (takesOver) readingArriving(detail);
   takesOver = false;
   shell(MailboxView({
-    place: here, title: board.title, search: searchField(search, (text) => void searched(shown, text, again)),
+    place: here, title: board.title, highlight: sinceControl({ short: true, changed: threads.filter((e) => e.changes).length }), search: searchField(search, (text) => void searched(shown, text, again)),
+    action: [fetchButton(mailboxes, true), boardMenu(board)],
+    controls: lastWordOnList(withWriting(board, shown.writing.length), search),
     filters: filterButton(board, mailboxes, { list: true, search }),
-    action: [fetchButton(mailboxes, true), boardControls(board)],
-    controls: [lastWordOnList(withWriting(board, shown.writing.length), search), sinceControl(true)],
     tools: [places.scope.element, places.bar.element],
     empty: null, backHref: here(), backLabel: t('mailbox.back'),
     idle: places.idle.element, detail, items: [places.items.element],
