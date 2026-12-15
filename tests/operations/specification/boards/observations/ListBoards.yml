@@ -12,7 +12,7 @@ output: Boards
 ReqPre:
   - (x) the requester is signed in
 ReqPost:
-  - (x) the boards the member sees are told, those of their organisation that are theirs or shared: output == old.boards || ((input.changedSince != null || input.sinceVisit == true) && ids(output) == ids(old.boards))
+  - (x) the boards the member sees are told, those of their organisation that are theirs or shared: asTold(output) == asTold(old.boards)
   - (x) a shared board is managed by the administrators, a personal one by its owner, who alone sees it: >-
       all(output, b ~> b.canManage == (!b.shared || old.administrator))
   - (x) each says how many threads it shows the member, of the mailboxes they may use: >-

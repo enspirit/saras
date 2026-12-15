@@ -9,6 +9,12 @@
     let first = unique(filter(named, id ~> contains(menu, id)))
     in flat([first, filter(menu, id ~> !contains(first, id))])
 
+- name: asTold(boards)
+  description: >-
+    What these boards say whatever moment they were asked since: all but how
+    many of their threads changed.
+  formaldef: map(boards, b ~> [b.id, b.name, b.shared, b.canManage, b.mode, b.filter, b.count])
+
 - name: boardsTold
   description: >-
     The boards who looks sees: their own, and those shared.
