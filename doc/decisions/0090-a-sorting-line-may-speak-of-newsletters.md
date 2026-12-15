@@ -24,7 +24,7 @@ The product owner wants every newsletter put in a step of its own, with a value 
 
 ## Consequences
 
-- Migration `0038-a-sorting-line-may-speak-of-newsletters` adds `newsletter` to `sorting_lines`, false for every line kept, asks one condition at least among the three, and adds it to the key of a line. The server of the version before writes no line while an upgrade lasts, as for 0089. The view `sender_lines` it reads hides the lines of newsletters from it, which it would read as lines of a sender alone, or of anyone.
+- Migration `0038-a-sorting-line-may-speak-of-newsletters` adds `newsletter` to `sorting_lines`, false for every line kept, asks one condition at least among the three, and adds it to the key of a line. Nothing is kept for a server of the version before ([0088](0088-the-senders-are-the-first-condition-of-a-sorting-line.md)).
 - `SortingLineGiven` takes an optional `newsletter`, true when it is named; `SortingLine` says it always. The headers of the first email of a thread are read with it where a rule reads the thread (`emails/state/standing.ts`) and at a fetch (`rules/computations/started.ts`); no log names them ([0012](0012-the-server-logs-json-lines-and-never-what-it-protects.md)).
 - Nothing sweeps a line differently. The demo and the Backgrounds hold no line of newsletters: the operations specify it on `test/base`.
 
