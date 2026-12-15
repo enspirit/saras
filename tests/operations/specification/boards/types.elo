@@ -46,7 +46,10 @@ BoardName = String(n | 'boards.nameRequired': !isBlank(n), trim(n) == n && lengt
 BoardMode = String(m | m == 'list' || m == 'kanban')
 
 # A board as a member sees it: whether they manage it, how it is shown, how many threads it shows them.
-Board = { id: Id, name: BoardName, shared: Bool, canManage: Bool, mode: BoardMode, filter: BoardFilter, count: Int(c | c >= 0) }
+Board = { id: Id, name: BoardName, shared: Bool, canManage: Bool, mode: BoardMode, filter: BoardFilter, count: Int(c | c >= 0), changed :? Int(c | c >= 0) }
+
+# Since when the boards are asked what changed: a moment, or the member's last visit to each; neither, and nothing is counted.
+BoardsAsked = { changedSince :? Datetime, sinceVisit :? Bool }
 
 # The boards a member sees.
 Boards = [Board]

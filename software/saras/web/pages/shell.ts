@@ -1,7 +1,7 @@
 // The frame of every signed-in screen: the process and the boards the workflow gives for its steps, those the member kept, the configuration pages,
 // who is signed in and the way out. On a phone, the page that leads to everything that is not a box.
 
-import { forgetLooked, stepsChangedSince } from './since.ts';
+import { forgetLooked, highlighting, stepsChangedSince } from './since.ts';
 import { signOut } from '../api/access.ts';
 import { arrangeBoards } from '../api/boards.ts';
 import { t } from '../i18n.ts';
@@ -56,11 +56,15 @@ async function arrange(ids: number[]): Promise<void> {
 }
 
 /** A board as an entry of the menu, whichever it is: marked when the address is its own, or that of its form. */
-/** An entry of the menu for a board: while what changed is highlighted, a step says how many of its threads did. */
-const entryOf = (board: BoardOnScreen): NavEntry => ({
-  href: hrefOf(board), label: board.title, icon: board.icon, count: board.count, current: sameOrigin(originAt(route()), board.definition.origin),
-  changed: 'step' in board.definition.origin && board.definition.origin.step !== 'all' && stepsChangedSince() ? (session.changed?.[board.definition.origin.step] ?? 0) : undefined,
-});
+/** How many threads of a board changed, as its entry of the menu says while what changed is highlighted: a step since the visit of the process, a board a member kept since its own. */
+function changedOn({ definition, kept }: BoardOnScreen): number | undefined {
+  if (kept) return highlighting() ? kept.changed : undefined;
+  return 'step' in definition.origin && definition.origin.step !== 'all' && stepsChangedSince() ? (session.changed?.[definition.origin.step] ?? 0) : undefined;
+}
+
+/** An entry of the menu for a board. */
+const entryOf = (board: BoardOnScreen): NavEntry =>
+  ({ href: hrefOf(board), label: board.title, icon: board.icon, count: board.count, current: sameOrigin(originAt(route()), board.definition.origin), changed: changedOn(board) });
 
 /** The boards the member kept, which they put in order by dragging them, then the entry that makes a new one. */
 function boardEntries(): Child[] {

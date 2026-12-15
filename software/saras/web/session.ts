@@ -2,7 +2,7 @@
 // holds, the boards of the menu, and the brand of the installation.
 
 import type { Attribute } from '../shared/attribute.ts';
-import type { Board } from '../shared/board.ts';
+import type { Board, BoardsAsked } from '../shared/board.ts';
 import type { Box } from '../shared/email.ts';
 import type { Profile } from '../shared/member.ts';
 import { WORKFLOW_KEYS } from '../shared/workflow.ts';
@@ -42,11 +42,29 @@ export async function refreshMe(): Promise<Profile> {
   return session.me;
 }
 
-/** Asks the server again for the boards of the menu, and remembers them. A failure leaves the menu as it was. */
+/** Since when the boards count what changed, by the name of the moment the member chose: said by what keeps that choice (pages/since.ts). */
+type Counted = () => { moment: string; since: BoardsAsked };
+let counted: Counted = () => ({ moment: 'none', since: {} });
+export const boardsCountSince = (say: Counted): void => void (counted = say);
+
+/** When the boards were last read, and since which moment. */
+let boardsRead = { at: 0, moment: '' };
+/** How long what the menu says of the boards answers for a page that is not one of them, in milliseconds. */
+const BOARDS_HELD_FOR = 60_000;
+
+/** Asks the server again for the boards of the menu, with what changed in each since the moment chosen, and remembers them. A failure leaves the menu as it was. */
 export async function refreshBoards(): Promise<Board[]> {
-  session.boards = await readBoards().catch(() => session.boards);
+  const { moment, since } = counted();
+  boardsRead = { at: Date.now(), moment };
+  session.boards = await readBoards(since).catch(() => session.boards);
   return session.boards;
 }
+
+/** What the menu says of the boards no longer holds: the next page reads them again. */
+export const boardsChanged = (): void => void (boardsRead.at = 0);
+
+/** Whether the boards of the menu are to be read again: read a while ago, or since another moment than the one now chosen. */
+export const boardsAreOld = (): boolean => Date.now() - boardsRead.at > BOARDS_HELD_FOR || boardsRead.moment !== counted().moment;
 
 /** Asks the server again for the attributes of the organisation, and remembers them. A failure leaves them as they were. */
 export async function refreshAttributes(): Promise<Attribute[]> {

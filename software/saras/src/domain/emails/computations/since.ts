@@ -5,8 +5,8 @@
 import { STEP_KEYS } from '../../../../shared/workflow.ts';
 import type { Conditions } from './conditions.ts';
 
-/** That email `z` came in after the moment given as parameter `n`: dated after it, and kept by saras after it. */
-export const cameInSince = (z: string, n: number): string => `LEAST(${z}.date, ${z}.created_at) > $${n}`;
+/** That email `z` came in after the moment given as parameter `n`: dated after it, and kept by saras after it. Said of each date apart, so that an index on one finds them. */
+export const cameInSince = (z: string, n: number): string => `(${z}.date > $${n} AND ${z}.created_at > $${n})`;
 
 /** That the thread of email `e` holds an email that came in after the moment given as parameter `n`. */
 export const changedSince = (n: number): string => `EXISTS (SELECT 1 FROM emails z WHERE z.thread_ref = e.thread_ref AND ${cameInSince('z', n)})`;
@@ -18,3 +18,7 @@ export const changedInEachStep = (since: Date, first = 3): Conditions[] =>
 /** These conditions, and that the thread changed since a moment: its parameter numbered after theirs. */
 export const andChangedSince = ({ sql, params }: Conditions, since: Date, first = 3): Conditions =>
   ({ sql: [...sql, changedSince(first + params.length)], params: [...params, since] });
+
+/** That the thread of email `e` is one of those that hold an email that came in after a moment, given as parameter `n`: said once for a whole statement, it leaves the rest of the emails unread. */
+export const amongChangedSince = (since: Date, n = 3): Conditions =>
+  ({ sql: [`e.thread_ref IN (SELECT z.thread_ref FROM emails z WHERE ${cameInSince('z', n)})`], params: [since] });

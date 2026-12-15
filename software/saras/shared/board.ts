@@ -57,6 +57,12 @@ export type WhoseTurn = Pick<BoardFilter, 'lastWord' | 'drafting'>;
 export const BOARD_MODES = ['list', 'kanban'] as const;
 export type BoardMode = (typeof BOARD_MODES)[number];
 
+/** Since when the boards are asked what changed: a moment, or the member's last visit to each; neither, and nothing is counted. */
+export interface BoardsAsked {
+  changedSince?: string;
+  sinceVisit?: boolean;
+}
+
 /** A board as a member sees it. */
 export interface Board {
   id: number;
@@ -71,6 +77,8 @@ export interface Board {
   filter: BoardFilter;
   /** How many threads it shows this member now. */
   count: number;
+  /** How many of them changed since the moment asked, or since the member's last visit to it: told only when one was asked, and ended. */
+  changed?: number;
 }
 
 /** What a member gives to create or change a board, all of it: a change is said whole. */

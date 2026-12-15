@@ -137,3 +137,27 @@ test('an email is dated when it came into the mailbox, whatever the clock of its
   assert.deepEqual((await threads(since(later))).filter((t) => t.changes), [], 'and neither counts once that moment is past');
   assert.equal((await alice('POST', `/mailboxes/${mailboxId}/fetch`)).body.oldest, null, 'a fetch that brings nothing tells no time');
 });
+
+const makeBoard = async (name: string, filter: object): Promise<number> => (await alice('POST', '/boards', { name, shared: false, mode: 'list', filter })).body.id;
+/** The boards alice sees, by their number, as asked. */
+const boards = async (query = ''): Promise<Map<number, { count: number; changed?: number }>> => new Map((await alice('GET', `/boards${query}`)).body.map((b: { id: number }) => [b.id, b]));
+const boardsSince = (moment: number): Promise<Map<number, { count: number; changed?: number }>> => boards(`?changedSince=${encodeURIComponent(new Date(moment).toISOString())}`);
+
+test('the boards of the menu say how many of their threads changed: since a moment, or since the last visit to each', async () => {
+  const [every, none, day] = [await makeBoard('Every', {}), await makeBoard('None', { keywords: 'nowhere-to-be-read' }), 86_400_000];
+  assert.equal((await boards()).get(every)?.changed, undefined, 'nothing asked, nothing said');
+  const long = await boardsSince(start.getTime() - day);
+  assert.ok(long.get(every)!.count > 0 && long.get(every)!.changed === long.get(every)!.count, 'since before anything came, every thread changed');
+  assert.equal(long.get(none)?.changed, 0, 'and none of a board that shows none');
+  assert.equal((await boardsSince(Date.now() + day)).get(every)?.changed, 0, 'since a moment to come, none did');
+  assert.equal((await alice('GET', '/boards?changedSince=yesterday')).status, 400, 'a moment is a date');
+  assert.equal((await boards('?sinceVisit=true')).get(every)?.changed, undefined, 'since the last visit, before any ended: nothing said');
+  await alice('PUT', '/me/look');
+  await alice('PUT', '/me/look');
+  assert.equal((await boards('?sinceVisit=true')).get(every)?.changed, 0, 'a board never looked at goes by the process, looked at just now');
+  // Alice left the board of every thread a day ago, and nothing else.
+  const left = JSON.stringify({ at: new Date(start.getTime() - day).toISOString(), since: null });
+  await stack.db.query(`UPDATE memberships SET looks_json = jsonb_set(looks_json::jsonb, $1, $2::jsonb)::text WHERE looks_json <> '{}'`, [`{${every}}`, left]);
+  const visited = await boards('?sinceVisit=true');
+  assert.deepEqual([visited.get(every)?.changed, visited.get(none)?.changed], [visited.get(every)?.count, 0], 'each board since its own last visit');
+});
