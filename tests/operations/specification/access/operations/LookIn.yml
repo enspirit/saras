@@ -36,6 +36,7 @@ examples:
       - (+) it is kept that milo looks now, in Atelier Nord, and of nobody else: >-
           any(db.memberships, m ~> m.user_id == 1003 && m.org_id == 1001 && m.looks_json != '{}')
           && count(filter(db.memberships, m ~> m.looks_json != '{}')) == 1
+
   - when: a member says they have seen everything on a board
     given: test/base, as member
     input: { board: 1, seen: true }

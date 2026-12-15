@@ -40,6 +40,7 @@ examples:
     then: 200
     and:
       - nothing changed on any board: all(output, b ~> b.changed == 0)
+
   - when: an administrator asks
     given: test/base, as admin
     then: 200
