@@ -167,6 +167,7 @@ EmailWithItsReply = {
   status: EmailStatus,
   thread: Int,
   sortedBy: String|Null,
+  newsletter: Bool,
   sent: Bool,
   side: Side,
   suggestedPromptId: Int|Null,

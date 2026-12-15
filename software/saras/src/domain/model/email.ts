@@ -3,7 +3,7 @@ import type { Address, Attachment, EmailStatus } from '../../../shared/email.ts'
 
 export type { Address, Attachment, EmailStatus } from '../../../shared/email.ts';
 
-/** The few headers that tell automated mail. They are kept with the email; nothing reads them yet. */
+/** The few headers that tell automated mail, kept with the email: its List-* headers make it a newsletter (decision 0090). */
 export interface MailHeaders {
   listUnsubscribe?: string;
   listId?: string;
@@ -84,7 +84,7 @@ export interface EmailRow {
   status_rule: string | null;
   /** The values its thread has for the organisation's own attributes, by the key of each: a column of `threads`, as where it stands. */
   attributes_json: string;
-  /** The few headers that tell automated mail, as fetched; '{}' for an email fetched before they were kept, or sent from saras. Kept for the rules to come: nothing reads them now (decision 0043). */
+  /** The few headers that tell automated mail, as fetched; '{}' for an email fetched before they were kept, or sent from saras. Its List-* headers make it a newsletter, which a sorting line may speak of (decisions 0043, 0090). */
   headers_json: string;
   created_at: Date;
 }

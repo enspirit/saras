@@ -97,7 +97,7 @@ description: |
     in. Once it left it is an email like any other, and only who wrote it is kept besides.
   - **Files to send**: what a member attached to a reply or to a new email, whole, until that
     left or was discarded. Nothing is kept of the content of a file after that, nor ever of one received.
-  - **The sorting lines**, the one rule of the organisation: a line per pattern of who begins a thread, words of its subject, or both, and mailbox,
+  - **The sorting lines**, the one rule of the organisation: a line per pattern of who begins a thread, words of its subject, newsletters, or several, and mailbox,
     with the step the threads it starts are given.
   - **Prompts**, ways of replying; **attributes**, what the organisation wants to know of each
     email, and the value a member gave each email for each; **boards**,

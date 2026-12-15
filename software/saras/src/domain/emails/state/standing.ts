@@ -5,9 +5,10 @@ import type { Held } from '../../rules/computations/given.ts';
 import type { Actor } from '../../world.ts';
 import { firstFirst, us } from '../computations/sides.ts';
 import { mayUse } from '../../mailboxes/state/mailboxes.ts';
+import { isNewsletter } from '../../../../shared/rule.ts';
 
 /**
- * A thread as a rule reads it: its mailbox, who wrote its first email and its subject, whether that email is us and whether it answers an email the
+ * A thread as a rule reads it: its mailbox, who wrote its first email, its subject and whether it is a newsletter, whether that email is us and whether it answers an email the
  * thread does not hold (sides.ts says which is first, and us), whether a reply was written in it: kept, leaving, or left; and what it holds.
  */
 export interface Standing extends Held {
@@ -17,6 +18,7 @@ export interface Standing extends Held {
   mailbox: number;
   fromAddr: string;
   subject: string;
+  newsletter: boolean;
   us: boolean;
   answers: boolean;
   written: boolean;
@@ -28,17 +30,19 @@ const WRITTEN = 'EXISTS (SELECT 1 FROM replies r JOIN emails e ON e.id = r.email
 /** The domain of an address, as `domainOf` (shared/rule.ts) says it: what follows its last `@`, in lower case. */
 const domainOf = (address: string): string => `lower(btrim(substring(${address} from '@([^@]*)$')))`;
 
-const STANDING = `t.id, f.id AS "emailId", t.account_id AS mailbox, f.from_addr AS "fromAddr", f.subject, f.us, f.in_reply_to <> '' AS answers, ${WRITTEN} AS written,
+const STANDING = `t.id, f.id AS "emailId", t.account_id AS mailbox, f.from_addr AS "fromAddr", f.subject, f.headers_json AS headers, f.us, f.in_reply_to <> '' AS answers, ${WRITTEN} AS written,
   t.status, t.status_rule AS "statusRule", t.attributes_json AS values`;
-const FIRST = `JOIN LATERAL (SELECT y.id, y.from_addr, y.subject, y.in_reply_to, ${us('y')} AS us FROM emails y WHERE y.thread_ref = t.id ORDER BY ${firstFirst('y')} LIMIT 1) f ON true`;
-const standingOf = (row: Omit<Standing, 'values'> & { values: string }): Standing => ({ ...row, values: JSON.parse(row.values) });
+const FIRST = `JOIN LATERAL (SELECT y.id, y.from_addr, y.subject, y.headers_json, y.in_reply_to, ${us('y')} AS us FROM emails y WHERE y.thread_ref = t.id ORDER BY ${firstFirst('y')} LIMIT 1) f ON true`;
+/** A thread as it is read: its values and the headers of its first email are kept as text. */
+type StandingRow = Omit<Standing, 'values' | 'newsletter'> & { values: string; headers: string };
+const standingOf = ({ headers, ...row }: StandingRow): Standing => ({ ...row, newsletter: isNewsletter(JSON.parse(headers || '{}')), values: JSON.parse(row.values) });
 
 /**
  * The threads of the mailboxes a member may use that stand in a step, with what a rule reads of them; of those, when `startedAt` names
  * domains, only the threads somebody at one of them began: those a rule that reads the sender may speak of, however many stand there.
  */
 export const threadsStandingIn = async (db: Sql, { member, organization }: Actor, status: string, startedAt: string[] | null): Promise<Standing[]> =>
-  (await db.query<Omit<Standing, 'values'> & { values: string }>(
+  (await db.query<StandingRow>(
     `SELECT ${STANDING} FROM threads t JOIN accounts a ON a.id = t.account_id ${FIRST}
       WHERE ${mayUse('$1', '$2')} AND t.status = $3 AND ($4::text[] IS NULL OR ${domainOf('f.from_addr')} = ANY($4::text[])) ORDER BY t.id`,
     [organization.id, member.id, status, startedAt],
@@ -49,7 +53,7 @@ export const threadsStandingIn = async (db: Sql, { member, organization }: Actor
  * the emails, so that only those threads are read. An email that does not begin its thread names none.
  */
 export const threadsBegunBy = async (db: Sql, { member, organization }: Actor, emails: number[]): Promise<Standing[]> =>
-  (await db.query<Omit<Standing, 'values'> & { values: string }>(
+  (await db.query<StandingRow>(
     `SELECT ${STANDING} FROM emails e JOIN threads t ON t.id = e.thread_ref JOIN accounts a ON a.id = t.account_id ${FIRST}
       WHERE e.id = ANY($3::int[]) AND f.id = e.id AND ${mayUse('$1', '$2')} ORDER BY t.id`,
     [organization.id, member.id, emails],

@@ -13,7 +13,7 @@ import type { LinesByDomain } from './sorting-lines.ts';
 export type RuleEvent = 'started' | 'requested';
 
 /**
- * A thread as a rule reads it: its mailbox, the step it stands in, who wrote its first email and its subject, whether that email is us (sides.ts),
+ * A thread as a rule reads it: its mailbox, the step it stands in, who wrote its first email, its subject and whether it is a newsletter, whether that email is us (sides.ts),
  * whether it answers an email saras does not hold, so that who began the thread is not known, and whether a reply was written in it.
  */
 export interface Asked {
@@ -21,6 +21,7 @@ export interface Asked {
   status: StepKey;
   fromAddr: string;
   subject: string;
+  newsletter: boolean;
   us: boolean;
   answers: boolean;
   written: boolean;
@@ -41,7 +42,7 @@ export interface Rule<Kept> {
 
 /**
  * The sorting lines: of a thread somebody else began, which stands in the source of the workflow, where nobody spoke of it yet, the most
- * precise line its sender and its subject meet says where it goes. Not of one whose first email answers an email saras does not hold: we may have
+ * precise line its sender, its subject and whether it is a newsletter meet says where it goes. Not of one whose first email answers an email saras does not hold: we may have
  * begun it. Not of one a member wrote a reply in, kept, leaving or left: that is a member's word, which a rule does not undo (decision 0071).
  */
 export const SORTING: Rule<LinesByDomain> = {
@@ -49,7 +50,7 @@ export const SORTING: Rule<LinesByDomain> = {
   events: ['started', 'requested'],
   from: FIRST_STEP,
   when: (thread) => !thread.us && !thread.answers && !thread.written,
-  gives: (thread, lines) => lineSpeaking(lines, thread.mailbox, thread.fromAddr, thread.subject)?.gives,
+  gives: (thread, lines) => lineSpeaking(lines, thread.mailbox, thread)?.gives,
 };
 
 /** The rules, in the order they are asked: the first that gives an attribute a value gives it. */

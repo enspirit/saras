@@ -1,6 +1,6 @@
 {
   "title": "Règles de tri",
-  "intro": "Où vont les conversations, et les valeurs qu’elles reçoivent, sans vous. Une ligne parle de qui a écrit, de mots de l’objet, ou des deux, et s’applique à ce qui reste à trier et à ce qui arrive ensuite. Ajoutez-en une ici, ou depuis un email, par le … à côté de Répondre.",
+  "intro": "Où vont les conversations, et les valeurs qu’elles reçoivent, sans vous. Une ligne parle de qui a écrit, de mots de l’objet, des newsletters, ou de plusieurs à la fois, et s’applique à ce qui reste à trier et à ce qui arrive ensuite. Ajoutez-en une ici, ou depuis un email, par le … à côté de Répondre.",
   "sender": "Qui",
   "given": "Va dans",
   "mailbox": "Dans",
@@ -41,5 +41,8 @@
   "writeRule": "Écrire une règle…",
   "valuedByLines": "Une règle de tri a donné des valeurs à cette conversation.",
   "createRule": "Ajouter la règle",
-  "andAlso": "Et aussi"
+  "andAlso": "Et aussi",
+  "newsletters": "Newsletters",
+  "newslettersOnly": "Newsletters seulement",
+  "everyNewsletter": "Toutes les newsletters"
 }
