@@ -11,7 +11,7 @@ import { run } from '../operation.ts';
 import { SubmitForm, toast } from './actions.ts';
 import { nameOfStep } from './marks.ts';
 import { Button } from '../ui/atoms/button.ts';
-import { Checkbox, Select } from '../ui/atoms/input.ts';
+import { Select, Toggle } from '../ui/atoms/input.ts';
 import { Text } from '../ui/atoms/text.ts';
 import { Card } from '../ui/molecules/card.ts';
 import { Block, CheckField, Field } from '../ui/molecules/field.ts';
@@ -29,7 +29,7 @@ function archiveChoices(mailbox: Mailbox, folders: MailFolder[]): HTMLSelectElem
 
 /** The switches, and what saves them. */
 function switchesForm(mailbox: Mailbox, folders: MailFolder[] | null): HTMLFormElement {
-  const [read, archive, back] = [Checkbox({ checked: mailbox.mirror.read }), Checkbox({ checked: mailbox.mirror.archive }), Checkbox({ checked: mailbox.mirror.back })];
+  const [read, archive, back] = [Toggle({ checked: mailbox.mirror.read }), Toggle({ checked: mailbox.mirror.archive }), Toggle({ checked: mailbox.mirror.back })];
   const folder = folders && archiveChoices(mailbox, folders);
   const save = Button(t('common.save'), { variant: 'primary', type: 'submit' });
   const away = namesOf('done', 'sink');

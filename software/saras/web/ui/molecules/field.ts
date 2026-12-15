@@ -28,7 +28,7 @@ export function Field(label: string | null, control: Child, { hint, error, size 
   );
 }
 
-/** A checkbox with its label on the same line, and an optional hint under them. Pass your own Checkbox to keep a handle on it. */
+/** A checkbox or a toggle with its label on the same line, and an optional hint under them. Pass your own Checkbox or Toggle to keep a handle on it. */
 export function CheckField(label: string, checkbox: HTMLInputElement = Checkbox(), { size = 'fill', hint }: { size?: FieldSize; hint?: Child } = {}): HTMLDivElement {
   return h('div', { class: cx('field', 'field--check', size !== 'fill' && `field--${size}`) }, h('label', { class: 'field__label' }, checkbox, label), hint && h('p', { class: 'field__hint' }, hint));
 }

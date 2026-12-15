@@ -54,6 +54,7 @@
   "hint": "Help text under the field.",
   "narrow": "Narrow",
   "checkbox": "Checkbox",
+  "toggle": "Toggle",
   "confirm": "Confirm",
   "toast": "Notification shown.",
   "error": "Error",
