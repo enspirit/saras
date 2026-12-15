@@ -1,4 +1,4 @@
-// a sorting line gives values of the attributes too, and may leave where a thread stands as it is (decision 0081): what its
+// A sorting line gives values of the attributes too, and may leave where a thread stands as it is (decision 0081): what its
 // sender starts is given them at the next fetch, what is to sort at once, each value saying the rule gave it; a member's value is
 // never undone; and taken back, a value is what the line gave before, or none. What the operations answer and refuse is said by the
 // operations suite.

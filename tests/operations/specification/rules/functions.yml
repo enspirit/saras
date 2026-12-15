@@ -1,7 +1,7 @@
 # What is read of the sorting lines, as somebody sees them at one moment.
 
 - name: sortingLinesTold
-  description: the sorting lines who looks sees.
+  description: The sorting lines who looks sees.
   formaldef: sortingLines
 
 - name: lineOf(pattern, mailbox)

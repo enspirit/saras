@@ -15,12 +15,12 @@ Gives = { status :? String(s | 'rules.invalidGives': s == 'todo' || s == 'sent' 
 # What a member gives to say what a sender's mail is given: with a mailbox, in that one; without, in every one.
 SortingLineGiven = { pattern: SenderPattern, mailbox :? Id, gives: Gives, replacing :? Id }
 
-# a sorting line as a member sees it: its mailbox, or none when it holds for every one,
+# A sorting line as a member sees it: its mailbox, or none when it holds for every one,
 # the name of the member who wrote it or replaced it last, none once they are gone, and whether
 # they manage it.
 SortingLine = { id: Id, pattern: String, mailbox: Id|Null, gives: Gives, by: String|Null, canManage: Bool }
 
-# the sorting lines a member sees.
+# The sorting lines a member sees.
 SortingLines = [SortingLine]
 
 # A line, named by its number.

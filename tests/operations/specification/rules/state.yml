@@ -1,7 +1,7 @@
 # Held by rules.
 - name: sortingLines
   description: >-
-    the sorting lines who looks sees: those that hold for every mailbox
+    The sorting lines who looks sees: those that hold for every mailbox
     of their organisation, and those of the mailboxes they may use. In the
     database, as they are kept, whoever sees them: that no other is touched.
   item: sortingLine(id)

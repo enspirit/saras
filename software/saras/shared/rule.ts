@@ -35,7 +35,7 @@ export interface SortingLineGiven {
   replacing?: number;
 }
 
-/** a sorting line as a member sees it. */
+/** A sorting line as a member sees it. */
 export interface SortingLine {
   id: number;
   pattern: string;

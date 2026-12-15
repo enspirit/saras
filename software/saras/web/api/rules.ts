@@ -3,7 +3,7 @@ import type { RuleApplied, RuleKind, SortingLineGiven, SortingLine, SortingLineW
 import { api } from '../api.ts';
 import { operation } from '../operation.ts';
 
-/** the sorting lines the member sees. */
+/** The sorting lines the member sees. */
 export const readSortingLines = (): Promise<SortingLine[]> => api<SortingLine[]>('GET', '/sorting-lines');
 /** WriteSortingLine: what the threads a sender starts are given, from now on and now, the rule applied. */
 export const writeSortingLine = operation({ name: 'WriteSortingLine', call: (given: SortingLineGiven) => api<SortingLineWritten>('POST', '/sorting-lines', given) });
