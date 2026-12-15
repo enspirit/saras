@@ -14,6 +14,7 @@ import { run } from '../operation.ts';
 
 /** Each way of writing, and what it means for what the AI is sent: `title` and `hint` are translation keys. */
 const WAYS = {
+  never: { title: 'welcome.writingNever', hint: 'prompts.writingNeverHint' },
   none: { title: 'welcome.writingNone', hint: 'prompts.writingNoneHint' },
   fetch: { title: 'welcome.writingFetch', hint: 'prompts.writingFetchHint' },
 };

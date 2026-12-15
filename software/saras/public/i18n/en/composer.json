@@ -1,6 +1,6 @@
 {
   "title": "Your reply",
-  "prompt": "Response prompt",
+  "prompt": "Ready reply",
   "generatedBy": "By {model}.",
   "generatedVia": "By {model} via {provider}.",
   "to": "To",
@@ -25,8 +25,8 @@
   "noAiText": "Once activated, it can check typos, improve your style, and write replies with your team's prompts.",
   "noAiAsk": "Ask your administrator.",
   "noAiSetUp": "Set it up in <link>Settings</link>.",
-  "noPromptAdmin": "No prompt: create one in <link>Writing</link>.",
-  "noPrompt": "No prompt available: ask an administrator to create one.",
+  "noPromptAdmin": "No ready reply: create one in <link>Writing</link>.",
+  "noPrompt": "No ready reply: ask an administrator to create one.",
   "placeholder": "Write your reply, or just a few notes on what to say.",
   "help": "Use AI",
   "typos": "Check typos",
@@ -34,13 +34,13 @@
   "style": "Improve style",
   "styleTitle": "Rewrites for clarity and tone, keeping the meaning. The email received is not sent to the AI.",
   "applyPrompt": "Write with",
-  "applyPromptTitle": "Writes the reply from the email received and from what you wrote, in the way this prompt describes.",
+  "applyPromptTitle": "Writes the reply from the email received and from what you wrote, in the way this ready reply describes, following its text when it has one.",
   "working": "Working…",
   "undo": "Put my text back",
   "done": {
     "typos": "Typos checked.",
     "style": "Style improved.",
-    "prompt": "Reply written with the prompt."
+    "prompt": "Reply written with the ready reply."
   },
   "suggestedTag": "Suits this email",
   "removeRecipient": "Remove {address}",
@@ -49,5 +49,10 @@
   "toComplete": "{count, plural, one {# passage in square brackets is still to complete.} other {# passages in square brackets are still to complete.}}",
   "marked": "Marked as “{label}”.",
   "takenBack": "Not sent. Your reply is a draft again.",
-  "notSent": "This reply was not sent. {reason}"
+  "notSent": "This reply was not sent. {reason}",
+  "readyReplies": "Ready replies",
+  "fillIn": "Fill in…",
+  "fillTitle": "Fill in the blanks",
+  "fillHint": "Each blank once. Those left empty stay in square brackets.",
+  "fill": "Fill in"
 }

@@ -18,6 +18,8 @@ import { numberOfNew } from './board-addresses.ts';
 import { hrefOf, newEmailHref } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
 import { newEmailHelp } from './asking-the-ai.ts';
+import { readPrompts } from '../api/prompts.ts';
+import { knownFor, readyReplies } from './ready-replies.ts';
 import { attributesOf } from './email-attributes.ts';
 import { filesAttached } from './files-attached.ts';
 import { nameOfStep, pathOf } from './marks.ts';
@@ -82,9 +84,18 @@ function notices(draft: NewEmail | null): Child {
 /** Its address names it from the moment it has a number, and no more once nothing is kept of it: the page is not shown again for that. */
 const namedAt = (href: string): void => history.replaceState(null, '', href);
 
+/** The ready replies of the organisation, in the tool bar of the editor once they are read. */
+function withReadyReplies(w: ReturnType<typeof startWriting>): ReturnType<typeof startWriting> {
+  void readPrompts().then((prompts) => {
+    const tool = readyReplies(prompts, { editor: w.editor, known: knownFor(), changed: () => w.changed() });
+    if (tool) w.editor.addTool(tool);
+  });
+  return w;
+}
+
 /** The new email being written: the path says where its thread begins, and a step picked there is kept with the draft. */
 function writing(draft: NewEmail | null, waiting: FileToSend[], mailboxes: Mailbox[], board: BoardOnScreen, asked: string | null): HTMLElement {
-  const w = startWriting(draft, mailboxes, begunWith(board.definition.filter, asked, mailboxes.map(({ id }) => id), draft), (id) => namedAt(newEmailHref(board, id ?? w.step)));
+  const w = withReadyReplies(startWriting(draft, mailboxes, begunWith(board.definition.filter, asked, mailboxes.map(({ id }) => id), draft), (id) => namedAt(newEmailHref(board, id ?? w.step))));
   const files = filesAttached(waiting, { attach: (file) => w.number.ask((id) => run(attachFileToNewEmail, file, id, { mailboxId: w.mailboxId, step: w.step, attributes: w.attributes })), remove: (fileId) => run(removeFileFromNewEmail, w.number.known() ?? 0, fileId), changed: () => w.changed() });
   w.files = files.count;
   const keeper = keepNewEmail(w, draft, () => showAt(whereBegun(board)));

@@ -1,6 +1,6 @@
 {
   "title": "Votre réponse",
-  "prompt": "Prompt de réponse",
+  "prompt": "Réponse type",
   "generatedBy": "Par {model}.",
   "generatedVia": "Par {model} via {provider}.",
   "to": "À",
@@ -25,8 +25,8 @@
   "noAiText": "Une fois activée, elle peut corriger les fautes, améliorer votre style et rédiger des réponses avec les prompts de votre équipe.",
   "noAiAsk": "Demandez à votre administrateur.",
   "noAiSetUp": "Configurez-la dans les <link>Réglages</link>.",
-  "noPromptAdmin": "Aucun prompt : créez-en un dans <link>Rédaction</link>.",
-  "noPrompt": "Aucun prompt disponible : demandez à un administrateur d’en créer.",
+  "noPromptAdmin": "Aucune réponse type : créez-en une dans <link>Rédaction</link>.",
+  "noPrompt": "Aucune réponse type : demandez à un administrateur d’en créer.",
   "placeholder": "Écrivez votre réponse, ou simplement quelques notes sur ce qu’il faut dire.",
   "help": "Utiliser l’IA",
   "typos": "Corriger les fautes",
@@ -34,13 +34,13 @@
   "style": "Améliorer le style",
   "styleTitle": "Reformule pour la clarté et le ton, en gardant le sens. L’email reçu n’est pas transmis à l’IA.",
   "applyPrompt": "Rédiger avec",
-  "applyPromptTitle": "Rédige la réponse à partir de l’email reçu et de ce que vous avez écrit, à la manière décrite par ce prompt.",
+  "applyPromptTitle": "Rédige la réponse à partir de l’email reçu et de ce que vous avez écrit, à la manière décrite par cette réponse type, en suivant son texte quand elle en a un.",
   "working": "En cours…",
   "undo": "Remettre mon texte",
   "done": {
     "typos": "Fautes corrigées.",
     "style": "Style amélioré.",
-    "prompt": "Réponse rédigée avec le prompt."
+    "prompt": "Réponse rédigée avec la réponse type."
   },
   "suggestedTag": "Convient à cet email",
   "removeRecipient": "Retirer {address}",
@@ -49,5 +49,10 @@
   "toComplete": "{count, plural, one {# passage entre crochets reste à compléter.} other {# passages entre crochets restent à compléter.}}",
   "marked": "Marqué comme « {label} ».",
   "takenBack": "Non envoyée. Votre réponse est de nouveau un brouillon.",
-  "notSent": "Cette réponse n’a pas été envoyée. {reason}"
+  "notSent": "Cette réponse n’a pas été envoyée. {reason}",
+  "readyReplies": "Réponses types",
+  "fillIn": "Remplir…",
+  "fillTitle": "Remplir les blancs",
+  "fillHint": "Chaque blanc une fois. Ceux laissés vides restent entre crochets.",
+  "fill": "Remplir"
 }

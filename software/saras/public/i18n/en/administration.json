@@ -23,7 +23,8 @@
   "writing": "Writing",
   "writings": {
     "none": "On demand",
-    "fetch": "At fetch"
+    "fetch": "At fetch",
+    "never": "Never"
   },
   "hasKey": "Own AI key",
   "memberCount": "Members",

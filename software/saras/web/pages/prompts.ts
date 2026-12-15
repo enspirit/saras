@@ -12,7 +12,7 @@ import { promptUse } from './prompt-use.ts';
 import { ReadyMadePrompts } from './ready-made-prompts.ts';
 import { chipFor } from './attribute-values.ts';
 import { shell } from './shell.ts';
-import { refreshMe } from '../session.ts';
+import { me, refreshMe } from '../session.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { ButtonLink } from '../ui/atoms/button.ts';
 import { Muted, Strong, Text } from '../ui/atoms/text.ts';
@@ -37,10 +37,18 @@ const suits = (prompt: Prompt, attributes: Attribute[]): Child =>
     ? ValueList(attributes.flatMap((attribute) => (prompt.affinity[attribute.key] ?? []).map((key) => chipFor(attribute, key, true))))
     : Muted(t('prompts.suitsAnyShort'));
 
-/** Each prompt, the emails it suits, how often it was used and how often its proposals were changed. */
+/** What a ready reply has: a text, advice for the AI, or both; with no AI, a ready reply with no text says it can do nothing. */
+const has = (prompt: Prompt): Child => {
+  const ai = me().organization.writing !== 'never';
+  if (!ai && !prompt.text.trim()) return Muted(t('prompts.needsAi'));
+  return [prompt.text.trim() && Badge(t('prompts.hasText'), 'neutral'), ' ', ai && prompt.systemPrompt?.trim() && Badge(t('prompts.hasAdvice'))];
+};
+
+/** Each prompt, what it has, the emails it suits, how often it was used and how often its proposals were changed. */
 const promptsTable = (prompts: Prompt[], attributes: Attribute[]): HTMLDivElement =>
-  Table({ columns: [t('prompts.column'), t('prompts.suitsColumn'), t('prompts.usageColumn')], actions: t('common.actions') }, prompts.map((p) => [
+  Table({ columns: [t('prompts.column'), t('prompts.hasColumn'), t('prompts.suitsColumn'), t('prompts.usageColumn')], actions: t('common.actions') }, prompts.map((p) => [
     [Strong(p.name), ' ', p === prompts[0] && prompts.length > 1 && Badge(t('prompts.usedByDefault'), 'neutral'), p.description && Text({ muted: true, small: true }, p.description)],
+    has(p),
     suits(p, attributes),
     (p.used ?? 0) > 0 ? t('prompts.usage', { used: p.used ?? 0, edited: p.edited ?? 0 }) : Muted(t('prompts.unused')),
     [ButtonLink(t('common.edit'), { href: `#/prompts/${p.id}`, size: 'small' }), deleteButton(p)],

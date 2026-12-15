@@ -22,10 +22,10 @@ import { PartTitle, SplitPanel, Standings } from '../ui/molecules/split-panel.ts
 import { run } from '../operation.ts';
 
 /** When the AI writes is named as in getting started. */
-const WRITING_LABEL = { none: 'welcome.writingNone', fetch: 'welcome.writingFetch' };
+const WRITING_LABEL = { never: 'welcome.writingNever', none: 'welcome.writingNone', fetch: 'welcome.writingFetch' };
 
 /** What the AI is sent then, as things stand: translation keys. */
-const SENT_WRITING = { none: 'settings.sentWritingAsked', fetch: 'settings.sentWritingFetch' };
+const SENT_WRITING = { never: 'settings.sentWritingNever', none: 'settings.sentWritingAsked', fetch: 'settings.sentWritingFetch' };
 
 /** When the AI writes, what it is sent then, and for administrators where that is chosen. */
 const whatItDoes = ({ writing }: Organization): Child => [

@@ -29,7 +29,7 @@ Many replies are the same reply every time: a delivery delay, an acknowledgement
 
 - Migration 0035 adds `prompts.reply_text`, empty by default, and lets `system_prompt` be empty. A server of the previous version reads the prompts as before, ignores the text, and is never given a prompt without instructions unless this version made one: it would then send instructions that say nothing, which the rules of a reply it adds still frame.
 - `organizations.automation` takes `never`. A server of the previous version reads it as neither `none` nor `fetch`: it prepares nothing at fetch, and still answers the help asked for. Both run side by side only while one replaces the other.
-- What sweeps a prompt sweeps its text with it, being a column of it: the deletion of an organisation. The demo's ready replies gain texts (`scripts/demo/demos.ts`); the seeds under `data/test/` keep theirs empty, which is what an existing prompt has.
+- What sweeps a prompt sweeps its text with it, being a column of it: the deletion of an organisation. The seeds keep their texts empty, which is what an existing prompt has; giving the demo's ready replies texts is a change of `scripts/demo/demos.ts` and a rebuild of its seeds, left for later.
 - The specification of CreatePrompt, EditPrompt, ListPrompts, ChooseWriting, CheckTypos, ImproveStyle, WriteWithPrompt and RequestProposals says it.
 - The interface calls them *ready replies*; the code, the API and the specification keep *prompt*, which is the name of the module.
 

@@ -31,15 +31,16 @@ test('a member moves an email to any step of the workflow: nothing forbids a mov
   for (const [status, expected] of cases) assert.equal(outcome(mayMoveTo(status)), expected, status);
 });
 
-test('a prompt has a name and instructions; what is given is trimmed and capped', () => {
+test('a prompt has a name, and a text or instructions; what is given is trimmed and capped', () => {
   const full = promptContent({ name: '  Refusal ', description: ' Declining. ', systemPrompt: ' You decline. ' });
-  assert.deepEqual(full.ok && full.value, { name: 'Refusal', description: 'Declining.', systemPrompt: 'You decline.', affinity: {} });
+  assert.deepEqual(full.ok && full.value, { name: 'Refusal', description: 'Declining.', systemPrompt: 'You decline.', text: '', affinity: {} });
+  assert.equal(outcome(promptContent({ name: 'Refusal', text: 'Dear [first name], no.' })), 'ok', 'a text needs no instructions');
   assert.equal(outcome(promptContent({ name: 'Refusal', systemPrompt: 'You decline.' })), 'ok', 'the description is optional');
   assert.equal(outcome(promptContent({ name: '   ', systemPrompt: 'You decline.' })), 'invalid: prompts.incomplete');
   assert.equal(outcome(promptContent({ name: 'Refusal', systemPrompt: '' })), 'invalid: prompts.incomplete');
   assert.equal(outcome(promptContent({ name: 12, systemPrompt: ['x'] })), 'invalid: prompts.incomplete', 'anything but text counts as nothing');
-  const long = promptContent({ name: 'n'.repeat(500), systemPrompt: 's'.repeat(30_000) });
-  assert.deepEqual(long.ok && [long.value.name.length, long.value.systemPrompt.length], [120, 20_000]);
+  const long = promptContent({ name: 'n'.repeat(500), systemPrompt: 's'.repeat(30_000), text: 't'.repeat(30_000) });
+  assert.deepEqual(long.ok && [long.value.name.length, long.value.systemPrompt.length, long.value.text.length], [120, 20_000, 20_000]);
 });
 
 test('sign-up is open when the operator allows it, or when nobody has an account yet', () => {
