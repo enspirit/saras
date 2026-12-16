@@ -8,7 +8,7 @@
   web: GET /api/mailboxes -> Mailboxes
   db:
     table: accounts
-    attributes: [email, kind, shared, {display_name: displayName}, folder, {fetch_days: fetchDays}, {unread_only: unreadOnly}, config_enc, {last_error: lastError}, fetch_after]
+    attributes: [email, kind, shared, {display_name: displayName}, folder, {fetch_days: fetchDays}, {unread_only: unreadOnly}, config_enc, {last_error: lastError}, fetch_after, archive_folder, may_change]
 
 # What the database alone shows: `db.folder_marks`, `db.folder_mark(…)`.
 # Held by mailboxes.

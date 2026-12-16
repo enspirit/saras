@@ -5,7 +5,7 @@
   "syncNow": "Fetch now",
   "disconnect": "Disconnect",
   "confirmDisconnect": "Disconnect {email}? The emails and replies stored here will be deleted (your mailbox is not touched).",
-  "oauthIntro": "No password is entered here: you grant access at Google or Microsoft (reading the inbox, drafts and sending).",
+  "oauthIntro": "No password is entered here: you grant access at Google or Microsoft (reading the inbox, drafts and sending; marking read and archiving, for the switches you may turn on).",
   "connectGoogle": "Gmail / Google Workspace",
   "connectMicrosoft": "Outlook / Microsoft 365",
   "oauthUnavailable": "Not available: sign-in with this provider is not set up on this server ({prefix}_CLIENT_ID / _SECRET variables).",
@@ -98,5 +98,16 @@
   "fromTheTopSent": "a reply sent from your mail program is missing from its conversation;",
   "fromTheTopNotRead": "a fetch said that the mail host did not hand over some emails.",
   "fromTheTopHint": "Nothing already here changes, and no email is fetched twice. It asks more of your mail host than a fetch: no need to use it to see what just arrived.",
-  "fromTheTop": "Fetch everything again"
+  "fromTheTop": "Fetch everything again",
+  "rulesTitle": "Mailbox rules",
+  "rulesIntro": "A mailbox rule acts in this mailbox when a conversation moves in saras: it marks its emails read, archives them or puts them back in the folder watched, a few seconds after the move, once it can no longer be undone.",
+  "rulesWhere": "Write the mailbox rules",
+  "archiveFolder": "Archive in",
+  "archiveFolderHint": "A folder of the mailbox, other than the one watched. Until one is chosen, no rule archives here.",
+  "archiveNowhere": "No folder",
+  "ownArchive": "Outlook archives in its own Archive folder.",
+  "gmailArchive": "Gmail archives by taking the folder watched off its emails: they stay in All Mail.",
+  "allow": "Sign in at Google again",
+  "allowGmail": "To mark its emails read or archive them, saras needs Google to let it change this mailbox, which it was not granted when the mailbox was connected. Sign in at Google again and leave that permission ticked.",
+  "archiveFolderSaved": "Saved: what is archived from now on goes there."
 }

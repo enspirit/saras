@@ -43,3 +43,5 @@ export const disconnectMailbox = operation({ name: 'DisconnectMailbox', forgets:
 /** FetchMailboxFromTheTop: its folders read again from their top, for who manages it. */
 export const fetchMailboxFromTheTop = operation({ name: 'FetchMailboxFromTheTop', forgets: ['mailboxes'], call: (id: number) => api<FetchResult>('POST', `/mailboxes/${id}/fetch-from-the-top`) });
 export const fetchMailbox = operation({ name: 'FetchMailboxNow', forgets: ['mailboxes'], call: (id: number) => api<FetchResult>('POST', `/mailboxes/${id}/fetch`) });
+/** ChooseArchiveFolder: the folder an IMAP mailbox archives in, when a mailbox rule asks it (decision 0098); none: nowhere. */
+export const chooseArchiveFolder = operation({ name: 'ChooseArchiveFolder', forgets: ['mailboxes'], call: (id: number, folder: string | null) => api<{ archiveFolder: string | null }>('PUT', `/mailboxes/${id}/archive-folder`, { folder }) });

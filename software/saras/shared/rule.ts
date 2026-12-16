@@ -1,6 +1,7 @@
 // The rules of an organisation: what gives a thread its values when something happens to it, without a member (decision 0071).
 // The first, and the only one yet, is the sorting lines: a table of lines, each its conditions, who began a thread (a pattern of an
 // address), words of its subject, whether it is a newsletter, and what a thread it speaks of is given (decisions 0088 to 0090).
+// A line that answers a move is a mailbox rule: it gives the thread nothing, and asks its mailbox (decision 0098).
 import type { StepKey, StepKind } from './workflow.ts';
 import { STATUS } from './attribute.ts';
 
@@ -8,8 +9,18 @@ import { STATUS } from './attribute.ts';
  * What a line answers (decision 0096): a thread that starts, at a fetch; or an email of theirs that joins a thread saras keeps, a
  * reply, which a line answers only where the thread stands in a step it names.
  */
-export const LINE_EVENTS = ['start', 'reply'] as const;
+export const LINE_EVENTS = ['start', 'reply', 'move'] as const;
 export type LineEvent = (typeof LINE_EVENTS)[number];
+
+/**
+ * What a line on a move asks of the mailbox of the thread (decision 0098): its emails marked read, archived, or put back in the folder
+ * watched. A line asks one at least, and not both to archive and to put back.
+ */
+export const MAILBOX_ASKS = ['read', 'archive', 'back'] as const;
+export type MailboxAsk = (typeof MAILBOX_ASKS)[number];
+
+/** Whether a line is a mailbox rule: it answers a move, and acts in the mailbox; the others are sorting rules, which act in saras. */
+export const inTheMailbox = ({ on }: { on: LineEvent }): boolean => on === 'move';
 
 /** A step a line names, by its key, or every step of a kind: `none` is Solved, `done` every step of that kind. */
 export type StepNamed = StepKey | StepKind;
@@ -45,10 +56,14 @@ export interface SortingLineGiven {
   subject?: string;
   /** Whether it speaks of newsletters only (decision 0090). None, or false: of any email. */
   newsletter?: boolean;
-  /** What it answers: a thread that starts, when none is said; or a reply of theirs (decision 0096). */
+  /** What it answers: a thread that starts, when none is said; a reply of theirs (decision 0096); or a move (decision 0098), and then it gives nothing. */
   on?: LineEvent;
-  /** Of a line on a reply, the steps the thread stands in, by key or by kind: one at least. None for a line on a thread that starts. */
+  /** Of a line on a reply, the steps the thread stands in, by key or by kind: one at least; of a line on a move, those it leaves, any when none. None for a line on a thread that starts. */
   standingIn?: StepNamed[];
+  /** Of a line on a move, the steps the thread reaches, by key or by kind; any, when none is said. */
+  reaching?: StepNamed[];
+  /** Of a line on a move, what it asks of the mailbox: one at least. */
+  asks?: MailboxAsk[];
   /** The mailbox the line holds for; every mailbox of the organisation, when none is named. */
   mailbox?: number;
   gives: Gives;
@@ -63,8 +78,12 @@ export interface SortingLine {
   subject: string | null;
   newsletter: boolean;
   on: LineEvent;
-  /** The steps a reply must arrive in; none, for a line on a thread that starts. */
+  /** The steps a reply must arrive in, or a move leave; none, for a line on a thread that starts, or a move from any step. */
   standingIn: StepNamed[] | null;
+  /** The steps a move reaches; none for any, and for a line on something else. */
+  reaching: StepNamed[] | null;
+  /** What a line on a move asks of the mailbox; none, for a line on something else. */
+  asks: MailboxAsk[] | null;
   mailbox: number | null;
   gives: Gives;
   /** The name of the member who wrote it, or replaced it last; none once they are gone. */

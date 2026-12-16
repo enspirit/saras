@@ -1,0 +1,57 @@
+name: ApplyMailboxRules
+agent: Software
+entry: POST /api/software/apply-mailbox-rules
+description: >-
+  The software hands each mailbox what its mailbox rules ask of the threads
+  that moved (decision 0098), once the time a member has to take a move back
+  has passed, the time a reply waits. A mailbox rule is a line on a move
+  (WriteSortingLine): it names the steps a thread leaves and those it reaches,
+  by key or by kind, any when it names none, and speaks of the threads a
+  sorting line would, by their first email. The emails the thread held when it
+  moved are marked read, archived, or put back in the folder watched, as every
+  line the move meets asks. Whatever moved a thread - a member, a selection, a
+  rule at a fetch or applied now, a reply that left - is a move; a thread that
+  came back to the step the mailbox knew owes nothing. The stack under the
+  suites has a move wait an hour, so that none is due during a case.
+output: Done
+# What each mailbox holds, flagged and filed; and what each thread owes its mailbox. No thread moves.
+
+DomPre:
+  - ( ) a thread moved, and the time to take the move back has passed
+DomPost:
+  - ( ) the emails it held when it moved are marked read in the mailbox when a line the move meets asks it
+  - ( ) they are archived when a line it meets asks it - in the folder a mailbox reached by its servers names, in its own elsewhere
+  - ( ) they are put back in the folder watched when a line it meets asks it, and none asks to archive
+  - ( ) the thread owes its mailbox nothing more, unless it moved again meanwhile
+ReqPre:
+  - ( ) the requester is the software, by its token
+ReqPost:
+  - (x) where a thread stands is not touched, for all that a member of a mailbox sees: >-
+      all(seenBy.admin.emailsTold, e ~> e.status == old.seenBy.admin.email(e.id).status)
+  - ( ) a move whose time is not up is left for a later look
+  - ( ) one server at a time hands them; fifty at most at a time, the oldest first
+  - ( ) what no line speaks of is forgotten, and so is all a mailbox saras may not change is owed - a line written later acts on what moves next
+  - ( ) a mailbox that fails is asked again a while after, and a message it no longer holds is passed
+  - ( ) nothing of a mail is told to the software, nor logged, where a thread and a mailbox are numbers
+
+ReqTrig:
+  - on the server's clock, at each of its looks
+  - when the software asks
+
+examples:
+  - when: the software asks for it, and nothing moved
+    given: test/base, as software
+    then: 200
+    and:
+      - (+) no email changed, and none is kept more: count(db.emails) == count(old.db.emails)
+
+counterexamples:
+  - when: nobody signs in, and no token is sent
+    for: the requester is the software, by its token
+    given: test/base, as visitor
+    then: 401 auth.softwareOnly
+
+  - when: a member asks, with the session of a browser and no token
+    for: the requester is the software, by its token
+    given: test/base, as member
+    then: 401 auth.softwareOnly

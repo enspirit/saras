@@ -13,8 +13,12 @@ SenderPattern = String(p | 'rules.invalidPattern': !isBlank(p) && length(p) <= 2
 Gives = { status :? String(s | 'rules.invalidGives': s == 'sort' || s == 'todo' || s == 'sent' || s == 'none' || s == 'ignored'), ...: String }
 
 # What a line answers (decision 0096): a thread that starts, at a fetch, or an email of theirs that
-# joins a thread kept, a reply.
-LineEvent = String(o | 'rules.invalidSteps': o == 'start' || o == 'reply')
+# joins a thread kept, a reply; or a thread that moves (decision 0098), and the line is a mailbox rule.
+LineEvent = String(o | 'rules.invalidSteps': o == 'start' || o == 'reply' || o == 'move')
+
+# What a line on a move asks of the mailbox: its emails marked read, archived, or put back in the
+# folder watched. That it asks one at least, and not both to archive and to put back, is the server's to say.
+MailboxAsk = String(a | 'rules.invalidAsks': a == 'read' || a == 'archive' || a == 'back')
 
 # Words a line looks for in the subject of a thread: something, and not a page of it; that something
 # is left once its Re: or Fwd: is dropped is the server's to say.
@@ -23,14 +27,17 @@ SubjectWords = String(s | 'rules.invalidSubject': !isBlank(s) && length(s) <= 20
 # What a member gives to say what the threads a line speaks of are given: who wrote, words of the
 # subject, newsletters (decision 0090), several of these; what it answers, a thread that starts when
 # none is said, and of a reply the steps its thread stands in, by key or by kind (decision 0096), which
-# is the server's to check; with a mailbox, in that one; without, in every one.
-SortingLineGiven = { pattern :? SenderPattern, subject :? SubjectWords, newsletter :? Bool, on :? LineEvent, standingIn :? [String], mailbox :? Id, gives: Gives, replacing :? Id }
+# is the server's to check; of a move, the steps it leaves and those it reaches, any when none, and
+# what it asks of the mailbox (decision 0098), and then it gives nothing; with a mailbox, in that one;
+# without, in every one.
+SortingLineGiven = { pattern :? SenderPattern, subject :? SubjectWords, newsletter :? Bool, on :? LineEvent, standingIn :? [String], reaching :? [String], asks :? [MailboxAsk], mailbox :? Id, gives: Gives, replacing :? Id }
 
 # A sorting line as a member sees it: who wrote and words of the subject, none when it names them
-# not; what it answers and, of a reply, the steps, kept in order; its mailbox, or none when it holds for every one,
+# not; what it answers and, of a reply, the steps, kept in order; of a move, the steps it leaves and
+# reaches, none for any, and what it asks of the mailbox; its mailbox, or none when it holds for every one,
 # the name of the member who wrote it or replaced it last, none once they are gone, and whether
 # they manage it.
-SortingLine = { id: Id, pattern: String|Null, subject: String|Null, newsletter: Bool, on: String, standingIn: [String]|Null, mailbox: Id|Null, gives: Gives, by: String|Null, canManage: Bool }
+SortingLine = { id: Id, pattern: String|Null, subject: String|Null, newsletter: Bool, on: String, standingIn: [String]|Null, reaching: [String]|Null, asks: [String]|Null, mailbox: Id|Null, gives: Gives, by: String|Null, canManage: Bool }
 
 # The sorting lines a member sees.
 SortingLines = [SortingLine]

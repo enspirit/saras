@@ -1,0 +1,54 @@
+// What moves ask of an Outlook mailbox (decision 0098), through Microsoft Graph: the messages of each thread, found by their
+// Message-ID in the folder watched, are marked read and moved to the mailbox's own Archive folder; or, found there, moved back to the
+// folder watched. Graph numbers a message anew when it moves it: it is found by its Message-ID each time, and the number it gives
+// the message it moved is said, for saras to know it by it. A message no longer there is passed.
+import type { MailboxChange, Relocated } from '../../../domain/model/mailbox.ts';
+import type { Api } from '../graph.ts';
+
+interface Found {
+  id: string;
+  parentFolderId: string;
+}
+
+/** The messages that carry this Message-ID, wherever they are filed. The Message-ID is said after the `?`, which no failure tells. */
+async function carrying(api: Api, messageId: string): Promise<Found[]> {
+  const filter = encodeURIComponent(`internetMessageId eq '${messageId.replaceAll("'", "''")}'`);
+  return (await api<{ value?: Found[] }>(`/me/messages?$select=id,parentFolderId&$top=10&$filter=${filter}`)).value ?? [];
+}
+
+/** A folder by its well-known name or its number, as Graph numbers it. */
+const folderId = async (api: Api, folder: string): Promise<string> => (await api<{ id: string }>(`/me/mailFolders/${encodeURIComponent(folder)}?$select=id`)).id;
+
+/** Moves a message, and says where it is now, under the name saras gives that folder. */
+const moved = async (api: Api, messageId: string, id: string, destinationId: string, folder: string): Promise<Relocated> => {
+  const landed = await api<{ id: string }>(`/me/messages/${id}/move`, { method: 'POST', body: JSON.stringify({ destinationId }) });
+  return { messageId, providerId: landed.id, folder };
+};
+
+interface Folders {
+  watched: string;
+  archive: string;
+}
+
+/** What the move asks, of one message of the thread. */
+async function changeOne(api: Api, messageId: string, { read, archive, back, watched }: MailboxChange, folders: Folders): Promise<Relocated[]> {
+  const relocated: Relocated[] = [];
+  for (const found of await carrying(api, messageId)) {
+    if (found.parentFolderId === folders.watched) {
+      if (read) await api(`/me/messages/${found.id}`, { method: 'PATCH', body: JSON.stringify({ isRead: true }) });
+      if (archive) relocated.push(await moved(api, messageId, found.id, folders.archive, 'archive'));
+    } else if (back && found.parentFolderId === folders.archive) relocated.push(await moved(api, messageId, found.id, folders.watched, watched));
+  }
+  return relocated;
+}
+
+export async function change(api: Api, moves: MailboxChange[]): Promise<Relocated[]> {
+  const relocated: Relocated[] = [];
+  const known = new Map<string, Folders>();
+  for (const move of moves) {
+    const folders = known.get(move.watched) ?? { watched: await folderId(api, move.watched), archive: await folderId(api, 'archive') };
+    known.set(move.watched, folders);
+    for (const messageId of move.messageIds) relocated.push(...(await changeOne(api, messageId, move, folders)));
+  }
+  return relocated;
+}

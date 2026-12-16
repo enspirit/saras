@@ -50,6 +50,8 @@
     "notDirectTls": "Could not connect: a server does not start in TLS on that port. Untick \"Direct TLS\" for it: the connection is then upgraded with STARTTLS, as on ports 587 and 143.",
     "folderRequired": "Choose the folder to watch.",
     "unknownFolder": "This folder does not exist in the mailbox.",
+    "archivesOnItsOwn": "This mailbox archives in its own folder.",
+    "archiveIsWatched": "Choose another folder to archive in than the one watched.",
     "foldersFailed": "Could not list the folders: {detail}",
     "adminOnly": "A shared mailbox is managed by administrators.",
     "sharedByAdministrators": "Only administrators share a mailbox with the organisation.",
@@ -150,6 +152,7 @@
     "invalidSubject": "Words of a subject are something, of 200 characters at most, besides Re: or Fwd:.",
     "speaksOfNothing": "Say what a line speaks of: who wrote, words of the subject, newsletters, or several.",
     "invalidGives": "A line gives a step of the workflow, but not the one to sort unless it answers a reply, and values of the attributes of the organisation.",
+    "invalidAsks": "A mailbox rule asks the mailbox something: to mark read, to archive or to put back, and not both of the last two.",
     "invalidSteps": "A line on a reply names the steps its conversation stands in, one at least; a line on a conversation that starts names none.",
     "givesNothing": "Say what a line gives: where its conversations go, or a value of an attribute.",
     "everyMailboxByAdministrators": "Only administrators write a line for every mailbox."

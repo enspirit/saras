@@ -24,9 +24,10 @@ export async function mailboxToRenew(db: Sql, actor: Actor, mailboxId: unknown):
   return mailbox;
 }
 
-/** The common end of both ways: the mailbox has the new credentials, and once it has, is fetched again. */
-export async function renewWith({ db, vault, fetching }: Pick<Untransacted, 'db' | 'vault' | 'fetching'>, mailbox: AccountRow, credentials: ImapCredentials | OAuthTokens): Promise<AccountRow> {
-  const renewed = await db.transaction((tx) => renewCredentials(tx, mailbox.id, vault.seal(credentials), mailbox.display_name));
+/** The common end of both ways: the mailbox has the new credentials, and once it has, is fetched again. A password lets saras change the
+ * mailbox; an access a host granted, where it said so (decision 0098). */
+export async function renewWith({ db, vault, fetching }: Pick<Untransacted, 'db' | 'vault' | 'fetching'>, mailbox: AccountRow, credentials: ImapCredentials | OAuthTokens, mayChange = true): Promise<AccountRow> {
+  const renewed = await db.transaction((tx) => renewCredentials(tx, mailbox.id, vault.seal(credentials), mailbox.display_name, mayChange));
   fetching.atOnce(renewed);
   return renewed;
 }

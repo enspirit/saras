@@ -24,6 +24,8 @@ export interface ValuePickerOptions {
   picked: string[];
   /** The button that offers one more value, and the accessible name of the one that takes a value away. */
   addLabel: string;
+  /** What that button says while none is picked, where none means any: "Any step". The same as ever, when not said. */
+  noneLabel?: string;
   removeLabel: (label: string) => string;
   onChange?: () => void;
 }
@@ -33,7 +35,7 @@ const PickMenu = (left: PickOption[], pick: (key: string) => void): HTMLDivEleme
   Menu(left.map((option) => MenuItem({ label: ValueChip(option.label, { color: option.color, plain: !option.color }), onPick: () => pick(option.key) })));
 
 /** A few values picked among those there are: each a chip that can be taken away, and a way to add one more. */
-export function ValuePicker({ options, picked, addLabel, removeLabel, onChange }: ValuePickerOptions): ValuePickerHandle {
+export function ValuePicker({ options, picked, addLabel, noneLabel = addLabel, removeLabel, onChange }: ValuePickerOptions): ValuePickerHandle {
   const chosen = new Set(picked.filter((key) => options.some((o) => o.key === key)));
   const element = h('span', { class: 'value-picker' });
   const change = (make: () => void) => (): void => (make(), render(), onChange?.());
@@ -42,7 +44,7 @@ export function ValuePicker({ options, picked, addLabel, removeLabel, onChange }
   ], { color: o.color, plain: !o.color });
   function render(): void {
     const left = options.filter((o) => !chosen.has(o.key));
-    const add = Button(addLabel, { variant: 'ghost', size: 'small', icon: 'plus', opens: 'menu' });
+    const add = Button(chosen.size ? addLabel : noneLabel, { variant: 'ghost', size: 'small', icon: 'plus', opens: 'menu' });
     const anchor = h('span', { class: 'value-picker__anchor' }, add);
     add.addEventListener('click', popover(anchor, add, () => PickMenu(left, (key) => change(() => chosen.add(key))())));
     element.replaceChildren(...options.filter((o) => chosen.has(o.key)).map(chip), ...(left.length ? [anchor] : []));

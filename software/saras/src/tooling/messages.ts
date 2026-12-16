@@ -66,6 +66,8 @@ export const MESSAGES = {
   'organization.notFound': 'Organisation not found.',
   'mailboxes.folderRequired': 'Choose the folder to watch.',
   'mailboxes.unknownFolder': 'This folder does not exist in the mailbox.',
+  'mailboxes.archivesOnItsOwn': 'This mailbox archives in its own folder.',
+  'mailboxes.archiveIsWatched': 'Choose another folder to archive in than the one watched.',
   'mailboxes.foldersFailed': 'Could not list the folders: {detail}',
 
   // Prompts and emails
@@ -84,6 +86,7 @@ export const MESSAGES = {
   'rules.invalidSubject': 'Words of a subject are something, of 200 characters at most, besides Re: or Fwd:.',
   'rules.speaksOfNothing': 'Say what a line speaks of: who wrote, words of the subject, newsletters, or several.',
   'rules.invalidGives': 'A line gives a step of the workflow, but not the one to sort unless it answers a reply, and values of the attributes of the organisation.',
+  'rules.invalidAsks': 'A mailbox rule asks the mailbox something: to mark read, to archive or to put back, and not both of the last two.',
   'rules.invalidSteps': 'A line on a reply names the steps its conversation stands in, one at least; a line on a conversation that starts names none.',
   'rules.givesNothing': 'Say what a line gives: where its conversations go, or a value of an attribute.',
   'rules.everyMailboxByAdministrators': 'Only administrators write a line for every mailbox.',

@@ -2,20 +2,23 @@
 // (decision 0097). When: a conversation starts, or they reply in a conversation that stands in the steps it names (decision 0096).
 // Only if: the conditions it has, and only those (line-conditions.ts). Then: the step the conversations it speaks of go to, or none,
 // where they stay; and a value of the organisation's own attributes, given one at a time (ValuePairs). Every line of the three parts is a
-// FormLine: a name, a control, what takes the line away, in the same three columns.
+// FormLine: a name, a control, what takes the line away, in the same three columns. A mailbox rule is written in the same dialog
+// (decision 0098): its When is a move and its Then acts in the mailbox (mailbox-line-fields.ts); its conditions are the same.
 
 import { STATUS } from '../../shared/attribute.ts';
 import type { Attribute } from '../../shared/attribute.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
-import type { Gives, LineEvent, SortingLineGiven, StepNamed } from '../../shared/rule.ts';
-import { STEPS, STEP_KINDS, givenByRule } from '../../shared/workflow.ts';
+import type { Gives, LineEvent, MailboxAsk, SortingLineGiven, StepNamed } from '../../shared/rule.ts';
+import { STEPS, givenByRule } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
 import { session } from '../session.ts';
 import { attributeName } from './attribute-names.ts';
 import { chipOf } from './attribute-values.ts';
 import { conditionsWritten, lineConditions } from './line-conditions.ts';
 import type { LineConditions } from './line-conditions.ts';
-import { nameOfStep, steps } from './marks.ts';
+import { moveFields, moveThen, moveWhen, moveWritten, stepChoices } from './mailbox-line-fields.ts';
+import type { MoveFields } from './mailbox-line-fields.ts';
+import { nameOfStep } from './marks.ts';
 import { Select } from '../ui/atoms/input.ts';
 import type { Child } from '../ui/dom.ts';
 import { ValuePicker } from '../ui/molecules/condition-list.ts';
@@ -35,8 +38,11 @@ export interface LineStart {
   newsletter?: boolean;
   /** What it answers; not said: a conversation that starts. */
   on?: LineEvent;
-  /** Of a line on a reply, the steps its conversation stands in. */
+  /** Of a line on a reply, the steps its conversation stands in; of a mailbox rule, those it leaves. */
   standingIn?: StepNamed[] | null;
+  /** Of a mailbox rule, the steps a conversation reaches, and what it asks of the mailbox. */
+  reaching?: StepNamed[] | null;
+  asks?: MailboxAsk[] | null;
   /** None: every mailbox; not said: the first the member may choose. */
   mailbox?: number | null;
   gives: Gives;
@@ -51,6 +57,8 @@ export interface LineFields {
   goes: HTMLSelectElement;
   /** The values it also gives, of the organisation's own attributes, one per attribute. */
   also: ValuePairsHandle;
+  /** Of a mailbox rule: the steps it leaves and reaches, and what it asks. None, for a sorting rule. */
+  move: MoveFields | null;
 }
 
 /** How a line is named: who it speaks of, then the words of its subject, between quotes. */
@@ -65,7 +73,7 @@ function stepsGiven(goes: HTMLSelectElement, on: LineEvent, chosen: string): voi
 
 /** The steps a reply's conversation may stand in, by name, then every step of a kind; Solved and Archived, for a new line. */
 const standingPicker = (start: LineStart): ValuePickerHandle => ValuePicker({
-  options: [...steps().map(({ key, label, color }) => ({ key, label: nameOfStep(key) || label, color })), ...STEP_KINDS.map((kind) => ({ key: kind, label: t('rules.everyStepOfKind', { kind }) }))],
+  options: stepChoices(),
   picked: start.standingIn ?? ['none', 'ignored'],
   addLabel: t('boards.orValue'), removeLabel: (label) => t('boards.removeValue', { label }),
 });
@@ -97,14 +105,15 @@ export function lineFields(start: LineStart, mailboxes: Mailbox[]): LineFields {
   const [goes, standing] = [Select([], { 'aria-label': t('rules.given') }), standingPicker(start)];
   const when = whenPart(on, standing, () => (stepsGiven(goes, on.value, goes.value), when.shown()));
   stepsGiven(goes, on.value, start.gives.status ?? '');
-  return { on, when: when.element, standing, conditions: lineConditions(start, mailboxes), goes, also: alsoGiven(start) };
+  const move = on.value === 'move' ? moveFields(start) : null;
+  return { on, when: move ? moveWhen(move) : when.element, standing, conditions: lineConditions(start, mailboxes), goes, also: alsoGiven(start), move };
 }
 
 /** The three parts, in the order they are read: when, only if, then. */
 export const lineFieldsShown = (f: LineFields): Child[] => [
   f.when,
   FormSection(t('rules.onlyIf'), f.conditions.list.element),
-  FormSection(t('rules.then'), FormLines(FormLine(t('rules.given'), f.goes, { end: null }), f.also.element)),
+  f.move ? moveThen(f.move) : FormSection(t('rules.thenInSaras'), FormLines(FormLine(t('rules.given'), f.goes, { end: null }), f.also.element)),
 ];
 
 /**
@@ -112,6 +121,7 @@ export const lineFieldsShown = (f: LineFields): Child[] => [
  * the pattern is one, whether a line on a conversation that starts speaks of something, and whether it gives something.
  */
 export function written(f: LineFields): SortingLineGiven {
+  if (f.move) return { ...conditionsWritten(f.conditions), ...moveWritten(f.move) };
   const chosen = [[STATUS, f.goes.value], ...Object.entries(f.also.values())].filter(([, value]) => value !== '');
   const answers = f.on.value === 'reply' ? { on: 'reply' as const, standingIn: f.standing.values() as StepNamed[] } : {};
   return { ...conditionsWritten(f.conditions), ...answers, gives: Object.fromEntries(chosen) as Gives };

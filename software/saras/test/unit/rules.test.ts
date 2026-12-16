@@ -8,8 +8,8 @@ import type { Held } from '../../src/domain/rules/computations/given.ts';
 import { byDomain } from '../../src/domain/rules/computations/sorting-lines.ts';
 
 const lines = byDomain([
-  { id: 1, pattern: 'news@letters.example', subject: null, newsletter: false, on: 'start', standingIn: null, mailbox: 7, gives: { status: 'ignored' } },
-  { id: 2, pattern: '@client.example', subject: null, newsletter: false, on: 'start', standingIn: null, mailbox: null, gives: { status: 'none' } },
+  { id: 1, pattern: 'news@letters.example', subject: null, newsletter: false, on: 'start', standingIn: null, reaching: null, asks: null, mailbox: 7, gives: { status: 'ignored' } },
+  { id: 2, pattern: '@client.example', subject: null, newsletter: false, on: 'start', standingIn: null, reaching: null, asks: null, mailbox: null, gives: { status: 'none' } },
 ]);
 const thread = (said: Partial<Asked & Held>): Asked & Held => ({ mailbox: 7, status: 'sort', statusRule: null, values: {}, fromAddr: 'news@letters.example', subject: 'Our news', newsletter: false, us: false, answers: false, written: false, ...said });
 
@@ -39,7 +39,7 @@ test('applied now, a rule moves the threads it speaks of, by the step it gives t
 });
 
 test('applied now, a rule that gives a value and no step changes the threads that lack it, and leaves those a member gave one', () => {
-  const topics = byDomain([{ id: 3, pattern: '@client.example', subject: null, newsletter: false, on: 'start', standingIn: null, mailbox: null, gives: { 12: '1' } }]);
+  const topics = byDomain([{ id: 3, pattern: '@client.example', subject: null, newsletter: false, on: 'start', standingIn: null, reaching: null, asks: null, mailbox: null, gives: { 12: '1' } }]);
   const standing = [{}, { values: { 12: { value: '1', rule: 'sorting' } } }, { values: { 12: { value: '2' } } }, { values: { 12: { value: '2', rule: 'sorting' } } }]
     .map((said, i) => ({ ...thread({ fromAddr: 'ann@client.example', ...said }), id: i + 1 }));
   assert.deepEqual(givenNow(SORTING, standing, topics).map(({ thread, held }) => [thread.id, held]), [

@@ -5,7 +5,7 @@
 
 import { isUs } from '../../shared/email.ts';
 import type { EmailWithItsReply } from '../../shared/email.ts';
-import { domainPattern, subjectCompared, subjectWithoutPrefixes } from '../../shared/rule.ts';
+import { domainPattern, inTheMailbox, subjectCompared, subjectWithoutPrefixes } from '../../shared/rule.ts';
 import type { SortingLine, SortingLineWritten } from '../../shared/rule.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { readSortingLines, writeSortingLine, takeBackSortingLine } from '../api/rules.ts';
@@ -43,11 +43,11 @@ async function startOf(email: From, { pattern, subject, newsletter = false }: Sp
 }
 
 /** What saving did, said: that it is saved, and how many conversations the rule changed. */
-const saidOf = ({ changed }: SortingLineWritten): string => [t('rules.saved'), changed > 0 && t(changed === 1 ? 'rules.appliedToOne' : 'rules.applied', { count: changed })].filter(Boolean).join(' ');
+const saidOf = ({ changed, line }: SortingLineWritten): string => [t(inTheMailbox(line) ? 'rules.savedMailbox' : 'rules.saved'), changed > 0 && t(changed === 1 ? 'rules.appliedToOne' : 'rules.applied', { count: changed })].filter(Boolean).join(' ');
 
-/** Undo, where it puts back what was: not for a line whose conditions or mailbox changed, which replaced another that Undo would not bring back. */
+/** Undo, where it puts back what was: not for a line whose conditions or mailbox changed, which replaced another that Undo would not bring back; nor for a mailbox rule, which did nothing yet. */
 const undoOf = (sorted: SortingLineWritten, line: SortingLine | null): (() => Promise<unknown>) | undefined =>
-  line && line.id !== sorted.line.id ? undefined : () => run(takeBackSortingLine, sorted.line.id, { gives: sorted.line.gives, was: sorted.was, emails: sorted.emails });
+  inTheMailbox(sorted.line) || (line && line.id !== sorted.line.id) ? undefined : () => run(takeBackSortingLine, sorted.line.id, { gives: sorted.line.gives, was: sorted.was, emails: sorted.emails });
 
 /**
  * The dialog of a line, a new one or `line`, which the member manages: WriteSortingLine once confirmed, replacing `line` when its conditions
