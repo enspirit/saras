@@ -1,6 +1,6 @@
 // What a move asks of a Gmail mailbox (decision 0098), through its REST API, once the member granted saras to change it (gmail.modify): a
 // folder is a label there, so a message is marked read by taking off UNREAD, archived by taking off the label of the folder watched,
-// and put back by giving it that label again. The messages of a thread are found by their Message-ID, wherever they are filed, in one
+// put back by giving it that label again, and deleted by giving it TRASH, Gmail's bin (decision 0099). The messages of a thread are found by their Message-ID, wherever they are filed, in one
 // list; then changed in one call. A message no longer there is passed; one that moves keeps its number, so none is said relocated.
 import type { MailboxChange, Relocated } from '../../../domain/model/mailbox.ts';
 import type { Api } from '../gmail.ts';
@@ -17,9 +17,9 @@ async function carrying(api: Api, messageIds: string[]): Promise<string[]> {
 }
 
 /** Pure. The labels the move takes off and gives. */
-export const labelsOf = ({ read, archive, back, watched }: MailboxChange): { removeLabelIds: string[]; addLabelIds: string[] } => ({
-  removeLabelIds: [...(read ? ['UNREAD'] : []), ...(archive ? [watched] : [])],
-  addLabelIds: back ? [watched] : [],
+export const labelsOf = ({ read, archive, back, trash, watched }: MailboxChange): { removeLabelIds: string[]; addLabelIds: string[] } => ({
+  removeLabelIds: [...(read ? ['UNREAD'] : []), ...(archive || trash ? [watched] : [])],
+  addLabelIds: [...(back ? [watched] : []), ...(trash ? ['TRASH'] : [])],
 });
 
 async function changeOne(api: Api, asked: MailboxChange): Promise<void> {

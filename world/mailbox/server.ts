@@ -30,7 +30,7 @@ const PASSWORD = 'testpass';
 /** Every sample email in the inbox, the oldest first as a mailbox has them, each dated from now; and the folders a reply or a draft is filed in, and the one saras archives in when a mailbox rule asks it to (decision 0098), empty. */
 const asItStarts = () => ({
   INBOX: { messages: [...CLIENTS, ...AUTOMATED].sort((a, b) => b.hoursAgo - a.hoursAgo).map(message) },
-  '': { separator: '/', folders: { Sent: { 'special-use': '\\Sent' }, Drafts: { 'special-use': '\\Drafts' }, Archive: { 'special-use': '\\Archive' } } },
+  '': { separator: '/', folders: { Sent: { 'special-use': '\\Sent' }, Drafts: { 'special-use': '\\Drafts' }, Archive: { 'special-use': '\\Archive' }, Trash: { 'special-use': '\\Trash' } } },
 });
 
 const imap = hoodiecrow({ plugins: ['ID', 'UIDPLUS', 'SPECIAL-USE', 'LITERALPLUS', 'MOVE'], storage: asItStarts() });

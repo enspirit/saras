@@ -1,5 +1,7 @@
 # 0098 — A mailbox rule is a line on a move
 
+> **Added to by [0099](0099-a-rule-may-answer-a-stay-and-ask-to-delete.md)**: a line may also answer a stay, a mailbox rule is the line that asks its mailbox whatever it answers, and it may ask to delete.
+
 > **Adds to [0096](0096-a-sorting-line-may-answer-a-reply.md)** a third thing a line answers, a thread that moves, and to [0071](0071-a-rule-gives-a-thread-its-values-when-something-happens-to-it.md) the first rule whose effect leaves saras.
 
 ## Context

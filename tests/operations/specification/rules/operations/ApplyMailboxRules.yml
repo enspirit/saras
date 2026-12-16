@@ -8,8 +8,8 @@ description: >-
   (WriteSortingLine): it names the steps a thread leaves and those it reaches,
   by key or by kind, any when it names none, and speaks of the threads a
   sorting line would, by their first email. The emails the thread held when it
-  moved are marked read, archived, or put back in the folder watched, as every
-  line the move meets asks. Whatever moved a thread - a member, a selection, a
+  moved are marked read, archived, put back in the folder watched, or deleted
+  (put in the mailbox's bin, decision 0099), as every line the move meets asks. Whatever moved a thread - a member, a selection, a
   rule at a fetch or applied now, a reply that left - is a move; a thread that
   came back to the step the mailbox knew owes nothing. The stack under the
   suites has a move wait an hour, so that none is due during a case.
@@ -22,6 +22,7 @@ DomPost:
   - ( ) the emails it held when it moved are marked read in the mailbox when a line the move meets asks it
   - ( ) they are archived when a line it meets asks it - in the folder a mailbox reached by its servers names, in its own elsewhere
   - ( ) they are put back in the folder watched when a line it meets asks it, and none asks to archive
+  - ( ) they are put in the bin of the mailbox when a line it meets asks to delete, whatever else the others ask of where they go
   - ( ) the thread owes its mailbox nothing more, unless it moved again meanwhile
 ReqPre:
   - ( ) the requester is the software, by its token

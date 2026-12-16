@@ -10,7 +10,7 @@ import { archiveAway, mayChange, namesArchiveFolder } from '../../src/domain/mai
 import { authorizationUrl, changesGranted } from '../../src/tooling/mail/oauth.ts';
 import { labelsOf } from '../../src/tooling/mail/gmail/change.ts';
 
-const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'move', standingIn: null, reaching: null, asks: ['read'], having: null, mailbox: null, gives: {}, ...said });
+const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'move', standingIn: null, reaching: null, asks: ['read'], afterDays: null, having: null, mailbox: null, gives: {}, ...said });
 const READ = line(1, { standingIn: ['source'], asks: ['read'] });
 const ARCHIVE = line(2, { standingIn: ['source', 'active'], reaching: ['done', 'sink'], asks: ['archive'] });
 const BACK = line(3, { standingIn: ['done', 'sink'], reaching: ['source', 'active'], asks: ['back'] });
@@ -36,14 +36,14 @@ const moves: [string, Line[], Moved, string[]][] = [
 ];
 for (const [what, lines, move, expected] of moves) test(`a move asks of the mailbox: ${what}`, () => assert.deepEqual(askedBy(lines, 1, move), expected));
 
-test('a line on a move asks something, each once, in their order, and not both to archive and to put back', () => {
+test('a line on a move asks something there is, each once, in their order, and not both to archive and to put back', () => {
   assert.deepEqual(mayAsk(['archive', 'read', 'read']), { ok: true, value: ['read', 'archive'] });
-  assert.deepEqual([mayAsk([]).ok, mayAsk(undefined).ok, mayAsk(['delete']).ok, mayAsk(['archive', 'back']).ok], [false, false, false, false]);
+  assert.deepEqual([mayAsk([]).ok, mayAsk(undefined).ok, mayAsk(['erase']).ok, mayAsk(['archive', 'back']).ok], [false, false, false, false]);
 });
 
 test('a line on a move names the steps it leaves and reaches, or none of either, and needs no other condition', () => {
-  assert.deepEqual(mayMove({ asks: ['read'] }), { ok: true, value: { on: 'move', standingIn: null, reaching: null, asks: ['read'] } });
-  assert.deepEqual(mayMove({ standingIn: ['sort', 'sort'], reaching: ['sink', 'done'], asks: ['archive'] }), { ok: true, value: { on: 'move', standingIn: ['sort'], reaching: ['done', 'sink'], asks: ['archive'] } });
+  assert.deepEqual(mayMove({ asks: ['read'] }), { ok: true, value: { on: 'move', standingIn: null, reaching: null, asks: ['read'], afterDays: null } });
+  assert.deepEqual(mayMove({ standingIn: ['sort', 'sort'], reaching: ['sink', 'done'], asks: ['archive'] }), { ok: true, value: { on: 'move', standingIn: ['sort'], reaching: ['done', 'sink'], asks: ['archive'], afterDays: null } });
   assert.deepEqual([mayMove({ standingIn: ['spam'], asks: ['read'] }).ok, mayMove({ reaching: 'none', asks: ['read'] }).ok, mayMove({ reaching: ['none'] }).ok], [false, false, false]);
   assert.equal(mayBeConditions({ on: 'move', asks: ['read'] }).ok, true);
 });
@@ -90,7 +90,7 @@ test('only an IMAP mailbox names its archive folder, which is not the one it wat
 });
 
 test('in Gmail a change takes labels off and gives them: UNREAD to read, the folder watched to archive, the same again to put back', () => {
-  const asked = { messageIds: ['<a@x>'], read: false, archive: false, back: false, watched: 'INBOX', archiveFolder: null };
+  const asked = { messageIds: ['<a@x>'], read: false, archive: false, back: false, trash: false, watched: 'INBOX', archiveFolder: null };
   assert.deepEqual(labelsOf({ ...asked, read: true, archive: true }), { removeLabelIds: ['UNREAD', 'INBOX'], addLabelIds: [] });
   assert.deepEqual(labelsOf({ ...asked, back: true, watched: 'Label_7' }), { removeLabelIds: [], addLabelIds: ['Label_7'] });
   assert.deepEqual(labelsOf(asked), { removeLabelIds: [], addLabelIds: [] });

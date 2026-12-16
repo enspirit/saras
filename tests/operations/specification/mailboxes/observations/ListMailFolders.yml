@@ -21,14 +21,14 @@ examples:
     then: 200
     and:
       - the folders of the stack's mailbox are told: >-
-          output == [{ id: 'INBOX', name: 'Inbox' }, { id: 'Archive', name: 'Archive' }, { id: 'Drafts', name: 'Drafts' }, { id: 'Sent', name: 'Sent' }]
+          output == [{ id: 'INBOX', name: 'Inbox' }, { id: 'Archive', name: 'Archive' }, { id: 'Drafts', name: 'Drafts' }, { id: 'Sent', name: 'Sent' }, { id: 'Trash', name: 'Trash' }]
 
   - when: a member who does not manage the mailbox asks
     given: test/base, as member
     input: { id: 1001 }
     then: 200
     and:
-      - they are told the same: count(output) == 4
+      - they are told the same: count(output) == 5
 
 counterexamples:
   - when: no mailbox has this number

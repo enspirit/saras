@@ -306,10 +306,12 @@ How the screens are designed and built is in [the design document](4-design.md).
 
 - The page of the rules holds two lists: the **sorting rules**, which act in saras, and the **mailbox rules**, which act in my original mailbox. Each says where it acts above its title, and has its own button; both are written in the same dialog, *When*, *Only if*, *Then*.
 - A mailbox rule answers a conversation that moves: from the steps it names to those it names, by name or by kind, any step where it names none. It may speak of who began the conversation, words of its subject, newsletters, and one mailbox, as a sorting rule does, and of the values the conversation has for our own attributes.
-- It says what becomes of the conversation's emails in the mailbox: marked read, archived, or put back in the folder watched. Every rule a move meets acts.
+- It says what becomes of the conversation's emails in the mailbox: marked read, archived, put back in the folder watched, or deleted. Every rule a move meets acts.
 - It acts once the time to undo the move has passed, whatever moved the conversation: me, a selection, a sorting rule, a reply that left. A move I take back changes nothing in the mailbox.
 - A mailbox reached by its servers names the folder it archives in, on its page; Outlook and Gmail archive their own way. A Gmail mailbox connected without the permission to change it says so on its page, with where to grant it.
 - No organisation starts with a mailbox rule: until I write one, saras changes nothing in my mailbox.
+- A rule of either list may also answer a conversation that **stays in a step for some days** ([decision 0099](decisions/0099-a-rule-may-answer-a-stay-and-ask-to-delete.md)): *Solved for 7 days, it goes to Archived*; *archived for 3 days, a newsletter is deleted in my mailbox*. Written today, it answers at once the conversations already past its delay.
+- A mailbox rule may ask that the emails be **deleted**: they go to the bin of my mailbox, and nothing is erased for good, there or in saras.
 
 ## D. Writing and sending a reply
 

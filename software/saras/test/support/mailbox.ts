@@ -27,7 +27,7 @@ export function imapServer(messages: Messages, folders: Record<string, Messages>
     plugins: ['ID', 'UIDPLUS', 'SPECIAL-USE', 'LITERALPLUS', 'MOVE'],
     storage: {
       INBOX: { messages: delivered(messages) },
-      '': { separator: '/', folders: { Sent: { 'special-use': '\\Sent' }, Drafts: { 'special-use': '\\Drafts' }, Archive: { 'special-use': '\\Archive' }, ...others } },
+      '': { separator: '/', folders: { Sent: { 'special-use': '\\Sent' }, Drafts: { 'special-use': '\\Drafts' }, Archive: { 'special-use': '\\Archive' }, Trash: { 'special-use': '\\Trash' }, ...others } },
     },
   });
 }

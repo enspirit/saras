@@ -1,7 +1,8 @@
 // What moves ask of a mailbox reached by its servers (decision 0098), on one connection: the messages of each thread, found by their
 // Message-ID in the folder watched, are flagged \Seen and moved to the folder it archives in; or, found there, moved back to the
 // folder watched. A message the folder no longer holds is passed. A moved message has another UID where it lands: it is found there
-// by its Message-ID, and said, for saras to know it by it.
+// by its Message-ID, and said, for saras to know it by it. Deleted, the messages found in either folder are moved to the one the
+// mailbox says is its bin (\Trash): nothing is expunged, and where it names none, nothing is done (decision 0099).
 import type { ImapFlow } from 'imapflow';
 import type { ImapCredentials, MailboxChange, Relocated } from '../../../domain/model/mailbox.ts';
 import { withMailbox } from './connection.ts';
@@ -34,8 +35,26 @@ const landed = (client: ImapFlow, folder: string, messageIds: string[]): Promise
     return found;
   });
 
+/** The folder the mailbox says is its bin, if it names one. */
+const binOf = async (client: ImapFlow): Promise<string | undefined> => (await client.list()).find((folder) => folder.specialUse === '\\Trash')?.path;
+
+/** Deleted: the messages of the folder watched and of the one it archives in, marked read if asked, moved to the bin; and where they are now. */
+async function binOne(client: ImapFlow, { messageIds, read, watched, archiveFolder }: MailboxChange): Promise<Relocated[]> {
+  const bin = await binOf(client);
+  if (!bin) return [];
+  for (const folder of [watched, archiveFolder].filter((name) => name !== null && name !== bin)) {
+    await inFolder(client, folder!, messageIds, async (uids) => {
+      if (read) await client.messageFlagsAdd(uids, ['\\Seen'], { uid: true });
+      await client.messageMove(uids, bin, { uid: true });
+    });
+  }
+  return (await landed(client, bin, messageIds)) ?? [];
+}
+
 /** One move: marked read, archived, or put back; and where what it moved is now. */
-async function changeOne(client: ImapFlow, { messageIds, read, archive, back, watched, archiveFolder }: MailboxChange): Promise<Relocated[]> {
+async function changeOne(client: ImapFlow, asked: MailboxChange): Promise<Relocated[]> {
+  const { messageIds, read, archive, back, watched, archiveFolder } = asked;
+  if (asked.trash) return binOne(client, asked);
   const archived = archive && archiveFolder;
   const moved = await inFolder(client, watched, messageIds, async (uids) => {
     if (read) await client.messageFlagsAdd(uids, ['\\Seen'], { uid: true });

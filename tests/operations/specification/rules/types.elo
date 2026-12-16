@@ -13,18 +13,20 @@ SenderPattern = String(p | 'rules.invalidPattern': !isBlank(p) && length(p) <= 2
 Gives = { status :? String(s | 'rules.invalidGives': s == 'sort' || s == 'todo' || s == 'sent' || s == 'none' || s == 'ignored'), ...: String }
 
 # What a line answers (decision 0096): a thread that starts, at a fetch, or an email of theirs that
-# joins a thread kept, a reply; or a thread that moves (decision 0098), and the line is a mailbox rule.
-LineEvent = String(o | 'rules.invalidSteps': o == 'start' || o == 'reply' || o == 'move')
+# joins a thread kept, a reply; a thread that moves (decision 0098), and the line is a mailbox rule;
+# or a thread that stays in a step for some days (decision 0099), and the line is either.
+LineEvent = String(o | 'rules.invalidSteps': o == 'start' || o == 'reply' || o == 'move' || o == 'stay')
 
-# What a line on a move asks of the mailbox: its emails marked read, archived, or put back in the
-# folder watched. That it asks one at least, and not both to archive and to put back, is the server's to say.
-MailboxAsk = String(a | 'rules.invalidAsks': a == 'read' || a == 'archive' || a == 'back')
+# What a mailbox rule asks of the mailbox: its emails marked read, archived, put back in the folder
+# watched, or deleted, which puts them in its bin (decision 0099). That it asks one at least, and
+# one only of the last three, is the server's to say.
+MailboxAsk = String(a | 'rules.invalidAsks': a == 'read' || a == 'archive' || a == 'back' || a == 'delete')
 
 # Words a line looks for in the subject of a thread: something, and not a page of it; that something
 # is left once its Re: or Fwd: is dropped is the server's to say.
 SubjectWords = String(s | 'rules.invalidSubject': !isBlank(s) && length(s) <= 200)
 
-# Values a line on a move asks its thread to have (decision 0098): by the key of an attribute of the
+# Values a line on a move or on a stay asks its thread to have (decision 0098): by the key of an attribute of the
 # organisation, one of those listed. That each is a value of its attribute is the server's to say.
 Having = { ...: [String] }
 
@@ -32,16 +34,17 @@ Having = { ...: [String] }
 # subject, newsletters (decision 0090), several of these; what it answers, a thread that starts when
 # none is said, and of a reply the steps its thread stands in, by key or by kind (decision 0096), which
 # is the server's to check; of a move, the steps it leaves and those it reaches, any when none, and
-# what it asks of the mailbox (decision 0098), and then it gives nothing; with a mailbox, in that one;
-# without, in every one.
-SortingLineGiven = { pattern :? SenderPattern, subject :? SubjectWords, newsletter :? Bool, on :? LineEvent, standingIn :? [String], reaching :? [String], asks :? [MailboxAsk], having :? Having, mailbox :? Id, gives: Gives, replacing :? Id }
+# what it asks of the mailbox (decision 0098), and then it gives nothing; of a stay, the steps it
+# stands in and for how many days (decision 0099), which the server checks, and what it asks if it is
+# a mailbox rule; with a mailbox, in that one; without, in every one.
+SortingLineGiven = { pattern :? SenderPattern, subject :? SubjectWords, newsletter :? Bool, on :? LineEvent, standingIn :? [String], reaching :? [String], afterDays :? Int, asks :? [MailboxAsk], having :? Having, mailbox :? Id, gives: Gives, replacing :? Id }
 
 # A sorting line as a member sees it: who wrote and words of the subject, none when it names them
 # not; what it answers and, of a reply, the steps, kept in order; of a move, the steps it leaves and
-# reaches, none for any, and what it asks of the mailbox; its mailbox, or none when it holds for every one,
+# reaches, none for any; of a stay, its days; what a mailbox rule asks of the mailbox; its mailbox, or none when it holds for every one,
 # the name of the member who wrote it or replaced it last, none once they are gone, and whether
 # they manage it.
-SortingLine = { id: Id, pattern: String|Null, subject: String|Null, newsletter: Bool, on: String, standingIn: [String]|Null, reaching: [String]|Null, asks: [String]|Null, having: Having|Null, mailbox: Id|Null, gives: Gives, by: String|Null, canManage: Bool }
+SortingLine = { id: Id, pattern: String|Null, subject: String|Null, newsletter: Bool, on: String, standingIn: [String]|Null, reaching: [String]|Null, afterDays: Int|Null, asks: [String]|Null, having: Having|Null, mailbox: Id|Null, gives: Gives, by: String|Null, canManage: Bool }
 
 # The sorting lines a member sees.
 SortingLines = [SortingLine]

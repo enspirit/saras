@@ -172,14 +172,16 @@ export interface Relocated {
 }
 
 /**
- * What a move asks of a mailbox: its messages, by their Message-ID, marked read, archived, or put back in the folder watched, from
- * the folder it archives in. A message the mailbox no longer has is passed.
+ * What a rule asks of a mailbox: the messages of a thread, by their Message-ID, marked read, archived, put back in the folder watched,
+ * from the folder it archives in, or put in its bin, from either (decision 0099): nothing is erased. A message the mailbox no longer
+ * has is passed.
  */
 export interface MailboxChange {
   messageIds: string[];
   read: boolean;
   archive: boolean;
   back: boolean;
+  trash: boolean;
   /** The folder watched, by its provider id. */
   watched: string;
   /** The folder an IMAP mailbox archives in; null where the mailbox has its own. */

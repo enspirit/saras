@@ -24,7 +24,7 @@ ReqPre:
   - ( ) the mailbox answers, when a folder is named
   # On this stack, the folders of the mailbox of world/mailbox.
   - (x) the folder named is one of its folders: >-
-      (input.folder | null) == null || contains(['INBOX', 'Archive', 'Drafts', 'Sent'], input.folder | '')
+      (input.folder | null) == null || contains(['INBOX', 'Archive', 'Drafts', 'Sent', 'Trash'], input.folder | '')
   - (x) the folder it archives in is not the one it watches: (input.folder | '') != mailbox(input.id).folder
 ReqPost:
   - ( ) what moved before is not handed to the mailbox, only what moves from now on

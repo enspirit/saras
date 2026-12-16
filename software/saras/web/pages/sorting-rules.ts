@@ -32,7 +32,7 @@ import { Page } from '../ui/organisms/page.ts';
 
 /** What a line gives, each value as its chip: the step first, or that what it speaks of stays to sort, or where it is; a value of an attribute that is gone is not shown. */
 const given = ({ gives, on }: SortingLine): Child => ValueChips([
-  gives.status ? ValueChip(nameOfStep(gives.status), { color: steps().find((step) => step.key === gives.status)?.color }) : Muted(t(on === 'reply' ? 'rules.staysWhereItIs' : 'rules.staysToSort')),
+  gives.status ? ValueChip(nameOfStep(gives.status), { color: steps().find((step) => step.key === gives.status)?.color }) : Muted(t(on === 'start' ? 'rules.staysToSort' : 'rules.staysWhereItIs')),
   session.attributes.filter((attribute) => attribute.key !== STATUS && gives[attribute.key] !== undefined).map((attribute) => chipFor(attribute, gives[attribute.key])),
 ]);
 
@@ -56,7 +56,7 @@ const done: Done = (message, undo) => {
 /** A new line, in the dialog: a sorting rule gives nothing yet; a mailbox rule speaks of every move, and asks nothing yet. */
 const NEW_LINE = { pattern: null, gives: {} };
 const newButton = (): Child => Button(t('rules.new'), { variant: 'primary', icon: 'plus', onClick: guard(() => lineDialog({ ...NEW_LINE, pattern: '' }, null, t('rules.newTitle'), done)) });
-const newMailboxButton = (): Child => Button(t('rules.newMailbox'), { variant: 'primary', icon: 'plus', onClick: guard(() => lineDialog({ ...NEW_LINE, on: 'move' }, null, t('rules.newMailboxTitle'), done)) });
+const newMailboxButton = (): Child => Button(t('rules.newMailbox'), { variant: 'primary', icon: 'plus', onClick: guard(() => lineDialog({ ...NEW_LINE, on: 'move', asks: [] }, null, t('rules.newMailboxTitle'), done)) });
 
 /** Change the line, in the dialog, where the member manages it. */
 const editButton = (line: SortingLine): Child => line.canManage && Button(t('common.edit'), { size: 'small', onClick: guard(() => lineDialog(line, line, inTheMailbox(line) ? t('rules.editMailboxTitle') : t('rules.editTitle', { line: lineName(line) }), done)) });
@@ -69,23 +69,29 @@ const words = (line: SortingLine): Child => [line.newsletter && ValueChip(t('rul
 /** The steps a line names, in the order of the workflow, then the kinds. */
 const inOrder = (named: StepNamed[]): StepNamed[] => [...STEPS.map(({ key }) => key), ...STEP_KINDS].filter((name) => named.includes(name));
 
-/** What a line answers: a conversation that starts, or a reply in the steps it names, by their names, or every step of a kind. */
 const nameOf = (named: StepNamed): string => (isStep(named) ? nameOfStep(named) : t('rules.everyStepOfKind', { kind: named }));
-const answers = ({ on, standingIn }: SortingLine): Child => (on === 'start' ? Muted(t('rules.onStart')) : t('rules.replyIn', { steps: inOrder(standingIn ?? []).map(nameOf).join(', ') }));
-
-/** What a mailbox rule answers, as its dialog shows it: the steps a move leaves, an arrow, those it reaches, each as its chip; any step, where it names none. */
 const stepChip = (named: StepNamed): Child => ValueChip(nameOf(named), isStep(named) ? { color: steps().find((step) => step.key === named)?.color, small: true } : { plain: true, small: true });
 const stepsOf = (named: StepNamed[] | null): Child => (named ? inOrder(named).map(stepChip) : Muted(t('rules.anyStep')));
-const moves = ({ standingIn, reaching }: SortingLine): Child => ValuePassage(stepsOf(standingIn), stepsOf(reaching));
 
-/** The values a mailbox rule asks its conversation to have, each as its chip; nothing, where it asks none. */
+/**
+ * What a line answers, as its dialog says it: a conversation that starts; a reply in the steps it names, by their names, or every step
+ * of a kind; a move, the steps it leaves, an arrow, those it reaches, each as its chip, any step where it names none; a stay, the
+ * steps as chips and the days.
+ */
+function answers({ on, standingIn, reaching, afterDays }: SortingLine): Child {
+  if (on === 'start') return Muted(t('rules.onStart'));
+  if (on === 'reply') return t('rules.replyIn', { steps: inOrder(standingIn ?? []).map(nameOf).join(', ') });
+  return on === 'move' ? ValuePassage(stepsOf(standingIn), stepsOf(reaching)) : ValueChips([t('rules.staysIn'), stepsOf(standingIn), t('rules.forDaysCount', { days: afterDays ?? 0 })]);
+}
+
+/** The values a line on a move or on a stay asks its conversation to have, each as its chip; nothing, where it asks none. */
 const having = (line: SortingLine): Child => ValueChips(session.attributes.flatMap((attribute) => (line.having?.[attribute.key] ?? []).map((value) => chipFor(attribute, value))));
 
 /** What a mailbox rule asks of the mailbox, each as its chip. */
 const asked = ({ asks }: SortingLine): Child => ValueChips((asks ?? []).map((ask) => ValueChip(t('rules.ask', { ask }), { plain: true })));
 
 const lineRow = (mailboxes: Mailbox[]) => (line: SortingLine): Child[] => [
-  inTheMailbox(line) ? [moves(line), ' ', having(line)] : answers(line), who(line), words(line), heldFor(line, mailboxes), inTheMailbox(line) ? asked(line) : given(line), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)],
+  [answers(line), ' ', having(line)], who(line), words(line), heldFor(line, mailboxes), inTheMailbox(line) ? asked(line) : given(line), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)],
 ];
 
 /** One list of rules: its table, or a line that says it holds none yet. What its lines do is named by its last column but one. */

@@ -1,7 +1,11 @@
 // What moves ask of an Outlook mailbox (decision 0098), through Microsoft Graph: the messages of each thread, found by their
 // Message-ID in the folder watched, are marked read and moved to the mailbox's own Archive folder; or, found there, moved back to the
 // folder watched. Graph numbers a message anew when it moves it: it is found by its Message-ID each time, and the number it gives
-// the message it moved is said, for saras to know it by it. A message no longer there is passed.
+// the message it moved is said, for saras to know it by it. A message no longer there is passed. Deleted, a message found in either
+// is moved to the mailbox's own Deleted Items (decision 0099).
+
+/** Graph's name of the folder deleted messages are kept in. */
+const BIN = 'deleteditems';
 import type { MailboxChange, Relocated } from '../../../domain/model/mailbox.ts';
 import type { Api } from '../graph.ts';
 
@@ -28,13 +32,16 @@ const moved = async (api: Api, messageId: string, id: string, destinationId: str
 interface Folders {
   watched: string;
   archive: string;
+  /** Asked only where something is deleted. */
+  bin: string | null;
 }
 
 /** What the move asks, of one message of the thread. */
-async function changeOne(api: Api, messageId: string, { read, archive, back, watched }: MailboxChange, folders: Folders): Promise<Relocated[]> {
+async function changeOne(api: Api, messageId: string, { read, archive, back, trash, watched }: MailboxChange, folders: Folders): Promise<Relocated[]> {
   const relocated: Relocated[] = [];
   for (const found of await carrying(api, messageId)) {
-    if (found.parentFolderId === folders.watched) {
+    if (trash && folders.bin && [folders.watched, folders.archive].includes(found.parentFolderId)) relocated.push(await moved(api, messageId, found.id, folders.bin, BIN));
+    else if (found.parentFolderId === folders.watched) {
       if (read) await api(`/me/messages/${found.id}`, { method: 'PATCH', body: JSON.stringify({ isRead: true }) });
       if (archive) relocated.push(await moved(api, messageId, found.id, folders.archive, 'archive'));
     } else if (back && found.parentFolderId === folders.archive) relocated.push(await moved(api, messageId, found.id, folders.watched, watched));
@@ -46,7 +53,8 @@ export async function change(api: Api, moves: MailboxChange[]): Promise<Relocate
   const relocated: Relocated[] = [];
   const known = new Map<string, Folders>();
   for (const move of moves) {
-    const folders = known.get(move.watched) ?? { watched: await folderId(api, move.watched), archive: await folderId(api, 'archive') };
+    const folders = known.get(move.watched) ?? { watched: await folderId(api, move.watched), archive: await folderId(api, 'archive'), bin: null };
+    if (move.trash) folders.bin ??= await folderId(api, BIN);
     known.set(move.watched, folders);
     for (const messageId of move.messageIds) relocated.push(...(await changeOne(api, messageId, move, folders)));
   }

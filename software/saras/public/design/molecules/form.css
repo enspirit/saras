@@ -24,4 +24,6 @@
 .form-line__label { font-size: var(--text-sm); font-weight: var(--weight-strong); overflow-wrap: anywhere; }
 .form-line__control { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .form-line__control > .input { flex: 1; min-width: 0; }
+/* A number is as wide as what it holds, with its unit beside it. */
+.form-line__control > .input[type="number"] { flex: 0 0 96px; }
 @media (max-width: 480px) { .form-line { --form-line-name: 84px; column-gap: var(--space-2); } }

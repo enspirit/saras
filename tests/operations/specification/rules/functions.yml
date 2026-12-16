@@ -12,15 +12,18 @@
     by its words writes them without.
   formaldef: if text == null then null else lower(text)
 
-- name: lineOf(pattern, subject, newsletter, on, standingIn, reaching, mailbox)
+- name: lineOf(pattern, subject, newsletter, on, standingIn, reaching, afterDays, asking, mailbox)
   description: >-
     The line that speaks of this pattern and these words of the subject, read
     without regard to case, of anyone or of any subject when either is none, of
     newsletters or of any email, on this event and in these steps (none, of a
-    thread that starts), reaching these (none, but of a move), in this mailbox; in every mailbox, when none is named.
+    thread that starts), reaching these (none, but of a move), after these days
+    (none, but of a stay), asking its mailbox or not, in this mailbox; in every
+    mailbox, when none is named.
   formaldef: >-
     find(sortingLines, l ~> l.pattern == keptAs(pattern) && l.subject == keptAs(subject) && l.newsletter == newsletter
-      && l.on == on && l.standingIn == standingIn && l.reaching == reaching && l.mailbox == mailbox)
+      && l.on == on && l.standingIn == standingIn && l.reaching == reaching && l.afterDays == afterDays
+      && (l.asks != null) == asking && l.mailbox == mailbox)
 
 - name: patterns(lines)
   description: The patterns of these lines, of those that name who began a thread.

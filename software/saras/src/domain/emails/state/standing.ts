@@ -91,5 +91,8 @@ export const heldOf = async (db: Sql, mailboxId: number, threads: number[]): Pro
 /** Gives threads what a rule says of the replies that joined them, where they still hold what it read: a reply moves a thread wherever a member had put it. Those it changed. */
 export const giveOnReply = (db: Sql, threads: Rewritten[]): Promise<number[]> => rewrite(db, threads, 'true');
 
+/** Gives threads what a rule says of those that stay (decision 0099), where they still hold what it read: those it changed. */
+export const giveOnStay = (db: Sql, threads: Rewritten[]): Promise<number[]> => rewrite(db, threads, 'true');
+
 /** Takes back what a rule gave threads, where they still hold what was read of them: those it changed. */
 export const takeBackFromRule = (db: Sql, threads: Rewritten[]): Promise<number[]> => rewrite(db, threads, 'true');

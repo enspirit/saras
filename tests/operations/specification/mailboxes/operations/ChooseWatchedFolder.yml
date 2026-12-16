@@ -23,7 +23,7 @@ ReqPre:
   - (x) the requester manages the mailbox
   - ( ) the mailbox answers
   # On this stack, the folders of the mailbox of world/mailbox.
-  - (x) the folder is one of its folders: contains(['INBOX', 'Archive', 'Drafts', 'Sent'], input.folder | '')
+  - (x) the folder is one of its folders: contains(['INBOX', 'Archive', 'Drafts', 'Sent', 'Trash'], input.folder | '')
   - (x) it is not the folder the mailbox archives in, where archiving would move nothing: >-
       (mailbox(input.id).archiveFolder | null) == null || (input.folder | '') != mailbox(input.id).archiveFolder
 ReqPost:

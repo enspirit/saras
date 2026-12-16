@@ -152,9 +152,10 @@
     "invalidSubject": "Words of a subject are something, of 200 characters at most, besides Re: or Fwd:.",
     "speaksOfNothing": "Say what a line speaks of: who wrote, words of the subject, newsletters, or several.",
     "invalidGives": "A line gives a step of the workflow, but not the one to sort unless it answers a reply, and values of the attributes of the organisation.",
-    "invalidAsks": "A mailbox rule asks the mailbox something: to mark read, to archive or to put back, and not both of the last two.",
-    "invalidHaving": "A mailbox rule asks values of attributes of the organisation, one at least for each it names; no other rule asks any.",
-    "invalidSteps": "A line on a reply names the steps its conversation stands in, one at least; a line on a conversation that starts names none.",
+    "invalidAsks": "A mailbox rule asks the mailbox something: to mark read, to archive, to put back or to delete, and one only of the last three.",
+    "invalidDays": "A rule on a conversation that stays in a step says for how many days: a whole number, from 1 to 365; no other rule says any.",
+    "invalidHaving": "A rule on a move or on a stay asks values of attributes of the organisation, one at least for each it names; no other rule asks any.",
+    "invalidSteps": "A rule on a reply, or on a conversation that stays in a step, names the steps its conversation stands in, one at least; a rule on a conversation that starts names none.",
     "givesNothing": "Say what a line gives: where its conversations go, or a value of an attribute.",
     "everyMailboxByAdministrators": "Only administrators write a line for every mailbox."
   },

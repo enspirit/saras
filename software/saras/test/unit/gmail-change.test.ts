@@ -7,7 +7,7 @@ import { createGmailProvider } from '../../src/tooling/mail/gmail.ts';
 import { gmailHost } from '../support/gmail-host.ts';
 import { received } from '../support/mail-of-a-host.ts';
 
-const NOTHING: MailboxChange = { messageIds: [], read: false, archive: false, back: false, watched: 'INBOX', archiveFolder: null };
+const NOTHING: MailboxChange = { messageIds: [], read: false, archive: false, back: false, trash: false, watched: 'INBOX', archiveFolder: null };
 
 function mailboxOf() {
   const host = gmailHost([received('quote', 2), received('again', 1, { thread: 'thread-quote' }), received('other', 1)]);
