@@ -6,11 +6,11 @@
     "organizations": "Organisations",
     "organizationsNew": "{count} nouvelles en 30 jours",
     "organizationsActive": "Organisations actives",
-    "organizationsActiveDetail": "quelqu’un y a choisi d’agir en 30 jours",
+    "organizationsActiveDetail": "un membre y a été vu en 30 jours",
     "accounts": "Comptes",
     "accountsNew": "{count} créés en 30 jours",
     "membersActive": "Membres actifs",
-    "membersActiveDetail": "ont choisi d’agir dans leur organisation en 7 jours",
+    "membersActiveDetail": "vus dans leur organisation en 7 jours",
     "mailboxes": "Boîtes connectées",
     "repliesSent": "Réponses envoyées"
   },
@@ -18,7 +18,7 @@
   "administrators": "Administrateurs",
   "organization": "Organisation",
   "created": "Créée le",
-  "lastActed": "Dernier choix",
+  "lastSeen": "Dernière activité",
   "never": "Jamais",
   "writing": "Rédaction",
   "writings": {

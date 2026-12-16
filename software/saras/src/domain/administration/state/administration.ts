@@ -15,7 +15,7 @@ export const organizationsRead = (db: Sql): Promise<OrganizationRead[]> =>
 
 export const membershipsRead = (db: Sql): Promise<MembershipRead[]> =>
   db.query<MembershipRead>(
-    `SELECT m.org_id AS "organizationId", o.name AS organization, u.id AS "userId", u.name, u.email, m.role, m.created_at AS "joinedAt", m.acted_at AS "actedAt"
+    `SELECT m.org_id AS "organizationId", o.name AS organization, u.id AS "userId", u.name, u.email, m.role, m.created_at AS "joinedAt", m.seen_at AS "seenAt"
      FROM memberships m JOIN users u ON u.id = m.user_id JOIN organizations o ON o.id = m.org_id ORDER BY o.id, u.id`,
   );
 

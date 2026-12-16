@@ -48,18 +48,28 @@ type OrganizationColumns = { [Column in keyof OrganizationRow as `acts_in_${Colu
 
 type SignedInRow = SessionMember & { acts_as: MembershipRow['role']; member_since: Date } & OrganizationColumns;
 
-/** Who a session is, the organisation it acts in included: every request asks it, in one statement. */
-const SIGNED_IN = `SELECT u.*, s.id AS sid, s.oauth_state, m.role AS acts_as, m.created_at AS member_since,
+/** How long a member is taken as still seen: the membership is written again once this has passed, and not at every request. */
+export const SEEN_EVERY_MINUTES = 5;
+
+/**
+ * Who a session is, the organisation it acts in included: every request asks it, in one
+ * statement. The same statement has the membership say its person was seen, when it last did so
+ * more than a few minutes ago (decision 0095).
+ */
+const SIGNED_IN = `WITH found AS (SELECT u.*, s.id AS sid, s.oauth_state, m.role AS acts_as, m.created_at AS member_since,
     o.id AS acts_in_id, o.name AS acts_in_name, o.automation AS acts_in_automation, o.workflow AS acts_in_workflow,
     o.openrouter_key_enc AS acts_in_openrouter_key_enc, o.model AS acts_in_model, o.created_at AS acts_in_created_at
   FROM sessions s JOIN users u ON u.id = s.user_id
   JOIN memberships m ON m.user_id = u.id AND m.org_id = s.org_id
   JOIN organizations o ON o.id = m.org_id
-  WHERE s.token_hash = $1 AND s.expires_at > now()`;
+  WHERE s.token_hash = $1 AND s.expires_at > now()),
+  seen AS (UPDATE memberships m SET seen_at = now() FROM found f
+    WHERE m.user_id = f.id AND m.org_id = f.acts_in_id AND (m.seen_at IS NULL OR m.seen_at < now() - make_interval(mins => $2)))
+  SELECT * FROM found`;
 
-/** Who a live session is, from the token its browser holds. Nobody, once the person is no longer a member of the organisation it acts in. */
+/** Who a live session is, from the token its browser holds, who is then seen. Nobody, once the person is no longer a member of the organisation it acts in. */
 export async function signedInBy(db: Sql, token: string): Promise<SignedIn | undefined> {
-  const found = await db.one<SignedInRow>(SIGNED_IN, [tokenHash(token)]);
+  const found = await db.one<SignedInRow>(SIGNED_IN, [tokenHash(token), SEEN_EVERY_MINUTES]);
   if (!found) return undefined;
   const { acts_as, member_since, acts_in_id, acts_in_name, acts_in_automation, acts_in_workflow, acts_in_openrouter_key_enc, acts_in_model, acts_in_created_at, ...member } = found;
   const organization = { id: acts_in_id, name: acts_in_name, automation: acts_in_automation, workflow: acts_in_workflow, openrouter_key_enc: acts_in_openrouter_key_enc, model: acts_in_model, created_at: acts_in_created_at };
