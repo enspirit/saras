@@ -13,24 +13,38 @@ SenderPattern = String(p | 'rules.invalidPattern': !isBlank(p) && length(p) <= 2
 Gives = { status :? String(s | 'rules.invalidGives': s == 'sort' || s == 'todo' || s == 'sent' || s == 'none' || s == 'ignored'), ...: String }
 
 # What a line answers (decision 0096): a thread that starts, at a fetch, or an email of theirs that
-# joins a thread kept, a reply.
-LineEvent = String(o | 'rules.invalidSteps': o == 'start' || o == 'reply')
+# joins a thread kept, a reply; a thread that stays in a step for some days (decision 0099); or
+# `in`, and the line answers nothing: it is a case of what becomes of the emails in their
+# mailbox, which holds while its thread stands where it names (decision 0100).
+LineEvent = String(o | 'rules.invalidSteps': o == 'start' || o == 'reply' || o == 'stay' || o == 'in')
+
+# What becomes of the emails of a thread in their mailbox, which a case is a case of: marked read,
+# archived, or deleted, which puts them in its bin (decision 0100).
+MailboxEffect = String(e | 'rules.invalidEffect': e == 'read' || e == 'archive' || e == 'delete')
 
 # Words a line looks for in the subject of a thread: something, and not a page of it; that something
 # is left once its Re: or Fwd: is dropped is the server's to say.
 SubjectWords = String(s | 'rules.invalidSubject': !isBlank(s) && length(s) <= 200)
 
+# Values a line on a stay, or a case, asks its thread to have (decisions 0099, 0100): by the key of an attribute of the
+# organisation, one of those listed. That each is a value of its attribute is the server's to say.
+Having = { ...: [String] }
+
 # What a member gives to say what the threads a line speaks of are given: who wrote, words of the
 # subject, newsletters (decision 0090), several of these; what it answers, a thread that starts when
 # none is said, and of a reply the steps its thread stands in, by key or by kind (decision 0096), which
-# is the server's to check; with a mailbox, in that one; without, in every one.
-SortingLineGiven = { pattern :? SenderPattern, subject :? SubjectWords, newsletter :? Bool, on :? LineEvent, standingIn :? [String], mailbox :? Id, gives: Gives, replacing :? Id }
+# is the server's to check; of a stay, the steps it stands in and for how many days (decision 0099),
+# which the server checks; of a case, `in`, the steps its thread stands in, for how many days at
+# least if it says, and the effect it is a case of (decision 0100), and then it gives nothing; with
+# a mailbox, in that one; without, in every one.
+SortingLineGiven = { pattern :? SenderPattern, subject :? SubjectWords, newsletter :? Bool, on :? LineEvent, standingIn :? [String], afterDays :? Int, effect :? MailboxEffect, having :? Having, mailbox :? Id, gives: Gives, replacing :? Id }
 
 # A sorting line as a member sees it: who wrote and words of the subject, none when it names them
-# not; what it answers and, of a reply, the steps, kept in order; its mailbox, or none when it holds for every one,
-# the name of the member who wrote it or replaced it last, none once they are gone, and whether
-# they manage it.
-SortingLine = { id: Id, pattern: String|Null, subject: String|Null, newsletter: Bool, on: String, standingIn: [String]|Null, mailbox: Id|Null, gives: Gives, by: String|Null, canManage: Bool }
+# not; what it answers and the steps, kept in order, none of a thread that starts; its days, of a
+# stay, and of a case that says some; the effect a case is a case of, none of a sorting rule; its
+# mailbox, or none when it holds for every one, the name of the member who wrote it or replaced it
+# last, none once they are gone, and whether they manage it.
+SortingLine = { id: Id, pattern: String|Null, subject: String|Null, newsletter: Bool, on: String, standingIn: [String]|Null, afterDays: Int|Null, effect: String|Null, having: Having|Null, mailbox: Id|Null, gives: Gives, by: String|Null, canManage: Bool }
 
 # The sorting lines a member sees.
 SortingLines = [SortingLine]

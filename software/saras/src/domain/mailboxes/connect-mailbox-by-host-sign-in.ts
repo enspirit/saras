@@ -5,13 +5,14 @@
 // The same two steps renew the access to a mailbox already connected (RenewMailboxCredentials),
 // when the sign-in was begun for that.
 import { PartialGrant, exchangeCode, fetchIdentity, isConfigured, isOAuthKind } from '../../tooling/mail/oauth.ts';
+import type { Granted } from '../../tooling/mail/oauth.ts';
 import { answersSignIn, connectsAsShared, isSameMailbox, signInRemembered } from './computations/mailboxes.ts';
 import type { HostSignIn } from './computations/mailboxes.ts';
 import { clipped } from '../given.ts';
 import { operation } from '../operation.ts';
 import { Refusal, accepted } from '../refusal.ts';
 import { forgetHostSignIn } from '../access/state/sessions.ts';
-import type { AccountRow, OAuthKind, OAuthTokens } from '../model/mailbox.ts';
+import type { AccountRow, OAuthKind } from '../model/mailbox.ts';
 import type { Config } from '../../tooling/config.ts';
 import type { Actor, Untransacted } from '../world.ts';
 import { connectMailbox } from './connect-mailbox.ts';
@@ -29,11 +30,11 @@ export interface HostAnswer {
 }
 
 /** What the host grants and whose mailbox it says it is. ReqPre: lasting access. */
-async function grantedBy({ config }: { config: Config }, kind: OAuthKind, code: unknown, fetchImpl: Fetch): Promise<{ tokens: OAuthTokens; identity: { email: string; name: string } }> {
+async function grantedBy({ config }: { config: Config }, kind: OAuthKind, code: unknown, fetchImpl: Fetch): Promise<Granted & { identity: { email: string; name: string } }> {
   try {
-    const tokens = await exchangeCode(config, kind, String(code || ''), fetchImpl);
+    const { tokens, changes } = await exchangeCode(config, kind, String(code || ''), fetchImpl);
     if (!tokens.refreshToken) throw new Error('no refresh token received');
-    return { tokens, identity: await fetchIdentity(kind, tokens.accessToken, fetchImpl) };
+    return { tokens, changes, identity: await fetchIdentity(kind, tokens.accessToken, fetchImpl) };
   } catch (e) {
     if (e instanceof PartialGrant) throw new Refusal('forbidden', 'oauth.partialGrant');
     throw new Refusal('upstream', 'oauth.failed', { detail: e instanceof Error ? e.message : String(e) });
@@ -50,10 +51,10 @@ function signInAnswered({ config }: { config: Config }, answer: HostAnswer): { k
   return { kind, remembered };
 }
 
-async function renewByHostSignIn(world: Untransacted, actor: Actor, mailboxId: number, kind: OAuthKind, address: string, tokens: OAuthTokens): Promise<AccountRow> {
+async function renewByHostSignIn(world: Untransacted, actor: Actor, mailboxId: number, kind: OAuthKind, address: string, { tokens, changes }: Granted): Promise<AccountRow> {
   const mailbox = await world.db.transaction((tx) => mailboxToRenew(tx, actor, mailboxId));
   accepted(isSameMailbox(mailbox, kind, address));
-  return renewWith(world, mailbox, tokens);
+  return renewWith(world, mailbox, tokens, changes);
 }
 
 export const connectMailboxByHostSignIn = operation({
@@ -63,8 +64,8 @@ export const connectMailboxByHostSignIn = operation({
     // Forgotten first, and for good: an answer that is refused cannot be given again.
     await world.db.transaction((tx) => forgetHostSignIn(tx, sessionId));
     const { kind, remembered } = signInAnswered(world, answer);
-    const { tokens, identity } = await grantedBy(world, kind, answer.code, fetchImpl);
-    if (remembered.renews) return renewByHostSignIn(world, actor, remembered.renews, kind, identity.email, tokens);
-    return connectMailbox(world, actor, { kind, address: identity.email, displayName: identity.name, shared: connectsAsShared(actor, remembered.shared) }, tokens);
+    const { tokens, changes, identity } = await grantedBy(world, kind, answer.code, fetchImpl);
+    if (remembered.renews) return renewByHostSignIn(world, actor, remembered.renews, kind, identity.email, { tokens, changes });
+    return connectMailbox(world, actor, { kind, address: identity.email, displayName: identity.name, shared: connectsAsShared(actor, remembered.shared), mayChange: changes }, tokens);
   },
 });

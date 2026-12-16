@@ -7,10 +7,11 @@ import type { Child } from '../ui/dom.ts';
 import { confirmDialog } from '../ui/molecules/dialog.ts';
 import { Form } from '../ui/molecules/form.ts';
 import { createToast } from '../ui/molecules/toast.ts';
+import { UNDO_SECONDS } from '../../shared/rule.ts';
 
 // What pages share to act: the toast, buttons and forms wired to an action that takes time,
 // the confirmation asked before what cannot be taken back, and the guard of a page.
-export const toast = createToast(document.getElementById('toast') as HTMLElement);
+export const toast = createToast(document.getElementById('toast') as HTMLElement, UNDO_SECONDS);
 
 export const messageOf = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 

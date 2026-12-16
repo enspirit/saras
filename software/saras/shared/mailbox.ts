@@ -22,6 +22,10 @@ export interface Mailbox {
   unreadOnly: boolean;
   lastSyncAt: string | null;
   lastError: Problem | null;
+  /** The folder an IMAP mailbox archives in, when a rule asks it to (decision 0098), by its path; null until its manager names one, and for a mailbox that has its own. */
+  archiveFolder: string | null;
+  /** Whether saras may change the mailbox, which marking read, archiving and deleting need: a Gmail mailbox, once its manager let it at Google. */
+  mayChange: boolean;
 }
 
 export interface MailFolder {

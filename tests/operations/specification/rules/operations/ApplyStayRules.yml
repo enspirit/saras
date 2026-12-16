@@ -1,0 +1,52 @@
+name: ApplyStayRules
+agent: Software
+entry: POST /api/software/apply-stay-rules
+description: >-
+  The software answers the threads that have stood in a step for the days a
+  line on a stay says (decision 0099, WriteSortingLine). Such a line names the
+  steps, by key or by kind, and speaks of the threads a sorting line would, by
+  their first email, and of those that have the values it asks. The most
+  precise line a thread meets gives it what it says, a step or values,
+  wherever a member had put it, and never a value a member gave. A line reads
+  a thread once while it stands there: when its day comes, or, written later,
+  at the next look. A thread that moves stands in its step since then. Days are
+  counted from when the thread came to the step, and from the upgrade for those
+  that stood there before it. What becomes of its emails in their mailbox is
+  not said here: a thread that moved has something to tell it (ApplyMailboxRules).
+output: Done
+# Where each thread stands and the values it has; since when each thread was read.
+
+DomPre:
+  - ( ) a thread has stood in a step for the days a line on a stay says
+DomPost:
+  - ( ) it is given what the most precise line it meets says, a value only where a member gave none
+  - ( ) the lines due read it no more while it stands there
+ReqPre:
+  - ( ) the requester is the software, by its token
+ReqPost:
+  - ( ) a thread no line is due for is left as it is
+  - ( ) one server at a time answers them; two hundred at most at a look, those that stand the longest first
+  - ( ) no mailbox is asked anything
+  - ( ) nothing of a mail is told to the software, nor logged, where a thread and a mailbox are numbers
+
+ReqTrig:
+  - on the server's clock, at each of its looks
+  - when the software asks
+
+examples:
+  - when: the software asks for it, and no line is on a stay
+    given: test/base, as software
+    then: 200
+    and:
+      - (+) no email changed, and none is kept more: count(db.emails) == count(old.db.emails)
+
+counterexamples:
+  - when: nobody signs in, and no token is sent
+    for: the requester is the software, by its token
+    given: test/base, as visitor
+    then: 401 auth.softwareOnly
+
+  - when: a member asks, with the session of a browser and no token
+    for: the requester is the software, by its token
+    given: test/base, as member
+    then: 401 auth.softwareOnly

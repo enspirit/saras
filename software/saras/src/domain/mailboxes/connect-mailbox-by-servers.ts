@@ -20,6 +20,6 @@ export const connectMailboxByServers = operation({
     } catch (e) {
       throw notLetIn(errorMessage(e));
     }
-    return connectMailbox(world, actor, { kind: 'imap', address: email, displayName, shared }, credentials);
+    return connectMailbox(world, actor, { kind: 'imap', address: email, displayName, shared, mayChange: true }, credentials);
   },
 });

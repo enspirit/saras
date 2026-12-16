@@ -32,7 +32,7 @@ const domainOf = (address: string): string => `lower(btrim(substring(${address} 
 
 const STANDING = `t.id, f.id AS "emailId", t.account_id AS mailbox, f.from_addr AS "fromAddr", f.subject, f.headers_json AS headers, f.us, f.in_reply_to <> '' AS answers, ${WRITTEN} AS written,
   t.status, t.status_rule AS "statusRule", t.attributes_json AS values`;
-const FIRST = `JOIN LATERAL (SELECT y.id, y.from_addr, y.subject, y.headers_json, y.in_reply_to, ${us('y')} AS us FROM emails y WHERE y.thread_ref = t.id ORDER BY ${firstFirst('y')} LIMIT 1) f ON true`;
+export const FIRST = `JOIN LATERAL (SELECT y.id, y.from_addr, y.subject, y.headers_json, y.in_reply_to, ${us('y')} AS us FROM emails y WHERE y.thread_ref = t.id ORDER BY ${firstFirst('y')} LIMIT 1) f ON true`;
 /** A thread as it is read: its values and the headers of its first email are kept as text. */
 type StandingRow = Omit<Standing, 'values' | 'newsletter'> & { values: string; headers: string };
 const standingOf = ({ headers, ...row }: StandingRow): Standing => ({ ...row, newsletter: isNewsletter(JSON.parse(headers || '{}')), values: JSON.parse(row.values) });
@@ -90,6 +90,9 @@ export const heldOf = async (db: Sql, mailboxId: number, threads: number[]): Pro
 
 /** Gives threads what a rule says of the replies that joined them, where they still hold what it read: a reply moves a thread wherever a member had put it. Those it changed. */
 export const giveOnReply = (db: Sql, threads: Rewritten[]): Promise<number[]> => rewrite(db, threads, 'true');
+
+/** Gives threads what a rule says of those that stay (decision 0099), where they still hold what it read: those it changed. */
+export const giveOnStay = (db: Sql, threads: Rewritten[]): Promise<number[]> => rewrite(db, threads, 'true');
 
 /** Takes back what a rule gave threads, where they still hold what was read of them: those it changed. */
 export const takeBackFromRule = (db: Sql, threads: Rewritten[]): Promise<number[]> => rewrite(db, threads, 'true');

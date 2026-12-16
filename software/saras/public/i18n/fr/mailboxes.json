@@ -5,7 +5,7 @@
   "syncNow": "Relever maintenant",
   "disconnect": "Déconnecter",
   "confirmDisconnect": "Déconnecter {email} ? Les emails et réponses enregistrés ici seront supprimés (votre boîte n’est pas touchée).",
-  "oauthIntro": "Aucun mot de passe n’est saisi ici : vous autorisez l’accès chez Google ou Microsoft (lecture de la boîte de réception, brouillons et envoi).",
+  "oauthIntro": "Aucun mot de passe n’est saisi ici : vous autorisez l’accès chez Google ou Microsoft (lecture de la boîte de réception, brouillons et envoi ; marquer comme lu et archiver, pour les interrupteurs que vous pourrez activer).",
   "connectGoogle": "Gmail / Google Workspace",
   "connectMicrosoft": "Outlook / Microsoft 365",
   "oauthUnavailable": "Indisponible : la connexion par ce fournisseur n’est pas configurée sur ce serveur (variables {prefix}_CLIENT_ID / _SECRET).",
@@ -98,5 +98,16 @@
   "fromTheTopSent": "une réponse envoyée depuis votre logiciel de messagerie manque dans sa conversation ;",
   "fromTheTopNotRead": "une relève a signalé que l’hébergeur n’a pas remis certains emails.",
   "fromTheTopHint": "Rien de ce qui est déjà ici ne change, et aucun email n’est relevé deux fois. Cela demande plus à votre hébergeur qu’une relève : inutile pour voir ce qui vient d’arriver.",
-  "fromTheTop": "Tout relever à nouveau"
+  "fromTheTop": "Tout relever à nouveau",
+  "rulesTitle": "Dans cette boîte",
+  "rulesIntro": "Cette boîte suit l’étape où se trouve une conversation dans saras : ses emails sont marqués comme lus, archivés ou supprimés quand les règles de l’organisation le disent, quelques secondes après un déplacement, quand on ne peut plus l’annuler.",
+  "rulesWhere": "Dire quand, dans les règles",
+  "archiveFolder": "Archiver dans",
+  "archiveFolderHint": "Un dossier de la boîte, autre que celui qui est suivi. Tant qu’aucun n’est choisi, rien n’est archivé ici.",
+  "archiveNowhere": "Aucun dossier",
+  "ownArchive": "Outlook archive dans son propre dossier Archive.",
+  "gmailArchive": "Gmail archive en retirant à ses emails le dossier suivi : ils restent dans Tous les messages.",
+  "allow": "Se reconnecter chez Google",
+  "allowGmail": "Pour marquer ses emails comme lus ou les archiver, saras doit être autorisé par Google à modifier cette boîte, ce qui ne lui a pas été accordé quand elle a été connectée. Reconnectez-vous chez Google, en laissant cette autorisation cochée.",
+  "archiveFolderSaved": "Enregistré : ce qui est à archiver y va."
 }

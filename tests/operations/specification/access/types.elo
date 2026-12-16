@@ -130,7 +130,7 @@ Workflow = String(w | w == 'camps' || w == 'desk' || w == 'tasks')
 
 # The organisation as one of its members sees it: its model and whether it has
 # a key are told to its administrators only.
-Organization = { id: Int, name: String, writing: Writing, workflow: Workflow, model :? String, hasKey :? Bool }
+Organization = { id: Int, name: String, writing: Writing, workflow: Workflow, putsBack: Bool, model :? String, hasKey :? Bool }
 
 # One of the organisations a person is a member of, as they are told it: its number, its name,
 # and what they are there.

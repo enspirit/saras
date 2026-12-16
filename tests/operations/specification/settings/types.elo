@@ -27,3 +27,7 @@ KeyGiven = { openrouterKey: String(k | !isBlank(k)) }
 
 # A blank key, which removes the organisation's own.
 KeyRemoved = { openrouterKey: String(k | isBlank(k)) }
+
+# What an administrator gives to say whether what saras archived in a mailbox is put back in its
+# inbox when its conversation meets no case any more.
+PuttingBackGiven = { putsBack: Bool }

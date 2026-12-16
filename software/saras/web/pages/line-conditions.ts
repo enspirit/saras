@@ -50,7 +50,8 @@ function conditionsOf(c: Omit<LineConditions, 'list'>): Condition[] {
   ];
 }
 
-export function lineConditions(start: LineStart, mailboxes: Mailbox[]): LineConditions {
+/** `more` are conditions only some lines have, offered first, with those of them the line starts with: the steps of a move (line-having.ts). */
+export function lineConditions(start: LineStart, mailboxes: Mailbox[], more: { conditions: Condition[]; present: string[]; emptyText?: string } = { conditions: [], present: [] }): LineConditions {
   const kind = Select(KINDS.map((k) => ({ value: k, label: t(KIND_LABEL[k]), selected: kindOf(start.pattern) === k })), { 'aria-label': t('rules.from') });
   const who = Input({ maxLength: 200, value: typed(start.pattern), 'aria-label': t('rules.from') });
   const subject = Input({ maxLength: 200, value: start.subject ?? '', placeholder: t('rules.subjectPlaceholder'), 'aria-label': t('rules.subject') });
@@ -60,8 +61,8 @@ export function lineConditions(start: LineStart, mailboxes: Mailbox[]): LineCond
   shown();
   const controls = { kind, who, subject, mailbox };
   const list = ConditionList({
-    conditions: conditionsOf(controls), present: presentOf(start),
-    addLabel: t('boards.addCondition'), removeLabel: (name) => t('boards.removeCondition', { name }), emptyText: t('rules.noCondition'),
+    conditions: [...more.conditions, ...conditionsOf(controls)], present: [...more.present, ...presentOf(start)],
+    addLabel: t('boards.addCondition'), removeLabel: (name) => t('boards.removeCondition', { name }), emptyText: more.emptyText ?? t('rules.noCondition'),
   });
   return { ...controls, list };
 }

@@ -58,7 +58,7 @@ export const SEEN_EVERY_MINUTES = 5;
  */
 const SIGNED_IN = `WITH found AS (SELECT u.*, s.id AS sid, s.oauth_state, m.role AS acts_as, m.created_at AS member_since,
     o.id AS acts_in_id, o.name AS acts_in_name, o.automation AS acts_in_automation, o.workflow AS acts_in_workflow,
-    o.openrouter_key_enc AS acts_in_openrouter_key_enc, o.model AS acts_in_model, o.created_at AS acts_in_created_at
+    o.openrouter_key_enc AS acts_in_openrouter_key_enc, o.model AS acts_in_model, o.created_at AS acts_in_created_at, o.archive_one_way AS acts_in_archive_one_way
   FROM sessions s JOIN users u ON u.id = s.user_id
   JOIN memberships m ON m.user_id = u.id AND m.org_id = s.org_id
   JOIN organizations o ON o.id = m.org_id
@@ -71,8 +71,8 @@ const SIGNED_IN = `WITH found AS (SELECT u.*, s.id AS sid, s.oauth_state, m.role
 export async function signedInBy(db: Sql, token: string): Promise<SignedIn | undefined> {
   const found = await db.one<SignedInRow>(SIGNED_IN, [tokenHash(token), SEEN_EVERY_MINUTES]);
   if (!found) return undefined;
-  const { acts_as, member_since, acts_in_id, acts_in_name, acts_in_automation, acts_in_workflow, acts_in_openrouter_key_enc, acts_in_model, acts_in_created_at, ...member } = found;
-  const organization = { id: acts_in_id, name: acts_in_name, automation: acts_in_automation, workflow: acts_in_workflow, openrouter_key_enc: acts_in_openrouter_key_enc, model: acts_in_model, created_at: acts_in_created_at };
+  const { acts_as, member_since, acts_in_id, acts_in_name, acts_in_automation, acts_in_workflow, acts_in_openrouter_key_enc, acts_in_model, acts_in_created_at, acts_in_archive_one_way, ...member } = found;
+  const organization = { id: acts_in_id, name: acts_in_name, automation: acts_in_automation, workflow: acts_in_workflow, openrouter_key_enc: acts_in_openrouter_key_enc, model: acts_in_model, created_at: acts_in_created_at, archive_one_way: acts_in_archive_one_way };
   return { member, membership: { user_id: member.id, org_id: acts_in_id, role: acts_as, created_at: member_since }, organization };
 }
 

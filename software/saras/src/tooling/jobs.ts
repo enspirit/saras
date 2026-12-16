@@ -8,10 +8,12 @@ import { run } from '../domain/operation.ts';
 import { deliverDueNewEmails } from '../domain/composing/deliver-due-new-emails.ts';
 import { deliverDueReplies } from '../domain/replying/deliver-due-replies.ts';
 import { erasePastRetention } from '../domain/emails/erase-past-retention.ts';
+import { applyMailboxRules } from '../domain/rules/apply-mailbox-rules.ts';
+import { applyStayRules } from '../domain/rules/apply-stay-rules.ts';
 import type { World } from '../domain/world.ts';
 import type { Job } from './clock.ts';
 
-export type JobName = 'expire-sessions' | 'erase-past-retention' | 'fetch-mailboxes' | 'fetch-what-is-left' | 'deliver-replies' | 'deliver-new-emails';
+export type JobName = 'expire-sessions' | 'erase-past-retention' | 'fetch-mailboxes' | 'fetch-what-is-left' | 'deliver-replies' | 'deliver-new-emails' | 'apply-mailbox-rules' | 'apply-stay-rules';
 
 /** The jobs of the server: each an operation, run. A period of 0 means the clock does not run it: it is asked for, by the software, all the same. */
 export function jobsOf(world: World): Job[] {
@@ -25,6 +27,10 @@ export function jobsOf(world: World): Job[] {
     { name: 'deliver-replies', everySeconds: 15, run: () => run(world, deliverDueReplies) },
     // The same of the new emails that are leaving (decision 0072).
     { name: 'deliver-new-emails', everySeconds: 15, run: () => run(world, deliverDueNewEmails) },
+    // What becomes of the emails of the threads that have something to tell their mailbox, once the time to take a move back has passed (decision 0100).
+    { name: 'apply-mailbox-rules', everySeconds: 15, run: () => run(world, applyMailboxRules) },
+    // What the lines on a stay say of the threads that have stood where they do for the days they name (decision 0099): days are not counted to the second.
+    { name: 'apply-stay-rules', everySeconds: 60, run: () => run(world, applyStayRules) },
   ];
 }
 
