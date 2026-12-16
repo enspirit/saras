@@ -59,6 +59,16 @@ export function boardOnScreen(origin: BoardOrigin, search: string, filter: Board
   return threadId && held && held.key === keyOf(origin, search, JSON.stringify(filter)) && Date.now() - held.read.readAt < HELD_FOR ? held.read : null;
 }
 
+/**
+ * The board read again once the thread open was moved, held for the page shown next, which is the same board: it does not ask the server
+ * a second time for what was just read. The boards of the menu are read with one a member kept, as when it is shown: its count changed.
+ */
+export async function boardAfterMove(origin: BoardOrigin, search: string, filter: BoardFilter): Promise<BoardRead> {
+  const [read] = await Promise.all([readBoardOnScreen(origin, search, filter), 'board' in origin && refreshBoards()]);
+  boardShown(read, search);
+  return read;
+}
+
 /** The process, as filtered: a step at a time. What the menu says of each step is what stands in it, unfiltered. */
 async function readProcessOnScreen(filter: BoardFilter): Promise<BoardRead> {
   const { threads, counts, changed, drafts, steps } = await readProcess(filter, changedSince());

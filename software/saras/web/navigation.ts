@@ -18,13 +18,16 @@ export const invitationToken = (): string | null => location.hash.match(/^#\/inv
 /** The token of the link to a new password being opened, when the address is one. */
 export const passwordResetToken = (): string | null => location.hash.match(/^#\/reset-password\/([\w-]+)$/)?.[1] || null;
 
-const wired = { showPage: (): void => {}, start: async (): Promise<void> => {} };
+const wired = { showPage: (): void => {}, showPageAsRead: (): void => {}, start: async (): Promise<void> => {} };
 
-/** Called once by the entry file, with what the two functions below do. */
+/** Called once by the entry file, with what the three functions below do. */
 export const wireNavigation = (functions: typeof wired): void => void Object.assign(wired, functions);
 
 /** Shows the page of the current address again. */
 export const showPage = (): void => wired.showPage();
+
+/** Shows the page of the current address again, with what was read for it a moment ago and held for it (./ahead.ts): after a change, what the page read since. */
+export const showPageAsRead = (): void => wired.showPageAsRead();
 
 /** Starts over: asks who is signed in, then shows the page of the address, or the sign-in page. */
 export const start = (): Promise<void> => wired.start();
