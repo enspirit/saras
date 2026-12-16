@@ -1,14 +1,14 @@
 // The fields of a sorting line (decisions 0071, 0081, 0089), on its page and in the dialog an email opens: who it speaks of, an
 // address, everyone at a domain, the addresses at a domain that a pattern says, or anyone; words of the subject, or none; whether it
-// speaks of newsletters only (decision 0090); the mailbox it holds for; the step the
-// conversations it speaks of go to, or none, where they stay to sort; and also a value of the organisation's own attributes, given
-// one at a time (ValuePairs): an attribute, then its value, again; only the pairs given are shown.
+// speaks of newsletters only (decision 0090); what it answers, a conversation that starts or a reply of theirs in the steps it names
+// (decision 0096); the mailbox it holds for; the step the conversations it speaks of go to, or none, where they stay; and also a value
+// of the organisation's own attributes, given one at a time (ValuePairs): an attribute, then its value, again; only the pairs given are shown.
 
 import { STATUS } from '../../shared/attribute.ts';
 import type { Attribute } from '../../shared/attribute.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { domainOf, kindOfPattern } from '../../shared/rule.ts';
-import type { Gives, PatternKind, SortingLineGiven } from '../../shared/rule.ts';
+import type { Gives, LineEvent, PatternKind, SortingLineGiven, StepNamed } from '../../shared/rule.ts';
 import { STEPS, givenByRule } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
 import { isAdmin, session } from '../session.ts';
@@ -17,6 +17,8 @@ import { chipOf } from './attribute-values.ts';
 import { nameOfStep } from './marks.ts';
 import { Checkbox, Input, Select } from '../ui/atoms/input.ts';
 import type { Child } from '../ui/dom.ts';
+import { CheckGroup } from '../ui/molecules/check-group.ts';
+import type { CheckGroupHandle } from '../ui/molecules/check-group.ts';
 import { CheckField, Field } from '../ui/molecules/field.ts';
 import { ValuePairs } from '../ui/molecules/value-pairs.ts';
 import type { ValuePairsHandle } from '../ui/molecules/value-pairs.ts';
@@ -36,12 +38,18 @@ export interface LineStart {
   subject?: string | null;
   /** Whether it speaks of newsletters only. */
   newsletter?: boolean;
+  /** What it answers; not said: a conversation that starts. */
+  on?: LineEvent;
+  /** Of a line on a reply, the steps its conversation stands in. */
+  standingIn?: StepNamed[] | null;
   /** None: every mailbox; not said: the first the member may choose. */
   mailbox?: number | null;
   gives: Gives;
 }
 
 export interface LineFields {
+  on: HTMLSelectElement;
+  standing: CheckGroupHandle;
   kind: HTMLSelectElement;
   who: HTMLInputElement;
   subject: HTMLInputElement;
@@ -65,16 +73,24 @@ const mailboxChoices = (mailboxes: Mailbox[], start: LineStart | null) => [
   ...mailboxes.map((mailbox) => ({ value: String(mailbox.id), label: mailbox.email, selected: start?.mailbox === mailbox.id })),
 ];
 
-/** The steps a line may give: any but the one where a thread starts; or none, and what it speaks of stays to sort. */
-const stepChoices = (start: LineStart | null) => [
-  { value: '', label: t('rules.staysToSort'), selected: !start?.gives.status },
-  ...STEPS.filter(({ key }) => givenByRule(key)).map(({ key }) => ({ value: key, label: nameOfStep(key), selected: start?.gives.status === key })),
-];
+/** The steps a line may give: of a conversation that starts, any but the one where it starts, or none, and it stays to sort; of a reply, any, or none, and it stays where it is. */
+function stepsGiven(goes: HTMLSelectElement, on: string, chosen: string): void {
+  const choices = [{ value: '', label: t(on === 'reply' ? 'rules.staysWhereItIs' : 'rules.staysToSort') }, ...STEPS.filter(({ key }) => on === 'reply' || givenByRule(key)).map(({ key }) => ({ value: key, label: nameOfStep(key) }))];
+  goes.replaceChildren(...choices.map(({ value, label }) => new Option(label, value, false, value === chosen)));
+}
+
+/** What a line answers, and the steps a reply's conversation stands in: Solved and Archived, for a new one. */
+const onChoices = (start: LineStart | null) => (['start', 'reply'] as const).map((on) => ({ value: on, label: t(on === 'start' ? 'rules.onStart' : 'rules.onReply'), selected: (start?.on ?? 'start') === on }));
+const standingChoices = (start: LineStart | null): CheckGroupHandle => CheckGroup({
+  legend: t('rules.standingIn'), name: 'standing-in', hint: t('rules.standingInHint'),
+  options: STEPS.map(({ key }) => ({ value: key, label: nameOfStep(key), checked: start?.standingIn ? start.standingIn.includes(key) : key === 'none' || key === 'ignored' })),
+});
 
 /** The attributes a line may give a value of: the organisation's own. */
 const ownAttributes = (): Attribute[] => session.attributes.filter((attribute) => attribute.key !== STATUS);
 
 export function lineFields(start: LineStart | null, mailboxes: Mailbox[]): LineFields {
+  const [on, goes] = [Select(onChoices(start)), Select([])];
   const kind = Select(KINDS.map((k) => ({ value: k, label: t(KIND_LABEL[k]), selected: kindOf(start) === k })));
   const who = Input({ maxLength: 200, value: typed(start) });
   const subject = Input({ maxLength: 200, value: start?.subject ?? '', placeholder: t('rules.subjectPlaceholder') });
@@ -82,11 +98,13 @@ export function lineFields(start: LineStart | null, mailboxes: Mailbox[]): LineF
   const shown = (): void => {
     const anyone = kind.value === 'anyone';
     Object.assign(who, { placeholder: KIND_PLACEHOLDER[kind.value as Who], required: !anyone, disabled: anyone });
-    subject.required = anyone && !newsletter.checked;
+    subject.required = anyone && !newsletter.checked && on.value === 'start';
   };
-  [kind, newsletter].forEach((control) => control.addEventListener('change', shown));
+  on.addEventListener('change', () => stepsGiven(goes, on.value, goes.value));
+  [on, kind, newsletter].forEach((control) => control.addEventListener('change', shown));
+  stepsGiven(goes, on.value, start?.gives.status ?? '');
   shown();
-  return { kind, who, subject, newsletter, mailbox: Select(mailboxChoices(mailboxes, start)), goes: Select(stepChoices(start)), also: alsoGiven(start) };
+  return { on, standing: standingChoices(start), kind, who, subject, newsletter, mailbox: Select(mailboxChoices(mailboxes, start)), goes, also: alsoGiven(start) };
 }
 
 /** The values a line also gives: those it gives already are there, the other attributes wait behind Add a value. */
@@ -105,9 +123,17 @@ function whoShown(f: LineFields): HTMLElement {
   return field;
 }
 
-/** The fields, under their labels: who, the words of the subject, where, then what the line gives. */
+/** The steps a reply's conversation stands in, shown only for a line on a reply. */
+function standingShown(f: LineFields): HTMLElement {
+  const shown = (): void => void (f.standing.element.hidden = f.on.value !== 'reply');
+  f.on.addEventListener('change', shown);
+  shown();
+  return f.standing.element;
+}
+
+/** The fields, under their labels: what it answers, who, the words of the subject, where, then what the line gives. */
 export const lineFieldsShown = (f: LineFields): Child[] => [
-  Field(t('rules.who'), f.kind), whoShown(f), Field(t('rules.subject'), f.subject, { hint: t('rules.subjectHint') }),
+  Field(t('rules.when'), f.on), standingShown(f), Field(t('rules.who'), f.kind), whoShown(f), Field(t('rules.subject'), f.subject, { hint: t('rules.subjectHint') }),
   CheckField(t('rules.newslettersOnly'), f.newsletter),
   Field(t('rules.mailbox'), f.mailbox), Field(t('rules.given'), f.goes),
   Field(t('rules.andAlso'), f.also.element, { group: true }),
@@ -121,5 +147,6 @@ export function written(f: LineFields): SortingLineGiven {
   const [who, subject] = [f.who.value.trim(), f.subject.value.trim()];
   const pattern = f.kind.value === 'anyone' ? undefined : f.kind.value === 'domain' ? `@${who.replace(/^.*@/, '')}` : who;
   const chosen = [[STATUS, f.goes.value], ...Object.entries(f.also.values())].filter(([, value]) => value !== '');
-  return { ...(pattern === undefined ? {} : { pattern }), ...(subject ? { subject } : {}), ...(f.newsletter.checked ? { newsletter: true } : {}), ...(f.mailbox.value ? { mailbox: Number(f.mailbox.value) } : {}), gives: Object.fromEntries(chosen) as Gives };
+  const answers = f.on.value === 'reply' ? { on: 'reply' as const, standingIn: f.standing.values() as StepNamed[] } : {};
+  return { ...(pattern === undefined ? {} : { pattern }), ...(subject ? { subject } : {}), ...(f.newsletter.checked ? { newsletter: true } : {}), ...answers, ...(f.mailbox.value ? { mailbox: Number(f.mailbox.value) } : {}), gives: Object.fromEntries(chosen) as Gives };
 }

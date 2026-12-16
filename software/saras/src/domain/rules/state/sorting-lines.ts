@@ -5,13 +5,15 @@ import { Refusal } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
 import { mayUse } from '../../mailboxes/state/mailboxes.ts';
 import type { Line } from '../computations/sorting-lines.ts';
-import type { Gives } from '../../../../shared/rule.ts';
+import type { Gives, LineEvent, StepNamed } from '../../../../shared/rule.ts';
 
 interface LineRow {
   id: number;
   pattern: string | null;
   subject: string | null;
   newsletter: boolean;
+  on: LineEvent;
+  standingIn: StepNamed[] | null;
   mailbox: number | null;
   gives_json: string;
   by: string | null;
@@ -20,13 +22,13 @@ interface LineRow {
 /** A line as it is kept: with the name of the member who wrote it last, none once they are gone. */
 export type LineKept = Line & { by: string | null };
 
-const LINE = 'l.id, l.pattern, l.subject, l.newsletter, l.account_id AS mailbox, l.gives_json, (SELECT u.name FROM users u WHERE u.id = l.user_id) AS by';
+const LINE = 'l.id, l.pattern, l.subject, l.newsletter, l.on_event AS on, l.standing_in AS "standingIn", l.account_id AS mailbox, l.gives_json, (SELECT u.name FROM users u WHERE u.id = l.user_id) AS by';
 const SEEN = `l.org_id = $1 AND (l.account_id IS NULL OR l.account_id IN (SELECT a.id FROM accounts a WHERE ${mayUse('$1', '$2')}))`;
 const lineOf = ({ gives_json, ...line }: LineRow): LineKept => ({ ...line, gives: JSON.parse(gives_json) });
 
 /** The lines a member sees, in the order of their patterns, those of anyone last, then of their subjects. */
 export const linesSeenBy = async (db: Sql, { member, organization }: Actor): Promise<LineKept[]> =>
-  (await db.query<LineRow>(`SELECT ${LINE} FROM sorting_lines l WHERE ${SEEN} ORDER BY l.pattern COLLATE "C" NULLS LAST, l.subject COLLATE "C" NULLS FIRST, l.account_id NULLS FIRST`, [organization.id, member.id])).map(lineOf);
+  (await db.query<LineRow>(`SELECT ${LINE} FROM sorting_lines l WHERE ${SEEN} ORDER BY l.on_event DESC, l.pattern COLLATE "C" NULLS LAST, l.subject COLLATE "C" NULLS FIRST, l.account_id NULLS FIRST`, [organization.id, member.id])).map(lineOf);
 
 /** The line with this number, if the member sees it. Refused as not found otherwise: what one may not see does not exist. */
 export async function lineFor(db: Sql, { member, organization }: Actor, id: number): Promise<LineKept> {
@@ -36,12 +38,12 @@ export async function lineFor(db: Sql, { member, organization }: Actor, id: numb
 }
 
 /** Keeps a line: one more, or what the one of these conditions and this mailbox gives from now on, which is then of who says so. */
-export async function keepLine(db: Sql, { member, organization }: Actor, { pattern, subject, newsletter, mailbox, gives }: Omit<Line, 'id'>): Promise<LineKept> {
+export async function keepLine(db: Sql, { member, organization }: Actor, { pattern, subject, newsletter, on, standingIn, mailbox, gives }: Omit<Line, 'id'>): Promise<LineKept> {
   const kept = await db.one<LineRow>(
-    `INSERT INTO sorting_lines AS l (org_id, account_id, user_id, pattern, subject, newsletter, gives_json) VALUES ($1, $2, $3, $4, $5, $6, $7)
-     ON CONFLICT (org_id, COALESCE(account_id, 0), COALESCE(pattern, ''), COALESCE(subject, ''), newsletter)
+    `INSERT INTO sorting_lines AS l (org_id, account_id, user_id, pattern, subject, newsletter, gives_json, on_event, standing_in) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+     ON CONFLICT (org_id, COALESCE(account_id, 0), COALESCE(pattern, ''), COALESCE(subject, ''), newsletter, on_event, COALESCE(standing_in, '{}'))
      DO UPDATE SET gives_json = EXCLUDED.gives_json, user_id = EXCLUDED.user_id RETURNING ${LINE}`,
-    [organization.id, mailbox, member.id, pattern, subject, newsletter, JSON.stringify(gives)],
+    [organization.id, mailbox, member.id, pattern, subject, newsletter, JSON.stringify(gives), on, standingIn],
   );
   return lineOf(kept!);
 }
@@ -49,11 +51,11 @@ export async function keepLine(db: Sql, { member, organization }: Actor, { patte
 export const forgetLine = async (db: Sql, id: number): Promise<void> => void (await db.run('DELETE FROM sorting_lines WHERE id = $1', [id]));
 
 /** What the line of these conditions and this mailbox gives now, in the member's organisation; nothing, when there is none. */
-export const givenAt = async (db: Sql, { organization }: Actor, { pattern, subject, newsletter, mailbox }: Omit<Line, 'id' | 'gives'>): Promise<Gives | null> =>
+export const givenAt = async (db: Sql, { organization }: Actor, { pattern, subject, newsletter, on, standingIn, mailbox }: Omit<Line, 'id' | 'gives'>): Promise<Gives | null> =>
   ((row) => (row ? JSON.parse(row.gives_json) : null))(await db.one<{ gives_json: string }>(
     `SELECT gives_json FROM sorting_lines WHERE org_id = $1 AND COALESCE(account_id, 0) = COALESCE($2, 0)
-       AND pattern IS NOT DISTINCT FROM $3 AND subject IS NOT DISTINCT FROM $4 AND newsletter = $5`,
-    [organization.id, mailbox, pattern, subject, newsletter],
+       AND pattern IS NOT DISTINCT FROM $3 AND subject IS NOT DISTINCT FROM $4 AND newsletter = $5 AND on_event = $6 AND COALESCE(standing_in, '{}') = COALESCE($7::text[], '{}')`,
+    [organization.id, mailbox, pattern, subject, newsletter, on, standingIn],
   ));
 
 /** Takes a line away if it still gives what it gave: one somebody wrote since, of the same conditions and mailbox, stays. */

@@ -81,5 +81,15 @@ async function rewrite(db: Sql, threads: Rewritten[], guard: string): Promise<nu
 /** Gives threads what a rule gives them, where they still hold what it read and nobody wrote a reply in them since: those it changed. */
 export const giveByRule = (db: Sql, threads: Rewritten[]): Promise<number[]> => rewrite(db, threads, `NOT ${WRITTEN}`);
 
+/** What threads of a mailbox hold, by their numbers: what a rule reads of a thread a reply joins (decision 0096). */
+export const heldOf = async (db: Sql, mailboxId: number, threads: number[]): Promise<(Held & { id: number })[]> =>
+  (await db.query<Omit<Held, 'values'> & { id: number; values: string }>(
+    'SELECT t.id, t.status, t.status_rule AS "statusRule", t.attributes_json AS values FROM threads t WHERE t.account_id = $1 AND t.id = ANY($2::int[]) ORDER BY t.id',
+    [mailboxId, threads],
+  )).map((row) => ({ ...row, id: Number(row.id), values: JSON.parse(row.values) }));
+
+/** Gives threads what a rule says of the replies that joined them, where they still hold what it read: a reply moves a thread wherever a member had put it. Those it changed. */
+export const giveOnReply = (db: Sql, threads: Rewritten[]): Promise<number[]> => rewrite(db, threads, 'true');
+
 /** Takes back what a rule gave threads, where they still hold what was read of them: those it changed. */
 export const takeBackFromRule = (db: Sql, threads: Rewritten[]): Promise<number[]> => rewrite(db, threads, 'true');

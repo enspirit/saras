@@ -1,6 +1,6 @@
 {
   "title": "Sorting rules",
-  "intro": "Where conversations go, and the values they get, without you. A line speaks of who wrote, of words of the subject, of newsletters, or of several, and applies to what is still to sort and to what arrives next. Add one here, or from an email, by the … beside Reply.",
+  "intro": "Where conversations go, and the values they get, without you. A line speaks of who wrote, of words of the subject, of newsletters, or of several. It applies when a conversation starts, to what is still to sort and to what arrives next, or when they reply in a conversation that stands in the steps it names. Add one here, or from an email, by the … beside Reply.",
   "sender": "Who",
   "given": "Goes to",
   "mailbox": "In",
@@ -44,5 +44,14 @@
   "andAlso": "And also",
   "newsletters": "Newsletters",
   "newslettersOnly": "Newsletters only",
-  "everyNewsletter": "Every newsletter"
+  "everyNewsletter": "Every newsletter",
+  "when": "When",
+  "starts": "It starts",
+  "replyIn": "They reply, in {steps}",
+  "everyStepOfKind": "every step {kind, select, source {to sort} active {in progress} done {done} other {set aside}}",
+  "onStart": "A conversation starts",
+  "onReply": "They reply in a conversation",
+  "standingIn": "That stands in",
+  "standingInHint": "Their reply moves the conversation only from these steps. Yours never does.",
+  "staysWhereItIs": "Stays where it is"
 }
