@@ -24,7 +24,6 @@
   "keywords": "Keywords",
   "keywordsPlaceholder": "quote invoice",
   "showsWhere": "It shows the conversations where",
-  "and": "and",
   "addCondition": "Add a condition",
   "removeCondition": "Remove the condition on {name}",
   "noCondition": "No condition yet: it shows every conversation.",

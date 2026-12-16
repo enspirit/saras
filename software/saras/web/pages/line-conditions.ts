@@ -44,24 +44,24 @@ function conditionsOf(c: Omit<LineConditions, 'list'>): Condition[] {
   const group = t('boards.groupEmail');
   return [
     { key: 'who', name: t('rules.from'), verb: c.kind, control: c.who, group },
-    { key: 'subject', name: t('rules.subjectName'), verb: t('rules.has'), control: c.subject, group },
+    { key: 'subject', name: t('rules.subject'), verb: '', control: c.subject, group },
     { key: 'newsletter', name: t('rules.newsletter'), verb: '', control: Muted(t('rules.newsletterHow')), group },
-    { key: 'mailbox', name: t('rules.mailboxName'), verb: t('boards.is'), control: c.mailbox, group },
+    { key: 'mailbox', name: t('rules.mailbox'), verb: '', control: c.mailbox, group },
   ];
 }
 
 export function lineConditions(start: LineStart, mailboxes: Mailbox[]): LineConditions {
   const kind = Select(KINDS.map((k) => ({ value: k, label: t(KIND_LABEL[k]), selected: kindOf(start.pattern) === k })), { 'aria-label': t('rules.from') });
   const who = Input({ maxLength: 200, value: typed(start.pattern), 'aria-label': t('rules.from') });
-  const subject = Input({ maxLength: 200, value: start.subject ?? '', placeholder: t('rules.subjectPlaceholder'), 'aria-label': t('rules.subjectName') });
-  const mailbox = Select(mailboxChoices(mailboxes, start), { 'aria-label': t('rules.mailboxName') });
+  const subject = Input({ maxLength: 200, value: start.subject ?? '', placeholder: t('rules.subjectPlaceholder'), 'aria-label': t('rules.subject') });
+  const mailbox = Select(mailboxChoices(mailboxes, start), { 'aria-label': t('rules.mailbox') });
   const shown = (): void => void (who.placeholder = KIND_PLACEHOLDER[kind.value as PatternKind]);
   kind.addEventListener('change', shown);
   shown();
   const controls = { kind, who, subject, mailbox };
   const list = ConditionList({
     conditions: conditionsOf(controls), present: presentOf(start),
-    and: t('boards.and'), addLabel: t('boards.addCondition'), removeLabel: (name) => t('boards.removeCondition', { name }), emptyText: t('rules.noCondition'),
+    addLabel: t('boards.addCondition'), removeLabel: (name) => t('boards.removeCondition', { name }), emptyText: t('rules.noCondition'),
   });
   return { ...controls, list };
 }

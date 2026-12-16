@@ -35,7 +35,7 @@ export function attributeConditions(given: Record<string, string[]>, attributes:
   const all = attributes.map((attribute) => ({ attribute, condition: attributeCondition(attribute, given[attribute.key] ?? [], changed) }));
   const list = ConditionList({
     conditions: all.map((one) => one.condition), present: all.filter((one) => one.condition.has).map((one) => one.condition.key), onChange: changed,
-    and: t('boards.and'), addLabel: t('boards.addCondition'), removeLabel: (name) => t('boards.removeCondition', { name }), emptyText,
+    addLabel: t('boards.addCondition'), removeLabel: (name) => t('boards.removeCondition', { name }), emptyText,
   });
   const values = (): Record<string, string[]> => Object.fromEntries(all
     .filter(({ condition }) => list.present().includes(condition.key) && condition.values().length)

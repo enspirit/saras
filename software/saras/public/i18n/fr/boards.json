@@ -24,7 +24,6 @@
   "keywords": "Mots-clés",
   "keywordsPlaceholder": "devis facture",
   "showsWhere": "Il montre les conversations où",
-  "and": "et",
   "addCondition": "Ajouter une condition",
   "removeCondition": "Retirer la condition sur {name}",
   "noCondition": "Aucune condition pour l’instant : il montre toutes les conversations.",

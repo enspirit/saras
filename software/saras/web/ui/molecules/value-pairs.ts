@@ -6,6 +6,7 @@ import { Button, ClearButton } from '../atoms/button.ts';
 import { Icon } from '../atoms/icon.ts';
 import { cx, h } from '../dom.ts';
 import type { Child } from '../dom.ts';
+import { FormLine } from './form.ts';
 import { Menu, MenuAnchor, MenuItem, opening } from './menu.ts';
 
 /** A value that can be given: its key, and its chip, made anew wherever it is shown. */
@@ -34,7 +35,7 @@ export interface ValuePairsOptions {
   /** The values given to start with, by the key of their attribute. */
   given: Record<string, string | undefined>;
   words: PairWords;
-  /** Side by side, wrapping (the default); or one under another. */
+  /** Side by side, wrapping (the default); or one under another, each a line of a form (FormLine) with the lines around it. */
   layout?: 'horizontal' | 'vertical';
 }
 
@@ -81,17 +82,27 @@ function Pair(attribute: PairAttribute, chosen: Map<string, string>, words: Pair
   return h('span', { class: 'value-pairs__pair', role: 'group', 'aria-label': attribute.name }, anchor, ClearButton(words.remove(attribute.name), remove, { tiny: true }));
 }
 
+/** One pair as a line of a form: the attribute names the line, its value is the control, which opens its values, and the line ends with what takes it away. */
+function PairLine(attribute: PairAttribute, chosen: Map<string, string>, words: PairWords, give: Give, remove: () => void): HTMLDivElement {
+  const value = attribute.values.find((v) => v.key === chosen.get(attribute.key));
+  const button = h('button', { class: 'value-pairs__pick', type: 'button', 'aria-haspopup': 'dialog' }, h('span', { class: 'value-pairs__picked' }, value?.chip()), Icon('chevron-down', { size: 'small' }));
+  const anchor = opening(h('span', { class: 'value-pairs__anchor' }, button), button, (close) => PairMenu([], attribute, chosen, words, (a, v) => (close(), give(a, v))));
+  return FormLine(attribute.name, anchor, { end: Button(words.remove(attribute.name), { variant: 'ghost', icon: 'trash', iconOnly: true, onClick: remove }) });
+}
+
 /** Values given one at a time, as pairs one adds to: only those given are there, the other attributes wait in the menu of Add a value. */
 export function ValuePairs({ attributes, given, words, layout = 'horizontal' }: ValuePairsOptions): ValuePairsHandle {
   const chosen = new Map(attributes.filter((a) => a.values.some((v) => v.key === given[a.key])).map((a) => [a.key, given[a.key]!]));
-  const element = h('div', { class: cx('value-pairs', layout === 'vertical' && 'value-pairs--vertical') });
+  const lines = layout === 'vertical';
+  const element = h('div', { class: cx('value-pairs', lines && 'value-pairs--vertical') });
   const change = (make: () => void): void => (make(), render());
   const give: Give = (key, value) => change(() => chosen.set(key, value));
   function render(): void {
     const left = attributes.filter((a) => !chosen.has(a.key) && a.values.length);
-    const add = Button(words.add, { variant: 'ghost', size: 'small', icon: 'plus' });
-    const pairs = attributes.filter((a) => chosen.has(a.key)).map((a) => Pair(a, chosen, words, give, () => change(() => chosen.delete(a.key))));
-    element.replaceChildren(...pairs, ...(left.length ? [opening(MenuAnchor(add), add, (close) => PairMenu(left, null, chosen, words, (a, v) => (close(), give(a, v))))] : []));
+    const add = Button(words.add, lines ? { icon: 'plus' } : { variant: 'ghost', size: 'small', icon: 'plus' });
+    const adding = opening(MenuAnchor(add), add, (close) => PairMenu(left, null, chosen, words, (a, v) => (close(), give(a, v))));
+    const pairs = attributes.filter((a) => chosen.has(a.key)).map((a) => (lines ? PairLine : Pair)(a, chosen, words, give, () => change(() => chosen.delete(a.key))));
+    element.replaceChildren(...pairs, ...(left.length ? [adding] : []));
   }
   render();
   return { element, values: () => Object.fromEntries(attributes.filter((a) => chosen.has(a.key)).map((a) => [a.key, chosen.get(a.key)!])) };

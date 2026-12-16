@@ -3,6 +3,7 @@ import { ValueChip } from '../atoms/value-chip.ts';
 import type { Tone } from '../atoms/value-chip.ts';
 import { h } from '../dom.ts';
 import { popover } from '../popover.ts';
+import { FormLine } from './form.ts';
 import { Menu, MenuGroup, MenuItem } from './menu.ts';
 
 /** One value that can be picked: what it is called, and its colour when it has one. */
@@ -70,19 +71,17 @@ export interface ConditionListHandle {
 export interface ConditionListOptions {
   conditions: Condition[];
   present: string[];
-  /** Between two conditions, the button that adds one, the name of the one that removes one, and what is said when there is none. */
-  and: string;
+  /** The button that adds a condition, the name of the one that removes one, and what is said when there is none. */
   addLabel: string;
   removeLabel: (name: string) => string;
   emptyText: string;
   onChange?: () => void;
 }
 
-/** One condition: what it is on, the linking word, its value, and the way to remove it. */
+/** One condition, a line of the form: what it is on, the linking word and its value, and the way to remove it. */
 const Row = ({ name, verb, control }: Condition, removeLabel: string, remove: () => void): HTMLDivElement =>
-  h('div', { class: 'condition', role: 'group', 'aria-label': name },
-    h('span', { class: 'condition__name' }, name), h('span', { class: 'condition__verb' }, verb), h('span', { class: 'condition__value' }, control),
-    Button(removeLabel, { variant: 'ghost', size: 'small', icon: 'trash', iconOnly: true, onClick: remove }));
+  FormLine(name, [verb && (typeof verb === 'string' ? h('span', { class: 'condition__verb' }, verb) : verb), h('span', { class: 'condition__value' }, control)],
+    { end: Button(removeLabel, { variant: 'ghost', icon: 'trash', iconOnly: true, onClick: remove }) });
 
 /** What a condition can still be put on, under the group of each. */
 function AddMenu(absent: Condition[], add: (key: string) => void): HTMLDivElement {
@@ -90,20 +89,19 @@ function AddMenu(absent: Condition[], add: (key: string) => void): HTMLDivElemen
   return Menu(groups.map((group) => [MenuGroup(group), absent.filter((c) => c.group === group).map((c) => MenuItem({ label: c.name, onPick: () => add(c.key) }))]));
 }
 
-/** Conditions that must all hold, as a list one adds to: only those given are there, the others are offered. */
-export function ConditionList({ conditions, present, and, addLabel, removeLabel, emptyText, onChange }: ConditionListOptions): ConditionListHandle {
+/** Conditions that must all hold, as lines one adds to: only those given are there, the others are offered. Nothing is written between two, since all of them hold. */
+export function ConditionList({ conditions, present, addLabel, removeLabel, emptyText, onChange }: ConditionListOptions): ConditionListHandle {
   const there = new Set(present);
   const element = h('div', { class: 'condition-list' });
   const change = (make: () => void): void => (make(), render(), onChange?.());
   function render(): void {
     const rows = conditions.filter((c) => there.has(c.key)).map((c) => Row(c, removeLabel(c.name), () => change(() => there.delete(c.key))));
     const absent = conditions.filter((c) => !there.has(c.key));
-    const add = Button(addLabel, { size: 'small', icon: 'plus' });
+    const add = Button(addLabel, { icon: 'plus' });
     const anchor = h('span', { class: 'condition-list__add' }, add);
     add.setAttribute('aria-haspopup', 'menu');
     add.addEventListener('click', popover(anchor, add, () => AddMenu(absent, (key) => change(() => there.add(key)))));
-    const joined = rows.flatMap((row, i) => (i ? [h('span', { class: 'condition-list__and', 'aria-hidden': 'true' }, and), row] : [row]));
-    element.replaceChildren(...(rows.length ? joined : [h('p', { class: 'condition-list__empty' }, emptyText)]), ...(absent.length ? [anchor] : []));
+    element.replaceChildren(...(rows.length ? rows : [h('p', { class: 'condition-list__empty' }, emptyText)]), ...(absent.length ? [anchor] : []));
   }
   render();
   return { element, present: () => conditions.filter((c) => there.has(c.key)).map((c) => c.key) };

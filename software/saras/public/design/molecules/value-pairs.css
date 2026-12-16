@@ -1,7 +1,20 @@
 /* ---- Value pairs: values given one at a time, one per attribute, as pairs one adds to ---- */
 .value-pairs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.value-pairs--vertical { flex-direction: column; align-items: stretch; }
-.value-pairs--vertical > .menu-anchor { align-self: flex-start; }
+.value-pairs--vertical { display: grid; gap: var(--space-2); }
+.value-pairs--vertical > .menu-anchor { justify-self: start; }
+/* One under another, a pair is a line of a form: its value is a control of the form's height, which opens its values. */
+.value-pairs__pick {
+  display: flex; flex: 1; align-items: center; justify-content: space-between; gap: var(--space-2);
+  min-height: var(--control-md); min-width: 0;
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border); border-radius: var(--control-radius);
+  background: var(--color-surface); color: var(--color-text);
+  font: inherit; text-align: left;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease);
+}
+.value-pairs__pick:hover, .value-pairs__pick[aria-expanded="true"] { border-color: var(--color-border-strong); }
+.value-pairs__picked { display: inline-flex; min-width: 0; }
 /* A pair is a small control of two: the attribute and its value, which opens its values; then its cross. */
 .value-pairs__pair {
   display: inline-flex; align-items: center; gap: var(--space-1);
@@ -22,7 +35,6 @@
   cursor: pointer;
 }
 .value-pairs__change:hover { background: var(--color-hover); }
-.value-pairs--vertical .value-pairs__name { min-width: 96px; }
 /* The menu: step 1 finds an attribute by its name; step 2 goes back to it. */
 .value-pairs__find { display: flex; align-items: center; gap: var(--space-2); margin: calc(var(--space-1) * -1) calc(var(--space-1) * -1) var(--space-1); padding: 0 var(--space-3); border-bottom: var(--border-width) solid var(--color-line); color: var(--color-text-muted); }
 .value-pairs__find:focus-within { color: var(--color-accent); }

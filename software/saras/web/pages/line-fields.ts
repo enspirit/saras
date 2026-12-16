@@ -1,7 +1,8 @@
 // The fields of a sorting line (decisions 0071, 0081, 0089), on its page and in the dialog an email opens, in three parts read in order
 // (decision 0093). When: a conversation starts, or they reply in a conversation that stands in the steps it names (decision 0092).
 // Only if: the conditions it has, and only those (line-conditions.ts). Then: the step the conversations it speaks of go to, or none,
-// where they stay; and a value of the organisation's own attributes, given one at a time (ValuePairs).
+// where they stay; and a value of the organisation's own attributes, given one at a time (ValuePairs). Every line of the three parts is a
+// FormLine: a name, a control, what takes the line away, in the same three columns.
 
 import { STATUS } from '../../shared/attribute.ts';
 import type { Attribute } from '../../shared/attribute.ts';
@@ -19,8 +20,7 @@ import { Select } from '../ui/atoms/input.ts';
 import type { Child } from '../ui/dom.ts';
 import { ValuePicker } from '../ui/molecules/condition-list.ts';
 import type { ValuePickerHandle } from '../ui/molecules/condition-list.ts';
-import { Block, Field } from '../ui/molecules/field.ts';
-import { FormSection } from '../ui/molecules/form.ts';
+import { Actions, FormLine, FormLines, FormSection } from '../ui/molecules/form.ts';
 import { SegmentedChoice } from '../ui/molecules/segmented.ts';
 import { ValuePairs } from '../ui/molecules/value-pairs.ts';
 import type { ValuePairsHandle } from '../ui/molecules/value-pairs.ts';
@@ -76,10 +76,10 @@ function whenPart(on: { value: LineEvent }, standing: ValuePickerHandle, changed
     label: t('rules.when'), onChoose: (value) => ((on.value = value as LineEvent), choice.press(value), changed()),
   });
   choice.press(on.value);
-  const inSteps = Field(t('rules.standingIn'), standing.element, { group: true, hint: t('rules.standingInHint') });
+  const inSteps = FormLine(t('rules.standingIn'), standing.element, { hint: t('rules.standingInHint') });
   const shown = (): void => void (inSteps.hidden = on.value !== 'reply');
   shown();
-  return { element: FormSection(t('rules.when'), Block(choice.element), inSteps), shown };
+  return { element: FormSection(t('rules.when'), FormLines(Actions(choice.element), inSteps)), shown };
 }
 
 /** The attributes a line may give a value of: the organisation's own. */
@@ -88,13 +88,13 @@ const ownAttributes = (): Attribute[] => session.attributes.filter((attribute) =
 /** The values a line also gives: those it gives already are there, the other attributes wait behind Add a value. */
 const alsoGiven = (start: LineStart): ValuePairsHandle => ValuePairs({
   attributes: ownAttributes().map((attribute) => ({ key: attribute.key, name: attributeName(attribute), values: attribute.values.map((value) => ({ key: value.key, chip: () => chipOf(attribute, value) })) })),
-  given: start.gives,
+  given: start.gives, layout: 'vertical',
   words: { add: t('attributes.addPair'), find: t('attributes.findAttribute'), back: t('attributes.backToAttributes'), remove: (name) => t('attributes.removePair', { name }) },
 });
 
 export function lineFields(start: LineStart, mailboxes: Mailbox[]): LineFields {
   const on = { value: start.on ?? 'start' };
-  const [goes, standing] = [Select([]), standingPicker(start)];
+  const [goes, standing] = [Select([], { 'aria-label': t('rules.given') }), standingPicker(start)];
   const when = whenPart(on, standing, () => (stepsGiven(goes, on.value, goes.value), when.shown()));
   stepsGiven(goes, on.value, start.gives.status ?? '');
   return { on, when: when.element, standing, conditions: lineConditions(start, mailboxes), goes, also: alsoGiven(start) };
@@ -104,7 +104,7 @@ export function lineFields(start: LineStart, mailboxes: Mailbox[]): LineFields {
 export const lineFieldsShown = (f: LineFields): Child[] => [
   f.when,
   FormSection(t('rules.onlyIf'), f.conditions.list.element),
-  FormSection(t('rules.then'), Field(t('rules.given'), f.goes), Field(t('rules.andAlso'), f.also.element, { group: true })),
+  FormSection(t('rules.then'), FormLines(FormLine(t('rules.given'), f.goes, { end: null }), f.also.element)),
 ];
 
 /**
