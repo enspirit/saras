@@ -15,7 +15,7 @@ import { SEEN_BY_MEMBER, textTold } from './email-summaries.ts';
 const threadsMeeting = ({ sql }: Conditions): string => `SELECT e.thread_ref ${[SEEN_BY_MEMBER, ...sql].join(' AND ')}`;
 
 /** When a thread was last written in by somebody else; by us, when nobody else wrote in it. A list is ordered by it. */
-const LAST_HEARD = 'COALESCE(r.date, n.date)';
+export const LAST_HEARD = 'COALESCE(r.date, n.date)';
 
 /**
  * Whether what waits to be sent for the newest email a thread received (l) is as the AI wrote it with a prompt: its draft, when it has one
@@ -27,7 +27,7 @@ const AS_THE_AI_WROTE = `COALESCE(
   FALSE)`;
 
 /** Each thread as a line of a box: its title, who began it, when, whether that is us and to whom it then went, from its first email; its text from its newest, with who wrote that one, when, and whether it is ours; its date, when somebody else last wrote; its reply from the newest it received, and whether what waits for that one is as the AI wrote it; its standing, its attributes and its count. */
-const THREAD_LINE = `SELECT t.id, l.id AS "emailId", f.from_name AS "fromName", f.from_addr AS "fromAddr", f.subject, f.date AS started, ${beginsOurs('f')} AS "firstIsOurs", f.to_json AS "toJson", ${LAST_HEARD} AS date, t.status,
+export const THREAD_LINE = `SELECT t.id, l.id AS "emailId", f.from_name AS "fromName", f.from_addr AS "fromAddr", f.subject, f.date AS started, ${beginsOurs('f')} AS "firstIsOurs", f.to_json AS "toJson", ${LAST_HEARD} AS date, t.status,
   substr(${textTold('n')}, 1, 160) AS snippet, n.from_name AS "lastFromName", n.from_addr AS "lastFromAddr", n.date AS "lastDate", ${SIDES.ours('n')} AS "lastIsOurs", a.email AS mailbox, a.shared,
   t.attributes_json AS "attributesJson",
   ${replyModeOf('l.id')} AS "replyMode",
@@ -45,12 +45,21 @@ type Dated = 'started' | 'date' | 'lastDate';
 
 /** The threads a member may see that somebody else wrote in most recently, 200 unless `shown` says fewer, among those holding an email meeting these conditions, parameters numbered from $3. */
 export async function threadSummaries(db: Sql, { member, organization }: Actor, conditions: Conditions, shown = 200): Promise<ThreadSummary[]> {
-  const rows = await db.query<Omit<ThreadSummary, Dated | 'attributes' | 'firstTo'> & Record<Dated, Date> & { attributesJson: string; toJson: string }>(
+  const rows = await db.query<ThreadLine>(
     `${THREAD_LINE} WHERE t.id IN (${threadsMeeting(conditions)}) ORDER BY ${LAST_HEARD} DESC, t.id DESC LIMIT ${Math.min(Math.trunc(shown), 200)}`,
     [organization.id, member.id, ...conditions.params],
   );
-  return rows.map(({ attributesJson, toJson, ...thread }) => ({ ...thread, firstTo: JSON.parse(toJson || '[]'), started: thread.started.toISOString(), date: thread.date.toISOString(), lastDate: thread.lastDate.toISOString(), attributes: JSON.parse(attributesJson) }));
+  return rows.map(threadOfLine);
 }
+
+/** A line of THREAD_LINE as a row, or as JSON, which says its dates as text. */
+export type ThreadLine = Omit<ThreadSummary, Dated | 'attributes' | 'firstTo'> & Record<Dated, Date | string> & { attributesJson: string; toJson: string };
+
+const iso = (date: Date | string): string => new Date(date).toISOString();
+
+/** A thread as a line of THREAD_LINE tells it. */
+export const threadOfLine = ({ attributesJson, toJson, ...thread }: ThreadLine): ThreadSummary =>
+  ({ ...thread, firstTo: JSON.parse(toJson || '[]'), started: iso(thread.started), date: iso(thread.date), lastDate: iso(thread.lastDate), attributes: JSON.parse(attributesJson) });
 
 /**
  * How many threads a member may see hold an email meeting each of these sets of conditions, in one read: their parameters are numbered one set

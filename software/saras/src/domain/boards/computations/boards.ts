@@ -1,12 +1,11 @@
 // Pure: boards — the attributes a filter keeps, the conditions it puts on emails, who manages a board.
 import { STATUS } from '../../../../shared/attribute.ts';
 import type { BoardFilter, BoardGiven, ReversibleConditions } from '../../../../shared/board.ts';
-import type { StepKey } from '../../../../shared/workflow.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
 import { isAttributeKey } from '../../attributes/computations/attributes.ts';
-import { both, containing } from '../../emails/computations/conditions.ts';
+import { containing } from '../../emails/computations/conditions.ts';
 import { RECEIVED } from '../../emails/computations/sides.ts';
 import { turnConditions } from '../../emails/computations/search.ts';
 import type { Conditions } from '../../emails/computations/conditions.ts';
@@ -86,12 +85,6 @@ export function conditionsOf(filter: BoardFilter, first: number): Conditions {
   const parts = [...partsOf(filter), ...partsOf(filter.except ?? {}).map(reversed)];
   const sql = [RECEIVED, ...parts.map(([write], index) => write(first + index))];
   return { sql: [...sql, ...factsOf(filter)], params: parts.map(([, param]) => param) };
-}
-
-/** The conditions of a filter, of the threads that stand in one step: the process shows them a step at a time. */
-export function conditionsInStep(filter: BoardFilter, step: StepKey, first: number): Conditions {
-  const own = conditionsOf(filter, first);
-  return both(own, { sql: [`t.status = $${first + own.params.length}`], params: [step] });
 }
 
 /** The conditions of several filters, to be met in one statement: the parameters of each are numbered after those of the one before, from `first`. */
