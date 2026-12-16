@@ -1,5 +1,5 @@
-// An email is shown as it was written, in a document that runs nothing and asks nothing of
-// any host; and its files are opened from the mailbox, where they stay.
+// An email is shown as it was written, in a document that runs nothing and asks no host for
+// anything but its images; and its files are opened from the mailbox, where they stay.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { run } from '../../src/domain/operation.ts';
@@ -10,7 +10,7 @@ import { connectInbox } from '../support/connected-mailbox.ts';
 import { INBOX, startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
 
-const HTML = '<html><head><style>.big{font-size:20px}</style></head><body><p class="big" style="color:#336">Bonjour</p><script>alert(1)</script><img src="https://tracker.example/open.gif"><a href="https://client.example/devis" onclick="x()">le devis</a></body></html>';
+const HTML = '<html><head><style>.big{font-size:20px}</style></head><body><p class="big" style="color:#336">Bonjour</p><script>alert(1)</script><img src="https://client.example/logo.png" alt="logo"><img src="https://tracker.example/open.gif" width="1" height="1"><a href="https://client.example/devis" onclick="x()">le devis</a></body></html>';
 const part = (headers: string[], content: string): string[] => ['--mix', ...headers, '', content];
 /** A quote in HTML and in text, with two files: one a browser shows, one it must never open as a page of ours. */
 const QUOTE = [
@@ -58,22 +58,23 @@ test('an email that has HTML says so, and is read as text all the same', async (
   assert.equal((await me('GET', `/emails/${plain}/html`)).status, 404);
 });
 
-test('as it was written: its layout and its links, and neither its script nor the image that would tell it was opened', async () => {
+test('as it was written: its layout, its images and its links, and neither its script nor the image there only to tell it was opened', async () => {
   const shown = await me('GET', `/emails/${quote}/html`);
   const document = shown.raw.toString('utf8');
   assert.equal(shown.status, 200);
   assert.match(shown.headers.get('content-type') ?? '', /^text\/html/);
   assert.match(document, /<style>\.big\{font-size:20px\}<\/style>/);
-  assert.match(document, /<p class="big" style="color:#336">Bonjour<\/p><img><a href="https:\/\/client\.example\/devis" target="_blank" rel="noopener noreferrer">le devis<\/a>/);
+  assert.match(document, /<p class="big" style="color:#336">Bonjour<\/p><img alt="logo" src="https:\/\/client\.example\/logo\.png" referrerpolicy="no-referrer"><img width="1" height="1"><a href="https:\/\/client\.example\/devis" target="_blank" rel="noopener noreferrer">le devis<\/a>/);
   assert.doesNotMatch(document, /alert|tracker\.example|onclick|<script/);
 });
 
-test('the document may run nothing and reach no host, whatever it holds; a page of ours frames it, and no other', async () => {
+test('the document may run nothing and reach no host but for its images, whatever it holds; a page of ours frames it, and no other', async () => {
   const { headers } = await me('GET', `/emails/${quote}/html`);
   const policy = headers.get('content-security-policy') ?? '';
-  for (const said of [/^sandbox allow-popups allow-popups-to-escape-sandbox;/, /default-src 'none'/, /img-src data:(;|$)/, /style-src 'unsafe-inline'/, /form-action 'none'/, /frame-ancestors 'self'/]) assert.match(policy, said);
-  assert.doesNotMatch(policy, /script|allow-same-origin|https?:/);
+  for (const said of [/^sandbox allow-popups allow-popups-to-escape-sandbox;/, /default-src 'none'/, /img-src data: https: http:(;|$)/, /style-src 'unsafe-inline'/, /form-action 'none'/, /frame-ancestors 'self'/]) assert.match(policy, said);
+  assert.doesNotMatch(policy.replace(/img-src [^;]*/, ''), /script|allow-same-origin|https?:/);
   assert.equal(headers.get('x-frame-options'), 'SAMEORIGIN');
+  assert.equal(headers.get('referrer-policy'), 'no-referrer');
   assert.equal(headers.get('cache-control'), 'no-store');
   // Every other answer keeps the policy of the interface, which nothing frames.
   assert.equal((await me('GET', `/emails/${quote}`)).headers.get('x-frame-options'), 'DENY');

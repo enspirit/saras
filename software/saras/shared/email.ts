@@ -148,7 +148,7 @@ export interface EmailWithItsReply {
   bodyText: string;
   /** Whether it can be shown as it was written: `GET /emails/:id/html` is then a document for a frame. */
   hasHtml: boolean;
-  /** Whether it shows images hosted elsewhere, which are not loaded. */
+  /** Whether it holds an image hosted elsewhere that is not loaded: one that shows nothing, there only to tell the sender it was opened. */
   hostedImagesHeld: boolean;
   attachments: Attachment[];
   /** Whether its files can be opened: `GET /emails/:id/attachments/:n`, the nth of the list above, from 0. */
