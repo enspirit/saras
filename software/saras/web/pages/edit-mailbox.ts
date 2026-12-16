@@ -1,5 +1,5 @@
 // A connected mailbox, to look at and change: the name its replies show, what is fetched from it,
-// and how saras reaches it — its servers and password, or a new sign-in at its host.
+// what it does when a thread moves (decision 0091), and how saras reaches it — its servers and password, or a new sign-in at its host.
 
 import type { Mailbox, MailboxServers } from '../../shared/mailbox.ts';
 import { problemText } from '../api.ts';
@@ -8,6 +8,7 @@ import { t } from '../i18n.ts';
 import { goTo } from '../navigation.ts';
 import { ActionButton, SubmitForm, confirmAction, toast } from './actions.ts';
 import { isAdmin, me } from '../session.ts';
+import { mailboxRulesCard } from './archive-folder.ts';
 import { shell } from './shell.ts';
 import { sayFetched } from './what-was-fetched.ts';
 import { Button, ButtonLink } from '../ui/atoms/button.ts';
@@ -121,10 +122,12 @@ const sharingCard = (mailbox: Mailbox): HTMLDivElement =>
 /** Everything that can be changed of a connected mailbox, for who manages it. */
 export async function editMailboxPage(mailbox: Mailbox): Promise<void> {
   const servers = mailbox.kind === 'imap' ? await readMailboxServers(mailbox.id) : null;
+  const rules = mailbox.folder ? await mailboxRulesCard(mailbox) : null;
   shell(Page(
     PageHeader({ title: mailbox.email, crumbs: [{ label: t('mailboxes.title'), href: '#/mailboxes' }] }),
     nameCard(mailbox),
     mailbox.folder && fetchedCard(mailbox),
+    rules,
     mailbox.folder && fromTheTopCard(mailbox),
     servers ? serversCard(mailbox, servers) : signInCard(mailbox),
     isAdmin() && !mailbox.shared && sharingCard(mailbox),

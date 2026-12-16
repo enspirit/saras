@@ -70,6 +70,8 @@ const seenInMailbox = ({ imap }: Mailbox) => ({
   draftsFolder: () => imap.getMailbox('Drafts').messages,
   inboxFlags: () => imap.getMailbox('INBOX').messages.map((m) => m.flags),
   folderFlags: (folder: string) => imap.getMailbox(folder).messages.map((m) => m.flags),
+  /** What a folder holds: each message, with its flags. */
+  folderHolds: (folder: string) => imap.getMailbox(folder).messages.map((m) => ({ raw: String(m.raw), flags: m.flags })),
 });
 
 async function stopAll(https: Server[], llm: Server, { imap, smtp }: Mailbox, drop: () => Promise<void>): Promise<void> {

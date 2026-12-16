@@ -1,22 +1,28 @@
-// The fields of a sorting line (decisions 0071, 0081, 0089), on its page and in the dialog an email opens, in three parts read in order
-// (decision 0097). When: a conversation starts, or they reply in a conversation that stands in the steps it names (decision 0096).
-// Only if: the conditions it has, and only those (line-conditions.ts). Then: the step the conversations it speaks of go to, or none,
-// where they stay; and a value of the organisation's own attributes, given one at a time (ValuePairs). Every line of the three parts is a
-// FormLine: a name, a control, what takes the line away, in the same three columns.
+// The fields of a rule (decisions 0071, 0081, 0089), on its page and in the dialog an email opens, in three parts read in order
+// (decision 0097). When: what a sorting rule answers, a conversation that starts, a reply of theirs, or a conversation that stays in
+// a step for some days (decisions 0096, 0099), with the steps of a reply or of a stay, and the days. Only if: the conditions it has,
+// and only those (line-conditions.ts), which are made anew when what it answers changes, since a stay has conditions of its own
+// (line-having.ts). Then, in saras: the step its conversations go to, or none, and values of the organisation's own
+// attributes, one at a time (ValuePairs). A case of the mailbox (decision 0100) has the first two parts and no third, which its
+// dialog is named after: where the conversation stands, and for how long at least, or any time. Every line of the parts is a FormLine.
 
 import { STATUS } from '../../shared/attribute.ts';
 import type { Attribute } from '../../shared/attribute.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
-import type { Gives, LineEvent, SortingLineGiven, StepNamed } from '../../shared/rule.ts';
-import { STEPS, STEP_KINDS, givenByRule } from '../../shared/workflow.ts';
+import { MOST_DAYS, inTheMailbox } from '../../shared/rule.ts';
+import type { Gives, Having, LineEvent, MailboxEffect, SortingLineGiven, StepNamed } from '../../shared/rule.ts';
+import { STEPS, givenByRule } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
 import { session } from '../session.ts';
 import { attributeName } from './attribute-names.ts';
 import { chipOf } from './attribute-values.ts';
 import { conditionsWritten, lineConditions } from './line-conditions.ts';
 import type { LineConditions } from './line-conditions.ts';
-import { nameOfStep, steps } from './marks.ts';
-import { Select } from '../ui/atoms/input.ts';
+import { moreConditions, moreOf, morePresent, moreWritten, stepChoices } from './line-having.ts';
+import type { More } from './line-having.ts';
+import { nameOfStep } from './marks.ts';
+import { Input, Select } from '../ui/atoms/input.ts';
+import { Muted } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
 import { ValuePicker } from '../ui/molecules/condition-list.ts';
 import type { ValuePickerHandle } from '../ui/molecules/condition-list.ts';
@@ -35,8 +41,13 @@ export interface LineStart {
   newsletter?: boolean;
   /** What it answers; not said: a conversation that starts. */
   on?: LineEvent;
-  /** Of a line on a reply, the steps its conversation stands in. */
+  /** Of a line on a reply or on a stay, and of a case, the steps its conversation stands in. */
   standingIn?: StepNamed[] | null;
+  /** Of a line on a stay, for how many days; of a case, for how many at least, or any time. */
+  afterDays?: number | null;
+  /** Of a case, what becomes of the emails in their mailbox. A sorting rule has none. */
+  effect?: MailboxEffect | null;
+  having?: Having | null;
   /** None: every mailbox; not said: the first the member may choose. */
   mailbox?: number | null;
   gives: Gives;
@@ -47,42 +58,62 @@ export interface LineFields {
   on: { value: LineEvent };
   when: HTMLElement;
   standing: ValuePickerHandle;
+  days: HTMLInputElement;
+  /** The conditions, and those only a stay or a case has: both made anew when what it answers changes. */
   conditions: LineConditions;
+  more: More | null;
   goes: HTMLSelectElement;
   /** The values it also gives, of the organisation's own attributes, one per attribute. */
   also: ValuePairsHandle;
+  /** Of a case: what becomes of the emails. None, for a sorting rule. */
+  effect: MailboxEffect | null;
 }
+
+/** The fields a line is written from: all but how the When part is shown. */
+type Written = Omit<LineFields, 'when'>;
 
 /** How a line is named: who it speaks of, then the words of its subject, between quotes. */
 export const lineName = ({ pattern, subject, newsletter }: { pattern: string | null; subject?: string | null; newsletter?: boolean }): string =>
   [pattern, subject ? t('rules.quoted', { subject }) : null, newsletter ? t('rules.newsletters') : null].filter(Boolean).join(' · ');
 
-/** The steps a line may give: of a conversation that starts, any but the one where it starts, or none, and it stays to sort; of a reply, any, or none, and it stays where it is. */
+/** The steps a line may give: of a conversation that starts, any but the one where it starts, or none, and it stays to sort; of a reply or a stay, any, or none, and it stays where it is. */
 function stepsGiven(goes: HTMLSelectElement, on: LineEvent, chosen: string): void {
-  const choices = [{ value: '', label: t(on === 'reply' ? 'rules.staysWhereItIs' : 'rules.staysToSort') }, ...STEPS.filter(({ key }) => on === 'reply' || givenByRule(key)).map(({ key }) => ({ value: key, label: nameOfStep(key) }))];
+  const choices = [{ value: '', label: t(on === 'start' ? 'rules.staysToSort' : 'rules.staysWhereItIs') }, ...STEPS.filter(({ key }) => on !== 'start' || givenByRule(key)).map(({ key }) => ({ value: key, label: nameOfStep(key) }))];
   goes.replaceChildren(...choices.map(({ value, label }) => new Option(label, value, false, value === chosen)));
 }
 
-/** The steps a reply's conversation may stand in, by name, then every step of a kind; Solved and Archived, for a new line. */
+/** The steps a conversation stands in, by name, then every step of a kind; for a new line, where a conversation ends: Solved and Archived. */
 const standingPicker = (start: LineStart): ValuePickerHandle => ValuePicker({
-  options: [...steps().map(({ key, label, color }) => ({ key, label: nameOfStep(key) || label, color })), ...STEP_KINDS.map((kind) => ({ key: kind, label: t('rules.everyStepOfKind', { kind }) }))],
-  picked: start.standingIn ?? ['none', 'ignored'],
+  options: stepChoices(), picked: start.standingIn ?? ['none', 'ignored'],
   addLabel: t('boards.orValue'), removeLabel: (label) => t('boards.removeValue', { label }),
 });
 
-/** The When part: a conversation starts, or they reply; and, for a reply, the steps its conversation stands in. */
-function whenPart(on: { value: LineEvent }, standing: ValuePickerHandle, changed: () => void): { element: HTMLElement; shown: () => void } {
-  const choice = SegmentedChoice([{ value: 'start', label: t('rules.onStart') }, { value: 'reply', label: t('rules.onReply') }], {
-    label: t('rules.when'), onChoose: (value) => ((on.value = value as LineEvent), choice.press(value), changed()),
+/** What a sorting rule may answer. */
+const EVENTS = ['start', 'reply', 'stay'] as const;
+const EVENT_LABEL: Record<(typeof EVENTS)[number], string> = { start: 'rules.onStart', reply: 'rules.onReply', stay: 'rules.onStay' };
+
+type WhenPart = { element: HTMLElement; shown: () => void };
+
+/** The first part of a case: where the conversation stands, and for how many days at least; no day written, any time. */
+const standsPart = (f: Pick<LineFields, 'standing' | 'days'>): WhenPart => ({
+  element: FormSection(t('rules.theConversation'), FormLines(FormLine(t('rules.standsIn'), f.standing.element), FormLine(t('rules.forAtLeast'), [f.days, Muted(t('rules.daysOrNone'))]))),
+  shown: () => {},
+});
+
+/** The When part: what the rule answers; for a reply and a stay, the steps its conversation stands in; for a stay, the days. */
+function whenPart(f: Pick<LineFields, 'on' | 'standing' | 'days'>, changed: () => void): WhenPart {
+  if (f.on.value === 'in') return standsPart(f);
+  const choice = SegmentedChoice(EVENTS.map((value) => ({ value, label: t(EVENT_LABEL[value]) })), {
+    label: t('rules.when'), onChoose: (value) => ((f.on.value = value as LineEvent), choice.press(value), changed()),
   });
-  choice.press(on.value);
-  const inSteps = FormLine(t('rules.standingIn'), standing.element);
-  const shown = (): void => void (inSteps.hidden = on.value !== 'reply');
+  choice.press(f.on.value);
+  const [inSteps, forDays] = [FormLine(t('rules.standingIn'), f.standing.element), FormLine(t('rules.forDays'), [f.days, Muted(t('rules.days'))])];
+  const shown = (): void => ((inSteps.hidden = f.on.value !== 'reply' && f.on.value !== 'stay'), void (forDays.hidden = f.on.value !== 'stay'));
   shown();
-  return { element: FormSection(t('rules.when'), FormLines(Actions(choice.element), inSteps)), shown };
+  return { element: FormSection(t('rules.when'), FormLines(Actions(choice.element), inSteps, forDays)), shown };
 }
 
-/** The attributes a line may give a value of: the organisation's own. */
+/** The attributes a line may give a value of, or ask one of: the organisation's own. */
 const ownAttributes = (): Attribute[] => session.attributes.filter((attribute) => attribute.key !== STATUS);
 
 /** The values a line also gives: those it gives already are there, the other attributes wait behind Add a value. */
@@ -92,27 +123,57 @@ const alsoGiven = (start: LineStart): ValuePairsHandle => ValuePairs({
   words: { add: t('attributes.addPair'), find: t('attributes.findAttribute'), back: t('attributes.backToAttributes'), remove: (name) => t('attributes.removePair', { name }) },
 });
 
-export function lineFields(start: LineStart, mailboxes: Mailbox[]): LineFields {
-  const on = { value: start.on ?? 'start' };
-  const [goes, standing] = [Select([], { 'aria-label': t('rules.given') }), standingPicker(start)];
-  const when = whenPart(on, standing, () => (stepsGiven(goes, on.value, goes.value), when.shown()));
-  stepsGiven(goes, on.value, start.gives.status ?? '');
-  return { on, when: when.element, standing, conditions: lineConditions(start, mailboxes), goes, also: alsoGiven(start) };
+/** The conditions of a rule on this event, from what it starts with: those of every rule, and those only a stay or a case has. */
+function conditionsOn(on: LineEvent, start: LineStart, mailboxes: Mailbox[]): Pick<LineFields, 'conditions' | 'more'> {
+  const more = moreOf(on, start, ownAttributes());
+  const emptyText = on === 'start' ? undefined : t('rules.noConditionAny');
+  return { more, conditions: lineConditions(start, mailboxes, { conditions: more ? moreConditions(more) : [], present: more ? morePresent(more) : [], emptyText }) };
 }
 
-/** The three parts, in the order they are read: when, only if, then. */
+/** What is written now, as what fields start from: the conditions are made anew from it when what the rule answers changes, without the steps of what it answered, nor a sender left blank. */
+const asStart = (now: SortingLineGiven): LineStart => ({ ...now, pattern: now.pattern && now.pattern !== '@' ? now.pattern : null, subject: now.subject ?? null, having: now.having ?? null, standingIn: null });
+
+/** The days: of a stay, seven for a new one; of a case, none, which is any time. */
+const daysOf = (start: LineStart): HTMLInputElement => (start.on === 'in'
+  ? Input({ type: 'number', min: 1, max: MOST_DAYS, step: 1, value: start.afterDays ?? '', 'aria-label': t('rules.forAtLeast') })
+  : Input({ type: 'number', min: 1, max: MOST_DAYS, step: 1, value: start.afterDays ?? 7, 'aria-label': t('rules.forDays') }));
+
+export function lineFields(start: LineStart, mailboxes: Mailbox[]): LineFields {
+  const on = { value: start.on ?? 'start' };
+  const f: Written = { on, days: daysOf(start), standing: standingPicker(start), goes: Select([], { 'aria-label': t('rules.given') }), also: alsoGiven(start), effect: start.effect ?? null, ...conditionsOn(on.value, start, mailboxes) };
+  const when = whenPart(f, () => {
+    const was = f.conditions.list.element;
+    Object.assign(f, conditionsOn(on.value, asStart(written(f)), mailboxes));
+    was.replaceWith(f.conditions.list.element);
+    (stepsGiven(f.goes, on.value, f.goes.value), when.shown());
+  });
+  stepsGiven(f.goes, on.value, start.gives.status ?? '');
+  return Object.assign(f, { when: when.element });
+}
+
+/** The parts, in the order they are read: when, only if, and, of a sorting rule, then. */
 export const lineFieldsShown = (f: LineFields): Child[] => [
   f.when,
   FormSection(t('rules.onlyIf'), f.conditions.list.element),
-  FormSection(t('rules.then'), FormLines(FormLine(t('rules.given'), f.goes, { end: null }), f.also.element)),
+  !f.effect && FormSection(t('rules.thenInSaras'), FormLines(FormLine(t('rules.given'), f.goes, { end: null }), f.also.element)),
 ];
 
+/** What it answers, as written: nothing of a conversation that starts; the steps of the others; the days of a stay, and of a case that says some. */
+function answersWritten(f: Written): Pick<SortingLineGiven, 'on' | 'standingIn' | 'afterDays' | 'effect'> {
+  const [on, days] = [f.on.value, f.days.value.trim()];
+  if (on === 'start') return {};
+  const standing = { on, standingIn: f.standing.values() as StepNamed[] };
+  if (on === 'in') return { ...standing, effect: f.effect ?? undefined, ...(days ? { afterDays: Number(days) } : {}) };
+  return { ...standing, ...(on === 'stay' ? { afterDays: Number(days) } : {}) };
+}
+
 /**
- * The line as written: the conditions there; a step left blank, or an attribute not in the list, is not given. The server says whether
- * the pattern is one, whether a line on a conversation that starts speaks of something, and whether it gives something.
+ * The line as written: the conditions there; a step left blank, or an attribute not in the list, is not given; a case gives nothing.
+ * The server says whether the pattern is one, whether a line speaks of something, and whether it gives something.
  */
-export function written(f: LineFields): SortingLineGiven {
+export function written(f: Written): SortingLineGiven {
+  const said = { ...conditionsWritten(f.conditions), ...answersWritten(f), ...(f.more ? moreWritten(f.more, f.conditions.list.present()) : {}) };
+  if (f.effect) return { ...said, gives: {} };
   const chosen = [[STATUS, f.goes.value], ...Object.entries(f.also.values())].filter(([, value]) => value !== '');
-  const answers = f.on.value === 'reply' ? { on: 'reply' as const, standingIn: f.standing.values() as StepNamed[] } : {};
-  return { ...conditionsWritten(f.conditions), ...answers, gives: Object.fromEntries(chosen) as Gives };
+  return { ...said, gives: Object.fromEntries(chosen) as Gives };
 }

@@ -5,12 +5,15 @@
   description: There is a sorting line of this number, for who looks.
   formaldef: any(sortingLines, l ~> l.id == id)
 
-- name: speaksOf(pattern, subject, newsletter, on, standingIn, mailbox)
+- name: speaksOf(pattern, subject, newsletter, on, standingIn, afterDays, effect, mailbox)
   description: >-
     A line speaks of this pattern and these words of the subject, read without
     regard to case, of anyone or of any subject when either is none, of
     newsletters or of any email, on this event and in these steps (none, of a
-    thread that starts), in this mailbox; in every mailbox, when none is named.
+    thread that starts), after these days (none, of a line that says none),
+    a case of this effect (none, of a sorting rule), in this mailbox; in every
+    mailbox, when none is named.
   formaldef: >-
     any(sortingLines, l ~> l.pattern == keptAs(pattern) && l.subject == keptAs(subject) && l.newsletter == newsletter
-      && l.on == on && l.standingIn == standingIn && l.mailbox == mailbox)
+      && l.on == on && l.standingIn == standingIn && l.afterDays == afterDays
+      && l.effect == effect && l.mailbox == mailbox)

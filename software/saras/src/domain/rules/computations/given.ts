@@ -10,6 +10,9 @@ import { FIRST_STEP } from '../../../../shared/workflow.ts';
 /** The values of a thread, by the key of their attribute, as it keeps them. */
 export type Values = Record<string, ValueOfEmail>;
 
+/** The values of a thread as a line reads them: by attribute, whoever gave them. */
+export const plainValues = (values: Values): Record<string, string> => Object.fromEntries(Object.entries(values).flatMap(([key, { value }]) => (value === undefined ? [] : [[key, value]])));
+
 /** What a thread holds that a rule may give: where it stands, which rule put it there (none: a member did, or nobody), its values. */
 export interface Held {
   status: StepKey;

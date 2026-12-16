@@ -1,0 +1,85 @@
+name: ChooseArchiveFolder
+agent: Member
+entry: PUT /api/mailboxes/:id/archive-folder
+description: >-
+  The one who manages a mailbox reached by its servers names the folder it
+  archives in, one of its own other than the one it watches, or none any more.
+  A mailbox rule that archives, or puts back what was archived, moves its
+  emails to and from that folder (decision 0098, ApplyMailboxRules); until one
+  is named, nothing is archived there. Outlook archives in its own folder and
+  Gmail takes the folder watched off: neither names one.
+input: ArchiveFolderGiven
+output: ArchiveFolderChosen
+
+DomPre:
+  - ( ) the mailbox archives elsewhere, or nowhere
+DomPost:
+  - (x) the mailbox archives in the folder named, or nowhere when none is, and is told so: >-
+      mailbox(input.id).archiveFolder == (input.folder | null) && output.archiveFolder == (input.folder | null)
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester may use the mailbox
+  - (x) the requester manages the mailbox
+  - (x) the mailbox is reached by its servers - a host archives on its own: (mailbox(input.id).kind | 'imap') == 'imap'
+  - ( ) the mailbox answers, when a folder is named
+  # On this stack, the folders of the mailbox of world/mailbox.
+  - (x) the folder named is one of its folders: >-
+      (input.folder | null) == null || contains(['INBOX', 'Archive', 'Drafts', 'Sent', 'Trash'], input.folder | '')
+  - (x) the folder it archives in is not the one it watches: (input.folder | '') != mailbox(input.id).folder
+ReqPost:
+  - ( ) what moved before is not handed to the mailbox, only what moves from now on
+  - (x) what it watches and its name do not change: >-
+      let b = old.mailbox(input.id), a = mailbox(input.id)
+      in a.folder == b.folder && a.displayName == b.displayName && a.fetchDays == b.fetchDays
+  - (+) its credentials do not change: >-
+      withId(db.mailboxes, input.id).config_enc == withId(old.db.mailboxes, input.id).config_enc
+  - (x) every member who may use it is told where it archives, and nobody else: >-
+      seenBy.member.mailbox(input.id).archiveFolder == mailbox(input.id).archiveFolder && !seenBy.outsider.seesMailbox(input.id)
+  - (x) no thread moves: emails == old.emails
+
+examples:
+  - when: an administrator has the shared mailbox archive in its Archive folder
+    given: test/base, as admin
+    input: { id: 1001, folder: Archive }
+    then: 200
+    and:
+      - it archives there: "output == {archiveFolder: 'Archive'}"
+      - it archived nowhere: old.mailbox(1001).archiveFolder == null
+
+  - when: an administrator names no folder any more
+    given: test/base, as admin
+    input: { id: 1001 }
+    then: 200
+    and:
+      - it archives nowhere: mailbox(1001).archiveFolder == null
+
+counterexamples:
+  - when: no mailbox has this number
+    for: the requester may use the mailbox
+    given: test/base, as admin
+    input: { id: 4242, folder: Archive }
+    then: 404 mailboxes.notFound
+
+  - when: a member who is not an administrator asks, of the shared mailbox
+    for: the requester manages the mailbox
+    given: test/base, as member
+    input: { id: 1001, folder: Archive }
+    then: 403 mailboxes.adminOnly
+
+  - when: the mailbox has no folder of this name
+    for: the folder named is one of its folders
+    given: test/base, as admin
+    input: { id: 1001, folder: Spam }
+    then: 400 mailboxes.unknownFolder
+
+  - when: ada names a folder for her Gmail mailbox, which archives on its own
+    for: the mailbox is reached by its servers - a host archives on its own
+    given: test/renewing-at-a-host, as admin
+    input: "{ id: world.hostRenewal.mailbox, folder: 'Archive' }"
+    then: 400 mailboxes.archivesOnItsOwn
+
+  - when: it is to archive in the folder it watches
+    for: the folder it archives in is not the one it watches
+    given: test/base, as admin
+    input: { id: 1001, folder: INBOX }
+    then: 400 mailboxes.archiveIsWatched

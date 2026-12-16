@@ -1,11 +1,13 @@
-// The sorting lines, the rule every organisation has (decisions 0071, 0088): a table, a line per conditions (what it answers, a conversation
-// that starts or a reply in the steps it names, decision 0096; who wrote, words of the subject, newsletters) with what the conversations they meet are given, the mailbox the line holds for and who wrote it. A line is written from a conversation to sort (sender-of-thread.ts),
-// from any email somebody else wrote, or here, in the same dialog (line-dialog.ts); it is changed and taken away here.
+// The rules of an organisation, in two parts told apart by where they act and by their shape: the sorting rules, in saras, a list of
+// rules on what happens to a conversation (it starts, they reply, it stays in a step: decisions 0071, 0088, 0096, 0099), with what
+// the conversations they meet are given; and what becomes of the emails in the mailbox they came from, three settings that each say
+// when they hold (mailbox-cases.ts, decision 0100). A sorting rule is written from a conversation to sort (sender-of-thread.ts), from
+// any email somebody else wrote, or here, in the same dialog (line-dialog.ts); it is changed and taken away here.
 
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { STATUS } from '../../shared/attribute.ts';
-import type { SortingLine, StepNamed } from '../../shared/rule.ts';
-import { STEPS, isStep } from '../../shared/workflow.ts';
+import { inTheMailbox } from '../../shared/rule.ts';
+import type { SortingLine } from '../../shared/rule.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { forgetSortingLine, readSortingLines } from '../api/rules.ts';
 import { t } from '../i18n.ts';
@@ -16,25 +18,24 @@ import { ActionButton, confirmAction, guard, messageOf, toast } from './actions.
 import type { Done } from './reading.ts';
 import { lineDialog } from './line-dialog.ts';
 import { lineName } from './line-fields.ts';
+import { having, heldFor, inOrder, nameOf, stepChips, who, words } from './line-said.ts';
+import { mailboxCases } from './mailbox-cases.ts';
 import { nameOfStep, steps } from './marks.ts';
 import { shell } from './shell.ts';
 import { Button } from '../ui/atoms/button.ts';
-import { Code, Muted } from '../ui/atoms/text.ts';
+import { Muted, Text } from '../ui/atoms/text.ts';
 import { ValueChip, ValueChips } from '../ui/atoms/value-chip.ts';
 import type { Child } from '../ui/dom.ts';
-import { EmptyState } from '../ui/molecules/empty-state.ts';
-import { PageHeader } from '../ui/molecules/page-header.ts';
+import { Card } from '../ui/molecules/card.ts';
+import { PageHeader, PageSection } from '../ui/molecules/page-header.ts';
 import { Table } from '../ui/molecules/table.ts';
 import { Page } from '../ui/organisms/page.ts';
 
 /** What a line gives, each value as its chip: the step first, or that what it speaks of stays to sort, or where it is; a value of an attribute that is gone is not shown. */
 const given = ({ gives, on }: SortingLine): Child => ValueChips([
-  gives.status ? ValueChip(nameOfStep(gives.status), { color: steps().find((step) => step.key === gives.status)?.color }) : Muted(t(on === 'reply' ? 'rules.staysWhereItIs' : 'rules.staysToSort')),
+  gives.status ? ValueChip(nameOfStep(gives.status), { color: steps().find((step) => step.key === gives.status)?.color }) : Muted(t(on === 'start' ? 'rules.staysToSort' : 'rules.staysWhereItIs')),
   session.attributes.filter((attribute) => attribute.key !== STATUS && gives[attribute.key] !== undefined).map((attribute) => chipFor(attribute, gives[attribute.key])),
 ]);
-
-/** The mailbox a line holds for, by its address; every mailbox, when it names none. */
-const heldFor = (line: SortingLine, mailboxes: Mailbox[]): Child => (line.mailbox === null ? Muted(t('rules.everyMailbox')) : mailboxes.find((mailbox) => mailbox.id === line.mailbox)?.email ?? '');
 
 /** ForgetSortingLine, once confirmed. */
 const forgetButton = (line: SortingLine): Child => line.canManage && ActionButton(t('rules.forget'), '…', async () => {
@@ -50,33 +51,35 @@ const done: Done = (message, undo) => {
   void sortingRulesPage();
 };
 
-/** A new line, in the dialog: it gives nothing yet, and what its sender starts stays to sort until the member says otherwise. */
-const NEW_LINE = { pattern: '', gives: {} };
-const newButton = (): Child => Button(t('rules.new'), { variant: 'primary', onClick: guard(() => lineDialog(NEW_LINE, null, t('rules.newTitle'), done)) });
+/** A new rule, in the dialog: it gives nothing yet. */
+const newButton = (): Child => Button(t('rules.new'), { variant: 'primary', icon: 'plus', onClick: guard(() => lineDialog({ pattern: '', gives: {} }, null, t('rules.newTitle'), done)) });
 
-/** Change the line, in the dialog, where the member manages it. */
+/** Change the rule, in the dialog, where the member manages it. */
 const editButton = (line: SortingLine): Child => line.canManage && Button(t('common.edit'), { size: 'small', onClick: guard(() => lineDialog(line, line, t('rules.editTitle', { line: lineName(line) }), done)) });
 
-/** Who a line speaks of, and what of the email: anyone, and any email, where it names none; newsletters only, where it says so. */
-const who = (line: SortingLine): Child => (line.pattern === null ? Muted(t('rules.anyone')) : Code(line.pattern));
-const subjectOf = (line: SortingLine): Child => (line.subject === null ? !line.newsletter && Muted(t('rules.anySubject')) : t('rules.quoted', { subject: line.subject }));
-const words = (line: SortingLine): Child => [line.newsletter && ValueChip(t('rules.newsletters'), { small: true }), subjectOf(line)];
+/** What a rule answers, as its dialog says it: a conversation that starts; a reply in the steps it names, by their names, or every step of a kind; a stay, the steps as chips and the days. */
+function answers({ on, standingIn, afterDays }: SortingLine): Child {
+  if (on === 'start') return Muted(t('rules.onStart'));
+  if (on === 'reply') return t('rules.replyIn', { steps: inOrder(standingIn ?? []).map(nameOf).join(', ') });
+  return ValueChips([t('rules.staysIn'), stepChips(standingIn), t('rules.forDaysCount', { days: afterDays ?? 0 })]);
+}
 
-/** The steps a line names, in the order of the workflow, then the kinds. */
-const inOrder = (named: StepNamed[]): StepNamed[] => [...STEPS.map(({ key }) => key).filter((key) => named.includes(key)), ...named.filter((name) => !isStep(name))];
+const lineRow = (mailboxes: Mailbox[]) => (line: SortingLine): Child[] => [
+  [answers(line), ' ', having(line)], who(line), words(line), heldFor(line, mailboxes), given(line), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)],
+];
 
-/** What a line answers: a conversation that starts, or a reply in the steps it names, by their names, or every step of a kind. */
-const nameOf = (named: StepNamed): string => (isStep(named) ? nameOfStep(named) : t('rules.everyStepOfKind', { kind: named }));
-const answers = ({ on, standingIn }: SortingLine): Child => (on === 'start' ? Muted(t('rules.onStart')) : t('rules.replyIn', { steps: inOrder(standingIn ?? []).map(nameOf).join(', ') }));
-
-const lineRow = (mailboxes: Mailbox[]) => (line: SortingLine): Child[] => [answers(line), who(line), words(line), heldFor(line, mailboxes), given(line), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)]];
+/** The sorting rules: their table, or a line that says there is none yet. */
+const listOf = (lines: SortingLine[], mailboxes: Mailbox[]): Child => (lines.length
+  ? Table({ columns: [t('rules.when'), t('rules.from'), t('rules.subject'), t('rules.mailbox'), t('rules.given'), t('rules.by')], actions: t('common.actions') }, lines.map(lineRow(mailboxes)))
+  : Card({}, Text({ muted: true }, t('rules.none'))));
 
 export const sortingRulesPage = guard(async () => {
   const [lines, mailboxes] = await Promise.all([readSortingLines(), readMailboxes()]);
   shell(Page(
-    PageHeader({ title: t('rules.title'), intro: t('rules.intro') }, newButton()),
-    lines.length
-      ? Table({ columns: [t('rules.when'), t('rules.from'), t('rules.subject'), t('rules.mailbox'), t('rules.given'), t('rules.by')], actions: t('common.actions') }, lines.map(lineRow(mailboxes)))
-      : EmptyState(t('rules.none'), { icon: 'play' }),
+    PageHeader({ title: t('rules.title'), intro: t('rules.intro') }),
+    PageSection({ title: t('rules.sortingTitle'), where: t('rules.sortingWhere'), icon: 'kanban', intro: t('rules.sortingIntro') }, newButton(),
+      listOf(lines.filter((line) => !inTheMailbox(line)), mailboxes)),
+    PageSection({ title: t('rules.mailboxTitle'), where: t('rules.mailboxWhere'), icon: 'mail', intro: t('rules.mailboxIntro') }, null,
+      mailboxCases({ lines: lines.filter(inTheMailbox), mailboxes, done, again: () => void sortingRulesPage() })),
   ));
 });

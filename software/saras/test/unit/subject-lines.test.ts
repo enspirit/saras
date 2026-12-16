@@ -31,10 +31,10 @@ const meets: [string, string, string, boolean][] = [
 ];
 for (const [what, words, subject, expected] of meets) test(`a subject meets the words of a line: ${what}`, () => assert.equal(subjectMeets(words, subject), expected));
 
-const conditions: [string, { pattern?: unknown; subject?: unknown }, string | { pattern: string | null; subject: string | null; newsletter: boolean; on: 'start'; standingIn: null }][] = [
-  ['who began it alone', { pattern: 'Ann@Client.Example' }, { pattern: 'ann@client.example', subject: null, newsletter: false, on: 'start', standingIn: null }],
-  ['words of the subject alone, kept without Re: and in lower case', { subject: ' Re: Your  Invoice ' }, { pattern: null, subject: 'your invoice', newsletter: false, on: 'start', standingIn: null }],
-  ['both', { pattern: '@client.example', subject: 'invoice' }, { pattern: '@client.example', subject: 'invoice', newsletter: false, on: 'start', standingIn: null }],
+const conditions: [string, { pattern?: unknown; subject?: unknown }, string | { pattern: string | null; subject: string | null; newsletter: boolean; on: 'start'; standingIn: null; afterDays: null; effect: null }][] = [
+  ['who began it alone', { pattern: 'Ann@Client.Example' }, { pattern: 'ann@client.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, effect: null }],
+  ['words of the subject alone, kept without Re: and in lower case', { subject: ' Re: Your  Invoice ' }, { pattern: null, subject: 'your invoice', newsletter: false, on: 'start', standingIn: null, afterDays: null, effect: null }],
+  ['both', { pattern: '@client.example', subject: 'invoice' }, { pattern: '@client.example', subject: 'invoice', newsletter: false, on: 'start', standingIn: null, afterDays: null, effect: null }],
   ['nothing', {}, 'rules.speaksOfNothing'],
   ['a pattern that says nobody', { pattern: 'client.example', subject: 'invoice' }, 'rules.invalidPattern'],
   ['a blank pattern', { pattern: '  ' }, 'rules.invalidPattern'],
@@ -49,7 +49,7 @@ for (const [what, given, expected] of conditions) {
   });
 }
 
-const line = (id: number, pattern: string | null, subject: string | null, mailbox: number | null = null): Line => ({ id, pattern, subject, newsletter: false, on: 'start', standingIn: null, mailbox, gives: { status: 'ignored' } });
+const line = (id: number, pattern: string | null, subject: string | null, mailbox: number | null = null): Line => ({ id, pattern, subject, newsletter: false, on: 'start', standingIn: null, afterDays: null, effect: null, having: null, mailbox, gives: { status: 'ignored' } });
 
 const speaking: [string, Line[], string, string, number | undefined][] = [
   ['a line of the subject speaks of anyone', [line(1, null, 'invoice')], 'ann@client.example', 'Your invoice', 1],

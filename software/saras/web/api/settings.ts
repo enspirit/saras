@@ -16,3 +16,5 @@ export const changeOrganizationSettings = operation({ name: 'ChangeOrganizationS
 export const chooseWorkflow = operation({ name: 'ChooseWorkflow', call: (workflow: WorkflowKey) => api('PUT', '/organization', { workflow }) });
 export const setOrganizationKey = operation({ name: 'SetOrganizationKey', call: (openrouterKey: string) => api('PUT', '/organization', { openrouterKey }) });
 export const removeOrganizationKey = operation({ name: 'RemoveOrganizationKey', call: () => api('PUT', '/organization', { openrouterKey: '' }) });
+/** What a mailbox is asked changes with it, and is said by the cases, which are read again. */
+export const choosePuttingBack = operation({ name: 'ChoosePuttingBack', call: (putsBack: boolean) => api('PUT', '/organization', { putsBack }) });

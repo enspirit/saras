@@ -1,5 +1,6 @@
 // Routes: the mailboxes of an organisation. The operations are in domain/mailboxes.
 import { clipped } from '../../domain/given.ts';
+import { chooseArchiveFolder } from '../../domain/mailboxes/choose-archive-folder.ts';
 import { chooseWatchedFolder } from '../../domain/mailboxes/choose-watched-folder.ts';
 import { beginHostSignIn } from '../../domain/mailboxes/begin-host-sign-in.ts';
 import { connectMailboxByHostSignIn } from '../../domain/mailboxes/connect-mailbox-by-host-sign-in.ts';
@@ -53,6 +54,8 @@ const name: Handle = async ({ world }, req, res) => {
   done(res);
 };
 
+const archiveFolder: Handle = async ({ world }, req, res) => void res.json(await run(world, chooseArchiveFolder, actorOf(req), req.params.id, req.body ?? {}));
+
 const share: Handle = async ({ world }, req, res) => {
   await run(world, shareMailbox, actorOf(req), req.params.id);
   done(res);
@@ -93,6 +96,7 @@ export const MAILBOXES: Route[] = [
   { method: 'get', path: '/mailboxes/:id/servers', handle: servers },
   { method: 'put', path: '/mailboxes/:id/servers', handle: changeServers },
   { method: 'put', path: '/mailboxes/:id/name', handle: name },
+  { method: 'put', path: '/mailboxes/:id/archive-folder', handle: archiveFolder },
   { method: 'put', path: '/mailboxes/:id/shared', handle: share },
   { method: 'delete', path: '/mailboxes/:id', handle: disconnect },
   { method: 'post', path: '/mailboxes/:id/fetch', handle: fetchNow },
