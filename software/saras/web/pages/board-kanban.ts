@@ -11,12 +11,12 @@ import type { Prompt } from '../../shared/prompt.ts';
 import { STEPS } from '../../shared/workflow.ts';
 import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
-import { showPage } from '../navigation.ts';
+import { showPage, showPageAsRead } from '../navigation.ts';
 import { messageOf, toast } from './actions.ts';
 import type { Open } from './board-addresses.ts';
 import { boardMenu, fetchButton, fetchedSaid } from './board-parts.ts';
 import { changedSince, onlyChanged, sinceControl } from './since.ts';
-import { openFrom, readBoardOnScreen } from './board-threads.ts';
+import { boardAfterMove, openFrom, readBoardOnScreen } from './board-threads.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, boardOfStep, hrefOf, newEmailHref, readingFrom } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
@@ -72,11 +72,13 @@ function cardOf(e: ThreadSummary, from: Box, screen: OnScreen): HTMLButtonElemen
 
 /**
  * The thread open was moved. It stays open while the board still shows it: its card is where it now stands. When the board no longer does,
- * its panel closes and its card leaves the kanban before the reader's eyes.
+ * its panel closes and its card leaves the kanban before the reader's eyes. The board read is the one shown next; the thread is asked with it.
  */
 async function movedOn(screen: OnScreen, threadId: number, kanban?: HTMLElement): Promise<void> {
-  const read = await readBoardOnScreen(screen.board.definition.origin, '', screen.board.definition.filter).catch(() => null);
-  if (!read || read.threads.some((e) => e.id === threadId)) return showPage();
+  threadComing(threadId);
+  const read = await boardAfterMove(screen.board.definition.origin, '', screen.board.definition.filter).catch(() => null);
+  if (!read) return showPage();
+  if (read.threads.some((e) => e.id === threadId)) return showPageAsRead();
   if (kanban) await panelClosed(kanban);
   await cardLeaving(screen.cards.get(threadId));
   showAt(hrefOf(screen.board));

@@ -9,7 +9,7 @@ import { t } from '../i18n.ts';
 import type { Open } from './board-addresses.ts';
 import { boardMenu, emptyList, fetchButton, searchField, searchScope } from './board-parts.ts';
 import { filterButton } from './process-filters.ts';
-import { openFrom, readBoardOnScreen } from './board-threads.ts';
+import { boardAfterMove, openFrom, readBoardOnScreen } from './board-threads.ts';
 import { lastWordOnList, withWriting } from './list-last-word.ts';
 import { isFiltered, sameFilter, withoutStep } from './process-filter.ts';
 import { onlyChanged, sinceControl } from './since.ts';
@@ -24,7 +24,7 @@ import { entryOfThread } from './thread-entry.ts';
 import { threadDetail } from './thread-reading.ts';
 import { showAt, threadComing } from './thread-shown.ts';
 import type { After } from './thread-reading.ts';
-import { showPage } from '../navigation.ts';
+import { showPage, showPageAsRead } from '../navigation.ts';
 import { shell } from './shell.ts';
 import type { Child } from '../ui/dom.ts';
 import { Slot } from '../ui/atoms/slot.ts';
@@ -108,10 +108,10 @@ const shownOf = (threads: ThreadSummary[]): ThreadSummary[] => (onlyChanged() ? 
 /** The last search asked: an answer to an earlier one, come late, is dropped. */
 let asked = 0;
 
-/** The threads of the board, as searched, read again: unless a later reading was asked since, or this one failed and may. */
-async function reread(shown: ListShown, search: string, mayFail = false): Promise<ThreadSummary[] | null> {
+/** The threads of the board, as searched, read again by `reader`: unless a later reading was asked since, or this one failed and may. */
+async function reread(shown: ListShown, search: string, mayFail = false, reader: typeof boardAfterMove = readBoardOnScreen): Promise<ThreadSummary[] | null> {
   const mine = (asked += 1);
-  const reading = readBoardOnScreen(shown.board.definition.origin, search, shown.board.definition.filter);
+  const reading = reader(shown.board.definition.origin, search, shown.board.definition.filter);
   const read = await (mayFail ? reading.catch(() => null) : reading);
   return read && mine === asked ? shownOf(read.threads) : null;
 }
@@ -144,13 +144,15 @@ let takesOver = false;
 
 /**
  * A thread moved stays open while its list still shows it. When the list no longer does, it gives way to the next one, and the reader sees it go:
- * its line leaves the list and the thread fades, then the next one comes up in its place.
+ * its line leaves the list and the thread fades, then the next one comes up in its place. The list read is the one shown next; the thread is asked with it.
  */
 async function movedOn(shown: ListShown, detail: () => Child): Promise<void> {
   const next = nextIn(shown);
-  const threads = await reread(shown, searchOf(shown), true);
+  if (shown.selectedId) threadComing(shown.selectedId);
+  const threads = await reread(shown, searchOf(shown), true, boardAfterMove);
   takesOver = Boolean(threads && !threads.some((e) => e.id === shown.selectedId));
-  if (!takesOver) return showPage();
+  if (!threads) return showPage();
+  if (!takesOver) return showPageAsRead();
   await Promise.all([cardLeaving(shown.cards.get(shown.selectedId ?? 0)), readingLeaving(detail())]);
   showAt(next);
 }

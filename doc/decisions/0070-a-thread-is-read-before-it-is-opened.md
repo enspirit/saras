@@ -1,5 +1,7 @@
 # 0070 — A thread is read before it is opened, and its board is not read again
 
+> **Added to by [0093](0093-a-move-reads-the-board-once-and-says-its-step-at-once.md)**: the board read after a move is the one shown next.
+
 ## Context
 
 Opening a thread from a board took 400 to 500 ms in production, and the network said why: five requests, one after the other. The click changed the address, and the page of the address was shown as any page is: the board was read again (`GET /threads?box=…`, the heaviest of the five, for a list the member was looking at), then the thread (`GET /threads/:id`), then the emails its page reads whole (`GET /emails/:id`, one or two), then the email as it was written, in its frame. Each waited for the one before, though only the emails depend on the thread, and nothing depends on the board.

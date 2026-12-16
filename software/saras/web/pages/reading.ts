@@ -47,12 +47,18 @@ export const moveOf = (email: EmailWithItsReply, done: Done): ThreadMove => (to,
 
 /**
  * Where the thread of the email stands, and the way to every other step: the path of the workflow, a member's to walk and nobody else's
- * (decision 0058). Nothing for an email that stands in no step.
+ * (decision 0058). Nothing for an email that stands in no step. Once the server moved it, the path says so at once, before the board
+ * the thread is read from is read again.
  */
 export function decisions(email: EmailWithItsReply, done: Done): Child {
-  const move = moveOf(email, done);
-  const steps = pathOf(email.status);
-  return steps.length > 0 && WorkflowPath({ steps, ...pathWords(), onMove: (to) => move(to) });
+  if (pathOf(email.status).length === 0) return null;
+  const at = (status: string): HTMLElement => WorkflowPath({ steps: pathOf(status), ...pathWords(), onMove: (to) => moveOf(email, standsIn(to))(to) });
+  const standsIn = (to: string): Done => (message, undo) => {
+    path.replaceWith((path = at(to)));
+    done(message, undo);
+  };
+  let path = at(email.status);
+  return path;
 }
 
 /** A reply kept as a draft: by whom, to whom, and whether the proposal was changed. */
