@@ -20,7 +20,11 @@ const REBUILT: [string, string, string][] = [
   ['a link to the web opens in a tab of its own', '<a href="https://client.example/devis?a=1&amp;b=2" style="color:blue">le devis</a>', `<a style="color:blue" href="https://client.example/devis?a=1&amp;b=2"${LINK}>le devis</a>`],
   ['a link to an address is kept', "<a href='mailto:claire@client.example'>Claire</a>", `<a href="mailto:claire@client.example"${LINK}>Claire</a>`],
   ['a link that runs something leads nowhere', '<a href="javascript:alert(1)">x</a><a href="jav&#x09;ascript:alert(1)">y</a><a href=" data:text/html,x">z</a>', `<a${LINK}>x</a><a${LINK}>y</a><a${LINK}>z</a>`],
-  ['an image hosted elsewhere is held back, with what it said of itself', '<img src="https://tracker.example/open.gif?id=42" width="1" height="1" alt="logo">', '<img width="1" height="1" alt="logo">'],
+  ['an image hosted elsewhere is shown, and says nowhere where it is read from', '<img src="https://client.example/logo.png?a=1&amp;b=2" width="120" alt="logo">', '<img width="120" alt="logo" src="https://client.example/logo.png?a=1&amp;b=2" referrerpolicy="no-referrer">'],
+  ['written without its scheme, it is read over https', "<img src='//client.example/logo.png'>", '<img src="https://client.example/logo.png" referrerpolicy="no-referrer">'],
+  ['one that shows nothing is held back, with what it said of itself: it is there only to tell that the email was opened', '<img src="https://tracker.example/open.gif?id=42" width="1" height="1" alt="logo">', '<img width="1" height="1" alt="logo">'],
+  ['so is one its style hides, or shrinks to a pixel', '<img src="https://t.example/a.gif" style="display:none"><img src="http://t.example/b.gif" style="width:0px;height:0px"><img src="https://t.example/c.gif" height="0">', '<img style="display:none"><img style="width:0px;height:0px"><img height="0">'],
+  ['an image that reads from elsewhere than the web is held back', '<img src="file:///etc/passwd"><img src="https://x.example/a b.png">', '<img><img>'],
   ['so is one the message refers to without carrying it here', '<img src="cid:logo@client.example">', '<img>'],
   ['an image the HTML carries in itself is shown', `<img src="${PIXEL}" alt="x">`, `<img alt="x" src="${PIXEL}">`],
   ['one that is not an image is not', '<img src="data:text/html;base64,PHNjcmlwdD4=">', '<img>'],
@@ -42,14 +46,15 @@ test('its style sheets are kept, in the head, and cannot end the element they ar
   assert.equal(document.match(/<\/style>/g)?.length, 3);
 });
 
-test('the document is one of its own: UTF-8, links opening elsewhere than in its frame, on white', () => {
-  assert.match(receivedDocument('<p>é</p>'), /^<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><style>html\{color-scheme:light;/);
+test('the document is one of its own: UTF-8, links opening elsewhere than in its frame, telling no host where it is read from, on white', () => {
+  assert.match(receivedDocument('<p>é</p>'), /^<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><meta name="referrer" content="no-referrer"><style>html\{color-scheme:light;/);
 });
 
-test('an email that shows images hosted elsewhere is known as such', () => {
-  assert.equal(holdsHostedImages('<p><IMG alt="x" SRC = "https://t.example/p.gif"></p>'), true);
-  assert.equal(holdsHostedImages("<img src='//t.example/p.gif'>"), true);
-  assert.equal(holdsHostedImages(`<img src="${PIXEL}"><a href="https://x.example">x</a>`), false);
+test('an email that holds an image hosted elsewhere and showing nothing is known as such', () => {
+  assert.equal(holdsHostedImages('<p><IMG alt="x" WIDTH=1 SRC = "https://t.example/p.gif"></p>'), true);
+  assert.equal(holdsHostedImages("<img style='display: none' src='//t.example/p.gif'>"), true);
+  assert.equal(holdsHostedImages('<img src="https://client.example/logo.png" width="120">'), false);
+  assert.equal(holdsHostedImages(`<img src="${PIXEL}" width="1"><a href="https://x.example">x</a>`), false);
 });
 
 test('the HTML of an email is kept whole or not at all, without what PostgreSQL cannot hold', () => {

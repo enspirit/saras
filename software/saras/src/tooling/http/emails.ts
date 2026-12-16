@@ -19,13 +19,14 @@ const read: Handle = async ({ world }, req, res) => void res.json(await run(worl
 
 /**
  * What an email shown as it was written may do, whatever its HTML says once rebuilt: run
- * nothing, ask nothing of any host (an image hosted elsewhere would tell that the email was
- * opened), send no form, and be no origin of ours. Its links open in a tab of their own. It
- * is the one answer a page of ours may frame.
+ * nothing, ask no host for anything but an image (shown as a mail client shows it, decision
+ * 0091), say nowhere where it is read from, send no form, and be no origin of ours. Its links
+ * open in a tab of their own. It is the one answer a page of ours may frame.
  */
 const AS_WRITTEN = {
-  'content-security-policy': "sandbox allow-popups allow-popups-to-escape-sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; frame-ancestors 'self'",
+  'content-security-policy': "sandbox allow-popups allow-popups-to-escape-sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data: https: http:; form-action 'none'; frame-ancestors 'self'",
   'x-frame-options': 'SAMEORIGIN',
+  'referrer-policy': 'no-referrer',
 };
 
 const asWritten: Handle = async ({ world }, req, res) => void res.set(AS_WRITTEN).type('html').send(await run(world, readEmailAsWritten, actorOf(req), req.params.id));

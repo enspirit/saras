@@ -1,11 +1,11 @@
 // The HTML of a received email, as it may be shown. Like the HTML of replies (html.ts) it is
 // rebuilt from a list: every tag of the result is written here, with the attributes of a
 // list and no other. The list is longer, since a received email is laid out by whoever wrote
-// it: tables, fonts, colours, styles. Nothing in the result runs, asks anything of another
-// host, or leads anywhere but to the web or to an address. Pure.
+// it: tables, fonts, colours, styles. Nothing in the result runs, asks another host for
+// anything but an image it shows, or leads anywhere but to the web or to an address. Pure.
 //
 // It is one of two guards: the document is also served under a policy that forbids scripts
-// and every request (src/tooling/http/emails.ts).
+// and every request but images (src/tooling/http/emails.ts).
 
 const TAGS = new Set(
   'a abbr b blockquote br caption center code col colgroup dd div dl dt em font h1 h2 h3 h4 h5 h6 hr i img li ol p pre s small span strike strong sub sup table tbody td tfoot th thead tr u ul'.split(' '),
@@ -25,9 +25,14 @@ const ATTRIBUTE = /([a-zA-Z][\w:-]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)
 
 /** Where a link may lead, said in so many letters: no entity is read as part of it. */
 const LEADS_SOMEWHERE_SAFE = /^(https?:\/\/|mailto:)/i;
-/** The only images shown are those the email carries in itself. One hosted elsewhere would tell its host that the email was opened. */
+/** An image the email carries in itself. */
 const CARRIED_IMAGE = /^data:image\/(png|jpe?g|gif|webp);base64,[a-z0-9+/=\s]+$/i;
-const HOSTED_IMAGE = /<img\b[^>]*\ssrc\s*=\s*["']?\s*(https?:|\/\/)/i;
+/** An image hosted elsewhere, shown as a mail client shows it (decision 0091): written with its scheme, or with none, read as https. */
+const HOSTED_IMAGE = /^(https?:)?\/\/[^\s"'<>]+$/i;
+/** A size that shows nothing: 0 or 1 pixel. */
+const NO_SIZE = /^\s*[01](px)?\s*$/i;
+/** A style that shows nothing of the image. */
+const UNSEEN = /(^|;)\s*((width|height|max-width|max-height)\s*:\s*[01](px)?\s*(!important)?\s*(;|$)|display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(\.0*)?\s*(;|$))/i;
 
 /** A value between the quotes we write. Its entities stay as they were written: none can end the attribute. */
 const quoted = (value: string): string => value.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -41,12 +46,23 @@ function attributesOf(inside: string): Map<string, string> {
   return found;
 }
 
-/** What only one element may have: where a link leads, and the image an email carries. */
+/** An image there only to tell its host that the email was opened: one that shows nothing. */
+const isTracking = (written: Map<string, string>): boolean =>
+  NO_SIZE.test(written.get('width') ?? '') || NO_SIZE.test(written.get('height') ?? '') || UNSEEN.test(written.get('style') ?? '');
+
+/** Where an image is read from, as we write it; nothing for one held back. */
+function imageSource(written: Map<string, string>): string {
+  const src = written.get('src') ?? '';
+  if (CARRIED_IMAGE.test(src)) return ` src="${quoted(src)}"`;
+  if (!HOSTED_IMAGE.test(src) || isTracking(written)) return '';
+  return ` src="${quoted(src.replace(/^\/\//, 'https://'))}" referrerpolicy="no-referrer"`;
+}
+
+/** What only one element may have: where a link leads, and where an image is read from. */
 function ownAttributes(name: string, written: Map<string, string>): string {
   const href = written.get('href') ?? '';
   if (name === 'a') return `${LEADS_SOMEWHERE_SAFE.test(href) ? ` href="${quoted(href)}"` : ''} target="_blank" rel="noopener noreferrer"`;
-  const src = written.get('src') ?? '';
-  return name === 'img' && CARRIED_IMAGE.test(src) ? ` src="${quoted(src)}"` : '';
+  return name === 'img' ? imageSource(written) : '';
 }
 
 /** A tag as we write it ourselves; nothing for one an email is not shown with. */
@@ -92,12 +108,16 @@ hr{border:0;border-top:1px solid #d8dee4;margin:16px 0}
 pre{white-space:pre-wrap}
 </style>`.replace(/\n/g, '');
 
-/** A received email as a document of its own, to be shown in a frame. Links open elsewhere than in the frame. */
+/** A received email as a document of its own, to be shown in a frame. Links open elsewhere than in the frame; no request it makes says where it was made from. */
 export function receivedDocument(html: string): string {
   const source = html.replace(/<!--[\s\S]*?-->/g, '').replace(DECLARATION, '');
   const shown = body(source.replace(STYLE, '').replace(DROPPED_WITH_CONTENT, ''));
-  return `<!doctype html><html><head><meta charset="utf-8"><base target="_blank">${OURS}${styleSheets(source)}</head><body>${shown}</body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><meta name="referrer" content="no-referrer">${OURS}${styleSheets(source)}</head><body>${shown}</body></html>`;
 }
 
-/** Whether an email shows images hosted elsewhere, which are held back. */
-export const holdsHostedImages = (html: string): boolean => HOSTED_IMAGE.test(html);
+/** Whether an email holds an image hosted elsewhere that is held back, since it shows nothing and is there only to tell that the email was opened. */
+export const holdsHostedImages = (html: string): boolean =>
+  [...html.matchAll(TAG)]
+    .filter(([, closing, name = '']) => !closing && name.toLowerCase() === 'img')
+    .map(([, , , inside = '']) => attributesOf(inside))
+    .some((written) => HOSTED_IMAGE.test(written.get('src') ?? '') && isTracking(written));

@@ -77,7 +77,7 @@ function replyPanel(r: Reply): Child {
 
 /** The email itself: as it was written when it can be shown so, with its text one click away; its text otherwise. */
 export function originalOf(email: EmailWithItsReply): Child {
-  // As written whenever the email has HTML, in a frame as tall as what its text says, else its text; the held-back images are said under it.
+  // As written whenever the email has HTML, in a frame as tall as what its text says, else its text; an image held back is said under it.
   if (email.hasHtml) return [MessageAsWritten(`/api/emails/${email.id}/html`, t('reading.frameTitle'), linesSaid(email.bodyText)), email.hostedImagesHeld && Text({ small: true, muted: true }, t('reading.imagesHeld'))];
   return email.bodyText ? MessageText(email.bodyText, t('reading.earlier')) : Text({ muted: true }, t('reading.erased'));
 }

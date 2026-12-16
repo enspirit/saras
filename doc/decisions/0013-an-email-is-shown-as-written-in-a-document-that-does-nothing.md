@@ -1,5 +1,7 @@
 # 0013 — An email is shown as written, in a document that does nothing
 
+> **Superseded in part by [0091](0091-an-email-shows-its-images-but-not-the-one-that-only-tracks.md)**: an image hosted elsewhere is now shown, unless it shows nothing.
+
 ## Context
 
 Of a received email saras kept the text, and of its attachments their name, type and size. A member read the text and nothing else: a quote laid out as a table came as a column of words, and a file could not be opened without going back to the mail client, which is what saras is there to spare.
