@@ -94,6 +94,11 @@ function withReadyReplies(w: ReturnType<typeof startWriting>): ReturnType<typeof
   return w;
 }
 
+/** The cursor goes where the member writes next, but on a phone, where it would open the keyboard: whom it goes to while nobody is said, as a forward opens; else its text. */
+const focusIn = (w: NewEmailWriting): void => {
+  if (!matchMedia('(pointer: coarse)').matches) requestAnimationFrame(() => (w.to.getValues().length ? w.editor.focus() : w.to.focus()));
+};
+
 /** The new email being written: the path says where its thread begins, and a step picked there is kept with the draft. */
 function writing(draft: NewEmail | null, waiting: FileToSend[], mailboxes: Mailbox[], board: BoardOnScreen, asked: string | null): HTMLElement {
   const w = withReadyReplies(startWriting(draft, mailboxes, begunWith(board.definition.filter, asked, mailboxes.map(({ id }) => id), draft), (id) => namedAt(newEmailHref(board, id ?? w.step))));
@@ -111,7 +116,7 @@ function writing(draft: NewEmail | null, waiting: FileToSend[], mailboxes: Mailb
   let path = pathFrom(w.step, begin) as HTMLElement;
   const sendButton = ActionButton(t('composer.send'), t('composer.sending'), () => send(w, keeper, board), { variant: 'primary', icon: 'send' });
   const area = ReplyArea({ label: t('newEmail.title'), notice: notices(draft), recipients: headOf(w), write: w.editor.element, files: files.element, help: newEmailHelp(w.editor, () => w.changed()), actions: [sendButton, files.button, keeper.status], aside: keeper.discard });
-  if (!matchMedia('(pointer: coarse)').matches) requestAnimationFrame(() => (draft ? w.editor.focus() : w.to.focus()));
+  focusIn(w);
   const row = { who: called(me().name, me().email), snippet: '', when: '', sent: true, glyph: 'pencil' as const, way: t('reading.beingWritten') };
   return sheet(path, ThreadMessage(row, { address: t('newEmail.beginsThread'), when: '', body: area, flush: true }), valuesOf(w));
 }
