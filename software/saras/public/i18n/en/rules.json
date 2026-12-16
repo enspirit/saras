@@ -65,8 +65,6 @@
   "fromStep": "From step",
   "toStep": "To step",
   "anyStep": "Any step",
-  "movesFromTo": "Moves from {from} to {to}",
-  "anyStepInline": "any step",
   "thenInSaras": "Then, in saras",
   "thenInMailbox": "Then, in the mailbox",
   "itsEmails": "Its emails are",

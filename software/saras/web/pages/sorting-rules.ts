@@ -23,7 +23,7 @@ import { nameOfStep, steps } from './marks.ts';
 import { shell } from './shell.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Code, Muted } from '../ui/atoms/text.ts';
-import { ValueChip, ValueChips } from '../ui/atoms/value-chip.ts';
+import { ValueChip, ValueChips, ValuePassage } from '../ui/atoms/value-chip.ts';
 import type { Child } from '../ui/dom.ts';
 import { EmptyState } from '../ui/molecules/empty-state.ts';
 import { PageHeader, PageSection } from '../ui/molecules/page-header.ts';
@@ -73,9 +73,10 @@ const inOrder = (named: StepNamed[]): StepNamed[] => [...STEPS.map(({ key }) => 
 const nameOf = (named: StepNamed): string => (isStep(named) ? nameOfStep(named) : t('rules.everyStepOfKind', { kind: named }));
 const answers = ({ on, standingIn }: SortingLine): Child => (on === 'start' ? Muted(t('rules.onStart')) : t('rules.replyIn', { steps: inOrder(standingIn ?? []).map(nameOf).join(', ') }));
 
-/** What a mailbox rule answers: a move, from the steps it names to those it names, any where it names none. */
-const stepsOf = (named: StepNamed[] | null): string => (named ? inOrder(named).map(nameOf).join(', ') : t('rules.anyStepInline'));
-const moves = ({ standingIn, reaching }: SortingLine): Child => t('rules.movesFromTo', { from: stepsOf(standingIn), to: stepsOf(reaching) });
+/** What a mailbox rule answers, as its dialog shows it: the steps a move leaves, an arrow, those it reaches, each as its chip; any step, where it names none. */
+const stepChip = (named: StepNamed): Child => ValueChip(nameOf(named), isStep(named) ? { color: steps().find((step) => step.key === named)?.color, small: true } : { plain: true, small: true });
+const stepsOf = (named: StepNamed[] | null): Child => (named ? inOrder(named).map(stepChip) : Muted(t('rules.anyStep')));
+const moves = ({ standingIn, reaching }: SortingLine): Child => ValuePassage(stepsOf(standingIn), stepsOf(reaching));
 
 /** What a mailbox rule asks of the mailbox, each as its chip. */
 const asked = ({ asks }: SortingLine): Child => ValueChips((asks ?? []).map((ask) => ValueChip(t('rules.ask', { ask }), { plain: true })));

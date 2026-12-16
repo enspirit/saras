@@ -65,8 +65,6 @@
   "fromStep": "De l’étape",
   "toStep": "Vers l’étape",
   "anyStep": "Toute étape",
-  "movesFromTo": "Passe de {from} à {to}",
-  "anyStepInline": "toute étape",
   "thenInSaras": "Alors, dans saras",
   "thenInMailbox": "Alors, dans la boîte",
   "itsEmails": "Ses emails sont",

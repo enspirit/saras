@@ -30,3 +30,6 @@
 
 /* Values side by side, as a sorting line gives them. */
 .value-chips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+
+/* ---- Value passage: values left, then an arrow and the values reached; the arrow goes to the next line with what it leads to ---- */
+.value-passage { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }

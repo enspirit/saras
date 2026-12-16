@@ -1,3 +1,4 @@
+import { Icon } from './icon.ts';
 import { cx, h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 
@@ -26,3 +27,7 @@ export function ValueChip(label: Child, { color = 'grey', small = false, empty =
 
 /** Values side by side, as a line gives them: they wrap where the place is narrow. */
 export const ValueChips = (chips: Child): HTMLSpanElement => h('span', { class: 'value-chips' }, chips);
+
+/** Values that lead to others: those left, then an arrow and those reached, which goes to the next line with them where the line is short. */
+export const ValuePassage = (from: Child, to: Child): HTMLSpanElement =>
+  h('span', { class: 'value-passage' }, ValueChips(from), ValueChips([Icon('arrow-right', { size: 'small' }), to]));
