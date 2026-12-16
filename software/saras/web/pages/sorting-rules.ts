@@ -67,16 +67,16 @@ const inOrder = (named: StepNamed[]): StepNamed[] => [...STEPS.map(({ key }) => 
 
 /** What a line answers: a conversation that starts, or a reply in the steps it names, by their names, or every step of a kind. */
 const nameOf = (named: StepNamed): string => (isStep(named) ? nameOfStep(named) : t('rules.everyStepOfKind', { kind: named }));
-const answers = ({ on, standingIn }: SortingLine): Child => (on === 'start' ? Muted(t('rules.starts')) : t('rules.replyIn', { steps: inOrder(standingIn ?? []).map(nameOf).join(', ') }));
+const answers = ({ on, standingIn }: SortingLine): Child => (on === 'start' ? Muted(t('rules.onStart')) : t('rules.replyIn', { steps: inOrder(standingIn ?? []).map(nameOf).join(', ') }));
 
-const lineRow = (mailboxes: Mailbox[]) => (line: SortingLine): Child[] => [answers(line), who(line), words(line), given(line), heldFor(line, mailboxes), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)]];
+const lineRow = (mailboxes: Mailbox[]) => (line: SortingLine): Child[] => [answers(line), who(line), words(line), heldFor(line, mailboxes), given(line), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)]];
 
 export const sortingRulesPage = guard(async () => {
   const [lines, mailboxes] = await Promise.all([readSortingLines(), readMailboxes()]);
   shell(Page(
     PageHeader({ title: t('rules.title'), intro: t('rules.intro') }, newButton()),
     lines.length
-      ? Table({ columns: [t('rules.when'), t('rules.sender'), t('rules.subject'), t('rules.gives'), t('rules.mailbox'), t('rules.by')], actions: t('common.actions') }, lines.map(lineRow(mailboxes)))
+      ? Table({ columns: [t('rules.when'), t('rules.from'), t('rules.subject'), t('rules.mailbox'), t('rules.given'), t('rules.by')], actions: t('common.actions') }, lines.map(lineRow(mailboxes)))
       : EmptyState(t('rules.none'), { icon: 'play' }),
   ));
 });

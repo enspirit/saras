@@ -57,7 +57,7 @@ export async function lineDialog(start: LineStart, line: SortingLine | null, tit
   const fields = lineFields(start, await readMailboxes());
   const answer: { sorted?: SortingLineWritten } = {};
   const submit = (): Promise<string | null> => run(writeSortingLine, { ...written(fields), ...(line ? { replacing: line.id } : {}) }).then((sorted) => ((answer.sorted = sorted), null), messageOf);
-  const saved = await formDialog({ title, confirmLabel: line ? t('common.save') : t('rules.createRule'), cancelLabel: t('common.cancel'), fields: lineFieldsShown(fields), submit });
+  const saved = await formDialog({ title, confirmLabel: line ? t('common.save') : t('rules.createRule'), cancelLabel: t('common.cancel'), fields: lineFieldsShown(fields), wide: true, submit });
   if (saved && answer.sorted) done(saidOf(answer.sorted), undoOf(answer.sorted, line));
 }
 
