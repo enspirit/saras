@@ -5,7 +5,7 @@
 .condition__verb { flex: none; font-size: var(--text-sm); color: var(--color-text-muted); }
 .condition__value { flex: 1; min-width: 0; display: flex; align-items: center; }
 /* The linking word, when it is chosen: as wide as what it says, beside the value it links to. */
-.form-line__control > select.input:has(+ .condition__value) { flex: 0 1 auto; width: auto; max-width: 45%; }
+.form-line__control > select.input:has(+ .condition__value) { flex: 0 1 auto; width: auto; max-width: 60%; }
 
 /* ---- Value picker: a few values picked among those there are ---- */
 .value-picker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
