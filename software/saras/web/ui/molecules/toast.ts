@@ -1,3 +1,4 @@
+import { UNDO_SECONDS } from '../../../shared/rule.ts';
 import { h } from '../dom.ts';
 
 /** What a toast offers beside what it says: one word that takes back what was just done. */
@@ -18,6 +19,6 @@ export function createToast(el: HTMLElement): Toast {
     el.classList.toggle('toast--error', isError);
     el.hidden = false;
     clearTimeout(timer);
-    timer = setTimeout(hide, isError || action ? 8000 : 3500);
+    timer = setTimeout(hide, isError || action ? UNDO_SECONDS * 1000 : 3500);
   };
 }

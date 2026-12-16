@@ -27,6 +27,9 @@ export type Having = Record<string, string[]>;
 /** Whether a line is a mailbox rule: it asks the mailbox, and acts there; the others are sorting rules, which act in saras. */
 export const inTheMailbox = ({ asks }: { asks?: MailboxAsk[] | null }): boolean => Boolean(asks);
 
+/** How long a member is offered to take back what they just did, a move among it: what the interface shows Undo for, in seconds. */
+export const UNDO_SECONDS = 8;
+
 /** The days a line on a stay may say, at most. */
 export const MOST_DAYS = 365;
 

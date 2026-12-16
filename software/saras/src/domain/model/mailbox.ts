@@ -164,6 +164,9 @@ export interface MailProvider {
   change?(moves: MailboxChange[]): Promise<Relocated[]>;
 }
 
+/** The code of the failure that says the folder a mailbox archives in is gone (decision 0098). */
+export const ARCHIVE_FOLDER_GONE = 'ARCHIVE_FOLDER_GONE';
+
 /** A message a move put elsewhere: its Message-ID, the number the host gives it now, and the folder it is in. */
 export interface Relocated {
   messageId: string;

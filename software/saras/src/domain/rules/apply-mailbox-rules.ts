@@ -2,7 +2,8 @@
 // (decision 0098), once the time a member has to take a move back has passed: their emails marked read, archived, or put back in
 // the folder watched, as the lines the move meets say. One server at a time; one connection to a mailbox for all it is asked at a
 // look; no transaction held while a mailbox is asked. What a mailbox moved is known by the number its host gives it now. A mailbox
-// that fails is logged by numbers and asked again a while after, so that it holds up no other; what a thread owes is forgotten once
+// that fails is logged by numbers and asked again a while after, so that it holds up no other; one whose archive folder is gone forgets
+// it, so that its manager is asked for another and it archives nothing meanwhile; what a thread owes is forgotten once
 // handed over, whether a line asked something or none did, and at once where the organisation keeps no such line.
 import { errorKind } from '../../tooling/errors.ts';
 import { log } from '../../tooling/log.ts';
@@ -10,9 +11,11 @@ import type { Sql } from '../../tooling/db.ts';
 import { forgetOwedWithoutRule, handedOver, messagesMoved, owedSince, relocate, waitAfterFailure } from '../emails/state/owed.ts';
 import type { Owed } from '../emails/state/owed.ts';
 import { mayChange } from '../mailboxes/computations/changing.ts';
-import { mailboxById } from '../mailboxes/state/mailboxes.ts';
+import { keepArchiveFolder, mailboxById } from '../mailboxes/state/mailboxes.ts';
+import { ARCHIVE_FOLDER_GONE } from '../model/mailbox.ts';
 import type { AccountRow, MailboxChange, Relocated } from '../model/mailbox.ts';
 import { operation } from '../operation.ts';
+import { UNDO_SECONDS } from '../../../shared/rule.ts';
 import type { MailboxAsk } from '../../../shared/rule.ts';
 import type { Untransacted } from '../world.ts';
 import { askedBy } from './computations/mailbox-lines.ts';
@@ -21,6 +24,10 @@ import { linesOn } from './state/sorting-lines.ts';
 
 /** How many moves are handed in one look of the clock: the next look takes the rest. */
 const AT_ONCE = 50;
+/** How long after Undo is gone a move is handed over at the soonest: a member who presses it last is answered first. */
+const AFTER_UNDO_SECONDS = 7;
+/** How long a move waits: the time a reply waits before it leaves, and Undo's time and a while more at least. */
+const waitOf = (world: Untransacted): number => Math.max(world.config.sendDelaySeconds, UNDO_SECONDS + AFTER_UNDO_SECONDS);
 /** How long the moves a mailbox failed to take wait before it is asked again. */
 const WAIT_AFTER_FAILURE_MINUTES = 15;
 
@@ -54,7 +61,8 @@ export async function asked(world: Untransacted, mailbox: AccountRow, changes: M
     return relocated;
   } catch (e) {
     log.warn('mailbox-rules.failed', { mailbox: mailbox.id, kind: mailbox.kind, threads: threads.length, waitMinutes: WAIT_AFTER_FAILURE_MINUTES, ...errorKind(e) });
-    await world.db.transaction((tx) => waitAfterFailure(tx, threads, WAIT_AFTER_FAILURE_MINUTES));
+    const gone = errorKind(e).code === ARCHIVE_FOLDER_GONE;
+    await world.db.transaction((tx) => (gone ? keepArchiveFolder(tx, mailbox.id, null) : waitAfterFailure(tx, threads, WAIT_AFTER_FAILURE_MINUTES)));
     return null;
   }
 }
@@ -72,7 +80,7 @@ async function handMailbox(world: Untransacted, mailboxId: number, owed: Owed[])
 
 /** What is owed, each mailbox in turn. */
 async function handEachOwed(world: Untransacted): Promise<void> {
-  const owed = await world.db.transaction(async (tx) => (await forgetOwedWithoutRule(tx), owedSince(tx, world.config.sendDelaySeconds, AT_ONCE)));
+  const owed = await world.db.transaction(async (tx) => (await forgetOwedWithoutRule(tx), owedSince(tx, waitOf(world), AT_ONCE)));
   const byMailbox = new Map<number, Owed[]>();
   for (const move of owed) byMailbox.set(move.mailbox, [...(byMailbox.get(move.mailbox) ?? []), move]);
   for (const [mailbox, moves] of byMailbox) await handMailbox(world, mailbox, moves);

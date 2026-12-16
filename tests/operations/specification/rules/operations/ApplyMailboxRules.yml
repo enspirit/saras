@@ -33,6 +33,8 @@ ReqPost:
   - ( ) one server at a time hands them; fifty at most at a time, the oldest first
   - ( ) what no line speaks of is forgotten, and so is all a mailbox saras may not change is owed - a line written later acts on what moves next
   - ( ) a mailbox that fails is asked again a while after, and a message it no longer holds is passed
+  - ( ) a mailbox whose archive folder is gone has nothing changed, and forgets the folder until its manager names another
+  - ( ) no move is handed over while the interface still offers to take it back
   - ( ) nothing of a mail is told to the software, nor logged, where a thread and a mailbox are numbers
 
 ReqTrig:

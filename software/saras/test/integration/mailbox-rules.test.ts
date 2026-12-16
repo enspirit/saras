@@ -118,18 +118,30 @@ test('a mailbox that fails is asked again a while after, and holds up no other m
   await asking(me, mailbox, ARCHIVE);
   const watchingTheArchive = await me('PUT', `/mailboxes/${mailbox}/folder`, { folder: 'Archive' });
   assert.deepEqual([watchingTheArchive.status, watchingTheArchive.body.code], [400, 'mailboxes.archiveIsWatched'], 'nor is its archive one to watch');
-  await stack.db.run(`UPDATE accounts SET archive_folder = 'Gone' WHERE id = $1`, [mailbox]);
+  await stack.db.run(`UPDATE accounts SET folder = 'Gone' WHERE id = $1`, [mailbox]);
   await move(me, emailId, 'none');
   await due();
   await software();
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: [] }]);
   assert.deepEqual(await stack.db.query(`SELECT owed_after > now() + interval '10 minutes' AS waits FROM threads WHERE owed_from IS NOT NULL`), [{ waits: true }], 'left to wait');
-  await stack.db.run(`UPDATE accounts SET archive_folder = 'Archive' WHERE id = $1`, [mailbox]);
+  await stack.db.run(`UPDATE accounts SET folder = 'INBOX' WHERE id = $1`, [mailbox]);
   await software();
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: [] }], 'not asked before its time');
   await stack.db.run('UPDATE threads SET owed_after = now()');
   await software();
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'Archive', flags: [] }], 'asked again once it is');
+}));
+
+test('a mailbox whose archive folder is gone forgets it, changes nothing, and archives nothing until its manager names another', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {
+  await asking(me, mailbox, READ, ARCHIVE);
+  await stack.db.run(`UPDATE accounts SET archive_folder = 'Gone' WHERE id = $1`, [mailbox]);
+  await move(me, emailId, 'none');
+  await due();
+  await software();
+  assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: [] }], 'nothing is changed, not even marked read');
+  assert.deepEqual(await stack.db.query('SELECT archive_folder FROM accounts WHERE id = $1', [mailbox]), [{ archive_folder: null }], 'forgotten: its page asks for one');
+  await software();
+  assert.deepEqual([whereIsTheQuote(stack), await owing(stack)], [[{ folder: 'INBOX', flags: ['\\Seen'] }], []], 'marked read, which needs no folder; not asked for ever');
 }));
 
 test('a thread moved while its mailbox is asked owes the move from where the mailbox now knows it', onAStack(async ({ stack, me, mailbox, emailId, due }) => {
