@@ -35,7 +35,7 @@
   "containsNot": "does not contain",
   "groupAttributes": "Your attributes",
   "groupEmail": "The email",
-  "orValue": "+ or…",
+  "orValue": "or…",
   "removeValue": "Remove {label}",
   "matches": "{count, plural, =0 {No conversation matches now} one {# conversation matches now} other {# conversations match now}}",
   "matchesHint": "Follows the conditions as you change them. Nothing is saved yet.",
