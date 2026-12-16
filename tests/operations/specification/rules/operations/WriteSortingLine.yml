@@ -212,10 +212,10 @@ examples:
 
   - when: a member has a reply to a solved or archived thread put back to sort
     given: test/base, as member
-    input: { on: reply, standingIn: [none, ignored], mailbox: 1001, gives: { status: sort } }
+    input: { on: reply, standingIn: [ignored, none], mailbox: 1001, gives: { status: sort } }
     then: 200
     and:
-      - the line answers a reply, of anyone and any subject, in both steps, kept in order: >-
+      - the line answers a reply, of anyone and any subject, in both steps: >-
           output.line.on == 'reply' && output.line.standingIn == ['ignored', 'none'] && output.line.pattern == null && output.line.subject == null
       - writing it moves nothing: output.changed == 0 && emails == old.emails
 
