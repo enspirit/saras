@@ -28,11 +28,14 @@ const SHOWN_PER_STEP = 100;
 function asked(filter: BoardFilter, search: unknown, since?: Date, ofMenu?: Date): ProcessAsked {
   const own = conditionsOf(filter, 3);
   const searched = searchConditions(searchGiven(search), 3 + own.params.length);
-  return { shown: both(own, searched), drafting: [...conditionsOf(withDrafts(filter), 3).sql, ...searched.sql], since, ofMenu, perStep: SHOWN_PER_STEP };
+  return { shown: both(own, searched), drafting: [...conditionsOf(withDrafts(filter), 3).sql, ...searched.sql], since, ofMenu, most: SHOWN_PER_STEP, of: 'each step' };
 }
 
 export const readProcess = operation({
   name: 'ReadProcess',
-  call: async (world, actor: Actor, given: BoardFilter, since?: Date, search = '', ofMenu: Date | undefined = since): Promise<ThreadsOfBox> =>
-    processRead(world.db, actor, asked(filterKept(given), search, since, ofMenu)),
+  call: async (world, actor: Actor, given: BoardFilter, since?: Date, search = '', ofMenu: Date | undefined = since): Promise<ThreadsOfBox> => {
+    const read = await processRead(world.db, actor, asked(filterKept(given), search, since, ofMenu));
+    const menu = { counts: read.standing, ...(read.moved ? { changed: read.moved } : {}) };
+    return { threads: read.threads, counts: read.asked, drafts: read.drafts, ...(read.changed ? { changed: read.changed } : {}), steps: menu };
+  },
 });

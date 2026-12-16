@@ -15,9 +15,10 @@ export const HELD_BY_THREAD = 't.status, t.status_rule, t.attributes_json';
 export type OwnedEmailRow = EmailRow & { side: Side; account_email: string; account_shared: boolean; account_kind: string };
 
 /** The email with this number, if the member may use its mailbox. Refused as not found otherwise: what one may not see does not exist. */
-export async function emailFor(db: Sql, { member, organization }: Actor, id: unknown): Promise<OwnedEmailRow> {
-  const row = await db.one<OwnedEmailRow>(
-    `SELECT e.*, ${SIDES.side('e', '$2')} AS side, ${HELD_BY_THREAD}, a.email AS account_email, a.shared AS account_shared, a.kind AS account_kind FROM emails e ${THREAD_OF_EMAIL} JOIN accounts a ON a.id = e.account_id WHERE e.id = $1 AND ${mayUse('$2', '$3')}`,
+/** `also`: more columns, read with it in the same statement. */
+export async function emailFor<Also = unknown>(db: Sql, { member, organization }: Actor, id: unknown, also = ''): Promise<OwnedEmailRow & Also> {
+  const row = await db.one<OwnedEmailRow & Also>(
+    `SELECT e.*, ${SIDES.side('e', '$2')} AS side, ${HELD_BY_THREAD}, a.email AS account_email, a.shared AS account_shared, a.kind AS account_kind${also ? `, ${also}` : ''} FROM emails e ${THREAD_OF_EMAIL} JOIN accounts a ON a.id = e.account_id WHERE e.id = $1 AND ${mayUse('$2', '$3')}`,
     [Number(id) || 0, organization.id, member.id],
   );
   if (!row) throw new Refusal('notFound', 'emails.notFound');

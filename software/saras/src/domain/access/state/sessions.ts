@@ -5,6 +5,7 @@
 import { randomToken, tokenHash } from '../../../tooling/crypto.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import type { MembershipRow, UserRow } from '../../model/member.ts';
+import type { OrganizationRow } from '../../model/organization.ts';
 import { LOCK_OUT_MS, opensNewWindow } from '../computations/access.ts';
 import type { Attempts } from '../computations/access.ts';
 
@@ -35,25 +36,34 @@ export const closeOtherSessions = (db: Sql, memberId: number, keptId: string): P
 /** A person as their session shows them: with the session's own number, and the OAuth round trip in progress. */
 export type SessionMember = UserRow & { sid: string; oauth_state: string | null };
 
-/** Who a live session is: the person, and their membership of the organisation it acts in. */
+/** Who a live session is: the person, their membership of the organisation it acts in, and that organisation. */
 export interface SignedIn {
   member: SessionMember;
   membership: MembershipRow;
+  organization: OrganizationRow;
 }
 
-type SignedInRow = SessionMember & { acts_in: number; acts_as: MembershipRow['role']; member_since: Date };
+/** The organisation, its columns named apart from those of the person: read with them, in the same statement. */
+type OrganizationColumns = { [Column in keyof OrganizationRow as `acts_in_${Column}`]: OrganizationRow[Column] };
 
-const SIGNED_IN = `SELECT u.*, s.id AS sid, s.oauth_state, m.org_id AS acts_in, m.role AS acts_as, m.created_at AS member_since
+type SignedInRow = SessionMember & { acts_as: MembershipRow['role']; member_since: Date } & OrganizationColumns;
+
+/** Who a session is, the organisation it acts in included: every request asks it, in one statement. */
+const SIGNED_IN = `SELECT u.*, s.id AS sid, s.oauth_state, m.role AS acts_as, m.created_at AS member_since,
+    o.id AS acts_in_id, o.name AS acts_in_name, o.automation AS acts_in_automation, o.workflow AS acts_in_workflow,
+    o.openrouter_key_enc AS acts_in_openrouter_key_enc, o.model AS acts_in_model, o.created_at AS acts_in_created_at
   FROM sessions s JOIN users u ON u.id = s.user_id
   JOIN memberships m ON m.user_id = u.id AND m.org_id = s.org_id
+  JOIN organizations o ON o.id = m.org_id
   WHERE s.token_hash = $1 AND s.expires_at > now()`;
 
 /** Who a live session is, from the token its browser holds. Nobody, once the person is no longer a member of the organisation it acts in. */
 export async function signedInBy(db: Sql, token: string): Promise<SignedIn | undefined> {
   const found = await db.one<SignedInRow>(SIGNED_IN, [tokenHash(token)]);
   if (!found) return undefined;
-  const { acts_in, acts_as, member_since, ...member } = found;
-  return { member, membership: { user_id: member.id, org_id: acts_in, role: acts_as, created_at: member_since } };
+  const { acts_as, member_since, acts_in_id, acts_in_name, acts_in_automation, acts_in_workflow, acts_in_openrouter_key_enc, acts_in_model, acts_in_created_at, ...member } = found;
+  const organization = { id: acts_in_id, name: acts_in_name, automation: acts_in_automation, workflow: acts_in_workflow, openrouter_key_enc: acts_in_openrouter_key_enc, model: acts_in_model, created_at: acts_in_created_at };
+  return { member, membership: { user_id: member.id, org_id: acts_in_id, role: acts_as, created_at: member_since }, organization };
 }
 
 /**

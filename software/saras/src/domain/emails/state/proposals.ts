@@ -1,5 +1,6 @@
 // State: the proposals the AI wrote, and the replies of members: sent from a mailbox, or kept as a draft.
 // One that is leaving, in between, is in leaving-replies.ts.
+import type { FileToSend } from '../../../../shared/file-to-send.ts';
 import type { Proposal, Reply } from '../../../../shared/reply.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import { proposalHtml } from '../../replying/computations/replying.ts';
@@ -69,8 +70,8 @@ export const whatWaits = async (db: Sql, emailId: number): Promise<number | unde
 /** Puts a proposal forward again: a draft that names it takes it up. */
 export const putForward = async (db: Sql, proposalId: number): Promise<void> => void (await db.run('UPDATE proposals SET set_aside_at = NULL WHERE id = $1 AND set_aside_at IS NOT NULL', [proposalId]));
 
-/** A reply as it is kept: its recipients as JSON, its date as a date. */
-type ReplyKept = Omit<Reply, 'to' | 'cc' | 'bcc' | 'sentAt' | 'leavesAt'> & { toJson: string; ccJson: string; bccJson: string; sentAt: Date; leavesAt: Date | null };
+/** A reply as it is kept, read as JSON: its recipients as JSON text, its dates as text. */
+type ReplyKept = Omit<Reply, 'to' | 'cc' | 'bcc' | 'sentAt' | 'leavesAt'> & { toJson: string; ccJson: string; bccJson: string; sentAt: string; leavesAt: string | null };
 
 const asTold = (row: ProposalRow): Proposal => ({ id: row.id, action: row.action ?? 'prompt', promptId: row.prompt_id, model: row.model, html: proposalHtml(row) });
 
@@ -78,24 +79,33 @@ const asTold = (row: ProposalRow): Proposal => ({ id: row.id, action: row.action
  * The proposal the reply area opens on, to resume where the member left off: the one the draft of
  * the email started from, none when it started from none; the latest put forward for an email that has no draft.
  */
-export async function proposalToResume(db: Sql, emailId: number): Promise<Proposal | null> {
-  const row = await db.one<ProposalRow>(
-    `SELECT p.* FROM proposals p LEFT JOIN replies d ON d.email_id = p.email_id AND d.mode = 'draft'
-     WHERE p.email_id = $1 AND (CASE WHEN d.id IS NULL THEN p.set_aside_at IS NULL ELSE d.proposal_id = p.id END) ORDER BY p.id DESC LIMIT 1`,
-    [emailId],
-  );
-  return row ? asTold(row) : null;
+const PROPOSAL_TO_RESUME = (email: string): string => `SELECT p.* FROM proposals p LEFT JOIN replies d ON d.email_id = p.email_id AND d.mode = 'draft'
+  WHERE p.email_id = ${email} AND (CASE WHEN d.id IS NULL THEN p.set_aside_at IS NULL ELSE d.proposal_id = p.id END) ORDER BY p.id DESC LIMIT 1`;
+
+/** The latest reply to the email, sent, leaving or kept as a draft, and by whom. */
+const LATEST_REPLY = (email: string): string => `SELECT r.final_text AS "finalText", r.final_html AS "finalHtml", r.was_edited AS "wasEdited", r.mode,
+    r.to_json AS "toJson", r.cc_json AS "ccJson", r.bcc_json AS "bccJson", r.sent_at AS "sentAt", r.leaves_at AS "leavesAt", r.not_sent AS "notSent", u.email AS by, u.name AS "byName"
+  FROM replies r LEFT JOIN users u ON u.id = r.user_id WHERE r.email_id = ${email} ORDER BY r.id DESC LIMIT 1`;
+
+/** The files that wait with what waits to be sent for the email, in the order they were attached: never their content. */
+const FILES_WAITING = (email: string): string =>
+  `SELECT f.id, f.name, f.type, f.size FROM files_to_send f WHERE f.reply_id = (SELECT id FROM replies WHERE email_id = ${email} AND mode <> 'sent' LIMIT 1) ORDER BY f.id`;
+
+/** What waits for the email `email` names, as columns of a statement that reads it: the proposal to resume, the latest reply, the files waiting. */
+export const WHAT_WAITS = (email: string): string => `(SELECT row_to_json(p) FROM (${PROPOSAL_TO_RESUME(email)}) p) AS waiting_proposal,
+  (SELECT row_to_json(r) FROM (${LATEST_REPLY(email)}) r) AS waiting_reply,
+  (SELECT COALESCE(json_agg(f), '[]') FROM (${FILES_WAITING(email)}) f) AS waiting_files`;
+
+/** What WHAT_WAITS reads. */
+export interface WhatWaitsColumns {
+  waiting_proposal: ProposalRow | null;
+  waiting_reply: ReplyKept | null;
+  waiting_files: FileToSend[];
 }
 
-/** The latest reply to this email, sent, leaving or kept as a draft, and by whom. */
-export async function latestReply(db: Sql, emailId: number): Promise<Reply | null> {
-  const reply = await db.one<ReplyKept>(
-    `SELECT r.final_text AS "finalText", r.final_html AS "finalHtml", r.was_edited AS "wasEdited", r.mode, r.to_json AS "toJson", r.cc_json AS "ccJson", r.bcc_json AS "bccJson",
-            r.sent_at AS "sentAt", r.leaves_at AS "leavesAt", r.not_sent AS "notSent", u.email AS by, u.name AS "byName"
-     FROM replies r LEFT JOIN users u ON u.id = r.user_id WHERE r.email_id = $1 ORDER BY r.id DESC LIMIT 1`,
-    [emailId],
-  );
-  if (!reply) return null;
-  const { toJson, ccJson, bccJson, sentAt, leavesAt, ...rest } = reply;
-  return { ...rest, to: JSON.parse(toJson), cc: JSON.parse(ccJson), bcc: JSON.parse(bccJson), sentAt: sentAt.toISOString(), leavesAt: leavesAt?.toISOString() ?? null };
-}
+const replyTold = ({ toJson, ccJson, bccJson, sentAt, leavesAt, ...rest }: ReplyKept): Reply =>
+  ({ ...rest, to: JSON.parse(toJson), cc: JSON.parse(ccJson), bcc: JSON.parse(bccJson), sentAt: new Date(sentAt).toISOString(), leavesAt: leavesAt ? new Date(leavesAt).toISOString() : null });
+
+/** What waits for an email, as its reader is told: the proposal the reply area opens on, its latest reply, the files that wait to be sent. */
+export const whatWaitsTold = ({ waiting_proposal, waiting_reply, waiting_files }: WhatWaitsColumns) =>
+  ({ proposal: waiting_proposal ? asTold(waiting_proposal) : null, reply: waiting_reply ? replyTold(waiting_reply) : null, filesToSend: waiting_files });

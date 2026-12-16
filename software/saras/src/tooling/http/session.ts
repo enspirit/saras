@@ -1,7 +1,6 @@
 // The session of a browser: the cookie that carries it, and the guards that read it.
 import type { CookieOptions, Request, RequestHandler, Response } from 'express';
 import { Refusal } from '../../domain/refusal.ts';
-import { organizationById } from '../../domain/access/state/members.ts';
 import { signedInBy } from '../../domain/access/state/sessions.ts';
 import type { SignInInProgress } from '../../domain/access/state/second-factor.ts';
 import type { Session } from '../../domain/access/state/sessions.ts';
@@ -36,7 +35,7 @@ export const membersOnly = ({ db }: World): RequestHandler => async (req, _res, 
   if (!signedIn) return next(new Refusal('unauthenticated', 'auth.signedOut'));
   req.user = signedIn.member;
   req.membership = signedIn.membership;
-  req.org = await organizationById(db, signedIn.membership.org_id);
+  req.org = signedIn.organization;
   next();
 };
 

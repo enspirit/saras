@@ -15,8 +15,8 @@ import { operation } from '../operation.ts';
 import { emailFor } from './state/emails.ts';
 import type { OwnedEmailRow } from './state/emails.ts';
 import { promptsWithAffinity } from '../prompts/state/prompts.ts';
-import { filesToSend } from './state/files-to-send.ts';
-import { latestReply, proposalToResume, whatWaits } from './state/proposals.ts';
+import { WHAT_WAITS, whatWaitsTold } from './state/proposals.ts';
+import type { WhatWaitsColumns } from './state/proposals.ts';
 import type { Actor } from '../world.ts';
 
 /** Where an email arrived, how it can be looked at beyond its text (as it was written, with its files), and whether it is a newsletter. */
@@ -32,7 +32,7 @@ const shownAs = (row: OwnedEmailRow, { retentionDays }: Pick<Config, 'retentionD
 export const readEmail = operation({
   name: 'ReadEmail',
   call: async ({ db, config }, actor: Actor, id: unknown): Promise<EmailWithItsReply> => {
-    const row = await emailFor(db, actor, id);
+    const row = await emailFor<WhatWaitsColumns>(db, actor, id, WHAT_WAITS('e.id'));
     // The HTML is not part of the answer: it is a document of its own (ReadEmailAsWritten).
     const { bodyHtml: _html, ...email } = rowToEmail(row);
     const attributes: Record<string, ValueOfEmail> = JSON.parse(row.attributes_json);
@@ -46,9 +46,7 @@ export const readEmail = operation({
       side: row.side,
       recipients: replyRecipients({ ...email, side: row.side }, row.account_email, false),
       recipientsAll: replyRecipients({ ...email, side: row.side }, row.account_email, true),
-      proposal: await proposalToResume(db, row.id),
-      reply: await latestReply(db, row.id),
-      filesToSend: await filesToSend(db, await whatWaits(db, row.id)),
+      ...whatWaitsTold(row),
     };
   },
 });

@@ -1,4 +1,4 @@
-# 0094 — The process is read in one statement
+# 0094 — The process, a box and an email are each read in one statement
 
 > **Follows [0093](0093-a-move-reads-the-board-once-and-says-its-step-at-once.md)**, which read the board once after a move: each reading was still eight statements.
 
@@ -9,7 +9,10 @@
 ## Decision
 
 - **One statement reads the process** (`processRead`, `software/saras/src/domain/emails/state/process.ts`). Each thread the member may see is read once, from its emails: whether one meets what is asked, whether one meets it with a reply waiting, and when somebody else last wrote in it. What each step counts follows from those rows, and so does what the menu counts; the most recent threads of each step are ranked among them (`row_number() OVER (PARTITION BY status …)`), then told as a list tells a thread (`THREAD_LINE`), with what changed in each.
-- **The answer is the same.** The conditions of a filter, of whose turn it is and of a search are those of before (`conditionsOf`, `searchConditions`, `turnConditions`), in the same words; the threads with a reply waiting share their parameters, since whose turn it is takes none. Old and new gave the same answer on the demo, across filters, searches and moments; the operations suite holds the rest.
+- **The answer is the same.** The conditions of a filter, of whose turn it is and of a search are those of before (`conditionsOf`, `searchConditions`, `turnConditions`), in the same words; the threads with a reply waiting share their parameters, since whose turn it is takes none. Old and new gave the same answer on the demo: the process across filters, searches and moments, a box across steps, searches and whose turn it is, every email read; the operations suite holds the rest.
+- **A box is read with the same statement** (`ListThreads`, `GET /threads`): the threads of a step, or of every step, ranked among all rather than step by step; four statements become one.
+- **An email is read with what waits for it** (`ReadEmail`, `GET /emails/:id`): the proposal to resume, its latest reply and the files waiting are columns of the statement that reads the email (`WHAT_WAITS`); six statements become two, the prompts of the organisation being the other.
+- **Every request reads its session and its organisation together** (`signedInBy`): two statements become one.
 - **The schema does not change.**
 
 ## Alternatives
@@ -19,8 +22,8 @@
 
 ## Consequences
 
-- One round trip for a board instead of eight; on the demo, about 12 ms instead of 55.
-- `ListThreads` (`GET /threads`, a step as a list) still reads in several statements, as the process did: the same rewrite applies to it.
+- Counted on every request of the operations suite, the session included: the process 2 statements instead of 10, a box 2 instead of 5 to 7, an email 3 instead of 8, and every request one fewer. On the demo, the process in about 12 ms instead of 55.
+- `ListBoards` (the menu) reads its boards, then counts what each shows: the count depends on each board's filter, which is read first. The writes read what they change before changing it. Neither is rewritten here.
 
 ## What would reverse it
 
