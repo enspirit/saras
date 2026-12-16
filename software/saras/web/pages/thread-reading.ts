@@ -25,6 +25,8 @@ import type { Leaves } from './reply-leaving.ts';
 import { replyArea, tookBack } from './replying.ts';
 import type { Follows } from './replying.ts';
 import { replyRow, resumingAt, sheetOf } from './thread-rows.ts';
+import type { OfEmail } from './thread-rows.ts';
+import { forwardButton } from './forwarding.ts';
 import { ANSWERED, showAt, shownOf, threadRead } from './thread-shown.ts';
 import type { ReadFrom, Shown } from './thread-shown.ts';
 import { boardHref } from './board-addresses.ts';
@@ -78,6 +80,9 @@ const droppedIn = (shown: Shown): Follows['dropped'] => (undo) => {
   showAt(shown.at({ answered: null }));
 };
 
+/** What an email unfolded offers beside Reply: Forward, once it was read whole, then a rule for its sender. */
+const offeredOf = ({ forwards }: ReadFrom, moved: Done): OfEmail => (e) => ['bodyText' in e && forwardButton(e, forwards), aboutSender(e, moved)];
+
 /** The thread a reply just left in: shown next, its last email, which is that reply, is brought into view. */
 let repliedIn: number | null = null;
 
@@ -124,7 +129,7 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const then = (what: () => void): Done => (message, undo) => (toast(message, false, undo && undoing(what, undo)), what());
   const moved = then(route().query.has('welcome') ? () => void showThreadNow(threadId, shown.latest.id) : after.moved);
   const writing = writingOf(shown, prompts, after.replied, after.kept);
-  const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied), setAside(emails[0]!, shown.latest, moveOf(shown.latest, moved), moved), (e) => aboutSender(e, moved));
+  const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied), setAside(emails[0]!, shown.latest, moveOf(shown.latest, moved), moved), offeredOf(from, moved));
   const reveal = writing ?? (repliedIn === threadId ? last : null);
   repliedIn = null;
   return Reading({ ...threadTop(emails[0]!.subject, shown.latest, moved), place: String(threadId), reveal }, firstWords(shown), sortedByRule(shown.latest), sheet);

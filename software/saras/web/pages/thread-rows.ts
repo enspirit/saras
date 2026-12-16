@@ -42,18 +42,18 @@ const goingOn = (shown: Shown, toAll = false): string => shown.at({ answered: AT
 const replyTo = (e: EmailSummary, shown: Shown): ThreadMessageAction | undefined =>
   isUs(e) || e.replyMode === 'leaving' || !shown.replies(e.status) ? undefined : { icon: 'reply', label: t('reading.reply'), pressed: e.id === shown.answered?.id, onClick: () => showAt(answering(shown, e.id)) };
 
-/** What the sheet offers of the sender of an email, once it is unfolded, as it was read whole; nothing, of most. */
-export type AboutSender = (e: EmailSummary | EmailWithItsReply) => Child;
+/** What the sheet offers of an email beside Reply, once it is unfolded, as it was read whole: Forward, and a rule for its sender. */
+export type OfEmail = (e: EmailSummary | EmailWithItsReply) => Child;
 
 /** The row of an email: a click on a folded one opens it alone, a click on the open one folds it. */
-function rowOf(e: EmailSummary, shown: Shown, about: AboutSender): ThreadMessageRow {
+function rowOf(e: EmailSummary, shown: Shown, offered: OfEmail): ThreadMessageRow {
   const toggled = shown.open.has(e.id) ? [...shown.open].filter((id) => id !== e.id) : [e.id];
   return {
     who: e.fromName || e.fromAddr, snippet: e.snippet, when: fmtDate(e.date),
     sent: isUs(e), way: t(isUs(e) ? 'reading.sent' : 'reading.received'),
     onClick: () => (location.hash = shown.at({ open: toggled })),
     action: replyTo(e, shown),
-    more: shown.open.has(e.id) && about(shown.full.get(e.id) ?? e),
+    more: shown.open.has(e.id) && offered(shown.full.get(e.id) ?? e),
   };
 }
 
@@ -78,9 +78,9 @@ function unfoldedOf(email: EmailWithItsReply, shown: Shown): ThreadMessageUnfold
 }
 
 /** An email as a row of the sheet, unfolded where the address says so. */
-function emailOf(e: EmailSummary, shown: Shown, about: AboutSender): HTMLElement {
+function emailOf(e: EmailSummary, shown: Shown, offered: OfEmail): HTMLElement {
   const email = shown.open.has(e.id) ? shown.full.get(e.id) : undefined;
-  return ThreadMessage(rowOf(e, shown, about), email && unfoldedOf(email, shown));
+  return ThreadMessage(rowOf(e, shown, offered), email && unfoldedOf(email, shown));
 }
 
 /** The member, as the rows of what they write name them. */
@@ -162,15 +162,15 @@ const foldOf = (count: number, shown: Shown): HTMLElement => ThreadFold(count, t
 
 /**
  * The sheet of the thread, and the row of its last email. `writing` is the row of the reply being written, which goes under the email it answers.
- * `aside` is what its foot offers beside a reply, `about` what an email unfolded offers of its sender. Behind the number of a long thread, never
+ * `aside` is what its foot offers beside a reply, `offered` what an email unfolded offers beside Reply. Behind the number of a long thread, never
  * an email unfolded, answered, written since the moment highlighted (a band above the first of those), or with a draft waiting or a reply leaving;
  * `leaves` is what follows what becomes of that reply.
  */
-export function sheetOf(shown: Shown, writing: Child, leaves: Leaves, aside: Child = null, about: AboutSender = () => null): { sheet: Child; last: HTMLElement } {
+export function sheetOf(shown: Shown, writing: Child, leaves: Leaves, aside: Child = null, offered: OfEmail = () => null): { sheet: Child; last: HTMLElement } {
   const since = sinceTheMoment(shown.emails);
   const kept = (e: EmailSummary): boolean => shown.whole || shown.open.has(e.id) || since.includes(e) || e.id === shown.answered?.id || e.replyMode === 'draft' || e.replyMode === 'leaving';
-  const last = emailOf(lastOf(shown), shown, about);
-  const row = (e: EmailSummary): HTMLElement => (e.id === lastOf(shown).id ? last : emailOf(e, shown, about));
+  const last = emailOf(lastOf(shown), shown, offered);
+  const row = (e: EmailSummary): HTMLElement => (e.id === lastOf(shown).id ? last : emailOf(e, shown, offered));
   const line = (e: EmailSummary): Child => e === since[0] && ThreadSince(t('since.line', { when: fmtWhen(changedSince()!.toISOString()) }));
   const rows = placesOf(shown.emails, kept).map((place) => ('folded' in place ? foldOf(place.folded.length, shown) : [line(place.email), row(place.email), underOf(place.email, shown, writing, leaves)]));
   return { sheet: ThreadMessages(rows, footOf(shown, aside)), last };

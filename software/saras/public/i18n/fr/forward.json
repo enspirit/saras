@@ -1,0 +1,10 @@
+{
+  "line": "Message transféré",
+  "from": "De :",
+  "date": "Date :",
+  "subject": "Objet :",
+  "to": "À :",
+  "cc": "Cc :",
+  "unnamedFile": "fichier",
+  "filesLeft": "{count, plural, one {Ce fichier n’a pas pu être joint, et n’est pas transféré : {names}.} other {Ces # fichiers n’ont pas pu être joints, et ne sont pas transférés : {names}.}}"
+}

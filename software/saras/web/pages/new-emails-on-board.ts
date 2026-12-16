@@ -16,9 +16,16 @@ import { RichText } from '../ui/atoms/text.ts';
 import { ThreadCard } from '../ui/molecules/thread-card.ts';
 import type { ThreadCardEntry } from '../ui/molecules/thread-card.ts';
 
+/** The words of what is written, its paragraphs and its lines apart: the head of an email forwarded is a line each. */
+function wordsOf(html: string): string {
+  const text = RichText(html);
+  for (const line of text.querySelectorAll('br')) line.replaceWith(' ');
+  return [...text.childNodes].map((node) => node.textContent).join(' ');
+}
+
 /** Where a new email is, as its card says it: not sent, with why in the place of what it says; leaving; or a draft. */
 function standing(n: NewEmailWaiting): Pick<ThreadCardEntry, 'state' | 'snippet'> {
-  const written = [...RichText(n.html).childNodes].map((node) => node.textContent).join(' ');
+  const written = wordsOf(n.html);
   if (n.notSent) return { state: { is: 'theirs', label: t('newEmail.card.notSent') }, snippet: t(`server.${n.notSent}`) };
   return { state: { is: 'draft', label: t(n.mode === 'leaving' ? 'mailbox.thread.sending' : 'mailbox.thread.drafting') }, snippet: written };
 }

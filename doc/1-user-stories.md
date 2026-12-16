@@ -379,6 +379,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - If the mailbox refuses it, or if I may no longer use that mailbox when it leaves, it is a draft again, and says why: on its card, *Not sent*, and where I open it.
 - Files are attached to it as to a reply (US-30), and are mine alone until it left.
 - The AI checks its typos and improves its style when I ask, as for a reply (US-31). It does not write it: the prompts say how an email received is answered.
+- **Forward**, on an email unfolded, begins one with that email in it: its subject after `Fwd:`, a line for me to write, then who wrote it, when, about what and to whom, and its text, quoted; its files attached. I say whom it goes to. A file the mailbox no longer gives, or that a message cannot carry, is named, and left out ([decision 0092](decisions/0092-a-forward-is-a-new-email-begun-in-the-browser.md)).
 
 ### US-39 — Look back at what was answered
 **As** a member, **I want** to reopen an answered email and see what was sent, to whom and when, **so that** I can check or recall my answer.

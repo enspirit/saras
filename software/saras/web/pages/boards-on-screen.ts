@@ -6,6 +6,7 @@ import type { BoardDefinition } from '../../shared/board-definition.ts';
 import type { Attribute } from '../../shared/attribute.ts';
 import type { Board, BoardFilter, BoardMode, WhoseTurn } from '../../shared/board.ts';
 import type { View } from '../../shared/email.ts';
+import type { Mailbox } from '../../shared/mailbox.ts';
 import { STEPS } from '../../shared/workflow.ts';
 import type { Step, StepKey } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
@@ -14,6 +15,8 @@ import type { IconName } from '../ui/atoms/icon.ts';
 import { NEW, boardHref } from './board-addresses.ts';
 import { filterSaidBy } from './process-filter.ts';
 import type { ReadFrom } from './thread-shown.ts';
+import type { Forwarding } from './forwarding.ts';
+import { begunWith } from './new-email-context.ts';
 
 /** A board on screen: what it is, and what is said of it. */
 export interface BoardOnScreen {
@@ -96,8 +99,13 @@ export const viewOf = ({ definition: { origin } }: BoardOnScreen, search: string
 /** The attributes whose values the cards of a board show, among the organisation's. */
 export const attributesShownBy = ({ definition }: BoardOnScreen): Attribute[] => attributesOnCards(definition.display, session.attributes);
 
-/** A thread read from a board, as searched. */
-export const readingFrom = ({ definition, kept }: BoardOnScreen, search: string, threadId: number): ReadFrom => ({
-  hrefOf: (opened, more) => boardHref(definition.origin, search, threadId, opened, { ...filterSaidBy(definition, kept?.filter), ...more }),
-  replies: (status) => repliesAt(definition, status),
+/** Where an email read on a board is forwarded: a new email written on that board, as New email writes one, from the mailboxes the member may use. */
+const forwardsFrom = (board: BoardOnScreen, mailboxes: Mailbox[]): Forwarding | undefined =>
+  mailboxes.length ? { begins: begunWith(board.definition.filter, null, mailboxes.map(({ id }) => id)), at: (id) => newEmailHref(board, id), mailboxes } : undefined;
+
+/** A thread read from a board, as searched, by a member who writes from these mailboxes. */
+export const readingFrom = (board: BoardOnScreen, search: string, threadId: number, mailboxes: Mailbox[]): ReadFrom => ({
+  hrefOf: (opened, more) => boardHref(board.definition.origin, search, threadId, opened, { ...filterSaidBy(board.definition, board.kept?.filter), ...more }),
+  replies: (status) => repliesAt(board.definition, status),
+  forwards: forwardsFrom(board, mailboxes),
 });
