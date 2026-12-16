@@ -20,6 +20,7 @@
 .icon--chevron-right::before { content: "\e06f"; }
 .icon--copy::before { content: "\e09e"; }
 .icon--folder::before { content: "\e0d7"; }
+.icon--forward::before { content: "\e229"; }
 .icon--key::before { content: "\e4a3"; }
 .icon--shield-check::before { content: "\e1ff"; }
 .icon--user-plus::before { content: "\e1a2"; }

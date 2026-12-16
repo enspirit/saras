@@ -165,7 +165,7 @@ export async function showBoardList({ board, threads, readAt }: BoardRead, { thr
   const places = slots();
   const again = (): void => redraw(shown, places, mailboxes);
   const after = afterIn(shown, () => void relisted(shown, again), () => detail);
-  const detail: Child = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, search, threadId), after) : await newEmailOn(board, composing, mailboxes);
+  const detail: Child = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, search, threadId, mailboxes), after) : await newEmailOn(board, composing, mailboxes);
   if (takesOver) readingArriving(detail);
   takesOver = false;
   shell(MailboxView({

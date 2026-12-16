@@ -24,12 +24,25 @@ export async function api<T = unknown>(method: 'GET' | 'POST' | 'PUT' | 'DELETE'
     headers: method === 'GET' ? {} : { 'content-type': 'application/json' },
     body: method === 'GET' ? undefined : JSON.stringify(body || {}),
   });
-  const data = (await res.json().catch(() => ({}))) as { error?: string; code?: string; params?: Problem['params'] };
-  if (!res.ok) {
-    const text = data.code ? problemText({ code: data.code, params: data.params || {}, message: data.error || '' }) : data.error;
-    throw new ApiError(text || t('common.httpError', { status: res.status }), res.status, data.code ?? null);
-  }
+  const data = (await res.json().catch(() => ({}))) as Refused;
+  if (!res.ok) throw refusal(res, data);
   return data as T;
+}
+
+/** What the server says of a request it refused. */
+type Refused = { error?: string; code?: string; params?: Problem['params'] };
+
+/** The error of a request refused, in the user's language. */
+function refusal(res: Response, data: Refused): ApiError {
+  const text = data.code ? problemText({ code: data.code, params: data.params || {}, message: data.error || '' }) : data.error;
+  return new ApiError(text || t('common.httpError', { status: res.status }), res.status, data.code ?? null);
+}
+
+/** What the server answers as bytes, a file, rather than JSON; refused as any request is. */
+export async function apiBytes(path: string): Promise<Blob> {
+  const res = await fetch(`/api${path}`);
+  if (!res.ok) throw refusal(res, (await res.json().catch(() => ({}))) as Refused);
+  return res.blob();
 }
 
 /** A server message in the user's language, or its English text when it has no translation. */

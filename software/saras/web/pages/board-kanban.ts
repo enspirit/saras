@@ -130,7 +130,7 @@ export async function showBoardKanban({ board, threads, counts, changed, readAt 
   const screen: OnScreen = { board, read: { board, threads, counts, readAt }, mailboxes, dragged: null, cards: new Map(), writing: await newEmailsOn(board, composing, true), waiting: Boolean(threadId) || composing !== null };
   let kanban: HTMLElement | undefined;
   const moved = (): void => void movedOn(screen, threadId ?? 0, kanban);
-  const open = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, '', threadId), { moved, replied: showPage, kept: () => {} }) : await newEmailOn(board, composing, mailboxes);
+  const open = threadId ? await threadDetail(threadId, opened, prompts, readingFrom(board, '', threadId, mailboxes), { moved, replied: showPage, kept: () => {} }) : await newEmailOn(board, composing, mailboxes);
   const columns = columnsOf({ board, threads, counts, changed, readAt }, screen);
   kanban = KanbanView({
     title: board.title,

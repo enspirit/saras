@@ -12,6 +12,7 @@ import { readThread, threadAhead } from '../api/threads.ts';
 import { heldForNext } from '../ahead.ts';
 import { route, showPage } from '../navigation.ts';
 import { changedSince } from './since.ts';
+import type { Forwarding } from './forwarding.ts';
 
 /** What the address says after its `?`: the reply being written, and that every email of the thread is a row. */
 export const ANSWERED = 'reply';
@@ -27,10 +28,12 @@ const ALL = 'all';
 /** The address of a thread shown with these emails unfolded (none named: the latest, as a thread opens), and `more` said after its `?`. */
 export type HrefOf = (opened: number[] | null, more?: Record<string, string>) => string;
 
-/** Where a thread is read from, a board: it says the address of the thread there, and whether a reply is written from there to a thread standing in a step. */
+/** Where a thread is read from, a board: it says the address of the thread there, whether a reply is written from there to a thread standing in a step, and where an email is forwarded. */
 export interface ReadFrom {
   hrefOf: HrefOf;
   replies: (status: unknown) => boolean;
+  /** Where a forward is written: none where the member has no mailbox to write from. */
+  forwards?: Forwarding;
 }
 
 /** What the address may say otherwise of the thread it shows: what is left out stays as it is. */
