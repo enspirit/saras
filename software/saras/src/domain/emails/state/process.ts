@@ -20,8 +20,9 @@ export interface ProcessAsked {
   drafting: string[];
   since?: Date;
   ofMenu?: Date;
-  /** How many of the most recent threads of each step are told. */
-  perStep: number;
+  /** How many of the most recent threads are told: of each step, or of all of them. */
+  most: number;
+  of: 'each step' | 'all';
 }
 
 /** What one step says: of the threads asked, how many, with a reply waiting, changed; of every thread, how many, changed since the moment of the menu. */
@@ -47,44 +48,52 @@ const steps = (since: number | null, ofMenu: number | null): string => `SELECT s
     count(*)::int AS standing, count(*) FILTER (WHERE ${changedAfter(ofMenu)})::int AS moved
   FROM seen s GROUP BY status`;
 
-/** The most recent threads told of each step, the one somebody else wrote in last first. */
-const told = (perStep: number): string => `SELECT id FROM (
-    SELECT id, row_number() OVER (PARTITION BY status ORDER BY heard DESC, id DESC) AS place FROM seen WHERE shown) r
-  WHERE place <= ${Math.trunc(perStep)}`;
+/** The most recent threads told, of each step or of all, the one somebody else wrote in last first. */
+const told = ({ most, of }: ProcessAsked): string => `SELECT id FROM (
+    SELECT id, row_number() OVER (${of === 'each step' ? 'PARTITION BY status ' : ''}ORDER BY heard DESC, id DESC) AS place FROM seen WHERE shown) r
+  WHERE place <= ${Math.trunc(most)}`;
 
 /** The statement, and its parameters: the organisation, the member, those of the conditions, then each moment given. */
 function statement(asked: ProcessAsked, { member, organization }: Actor): [string, unknown[]] {
   const params: unknown[] = [organization.id, member.id, ...asked.shown.params];
   const at = (moment?: Date): number | null => (moment ? params.push(moment) : null);
   const [since, ofMenu] = [at(asked.since), at(asked.ofMenu)];
-  return [`WITH seen AS (${seen(asked)}), steps AS (${steps(since, ofMenu)}), told AS (${told(asked.perStep)})
+  return [`WITH seen AS (${seen(asked)}), steps AS (${steps(since, ofMenu)}), told AS (${told(asked)})
     SELECT (SELECT json_agg(steps) FROM steps) AS steps,
       (SELECT json_agg(l) FROM (${THREAD_LINE} WHERE t.id IN (SELECT id FROM told)) l) AS threads,
       ${since ? `(SELECT json_agg(c) FROM (${changesAmong('IN (SELECT id FROM told)', since)}) c)` : 'NULL'} AS changes`, params];
 }
 
-/** The order a process tells its threads in: a step after the other, in the order of the workflow; in each, the one somebody else wrote in last first. */
-const inOrder = (one: ThreadSummary, other: ThreadSummary): number =>
-  STEP_KEYS.indexOf(one.status as Box) - STEP_KEYS.indexOf(other.status as Box) || other.date.localeCompare(one.date) || other.id - one.id;
+/** The order threads are told in: the one somebody else wrote in last first; of each step, a step after the other, in the order of the workflow. */
+const recentFirst = (one: ThreadSummary, other: ThreadSummary): number => other.date.localeCompare(one.date) || other.id - one.id;
+const byStep = (one: ThreadSummary, other: ThreadSummary): number => STEP_KEYS.indexOf(one.status as Box) - STEP_KEYS.indexOf(other.status as Box) || recentFirst(one, other);
 
 /** How many of each step, as one column of the steps says it. */
 const perStep = (rows: StepRow[], column: keyof Omit<StepRow, 'status'>): Record<Box, number> =>
   Object.fromEntries(STEP_KEYS.map((step) => [step, rows.find((row) => row.status === step)?.[column] ?? 0])) as Record<Box, number>;
 
 /** The threads told, each with what changed in it since the moment of the threads, when one is asked. */
-function threadsOf(row: ProcessRow): ThreadSummary[] {
+function threadsOf(row: ProcessRow, of: ProcessAsked['of']): ThreadSummary[] {
   const changes = new Map((row.changes ?? []).map(({ id, ...changed }) => [id, changed]));
-  return (row.threads ?? []).map(threadOfLine).filter((t) => (STEP_KEYS as readonly string[]).includes(t.status)).map((t) => (changes.has(t.id) ? { ...t, changes: changes.get(t.id) } : t)).sort(inOrder);
+  return (row.threads ?? []).map(threadOfLine).filter((t) => (STEP_KEYS as readonly string[]).includes(t.status)).map((t) => (changes.has(t.id) ? { ...t, changes: changes.get(t.id) } : t)).sort(of === 'each step' ? byStep : recentFirst);
 }
 
-/** The process as asked: the threads of each step and what each step counts; what the menu says of each step, whatever is asked. */
-export async function processRead(db: Sql, actor: Actor, asked: ProcessAsked) {
+/** The process as read: the threads told; of each step, how many are asked and how many changed; how many stand there and how many changed since the moment of the menu. */
+export interface ProcessRead {
+  threads: ThreadSummary[];
+  asked: Record<Box, number>;
+  drafts: number;
+  changed?: Record<Box, number>;
+  standing: Record<Box, number>;
+  moved?: Record<Box, number>;
+}
+
+/** The process as asked, in one statement. */
+export async function processRead(db: Sql, actor: Actor, asked: ProcessAsked): Promise<ProcessRead> {
   const row = (await db.one<ProcessRow>(...statement(asked, actor)))!;
   const rows = (row.steps ?? []).filter((step) => (STEP_KEYS as readonly string[]).includes(step.status));
-  const counts = perStep(rows, 'count');
-  const drafts = rows.reduce((sum, step) => sum + step.drafts, 0);
   return {
-    threads: threadsOf(row), counts, drafts, ...(asked.since ? { changed: perStep(rows, 'changed') } : {}),
-    steps: { counts: perStep(rows, 'standing'), ...(asked.ofMenu ? { changed: perStep(rows, 'moved') } : {}) },
+    threads: threadsOf(row, asked.of), asked: perStep(rows, 'count'), drafts: rows.reduce((sum, step) => sum + step.drafts, 0), standing: perStep(rows, 'standing'),
+    ...(asked.since ? { changed: perStep(rows, 'changed') } : {}), ...(asked.ofMenu ? { moved: perStep(rows, 'moved') } : {}),
   };
 }
