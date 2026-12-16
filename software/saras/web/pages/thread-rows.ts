@@ -66,7 +66,7 @@ function toOf(email: EmailWithItsReply): string {
 }
 
 /** An email unfolded: from which address, when, to whom, its files, then what it says. A sent reply is an email of its own, so no reply is shown inside another; a draft is, in a step no reply is written from. */
-function unfoldedOf(email: EmailWithItsReply, shown: Shown): ThreadMessageUnfolded {
+function unfoldedOf(email: EmailWithItsReply, shown: Shown, fills: boolean): ThreadMessageUnfolded {
   const files = email.attachments.map((a, place) => Chip(a.name || a.type, { icon: 'paperclip', href: email.attachmentsOpen ? `/api/emails/${email.id}/attachments/${place}` : undefined }));
   return {
     address: email.fromName ? email.fromAddr : undefined,
@@ -74,14 +74,18 @@ function unfoldedOf(email: EmailWithItsReply, shown: Shown): ThreadMessageUnfold
     to: toOf(email),
     files: files.length ? files : undefined,
     body: [originalOf(email), draftUnder(email, shown.replies(email.status))],
+    fills,
   };
 }
 
-/** An email as a row of the sheet, unfolded where the address says so. */
-function emailOf(e: EmailSummary, shown: Shown, about: AboutSender): HTMLElement {
+/** An email as a row of the sheet, unfolded where the address says so; `fills`, it takes what the place it is read in leaves free. */
+function emailOf(e: EmailSummary, shown: Shown, about: AboutSender, fills = false): HTMLElement {
   const email = shown.open.has(e.id) ? shown.full.get(e.id) : undefined;
-  return ThreadMessage(rowOf(e, shown, about), email && unfoldedOf(email, shown));
+  return ThreadMessage(rowOf(e, shown, about), email && unfoldedOf(email, shown, fills));
 }
+
+/** The email that takes what the place it is read in leaves free: the last one unfolded, while no reply is written, which would want that room. */
+const fillingOf = (shown: Shown, writing: Child): number | undefined => (writing ? undefined : shown.emails.findLast((e) => shown.open.has(e.id))?.id);
 
 /** The member, as the rows of what they write name them. */
 const myName = (): string => called(me().name, me().email);
@@ -162,6 +166,7 @@ const foldOf = (count: number, shown: Shown): HTMLElement => ThreadFold(count, t
 
 /**
  * The sheet of the thread, and the row of its last email. `writing` is the row of the reply being written, which goes under the email it answers.
+ * The last email unfolded takes the height the place it is read in leaves free, unless a reply is being written.
  * `aside` is what its foot offers beside a reply, `about` what an email unfolded offers of its sender. Behind the number of a long thread, never
  * an email unfolded, answered, written since the moment highlighted (a band above the first of those), or with a draft waiting or a reply leaving;
  * `leaves` is what follows what becomes of that reply.
@@ -169,8 +174,9 @@ const foldOf = (count: number, shown: Shown): HTMLElement => ThreadFold(count, t
 export function sheetOf(shown: Shown, writing: Child, leaves: Leaves, aside: Child = null, about: AboutSender = () => null): { sheet: Child; last: HTMLElement } {
   const since = sinceTheMoment(shown.emails);
   const kept = (e: EmailSummary): boolean => shown.whole || shown.open.has(e.id) || since.includes(e) || e.id === shown.answered?.id || e.replyMode === 'draft' || e.replyMode === 'leaving';
-  const last = emailOf(lastOf(shown), shown, about);
-  const row = (e: EmailSummary): HTMLElement => (e.id === lastOf(shown).id ? last : emailOf(e, shown, about));
+  const fills = fillingOf(shown, writing);
+  const last = emailOf(lastOf(shown), shown, about, lastOf(shown).id === fills);
+  const row = (e: EmailSummary): HTMLElement => (e.id === lastOf(shown).id ? last : emailOf(e, shown, about, e.id === fills));
   const line = (e: EmailSummary): Child => e === since[0] && ThreadSince(t('since.line', { when: fmtWhen(changedSince()!.toISOString()) }));
   const rows = placesOf(shown.emails, kept).map((place) => ('folded' in place ? foldOf(place.folded.length, shown) : [line(place.email), row(place.email), underOf(place.email, shown, writing, leaves)]));
   return { sheet: ThreadMessages(rows, footOf(shown, aside)), last };

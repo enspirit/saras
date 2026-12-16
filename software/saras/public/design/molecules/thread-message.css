@@ -76,6 +76,15 @@
 .thread-message__body > .message-frame:first-child { margin-top: calc(var(--space-3) * -1); }
 .thread-message__body > .message-frame:last-child { margin-bottom: calc(var(--space-4) * -1); }
 
+/* ---- The email last unfolded takes the height the sheet leaves free, down to the bottom of the place it is read in:
+   its text has the room it needs, its page as written fills that room and scrolls inside it. Where nothing is left,
+   the page keeps the height of the lines its text says, as any email unfolded does. ---- */
+.thread-messages:has(.thread-message--fills) { display: flex; flex-direction: column; }
+.thread-message--fills { flex: 1 0 auto; display: flex; flex-direction: column; }
+.thread-message--fills > .thread-message__body { flex: 1 0 auto; display: flex; flex-direction: column; }
+.thread-message--fills > .thread-message__body > .message-frame { flex: 1 0 auto; height: auto; max-height: none; }
+.thread-message--fills .message-frame__page { position: absolute; inset: 0; }
+
 /* ---- The middle of a long thread, behind its number: two lines above and under, as rows stacked ---- */
 .thread-fold {
   display: grid; grid-template-columns: var(--space-5) minmax(0, 1fr); column-gap: var(--space-3); align-items: center;

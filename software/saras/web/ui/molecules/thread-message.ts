@@ -65,6 +65,8 @@ export interface ThreadMessageUnfolded {
   body: Child;
   /** Whether the body takes the whole width of the sheet, edge to edge: the reply area does. */
   flush?: boolean;
+  /** Whether it takes the height the place it is read in leaves free, down to its bottom: the email last unfolded does. */
+  fills?: boolean;
 }
 
 /** Who wrote it, then its first words; unfolded, its address in their place and, under them, to whom. */
@@ -102,7 +104,7 @@ function FoldOf(unfolded: boolean, onClick: () => void): HTMLSpanElement {
 /** One email of a thread: its row and, once unfolded, its files and the email under the name. */
 export function ThreadMessage(row: ThreadMessageRow, unfolded?: ThreadMessageUnfolded): HTMLElement {
   const open = unfolded !== undefined;
-  return h('article', { class: cx('thread-message', row.sent && 'thread-message--sent', open && 'thread-message--open') },
+  return h('article', { class: cx('thread-message', row.sent && 'thread-message--sent', open && 'thread-message--open', unfolded?.fills && 'thread-message--fills') },
     h('div', { class: 'thread-message__head' },
       RowOf(row, unfolded),
       h('span', { class: 'thread-message__actions' }, row.control ?? (row.action && ActionOf(row.action, open)), open && row.more, row.onClick && FoldOf(open, row.onClick)),
