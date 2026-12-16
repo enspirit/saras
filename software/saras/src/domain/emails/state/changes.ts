@@ -9,18 +9,19 @@ import { cameInSince, changedInEachStep } from '../computations/since.ts';
 import type { Actor } from '../../world.ts';
 import { countThreadsMeeting } from './threads.ts';
 
-const CHANGES = `SELECT y.thread_ref AS id,
+/** What changed in the threads `among` names (`= ANY($2)`, a subquery), since the moment given as parameter `n`. */
+export const changesAmong = (among: string, n: number): string => `SELECT y.thread_ref AS id,
   (count(*) FILTER (WHERE NOT ${SIDES.ours('y')}))::int AS theirs, (count(*) FILTER (WHERE ${SIDES.ours('y')}))::int AS ours,
   (SELECT u.name FROM (SELECT z.account_id, z.message_id FROM emails z
-      WHERE z.thread_ref = y.thread_ref AND ${cameInSince('z', 3)} AND ${SIDES.ours('z')} ORDER BY z.date DESC, z.id DESC LIMIT 1) z
+      WHERE z.thread_ref = y.thread_ref AND ${cameInSince('z', n)} AND ${SIDES.ours('z')} ORDER BY z.date DESC, z.id DESC LIMIT 1) z
     JOIN replies r ON r.message_id = z.message_id AND r.mode = 'sent' AND COALESCE(r.account_id, (SELECT q.account_id FROM emails q WHERE q.id = r.email_id)) = z.account_id
     JOIN users u ON u.id = r.user_id) AS by
-  FROM emails y JOIN accounts a ON a.id = y.account_id AND a.org_id = $1 WHERE y.thread_ref = ANY($2) AND ${cameInSince('y', 3)} GROUP BY y.thread_ref`;
+  FROM emails y JOIN accounts a ON a.id = y.account_id AND a.org_id = $1 WHERE y.thread_ref ${among} AND ${cameInSince('y', n)} GROUP BY y.thread_ref`;
 
 /** What changed since a moment in each of these threads, which the member may see, of the mailboxes of their organisation, by thread: those where nothing did are not there. */
 export async function changesIn(db: Sql, { organization }: Actor, threads: number[], since: Date): Promise<Map<number, ThreadChanges>> {
   if (!threads.length) return new Map();
-  const rows = await db.query<ThreadChanges & { id: number }>(CHANGES, [organization.id, threads, since]);
+  const rows = await db.query<ThreadChanges & { id: number }>(changesAmong('= ANY($2)', 3), [organization.id, threads, since]);
   return new Map(rows.map(({ id, ...changes }) => [id, changes]));
 }
 
