@@ -85,7 +85,7 @@ function Pair(attribute: PairAttribute, chosen: Map<string, string>, words: Pair
 /** One pair as a line of a form: the attribute names the line, its value is the control, which opens its values, and the line ends with what takes it away. */
 function PairLine(attribute: PairAttribute, chosen: Map<string, string>, words: PairWords, give: Give, remove: () => void): HTMLDivElement {
   const value = attribute.values.find((v) => v.key === chosen.get(attribute.key));
-  const button = h('button', { class: 'value-pairs__pick', type: 'button', 'aria-haspopup': 'dialog' }, h('span', { class: 'value-pairs__picked' }, value?.chip()), Icon('chevron-down', { size: 'small' }));
+  const button = h('button', { class: 'input input--select value-pairs__pick', type: 'button', 'aria-haspopup': 'dialog' }, h('span', { class: 'value-pairs__picked' }, value?.chip()));
   const anchor = opening(h('span', { class: 'value-pairs__anchor' }, button), button, (close) => PairMenu([], attribute, chosen, words, (a, v) => (close(), give(a, v))));
   return FormLine(attribute.name, anchor, { end: Button(words.remove(attribute.name), { variant: 'ghost', icon: 'trash', iconOnly: true, onClick: remove }) });
 }

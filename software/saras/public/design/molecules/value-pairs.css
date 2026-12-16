@@ -2,18 +2,8 @@
 .value-pairs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .value-pairs--vertical { display: grid; gap: var(--space-2); }
 .value-pairs--vertical > .menu-anchor { justify-self: start; }
-/* One under another, a pair is a line of a form: its value is a control of the form's height, which opens its values. */
-.value-pairs__pick {
-  display: flex; flex: 1; align-items: center; justify-content: space-between; gap: var(--space-2);
-  min-height: var(--control-md); min-width: 0;
-  padding: 0 var(--space-3);
-  border: var(--border-width) solid var(--color-border); border-radius: var(--control-radius);
-  background: var(--color-surface); color: var(--color-text);
-  font: inherit; text-align: left;
-  cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease);
-}
-.value-pairs__pick:hover, .value-pairs__pick[aria-expanded="true"] { border-color: var(--color-border-strong); }
+/* One under another, a pair is a line of a form: its value is the control, a button that looks as a select does (input--select). */
+.value-pairs__pick { flex: 1; }
 .value-pairs__picked { display: inline-flex; min-width: 0; }
 /* A pair is a small control of two: the attribute and its value, which opens its values; then its cross. */
 .value-pairs__pair {

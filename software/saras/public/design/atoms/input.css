@@ -13,8 +13,22 @@
 .input:hover { --input-border: var(--color-border-strong); }
 /* The ring of focus is drawn over the field's own edge, inward: the field takes no more room, and its label keeps its distance. */
 .input:focus-visible { outline-offset: calc(var(--border-width) * -1); }
-.input:disabled { --input-border: var(--color-border); background: var(--color-bg); color: var(--color-text-muted); }
+.input:disabled { --input-border: var(--color-border); background-color: var(--color-bg); color: var(--color-text-muted); }
 .input[aria-invalid="true"] { --input-border: var(--color-danger); }
+/* What opens a list of choices, a select or the button that opens a menu of values, ends with one arrow: the browser's own is not drawn. */
+select.input, .input--select {
+  --input-arrow: var(--color-text-soft);
+  appearance: none;
+  padding-right: calc(var(--space-3) * 2 + 10px);
+  background-image:
+    linear-gradient(45deg, transparent 38%, var(--input-arrow) 38%, var(--input-arrow) 62%, transparent 62%),
+    linear-gradient(-45deg, transparent 38%, var(--input-arrow) 38%, var(--input-arrow) 62%, transparent 62%);
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+  background-position: right calc(var(--space-3) + 5px) center, right var(--space-3) center;
+  text-overflow: ellipsis;
+}
+button.input--select { display: flex; align-items: center; min-width: 0; padding-block: 0; text-align: left; cursor: pointer; }
 textarea.input { resize: vertical; min-height: 90px; padding-block: var(--space-2); }
 textarea.input--tall { min-height: 240px; }
 .checkbox {
