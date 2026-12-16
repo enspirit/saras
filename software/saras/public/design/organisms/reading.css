@@ -14,8 +14,10 @@
 /* So is the email, as wide as the place it is read in (its text keeps a measure of its own, inside): written, its
    page fills that place; with a reply under it, a good part of it. As text, the sheet is as long as the text. */
 .reading__body > .message-views { max-width: none; }
-/* A thread's sheet fills the place it is read in, as the email does. */
+/* A thread's sheet fills the place it is read in, as the email does; its height too, when an email of it takes what is left (thread-message.css). */
 .reading__body > .thread-messages { max-width: none; }
+.reading__body:has(> .thread-messages .thread-message--fills) { display: flex; flex-direction: column; }
+.reading__body > .thread-messages:has(.thread-message--fills) { flex: 1 0 auto; }
 /* Send, in a reply written on the sheet, stays at the very bottom of the pane: what sticks is held inside the padding, which this takes back. */
 .reading__body .reply-area__actions { bottom: calc(var(--reading-pad) * -1); }
 .reading__body > .message-views:has(.message-frame) { height: 100%; }
