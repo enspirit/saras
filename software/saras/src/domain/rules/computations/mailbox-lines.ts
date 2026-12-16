@@ -1,8 +1,10 @@
 // Pure: the mailbox rules (decision 0098), the lines that answer a move: from the steps a line names to those it names, any where it
 // names none, of the threads it speaks of, by their first email, as a sorting line does. Such a line gives the thread nothing: it
 // asks its mailbox, to mark its emails read, archive them, or put them back. Every line a move meets asks; none ranks before another.
+import { STATUS } from '../../../../shared/attribute.ts';
+import type { Attribute } from '../../../../shared/attribute.ts';
 import { MAILBOX_ASKS } from '../../../../shared/rule.ts';
-import type { MailboxAsk, StepNamed } from '../../../../shared/rule.ts';
+import type { Having, MailboxAsk, StepNamed } from '../../../../shared/rule.ts';
 import { isStep } from '../../../../shared/workflow.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
@@ -33,16 +35,42 @@ export function mayMove(given: { standingIn?: unknown; reaching?: unknown; asks?
   return asks.ok ? accept({ on: 'move', standingIn: from.value, reaching: to.value, asks: asks.value }) : asks;
 }
 
-/** A move of a thread, as a line reads it: who began it, its subject, whether it is a newsletter; the step its mailbox knew it in, and where it stands. */
-export type Moved = Omit<Facts, 'status'> & { from: string; to: string };
+/** The values one attribute is asked to have: some of its own, each once, in order; of a member, whoever is named. */
+const valuesOf = (attribute: Attribute | undefined, given: unknown): string[] | null => {
+  const named = Array.isArray(given) ? [...new Set(given.filter((value) => typeof value === 'string' && value !== '' && value.length <= 60))].sort() : [];
+  const known = attribute && attribute.key !== STATUS && (attribute.kind === 'member' || named.every((value) => attribute.values.some((own) => own.key === value)));
+  return known && named.length && Array.isArray(given) && named.length === new Set(given).size ? named : null;
+};
+
+/**
+ * The values a line on a move asks its threads to have: of attributes of the organisation, not the step, which the move says; for
+ * each, values of its own, one at least. None, when nothing is said. Kept with its attributes in order, so that two lines that ask
+ * the same are one.
+ */
+export function mayHave(given: unknown, attributes: Attribute[]): Verdict<Having | null> {
+  if (given === undefined || given === null) return accept(null);
+  const entries = typeof given === 'object' ? Object.entries(given).sort(([a], [b]) => a.localeCompare(b)) : [];
+  const kept = entries.map(([key, values]) => [key, valuesOf(attributes.find((attribute) => attribute.key === key), values)] as const);
+  if (!kept.length) return typeof given === 'object' ? accept(null) : refuse('invalid', 'rules.invalidHaving');
+  return kept.every(([, values]) => values) ? accept(Object.fromEntries(kept) as Having) : refuse('invalid', 'rules.invalidHaving');
+}
+
+/** A move of a thread, as a line reads it: who began it, its subject, whether it is a newsletter; the step its mailbox knew it in, where it stands, and its values, by attribute. */
+export type Moved = Omit<Facts, 'status'> & { from: string; to: string; values: Record<string, string> };
+
+/** Whether a thread has the values a line asks: for each attribute it names, one of those listed; a thread without a value for one has none of them. */
+const has = (having: Having | null, values: Record<string, string>): boolean => Object.entries(having ?? {}).every(([key, asked]) => values[key] !== undefined && asked.includes(values[key]));
 
 /**
  * What the move of a thread asks of its mailbox: all that the lines it meets ask. Archiving is said before putting back, where two
  * lines ask both: it cannot do both. Nothing, of a step saras does not know.
  */
-export function askedBy(lines: Line[], mailbox: number, { from, to, ...facts }: Moved): MailboxAsk[] {
+export function askedBy(lines: Line[], mailbox: number, { from, to, values, ...facts }: Moved): MailboxAsk[] {
   if (!isStep(from) || !isStep(to)) return [];
-  const met = lines.filter(metBy(mailbox, { ...facts, status: from }, 'move')).filter((line) => line.reaching === null || standsIn(line.reaching, to));
+  const met = lines.filter(metBy(mailbox, { ...facts, status: from }, 'move')).filter((line) => (line.reaching === null || standsIn(line.reaching, to)) && has(line.having, values));
   const asked = new Set(met.flatMap((line) => line.asks ?? []));
   return MAILBOX_ASKS.filter((ask) => asked.has(ask) && !(ask === 'back' && asked.has('archive')));
 }
+
+/** Only a line on a move asks values of its thread: a thread that starts has none yet. */
+export const onlyOfAMove = (having: unknown): Verdict<null> => (having === undefined || having === null ? accept(null) : refuse('invalid', 'rules.invalidHaving'));

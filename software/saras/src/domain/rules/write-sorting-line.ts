@@ -8,6 +8,7 @@ import { accepted } from '../refusal.ts';
 import { attributesOf } from '../attributes/state/attributes.ts';
 import { mailboxFor } from '../mailboxes/state/mailboxes.ts';
 import type { Actor } from '../world.ts';
+import { mayHave, onlyOfAMove } from './computations/mailbox-lines.ts';
 import { managesLine, mayBeConditions, mayGive, mayManageLine } from './computations/sorting-lines.ts';
 import { applyNow } from './state/rules.ts';
 import { forgetLine, givenAt, keepLine, lineFor } from './state/sorting-lines.ts';
@@ -16,13 +17,15 @@ export const writeSortingLine = operation({
   name: 'WriteSortingLine',
   call: async ({ db }, actor: Actor, given: SortingLineGiven): Promise<SortingLineWritten> => {
     const said = accepted(mayBeConditions(given));
-    const gives = said.on === 'move' ? {} : accepted(mayGive(given.gives, await attributesOf(db, actor.organization), said.on));
+    const attributes = await attributesOf(db, actor.organization);
+    const gives = said.on === 'move' ? {} : accepted(mayGive(given.gives, attributes, said.on));
+    const having = accepted(said.on === 'move' ? mayHave(given.having, attributes) : onlyOfAMove(given.having));
     const mailbox = given.mailbox === undefined ? null : (await mailboxFor(db, actor, given.mailbox)).id;
     accepted(mayManageLine(actor, { mailbox }));
     const replaced = given.replacing === undefined ? null : await lineFor(db, actor, given.replacing);
     if (replaced) accepted(mayManageLine(actor, replaced));
-    const was = await givenAt(db, actor, { ...said, mailbox });
-    const line = await keepLine(db, actor, { ...said, mailbox, gives });
+    const was = await givenAt(db, actor, { ...said, having, mailbox });
+    const line = await keepLine(db, actor, { ...said, having, mailbox, gives });
     if (replaced && replaced.id !== line.id) await forgetLine(db, replaced.id);
     return { line: { ...line, canManage: managesLine(actor, line) }, was, ...(await applyNow(db, actor, 'sorting')) };
   },

@@ -49,7 +49,7 @@ for (const [what, given, expected] of conditions) {
   });
 }
 
-const line = (id: number, pattern: string | null, subject: string | null, mailbox: number | null = null): Line => ({ id, pattern, subject, newsletter: false, on: 'start', standingIn: null, reaching: null, asks: null, mailbox, gives: { status: 'ignored' } });
+const line = (id: number, pattern: string | null, subject: string | null, mailbox: number | null = null): Line => ({ id, pattern, subject, newsletter: false, on: 'start', standingIn: null, reaching: null, asks: null, having: null, mailbox, gives: { status: 'ignored' } });
 
 const speaking: [string, Line[], string, string, number | undefined][] = [
   ['a line of the subject speaks of anyone', [line(1, null, 'invoice')], 'ann@client.example', 'Your invoice', 1],

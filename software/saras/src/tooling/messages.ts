@@ -87,6 +87,7 @@ export const MESSAGES = {
   'rules.speaksOfNothing': 'Say what a line speaks of: who wrote, words of the subject, newsletters, or several.',
   'rules.invalidGives': 'A line gives a step of the workflow, but not the one to sort unless it answers a reply, and values of the attributes of the organisation.',
   'rules.invalidAsks': 'A mailbox rule asks the mailbox something: to mark read, to archive or to put back, and not both of the last two.',
+  'rules.invalidHaving': 'A mailbox rule asks values of attributes of the organisation, one at least for each it names; no other rule asks any.',
   'rules.invalidSteps': 'A line on a reply names the steps its conversation stands in, one at least; a line on a conversation that starts names none.',
   'rules.givesNothing': 'Say what a line gives: where its conversations go, or a value of an attribute.',
   'rules.everyMailboxByAdministrators': 'Only administrators write a line for every mailbox.',

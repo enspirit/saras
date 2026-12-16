@@ -150,3 +150,21 @@ test('a thread moved while its mailbox is asked owes the move from where the mai
   await handedOver(stack.db, { ...read, since: '2000-01-01' });
   assert.deepEqual(await owing(stack), [], 'back in Solved meanwhile: nothing more to hand');
 }));
+
+test('a line that asks a value of a thread asks nothing of a thread that has another, and acts on one that has it', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {
+  const topic: string = (await me('POST', '/attributes', { name: 'Topic', values: ['Sales', 'Billing'] })).body.key;
+  await asking(me, mailbox, { ...ARCHIVE, having: { [topic]: ['1'] } });
+  assert.equal((await me('PUT', `/emails/${emailId}/attributes/${topic}`, { value: '2' })).status, 200);
+  await move(me, emailId, 'none');
+  await due();
+  await software();
+  assert.deepEqual([whereIsTheQuote(stack), await owing(stack)], [[{ folder: 'INBOX', flags: [] }], []], 'Billing: left where it is, and nothing more is owed');
+  assert.equal((await me('PUT', `/emails/${emailId}/attributes/${topic}`, { value: '1' })).status, 200);
+  await move(me, emailId, 'todo');
+  await due();
+  await software();
+  await move(me, emailId, 'ignored');
+  await due();
+  await software();
+  assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'Archive', flags: [] }], 'Sales, from our camp to Archived: archived');
+}));

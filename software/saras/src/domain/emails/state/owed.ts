@@ -18,22 +18,28 @@ export interface Owed {
   fromAddr: string;
   subject: string;
   newsletter: boolean;
+  /** The values it has, by the key of their attribute. */
+  values: Record<string, string>;
 }
+
+/** The values a thread has, by attribute, of what it keeps: each with who or what gave it. */
+const valuesHeld = (held: string): Record<string, string> =>
+  Object.fromEntries(Object.entries(JSON.parse(held || '{}') as Record<string, { value?: string }>).flatMap(([key, { value }]) => (value === undefined ? [] : [[key, value]])));
 
 /**
  * What is owed since `seconds` at least, the oldest first: `limit` at most. Not of a mailbox whose last fetch failed, which would
  * fail this too, nor what waits after a failure.
  */
 export const owedSince = async (db: Sql, seconds: number, limit: number): Promise<Owed[]> =>
-  (await db.query<Omit<Owed, 'newsletter'> & { headers: string }>(
+  (await db.query<Omit<Owed, 'newsletter' | 'values'> & { headers: string; held: string }>(
     `SELECT t.id AS thread, t.account_id AS mailbox, t.owed_from AS "from", t.status AS "to", t.owed_since::text AS since,
-            f.from_addr AS "fromAddr", f.subject, f.headers_json AS headers
+            f.from_addr AS "fromAddr", f.subject, f.headers_json AS headers, t.attributes_json AS held
      FROM threads t JOIN accounts a ON a.id = t.account_id ${FIRST}
      WHERE t.owed_from IS NOT NULL AND t.owed_since <= now() - make_interval(secs => $1)
        AND (t.owed_after IS NULL OR t.owed_after <= now()) AND a.last_error IS NULL
      ORDER BY t.owed_since, t.id LIMIT $2`,
     [seconds, limit],
-  )).map(({ headers, ...owed }) => ({ ...owed, newsletter: isNewsletter(JSON.parse(headers || '{}')) }));
+  )).map(({ headers, held, ...owed }) => ({ ...owed, newsletter: isNewsletter(JSON.parse(headers || '{}')), values: valuesHeld(held) }));
 
 /** What is owed to the mailboxes of an organisation that keeps no line on a move is forgotten: a rule written later acts on what moves next. */
 export const forgetOwedWithoutRule = async (db: Sql): Promise<void> =>

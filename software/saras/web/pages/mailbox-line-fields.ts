@@ -3,9 +3,12 @@
 // only when the rule names some, as any condition. Then, in the mailbox: its emails are marked read, archived, or put back.
 
 import { MAILBOX_ASKS } from '../../shared/rule.ts';
-import type { MailboxAsk, SortingLineGiven, StepNamed } from '../../shared/rule.ts';
+import type { Attribute } from '../../shared/attribute.ts';
+import type { Having, MailboxAsk, SortingLineGiven, StepNamed } from '../../shared/rule.ts';
 import { STEP_KINDS } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
+import { attributeCondition } from './attribute-conditions.ts';
+import type { PickedCondition } from './attribute-conditions.ts';
 import { nameOfStep, steps } from './marks.ts';
 import { Text } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
@@ -30,9 +33,15 @@ export interface MoveFields {
   leaving: ValuePickerHandle;
   reaching: ValuePickerHandle;
   asks: ValuePickerHandle;
+  /** The values it asks the conversation to have, a condition per attribute of the organisation. */
+  having: { key: string; condition: PickedCondition }[];
 }
 
-export const moveFields = (start: { standingIn?: StepNamed[] | null; reaching?: StepNamed[] | null; asks?: MailboxAsk[] | null }): MoveFields => ({
+/** What a mailbox rule starts from, besides its conditions on the email. */
+export interface MoveStart { standingIn?: StepNamed[] | null; reaching?: StepNamed[] | null; asks?: MailboxAsk[] | null; having?: Having | null }
+
+export const moveFields = (start: MoveStart, attributes: Attribute[]): MoveFields => ({
+  having: attributes.map((attribute) => ({ key: attribute.key, condition: attributeCondition(attribute, start.having?.[attribute.key] ?? [], () => {}) })),
   leaving: movePicker(start.standingIn),
   reaching: movePicker(start.reaching),
   asks: ValuePicker({
@@ -48,17 +57,20 @@ export const moveWhen = (): HTMLElement => FormSection(t('rules.when'), Text({},
 export const moveConditions = (f: MoveFields): Condition[] => [
   { key: 'leaving', name: t('rules.fromStep'), verb: '', control: f.leaving.element, group: t('rules.groupMove') },
   { key: 'reaching', name: t('rules.toStep'), verb: '', control: f.reaching.element, group: t('rules.groupMove') },
+  ...f.having.map(({ condition }) => condition),
 ];
 
-/** Those of the two a rule starts with: the ones it names steps for. */
-export const movePresent = (start: { standingIn?: StepNamed[] | null; reaching?: StepNamed[] | null }): string[] => [...(start.standingIn ? ['leaving'] : []), ...(start.reaching ? ['reaching'] : [])];
+/** Those of them a rule starts with: the steps it names, the attributes it asks values of. */
+export const movePresent = (start: MoveStart, f: MoveFields): string[] =>
+  [...(start.standingIn ? ['leaving'] : []), ...(start.reaching ? ['reaching'] : []), ...f.having.filter(({ condition }) => condition.has).map(({ condition }) => condition.key)];
 
 /** The Then part of a mailbox rule: what becomes of its emails, in the mailbox. */
 export const moveThen = (f: MoveFields): Child => FormSection(t('rules.thenInMailbox'), FormLines(FormLine(t('rules.itsEmails'), f.asks.element)));
 
 /** What a mailbox rule says as written: steps only where the condition is there and names some; it gives the conversation nothing. */
-export function moveWritten(f: MoveFields, there: string[]): Pick<SortingLineGiven, 'on' | 'standingIn' | 'reaching' | 'asks' | 'gives'> {
+export function moveWritten(f: MoveFields, there: string[]): Pick<SortingLineGiven, 'on' | 'standingIn' | 'reaching' | 'asks' | 'having' | 'gives'> {
+  const having = f.having.filter(({ condition }) => there.includes(condition.key) && condition.values().length).map(({ key, condition }) => [key, condition.values()]);
   const named = (key: string, picker: ValuePickerHandle): StepNamed[] => (there.includes(key) ? (picker.values() as StepNamed[]) : []);
   const [leaving, reaching] = [named('leaving', f.leaving), named('reaching', f.reaching)];
-  return { on: 'move', ...(leaving.length ? { standingIn: leaving } : {}), ...(reaching.length ? { reaching } : {}), asks: f.asks.values() as MailboxAsk[], gives: {} };
+  return { on: 'move', ...(leaving.length ? { standingIn: leaving } : {}), ...(reaching.length ? { reaching } : {}), asks: f.asks.values() as MailboxAsk[], ...(having.length ? { having: Object.fromEntries(having) } : {}), gives: {} };
 }

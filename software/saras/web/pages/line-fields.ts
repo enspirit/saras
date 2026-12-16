@@ -8,7 +8,7 @@
 import { STATUS } from '../../shared/attribute.ts';
 import type { Attribute } from '../../shared/attribute.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
-import type { Gives, LineEvent, MailboxAsk, SortingLineGiven, StepNamed } from '../../shared/rule.ts';
+import type { Gives, Having, LineEvent, MailboxAsk, SortingLineGiven, StepNamed } from '../../shared/rule.ts';
 import { STEPS, givenByRule } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
 import { session } from '../session.ts';
@@ -43,6 +43,7 @@ export interface LineStart {
   /** Of a mailbox rule, the steps a conversation reaches, and what it asks of the mailbox. */
   reaching?: StepNamed[] | null;
   asks?: MailboxAsk[] | null;
+  having?: Having | null;
   /** None: every mailbox; not said: the first the member may choose. */
   mailbox?: number | null;
   gives: Gives;
@@ -105,8 +106,8 @@ export function lineFields(start: LineStart, mailboxes: Mailbox[]): LineFields {
   const [goes, standing] = [Select([], { 'aria-label': t('rules.given') }), standingPicker(start)];
   const when = whenPart(on, standing, () => (stepsGiven(goes, on.value, goes.value), when.shown()));
   stepsGiven(goes, on.value, start.gives.status ?? '');
-  const move = on.value === 'move' ? moveFields(start) : null;
-  const conditions = lineConditions(start, mailboxes, move ? { conditions: moveConditions(move), present: movePresent(start), emptyText: t('rules.noConditionMove') } : undefined);
+  const move = on.value === 'move' ? moveFields(start, ownAttributes()) : null;
+  const conditions = lineConditions(start, mailboxes, move ? { conditions: moveConditions(move), present: movePresent(start, move), emptyText: t('rules.noConditionMove') } : undefined);
   return { on, when: move ? moveWhen() : when.element, standing, conditions, goes, also: alsoGiven(start), move };
 }
 

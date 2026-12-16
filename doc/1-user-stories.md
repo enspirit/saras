@@ -305,7 +305,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** a member, **I want** what I do with a conversation in saras to show in the mailbox it came from, **so that** my inbox there is not a second pile to sort ([decision 0098](decisions/0098-a-mailbox-rule-is-a-line-on-a-move.md)).
 
 - The page of the rules holds two lists: the **sorting rules**, which act in saras, and the **mailbox rules**, which act in my original mailbox. Each says where it acts above its title, and has its own button; both are written in the same dialog, *When*, *Only if*, *Then*.
-- A mailbox rule answers a conversation that moves: from the steps it names to those it names, by name or by kind, any step where it names none. It may speak of who began the conversation, words of its subject, newsletters, and one mailbox, as a sorting rule does.
+- A mailbox rule answers a conversation that moves: from the steps it names to those it names, by name or by kind, any step where it names none. It may speak of who began the conversation, words of its subject, newsletters, and one mailbox, as a sorting rule does, and of the values the conversation has for our own attributes.
 - It says what becomes of the conversation's emails in the mailbox: marked read, archived, or put back in the folder watched. Every rule a move meets acts.
 - It acts once the time to undo the move has passed, whatever moved the conversation: me, a selection, a sorting rule, a reply that left. A move I take back changes nothing in the mailbox.
 - A mailbox reached by its servers names the folder it archives in, on its page; Outlook and Gmail archive their own way. A Gmail mailbox connected without the permission to change it says so on its page, with where to grant it.

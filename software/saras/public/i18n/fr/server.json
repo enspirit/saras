@@ -153,6 +153,7 @@
     "speaksOfNothing": "Dites de quoi parle une ligne : qui a écrit, des mots de l’objet, des newsletters, ou plusieurs à la fois.",
     "invalidGives": "Une ligne donne une étape du flux, mais pas celle à trier sauf une ligne sur une réponse, et des valeurs des attributs de l’organisation.",
     "invalidAsks": "Une règle de boîte demande quelque chose à la boîte : marquer comme lu, archiver ou remettre, et pas les deux derniers à la fois.",
+    "invalidHaving": "Une règle de boîte demande des valeurs d’attributs de l’organisation, une au moins pour chacun qu’elle nomme ; aucune autre règle n’en demande.",
     "invalidSteps": "Une ligne sur une réponse nomme les étapes où se trouve sa conversation, une au moins ; une ligne sur une conversation qui commence n’en nomme aucune.",
     "givesNothing": "Dites ce que donne une ligne : où vont ses conversations, ou une valeur d’un attribut.",
     "everyMailboxByAdministrators": "Seuls les administrateurs écrivent une ligne pour toutes les boîtes."

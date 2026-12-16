@@ -4,7 +4,7 @@
 import { domainOf, kindOfPattern, subjectMeets, subjectWithoutPrefixes } from '../../../../shared/rule.ts';
 import { STATUS } from '../../../../shared/attribute.ts';
 import type { Attribute } from '../../../../shared/attribute.ts';
-import type { Gives, LineEvent, MailboxAsk, PatternKind, StepNamed } from '../../../../shared/rule.ts';
+import type { Gives, Having, LineEvent, MailboxAsk, PatternKind, StepNamed } from '../../../../shared/rule.ts';
 import { STEP_KINDS, givenByRule, isStep, stepOf } from '../../../../shared/workflow.ts';
 import type { StepKey } from '../../../../shared/workflow.ts';
 import { accept, refuse } from '../../refusal.ts';
@@ -26,6 +26,7 @@ export interface Line {
   /** Of a line on a move (decision 0098): the steps it reaches, and what it asks of the mailbox. */
   reaching: StepNamed[] | null;
   asks: MailboxAsk[] | null;
+  having: Having | null;
   mailbox: number | null;
   gives: Gives;
 }
@@ -86,6 +87,7 @@ export function mayBeConditions(given: { pattern?: unknown; subject?: unknown; n
 
 /** What a line speaks of, as it is kept. */
 export type Conditions = Pick<Line, 'pattern' | 'subject' | 'newsletter'> & Answered;
+
 
 /** What a line reads of an email: who wrote it, its subject, whether it is a newsletter, and the step its thread stands in. Of a thread that starts, its first email. */
 export interface Facts {

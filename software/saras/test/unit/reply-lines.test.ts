@@ -40,7 +40,7 @@ const stands: [StepKey, string[], boolean][] = [
 ];
 for (const [status, named, expected] of stands) test(`a thread in ${status} stands in ${named.join(', ')}: ${expected}`, () => assert.equal(standsIn(named as never, status), expected));
 
-const back = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'reply', standingIn: ['none', 'ignored'], reaching: null, asks: null, mailbox: null, gives: { status: 'sort' }, ...said });
+const back = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'reply', standingIn: ['none', 'ignored'], reaching: null, asks: null, having: null, mailbox: null, gives: { status: 'sort' }, ...said });
 const held = (id: number, status: StepKey): Replied => ({ id, status, statusRule: null, values: {} });
 const reply = (thread: number, fromAddr = 'ann@client.example'): Joining => ({ thread, fromAddr, subject: 'Re: Your invoice' });
 

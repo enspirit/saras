@@ -19,6 +19,9 @@ export type LineEvent = (typeof LINE_EVENTS)[number];
 export const MAILBOX_ASKS = ['read', 'archive', 'back'] as const;
 export type MailboxAsk = (typeof MAILBOX_ASKS)[number];
 
+/** Values a thread has, as a line on a move asks them: for each attribute named, by its key, one of the values listed. */
+export type Having = Record<string, string[]>;
+
 /** Whether a line is a mailbox rule: it answers a move, and acts in the mailbox; the others are sorting rules, which act in saras. */
 export const inTheMailbox = ({ on }: { on: LineEvent }): boolean => on === 'move';
 
@@ -64,6 +67,8 @@ export interface SortingLineGiven {
   reaching?: StepNamed[];
   /** Of a line on a move, what it asks of the mailbox: one at least. */
   asks?: MailboxAsk[];
+  /** Of a line on a move, the values the thread has: by the key of an attribute of the organisation, one of these values. None: whatever it has. */
+  having?: Having;
   /** The mailbox the line holds for; every mailbox of the organisation, when none is named. */
   mailbox?: number;
   gives: Gives;
@@ -84,6 +89,8 @@ export interface SortingLine {
   reaching: StepNamed[] | null;
   /** What a line on a move asks of the mailbox; none, for a line on something else. */
   asks: MailboxAsk[] | null;
+  /** The values a line on a move asks the thread to have; none, when it asks none. */
+  having: Having | null;
   mailbox: number | null;
   gives: Gives;
   /** The name of the member who wrote it, or replaced it last; none once they are gone. */

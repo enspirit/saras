@@ -2,7 +2,7 @@
 // leaves and those it reaches, by key or by kind, and who began the thread; what such a line may say; and what a mailbox lets saras do.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { askedBy, mayAsk, mayMove } from '../../src/domain/rules/computations/mailbox-lines.ts';
+import { askedBy, mayAsk, mayHave, mayMove, onlyOfAMove } from '../../src/domain/rules/computations/mailbox-lines.ts';
 import type { Moved } from '../../src/domain/rules/computations/mailbox-lines.ts';
 import { lineSpeaking, byDomain, mayBeConditions } from '../../src/domain/rules/computations/sorting-lines.ts';
 import type { Line } from '../../src/domain/rules/computations/sorting-lines.ts';
@@ -10,12 +10,12 @@ import { archiveAway, mayChange, namesArchiveFolder } from '../../src/domain/mai
 import { authorizationUrl, changesGranted } from '../../src/tooling/mail/oauth.ts';
 import { labelsOf } from '../../src/tooling/mail/gmail/change.ts';
 
-const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'move', standingIn: null, reaching: null, asks: ['read'], mailbox: null, gives: {}, ...said });
+const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'move', standingIn: null, reaching: null, asks: ['read'], having: null, mailbox: null, gives: {}, ...said });
 const READ = line(1, { standingIn: ['source'], asks: ['read'] });
 const ARCHIVE = line(2, { standingIn: ['source', 'active'], reaching: ['done', 'sink'], asks: ['archive'] });
 const BACK = line(3, { standingIn: ['done', 'sink'], reaching: ['source', 'active'], asks: ['back'] });
 const ALL = [READ, ARCHIVE, BACK];
-const moved = (from: string, to: string, said: Partial<Moved> = {}): Moved => ({ from, to, fromAddr: 'ann@client.example', subject: 'A quote', newsletter: false, ...said });
+const moved = (from: string, to: string, said: Partial<Moved> = {}): Moved => ({ from, to, fromAddr: 'ann@client.example', subject: 'A quote', newsletter: false, values: {}, ...said });
 
 const moves: [string, Line[], Moved, string[]][] = [
   ['leaving to sort for our camp, it is marked read', ALL, moved('sort', 'todo'), ['read']],
@@ -28,6 +28,8 @@ const moves: [string, Line[], Moved, string[]][] = [
   ['a line names a step by its key', [line(4, { reaching: ['none'], asks: ['archive'] })], moved('todo', 'ignored'), []],
   ['a line of a sender asks nothing of another', [line(4, { pattern: '@shop.example' })], moved('sort', 'todo'), []],
   ['a line of newsletters asks of a newsletter', [line(4, { newsletter: true, asks: ['archive'] })], moved('sort', 'ignored', { newsletter: true }), ['archive']],
+  ['a line that asks a value asks of a thread that has it', [line(4, { having: { 12: ['1', '2'] } })], moved('sort', 'todo', { values: { 12: '2' } }), ['read']],
+  ['a line that asks a value asks nothing of a thread that has another, or none', [line(4, { having: { 12: ['1'] } }), line(5, { having: { 13: ['1'] } })], moved('sort', 'todo', { values: { 12: '2' } }), []],
   ['a line of another mailbox asks nothing', [line(4, { mailbox: 9 })], moved('sort', 'todo'), []],
   ['two lines that ask to archive and to put back: archived', [line(4, { asks: ['back'] }), line(5, { asks: ['archive'] })], moved('sort', 'todo'), ['archive']],
   ['a step saras does not know, nothing', ALL, moved('sort', 'spam'), []],
@@ -44,6 +46,16 @@ test('a line on a move names the steps it leaves and reaches, or none of either,
   assert.deepEqual(mayMove({ standingIn: ['sort', 'sort'], reaching: ['sink', 'done'], asks: ['archive'] }), { ok: true, value: { on: 'move', standingIn: ['sort'], reaching: ['done', 'sink'], asks: ['archive'] } });
   assert.deepEqual([mayMove({ standingIn: ['spam'], asks: ['read'] }).ok, mayMove({ reaching: 'none', asks: ['read'] }).ok, mayMove({ reaching: ['none'] }).ok], [false, false, false]);
   assert.equal(mayBeConditions({ on: 'move', asks: ['read'] }).ok, true);
+});
+
+const PRIORITY = { key: '12', name: 'Priority', kind: 'choice' as const, system: false, values: [{ key: '1', label: 'High', color: 'red' as const }, { key: '2', label: 'Low', color: 'grey' as const }] };
+const STEP = { ...PRIORITY, key: 'status', system: true };
+
+test('a line on a move asks values of the organisation\'s attributes, one at least for each, kept in order; never the step, nor a value there is not', () => {
+  assert.deepEqual(mayHave({ 12: ['2', '1'] }, [PRIORITY]), { ok: true, value: { 12: ['1', '2'] } });
+  assert.deepEqual([mayHave(undefined, [PRIORITY]), mayHave({}, [PRIORITY])].map((v) => v.ok && v.value), [null, null]);
+  assert.deepEqual([mayHave({ 12: [] }, [PRIORITY]).ok, mayHave({ 12: ['9'] }, [PRIORITY]).ok, mayHave({ 13: ['1'] }, [PRIORITY]).ok, mayHave({ status: ['1'] }, [STEP]).ok, mayHave('high', [PRIORITY]).ok], [false, false, false, false, false]);
+  assert.deepEqual([onlyOfAMove(undefined).ok, onlyOfAMove({ 12: ['1'] }).ok], [true, false]);
 });
 
 test('only a line on a move asks the mailbox, and it sorts no thread that starts', () => {

@@ -78,11 +78,14 @@ const stepChip = (named: StepNamed): Child => ValueChip(nameOf(named), isStep(na
 const stepsOf = (named: StepNamed[] | null): Child => (named ? inOrder(named).map(stepChip) : Muted(t('rules.anyStep')));
 const moves = ({ standingIn, reaching }: SortingLine): Child => ValuePassage(stepsOf(standingIn), stepsOf(reaching));
 
+/** The values a mailbox rule asks its conversation to have, each as its chip; nothing, where it asks none. */
+const having = (line: SortingLine): Child => ValueChips(session.attributes.flatMap((attribute) => (line.having?.[attribute.key] ?? []).map((value) => chipFor(attribute, value))));
+
 /** What a mailbox rule asks of the mailbox, each as its chip. */
 const asked = ({ asks }: SortingLine): Child => ValueChips((asks ?? []).map((ask) => ValueChip(t('rules.ask', { ask }), { plain: true })));
 
 const lineRow = (mailboxes: Mailbox[]) => (line: SortingLine): Child[] => [
-  inTheMailbox(line) ? moves(line) : answers(line), who(line), words(line), heldFor(line, mailboxes), inTheMailbox(line) ? asked(line) : given(line), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)],
+  inTheMailbox(line) ? [moves(line), ' ', having(line)] : answers(line), who(line), words(line), heldFor(line, mailboxes), inTheMailbox(line) ? asked(line) : given(line), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)],
 ];
 
 /** One list of rules: its table, or a line that says it holds none yet. What its lines do is named by its last column but one. */
