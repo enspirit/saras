@@ -3,7 +3,7 @@
 # address, and nothing of a mail, is told.
 
 # The headline figures. "New" is made within thirty days; "active" is an organisation in which
-# someone chose to act within thirty days, and a member one who chose it within seven. A figure
+# a member was seen within thirty days, and a member one seen within seven. A figure
 # counts what the database holds at the moment it is read.
 Kpis = {
   organizations: Int,
@@ -17,14 +17,14 @@ Kpis = {
 }
 
 # An organisation, as an operator is told it: its number and name, when it was made, when someone
-# last chose to act in it (nothing when nobody did), how it writes, whether it has a key of its own,
+# a member was last seen there (nothing when none was), how it writes, whether it has a key of its own,
 # how many members and administrators it has, how many mailboxes it shares and how many are personal,
 # and how many replies sent it has.
 OrganizationFigures = {
   id: Int,
   name: String,
   createdAt: String,
-  lastActedAt :? String,
+  lastSeenAt :? String,
   writing: Writing,
   hasKey: Bool,
   members: Int,
@@ -35,7 +35,7 @@ OrganizationFigures = {
 }
 
 # An administrator of an organisation: the organisation, the person's number and name, the address
-# they sign in with, when they joined, and when they last chose to act there (nothing when they did not).
+# they sign in with, when they joined, and when they were last seen there (nothing when they were not).
 AdministratorFigures = {
   organizationId: Int,
   organization: String,
@@ -43,7 +43,7 @@ AdministratorFigures = {
   name: String,
   email: String,
   joinedAt: String,
-  lastActedAt :? String
+  lastSeenAt :? String
 }
 
 # The figures of the installation, as read at one moment.

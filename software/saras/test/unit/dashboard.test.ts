@@ -9,7 +9,7 @@ const NOW = new Date('2026-12-07T12:00:00Z');
 const ago = (days: number): Date => new Date(NOW.getTime() - days * DAY);
 
 const org = (over: Partial<OrganizationRead> = {}): OrganizationRead => ({ id: 1, name: 'Acme', createdAt: ago(100), writing: 'none', hasKey: false, sharedMailboxes: 0, personalMailboxes: 0, repliesSent: 0, ...over });
-const member = (over: Partial<MembershipRead> = {}): MembershipRead => ({ organizationId: 1, organization: 'Acme', userId: 1, name: '', email: 'someone@acme.example', role: 'user', joinedAt: ago(100), actedAt: null, ...over });
+const member = (over: Partial<MembershipRead> = {}): MembershipRead => ({ organizationId: 1, organization: 'Acme', userId: 1, name: '', email: 'someone@acme.example', role: 'user', joinedAt: ago(100), seenAt: null, ...over });
 
 test('a moment is within the days before now when it is no older than them, and one that never came is not', () => {
   const cases: [Date | null, number, boolean][] = [
@@ -29,16 +29,16 @@ test('countWithin counts the moments within the days, and skips those that never
   assert.equal(countWithin([], 30, NOW), 0);
 });
 
-test('an organisation counts its members and administrators, and when someone last chose to act in it', () => {
+test('an organisation counts its members and administrators, and when one of them was last seen there', () => {
   const memberships = [
-    member({ userId: 1, role: 'admin', actedAt: ago(3) }),
-    member({ userId: 2, actedAt: ago(1) }),
-    member({ userId: 3, organizationId: 2, organization: 'Other', role: 'admin', actedAt: ago(50) }),
+    member({ userId: 1, role: 'admin', seenAt: ago(3) }),
+    member({ userId: 2, seenAt: ago(1) }),
+    member({ userId: 3, organizationId: 2, organization: 'Other', role: 'admin', seenAt: ago(50) }),
   ];
   const [acme, other, empty] = organizationFigures([org(), org({ id: 2, name: 'Other' }), org({ id: 3, name: 'Empty' })], memberships);
-  assert.deepEqual([acme?.members, acme?.administrators, acme?.lastActedAt], [2, 1, ago(1).toISOString()]);
-  assert.deepEqual([other?.members, other?.administrators, other?.lastActedAt], [1, 1, ago(50).toISOString()]);
-  assert.deepEqual([empty?.members, empty?.lastActedAt], [0, null], 'nobody has chosen an empty organisation');
+  assert.deepEqual([acme?.members, acme?.administrators, acme?.lastSeenAt], [2, 1, ago(1).toISOString()]);
+  assert.deepEqual([other?.members, other?.administrators, other?.lastSeenAt], [1, 1, ago(50).toISOString()]);
+  assert.deepEqual([empty?.members, empty?.lastSeenAt], [0, null], 'nobody is seen in an empty organisation');
 });
 
 test('an organisation tells its shared mailboxes and its personal ones apart', () => {
@@ -47,9 +47,9 @@ test('an organisation tells its shared mailboxes and its personal ones apart', (
   assert.equal(figures && 'mailboxes' in figures, false, 'no single count hides the split');
 });
 
-test('an organisation nobody chose to act in has no last choice, however many members it has', () => {
+test('an organisation in which nobody was seen has no last sight, however many members it has', () => {
   const [figures] = organizationFigures([org()], [member({ userId: 1 }), member({ userId: 2 })]);
-  assert.equal(figures?.lastActedAt, null);
+  assert.equal(figures?.lastSeenAt, null);
   assert.equal(figures?.members, 2);
 });
 
@@ -57,11 +57,11 @@ test('only the administrators are told, each with the address they sign in with,
   const told = administratorFigures([
     member({ userId: 1, name: 'Léa', email: 'lea@acme.example', role: 'admin', joinedAt: ago(2) }),
     member({ userId: 2, name: 'Milo', email: 'milo@acme.example', role: 'user' }),
-    member({ userId: 3, organizationId: 2, organization: 'Other', email: 'otto@other.example', role: 'admin', actedAt: ago(1) }),
+    member({ userId: 3, organizationId: 2, organization: 'Other', email: 'otto@other.example', role: 'admin', seenAt: ago(1) }),
   ]);
   assert.deepEqual(told, [
-    { organizationId: 1, organization: 'Acme', id: 1, name: 'Léa', email: 'lea@acme.example', joinedAt: ago(2).toISOString(), lastActedAt: null },
-    { organizationId: 2, organization: 'Other', id: 3, name: '', email: 'otto@other.example', joinedAt: ago(100).toISOString(), lastActedAt: ago(1).toISOString() },
+    { organizationId: 1, organization: 'Acme', id: 1, name: 'Léa', email: 'lea@acme.example', joinedAt: ago(2).toISOString(), lastSeenAt: null },
+    { organizationId: 2, organization: 'Other', id: 3, name: '', email: 'otto@other.example', joinedAt: ago(100).toISOString(), lastSeenAt: ago(1).toISOString() },
   ]);
   assert.equal(told.some((a) => a.email === 'milo@acme.example'), false);
 });
@@ -69,9 +69,9 @@ test('only the administrators are told, each with the address they sign in with,
 test('the headline figures count organisations, accounts and members made or active within their windows', () => {
   const organizations = [org({ createdAt: ago(5), sharedMailboxes: 1, personalMailboxes: 1, repliesSent: 4 }), org({ id: 2, createdAt: ago(60), sharedMailboxes: 1, repliesSent: 1 })];
   const memberships = [
-    member({ userId: 1, actedAt: ago(2) }),
-    member({ userId: 2, organizationId: 2, actedAt: ago(20) }),
-    member({ userId: 3, organizationId: 2, actedAt: ago(90) }),
+    member({ userId: 1, seenAt: ago(2) }),
+    member({ userId: 2, organizationId: 2, seenAt: ago(20) }),
+    member({ userId: 3, organizationId: 2, seenAt: ago(90) }),
   ];
   const accounts = [ago(3), ago(10), ago(200)];
   assert.deepEqual(kpisOf(NOW, organizations, memberships, accounts), {

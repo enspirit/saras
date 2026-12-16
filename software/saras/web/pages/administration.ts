@@ -17,7 +17,7 @@ import { Page } from '../ui/organisms/page.ts';
 
 const yesOrNo = (on: boolean): Child => Badge(on ? t('administration.yes') : t('administration.no'), on ? 'ok' : 'neutral');
 
-/** When anyone last chose to act: a date, or that nobody has yet. */
+/** When someone was last seen: a date, or that nobody was yet. */
 const lastActivity = (iso: string | null): Child => (iso ? fmtWhen(iso) : Muted(t('administration.never')));
 
 const writingLabel = (writing: OrganizationFigures['writing']): string => ({ never: t('administration.writings.never'), none: t('administration.writings.none'), fetch: t('administration.writings.fetch') })[writing];
@@ -25,7 +25,7 @@ const writingLabel = (writing: OrganizationFigures['writing']): string => ({ nev
 const organizationRow = (o: OrganizationFigures): Child[] => [
   o.name,
   fmtDay(o.createdAt),
-  lastActivity(o.lastActedAt),
+  lastActivity(o.lastSeenAt),
   writingLabel(o.writing),
   yesOrNo(o.hasKey),
   o.members,
@@ -35,7 +35,7 @@ const organizationRow = (o: OrganizationFigures): Child[] => [
   o.repliesSent,
 ];
 
-const administratorRow = (a: AdministratorFigures): Child[] => [a.organization, a.name || Muted(t('administration.noName')), a.email, fmtDay(a.joinedAt), lastActivity(a.lastActedAt)];
+const administratorRow = (a: AdministratorFigures): Child[] => [a.organization, a.name || Muted(t('administration.noName')), a.email, fmtDay(a.joinedAt), lastActivity(a.lastSeenAt)];
 
 const tiles = (kpis: Kpis) => [
   { label: t('administration.kpis.organizations'), value: kpis.organizations, detail: t('administration.kpis.organizationsNew', { count: kpis.organizationsNew }) },
@@ -48,12 +48,12 @@ const tiles = (kpis: Kpis) => [
 
 const organizationsCard = (organizations: OrganizationFigures[]): Child =>
   Card({ title: t('administration.organizations') },
-    Table({ columns: [t('administration.organization'), t('administration.created'), t('administration.lastActed'), t('administration.writing'), t('administration.hasKey'), t('administration.memberCount'), t('administration.administratorCount'), t('administration.sharedMailboxCount'), t('administration.personalMailboxCount'), t('administration.replies')] },
+    Table({ columns: [t('administration.organization'), t('administration.created'), t('administration.lastSeen'), t('administration.writing'), t('administration.hasKey'), t('administration.memberCount'), t('administration.administratorCount'), t('administration.sharedMailboxCount'), t('administration.personalMailboxCount'), t('administration.replies')] },
       organizations.map(organizationRow)));
 
 const administratorsCard = (administrators: AdministratorFigures[]): Child =>
   Card({ title: t('administration.administrators') },
-    Table({ columns: [t('administration.organization'), t('administration.name'), t('administration.email'), t('administration.joined'), t('administration.lastActed')] },
+    Table({ columns: [t('administration.organization'), t('administration.name'), t('administration.email'), t('administration.joined'), t('administration.lastSeen')] },
       administrators.map(administratorRow)));
 
 const header = (figures: Administration): Child =>

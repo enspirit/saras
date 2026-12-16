@@ -3,16 +3,16 @@
 // them; no other member's address is told, nor anything of a mail.
 import type { Writing } from './organization.ts';
 
-/** The headline figures. "New" is within the last thirty days; "active" is an organisation in which someone chose to act within thirty days, and a member one who chose it within seven. */
+/** The headline figures. "New" is within the last thirty days; "active" is an organisation in which a member was seen within thirty days, and a member one seen within seven. */
 export interface Kpis {
   organizations: number;
   organizationsNew: number;
-  /** Organisations in which someone chose to act within the last thirty days. */
+  /** Organisations in which a member was seen within the last thirty days. */
   organizationsActive: number;
   /** Accounts: one per address that signs in. */
   accounts: number;
   accountsNew: number;
-  /** Members (of an organisation, a person may be one of several) who chose to act within the last seven days. */
+  /** Members (of an organisation, a person may be one of several) seen in it within the last seven days. */
   membersActive: number;
   mailboxes: number;
   repliesSent: number;
@@ -23,8 +23,8 @@ export interface OrganizationFigures {
   id: number;
   name: string;
   createdAt: string;
-  /** When someone last chose to act in it; null when nobody did. */
-  lastActedAt: string | null;
+  /** When one of its members was last seen in it; null when none was. */
+  lastSeenAt: string | null;
   writing: Writing;
   hasKey: boolean;
   members: number;
@@ -45,8 +45,8 @@ export interface AdministratorFigures {
   name: string;
   email: string;
   joinedAt: string;
-  /** When they last chose to act in the organisation; null when they did not. */
-  lastActedAt: string | null;
+  /** When they were last seen in the organisation; null when they were not. */
+  lastSeenAt: string | null;
 }
 
 export interface Administration {

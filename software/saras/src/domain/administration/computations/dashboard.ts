@@ -7,7 +7,7 @@ import type { Writing } from '../../../../shared/organization.ts';
 
 /** "New": made within this many days. */
 export const NEW_DAYS = 30;
-/** "Active" as a member: chose to act within this many days. */
+/** "Active" as a member: seen within this many days. */
 export const ACTIVE_DAYS = 7;
 
 const DAY_MS = 86_400_000;
@@ -24,7 +24,7 @@ export interface OrganizationRead {
   repliesSent: number;
 }
 
-/** A membership as read: the person, their address and their role in the organisation, and when they chose to act in it. */
+/** A membership as read: the person, their address and their role in the organisation, and when they were last seen there. */
 export interface MembershipRead {
   organizationId: number;
   organization: string;
@@ -33,7 +33,7 @@ export interface MembershipRead {
   email: string;
   role: Role;
   joinedAt: Date;
-  actedAt: Date | null;
+  seenAt: Date | null;
 }
 
 /** Whether a moment is within the last `days` days before `now`; a moment that never came is not. */
@@ -47,7 +47,7 @@ const latest = (moments: (Date | null)[]): Date | null => moments.reduce<Date | 
 
 const iso = (moment: Date | null): string | null => moment?.toISOString() ?? null;
 
-/** Each organisation, with how many members and administrators it has, and when someone last chose to act in it. */
+/** Each organisation, with how many members and administrators it has, and when one of them was last seen there. */
 export function organizationFigures(organizations: OrganizationRead[], memberships: MembershipRead[]): OrganizationFigures[] {
   return organizations.map((organization) => {
     const members = memberships.filter((m) => m.organizationId === organization.id);
@@ -55,7 +55,7 @@ export function organizationFigures(organizations: OrganizationRead[], membershi
       id: organization.id,
       name: organization.name,
       createdAt: organization.createdAt.toISOString(),
-      lastActedAt: iso(latest(members.map((m) => m.actedAt))),
+      lastSeenAt: iso(latest(members.map((m) => m.seenAt))),
       writing: organization.writing,
       hasKey: organization.hasKey,
       members: members.length,
@@ -78,7 +78,7 @@ export const administratorFigures = (memberships: MembershipRead[]): Administrat
       name: m.name,
       email: m.email,
       joinedAt: m.joinedAt.toISOString(),
-      lastActedAt: iso(m.actedAt),
+      lastSeenAt: iso(m.seenAt),
     }));
 
 /** The headline figures, from the same rows: `accounts` is the moment each account was made. */
@@ -86,10 +86,10 @@ export function kpisOf(now: Date, organizations: OrganizationRead[], memberships
   return {
     organizations: organizations.length,
     organizationsNew: countWithin(organizations.map((o) => o.createdAt), NEW_DAYS, now),
-    organizationsActive: countWithin(organizations.map((o) => latest(memberships.filter((m) => m.organizationId === o.id).map((m) => m.actedAt))), NEW_DAYS, now),
+    organizationsActive: countWithin(organizations.map((o) => latest(memberships.filter((m) => m.organizationId === o.id).map((m) => m.seenAt))), NEW_DAYS, now),
     accounts: accounts.length,
     accountsNew: countWithin(accounts, NEW_DAYS, now),
-    membersActive: countWithin(memberships.map((m) => m.actedAt), ACTIVE_DAYS, now),
+    membersActive: countWithin(memberships.map((m) => m.seenAt), ACTIVE_DAYS, now),
     mailboxes: organizations.reduce((sum, o) => sum + o.sharedMailboxes + o.personalMailboxes, 0),
     repliesSent: organizations.reduce((sum, o) => sum + o.repliesSent, 0),
   };

@@ -1,5 +1,7 @@
 # 0036 — An operator of the installation sees its figures, and the administrators' addresses
 
+> **Superseded in part by [0095](0095-a-member-is-seen-by-any-request.md)**: the page says when an administrator was last *seen*, by any request, not when they last chose to act.
+
 ## Context
 
 The installation accepts sign-ups by itself where the operator allows it, and the team that runs it has to follow how it is used: how many organisations exist, whether they are active, how many accounts and mailboxes there are, and who administers each organisation, so that they can be reached. Until now nobody saw across organisations: an administrator sees their own organisation, and [nothing of an organisation is reachable from another](../../software/saras/README.md#must-not) (`test/integration/separate-organisations.test.ts`).

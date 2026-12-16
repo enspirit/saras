@@ -6,11 +6,11 @@
     "organizations": "Organisations",
     "organizationsNew": "{count} new in the last 30 days",
     "organizationsActive": "Active organisations",
-    "organizationsActiveDetail": "someone chose to act in them in the last 30 days",
+    "organizationsActiveDetail": "a member was seen in them in the last 30 days",
     "accounts": "Accounts",
     "accountsNew": "{count} created in the last 30 days",
     "membersActive": "Active members",
-    "membersActiveDetail": "chose to act in their organisation in the last 7 days",
+    "membersActiveDetail": "seen in their organisation in the last 7 days",
     "mailboxes": "Mailboxes connected",
     "repliesSent": "Replies sent"
   },
@@ -18,7 +18,7 @@
   "administrators": "Administrators",
   "organization": "Organisation",
   "created": "Created",
-  "lastActed": "Last chosen",
+  "lastSeen": "Last seen",
   "never": "Never",
   "writing": "Writing",
   "writings": {

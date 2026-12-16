@@ -26,7 +26,9 @@ ReqPost:
   - (x) the headline figures are those of what is told: output.kpis.organizations == count(output.organizations)
   - (+) the accounts are those created, and the mailboxes those connected: output.kpis.accounts == count(db.members) && output.kpis.mailboxes == count(db.mailboxes)
   - (+) a reply kept as a draft is not one sent: output.kpis.repliesSent == count(filter(db.replies, r ~> r.mode == 'sent'))
-  - ( ) an organisation is new when made within thirty days, and active when someone chose to act in it within thirty days; a member is active when they chose it within seven
+  - ( ) an organisation is new when made within thirty days, and active when a member was seen in it within thirty days; a member is active when seen within seven
+  - (+) each administrator is told when they were last seen in their organisation, as the memberships say: >-
+      all(output.administrators, a ~> (a.lastSeenAt == null) == (find(db.memberships, m ~> m.user_id == a.id && m.org_id == a.organizationId).seen_at == null))
   - ( ) the address told of an administrator is the one they sign in with, and no member who is not an administrator is told of, neither their address nor their name
   - ( ) nothing of a mail is told, nor of what an organisation holds
 
@@ -59,6 +61,8 @@ examples:
           output.kpis.organizations == 2 && output.kpis.organizationsNew == 2
           && output.kpis.accounts == 4 && output.kpis.accountsNew == 4
           && output.kpis.mailboxes == 1 && output.kpis.repliesSent == 1
-      - nobody chose an organisation there, so none is active: >-
-          output.kpis.organizationsActive == 0 && output.kpis.membersActive == 0
-          && all(output.organizations, o ~> o.lastActedAt == null)
+      - the operator who asks is seen in Bureau Sud, and nobody else anywhere: >-
+          output.kpis.organizationsActive == 1 && output.kpis.membersActive == 1
+          && withId(output.organizations, 1002).lastSeenAt != null
+          && withId(output.organizations, 1001).lastSeenAt == null
+          && all(output.administrators, a ~> (a.lastSeenAt != null) == (a.email == 'otto@bureau.example'))
