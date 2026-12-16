@@ -17,10 +17,9 @@ export const FormSection = (title: string, ...children: Child[]): HTMLElement =>
  * control and what ends the line (the button that takes it away), so that lines under one another align whatever they hold.
  * `end` given as null keeps the place of the third column empty.
  */
-export function FormLine(label: string, control: Child, { end, hint }: { end?: Child | null; hint?: Child } = {}): HTMLDivElement {
+export function FormLine(label: string, control: Child, { end }: { end?: Child | null } = {}): HTMLDivElement {
   return h('div', { class: cx('form-line', end !== undefined && 'form-line--ended'), role: 'group', 'aria-label': label },
-    h('span', { class: 'form-line__label' }, label), h('div', { class: 'form-line__control' }, control), end,
-    hint && h('p', { class: 'form-line__hint' }, hint));
+    h('span', { class: 'form-line__label' }, label), h('div', { class: 'form-line__control' }, control), end);
 }
 
 /** Lines of a form under one another, at one distance. */

@@ -76,7 +76,7 @@ function whenPart(on: { value: LineEvent }, standing: ValuePickerHandle, changed
     label: t('rules.when'), onChoose: (value) => ((on.value = value as LineEvent), choice.press(value), changed()),
   });
   choice.press(on.value);
-  const inSteps = FormLine(t('rules.standingIn'), standing.element, { hint: t('rules.standingInHint') });
+  const inSteps = FormLine(t('rules.standingIn'), standing.element);
   const shown = (): void => void (inSteps.hidden = on.value !== 'reply');
   shown();
   return { element: FormSection(t('rules.when'), FormLines(Actions(choice.element), inSteps)), shown };

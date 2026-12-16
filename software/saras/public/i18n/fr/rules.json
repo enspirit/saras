@@ -43,7 +43,6 @@
   "onStart": "Une conversation commence",
   "onReply": "Ils répondent",
   "standingIn": "Dans",
-  "standingInHint": "Leur réponse ne déplace la conversation que depuis ces étapes. La vôtre jamais.",
   "staysWhereItIs": "Reste où elle est",
   "from": "De",
   "newsletter": "Newsletter",
