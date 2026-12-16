@@ -16,7 +16,7 @@ import { attributeName } from './attribute-names.ts';
 import { chipOf } from './attribute-values.ts';
 import { conditionsWritten, lineConditions } from './line-conditions.ts';
 import type { LineConditions } from './line-conditions.ts';
-import { moveFields, moveThen, moveWhen, moveWritten, stepChoices } from './mailbox-line-fields.ts';
+import { moveConditions, moveFields, movePresent, moveThen, moveWhen, moveWritten, stepChoices } from './mailbox-line-fields.ts';
 import type { MoveFields } from './mailbox-line-fields.ts';
 import { nameOfStep } from './marks.ts';
 import { Select } from '../ui/atoms/input.ts';
@@ -106,7 +106,8 @@ export function lineFields(start: LineStart, mailboxes: Mailbox[]): LineFields {
   const when = whenPart(on, standing, () => (stepsGiven(goes, on.value, goes.value), when.shown()));
   stepsGiven(goes, on.value, start.gives.status ?? '');
   const move = on.value === 'move' ? moveFields(start) : null;
-  return { on, when: move ? moveWhen(move) : when.element, standing, conditions: lineConditions(start, mailboxes), goes, also: alsoGiven(start), move };
+  const conditions = lineConditions(start, mailboxes, move ? { conditions: moveConditions(move), present: movePresent(start), emptyText: t('rules.noConditionMove') } : undefined);
+  return { on, when: move ? moveWhen() : when.element, standing, conditions, goes, also: alsoGiven(start), move };
 }
 
 /** The three parts, in the order they are read: when, only if, then. */
@@ -121,7 +122,7 @@ export const lineFieldsShown = (f: LineFields): Child[] => [
  * the pattern is one, whether a line on a conversation that starts speaks of something, and whether it gives something.
  */
 export function written(f: LineFields): SortingLineGiven {
-  if (f.move) return { ...conditionsWritten(f.conditions), ...moveWritten(f.move) };
+  if (f.move) return { ...conditionsWritten(f.conditions), ...moveWritten(f.move, f.conditions.list.present()) };
   const chosen = [[STATUS, f.goes.value], ...Object.entries(f.also.values())].filter(([, value]) => value !== '');
   const answers = f.on.value === 'reply' ? { on: 'reply' as const, standingIn: f.standing.values() as StepNamed[] } : {};
   return { ...conditionsWritten(f.conditions), ...answers, gives: Object.fromEntries(chosen) as Gives };

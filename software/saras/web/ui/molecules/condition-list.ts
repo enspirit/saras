@@ -11,6 +11,8 @@ export interface PickOption {
   key: string;
   label: string;
   color?: Tone;
+  /** The title it is offered under, where the values are of several sorts. */
+  group?: string;
 }
 
 export interface ValuePickerHandle {
@@ -30,9 +32,12 @@ export interface ValuePickerOptions {
   onChange?: () => void;
 }
 
-/** The values not picked yet, to pick one more from. */
-const PickMenu = (left: PickOption[], pick: (key: string) => void): HTMLDivElement =>
-  Menu(left.map((option) => MenuItem({ label: ValueChip(option.label, { color: option.color, plain: !option.color }), onPick: () => pick(option.key) })));
+/** The values not picked yet, to pick one more from, each sort under its title where they say one. */
+function PickMenu(left: PickOption[], pick: (key: string) => void): HTMLDivElement {
+  const item = (option: PickOption): HTMLElement => MenuItem({ label: ValueChip(option.label, { color: option.color, plain: !option.color }), onPick: () => pick(option.key) });
+  const groups = [...new Set(left.map((option) => option.group))];
+  return Menu(groups.map((group) => [group !== undefined && MenuGroup(group), left.filter((option) => option.group === group).map(item)]));
+}
 
 /** A few values picked among those there are: each a chip that can be taken away, and a way to add one more. */
 export function ValuePicker({ options, picked, addLabel, noneLabel = addLabel, removeLabel, onChange }: ValuePickerOptions): ValuePickerHandle {

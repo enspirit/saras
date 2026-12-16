@@ -22,10 +22,10 @@ import { lineName } from './line-fields.ts';
 import { nameOfStep, steps } from './marks.ts';
 import { shell } from './shell.ts';
 import { Button } from '../ui/atoms/button.ts';
-import { Code, Muted } from '../ui/atoms/text.ts';
+import { Code, Muted, Text } from '../ui/atoms/text.ts';
 import { ValueChip, ValueChips, ValuePassage } from '../ui/atoms/value-chip.ts';
 import type { Child } from '../ui/dom.ts';
-import { EmptyState } from '../ui/molecules/empty-state.ts';
+import { Card } from '../ui/molecules/card.ts';
 import { PageHeader, PageSection } from '../ui/molecules/page-header.ts';
 import { Table } from '../ui/molecules/table.ts';
 import { Page } from '../ui/organisms/page.ts';
@@ -85,18 +85,18 @@ const lineRow = (mailboxes: Mailbox[]) => (line: SortingLine): Child[] => [
   inTheMailbox(line) ? moves(line) : answers(line), who(line), words(line), heldFor(line, mailboxes), inTheMailbox(line) ? asked(line) : given(line), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)],
 ];
 
-/** One list of rules: its table, or that it holds none yet. What its lines do is named by its last column but one. */
-const listOf = (lines: SortingLine[], mailboxes: Mailbox[], does: string, none: string, icon: 'play' | 'mail'): Child => (lines.length
+/** One list of rules: its table, or a line that says it holds none yet. What its lines do is named by its last column but one. */
+const listOf = (lines: SortingLine[], mailboxes: Mailbox[], does: string, none: string): Child => (lines.length
   ? Table({ columns: [t('rules.when'), t('rules.from'), t('rules.subject'), t('rules.mailbox'), does, t('rules.by')], actions: t('common.actions') }, lines.map(lineRow(mailboxes)))
-  : EmptyState(none, { icon }));
+  : Card({}, Text({ muted: true }, none)));
 
 export const sortingRulesPage = guard(async () => {
   const [lines, mailboxes] = await Promise.all([readSortingLines(), readMailboxes()]);
   shell(Page(
     PageHeader({ title: t('rules.title'), intro: t('rules.intro') }),
     PageSection({ title: t('rules.sortingTitle'), where: t('rules.sortingWhere'), icon: 'kanban', intro: t('rules.sortingIntro') }, newButton(),
-      listOf(lines.filter((line) => !inTheMailbox(line)), mailboxes, t('rules.given'), t('rules.none'), 'play')),
+      listOf(lines.filter((line) => !inTheMailbox(line)), mailboxes, t('rules.given'), t('rules.none'))),
     PageSection({ title: t('rules.mailboxTitle'), where: t('rules.mailboxWhere'), icon: 'mail', intro: t('rules.mailboxIntro') }, newMailboxButton(),
-      listOf(lines.filter(inTheMailbox), mailboxes, t('rules.itsEmails'), t('rules.noneMailbox'), 'mail')),
+      listOf(lines.filter(inTheMailbox), mailboxes, t('rules.itsEmails'), t('rules.noneMailbox'))),
   ));
 });
