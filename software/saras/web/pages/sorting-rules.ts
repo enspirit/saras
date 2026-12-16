@@ -1,10 +1,11 @@
-// The sorting lines, the rule every organisation has (decisions 0071, 0088): a table, a line per conditions (who wrote, words of the subject,
-// newsletters) with what the conversations they meet are given, the mailbox the line holds for and who wrote it. A line is written from a conversation to sort (sender-of-thread.ts),
+// The sorting lines, the rule every organisation has (decisions 0071, 0088): a table, a line per conditions (what it answers, a conversation
+// that starts or a reply in the steps it names, decision 0092; who wrote, words of the subject, newsletters) with what the conversations they meet are given, the mailbox the line holds for and who wrote it. A line is written from a conversation to sort (sender-of-thread.ts),
 // from any email somebody else wrote, or here, in the same dialog (line-dialog.ts); it is changed and taken away here.
 
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { STATUS } from '../../shared/attribute.ts';
-import type { SortingLine } from '../../shared/rule.ts';
+import type { SortingLine, StepNamed } from '../../shared/rule.ts';
+import { STEPS, isStep } from '../../shared/workflow.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { forgetSortingLine, readSortingLines } from '../api/rules.ts';
 import { t } from '../i18n.ts';
@@ -26,9 +27,9 @@ import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Table } from '../ui/molecules/table.ts';
 import { Page } from '../ui/organisms/page.ts';
 
-/** What a line gives, each value as its chip: the step first, or that what it speaks of stays to sort; a value of an attribute that is gone is not shown. */
-const given = ({ gives }: SortingLine): Child => ValueChips([
-  gives.status ? ValueChip(nameOfStep(gives.status), { color: steps().find((step) => step.key === gives.status)?.color }) : Muted(t('rules.staysToSort')),
+/** What a line gives, each value as its chip: the step first, or that what it speaks of stays to sort, or where it is; a value of an attribute that is gone is not shown. */
+const given = ({ gives, on }: SortingLine): Child => ValueChips([
+  gives.status ? ValueChip(nameOfStep(gives.status), { color: steps().find((step) => step.key === gives.status)?.color }) : Muted(t(on === 'reply' ? 'rules.staysWhereItIs' : 'rules.staysToSort')),
   session.attributes.filter((attribute) => attribute.key !== STATUS && gives[attribute.key] !== undefined).map((attribute) => chipFor(attribute, gives[attribute.key])),
 ]);
 
@@ -61,14 +62,21 @@ const who = (line: SortingLine): Child => (line.pattern === null ? Muted(t('rule
 const subjectOf = (line: SortingLine): Child => (line.subject === null ? !line.newsletter && Muted(t('rules.anySubject')) : t('rules.quoted', { subject: line.subject }));
 const words = (line: SortingLine): Child => [line.newsletter && ValueChip(t('rules.newsletters'), { small: true }), subjectOf(line)];
 
-const lineRow = (mailboxes: Mailbox[]) => (line: SortingLine): Child[] => [who(line), words(line), given(line), heldFor(line, mailboxes), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)]];
+/** The steps a line names, in the order of the workflow, then the kinds. */
+const inOrder = (named: StepNamed[]): StepNamed[] => [...STEPS.map(({ key }) => key).filter((key) => named.includes(key)), ...named.filter((name) => !isStep(name))];
+
+/** What a line answers: a conversation that starts, or a reply in the steps it names, by their names, or every step of a kind. */
+const nameOf = (named: StepNamed): string => (isStep(named) ? nameOfStep(named) : t('rules.everyStepOfKind', { kind: named }));
+const answers = ({ on, standingIn }: SortingLine): Child => (on === 'start' ? Muted(t('rules.starts')) : t('rules.replyIn', { steps: inOrder(standingIn ?? []).map(nameOf).join(', ') }));
+
+const lineRow = (mailboxes: Mailbox[]) => (line: SortingLine): Child[] => [answers(line), who(line), words(line), given(line), heldFor(line, mailboxes), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)]];
 
 export const sortingRulesPage = guard(async () => {
   const [lines, mailboxes] = await Promise.all([readSortingLines(), readMailboxes()]);
   shell(Page(
     PageHeader({ title: t('rules.title'), intro: t('rules.intro') }, newButton()),
     lines.length
-      ? Table({ columns: [t('rules.sender'), t('rules.subject'), t('rules.gives'), t('rules.mailbox'), t('rules.by')], actions: t('common.actions') }, lines.map(lineRow(mailboxes)))
+      ? Table({ columns: [t('rules.when'), t('rules.sender'), t('rules.subject'), t('rules.gives'), t('rules.mailbox'), t('rules.by')], actions: t('common.actions') }, lines.map(lineRow(mailboxes)))
       : EmptyState(t('rules.none'), { icon: 'play' }),
   ));
 });

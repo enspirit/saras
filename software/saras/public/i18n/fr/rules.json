@@ -1,6 +1,6 @@
 {
   "title": "Règles de tri",
-  "intro": "Où vont les conversations, et les valeurs qu’elles reçoivent, sans vous. Une ligne parle de qui a écrit, de mots de l’objet, des newsletters, ou de plusieurs à la fois, et s’applique à ce qui reste à trier et à ce qui arrive ensuite. Ajoutez-en une ici, ou depuis un email, par le … à côté de Répondre.",
+  "intro": "Où vont les conversations, et les valeurs qu’elles reçoivent, sans vous. Une ligne parle de qui a écrit, de mots de l’objet, des newsletters, ou de plusieurs à la fois. Elle s’applique quand une conversation commence, à ce qui reste à trier et à ce qui arrive ensuite, ou quand ils répondent dans une conversation qui se trouve dans les étapes qu’elle nomme. Ajoutez-en une ici, ou depuis un email, par le … à côté de Répondre.",
   "sender": "Qui",
   "given": "Va dans",
   "mailbox": "Dans",
@@ -44,5 +44,14 @@
   "andAlso": "Et aussi",
   "newsletters": "Newsletters",
   "newslettersOnly": "Newsletters seulement",
-  "everyNewsletter": "Toutes les newsletters"
+  "everyNewsletter": "Toutes les newsletters",
+  "when": "Quand",
+  "starts": "Elle commence",
+  "replyIn": "Ils répondent, dans {steps}",
+  "everyStepOfKind": "toute étape {kind, select, source {à trier} active {en cours} done {terminée} other {mise de côté}}",
+  "onStart": "Une conversation commence",
+  "onReply": "Ils répondent dans une conversation",
+  "standingIn": "Qui se trouve dans",
+  "standingInHint": "Leur réponse ne déplace la conversation que depuis ces étapes. La vôtre jamais.",
+  "staysWhereItIs": "Reste où elle est"
 }

@@ -5,27 +5,32 @@
 # and names one domain after it is the server's to say.
 SenderPattern = String(p | 'rules.invalidPattern': !isBlank(p) && length(p) <= 200)
 
-# What a line gives the threads its sender starts, by the key of each attribute: where they
-# stand, a step of the workflow and not its source, where a thread nobody spoke of stands
-# (decision 0074); and a value of any other attribute of the organisation, by its key. The steps
-# are listed here by their key: one added to the workflow is added to this list. That it gives
-# something, and that each value is one of its attribute's, is the server's to say.
-Gives = { status :? String(s | 'rules.invalidGives': s == 'todo' || s == 'sent' || s == 'none' || s == 'ignored'), ...: String }
+# What a line gives the threads it speaks of, by the key of each attribute: where they stand, a
+# step of the workflow; and a value of any other attribute of the organisation, by its key. The
+# steps are listed here by their key: one added to the workflow is added to this list. That it
+# gives something, that a line on a thread that starts gives no step to sort, where such a thread
+# stands already (decision 0074), and that each value is one of its attribute's, is the server's to say.
+Gives = { status :? String(s | 'rules.invalidGives': s == 'sort' || s == 'todo' || s == 'sent' || s == 'none' || s == 'ignored'), ...: String }
+
+# What a line answers (decision 0092): a thread that starts, at a fetch, or an email of theirs that
+# joins a thread kept, a reply.
+LineEvent = String(o | 'rules.invalidSteps': o == 'start' || o == 'reply')
 
 # Words a line looks for in the subject of a thread: something, and not a page of it; that something
 # is left once its Re: or Fwd: is dropped is the server's to say.
 SubjectWords = String(s | 'rules.invalidSubject': !isBlank(s) && length(s) <= 200)
 
-# What a member gives to say what the threads a line speaks of are given: who began them, words of
-# their subject, newsletters (decision 0090), several of these, and one at least, which is the server's to say; with a mailbox, in that
-# one; without, in every one.
-SortingLineGiven = { pattern :? SenderPattern, subject :? SubjectWords, newsletter :? Bool, mailbox :? Id, gives: Gives, replacing :? Id }
+# What a member gives to say what the threads a line speaks of are given: who wrote, words of the
+# subject, newsletters (decision 0090), several of these; what it answers, a thread that starts when
+# none is said, and of a reply the steps its thread stands in, by key or by kind (decision 0092), which
+# is the server's to check; with a mailbox, in that one; without, in every one.
+SortingLineGiven = { pattern :? SenderPattern, subject :? SubjectWords, newsletter :? Bool, on :? LineEvent, standingIn :? [String], mailbox :? Id, gives: Gives, replacing :? Id }
 
-# A sorting line as a member sees it: who began the threads it speaks of and words of their
-# subject, none when it names them not; its mailbox, or none when it holds for every one,
+# A sorting line as a member sees it: who wrote and words of the subject, none when it names them
+# not; what it answers and, of a reply, the steps, kept in order; its mailbox, or none when it holds for every one,
 # the name of the member who wrote it or replaced it last, none once they are gone, and whether
 # they manage it.
-SortingLine = { id: Id, pattern: String|Null, subject: String|Null, newsletter: Bool, mailbox: Id|Null, gives: Gives, by: String|Null, canManage: Bool }
+SortingLine = { id: Id, pattern: String|Null, subject: String|Null, newsletter: Bool, on: String, standingIn: [String]|Null, mailbox: Id|Null, gives: Gives, by: String|Null, canManage: Bool }
 
 # The sorting lines a member sees.
 SortingLines = [SortingLine]

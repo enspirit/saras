@@ -8,7 +8,7 @@
 // for the emails it has: those kept before In-Reply-To was kept, which have no answer to read.
 import type { ThreadHeaders } from '../../model/email.ts';
 import type { ValueOfEmail } from '../../../../shared/attribute.ts';
-import type { RuleKind } from '../../../../shared/rule.ts';
+import type { ListHeaders, RuleKind } from '../../../../shared/rule.ts';
 import type { StepKey } from '../../../../shared/workflow.ts';
 
 export const threadKeyOf = (email: ThreadHeaders): string => {
@@ -49,6 +49,14 @@ export interface Starting {
   status?: StepKey;
   rule?: RuleKind;
   values?: Record<string, ValueOfEmail>;
+}
+
+/** An email of theirs that joins a thread kept before its batch: its thread, who wrote it, its subject and its headers (decision 0092). */
+export interface Joining {
+  thread: number;
+  fromAddr: string;
+  subject: string;
+  headers?: ListHeaders;
 }
 
 /**

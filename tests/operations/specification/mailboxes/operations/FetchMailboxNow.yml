@@ -15,7 +15,7 @@ description: >-
 input: MailboxNamed
 output: FetchResult
 # Emails arrive. What each mailbox, each box and each board counts of the emails changes with
-# them. No thread moves. Where the organisation writes proposals at fetch, the fetch triggers
+# them. No thread moves, but one a reply of theirs joins where a sorting line on a reply speaks of it. Where the organisation writes proposals at fetch, the fetch triggers
 # PrepareProposals, within the call: what that one changes moves too.
 
 DomPre:
@@ -32,8 +32,12 @@ ReqPost:
       all(emailsTold, e ~> old.seesEmail(e.id) || e.status == 'sort' || any(old.emailsTold, k ~> k.status == e.status)
         || contains(old.stepsGiven, e.status))
   - ( ) of the sorting lines that hold for the mailbox and that a thread meets, by who starts it, the words of its subject and whether it is a newsletter, the most precise speaks - an address before a domain, a domain before a glob, a glob before anyone, then a line with words before one without, a line of newsletters before one of any email, the line of the mailbox before the one for every mailbox (decisions 0089, 0090)
-  - (x) an email already kept is left as it is: all(old.emails, was ~> email(was.id) == was)
-  - (x) no thread moves: all(old.emails, was ~> email(was.id).status == was.status) && (output.fetched > 0 || threadBoxes == old.threadBoxes)
+  - (x) an email already kept is left as it is, but where its thread stands when a line on a reply moves it: >-
+      all(old.emails, was ~> email(was.id) == was || any(old.sortingLines | [], l ~> l.on == 'reply'))
+  - ( ) of the lines on a reply that hold for the mailbox and that an email of theirs meets, by who wrote it, the words of its subject, whether it is a newsletter and the step its thread stands in, by key or by kind, the most precise speaks, and moves the thread where it says, wherever a member had put it; a copy of what the mailbox sent is no reply of theirs, and of several replies to one thread the newest is asked (decision 0092)
+  - (x) no thread moves, but one a reply of theirs joins where a line on a reply speaks of it (decision 0092): >-
+      all(old.emails, was ~> email(was.id).status == was.status || any(old.sortingLines | [], l ~> l.on == 'reply'))
+        && (output.fetched > 0 || threadBoxes == old.threadBoxes)
   - ( ) a reply the mailbox sent is kept once, in the thread it answers, and one that answers no email kept is not kept
   - ( ) no further back than the days chosen for the mailbox, and only what is unread when the mailbox says so
   - ( ) no more at a time than the number the server is set up for - what entered the folder since its mark first, then the most recent of what is left behind

@@ -1,8 +1,18 @@
 // The rules of an organisation: what gives a thread its values when something happens to it, without a member (decision 0071).
 // The first, and the only one yet, is the sorting lines: a table of lines, each its conditions, who began a thread (a pattern of an
 // address), words of its subject, whether it is a newsletter, and what a thread it speaks of is given (decisions 0088 to 0090).
-import type { StepKey } from './workflow.ts';
+import type { StepKey, StepKind } from './workflow.ts';
 import { STATUS } from './attribute.ts';
+
+/**
+ * What a line answers (decision 0092): a thread that starts, at a fetch; or an email of theirs that joins a thread saras keeps, a
+ * reply, which a line answers only where the thread stands in a step it names.
+ */
+export const LINE_EVENTS = ['start', 'reply'] as const;
+export type LineEvent = (typeof LINE_EVENTS)[number];
+
+/** A step a line names, by its key, or every step of a kind: `none` is Solved, `done` every step of that kind. */
+export type StepNamed = StepKey | StepKind;
 
 /** The rules there are, by their kind. A thread says which one put it where it stands. */
 export const RULE_KINDS = ['sorting'] as const;
@@ -35,6 +45,10 @@ export interface SortingLineGiven {
   subject?: string;
   /** Whether it speaks of newsletters only (decision 0090). None, or false: of any email. */
   newsletter?: boolean;
+  /** What it answers: a thread that starts, when none is said; or a reply of theirs (decision 0092). */
+  on?: LineEvent;
+  /** Of a line on a reply, the steps the thread stands in, by key or by kind: one at least. None for a line on a thread that starts. */
+  standingIn?: StepNamed[];
   /** The mailbox the line holds for; every mailbox of the organisation, when none is named. */
   mailbox?: number;
   gives: Gives;
@@ -48,6 +62,9 @@ export interface SortingLine {
   pattern: string | null;
   subject: string | null;
   newsletter: boolean;
+  on: LineEvent;
+  /** The steps a reply must arrive in; none, for a line on a thread that starts. */
+  standingIn: StepNamed[] | null;
   mailbox: number | null;
   gives: Gives;
   /** The name of the member who wrote it, or replaced it last; none once they are gone. */
