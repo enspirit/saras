@@ -1,12 +1,14 @@
 // ChooseArchiveFolder — the one who manages a mailbox reached by its servers names the folder it archives in, one of its own, which
-// the mailbox is asked for, and not the one watched; or none any more. A mailbox rule that archives, or puts back what was archived,
-// moves its emails to and from that folder (decision 0098); until one is named, it archives nothing there.
+// the mailbox is asked for, and not the one watched; or none any more. What saras archives there, or puts back, moves to and from
+// that folder (decisions 0098, 0100); until one is named, it archives nothing there. Named, the threads of the mailbox are to tell it
+// what the cases want.
 import { clipped } from '../given.ts';
 import { folderAmong, mayManage } from './computations/mailboxes.ts';
 import { archiveAway, namesArchiveFolder } from './computations/changing.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { keepArchiveFolder, mailboxFor } from './state/mailboxes.ts';
+import { tellMailbox } from '../emails/state/told.ts';
 import type { AccountRow } from '../model/mailbox.ts';
 import type { Actor, Untransacted } from '../world.ts';
 import { foldersOf } from './list-mail-folders.ts';
@@ -26,7 +28,7 @@ export const chooseArchiveFolder = operation({
     accepted(mayManage(actor, mailbox));
     accepted(namesArchiveFolder(mailbox.kind));
     const archiveFolder = await folderNamed(world, mailbox, given?.folder);
-    await world.db.transaction((tx) => keepArchiveFolder(tx, mailbox.id, archiveFolder));
+    await world.db.transaction(async (tx) => (await keepArchiveFolder(tx, mailbox.id, archiveFolder), tellMailbox(tx, mailbox.id)));
     return { archiveFolder };
   },
 });

@@ -27,7 +27,7 @@ export function jobsOf(world: World): Job[] {
     { name: 'deliver-replies', everySeconds: 15, run: () => run(world, deliverDueReplies) },
     // The same of the new emails that are leaving (decision 0072).
     { name: 'deliver-new-emails', everySeconds: 15, run: () => run(world, deliverDueNewEmails) },
-    // What the moves of threads ask of their mailboxes, once the time to take a move back has passed (decision 0098).
+    // What becomes of the emails of the threads that have something to tell their mailbox, once the time to take a move back has passed (decision 0100).
     { name: 'apply-mailbox-rules', everySeconds: 15, run: () => run(world, applyMailboxRules) },
     // What the lines on a stay say of the threads that have stood where they do for the days they name (decision 0099): days are not counted to the second.
     { name: 'apply-stay-rules', everySeconds: 60, run: () => run(world, applyStayRules) },

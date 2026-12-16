@@ -30,14 +30,13 @@ const LINES_DUE = `SELECT array_agg(l.id ORDER BY l.id) AS due FROM sorting_line
 
 type Row = Omit<Stayed, 'values' | 'newsletter'> & { values: string; headers: string };
 
-/** The threads lines on a stay are due for, those that stand the longest first: `limit` at most. Not what waits after its mailbox failed. */
+/** The threads lines on a stay are due for, those that stand the longest first: `limit` at most. */
 export const staying = async (db: Sql, limit: number): Promise<Stayed[]> =>
   (await db.query<Row>(
     `SELECT t.id AS thread, t.account_id AS mailbox, t.status, t.status_rule AS "statusRule", t.attributes_json AS values, now()::text AS seen, d.due,
             f.from_addr AS "fromAddr", f.subject, f.headers_json AS headers
      FROM threads t JOIN accounts a ON a.id = t.account_id AND a.org_id IN (SELECT s.org_id FROM sorting_lines s WHERE s.on_event = 'stay')
      JOIN LATERAL (${LINES_DUE}) d ON d.due IS NOT NULL ${FIRST}
-     WHERE t.owed_after IS NULL OR t.owed_after <= now()
      ORDER BY t.stood_since, t.id LIMIT $1`,
     [limit, KINDS],
   )).map(({ headers, ...row }) => ({ ...row, due: row.due.map(Number), newsletter: isNewsletter(JSON.parse(headers || '{}')), values: JSON.parse(row.values || '{}') }));

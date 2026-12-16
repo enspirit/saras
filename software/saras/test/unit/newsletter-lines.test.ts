@@ -17,12 +17,12 @@ for (const [what, said, expected] of headers) test(`an email is a newsletter whe
 
 test('a line may speak of newsletters alone, and newsletters is no condition when it is not true', () => {
   const verdict = mayBeConditions({ newsletter: true });
-  assert.deepEqual(verdict.ok && verdict.value, { pattern: null, subject: null, newsletter: true, on: 'start', standingIn: null, reaching: null, asks: null, afterDays: null });
+  assert.deepEqual(verdict.ok && verdict.value, { pattern: null, subject: null, newsletter: true, on: 'start', standingIn: null, afterDays: null, effect: null });
   const none = mayBeConditions({ newsletter: false });
   assert.equal(none.ok ? 'kept' : none.refusal.problem.code, 'rules.speaksOfNothing');
 });
 
-const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'start', standingIn: null, reaching: null, asks: null, afterDays: null, having: null, mailbox: null, gives: { status: 'ignored' }, ...said });
+const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, effect: null, having: null, mailbox: null, gives: { status: 'ignored' }, ...said });
 const news = { fromAddr: 'weekly@news.example', subject: 'Ten things to read', newsletter: true, status: 'sort' as const };
 
 const speaking: [string, Line[], typeof news, number | undefined][] = [

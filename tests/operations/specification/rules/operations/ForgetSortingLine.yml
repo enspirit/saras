@@ -4,7 +4,9 @@ entry: DELETE /api/sorting-lines/:id
 description: >-
   Who manages a sorting line takes it away: what this sender writes
   starts threads to sort again, from the next fetch. What the line gave stays
-  given: no thread moves.
+  given: no thread moves. A case of what becomes of the emails in their mailbox
+  (decision 0100) is taken away as any line: every mailbox is then told what
+  the cases left want (ApplyMailboxRules).
 input: SortingLineNamed
 output: Done
 

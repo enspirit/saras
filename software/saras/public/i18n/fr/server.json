@@ -133,6 +133,7 @@
     "nameMismatch": "Ce n’est pas le nom de l’organisation.",
     "notFound": "Organisation introuvable.",
     "invalidWriting": "Façon de préparer les réponses inconnue.",
+    "invalidPuttingBack": "Remettre dans la boîte de réception se choisit ou non.",
     "invalidWorkflow": "Workflow inconnu."
   },
   "assist": {
@@ -152,10 +153,10 @@
     "invalidSubject": "Des mots d’un objet sont quelque chose, de 200 caractères au plus, outre Re: ou Fwd:.",
     "speaksOfNothing": "Dites de quoi parle une ligne : qui a écrit, des mots de l’objet, des newsletters, ou plusieurs à la fois.",
     "invalidGives": "Une ligne donne une étape du flux, mais pas celle à trier sauf une ligne sur une réponse, et des valeurs des attributs de l’organisation.",
-    "invalidAsks": "Une règle de boîte demande quelque chose à la boîte : marquer comme lu, archiver, remettre ou supprimer, et un seul des trois derniers.",
-    "invalidDays": "Une règle sur une conversation qui reste dans une étape dit pendant combien de jours : un nombre entier, de 1 à 365 ; aucune autre règle n’en dit.",
-    "invalidHaving": "Une règle sur un déplacement ou sur une attente demande des valeurs d’attributs de l’organisation, une au moins pour chacun qu’elle nomme ; aucune autre règle n’en demande.",
-    "invalidSteps": "Une règle sur une réponse, ou sur une conversation qui reste dans une étape, nomme les étapes où se trouve sa conversation, une au moins ; une règle sur une conversation qui commence n’en nomme aucune.",
+    "invalidEffect": "Un cas dit ce que deviennent les e-mails dans leur boîte : marqués comme lus, archivés ou supprimés ; aucune autre règle ne le dit.",
+    "invalidDays": "Une règle sur une conversation qui reste dans une étape dit pendant combien de jours, et un cas peut le dire : un nombre entier, de 1 à 365 ; aucune autre règle n’en dit.",
+    "invalidHaving": "Un cas, ou une règle sur une conversation qui reste dans une étape, demande des valeurs d’attributs de l’organisation, une au moins pour chacun qu’il nomme ; aucune autre règle n’en demande.",
+    "invalidSteps": "Une règle sur une réponse ou sur une conversation qui reste dans une étape, et un cas, nomment les étapes où se trouve leur conversation, une au moins ; une règle sur une conversation qui commence n’en nomme aucune.",
     "givesNothing": "Dites ce que donne une ligne : où vont ses conversations, ou une valeur d’un attribut.",
     "everyMailboxByAdministrators": "Seuls les administrateurs écrivent une ligne pour toutes les boîtes."
   },

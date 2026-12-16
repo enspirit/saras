@@ -1,50 +1,33 @@
-// Pure: the mailbox rules (decision 0098), the lines that answer a move: from the steps a line names to those it names, any where it
-// names none, of the threads it speaks of, by their first email, as a sorting line does. Such a line gives the thread nothing: it
-// asks its mailbox, to mark its emails read, archive them, put them back, or delete them. Every line a move meets asks; none ranks
-// before another.
+// Pure: what becomes of the emails of a thread in their mailbox (decision 0100). Each effect, read, archived, deleted, is said by
+// its cases, the lines `in`: a case holds while the thread stands in the steps it names, for the days it says if it says some, of
+// the threads it speaks of by their first email, as a sorting line does, and that have the values it asks. An effect is wanted when
+// one of its cases holds: cases do not rank, they are joined by or. Deleted wins over archived. What is asked of the mailbox is the
+// difference between what is wanted and what it was last told: saras says a change, and never reads the mailbox to make it so.
 import { STATUS } from '../../../../shared/attribute.ts';
 import type { Attribute } from '../../../../shared/attribute.ts';
-import { MAILBOX_ASKS } from '../../../../shared/rule.ts';
-import type { Having, MailboxAsk, StepNamed } from '../../../../shared/rule.ts';
-import { isStep } from '../../../../shared/workflow.ts';
+import { MAILBOX_EFFECTS, MOST_DAYS } from '../../../../shared/rule.ts';
+import type { Having, MailboxEffect, StepNamed } from '../../../../shared/rule.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
-import { metBy, namesSteps, standsIn } from './sorting-lines.ts';
+import { metBy, namesSteps } from './sorting-lines.ts';
 import type { Answered, Facts, Line } from './sorting-lines.ts';
 
-/** The steps a line names, each once: any, when it says none; refused when it names what is no step nor kind. */
-export const stepsNamed = (given: unknown): Verdict<StepNamed[] | null> => {
-  if (given === undefined || given === null) return accept(null);
-  const named = Array.isArray(given) ? [...new Set(given)].sort() : [null];
-  if (!named.every(namesSteps)) return refuse('invalid', 'rules.invalidSteps');
-  return accept(named.length ? named : null);
+/** The steps a line names, each once, one at least; refused when it names none, or what is no step nor kind. */
+export const stepsNamed = (given: unknown): Verdict<StepNamed[]> => {
+  const named = Array.isArray(given) ? [...new Set(given)].sort() : [];
+  return named.length && named.every(namesSteps) ? accept(named) : refuse('invalid', 'rules.invalidSteps');
 };
 
-/** Where a line asks the emails to be put, the one that is said before the others where lines ask several: they are in one place. */
-const PLACES: MailboxAsk[] = ['delete', 'archive', 'back'];
+/** The days a line says: a whole number of them, one at least. */
+export const mayBeDays = (given: unknown): Verdict<number> =>
+  typeof given === 'number' && Number.isInteger(given) && given >= 1 && given <= MOST_DAYS ? accept(given) : refuse('invalid', 'rules.invalidDays');
 
-/** What a line asks of the mailbox: one thing at least, each once, and one place at most. */
-export const mayAsk = (given: unknown): Verdict<MailboxAsk[]> => {
-  const asks = Array.isArray(given) ? MAILBOX_ASKS.filter((ask) => given.includes(ask)) : [];
-  const known = Array.isArray(given) && given.every((ask) => MAILBOX_ASKS.includes(ask));
-  if (!known || !asks.length || asks.filter((ask) => PLACES.includes(ask)).length > 1) return refuse('invalid', 'rules.invalidAsks');
-  return accept(asks);
-};
-
-/** All that lines ask, together: each thing once, and of the places they name, the first of deleted, archived, put back. */
-export function askedTogether(lines: Line[]): MailboxAsk[] {
-  const asked = new Set(lines.flatMap((line) => line.asks ?? []));
-  const place = PLACES.find((ask) => asked.has(ask));
-  return MAILBOX_ASKS.filter((ask) => asked.has(ask) && (!PLACES.includes(ask) || ask === place));
-}
-
-/** A line on a move: the steps it leaves, those it reaches, and what it asks. */
-export function mayMove(given: { standingIn?: unknown; reaching?: unknown; asks?: unknown; afterDays?: unknown }): Verdict<Answered> {
-  if (given.afterDays !== undefined) return refuse('invalid', 'rules.invalidDays');
-  const [from, to, asks] = [stepsNamed(given.standingIn), stepsNamed(given.reaching), mayAsk(given.asks)];
-  if (!from.ok) return from;
-  if (!to.ok) return to;
-  return asks.ok ? accept({ on: 'move', standingIn: from.value, reaching: to.value, asks: asks.value, afterDays: null }) : asks;
+/** A case of an effect: the steps the thread stands in, one at least; for how many days, if it says; and the effect, one of the three. */
+export function mayStand(given: { standingIn?: unknown; afterDays?: unknown; effect?: unknown }): Verdict<Answered> {
+  const [steps, days] = [stepsNamed(given.standingIn), given.afterDays === undefined || given.afterDays === null ? accept(null) : mayBeDays(given.afterDays)];
+  if (!MAILBOX_EFFECTS.includes(given.effect as MailboxEffect)) return refuse('invalid', 'rules.invalidEffect');
+  if (!steps.ok) return steps;
+  return days.ok ? accept({ on: 'in', standingIn: steps.value, afterDays: days.value, effect: given.effect as MailboxEffect }) : days;
 }
 
 /** The values one attribute is asked to have: some of its own, each once, in order; of a member, whoever is named. */
@@ -55,9 +38,9 @@ const valuesOf = (attribute: Attribute | undefined, given: unknown): string[] | 
 };
 
 /**
- * The values a line on a move asks its threads to have: of attributes of the organisation, not the step, which the move says; for
- * each, values of its own, one at least. None, when nothing is said. Kept with its attributes in order, so that two lines that ask
- * the same are one.
+ * The values a line asks its threads to have: of attributes of the organisation, not the step, which it names apart; for each,
+ * values of its own, one at least. None, when nothing is said. Kept with its attributes in order, so that two lines that ask the
+ * same are one.
  */
 export function mayHave(given: unknown, attributes: Attribute[]): Verdict<Having | null> {
   if (given === undefined || given === null) return accept(null);
@@ -67,20 +50,62 @@ export function mayHave(given: unknown, attributes: Attribute[]): Verdict<Having
   return kept.every(([, values]) => values) ? accept(Object.fromEntries(kept) as Having) : refuse('invalid', 'rules.invalidHaving');
 }
 
-/** A move of a thread, as a line reads it: who began it, its subject, whether it is a newsletter; the step its mailbox knew it in, where it stands, and its values, by attribute. */
-export type Moved = Omit<Facts, 'status'> & { from: string; to: string; values: Record<string, string> };
+/** Only a line on a thread that stands somewhere for a while, a stay or a case, asks values of it: one that starts has none yet. */
+export const noValuesAsked = (having: unknown): Verdict<null> => (having === undefined || having === null ? accept(null) : refuse('invalid', 'rules.invalidHaving'));
 
 /** Whether a thread has the values a line asks: for each attribute it names, one of those listed; a thread without a value for one has none of them. */
 export const has = (having: Having | null, values: Record<string, string>): boolean => Object.entries(having ?? {}).every(([key, asked]) => values[key] !== undefined && asked.includes(values[key]));
 
-/**
- * What the move of a thread asks of its mailbox: all that the lines it meets ask. Nothing, of a step saras does not know.
- */
-export function askedBy(lines: Line[], mailbox: number, { from, to, values, ...facts }: Moved): MailboxAsk[] {
-  if (!isStep(from) || !isStep(to)) return [];
-  const met = lines.filter(metBy(mailbox, { ...facts, status: from }, 'move')).filter((line) => (line.reaching === null || standsIn(line.reaching, to)) && has(line.having, values));
-  return askedTogether(met);
+/** A thread as a case reads it: its first email, the step it stands in, for how many whole days, and its values, by attribute. */
+export type Standing = Facts & { days: number; values: Record<string, string> };
+
+/** Where the emails of a thread are, of the places saras puts them: the folder it archives in, or the bin. None: where they arrived. */
+export type Place = 'archive' | 'bin';
+
+/** What is wanted of the emails of a thread, or what its mailbox was told: read or not, and where. */
+export interface InTheMailbox {
+  read: boolean;
+  place: Place | null;
 }
 
-/** Only a line on a move or on a stay asks values of its thread: a thread that starts has none yet. */
-export const onlyOfAMove = (having: unknown): Verdict<null> => (having === undefined || having === null ? accept(null) : refuse('invalid', 'rules.invalidHaving'));
+/** What the cases want of a thread: each effect one of whose cases holds; in the bin rather than archived, where both are. */
+export function wantedBy(lines: Line[], mailbox: number, { days, values, ...facts }: Standing): InTheMailbox {
+  const holding = lines.filter(metBy(mailbox, facts, 'in')).filter((line) => (line.afterDays ?? 0) <= days && has(line.having, values));
+  const wanted = new Set(holding.map((line) => line.effect));
+  return { read: wanted.has('read'), place: wanted.has('delete') ? 'bin' : wanted.has('archive') ? 'archive' : null };
+}
+
+/** What a mailbox is asked: to mark read, to archive, to put back in the folder watched, to put in the bin. */
+export interface Tell {
+  read: boolean;
+  archive: boolean;
+  back: boolean;
+  trash: boolean;
+}
+
+/** What tells apart two looks at a thread: whether emails joined it since it was told (`fresh`), whether the organisation has what it archived put back, and whether the mailbox has where to archive. */
+export interface Telling {
+  fresh: boolean;
+  putsBack: boolean;
+  archives: boolean;
+}
+
+/**
+ * What to ask the mailbox, for what is wanted now and what it was told: only what changed. An email that joined since is told what
+ * its thread is. Read is never unmarked, and what is in the bin is never taken out; what saras archived is put back when nothing
+ * wants it archived any more, if the organisation has it so, and nothing else is: an email its owner archived stays where it is.
+ */
+export function toTell(wanted: InTheMailbox, told: InTheMailbox, { fresh, putsBack, archives }: Telling): Tell {
+  const trash = wanted.place === 'bin' && (told.place !== 'bin' || fresh);
+  const archive = archives && wanted.place === 'archive' && (told.place === null || fresh);
+  return { read: wanted.read && (!told.read || fresh), archive, trash, back: archives && putsBack && wanted.place === null && told.place === 'archive' };
+}
+
+/** What the mailbox was told, once it did what it was asked. */
+export const toldOnce = (told: InTheMailbox, tell: Tell): InTheMailbox => ({
+  read: told.read || tell.read,
+  place: tell.trash ? 'bin' : tell.archive ? 'archive' : tell.back ? null : told.place,
+});
+
+/** Whether there is something to ask. */
+export const tellsSomething = (tell: Tell): boolean => tell.read || tell.archive || tell.back || tell.trash;

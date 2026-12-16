@@ -1,17 +1,17 @@
 // Pure: the sorting lines, a rule of the organisation (decisions 0071, 0088): whether a pattern is one, and a subject; whether a thread
 // meets a line, by who began it, the words of its subject (decision 0089) and whether it is a newsletter (decision 0090); which of the
-// lines it meets speaks; who may write one. A line answers a thread that starts, a reply of theirs in a step it names (decision 0096),
-// a move (decision 0098) or a stay (decision 0099).
+// lines it meets speaks; who may write one. A line answers a thread that starts, a reply of theirs in a step it names (decision 0096)
+// or a stay (decision 0099); or it is a case of an effect in the mailbox (decision 0100).
 import { domainOf, kindOfPattern, subjectMeets, subjectWithoutPrefixes } from '../../../../shared/rule.ts';
 import { STATUS } from '../../../../shared/attribute.ts';
 import type { Attribute } from '../../../../shared/attribute.ts';
-import type { Gives, Having, LineEvent, MailboxAsk, PatternKind, StepNamed } from '../../../../shared/rule.ts';
+import type { Gives, Having, LineEvent, MailboxEffect, PatternKind, StepNamed } from '../../../../shared/rule.ts';
 import { STEP_KINDS, givenByRule, isStep, stepOf } from '../../../../shared/workflow.ts';
 import type { StepKey } from '../../../../shared/workflow.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
-import { mayMove } from './mailbox-lines.ts';
+import { mayStand } from './mailbox-lines.ts';
 import { mayStay } from './stay-lines.ts';
 
 /**
@@ -25,10 +25,9 @@ export interface Line {
   newsletter: boolean;
   on: LineEvent;
   standingIn: StepNamed[] | null;
-  /** Of a line on a move (decision 0098): the steps it reaches. Of a mailbox rule, what it asks. Of a line on a stay, for how many days. */
-  reaching: StepNamed[] | null;
-  asks: MailboxAsk[] | null;
+  /** Of a line on a stay and of a case, for how many days; of a case, its effect in the mailbox. */
   afterDays: number | null;
+  effect: MailboxEffect | null;
   having: Having | null;
   mailbox: number | null;
   gives: Gives;
@@ -55,18 +54,19 @@ export const mayBeSubject = (subject: string): Verdict<string> => {
 /** Whether a name is one of a step, by its key, or of a kind of step. */
 export const namesSteps = (name: unknown): name is StepNamed => isStep(name) || STEP_KINDS.includes(name as never);
 
-/** What a line answers, and where; of a mailbox rule, what it asks. */
-export type Answered = Pick<Line, 'on' | 'standingIn' | 'reaching' | 'asks' | 'afterDays'>;
-const NO_MOVE = { reaching: null, asks: null, afterDays: null };
+/** What a line answers, and where; of a case, its effect. */
+export type Answered = Pick<Line, 'on' | 'standingIn' | 'afterDays' | 'effect'>;
+const NO_MOVE = { afterDays: null, effect: null };
 
 /**
  * What a line answers, and where: a thread that starts, when nothing is said, which names no step; or a reply of theirs, in the steps
  * it names, each once, one at least (decision 0096).
  */
-export function mayAnswer(given: { on?: unknown; standingIn?: unknown; reaching?: unknown; asks?: unknown; afterDays?: unknown }): Verdict<Answered> {
-  if (given.on === 'move' || given.on === 'stay') return given.on === 'move' ? mayMove(given) : mayStay(given);
+export function mayAnswer(given: { on?: unknown; standingIn?: unknown; effect?: unknown; afterDays?: unknown }): Verdict<Answered> {
+  if (given.on === 'in') return mayStand(given);
+  if (given.effect !== undefined) return refuse('invalid', 'rules.invalidEffect');
+  if (given.on === 'stay') return mayStay(given);
   if (given.afterDays !== undefined) return refuse('invalid', 'rules.invalidDays');
-  if (given.reaching !== undefined || given.asks !== undefined) return refuse('invalid', 'rules.invalidSteps');
   if (given.on === undefined || given.on === 'start') return given.standingIn === undefined ? accept({ ...NO_MOVE, on: 'start', standingIn: null }) : refuse('invalid', 'rules.invalidSteps');
   const named = Array.isArray(given.standingIn) ? [...new Set(given.standingIn)].sort() : [];
   if (given.on !== 'reply' || !named.length || !named.every(namesSteps)) return refuse('invalid', 'rules.invalidSteps');
@@ -77,7 +77,7 @@ export function mayAnswer(given: { on?: unknown; standingIn?: unknown; reaching?
  * What a line speaks of: who wrote, words of the subject, newsletters, or several of these, each kept as it is; and what it answers.
  * Something, at least, of a thread that starts (decisions 0089, 0090); a line on a reply may speak of every reply (decision 0096).
  */
-export function mayBeConditions(given: { pattern?: unknown; subject?: unknown; newsletter?: unknown; on?: unknown; standingIn?: unknown; reaching?: unknown; asks?: unknown; afterDays?: unknown }): Verdict<Conditions> {
+export function mayBeConditions(given: { pattern?: unknown; subject?: unknown; newsletter?: unknown; on?: unknown; standingIn?: unknown; effect?: unknown; afterDays?: unknown }): Verdict<Conditions> {
   const [pattern, subject] = [given.pattern, given.subject].map((said) => (typeof said === 'string' ? said : undefined));
   const newsletter = given.newsletter === true;
   const answers = mayAnswer(given);

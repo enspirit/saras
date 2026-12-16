@@ -2,39 +2,49 @@ name: ApplyMailboxRules
 agent: Software
 entry: POST /api/software/apply-mailbox-rules
 description: >-
-  The software hands each mailbox what its mailbox rules ask of the threads
-  that moved (decision 0098), once the time a member has to take a move back
-  has passed, the time a reply waits. A mailbox rule is a line on a move
-  (WriteSortingLine): it names the steps a thread leaves and those it reaches,
-  by key or by kind, any when it names none, and speaks of the threads a
-  sorting line would, by their first email. The emails the thread held when it
-  moved are marked read, archived, put back in the folder watched, or deleted
-  (put in the mailbox's bin, decision 0099), as every line the move meets asks. Whatever moved a thread - a member, a selection, a
-  rule at a fetch or applied now, a reply that left - is a move; a thread that
-  came back to the step the mailbox knew owes nothing. The stack under the
-  suites has a move wait an hour, so that none is due during a case.
+  The software tells each mailbox what becomes of the emails of the threads
+  that have something to be told (decision 0100). The cases of an organisation
+  (WriteSortingLine, the lines `in`) say when the emails of a thread are marked
+  read, archived, deleted: while it stands in the steps a case names, by key or
+  by kind, for the days it says if it says some, of the threads it speaks of by
+  their first email and that have the values it asks. An effect is wanted when
+  one of its cases holds; deleted, which puts the emails in the bin of the
+  mailbox and erases nothing, wins over archived. A thread has something to be
+  told when its step or its values changed, whatever changed them, once the
+  time a member has to take a move back has passed; when an email joined it;
+  when the delay of a case passed; and when the cases changed, or how the
+  organisation archives. What is wanted is compared with what the mailbox was
+  last told, and only the difference is asked: saras says a change, and never
+  reads the mailbox to make it so. What saras archived is put back in the
+  folder watched when no case wants it archived any more, unless the
+  organisation chose otherwise (ChoosePuttingBack); what it marked read stays
+  read, and what it deleted stays in the bin. The stack under the suites has a
+  change wait an hour, so that none is due during a case.
 output: Done
-# What each mailbox holds, flagged and filed; and what each thread owes its mailbox. No thread moves.
+# What each mailbox holds, flagged and filed; and what each mailbox was last told of each thread. No thread moves.
 
 DomPre:
-  - ( ) a thread moved, and the time to take the move back has passed
+  - ( ) a thread has something to be told, and the time to take a move back has passed
 DomPost:
-  - ( ) the emails it held when it moved are marked read in the mailbox when a line the move meets asks it
-  - ( ) they are archived when a line it meets asks it - in the folder a mailbox reached by its servers names, in its own elsewhere
-  - ( ) they are put back in the folder watched when a line it meets asks it, and none asks to archive
-  - ( ) they are put in the bin of the mailbox when a line it meets asks to delete, whatever else the others ask of where they go
-  - ( ) the thread owes its mailbox nothing more, unless it moved again meanwhile
+  - ( ) its emails are marked read in the mailbox when a case of that effect holds and the mailbox was not told so
+  - ( ) they are archived when a case of that effect holds and none to delete - in the folder a mailbox reached by its servers names, in its own elsewhere
+  - ( ) they are put in the bin of the mailbox when a case to delete holds
+  - ( ) what saras archived is put back in the folder watched when no case to archive holds any more, where the organisation puts back
+  - ( ) an email that joined a thread is told what its thread is, with the others
+  - ( ) the mailbox is known to have been told, and the thread has nothing more to tell, unless it changed again meanwhile
 ReqPre:
   - ( ) the requester is the software, by its token
 ReqPost:
   - (x) where a thread stands is not touched, for all that a member of a mailbox sees: >-
       all(seenBy.admin.emailsTold, e ~> e.status == old.seenBy.admin.email(e.id).status)
-  - ( ) a move whose time is not up is left for a later look
-  - ( ) one server at a time hands them; fifty at most at a time, the oldest first
-  - ( ) what no line speaks of is forgotten, and so is all a mailbox saras may not change is owed - a line written later acts on what moves next
+  - ( ) a change whose time is not up is left for a later look; a delay that passed waits no more
+  - ( ) one server at a time tells them; two hundred threads at most at a look, the oldest first
+  - ( ) a mailbox is asked nothing where nothing differs from what it was told - what a member does there by hand is left as it is
+  - ( ) what saras did not archive is never put back, and nothing is marked unread
+  - ( ) a mailbox saras may not change is asked nothing; one reached by its servers that names no archive folder archives nothing until it names one
   - ( ) a mailbox that fails is asked again a while after, and a message it no longer holds is passed
   - ( ) a mailbox whose archive folder is gone has nothing changed, and forgets the folder until its manager names another
-  - ( ) no move is handed over while the interface still offers to take it back
+  - ( ) nothing is told while the interface still offers to take a move back
   - ( ) nothing of a mail is told to the software, nor logged, where a thread and a mailbox are numbers
 
 ReqTrig:
@@ -42,7 +52,7 @@ ReqTrig:
   - when the software asks
 
 examples:
-  - when: the software asks for it, and nothing moved
+  - when: the software asks for it, and no case is written
     given: test/base, as software
     then: 200
     and:

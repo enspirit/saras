@@ -1,6 +1,7 @@
 // State: what a fetch asks of the emails kept and adds to them, a batch at a time: no statement
 // per email, whatever the number of emails (decision 0061).
 import type { Sql } from '../../../tooling/db.ts';
+import { tellJoined } from './told.ts';
 import { FIRST_STEP } from '../../../../shared/workflow.ts';
 import { log } from '../../../tooling/log.ts';
 import type { IncomingEmail, ThreadHeaders } from '../../model/email.ts';
@@ -49,9 +50,6 @@ async function threadsSought(db: Sql, mailboxId: number, emails: ThreadHeaders[]
   return { byMessage: by('message'), byKey: by('key') };
 }
 
-/** A thread a rule starts in another step than the first moved from it, for its mailbox (decision 0098): it owes it what that move does. */
-const OWED_FROM_THE_FIRST_STEP = 'CASE WHEN x.status <> $6 THEN $6 END, CASE WHEN x.status <> $6 THEN now() END';
-
 /**
  * The threads these keys start, in one statement: each stands where the rule that speaks of it says, with that rule's name, or in
  * the first step of the workflow, with the values a rule gives it. A thread another fetch started meanwhile stands where it stood.
@@ -59,8 +57,8 @@ const OWED_FROM_THE_FIRST_STEP = 'CASE WHEN x.status <> $6 THEN $6 END, CASE WHE
 async function threadsStarted(db: Sql, mailboxId: number, starting: Starting[]): Promise<Map<string, number>> {
   if (!starting.length) return new Map();
   const rows = await db.query<{ id: number; key: string }>(
-    `INSERT INTO threads (account_id, key, status, status_rule, attributes_json, owed_from, owed_since)
-     SELECT $1, x.key, COALESCE(x.status, $6), x.rule, x.attributes, ${OWED_FROM_THE_FIRST_STEP}
+    `INSERT INTO threads (account_id, key, status, status_rule, attributes_json)
+     SELECT $1, x.key, COALESCE(x.status, $6), x.rule, x.attributes
      FROM unnest($2::text[], $3::text[], $4::text[], $5::text[]) AS x(key, status, rule, attributes)
      ON CONFLICT (account_id, key) DO UPDATE SET key = EXCLUDED.key RETURNING id, key`,
     [mailboxId, starting.map((s) => s.key), starting.map((s) => s.status ?? null), starting.map((s) => s.rule ?? null), starting.map((s) => JSON.stringify(s.values ?? {})), FIRST_STEP],
@@ -148,5 +146,7 @@ export async function keepArrived(db: Sql, mailboxId: number, folder: string, ar
     log.debug('emails.kept', { kept: rows.length, sent, threads: [...new Set(rows.map((row) => row.thread_ref as number))].slice(0, 50) });
   }
   if (!sent) await rules.replied(db, mailboxId, await repliesOf(db, mailboxId, emails, placed));
+  // An email that joins a thread is told what its thread is, in its mailbox (decision 0100), once the rules of a reply spoke.
+  if (!sent) await tellJoined(db, [...new Set(placed.flatMap((p) => p.id ?? []))]);
   return sent ? NOTHING_ANSWERED : answeredBy(emails, placed);
 }

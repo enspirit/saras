@@ -45,7 +45,7 @@ async function startOf(email: From, { pattern, subject, newsletter = false }: Sp
 /** What saving did, said: that it is saved, and how many conversations the rule changed. */
 const saidOf = ({ changed, line }: SortingLineWritten): string => [t(inTheMailbox(line) ? 'rules.savedMailbox' : 'rules.saved'), changed > 0 && t(changed === 1 ? 'rules.appliedToOne' : 'rules.applied', { count: changed })].filter(Boolean).join(' ');
 
-/** Undo, where it puts back what was: not for a line whose conditions or mailbox changed, which replaced another that Undo would not bring back; nor for a mailbox rule, which did nothing yet. */
+/** Undo, where it puts back what was: not for a line whose conditions or mailbox changed, which replaced another that Undo would not bring back; nor for a case of the mailbox, which did nothing yet. */
 const undoOf = (sorted: SortingLineWritten, line: SortingLine | null): (() => Promise<unknown>) | undefined =>
   inTheMailbox(sorted.line) || (line && line.id !== sorted.line.id) ? undefined : () => run(takeBackSortingLine, sorted.line.id, { gives: sorted.line.gives, was: sorted.was, emails: sorted.emails });
 
@@ -57,7 +57,7 @@ export async function lineDialog(start: LineStart, line: SortingLine | null, tit
   const fields = lineFields(start, await readMailboxes());
   const answer: { sorted?: SortingLineWritten } = {};
   const submit = (): Promise<string | null> => run(writeSortingLine, { ...written(fields), ...(line ? { replacing: line.id } : {}) }).then((sorted) => ((answer.sorted = sorted), null), messageOf);
-  const saved = await formDialog({ title, confirmLabel: line ? t('common.save') : t('rules.createRule'), cancelLabel: t('common.cancel'), fields: lineFieldsShown(fields), wide: true, submit });
+  const saved = await formDialog({ title, confirmLabel: line ? t('common.save') : t(fields.effect ? 'rules.addCase' : 'rules.createRule'), cancelLabel: t('common.cancel'), fields: lineFieldsShown(fields), wide: true, submit });
   if (saved && answer.sorted) done(saidOf(answer.sorted), undoOf(answer.sorted, line));
 }
 

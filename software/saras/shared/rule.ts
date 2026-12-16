@@ -1,36 +1,37 @@
 // The rules of an organisation: what gives a thread its values when something happens to it, without a member (decision 0071).
 // The first, and the only one yet, is the sorting lines: a table of lines, each its conditions, who began a thread (a pattern of an
 // address), words of its subject, whether it is a newsletter, and what a thread it speaks of is given (decisions 0088 to 0090).
-// A line that asks its mailbox is a mailbox rule: it gives the thread nothing (decision 0098). It answers a move, or, as a sorting
-// rule may, a thread that stays in a step for some days (decision 0099).
+// A line may also be a case of what becomes of the emails in their mailbox (decision 0100): it gives the thread nothing, and says an
+// effect, which holds while the thread stands where it names.
 import type { StepKey, StepKind } from './workflow.ts';
 import { STATUS } from './attribute.ts';
 
 /**
- * What a line answers (decision 0096): a thread that starts, at a fetch; or an email of theirs that joins a thread saras keeps, a
- * reply, which a line answers only where the thread stands in a step it names; a thread that moves (decision 0098); or one that stays
- * in a step it names for the days it says (decision 0099).
+ * What a line answers: a thread that starts, at a fetch; an email of theirs that joins a thread saras keeps, a reply, which a line
+ * answers only where the thread stands in a step it names (decision 0096); a thread that stays in a step it names for the days it
+ * says (decision 0099). Or nothing that happens: `in` is a state, the thread stands in the steps it names, for some days if it
+ * says, and the line is a case of an effect in the mailbox (decision 0100).
  */
-export const LINE_EVENTS = ['start', 'reply', 'move', 'stay'] as const;
+export const LINE_EVENTS = ['start', 'reply', 'stay', 'in'] as const;
 export type LineEvent = (typeof LINE_EVENTS)[number];
 
 /**
- * What a line asks of the mailbox of the thread (decision 0098): its emails marked read, archived, put back in the folder watched, or
- * deleted, which puts them in the mailbox's bin and erases nothing (decision 0099). A line asks one at least, and one place only.
+ * What becomes of the emails of a thread in their mailbox, each said by its cases (decision 0100): marked read, archived, or
+ * deleted, which puts them in the mailbox's bin and erases nothing. Deleted wins over archived; read is beside both.
  */
-export const MAILBOX_ASKS = ['read', 'archive', 'back', 'delete'] as const;
-export type MailboxAsk = (typeof MAILBOX_ASKS)[number];
+export const MAILBOX_EFFECTS = ['read', 'archive', 'delete'] as const;
+export type MailboxEffect = (typeof MAILBOX_EFFECTS)[number];
 
-/** Values a thread has, as a line on a move asks them: for each attribute named, by its key, one of the values listed. */
+/** Values a thread has, as a line asks them: for each attribute named, by its key, one of the values listed. */
 export type Having = Record<string, string[]>;
 
-/** Whether a line is a mailbox rule: it asks the mailbox, and acts there; the others are sorting rules, which act in saras. */
-export const inTheMailbox = ({ asks }: { asks?: MailboxAsk[] | null }): boolean => Boolean(asks);
+/** Whether a line is a case of an effect in the mailbox; the others are sorting rules, which act in saras. */
+export const inTheMailbox = ({ on }: { on?: LineEvent }): boolean => on === 'in';
 
 /** How long a member is offered to take back what they just did, a move among it: what the interface shows Undo for, in seconds. */
 export const UNDO_SECONDS = 8;
 
-/** The days a line on a stay may say, at most. */
+/** The days a line may say, at most. */
 export const MOST_DAYS = 365;
 
 /** A step a line names, by its key, or every step of a kind: `none` is Solved, `done` every step of that kind. */
@@ -67,17 +68,15 @@ export interface SortingLineGiven {
   subject?: string;
   /** Whether it speaks of newsletters only (decision 0090). None, or false: of any email. */
   newsletter?: boolean;
-  /** What it answers: a thread that starts, when none is said; a reply of theirs (decision 0096); a move (decision 0098); or a stay (decision 0099). */
+  /** What it answers: a thread that starts, when none is said; a reply of theirs (decision 0096); a stay (decision 0099); or `in`, and it is a case of an effect in the mailbox (decision 0100). */
   on?: LineEvent;
-  /** Of a line on a reply or on a stay, the steps the thread stands in, by key or by kind: one at least; of a line on a move, those it leaves, any when none. None for a line on a thread that starts. */
+  /** But of a line on a thread that starts, the steps the thread stands in, by key or by kind: one at least. */
   standingIn?: StepNamed[];
-  /** Of a line on a stay, the days the thread has stood there: one at least. */
+  /** Of a line on a stay, the days the thread has stood there: one at least. Of a case, the same, or none: as soon as it stands there. */
   afterDays?: number;
-  /** Of a line on a move, the steps the thread reaches, by key or by kind; any, when none is said. */
-  reaching?: StepNamed[];
-  /** Of a line on a move, what it asks of the mailbox: one at least. Of a line on a stay, the same when it is a mailbox rule: it then gives nothing. */
-  asks?: MailboxAsk[];
-  /** Of a line on a move or on a stay, the values the thread has: by the key of an attribute of the organisation, one of these values. None: whatever it has. */
+  /** Of a case, the effect it is a case of. It then gives nothing. */
+  effect?: MailboxEffect;
+  /** Of a line on a stay and of a case, the values the thread has: by the key of an attribute of the organisation, one of these values. None: whatever it has. */
   having?: Having;
   /** The mailbox the line holds for; every mailbox of the organisation, when none is named. */
   mailbox?: number;
@@ -93,15 +92,13 @@ export interface SortingLine {
   subject: string | null;
   newsletter: boolean;
   on: LineEvent;
-  /** The steps a reply must arrive in, or a move leave; none, for a line on a thread that starts, or a move from any step. */
+  /** The steps the thread stands in; none, for a line on a thread that starts. */
   standingIn: StepNamed[] | null;
-  /** The steps a move reaches; none for any, and for a line on something else. */
-  reaching: StepNamed[] | null;
-  /** The days a thread stands there before a line on a stay answers; none, for a line on something else. */
+  /** The days a thread stands there before the line holds; none, for a line that says none. */
   afterDays: number | null;
-  /** What a mailbox rule asks of the mailbox; none, for a sorting rule. */
-  asks: MailboxAsk[] | null;
-  /** The values a line on a move asks the thread to have; none, when it asks none. */
+  /** The effect a case is a case of; none, for a sorting rule. */
+  effect: MailboxEffect | null;
+  /** The values a line asks the thread to have; none, when it asks none. */
   having: Having | null;
   mailbox: number | null;
   gives: Gives;

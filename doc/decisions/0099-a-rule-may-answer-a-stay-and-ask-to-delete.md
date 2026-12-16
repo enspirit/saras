@@ -1,5 +1,7 @@
 # 0099 — A rule may answer a stay, and a mailbox rule may ask to delete
 
+> **Amended by [0100](0100-the-mailbox-follows-where-a-thread-stands.md)** before it was released: a line on a stay is a sorting rule only, and gives; *deleted* is one of three effects in the mailbox, said by cases, which may wait some days. What stays of this record: the stay, its days and how a thread is read once; and that deleted is the bin.
+
 > **Adds to [0098](0098-a-mailbox-rule-is-a-line-on-a-move.md)** a fourth thing a line answers, a thread that stays in a step for some days, which a sorting rule and a mailbox rule both may; and a fourth thing a mailbox rule asks, to delete. A mailbox rule is from now on the line that asks its mailbox, whatever it answers.
 
 ## Context

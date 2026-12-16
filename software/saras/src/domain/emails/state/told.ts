@@ -1,0 +1,113 @@
+// State: what the mailbox of a thread was last told of its emails, read or not and where, and since when the thread has something
+// to be told (decision 0100). A trigger notes it when the step of a thread or its values change, a thread that starts has it from
+// the start, an email that joins one notes it here, and so does a delay that passes, or a change of the cases. Here the threads to
+// tell are read, once the time of Undo has passed, of mailboxes that answer, with what a case reads of them; noted as told; and,
+// when the mailbox failed, left to wait.
+import type { Sql } from '../../../tooling/db.ts';
+import type { Relocated } from '../../model/mailbox.ts';
+import { isNewsletter } from '../../../../shared/rule.ts';
+import { STEPS } from '../../../../shared/workflow.ts';
+import { us } from '../computations/sides.ts';
+import type { StepKey } from '../../../../shared/workflow.ts';
+import { FIRST } from './standing.ts';
+
+/** A thread to tell its mailbox of: where it stands and for how many whole days, its first email and its values, as a case reads them; what the mailbox was told, and whether emails joined since. */
+export interface ToTell {
+  thread: number;
+  mailbox: number;
+  status: StepKey;
+  days: number;
+  fromAddr: string;
+  subject: string;
+  newsletter: boolean;
+  values: Record<string, string>;
+  toldRead: boolean;
+  toldPlace: 'archive' | 'bin' | null;
+  fresh: boolean;
+  /** Since when it is to tell, and when it was read: as the database says them, to the microsecond, which a `Date` would cut. */
+  since: string;
+  seen: string;
+}
+
+/** The kind of each step, by its key: a line names a step by either. */
+const KINDS = JSON.stringify(Object.fromEntries(STEPS.map(({ key, kind }) => [key, kind])));
+/** When the delay of a case `l` passes for a thread `t`. */
+const PASSES = 't.stood_since + make_interval(days => l.after_days)';
+
+/** The values a thread has, by attribute, of what it keeps: each with who or what gave it. */
+const valuesHeld = (held: string): Record<string, string> =>
+  Object.fromEntries(Object.entries(JSON.parse(held || '{}') as Record<string, { value?: string }>).flatMap(([key, { value }]) => (value === undefined ? [] : [[key, value]])));
+
+/** The threads of an organisation that keeps no case have nothing to be told, but those saras archived, which may go back: a case written later says all of them are to tell. */
+export const nothingToTellWithoutCase = async (db: Sql): Promise<void> =>
+  void (await db.run(
+    `UPDATE threads t SET tell_since = NULL, tell_after = NULL FROM accounts a
+     WHERE a.id = t.account_id AND t.tell_since IS NOT NULL AND t.told_place IS DISTINCT FROM 'archive' AND NOT EXISTS (SELECT 1 FROM sorting_lines l WHERE l.org_id = a.org_id AND l.on_event = 'in')`,
+  ));
+
+/** A thread for which the delay of a case passed since it was last told has something to be told, at once: nobody takes a delay back. */
+export const delaysPassed = async (db: Sql): Promise<void> =>
+  void (await db.run(
+    `UPDATE threads t SET tell_since = 'epoch' FROM accounts a, sorting_lines l
+     WHERE a.id = t.account_id AND l.org_id = a.org_id AND l.on_event = 'in' AND l.after_days IS NOT NULL AND (l.account_id IS NULL OR l.account_id = a.id)
+       AND t.tell_since IS NULL AND (t.status = ANY(l.standing_in) OR $1::jsonb ->> t.status = ANY(l.standing_in))
+       AND ${PASSES} <= now() AND (t.told_at IS NULL OR ${PASSES} > t.told_at)`,
+    [KINDS],
+  ));
+
+/** The threads of an organisation are all to tell: its cases changed, or how it archives. */
+export const tellAll = async (db: Sql, organizationId: number): Promise<void> =>
+  void (await db.run('UPDATE threads t SET tell_since = now() FROM accounts a WHERE a.id = t.account_id AND a.org_id = $1', [organizationId]));
+
+/** The threads of a mailbox are all to tell: it changed where it archives. */
+export const tellMailbox = async (db: Sql, mailboxId: number): Promise<void> => void (await db.run('UPDATE threads SET tell_since = now() WHERE account_id = $1', [mailboxId]));
+
+/** Threads emails joined are to tell: the emails are told what their thread is. */
+export const tellJoined = async (db: Sql, threads: number[]): Promise<void> =>
+  void (threads.length && (await db.run('UPDATE threads SET tell_since = now() WHERE id = ANY($1::int[])', [threads])));
+
+type Row = Omit<ToTell, 'newsletter' | 'values'> & { headers: string; held: string };
+
+/**
+ * The threads to tell since `seconds` at least, the oldest first: `limit` at most. Not of a mailbox whose last fetch failed, which
+ * would fail this too, nor what waits after a failure.
+ */
+export const toTellSince = async (db: Sql, seconds: number, limit: number): Promise<ToTell[]> =>
+  (await db.query<Row>(
+    `SELECT t.id AS thread, t.account_id AS mailbox, t.status, floor(extract(epoch FROM now() - t.stood_since) / 86400)::int AS days,
+            t.told_read AS "toldRead", t.told_place AS "toldPlace", t.tell_since::text AS since, now()::text AS seen,
+            EXISTS (SELECT 1 FROM emails e WHERE e.thread_ref = t.id AND NOT ${us('e')} AND (t.told_at IS NULL OR e.created_at > t.told_at)) AS fresh,
+            f.from_addr AS "fromAddr", f.subject, f.headers_json AS headers, t.attributes_json AS held
+     FROM threads t JOIN accounts a ON a.id = t.account_id ${FIRST}
+     WHERE t.tell_since IS NOT NULL AND t.tell_since <= now() - make_interval(secs => $1)
+       AND (t.tell_after IS NULL OR t.tell_after <= now()) AND a.last_error IS NULL
+     ORDER BY t.tell_since, t.id LIMIT $2`,
+    [seconds, limit],
+  )).map(({ headers, held, ...row }) => ({ ...row, newsletter: isNewsletter(JSON.parse(headers || '{}')), values: valuesHeld(held) }));
+
+/** The Message-IDs of the emails a thread had received when it was read: those the mailbox is asked of. */
+export const messagesOf = async (db: Sql, { thread, seen }: Pick<ToTell, 'thread' | 'seen'>): Promise<string[]> =>
+  (await db.query<{ id: string }>(
+    `SELECT message_id AS id FROM emails WHERE thread_ref = $1 AND NOT sent AND message_id IS NOT NULL AND message_id <> '' AND created_at <= $2::timestamptz ORDER BY id`,
+    [thread, seen],
+  )).map((row) => row.id);
+
+/** The mailbox was told: what it now knows of the thread, as of when it was read. If the thread changed meanwhile, it is still to tell. */
+export const told = async (db: Sql, { thread, since, seen }: Pick<ToTell, 'thread' | 'since' | 'seen'>, now: { read: boolean; place: string | null }): Promise<void> =>
+  void (await db.run(
+    `UPDATE threads SET told_read = $4, told_place = $5, told_at = $3::timestamptz, tell_after = NULL,
+       tell_since = CASE WHEN tell_since = $2::timestamptz THEN NULL ELSE tell_since END
+     WHERE id = $1`,
+    [thread, since, seen, now.read, now.place],
+  ));
+
+/** Threads a mailbox failed to hear of wait before it is asked again. */
+export const waitAfterFailure = async (db: Sql, threads: number[], minutes: number): Promise<void> =>
+  void (await db.run('UPDATE threads SET tell_after = now() + make_interval(mins => $2) WHERE id = ANY($1::int[])', [threads, minutes]));
+
+/** Emails the mailbox moved are known by the number its host gives them now, in the folder they are in. */
+export async function relocate(db: Sql, mailbox: number, relocated: Relocated[]): Promise<void> {
+  for (const { messageId, providerId, folder } of relocated) {
+    await db.run(`UPDATE emails SET provider_id = $3, folder = $4 WHERE account_id = $1 AND NOT sent AND btrim(message_id, '<>') = btrim($2, '<>')`, [mailbox, messageId, providerId, folder]);
+  }
+}

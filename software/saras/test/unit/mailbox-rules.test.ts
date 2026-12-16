@@ -1,66 +1,93 @@
-// The mailbox rules (decision 0098): what the move of a thread asks of its mailbox, by the lines it meets, each naming the steps it
-// leaves and those it reaches, by key or by kind, and who began the thread; what such a line may say; and what a mailbox lets saras do.
+// What becomes of the emails in their mailbox (decision 0100): what a case may say; what the cases want of a thread, by where it
+// stands, for how long, who began it and its values; what is asked of the mailbox for that, which is the difference from what it was
+// last told; and what a mailbox lets saras do.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { askedBy, mayAsk, mayHave, mayMove, onlyOfAMove } from '../../src/domain/rules/computations/mailbox-lines.ts';
-import type { Moved } from '../../src/domain/rules/computations/mailbox-lines.ts';
+import { mayHave, mayStand, noValuesAsked, toTell, toldOnce, wantedBy } from '../../src/domain/rules/computations/mailbox-lines.ts';
+import type { InTheMailbox, Standing, Telling } from '../../src/domain/rules/computations/mailbox-lines.ts';
 import { lineSpeaking, byDomain, mayBeConditions } from '../../src/domain/rules/computations/sorting-lines.ts';
 import type { Line } from '../../src/domain/rules/computations/sorting-lines.ts';
 import { archiveAway, mayChange, namesArchiveFolder } from '../../src/domain/mailboxes/computations/changing.ts';
 import { authorizationUrl, changesGranted } from '../../src/tooling/mail/oauth.ts';
 import { labelsOf } from '../../src/tooling/mail/gmail/change.ts';
+import { inTheMailbox } from '../../shared/rule.ts';
 
-const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'move', standingIn: null, reaching: null, asks: ['read'], afterDays: null, having: null, mailbox: null, gives: {}, ...said });
-const READ = line(1, { standingIn: ['source'], asks: ['read'] });
-const ARCHIVE = line(2, { standingIn: ['source', 'active'], reaching: ['done', 'sink'], asks: ['archive'] });
-const BACK = line(3, { standingIn: ['done', 'sink'], reaching: ['source', 'active'], asks: ['back'] });
-const ALL = [READ, ARCHIVE, BACK];
-const moved = (from: string, to: string, said: Partial<Moved> = {}): Moved => ({ from, to, fromAddr: 'ann@client.example', subject: 'A quote', newsletter: false, values: {}, ...said });
+const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'in', standingIn: ['none'], afterDays: null, effect: 'read', having: null, mailbox: null, gives: {}, ...said });
+const READ = line(1, { standingIn: ['active', 'done', 'sink'] });
+const ARCHIVE = line(2, { standingIn: ['none', 'ignored'], effect: 'archive' });
+const DELETE = line(3, { standingIn: ['sink'], afterDays: 3, newsletter: true, effect: 'delete' });
+const ALL = [READ, ARCHIVE, DELETE];
+const standing = (status: Standing['status'], said: Partial<Standing> = {}): Standing => ({ status, days: 0, fromAddr: 'ann@client.example', subject: 'A quote', newsletter: false, values: {}, ...said });
 
-const moves: [string, Line[], Moved, string[]][] = [
-  ['leaving to sort for our camp, it is marked read', ALL, moved('sort', 'todo'), ['read']],
-  ['leaving to sort for Archived, every line it meets asks: read and archived', ALL, moved('sort', 'ignored'), ['read', 'archive']],
-  ['from our camp to Solved, archived', ALL, moved('todo', 'none'), ['archive']],
-  ['from their camp to our camp, no line speaks of it', ALL, moved('sent', 'todo'), []],
-  ['from Solved to Archived, nothing: no line leaves a done step for a sink', ALL, moved('none', 'ignored'), []],
-  ['from Archived back to sort, put back', ALL, moved('ignored', 'sort'), ['back']],
-  ['a line that names no step speaks of every move', [line(4, { asks: ['read'] })], moved('sent', 'todo'), ['read']],
-  ['a line names a step by its key', [line(4, { reaching: ['none'], asks: ['archive'] })], moved('todo', 'ignored'), []],
-  ['a line of a sender asks nothing of another', [line(4, { pattern: '@shop.example' })], moved('sort', 'todo'), []],
-  ['a line of newsletters asks of a newsletter', [line(4, { newsletter: true, asks: ['archive'] })], moved('sort', 'ignored', { newsletter: true }), ['archive']],
-  ['a line that asks a value asks of a thread that has it', [line(4, { having: { 12: ['1', '2'] } })], moved('sort', 'todo', { values: { 12: '2' } }), ['read']],
-  ['a line that asks a value asks nothing of a thread that has another, or none', [line(4, { having: { 12: ['1'] } }), line(5, { having: { 13: ['1'] } })], moved('sort', 'todo', { values: { 12: '2' } }), []],
-  ['a line of another mailbox asks nothing', [line(4, { mailbox: 9 })], moved('sort', 'todo'), []],
-  ['two lines that ask to archive and to put back: archived', [line(4, { asks: ['back'] }), line(5, { asks: ['archive'] })], moved('sort', 'todo'), ['archive']],
-  ['a step saras does not know, nothing', ALL, moved('sort', 'spam'), []],
+const wanted: [string, Line[], Standing, InTheMailbox][] = [
+  ['to sort, nothing', ALL, standing('sort'), { read: false, place: null }],
+  ['in progress, read: a step named by its kind', ALL, standing('todo'), { read: true, place: null }],
+  ['solved, read and archived: every effect one of whose cases holds', ALL, standing('none'), { read: true, place: 'archive' }],
+  ['a newsletter put away, archived until its days pass', ALL, standing('ignored', { newsletter: true, days: 2 }), { read: true, place: 'archive' }],
+  ['then deleted, which wins over archived', ALL, standing('ignored', { newsletter: true, days: 3 }), { read: true, place: 'bin' }],
+  ['what is no newsletter is never deleted by that case', ALL, standing('ignored', { days: 30 }), { read: true, place: 'archive' }],
+  ['cases of one effect are joined by or', [ARCHIVE, line(4, { standingIn: ['sent'], afterDays: 30, effect: 'archive' })], standing('sent', { days: 31 }), { read: false, place: 'archive' }],
+  ['a case of who began the thread says nothing of another', [line(1, { pattern: '@shop.example' })], standing('none'), { read: false, place: null }],
+  ['a case that asks a value holds for a thread that has it', [line(1, { having: { 12: ['1'] } })], standing('none', { values: { 12: '1' } }), { read: true, place: null }],
+  ['and not for one that has another, or none', [line(1, { having: { 12: ['1'] } })], standing('none', { values: { 12: '2' } }), { read: false, place: null }],
+  ['a case of another mailbox says nothing', [line(1, { mailbox: 9 })], standing('none'), { read: false, place: null }],
+  ['no case, nothing', [], standing('none'), { read: false, place: null }],
 ];
-for (const [what, lines, move, expected] of moves) test(`a move asks of the mailbox: ${what}`, () => assert.deepEqual(askedBy(lines, 1, move), expected));
+for (const [what, lines, thread, expected] of wanted) test(`the cases want of a thread: ${what}`, () => assert.deepEqual(wantedBy(lines, 1, thread), expected));
 
-test('a line on a move asks something there is, each once, in their order, and not both to archive and to put back', () => {
-  assert.deepEqual(mayAsk(['archive', 'read', 'read']), { ok: true, value: ['read', 'archive'] });
-  assert.deepEqual([mayAsk([]).ok, mayAsk(undefined).ok, mayAsk(['erase']).ok, mayAsk(['archive', 'back']).ok], [false, false, false, false]);
-});
+const NOTHING = { read: false, archive: false, back: false, trash: false };
+const AS_USUAL: Telling = { fresh: false, putsBack: true, archives: true };
+const UNTOLD: InTheMailbox = { read: false, place: null };
 
-test('a line on a move names the steps it leaves and reaches, or none of either, and needs no other condition', () => {
-  assert.deepEqual(mayMove({ asks: ['read'] }), { ok: true, value: { on: 'move', standingIn: null, reaching: null, asks: ['read'], afterDays: null } });
-  assert.deepEqual(mayMove({ standingIn: ['sort', 'sort'], reaching: ['sink', 'done'], asks: ['archive'] }), { ok: true, value: { on: 'move', standingIn: ['sort'], reaching: ['done', 'sink'], asks: ['archive'], afterDays: null } });
-  assert.deepEqual([mayMove({ standingIn: ['spam'], asks: ['read'] }).ok, mayMove({ reaching: 'none', asks: ['read'] }).ok, mayMove({ reaching: ['none'] }).ok], [false, false, false]);
-  assert.equal(mayBeConditions({ on: 'move', asks: ['read'] }).ok, true);
-});
+const told: [string, InTheMailbox, InTheMailbox, Partial<Telling>, Partial<typeof NOTHING>, InTheMailbox][] = [
+  ['what is wanted and was not told is asked', { read: true, place: 'archive' }, UNTOLD, {}, { read: true, archive: true }, { read: true, place: 'archive' }],
+  ['what was told is not asked again: what a member did there by hand stays', { read: true, place: 'archive' }, { read: true, place: 'archive' }, {}, {}, { read: true, place: 'archive' }],
+  ['unless an email joined since, which is told what its thread is', { read: true, place: 'archive' }, { read: true, place: 'archive' }, { fresh: true }, { read: true, archive: true }, { read: true, place: 'archive' }],
+  ['what saras archived is put back once nothing wants it archived', UNTOLD, { read: true, place: 'archive' }, {}, { back: true }, { read: true, place: null }],
+  ['and left where it is when the organisation has it so', UNTOLD, { read: true, place: 'archive' }, { putsBack: false }, {}, { read: true, place: 'archive' }],
+  ['what saras did not archive is never put back, and nothing is marked unread', UNTOLD, { read: true, place: null }, {}, {}, { read: true, place: null }],
+  ['what was archived goes to the bin when deleted is wanted', { read: false, place: 'bin' }, { read: false, place: 'archive' }, {}, { trash: true }, { read: false, place: 'bin' }],
+  ['what is in the bin is never taken out', { read: false, place: 'archive' }, { read: false, place: 'bin' }, {}, {}, { read: false, place: 'bin' }],
+  ['a mailbox with nowhere to archive is not asked to, and is not told so', { read: true, place: 'archive' }, UNTOLD, { archives: false }, { read: true }, { read: true, place: null }],
+];
+for (const [what, want, was, telling, tell, now] of told) {
+  test(`the mailbox is asked the difference: ${what}`, () => {
+    const asked = toTell(want, was, { ...AS_USUAL, ...telling });
+    assert.deepEqual([asked, toldOnce(was, asked)], [{ ...NOTHING, ...tell }, now]);
+  });
+}
+
+const cases: [string, Parameters<typeof mayStand>[0], unknown][] = [
+  ['steps and an effect, at any time', { standingIn: ['none', 'done', 'none'], effect: 'archive' }, { on: 'in', standingIn: ['done', 'none'], afterDays: null, effect: 'archive' }],
+  ['with days', { standingIn: ['sink'], afterDays: 3, effect: 'delete' }, { on: 'in', standingIn: ['sink'], afterDays: 3, effect: 'delete' }],
+  ['no effect', { standingIn: ['none'] }, 'rules.invalidEffect'],
+  ['an effect there is not: nobody writes put back', { standingIn: ['none'], effect: 'back' }, 'rules.invalidEffect'],
+  ['no step', { effect: 'read' }, 'rules.invalidSteps'],
+  ['what is no step', { standingIn: ['spam'], effect: 'read' }, 'rules.invalidSteps'],
+  ['no whole day', { standingIn: ['none'], afterDays: 0, effect: 'read' }, 'rules.invalidDays'],
+  ['more than a year', { standingIn: ['none'], afterDays: 366, effect: 'read' }, 'rules.invalidDays'],
+];
+for (const [what, given, expected] of cases) {
+  test(`a case says: ${what}`, () => {
+    const verdict = mayStand(given);
+    assert.deepEqual(verdict.ok ? verdict.value : verdict.refusal.problem.code, expected);
+  });
+}
 
 const PRIORITY = { key: '12', name: 'Priority', kind: 'choice' as const, system: false, values: [{ key: '1', label: 'High', color: 'red' as const }, { key: '2', label: 'Low', color: 'grey' as const }] };
 const STEP = { ...PRIORITY, key: 'status', system: true };
 
-test('a line on a move asks values of the organisation\'s attributes, one at least for each, kept in order; never the step, nor a value there is not', () => {
+test('a case asks values of the organisation\'s attributes, one at least for each, kept in order; never the step, nor a value there is not', () => {
   assert.deepEqual(mayHave({ 12: ['2', '1'] }, [PRIORITY]), { ok: true, value: { 12: ['1', '2'] } });
   assert.deepEqual([mayHave(undefined, [PRIORITY]), mayHave({}, [PRIORITY])].map((v) => v.ok && v.value), [null, null]);
   assert.deepEqual([mayHave({ 12: [] }, [PRIORITY]).ok, mayHave({ 12: ['9'] }, [PRIORITY]).ok, mayHave({ 13: ['1'] }, [PRIORITY]).ok, mayHave({ status: ['1'] }, [STEP]).ok, mayHave('high', [PRIORITY]).ok], [false, false, false, false, false]);
-  assert.deepEqual([onlyOfAMove(undefined).ok, onlyOfAMove({ 12: ['1'] }).ok], [true, false]);
+  assert.deepEqual([noValuesAsked(undefined).ok, noValuesAsked({ 12: ['1'] }).ok], [true, false]);
 });
 
-test('only a line on a move asks the mailbox, and it sorts no thread that starts', () => {
-  assert.deepEqual([mayBeConditions({ pattern: '@shop.example', asks: ['read'] }).ok, mayBeConditions({ on: 'reply', standingIn: ['none'], reaching: ['sort'] }).ok], [false, false]);
+test('only a case names an effect; it is no sorting rule, and sorts no thread that starts', () => {
+  assert.deepEqual([mayBeConditions({ pattern: '@shop.example', effect: 'read' }).ok, mayBeConditions({ on: 'stay', standingIn: ['none'], afterDays: 7, effect: 'read' }).ok, mayBeConditions({ on: 'in', standingIn: ['none'], effect: 'read' }).ok], [false, false, true]);
   assert.equal(lineSpeaking(byDomain([line(4, {})]), 1, { fromAddr: 'ann@client.example', subject: 'A quote', newsletter: false, status: 'sort' }), undefined);
+  assert.deepEqual([inTheMailbox(line(1, {})), inTheMailbox({ on: 'stay' })], [true, false]);
 });
 
 test('saras may change a mailbox as it was said when connected; where it was not, by its kind', () => {
@@ -89,9 +116,10 @@ test('only an IMAP mailbox names its archive folder, which is not the one it wat
   assert.equal(archiveAway('Archive', 'INBOX').ok, true);
 });
 
-test('in Gmail a change takes labels off and gives them: UNREAD to read, the folder watched to archive, the same again to put back', () => {
+test('in Gmail a change takes labels off and gives them: UNREAD to read, the folder watched to archive, the same again to put back, TRASH to delete', () => {
   const asked = { messageIds: ['<a@x>'], read: false, archive: false, back: false, trash: false, watched: 'INBOX', archiveFolder: null };
   assert.deepEqual(labelsOf({ ...asked, read: true, archive: true }), { removeLabelIds: ['UNREAD', 'INBOX'], addLabelIds: [] });
   assert.deepEqual(labelsOf({ ...asked, back: true, watched: 'Label_7' }), { removeLabelIds: [], addLabelIds: ['Label_7'] });
+  assert.deepEqual(labelsOf({ ...asked, trash: true }), { removeLabelIds: ['INBOX'], addLabelIds: ['TRASH'] });
   assert.deepEqual(labelsOf(asked), { removeLabelIds: [], addLabelIds: [] });
 });

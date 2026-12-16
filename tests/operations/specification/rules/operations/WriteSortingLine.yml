@@ -21,15 +21,16 @@ description: >-
   ApplyRule applies it: the member asked it (decision 0077). It tells what the
   pattern and mailbox gave before, so that TakeBackSortingLine can put it back. A
   line that gives no step leaves what it speaks of to sort, with its values
-  (decision 0081). A line on a move is a mailbox rule (decision 0098): it names
-  the steps a thread leaves and those it reaches, by key or by kind, any when
-  it names none, may ask values of its thread by attribute, gives the thread nothing, and asks its mailbox to mark its
-  emails read, archive them, put them back or delete them, which
-  ApplyMailboxRules hands over for what moves from then on. A line on a stay
+  (decision 0081). A line on a stay
   (decision 0099) names the steps a thread stands in, one at least, and for how
-  many days: it gives, as a sorting rule, any step or value, or asks its
-  mailbox, as a mailbox rule, and may ask values of its thread; ApplyStayRules
-  answers the threads that have stood there that long, and writing it moves nothing.
+  many days: it gives any step or value, and may ask values of its thread;
+  ApplyStayRules answers the threads that have stood there that long, and
+  writing it moves nothing. A line `in` is a case of what becomes of the emails
+  in their mailbox (decision 0100): marked read, archived or deleted while their
+  thread stands in the steps it names, one at least, for the days it says if it
+  says some, of the threads it speaks of and that have the values it asks. It
+  gives the thread nothing. Once it is written, ApplyMailboxRules tells each
+  mailbox what the cases now want of every thread, those already there too.
 input: SortingLineGiven
 output: SortingLineWritten
 
@@ -37,31 +38,30 @@ DomPre:
   - ( ) what the line speaks of is not given this yet
 DomPost:
   - (x) what the line speaks of is given it, in this mailbox or in every one: >-
-      lineOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.reaching | null, input.afterDays | null, (input.asks | null) != null, input.mailbox | null).gives == input.gives
+      lineOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.afterDays | null, input.effect | null, input.mailbox | null).gives == input.gives
 ReqPre:
   - (x) the requester is signed in
   - (x) the mailbox named is one the member may use
   - (x) only an administrator speaks for every mailbox
   - ( ) a line on a thread that starts speaks of something - who began it, words of its subject, newsletters, or several
-  - ( ) a line on a reply or on a stay names the steps its thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
+  - ( ) a line on a reply or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
   - ( ) the pattern says who - it holds an @, with something after it, and no space
   - ( ) the pattern names one domain - no star after its @
   - ( ) the words of the subject are something once what answers or forwards an email is dropped
   - (x) a line it replaces is one the member manages
-  - ( ) a line on a move names steps or kinds of steps, if any, and asks its mailbox something - to mark read, archive, put back or delete, one only of the last three
-  - ( ) a line on a move or on a stay asks values only of attributes of the organisation, each a value of its own, one at least
-  - ( ) only a line on a move names the steps it reaches; only one on a move or on a stay asks the mailbox, or asks values of its thread
-  - ( ) it gives something - where the threads go, or a value of an attribute - unless it asks its mailbox, and then it gives nothing
-  - ( ) a line on a stay says for how many days, a whole number from 1 to 365, and no other line says any
+  - ( ) a case names the steps its thread stands in, one at least, and one effect - marked read, archived or deleted - which no other line names
+  - ( ) a line on a stay, or a case, asks values only of attributes of the organisation, each a value of its own, one at least; no other line asks any
+  - ( ) it gives something - where the threads go, or a value of an attribute - unless it is a case, which gives nothing
+  - ( ) a line on a stay says for how many days, a whole number from 1 to 365; a case may; no other line says any
   - ( ) a line on a thread that starts gives no step to sort, where such a thread stands already
   - ( ) each value it gives is one of its attribute's, an attribute of the organisation
 ReqPost:
   - (x) the line told is the one kept, and the member manages it: >-
-      output.line == lineOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.reaching | null, input.afterDays | null, (input.asks | null) != null, input.mailbox | null) && output.line.canManage
+      output.line == lineOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.afterDays | null, input.effect | null, input.mailbox | null) && output.line.canManage
   - (x) it tells what the line of these conditions and mailbox gave before, nothing when there was no line: >-
-      output.was == (if old.speaksOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.reaching | null, input.afterDays | null, (input.asks | null) != null, input.mailbox | null) then old.lineOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.reaching | null, input.afterDays | null, (input.asks | null) != null, input.mailbox | null).gives else null)
+      output.was == (if old.speaksOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.afterDays | null, input.effect | null, input.mailbox | null) then old.lineOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.afterDays | null, input.effect | null, input.mailbox | null).gives else null)
   - (x) it is one line more, or the same line when these conditions had one there, less the one it replaces: >-
-      count(sortingLines) == count(old.sortingLines) + (if old.speaksOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.reaching | null, input.afterDays | null, (input.asks | null) != null, input.mailbox | null) then 0 else 1)
+      count(sortingLines) == count(old.sortingLines) + (if old.speaksOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.afterDays | null, input.effect | null, input.mailbox | null) then 0 else 1)
         - (if input.replacing != null && input.replacing != output.line.id then 1 else 0)
   - (x) every other line is as it was: >-
       all(sortingLines, l ~> l.id == output.line.id || old.sortingLine(l.id) == l)
@@ -83,7 +83,7 @@ examples:
     then: 200
     and:
       - it is the first line of the organisation: >-
-          count(old.sortingLines) == 0 && output.line == {id: 5001, pattern: 'promo@supplies.example', subject: null, newsletter: false, on: 'start', standingIn: null, reaching: null, afterDays: null, asks: null, having: null, mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
+          count(old.sortingLines) == 0 && output.line == {id: 5001, pattern: 'promo@supplies.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, effect: null, having: null, mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
       - who else may use the mailbox sees it: seenBy.admin.seesSortingLine(output.line.id)
       - nobody of another organisation does: "!seenBy.outsider.seesSortingLine(output.line.id)"
       - the thread this sender started before stands where it stood: email(1004).status == 'none'
@@ -178,7 +178,7 @@ examples:
     then: 200
     and:
       - the line speaks of anyone, and of the words kept in lower case: >-
-          output.line == {id: 5001, pattern: null, subject: 'facture', newsletter: false, on: 'start', standingIn: null, reaching: null, afterDays: null, asks: null, having: null, mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
+          output.line == {id: 5001, pattern: null, subject: 'facture', newsletter: false, on: 'start', standingIn: null, afterDays: null, effect: null, having: null, mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
       - the thread hannah started, whose subject holds them, is archived, and no other: >-
           output.changed == 1 && output.emails == [1010] && email(1010).status == 'ignored'
 
@@ -238,53 +238,46 @@ examples:
     and:
       - the line keeps the kinds: output.line.standingIn == ['done', 'sink'] && output.line.gives.status == 'todo'
 
-  - when: an administrator has what leaves an active step for a done or a sink one archived in its mailbox
+  - when: an administrator has what stands in a done or a sink step archived in its mailbox
     given: test/base, as admin
-    input: { on: move, standingIn: [active, source], reaching: [done, sink], asks: [archive, read], gives: {} }
+    input: { on: in, standingIn: [done, sink], effect: archive, gives: {} }
     then: 200
     and:
-      - the line is a mailbox rule, which asks in their order and gives nothing: >-
-          output.line.on == 'move' && output.line.asks == ['read', 'archive'] && output.line.reaching == ['done', 'sink'] && output.line.gives == {}
+      - the line is a case, which gives nothing: >-
+          output.line.on == 'in' && output.line.effect == 'archive' && output.line.standingIn == ['done', 'sink'] && output.line.afterDays == null && output.line.gives == {}
       - writing it moves nothing: output.changed == 0 && emails == old.emails
 
-  - when: a member has every newsletter of the shared mailbox marked read once it moves, wherever from and to
+  - when: a member has every newsletter of the shared mailbox marked read once it is out of the step to sort
     given: test/base, as member
-    input: { on: move, newsletter: true, mailbox: 1001, asks: [read], gives: {} }
+    input: { on: in, standingIn: [ignored, none, sent, todo], newsletter: true, mailbox: 1001, effect: read, gives: {} }
     then: 200
     and:
-      - it names no step: output.line.standingIn == null && output.line.reaching == null
+      - it is a case of the shared mailbox: output.line.effect == 'read' && output.line.mailbox == 1001 && output.line.newsletter
 
-  - when: an administrator has what is solved with a high priority put back in its mailbox, of the threads that have that value
+  - when: an administrator has what is solved with a high priority archived, of the threads that have that value
     given: test/base, as admin
-    input: { on: move, reaching: [none], having: { "1001": ["1"] }, asks: [back], gives: {} }
+    input: { on: in, standingIn: [none], having: { "1001": ["1"] }, effect: archive, gives: {} }
     then: 200
     and:
-      - the line asks a value of its threads: output.line.having != null && output.line.reaching == ['none']
+      - the case asks a value of its threads: output.line.having != null && output.line.standingIn == ['none']
 
-  - when: an administrator has what is solved for seven days archived
+  - when: an administrator has what is solved for seven days archived, in saras
     given: test/base, as admin
     input: { on: stay, standingIn: [none], afterDays: 7, gives: { status: ignored } }
     then: 200
     and:
       - the line is a sorting rule on a stay: >-
-          output.line.on == 'stay' && output.line.afterDays == 7 && output.line.standingIn == ['none'] && output.line.asks == null && output.line.gives.status == 'ignored'
+          output.line.on == 'stay' && output.line.afterDays == 7 && output.line.standingIn == ['none'] && output.line.effect == null && output.line.gives.status == 'ignored'
       - writing it moves nothing: output.changed == 0 && emails == old.emails
 
-  - when: an administrator has the newsletters put away for three days deleted in their mailbox
+  - when: an administrator has the newsletters put away for three days at least deleted in their mailbox
     given: test/base, as admin
-    input: { on: stay, standingIn: [sink], afterDays: 3, newsletter: true, asks: [delete], gives: {} }
+    input: { on: in, standingIn: [sink], afterDays: 3, newsletter: true, effect: delete, gives: {} }
     then: 200
     and:
-      - the line is a mailbox rule on a stay, which gives nothing: >-
-          output.line.on == 'stay' && output.line.afterDays == 3 && output.line.asks == ['delete'] && output.line.gives == {}
+      - the case says its days, and gives nothing: >-
+          output.line.on == 'in' && output.line.afterDays == 3 && output.line.effect == 'delete' && output.line.gives == {}
       - writing it moves nothing: output.changed == 0 && emails == old.emails
-
-  - when: an administrator has what is put away deleted in its mailbox at once
-    given: test/base, as admin
-    input: { on: move, reaching: [sink], asks: [delete], gives: {} }
-    then: 200
-    and:
-      - it asks to delete: output.line.asks == ['delete'] && output.line.afterDays == null
 
 counterexamples:
   - when: a line speaks of nothing
@@ -360,7 +353,7 @@ counterexamples:
     then: 403 rules.everyMailboxByAdministrators
 
   - when: a line gives nothing
-    for: it gives something - where the threads go, or a value of an attribute - unless it asks its mailbox, and then it gives nothing
+    for: it gives something - where the threads go, or a value of an attribute - unless it is a case, which gives nothing
     given: test/base, as member
     input: { pattern: promo@supplies.example, mailbox: 1001, gives: {} }
     then: 400 rules.givesNothing
@@ -378,88 +371,88 @@ counterexamples:
     then: 400 rules.invalidGives
 
   - when: a line on a reply names no step
-    for: a line on a reply or on a stay names the steps its thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
+    for: a line on a reply or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
     given: test/base, as member
     input: { on: reply, standingIn: [], mailbox: 1001, gives: { status: sort } }
     then: 400 rules.invalidSteps
 
   - when: a line on a reply names a step there is not
-    for: a line on a reply or on a stay names the steps its thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
+    for: a line on a reply or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
     given: test/base, as member
     input: { on: reply, standingIn: [elsewhere], mailbox: 1001, gives: { status: sort } }
     then: 400 rules.invalidSteps
 
   - when: a line on a thread that starts names a step
-    for: a line on a reply or on a stay names the steps its thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
+    for: a line on a reply or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
     given: test/base, as member
     input: { pattern: promo@supplies.example, standingIn: [none], mailbox: 1001, gives: { status: ignored } }
     then: 400 rules.invalidSteps
 
-  - when: a line on a move asks nothing of the mailbox
-    for: a line on a move names steps or kinds of steps, if any, and asks its mailbox something - to mark read, archive, put back or delete, one only of the last three
+  - when: a case names no effect
+    for: a case names the steps its thread stands in, one at least, and one effect - marked read, archived or deleted - which no other line names
     given: test/base, as admin
-    input: { on: move, reaching: [done], gives: {} }
-    then: 400 rules.invalidAsks
+    input: { on: in, standingIn: [done], gives: {} }
+    then: 400 rules.invalidEffect
 
-  - when: a line on a move asks both to archive and to put back
-    for: a line on a move names steps or kinds of steps, if any, and asks its mailbox something - to mark read, archive, put back or delete, one only of the last three
-    given: test/base, as admin
-    input: { on: move, asks: [archive, back], gives: {} }
-    then: 400 rules.invalidAsks
-
-  - when: a line on a move asks something there is not
+  - when: a case names an effect there is not
     for: SortingLineGiven
     given: test/base, as admin
-    input: { on: move, asks: [erase], gives: {} }
-    then: 400 rules.invalidAsks
+    input: { on: in, standingIn: [done], effect: erase, gives: {} }
+    then: 400 rules.invalidEffect
 
-  - when: a line on a move asks both to delete and to archive
-    for: a line on a move names steps or kinds of steps, if any, and asks its mailbox something - to mark read, archive, put back or delete, one only of the last three
+  - when: a case names no step
+    for: a case names the steps its thread stands in, one at least, and one effect - marked read, archived or deleted - which no other line names
     given: test/base, as admin
-    input: { on: move, asks: [archive, delete], gives: {} }
-    then: 400 rules.invalidAsks
+    input: { on: in, effect: archive, gives: {} }
+    then: 400 rules.invalidSteps
+
+  - when: a case says more days than a year has
+    for: a line on a stay says for how many days, a whole number from 1 to 365; a case may; no other line says any
+    given: test/base, as admin
+    input: { on: in, standingIn: [sink], afterDays: 400, effect: delete, gives: {} }
+    then: 400 rules.invalidDays
 
   - when: a line on a stay says no day
-    for: a line on a stay says for how many days, a whole number from 1 to 365, and no other line says any
+    for: a line on a stay says for how many days, a whole number from 1 to 365; a case may; no other line says any
     given: test/base, as admin
     input: { on: stay, standingIn: [none], gives: { status: ignored } }
     then: 400 rules.invalidDays
 
   - when: a line on a thread that starts says days
-    for: a line on a stay says for how many days, a whole number from 1 to 365, and no other line says any
+    for: a line on a stay says for how many days, a whole number from 1 to 365; a case may; no other line says any
     given: test/base, as member
     input: { pattern: promo@supplies.example, mailbox: 1001, afterDays: 7, gives: { status: ignored } }
     then: 400 rules.invalidDays
 
   - when: a line on a stay names no step
-    for: a line on a reply or on a stay names the steps its thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
+    for: a line on a reply or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
     given: test/base, as admin
     input: { on: stay, afterDays: 7, gives: { status: ignored } }
     then: 400 rules.invalidSteps
 
-  - when: a line on a stay neither gives nor asks
-    for: it gives something - where the threads go, or a value of an attribute - unless it asks its mailbox, and then it gives nothing
+  - when: a line on a stay gives nothing
+    for: it gives something - where the threads go, or a value of an attribute - unless it is a case, which gives nothing
     given: test/base, as admin
     input: { on: stay, standingIn: [none], afterDays: 7, gives: {} }
     then: 400 rules.givesNothing
 
-  - when: a line on a move asks a value its attribute does not have
-    for: a line on a move or on a stay asks values only of attributes of the organisation, each a value of its own, one at least
+  - when: a case asks a value its attribute does not have
+    for: a line on a stay, or a case, asks values only of attributes of the organisation, each a value of its own, one at least; no other line asks any
     given: test/base, as admin
-    input: { on: move, having: { "1002": ["9"] }, asks: [read], gives: {} }
+    input: { on: in, standingIn: [none], having: { "1002": ["9"] }, effect: read, gives: {} }
     then: 400 rules.invalidHaving
 
   - when: a line on a thread that starts asks values of it
-    for: only a line on a move names the steps it reaches; only one on a move or on a stay asks the mailbox, or asks values of its thread
+    for: a line on a stay, or a case, asks values only of attributes of the organisation, each a value of its own, one at least; no other line asks any
     given: test/base, as member
     input: { pattern: promo@supplies.example, mailbox: 1001, having: { "1001": ["1"] }, gives: { status: ignored } }
     then: 400 rules.invalidHaving
 
-  - when: a line on a thread that starts asks the mailbox
-    for: only a line on a move names the steps it reaches; only one on a move or on a stay asks the mailbox, or asks values of its thread
+  - when: a line on a thread that starts names an effect
+    for: a case names the steps its thread stands in, one at least, and one effect - marked read, archived or deleted - which no other line names
     given: test/base, as member
-    input: { pattern: promo@supplies.example, mailbox: 1001, asks: [read], gives: { status: ignored } }
-    then: 400 rules.invalidSteps
+    input: { pattern: promo@supplies.example, mailbox: 1001, effect: read, gives: { status: ignored } }
+    then: 400 rules.invalidEffect
 
   - when: a line answers something else
     for: SortingLineGiven

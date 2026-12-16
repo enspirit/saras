@@ -175,8 +175,8 @@ export interface Relocated {
 }
 
 /**
- * What a rule asks of a mailbox: the messages of a thread, by their Message-ID, marked read, archived, put back in the folder watched,
- * from the folder it archives in, or put in its bin, from either (decision 0099): nothing is erased. A message the mailbox no longer
+ * What a mailbox is asked: the messages of a thread, by their Message-ID, marked read, archived, put back in the folder watched,
+ * from the folder it archives in, or put in its bin, from either (decision 0100): nothing is erased. A message the mailbox no longer
  * has is passed.
  */
 export interface MailboxChange {

@@ -302,16 +302,17 @@ How the screens are designed and built is in [the design document](4-design.md).
 - Writing such a line moves nothing at once: it answers the replies that arrive from then on. Each organisation writes its own; none starts with one.
 
 ### US-29 — Have my mailbox follow what I sort
-**As** a member, **I want** what I do with a conversation in saras to show in the mailbox it came from, **so that** my inbox there is not a second pile to sort ([decision 0098](decisions/0098-a-mailbox-rule-is-a-line-on-a-move.md)).
+**As** a member, **I want** the mailbox a conversation came from to follow where it stands in saras, **so that** my inbox there is not a second pile to sort ([decision 0100](decisions/0100-the-mailbox-follows-where-a-thread-stands.md)).
 
-- The page of the rules holds two lists: the **sorting rules**, which act in saras, and the **mailbox rules**, which act in my original mailbox. Each says where it acts above its title, and has its own button; both are written in the same dialog, *When*, *Only if*, *Then*.
-- A mailbox rule answers a conversation that moves: from the steps it names to those it names, by name or by kind, any step where it names none. It may speak of who began the conversation, words of its subject, newsletters, and one mailbox, as a sorting rule does, and of the values the conversation has for our own attributes.
-- It says what becomes of the conversation's emails in the mailbox: marked read, archived, put back in the folder watched, or deleted. Every rule a move meets acts.
-- It acts once the time to undo the move has passed, whatever moved the conversation: me, a selection, a sorting rule, a reply that left. A move I take back changes nothing in the mailbox.
+- The page of the rules has two parts of two shapes. The **sorting rules**, in saras, are a list of rules on what happens to a conversation: it starts, they reply, or it **stays in a step for some days** ([decision 0099](decisions/0099-a-rule-may-answer-a-stay-and-ask-to-delete.md)): *Solved for 7 days, it goes to Archived*. **What becomes of the emails**, in my mailbox, is three settings: *Marked read when*, *Archived when*, *Deleted when*.
+- Each setting lists its cases, joined by "or", or says *Never*. A case says where the conversation stands, by step or by kind of step, optionally for how many days at least, and may speak of who began it, words of its subject, newsletters, one mailbox, and the values it has for our own attributes: *archived when it stands in Solved or Archived*; *deleted when a newsletter stands in Archived for 3 days*.
+- My mailbox follows a few seconds after the conversation gets there, once the move can no longer be undone, whatever moved it: me, a selection, a sorting rule, a reply that left. A move I take back changes nothing there. A case I write today holds for the conversations already there.
+- An email that joins a conversation becomes what its conversation is: archived with it, if it is.
+- What saras archived goes back to my inbox when its conversation no longer meets a case; an administrator may have it left where it is, by a switch under *Archived when*. What was marked read stays read.
+- **Deleted** wins over archived: the emails go to the bin of my mailbox, and nothing is erased for good, there or in saras.
+- saras says a change once, and never reads my mailbox to put it right: an email I move there by hand stays where I put it.
 - A mailbox reached by its servers names the folder it archives in, on its page; Outlook and Gmail archive their own way. A Gmail mailbox connected without the permission to change it says so on its page, with where to grant it.
-- No organisation starts with a mailbox rule: until I write one, saras changes nothing in my mailbox.
-- A rule of either list may also answer a conversation that **stays in a step for some days** ([decision 0099](decisions/0099-a-rule-may-answer-a-stay-and-ask-to-delete.md)): *Solved for 7 days, it goes to Archived*; *archived for 3 days, a newsletter is deleted in my mailbox*. Written today, it answers at once the conversations already past its delay.
-- A mailbox rule may ask that the emails be **deleted**: they go to the bin of my mailbox, and nothing is erased for good, there or in saras.
+- No organisation starts with a case: until I write one, saras changes nothing in my mailbox.
 
 ## D. Writing and sending a reply
 
