@@ -20,7 +20,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 | [A. Access and organisation](#a-access-and-organisation) | US-01 – US-09, US-0A – US-0E |
 | [J. Boards and attributes](#j-boards) | US-90 – US-97 |
 | [B. Mailboxes](#b-mailboxes) | US-10 – US-18 |
-| [C. Sorting and the five boxes](#c-sorting-and-the-five-boxes) | US-20 – US-27 |
+| [C. Sorting and the five boxes](#c-sorting-and-the-five-boxes) | US-20 – US-28 |
 | [D. Writing and sending a reply](#d-writing-and-sending-a-reply) | US-30 – US-41 |
 | [E. Prompts](#e-prompts) | US-50 – US-54 |
 | [F. Settings](#f-settings) | US-60 – US-69 |
@@ -226,14 +226,14 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** a member, **I want** an email that arrives to start a conversation in **To sort**, or to join the conversation it answers without moving it, **so that** I always know where new mail is, and nothing changes place behind my back.
 
 - An email that answers one saras holds joins its thread: by the thread its provider gives it (Gmail, Microsoft), else by what its headers say it answers. Any other starts a thread of its own, in **To sort**.
-- A thread that receives an email stands where it stood: a solved thread stays solved. Its date is that of its newest email, which brings it to the top of its box.
+- A thread that receives an email stands where it stood: a solved thread stays solved, unless a line on a reply that I wrote says otherwise (US-28). Its date is that of its newest email, which brings it to the top of its box.
 - Newsletters, notifications and automatic replies are emails like the others: they start a thread to sort, and I solve or ignore them, several at once (US-27).
 - What my mailbox sent in a thread saras holds is part of it, whether I replied from saras or from my mail client: a fetch reads the Sent folder too (US-39).
 
 ### US-21 — Nothing sorts but us
 **As** a member, **I want** a thread to move only when one of us moves it, **so that** no email is read by the AI to be sorted, and I can always tell why a thread is where it is.
 
-- No LLM decides whether an email needs a reply, nor how urgent it is; no rule does either ([decision 0043](decisions/0043-nothing-sorts-an-email-but-a-member.md)), but the one I asked for of a sender (US-22).
+- No LLM decides whether an email needs a reply, nor how urgent it is; no rule does either ([decision 0043](decisions/0043-nothing-sorts-an-email-but-a-member.md)), but the ones I asked for: of a sender (US-22), and of a reply (US-28).
 - A reply moves nothing: sending one, a draft kept or discarded, a proposal written at fetch. I say where the thread goes, with its buttons, before or after the reply.
 
 ### US-22 — Say once what a sender's mail is
@@ -241,7 +241,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 
 - From a thread to sort, under its email and beside Reply ([decision 0076](decisions/0076-what-is-said-of-a-sender-is-offered-beside-reply.md)), I archive it, or I have what this address writes always archived, or what everyone at its domain writes, in the mailbox it arrived in.
 - Always means always ([decision 0077](decisions/0077-a-rule-is-applied-now-to-what-it-speaks-of.md)): the threads to sort that this sender started are archived at once, the one I read among them, and I am told how many, with **Undo**, which puts the line back as it was and, back to sort, the threads that stand where the rule put them. A thread somebody placed, before or since, stays where it is.
-- At the next fetch, a thread this sender starts is archived too; each says that a rule put it there; an answer in a thread I hold joins it, and moves nothing; a thread that starts with an answer to an email saras does not hold is to sort, since I may have begun it.
+- At the next fetch, a thread this sender starts is archived too; each says that a rule put it there; an answer in a thread I hold joins it, and moves nothing unless a line on a reply speaks of it (US-28); a thread that starts with an answer to an email saras does not hold is to sort, since I may have begun it.
 - A thread I move is where I put it, and no rule's any more.
 - The sorting lines are one table ([decision 0088](decisions/0088-the-senders-are-the-first-condition-of-a-sorting-line.md)): a line speaks of who began a conversation, of words of its subject, of newsletters, or of several ([decisions 0089](decisions/0089-a-sorting-line-may-speak-of-the-subject.md), [0090](decisions/0090-a-sorting-line-may-speak-of-newsletters.md)); the most precise line speaks, an address before a domain, a sender before words alone, a sender and words before the sender alone. I see its lines, write one (this address, everyone at a domain, the addresses at a domain a pattern such as `no-reply*@client.example` says, or anyone; words the subject holds, whatever their case and accents and after its Re: or Fwd:, or any subject; newsletters only, those whose headers say how to unsubscribe or name their list, or any email; in a mailbox I may use; to any step but **To sort**, or none, with a value for any attribute of the organisation), change one, and take one away; an administrator also writes lines for every mailbox. Saving a line applies it at once, and I am told how many conversations it changed.
 - Reading any email somebody else wrote, in any conversation, I write a rule for who wrote it without typing their address ([decision 0081](decisions/0081-a-line-of-the-senders-gives-values-and-is-written-from-any-email.md)), or for its subject without copying it: beside its Reply, this address, everyone at its domain, or its subject, which I cut to the words that do not change ([decision 0089](decisions/0089-a-sorting-line-may-speak-of-the-subject.md)), or every newsletter when it is one ([decision 0090](decisions/0090-a-sorting-line-may-speak-of-newsletters.md)), in the mailbox it arrived in, and what the line gives: where its conversations go, or that they stay to sort, and, under *And also*, a value of each attribute I add. The same dialog writes a line and changes one on the page of the sorting rules. A value I or a colleague gave a conversation is never changed by a rule; a value a rule gave says so. Saved, it applies at once to what is to sort, with **Undo**.
@@ -293,6 +293,13 @@ How the screens are designed and built is in [the design document](4-design.md).
 - When every email shown is ticked and the list holds more, I can select all of them: the server is then told the list (its box or board, and what is searched), never each email.
 - Each email ticked moves with its thread, a replied one as any other. Only emails I may see are touched.
 - On a board, a line is a conversation ([decision 0046](decisions/0046-a-board-shows-threads.md)): ticked, it is named by the latest email it received, and these actions change its thread. A box is not ticked yet.
+
+### US-28 — Have a conversation come back when they reply
+**As** a member, **I want** a reply of theirs in a conversation I solved or archived to bring it back to **To sort**, **so that** a customer's new question is not filed where nobody looks ([decision 0096](decisions/0096-a-sorting-line-may-answer-a-reply.md)).
+
+- A sorting line answers a conversation that starts, or a reply: on the page of the sorting rules, its *When* says which. A line on a reply names the steps its conversation stands in, Solved and Archived when I start one; it may also speak of who wrote, words of the subject or newsletters, or of every reply.
+- At a fetch, a reply of theirs in a conversation that stands in one of those steps moves it where the line says, **To sort** or any other step, with the values it gives; the conversation says a rule put it there. A reply in another step, and what my mailbox sent, move nothing.
+- Writing such a line moves nothing at once: it answers the replies that arrive from then on. Each organisation writes its own; none starts with one.
 
 ## D. Writing and sending a reply
 

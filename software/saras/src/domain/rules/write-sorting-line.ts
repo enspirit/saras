@@ -15,7 +15,8 @@ import { forgetLine, givenAt, keepLine, lineFor } from './state/sorting-lines.ts
 export const writeSortingLine = operation({
   name: 'WriteSortingLine',
   call: async ({ db }, actor: Actor, given: SortingLineGiven): Promise<SortingLineWritten> => {
-    const [said, gives] = [accepted(mayBeConditions(given)), accepted(mayGive(given.gives, await attributesOf(db, actor.organization)))];
+    const said = accepted(mayBeConditions(given));
+    const gives = accepted(mayGive(given.gives, await attributesOf(db, actor.organization), said.on));
     const mailbox = given.mailbox === undefined ? null : (await mailboxFor(db, actor, given.mailbox)).id;
     accepted(mayManageLine(actor, { mailbox }));
     const replaced = given.replacing === undefined ? null : await lineFor(db, actor, given.replacing);
