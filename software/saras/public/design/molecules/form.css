@@ -6,3 +6,22 @@
 
 /* ---- Actions: a row of buttons and inline items ---- */
 .actions { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; }
+
+/* ---- Form section: a part of a form under its title; space between two parts, no line ---- */
+.form-section { margin-bottom: var(--space-5); }
+.form-section > :last-child { margin-bottom: 0; }
+.form-section__title { margin: 0 0 var(--space-3); font-size: var(--text-xs); font-weight: var(--weight-strong); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); }
+
+/* ---- Form line: a name beside its control, and what ends the line; three columns every line shares, so that lines align ---- */
+.form-lines { display: grid; gap: var(--space-2); }
+.form-line {
+  --form-line-name: 120px;
+  display: grid; grid-template-columns: var(--form-line-name) minmax(0, 1fr); column-gap: var(--space-3); align-items: center;
+  min-height: var(--control-md);
+}
+.form-line[hidden] { display: none; }
+.form-line--ended { grid-template-columns: var(--form-line-name) minmax(0, 1fr) var(--control-md); }
+.form-line__label { font-size: var(--text-sm); font-weight: var(--weight-strong); overflow-wrap: anywhere; }
+.form-line__control { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.form-line__control > .input { flex: 1; min-width: 0; }
+@media (max-width: 480px) { .form-line { --form-line-name: 84px; column-gap: var(--space-2); } }
