@@ -103,7 +103,7 @@ export function boardConditions(filter: BoardFilter, attributes: Attribute[], ma
   const all = everyCondition(filter, attributes, mailboxes, changed);
   const list = ConditionList({
     conditions: all, present: all.filter((c) => c.has).map((c) => c.key), onChange: changed,
-    and: t('boards.and'), addLabel: t('boards.addCondition'), removeLabel: (name) => t('boards.removeCondition', { name }), emptyText: t('boards.noCondition'),
+    addLabel: t('boards.addCondition'), removeLabel: (name) => t('boards.removeCondition', { name }), emptyText: t('boards.noCondition'),
   });
   const written = (): BoardFilter => {
     const made: BoardFilter = {};

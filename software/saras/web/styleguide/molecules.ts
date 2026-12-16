@@ -19,7 +19,7 @@ import { confirmDialog, promptDialog } from '../ui/molecules/dialog.ts';
 import { EmptyState } from '../ui/molecules/empty-state.ts';
 import { Features } from '../ui/molecules/features.ts';
 import { Block, CheckField, Field } from '../ui/molecules/field.ts';
-import { Actions, Form, FormRow } from '../ui/molecules/form.ts';
+import { Actions, Form, FormRow, FormSection } from '../ui/molecules/form.ts';
 import { Message, MessageViews } from '../ui/molecules/message.ts';
 import { MessageText } from '../ui/molecules/message-text.ts';
 import { NavItem } from '../ui/molecules/nav-item.ts';
@@ -36,8 +36,8 @@ const formsCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.forms') },
     Form(
       FormRow(Field(t('styleguide.withHint'), Input(), { hint: t('styleguide.hint') }), Field(t('styleguide.narrow'), Input({ type: 'number', value: 993 }), { size: 'narrow' }), CheckField(t('styleguide.checkbox'), Checkbox({ checked: true }), { size: 'narrow' })),
-      CheckField(t('styleguide.checkbox'), Checkbox(), { hint: t('styleguide.hint') }),
-      CheckField(t('styleguide.toggle'), Toggle({ checked: true }), { hint: t('styleguide.hint') }),
+      FormSection(t('styleguide.formSection'), CheckField(t('styleguide.checkbox'), Checkbox(), { hint: t('styleguide.hint') })),
+      FormSection(t('styleguide.formSectionNext'), CheckField(t('styleguide.toggle'), Toggle({ checked: true }), { hint: t('styleguide.hint') })),
       Actions(Button(t('styleguide.confirm'), { variant: 'primary', onClick: () => showToast(t('styleguide.toast')) }), Button(t('styleguide.error'), { onClick: () => showToast(t('styleguide.toastError'), true) }), Spacer(), Button(t('styleguide.atEnd'))),
     ),
   );

@@ -163,5 +163,7 @@
     "pairs": "Valeurs données une à une : une par attribut, pas les filtres",
     "back": "Retour"
   },
-  "controlsAlike": "Contrôles : une hauteur, un rayon, une marge"
+  "controlsAlike": "Contrôles : une hauteur, un rayon, une marge",
+  "formSection": "Une partie du formulaire",
+  "formSectionNext": "La partie suivante"
 }

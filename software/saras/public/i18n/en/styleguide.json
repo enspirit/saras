@@ -163,5 +163,7 @@
     "pairs": "Values given one at a time: one per attribute, not the filters",
     "back": "Back"
   },
-  "controlsAlike": "Controls: one height, one radius, one padding"
+  "controlsAlike": "Controls: one height, one radius, one padding",
+  "formSection": "A part of the form",
+  "formSectionNext": "The next part"
 }

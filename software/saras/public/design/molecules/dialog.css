@@ -16,6 +16,8 @@
 .dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); padding: 0 var(--space-6) var(--space-5); }
 /* A dialog that holds a form: as wide as a form may be, its fields one under the other, and it scrolls when they are many. */
 .dialog--form { width: min(var(--dialog-form-width), calc(100vw - 2 * var(--space-4))); max-height: calc(100vh - 2 * var(--space-4)); }
+/* A form whose lines hold two controls side by side is wider still. */
+.dialog--wide { width: min(var(--dialog-wide-width), calc(100vw - 2 * var(--space-4))); }
 .dialog--form .dialog__body { gap: 0; }
 .dialog--form .dialog__body > h2 { margin-bottom: var(--space-4); }
 .dialog__failed:empty { display: none; }

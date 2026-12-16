@@ -2,7 +2,7 @@ import { Button, setBusy } from '../atoms/button.ts';
 import { Input } from '../atoms/input.ts';
 import { Notice } from '../atoms/notice.ts';
 import { Heading } from '../atoms/text.ts';
-import { h } from '../dom.ts';
+import { cx, h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 
 export interface DialogOptions {
@@ -64,6 +64,8 @@ export function promptDialog({ label, value = '', ...options }: DialogOptions & 
 /** What a dialog that holds a form is given: its fields, and what is done with them, which answers what failed, or nothing once done. */
 export interface FormDialogOptions extends Pick<DialogOptions, 'title' | 'confirmLabel' | 'cancelLabel'> {
   fields: Child;
+  /** Wider than a form is: for lines that hold two controls side by side. */
+  wide?: boolean;
   submit: () => Promise<string | null>;
 }
 
@@ -78,12 +80,12 @@ const submitting = (dialog: HTMLDialogElement, confirm: HTMLButtonElement, faile
 };
 
 /** Opens a modal dialog that holds a form, wider than a question: a lot is asked in it. Resolves to whether what it does was done; Escape cancels. */
-export function formDialog({ title, confirmLabel, cancelLabel, fields, submit }: FormDialogOptions): Promise<boolean> {
+export function formDialog({ title, confirmLabel, cancelLabel, fields, wide = false, submit }: FormDialogOptions): Promise<boolean> {
   const confirm = Button(confirmLabel, { variant: 'primary', type: 'submit' });
   const cancel = Button(cancelLabel, { onClick: () => dialog.close() });
   const failed = h('div', { class: 'dialog__failed', 'aria-live': 'polite' });
   const form = h('form', {}, h('div', { class: 'dialog__body' }, title ? Heading(2, title) : null, fields, failed), h('div', { class: 'dialog__actions' }, cancel, confirm));
-  const dialog = h('dialog', { class: 'dialog dialog--form' }, form);
+  const dialog = h('dialog', { class: cx('dialog', 'dialog--form', wide && 'dialog--wide') }, form);
   form.addEventListener('submit', submitting(dialog, confirm, failed, submit));
   const answer = new Promise<boolean>((resolve) => dialog.addEventListener('close', () => (dialog.remove(), resolve(dialog.returnValue === 'done'))));
   document.body.append(dialog);
