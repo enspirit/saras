@@ -121,7 +121,7 @@ async function followTheBrowser(): Promise<void> {
 /** A page asked to be shown again reads everything again: nothing held for the page that follows an address answers it (./ahead.ts). */
 const showPageAgain = (): void => (forgetAhead(), showPageOfAddress());
 
-wireNavigation({ showPage: showPageAgain, start: startApplication });
+wireNavigation({ showPage: showPageAgain, showPageAsRead: showPageOfAddress, start: startApplication });
 document.addEventListener('visibilitychange', () => void (document.hidden ? draftSettled() : followTheBrowser()));
 window.addEventListener('hashchange', () => (invitationToken() || passwordResetToken() ? startApplication() : session.me && showPageOfAddress()));
 
