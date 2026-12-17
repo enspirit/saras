@@ -63,11 +63,14 @@ export interface ButtonLinkOptions {
   title?: string;
   /** Shown before the label. */
   icon?: IconName;
+  /** Its glyph alone, where there is no room for words: the label is then what it is called, and its tooltip. */
+  iconOnly?: boolean;
 }
 
 /** A link that looks like a button. */
-export function ButtonLink(label: string, { href, variant = 'default', size = 'medium', disabled = false, title, icon }: ButtonLinkOptions = {}): HTMLElement {
-  const className = cx('btn', variant !== 'default' && `btn--${variant}`, size !== 'medium' && `btn--${size}`);
-  const content = [icon && Icon(icon, { size: size === 'small' ? 'small' : 'medium' }), Label(label)];
-  return disabled ? h('span', { class: className, 'aria-disabled': 'true', title }, content) : h('a', { class: className, href, title }, content);
+export function ButtonLink(label: string, { href, variant = 'default', size = 'medium', disabled = false, title, icon, iconOnly = false }: ButtonLinkOptions = {}): HTMLElement {
+  const className = cx('btn', variant !== 'default' && `btn--${variant}`, size !== 'medium' && `btn--${size}`, iconOnly && 'btn--icon-only');
+  const content = [icon && Icon(icon, { size: size === 'small' ? 'small' : 'medium' }), !iconOnly && Label(label)];
+  const named = iconOnly ? { title: title ?? label, 'aria-label': label } : { title };
+  return disabled ? h('span', { class: className, 'aria-disabled': 'true', ...named }, content) : h('a', { class: className, href, ...named }, content);
 }

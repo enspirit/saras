@@ -59,7 +59,7 @@ export function MailboxView({ title, count, meta, action, highlight, search, fil
       items.length ? items : empty,
     ), place),
     h('section', { class: 'mailbox__detail' },
-      detail ? [h('div', { class: 'mailbox__back' }, ButtonLink(backLabel, { href: backHref, variant: 'link' })), detail] : idle,
+      detail ? [h('div', { class: 'mailbox__back' }, ButtonLink(backLabel, { href: backHref, variant: 'ghost', icon: 'chevron-left', iconOnly: true })), detail] : idle,
     ),
   );
 }

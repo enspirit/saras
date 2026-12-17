@@ -15,6 +15,7 @@ import { STEPS } from '../../shared/workflow.ts';
 import { called } from './people.ts';
 import { showScreen } from './screen.ts';
 import { isAdmin, isOperator, me, refreshBoards, session } from '../session.ts';
+import { Button } from '../ui/atoms/button.ts';
 import type { ButtonOptions } from '../ui/atoms/button.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
 import type { Child } from '../ui/dom.ts';
@@ -90,7 +91,7 @@ const signOutButton = (options: ButtonOptions): HTMLButtonElement => ActionButto
  * New email: a button, not a screen. It opens the new email over the board the member is looking at, which says what it begins with
  * (decision 0075); from a page that is no board, over the one the application opens on.
  */
-const newEmail = (): NavAction => ({ label: t('nav.newEmail'), short: t('nav.newEmailShort'), icon: 'pen-line', onClick: () => void (location.hash = composingAt(route(), originAt({ page: home(), id: null })!)) });
+const newEmail = (): NavAction => ({ label: t('nav.newEmail'), icon: 'pen-line', onClick: () => void (location.hash = composingAt(route(), originAt({ page: home(), id: null })!)) });
 
 /** Shows `content` inside the frame, with the entry of the current page marked. */
 export function shell(content: Child): void {
@@ -106,7 +107,7 @@ export function shell(content: Child): void {
       process: { entry: { ...entryOf(boardOfEveryStep()), label: t('nav.processEntry'), count: undefined }, steps: stepEntries(false), resting: stepEntries(true), settings: workflowChoice() },
       boards: { title: t('nav.boards'), items: boardEntries() },
       pages: { title: t('nav.configuration'), items: pages.map((p) => item(p.path, t(p.label), p.icon)) },
-      // On a phone the steps where somebody's turn it is fill the bar: this entry leads to everything else, the steps where a thread rests included.
+      // On a phone the steps where somebody's turn it is fill the bar: this entry leads to everything else, a new email and every step included.
       more: { href: '#/more', label: t('nav.more'), icon: 'ellipsis', current: current === 'more' || pages.some((p) => p.path === current) || stepEntries(true).some((entry) => entry.current) },
       user: { name: called(me().name, me().email), organization: me().organization.name, choose: me().organizations.length > 1 ? '#/settings/organisations' : undefined },
       logout: signOutButton({ variant: 'ghost', icon: 'log-out', iconOnly: true }),
@@ -118,8 +119,8 @@ export function shell(content: Child): void {
 export function morePage(): void {
   shell(
     Page(
-      PageHeader({ title: called(me().name, me().email), intro: me().organization.name }),
-      Card({}, stepEntries(true).map(NavItem)),
+      PageHeader({ title: called(me().name, me().email), intro: me().organization.name }, Button(newEmail().label, { variant: 'primary', icon: newEmail().icon, onClick: newEmail().onClick })),
+      Card({}, boardsOfWorkflow().map(entryOf).map(NavItem)),
       Card({ title: t('nav.boards') }, boardEntries()),
       Card({}, pagesOfUser().map((p) => NavItem({ href: `#/${p.path}`, label: t(p.label), icon: p.icon }))),
       signOutButton({ icon: 'log-out' }),

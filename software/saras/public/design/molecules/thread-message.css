@@ -128,4 +128,15 @@
 @container (max-width: 520px) {
   .thread-message__row { grid-template-columns: var(--space-5) minmax(0, 1fr); }
   .thread-message__when { grid-column: 2; }
+  /* An email unfolded says who wrote it and to whom over the whole width; what is done with it goes on a line of its own, under. */
+  .thread-message__head:has(> [aria-expanded="true"]) { flex-wrap: wrap; }
+  .thread-message__head:has(> [aria-expanded="true"]) > .thread-message__row { flex-basis: 100%; padding-bottom: 0; }
+  /* What is done next takes the width of the sheet, edge to edge: the replies on a line, what puts the thread away on the next, each line filled. */
+  .thread-foot { padding-left: var(--space-3); padding-right: var(--space-3); }
+  .thread-foot > *, .thread-foot__aside > * { flex: 1 1 auto; }
+  .thread-foot__aside { flex-basis: 100%; margin-left: 0; }
+  /* A button that opens a menu is held by what places the menu: it fills that too. */
+  .thread-foot__aside > span { display: flex; }
+  .thread-foot__aside > span > button { flex: 1 1 auto; }
+  .thread-message__head:has(> [aria-expanded="true"]) > .thread-message__actions { flex: 1 1 100%; justify-content: flex-end; padding: 0 var(--space-2) var(--space-1); }
 }

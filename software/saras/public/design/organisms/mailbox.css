@@ -36,4 +36,5 @@
 .mailbox__meta { margin-left: auto; font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; }
 .mailbox__detail { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
 .mailbox__detail > .empty, .mailbox__detail > .slot > .empty { flex: 1; }
-.mailbox__back { display: none; padding: var(--space-2) var(--space-3) 0; background: var(--color-surface); }
+/* The way back to the list, on a small screen: an arrow in front of the title of what is read (small-screens.css). */
+.mailbox__back { display: none; }

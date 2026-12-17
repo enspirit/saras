@@ -13,32 +13,33 @@
   /* The bar holds the steps: the process, a kanban, has no room on a small screen. */
   .shell__brand, .shell__group--minor, .shell__section, .shell__foot, .shell__process { display: none; }
   .shell__steps { display: contents; }
+  /* The steps where it is somebody's turn, the first first, then More: four entries that share the bar, each given the same room around its name, so that the longest is not cut. */
+  .shell__group:not(.shell__group--minor) { flex: 1; display: flex; gap: 0; min-width: 0; }
   /* What every board highlights: the name of the product is not shown, so it is beside the title of the board. */
   .kanban__highlight, .mailbox__highlight { display: flex; }
-  .shell__group { flex: 1; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; }
   .shell__more { display: contents; }
-  /* A new email is one entry of the bar, of the height of the others: the button of the menu is not shown, and no button is resized (decision 0069). */
-  .shell__compose { display: none; }
-  .shell__compose-entry { display: contents; }
-  .shell__nav .nav-item { flex-direction: column; justify-content: center; gap: 2px; min-height: var(--control-lg); padding: var(--space-1); font-size: var(--text-xs); text-align: center; }
+  /* What begins a new email, and every step, are on the page of More: the bar holds where one works. */
+  .shell__compose, .shell__resting { display: none; }
+  .shell__nav .nav-item { flex: 1 1 auto; flex-direction: column; justify-content: center; gap: 2px; min-height: var(--control-lg); padding: var(--space-1) 2px; font-size: var(--text-xs); text-align: center; }
   .shell__nav .nav-item[aria-current="page"] { background: var(--color-accent-soft); box-shadow: none; }
-  /* A name that one line cannot hold takes two, rather than be cut where two steps read the same. */
-  .shell__nav .nav-item__label { flex: none; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; white-space: normal; line-height: var(--leading-tight); }
-  /* The bar holds the steps where it is somebody's turn: those where a thread rests are on the page of More. */
-  .shell__resting { display: none; }
+  /* A name is one line, and the bar says no figure: how many, and how many changed, is said by the page. */
+  .shell__nav .nav-item__label { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .shell__nav :is(.nav-item__count, .badge) { display: none; }
   /* Under the notch of a phone and over the line it draws at its bottom, once installed: the page keeps clear of both. */
   .shell__main { padding-top: env(safe-area-inset-top); }
   .shell__nav { padding-bottom: calc(var(--space-1) + env(safe-area-inset-bottom)); padding-inline: max(var(--space-1), env(safe-area-inset-left)) max(var(--space-1), env(safe-area-inset-right)); }
   /* While a reply is written, the keyboard takes half the screen: the bar gives its room, and the header keeps its title only. */
   .shell:has(.editor__surface:focus) .shell__nav { display: none; }
-  .shell__main:has(.editor__surface:focus) :is(.attribute-bar, .mailbox__back, .workflow-path) { display: none; }
+  .shell__main:has(.editor__surface:focus) .attribute-bar { display: none; }
   /* A thread opened over a kanban takes the whole screen: there is no room for a veil beside it. */
   .kanban__panel { width: 100%; border-left: 0; }
-  .shell__nav .nav-item__count { display: none; }
   .mailbox { grid-template-columns: 1fr; }
   .mailbox--reading .mailbox__list { display: none; }
   .mailbox:not(.mailbox--reading) .mailbox__detail { display: none; }
-  .mailbox__back { display: block; }
+  /* The way back is an arrow in front of the title, on its first line, which leaves it its room: no line of its own. */
+  .mailbox__detail { position: relative; }
+  .mailbox__back { display: block; position: absolute; top: var(--space-1); left: var(--space-1); z-index: 1; }
+  .mailbox__detail .reading-head__top > :is(h1, .title-editor) { padding-left: calc(var(--control-md) - var(--space-2)); min-height: var(--control-md); align-content: center; }
   .page { padding: var(--space-4); }
   .columns { grid-template-columns: 1fr; }
   .auth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
@@ -49,6 +50,11 @@
   .auth__main { padding: var(--space-4); }
   .reading-head { padding: var(--space-2) var(--space-4) var(--space-3); }
   .reading__body { --reading-pad: var(--space-4); padding: var(--space-4); }
+  /* The step a thread stands in is its glyph in its colour, at the right of the title whatever its length: its name is said to who cannot see, and by the menu it opens. */
+  .reading-head__top { align-items: flex-start; }
+  .reading-head__top:has(.workflow-path--folded):not(:has(> .title-editor--open)) { flex-wrap: nowrap; }
+  .reading-head__top > :is(h1, .title-editor:not(.title-editor--open)) { flex: 1 1 0; min-width: 0; }
+  .workflow-path__current > .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* On a phone the path shows its numbers, and the name of the step one is on. */
   .steps { grid-auto-columns: auto; justify-content: start; }
   .steps__step:not([aria-current="step"]) .steps__label { display: none; }
