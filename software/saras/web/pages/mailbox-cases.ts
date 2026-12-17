@@ -72,11 +72,14 @@ function puttingBack({ again }: Cases): Child {
 
 const FOOT: Record<MailboxEffect, (cases: Cases) => Child> = { read: () => null, archive: puttingBack, delete: () => t('rules.deletedHow') };
 
+/** The widths of the mailbox and of who wrote it, the same in each table, so that their columns line up. */
+const WIDTHS = ['22%', '20%'];
+
 /** One setting: its cases, or that it never holds. */
 function block(effect: MailboxEffect, cases: Cases): Child {
   const its = cases.lines.filter((line) => line.effect === effect);
   const rows = its.map((line, index): Child[] => [said(line, index), heldFor(line, cases.mailboxes), line.by ?? Muted(t('rules.byNobody')), [editButton(line, cases), forgetButton(line, cases)]]);
-  return Table({ title: t('rules.effectWhen', { effect }), tools: addButton(effect, cases), foot: FOOT[effect](cases), columns: [t('rules.theConversation'), t('rules.mailbox'), t('rules.by')], actions: t('common.actions') },
+  return Table({ title: t('rules.effectWhen', { effect }), tools: addButton(effect, cases), foot: FOOT[effect](cases), columns: [t('rules.theConversation'), t('rules.mailbox'), t('rules.by')], widths: WIDTHS, actions: t('common.actions') },
     rows.length ? rows : [[Muted(t('rules.never')), null, null, null]]);
 }
 

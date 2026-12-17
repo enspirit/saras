@@ -16,4 +16,8 @@
 }
 .table td { padding: var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--color-line); vertical-align: middle; }
 .table tr:last-child td { border-bottom: 0; }
+/* Columns of set widths, which tables one under the other share: the actions take two small controls; under its
+   least width, the table scrolls sideways in its frame rather than squeeze its words. */
+.table--fixed { table-layout: fixed; min-width: 36rem; }
+.table__actions-col { width: 10rem; }
 .table__actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1); }
