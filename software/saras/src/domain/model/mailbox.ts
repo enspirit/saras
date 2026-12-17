@@ -31,6 +31,11 @@ export interface AccountRow {
   last_error: string | null;
   /** Until when its host is not to be asked: something is left to come, or the host said stop. Null when it may be asked now. */
   fetch_after: Date | null;
+  /** The folder an IMAP mailbox archives in, when a rule asks it to (decision 0098); null until its manager names one, and for the other kinds, which have their own. */
+  archive_folder: string | null;
+  /** Whether the access saras holds lets it change the mailbox: always, but through Google once it granted gmail.modify. Null where a
+   * server of a previous version connected it, which said nothing: its kind decides (`mayChange`). */
+  may_change: boolean | null;
   created_at: Date;
 }
 
@@ -152,4 +157,36 @@ export interface MailProvider {
    * does not hand files over yet.
    */
   attachment?(email: Pick<Email, 'providerId' | 'folder'>, index: number): Promise<AttachedFile | null>;
+  /**
+   * Does to the messages of threads what their moves ask (decision 0098), on one connection, and says where those it moved are now:
+   * a host numbers a message anew when it moves it, and saras must know it by that number to read its files and answer it.
+   */
+  change?(moves: MailboxChange[]): Promise<Relocated[]>;
+}
+
+/** The code of the failure that says the folder a mailbox archives in is gone (decision 0098). */
+export const ARCHIVE_FOLDER_GONE = 'ARCHIVE_FOLDER_GONE';
+
+/** A message a move put elsewhere: its Message-ID, the number the host gives it now, and the folder it is in. */
+export interface Relocated {
+  messageId: string;
+  providerId: string;
+  folder: string;
+}
+
+/**
+ * What a mailbox is asked: the messages of a thread, by their Message-ID, marked read, archived, put back in the folder watched,
+ * from the folder it archives in, or put in its bin, from either (decision 0100): nothing is erased. A message the mailbox no longer
+ * has is passed.
+ */
+export interface MailboxChange {
+  messageIds: string[];
+  read: boolean;
+  archive: boolean;
+  back: boolean;
+  trash: boolean;
+  /** The folder watched, by its provider id. */
+  watched: string;
+  /** The folder an IMAP mailbox archives in; null where the mailbox has its own. */
+  archiveFolder: string | null;
 }

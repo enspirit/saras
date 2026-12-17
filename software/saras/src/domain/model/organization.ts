@@ -18,4 +18,6 @@ export interface OrganizationRow {
   openrouter_key_enc: string | null;
   model: string | null;
   created_at: Date;
+  /** Whether what saras archived in a mailbox stays there when no case wants it archived any more (decision 0100): put back, when not. */
+  archive_one_way: boolean;
 }

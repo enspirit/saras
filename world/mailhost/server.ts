@@ -11,7 +11,8 @@ import { randomBytes, randomUUID } from 'node:crypto';
 //
 // A code says what the member did at the host, which no stack shows: `granted-to:<address>`
 // when they signed in to that mailbox and granted everything, `partly-granted-to:<address>` when
-// they unticked what lets a reply be filed. Any other code is one Google does not know.
+// they unticked what lets a reply be filed, `unchanged-granted-to:<address>` when they unticked
+// only what lets saras change the mailbox, for its mailbox rules. Any other code is one Google does not know.
 //
 // On 127.0.0.1 only, port 1190: it runs in the network of the saras container, as the mailbox
 // of the stack does, since saras takes a stand-in on its own machine only.
@@ -72,6 +73,8 @@ const APPLICATION = { client_id: 'test-only-google-client-id', client_secret: 't
 /** What saras asks for (src/tooling/mail/oauth.ts): reading the mailbox, and filing or sending a reply. */
 const READING = 'https://www.googleapis.com/auth/gmail.readonly';
 const REPLYING = 'https://www.googleapis.com/auth/gmail.compose';
+/** And changing the mailbox, for its mailbox rules (decision 0098). */
+const CHANGING = 'https://www.googleapis.com/auth/gmail.modify';
 
 type Answer = { status: number; json: unknown };
 
@@ -92,8 +95,9 @@ function exchanged(asked: URLSearchParams): Answer {
   const given = asked.get('grant_type') === 'refresh_token' ? asked.get('refresh_token') : asked.get('code');
   const [what, address] = (given ?? '').split(/:(.*)/);
   if (!address) return NOT_GRANTED;
-  if (what === 'granted-to' || what === 'lasting-access-to') return granted(address, `${READING} ${REPLYING}`);
+  if (what === 'granted-to' || what === 'lasting-access-to') return granted(address, `${READING} ${REPLYING} ${CHANGING}`);
   if (what === 'partly-granted-to') return granted(address, READING);
+  if (what === 'unchanged-granted-to') return granted(address, `${READING} ${REPLYING}`);
   return NOT_GRANTED;
 }
 

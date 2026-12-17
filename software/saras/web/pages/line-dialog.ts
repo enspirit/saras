@@ -5,7 +5,7 @@
 
 import { isUs } from '../../shared/email.ts';
 import type { EmailWithItsReply } from '../../shared/email.ts';
-import { domainPattern, subjectCompared, subjectWithoutPrefixes } from '../../shared/rule.ts';
+import { domainPattern, inTheMailbox, subjectCompared, subjectWithoutPrefixes } from '../../shared/rule.ts';
 import type { SortingLine, SortingLineWritten } from '../../shared/rule.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { readSortingLines, writeSortingLine, takeBackSortingLine } from '../api/rules.ts';
@@ -37,17 +37,17 @@ const sameWords = (kept: string | null, words: string | null): boolean => (kept 
 async function startOf(email: From, { pattern, subject, newsletter = false }: Speaking): Promise<{ start: LineStart; line: SortingLine | null }> {
   const [mailboxes, lines] = await Promise.all([readMailboxes(), readSortingLines()]);
   const mailbox = mailboxes.find((kept) => kept.email === email.mailbox)?.id;
-  const same = (kept: SortingLine): boolean => kept.pattern === pattern && sameWords(kept.subject, subject) && kept.newsletter === newsletter && kept.mailbox === mailbox;
+  const same = (kept: SortingLine): boolean => kept.on === 'start' && kept.pattern === pattern && sameWords(kept.subject, subject) && kept.newsletter === newsletter && kept.mailbox === mailbox;
   const line = lines.find((kept) => same(kept) && kept.canManage) ?? null;
   return { start: line ?? { pattern, subject, newsletter, mailbox, gives: {} }, line };
 }
 
 /** What saving did, said: that it is saved, and how many conversations the rule changed. */
-const saidOf = ({ changed }: SortingLineWritten): string => [t('rules.saved'), changed > 0 && t(changed === 1 ? 'rules.appliedToOne' : 'rules.applied', { count: changed })].filter(Boolean).join(' ');
+const saidOf = ({ changed, line }: SortingLineWritten): string => [t(inTheMailbox(line) ? 'rules.savedMailbox' : 'rules.saved'), changed > 0 && t(changed === 1 ? 'rules.appliedToOne' : 'rules.applied', { count: changed })].filter(Boolean).join(' ');
 
-/** Undo, where it puts back what was: not for a line whose conditions or mailbox changed, which replaced another that Undo would not bring back. */
+/** Undo, where it puts back what was: not for a line whose conditions or mailbox changed, which replaced another that Undo would not bring back; nor for a case of the mailbox, which did nothing yet. */
 const undoOf = (sorted: SortingLineWritten, line: SortingLine | null): (() => Promise<unknown>) | undefined =>
-  line && line.id !== sorted.line.id ? undefined : () => run(takeBackSortingLine, sorted.line.id, { gives: sorted.line.gives, was: sorted.was, emails: sorted.emails });
+  inTheMailbox(sorted.line) || (line && line.id !== sorted.line.id) ? undefined : () => run(takeBackSortingLine, sorted.line.id, { gives: sorted.line.gives, was: sorted.was, emails: sorted.emails });
 
 /**
  * The dialog of a line, a new one or `line`, which the member manages: WriteSortingLine once confirmed, replacing `line` when its conditions
@@ -57,7 +57,7 @@ export async function lineDialog(start: LineStart, line: SortingLine | null, tit
   const fields = lineFields(start, await readMailboxes());
   const answer: { sorted?: SortingLineWritten } = {};
   const submit = (): Promise<string | null> => run(writeSortingLine, { ...written(fields), ...(line ? { replacing: line.id } : {}) }).then((sorted) => ((answer.sorted = sorted), null), messageOf);
-  const saved = await formDialog({ title, confirmLabel: line ? t('common.save') : t('rules.createRule'), cancelLabel: t('common.cancel'), fields: lineFieldsShown(fields), submit });
+  const saved = await formDialog({ title, confirmLabel: line ? t('common.save') : t(fields.effect ? 'rules.addCase' : 'rules.createRule'), cancelLabel: t('common.cancel'), fields: lineFieldsShown(fields), wide: true, submit });
   if (saved && answer.sorted) done(saidOf(answer.sorted), undoOf(answer.sorted, line));
 }
 

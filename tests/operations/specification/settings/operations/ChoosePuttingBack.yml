@@ -1,0 +1,48 @@
+name: ChoosePuttingBack
+agent: Administrator
+entry: PUT /api/organization
+description: >-
+  An administrator chooses whether the emails saras archived in a mailbox are
+  put back in its inbox when their conversation meets no case of "Archived
+  when" any more (decision 0100): they are, until the organisation says
+  otherwise. Every mailbox is then told what follows of it (ApplyMailboxRules):
+  what was archived and is wanted so no more goes back, or stays where it is.
+input: PuttingBackGiven
+output: Done
+
+DomPre:
+  - ( ) what saras archived was put back, or left, as it was chosen
+DomPost:
+  - (x) it is put back or not, as chosen: myOrganization.putsBack == input.putsBack
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester is an administrator
+ReqPost:
+  - (x) every member of the organisation is told: seenBy.member.myOrganization.putsBack == input.putsBack
+  - (x) nothing else of the organisation changes: >-
+      me == merge(old.me, {
+        organization: merge(old.me.organization, { putsBack: me.organization.putsBack })
+      })
+  - (x) nothing of another organisation changes
+  - (x) no email is touched by choosing, and no thread moves: emails == old.emails
+  - ( ) every thread of the organisation has something to tell its mailbox
+
+examples:
+  - when: an administrator has what saras archived left where it is
+    given: test/base, as admin
+    input: { putsBack: false }
+    then: 200
+    and:
+      - it was put back, as in every organisation that said nothing: old.myOrganization.putsBack
+
+  - when: an administrator chooses what is already so
+    given: test/base, as coadmin
+    input: { putsBack: true }
+    then: 200
+
+counterexamples:
+  - when: what is given says neither yes nor no
+    for: PuttingBackGiven
+    given: test/base, as admin
+    input: { putsBack: sometimes }
+    then: 400 organization.invalidPuttingBack

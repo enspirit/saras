@@ -116,10 +116,10 @@ The style guide shows them side by side at each height, and what is built from t
 
 | Component | What it is |
 | --- | --- |
-| `Field`, `CheckField`, `FormRow`, `Form`, `Actions`, `Block` | Label, control, hint or error; rows of fields; rows of buttons. |
+| `Field`, `CheckField`, `FormRow`, `FormSection`, `FormLine`, `FormLines`, `Form`, `Actions`, `Block` | Label, control, hint or error; rows of fields; a part of a form under its title; a line whose name is beside its control, in columns every line shares; rows of buttons. |
 | `Card`, `CardSection` | A surface for one subject; a titled part of it. `form` keeps it to a readable width. |
 | `WorkflowPath` | Where a thread stands in the workflow, and the way to every other step: a path of the steps on one line where there is room, the current step as a button where there is not; both open the whole workflow as a menu ([decision 0058](decisions/0058-the-header-of-a-thread-draws-the-workflow-as-a-path.md)). |
-| `PageHeader`, `Tabs`, `Steps` | Title, introduction, breadcrumb and actions of a page; its parts, each with an address; a short path and where one is on it. |
+| `PageHeader`, `PageSection`, `Tabs`, `Steps` | Title, introduction, breadcrumb and actions of a page; a part of a page under its own title, with where it acts and its own action; its parts, each with an address; a short path and where one is on it. |
 | `Table`, `Person`, `Facts` | The same facts about several things; who (or which mailbox) with one fact; label and value line by line. |
 | `Choices` | One among a few, each explained, as cards or as rows. |
 | `Callout`, `Features`, `EmptyState`, `Loading` | Something to know, with room for a control; points of equal weight with their sign; what an empty region says; a screen on its way. |

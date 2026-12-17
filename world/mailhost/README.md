@@ -18,6 +18,7 @@ saras reaches a mail host at its own address, `https://<host>/<path>`; told of a
 
 - `granted-to:<address>`: they signed in to that mailbox and granted everything. The access given is `access-to:<address>`, lasting as `lasting-access-to:<address>`, good for an hour.
 - `partly-granted-to:<address>`: they unticked what lets a reply be filed, which Google allows and saras refuses.
+- `unchanged-granted-to:<address>`: they unticked only what lets saras change the mailbox (`gmail.modify`), which its mailbox rules need and connecting does not ([decision 0098](../../doc/decisions/0098-a-mailbox-rule-is-a-line-on-a-move.md)).
 - anything else: a code Google does not know.
 
 It runs in the network of the saras container, as [`world/mailbox`](../mailbox/) does: saras takes a stand-in of the mail hosts on its own machine only. `MAILHOST_PORT` says another port.

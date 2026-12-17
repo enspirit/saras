@@ -1,4 +1,5 @@
 import { Icon } from '../atoms/icon.ts';
+import type { IconName } from '../atoms/icon.ts';
 import { Heading } from '../atoms/text.ts';
 import { h } from '../dom.ts';
 import type { Child } from '../dom.ts';
@@ -22,4 +23,24 @@ export function PageHeader(head: string | PageHeaderOptions, ...actions: Child[]
     ),
     h('div', { class: 'page-head__actions' }, actions),
   );
+}
+
+export interface PageSectionOptions {
+  title: string;
+  /** Where what the section lists acts, in a few words above its title: what tells two sections of one page apart. */
+  where?: string;
+  icon?: IconName;
+  /** What the section is for, in a sentence. */
+  intro?: Child;
+}
+
+/** A part of a page under its own title: where it acts, what it is for, what can be done there, then what it holds. */
+export function PageSection({ title, where, icon, intro }: PageSectionOptions, action: Child, ...children: Child[]): HTMLElement {
+  return h('section', { class: 'page-section', 'aria-label': title },
+    h('div', { class: 'page-section__head' },
+      icon && h('div', { class: 'page-section__icon' }, Icon(icon)),
+      h('div', { class: 'page-section__text' }, where && h('div', { class: 'page-section__where' }, where), Heading(2, title), intro && h('p', { class: 'page-section__intro' }, intro)),
+      h('div', { class: 'page-section__actions' }, action),
+    ),
+    children);
 }

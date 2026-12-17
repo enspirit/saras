@@ -20,6 +20,8 @@ export interface Organization {
   writing: Writing;
   /** The workflow its threads are shown in: the words of the steps and of the moves (workflow.ts). */
   workflow: WorkflowKey;
+  /** Whether the emails saras archived in a mailbox are put back when nothing wants them archived any more (decision 0100): they are, until an administrator says otherwise. */
+  putsBack: boolean;
   model?: string;
   hasKey?: boolean;
 }

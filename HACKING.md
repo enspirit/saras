@@ -109,6 +109,8 @@ The schema is the migrations of `software/saras/src/tooling/db/migrations/`, app
 2. Write it so that **the version before still works on the result**: during an upgrade, servers of both versions share the database. Add now; remove what is no longer used in a later release.
 3. Leave the ones before it alone. A migration that was applied is not applied again.
 
+A migration that sets `threads.status` or `threads.attributes_json` fires the trigger that notes that a thread has something to tell its mailbox ([decision 0100](doc/decisions/0100-the-mailbox-follows-where-a-thread-stands.md)): each thread it changes is then looked at again, and its mailbox asked whatever the cases of its organisation now want that it was not told. Renaming a step's key asks nothing of a mailbox as long as the cases are renamed with it; a migration that truly moves threads should say whether their mailboxes are to follow, and clear `tell_since` if not.
+
 The development stack watches the sources: **the migration is applied to your development database the moment the file is saved and listed**. Get it right in a stack of its own first (below, `saras-try`), or with `npm test`, which starts from nothing each time. A table that is the server's own and belongs in no seed (the ledger, `scheduled_tasks`) is left out of `software/storage/data/empty`; any other is added there, by `emb run storage:demo.rebuild`.
 
 To read the schema as it stands, with its tables, constraints and diagrams: `emb run storage:db.spy`, then open `software/storage/schema/spy/index.html`. See [`software/storage`](software/storage/README.md).

@@ -5,14 +5,15 @@ import type { RuleApplied, RuleKind } from '../../../../shared/rule.ts';
 import { domainOf } from '../../../../shared/rule.ts';
 import type { ListHeaders } from '../../../../shared/rule.ts';
 import type { Sql } from '../../../tooling/db.ts';
-import type { Placed, Starting } from '../../emails/computations/threads.ts';
-import { giveByRule, takeBackFromRule, threadsBegunBy, threadsStandingIn } from '../../emails/state/standing.ts';
+import type { Joining, Placed, Starting } from '../../emails/computations/threads.ts';
+import { giveByRule, giveOnReply, heldOf, takeBackFromRule, threadsBegunBy, threadsStandingIn } from '../../emails/state/standing.ts';
 import { heldOnceTakenBack } from '../computations/given.ts';
 import type { Actor } from '../../world.ts';
 import { RULES, givenNow, saidBy } from '../computations/rules.ts';
 import type { Rule } from '../computations/rules.ts';
 import { ANYONE, byDomain } from '../computations/sorting-lines.ts';
 import type { LinesByDomain } from '../computations/sorting-lines.ts';
+import { givenOnReply } from '../computations/replied.ts';
 import { startingBy } from '../computations/started.ts';
 import type { AskedAtStart } from '../computations/started.ts';
 import { linesHoldingFor, linesSeenBy } from './sorting-lines.ts';
@@ -62,8 +63,8 @@ const takingBack = <Kept>({ rule, seenBy }: Running<Kept>) => async (db: Sql, ac
   await restore();
   const before = await seenBy(db, actor);
   const back = threads.flatMap((thread) => {
-    const gave = rule.gives(thread, now);
-    const next = gave && heldOnceTakenBack(thread, gave, rule.gives(thread, before) ?? null, rule.kind);
+    const gave = rule.gives(thread, now, 'requested');
+    const next = gave && heldOnceTakenBack(thread, gave, rule.gives(thread, before, 'requested') ?? null, rule.kind);
     return next ? [{ id: thread.id, emailId: thread.emailId, was: thread, next }] : [];
   });
   const changed = new Set(await takeBackFromRule(db, back));
@@ -79,4 +80,16 @@ export const takeBack = (db: Sql, actor: Actor, kind: RuleKind, emails: number[]
 export async function startingOf(db: Sql, mailbox: number, emails: { fromAddr: string; subject: string; inReplyTo: string; headers?: ListHeaders }[], placed: Placed[]): Promise<Starting[]> {
   const rules = await Promise.all(AT_START.map((asked) => asked(db, mailbox, emails.map((email) => email.fromAddr))));
   return startingBy(emails, placed, mailbox, rules);
+}
+
+/**
+ * What the rules give the threads that replies of theirs join at a fetch of a mailbox (decision 0096), given where those threads still
+ * stand as they were read: those changed. Nothing is read of the threads when no line of the mailbox answers a reply.
+ */
+export async function repliedTo(db: Sql, mailbox: number, replies: Joining[]): Promise<number[]> {
+  if (!replies.length) return [];
+  const lines = await SORTING.holdingFor(db, mailbox, replies.map((reply) => reply.fromAddr));
+  if (![...lines.values()].flat().some((line) => line.on === 'reply')) return [];
+  const threads = await heldOf(db, mailbox, [...new Set(replies.map((reply) => reply.thread))]);
+  return giveOnReply(db, givenOnReply(mailbox, replies, threads, lines));
 }

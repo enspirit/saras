@@ -50,6 +50,8 @@
     "notDirectTls": "Connexion impossible : un serveur ne démarre pas en TLS sur ce port. Décochez « TLS direct » pour lui : la connexion passe alors en TLS par STARTTLS, comme sur les ports 587 et 143.",
     "folderRequired": "Choisissez le dossier à surveiller.",
     "unknownFolder": "Ce dossier n’existe pas dans la boîte.",
+    "archivesOnItsOwn": "Cette boîte archive dans son propre dossier.",
+    "archiveIsWatched": "Choisissez pour archiver un autre dossier que celui qui est suivi.",
     "foldersFailed": "Impossible de lister les dossiers : {detail}",
     "adminOnly": "Une boîte partagée est gérée par les administrateurs.",
     "sharedByAdministrators": "Seuls les administrateurs partagent une boîte avec l’organisation.",
@@ -131,6 +133,7 @@
     "nameMismatch": "Ce n’est pas le nom de l’organisation.",
     "notFound": "Organisation introuvable.",
     "invalidWriting": "Façon de préparer les réponses inconnue.",
+    "invalidPuttingBack": "Remettre dans la boîte de réception se choisit ou non.",
     "invalidWorkflow": "Workflow inconnu."
   },
   "assist": {
@@ -149,7 +152,11 @@
     "invalidPattern": "Un expéditeur est une adresse, un domaine (@exemple.com) ou un motif avec * avant le @ d’un domaine.",
     "invalidSubject": "Des mots d’un objet sont quelque chose, de 200 caractères au plus, outre Re: ou Fwd:.",
     "speaksOfNothing": "Dites de quoi parle une ligne : qui a écrit, des mots de l’objet, des newsletters, ou plusieurs à la fois.",
-    "invalidGives": "Une ligne donne une étape du flux, mais pas celle à trier, et des valeurs des attributs de l’organisation.",
+    "invalidGives": "Une ligne donne une étape du flux, mais pas celle à trier sauf une ligne sur une réponse, et des valeurs des attributs de l’organisation.",
+    "invalidEffect": "Un cas dit ce que deviennent les emails dans leur boîte : marqués comme lus, archivés ou supprimés ; aucune autre règle ne le dit.",
+    "invalidDays": "Une règle sur une conversation qui reste dans une étape dit pendant combien de jours, et un cas peut le dire : un nombre entier, de 1 à 365 ; aucune autre règle n’en dit.",
+    "invalidHaving": "Un cas, ou une règle sur une conversation qui reste dans une étape, demande des valeurs d’attributs de l’organisation, une au moins pour chacun qu’il nomme ; aucune autre règle n’en demande.",
+    "invalidSteps": "Une règle sur une réponse ou sur une conversation qui reste dans une étape, et un cas, nomment les étapes où se trouve leur conversation, une au moins ; une règle sur une conversation qui commence n’en nomme aucune.",
     "givesNothing": "Dites ce que donne une ligne : où vont ses conversations, ou une valeur d’un attribut.",
     "everyMailboxByAdministrators": "Seuls les administrateurs écrivent une ligne pour toutes les boîtes."
   },

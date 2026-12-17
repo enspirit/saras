@@ -1,27 +1,15 @@
-/* ---- Condition list: conditions that must all hold, as a list one adds to ---- */
+/* ---- Condition list: conditions that must all hold, as lines of a form one adds to (form-line) ---- */
 .condition-list { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
-.condition-list__and { margin-left: var(--space-3); font-size: calc(var(--text-xs) - 1px); font-weight: var(--weight-strong); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); }
-.condition-list__empty { font-size: var(--text-sm); color: var(--color-text-muted); }
-.condition-list__add { position: relative; justify-self: start; display: inline-flex; margin-top: var(--space-1); }
-
-.condition {
-  display: flex; align-items: center; gap: var(--space-2);
-  min-height: var(--control-lg);
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--control-radius);
-  background: var(--color-surface);
-}
-.condition__name { flex: none; min-width: 84px; font-weight: var(--weight-strong); }
+.condition-list__empty { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.condition-list__add { position: relative; justify-self: start; display: inline-flex; }
 .condition__verb { flex: none; font-size: var(--text-sm); color: var(--color-text-muted); }
-.condition__value { flex: 1; min-width: 0; display: flex; }
-.condition__value > select, .condition__value > input { min-height: var(--control-sm); }
-.condition__verb > select { width: auto; min-height: var(--control-sm); padding: 0 var(--space-1); font-size: inherit; }
+.condition__value { flex: 1; min-width: 0; display: flex; align-items: center; }
+/* The linking word, when it is chosen: as wide as what it says, beside the value it links to. */
+.form-line__control > select.input:has(+ .condition__value) { flex: 0 1 auto; width: auto; max-width: 60%; }
 
 /* ---- Value picker: a few values picked among those there are ---- */
 .value-picker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .value-picker > span:not(.value-picker__anchor) { min-height: var(--control-sm); padding-right: var(--space-1); font-size: var(--text-sm); }
-.value-picker__anchor) { min-height: var(--control-sm); padding-right: var(--space-1); font-size: var(--text-sm); }
 .value-picker__remove {
   display: inline-flex; align-items: center; justify-content: center;
   width: var(--space-5); height: var(--space-5);

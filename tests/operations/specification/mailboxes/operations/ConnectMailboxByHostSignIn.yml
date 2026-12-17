@@ -13,8 +13,9 @@ output: SentOn
 # No stack may talk to a real host: Google is here the mail host of the stack (world/mailhost),
 # and the stack is set up for no Microsoft. What a member did at the host is said by the code
 # they come back with, as that stand-in reads it: `granted-to:<address>` for the mailbox they
-# signed in to, `partly-granted-to:<address>` when they granted reading alone, and any other is
-# one the host does not know.
+# signed in to, `partly-granted-to:<address>` when they granted reading alone,
+# `unchanged-granted-to:<address>` when they unticked only changing it, and any other is one the
+# host does not know.
 #
 # An answer that is refused is said in the address the member is sent back to, and not as a
 # Refusal: so those are examples answered 302, where they would be counterexamples, and the
@@ -29,7 +30,7 @@ ReqPre:
   - ( ) this server is set up for that host
   - ( ) the host did not report a refusal
   - ( ) the answer is to the sign-in the session remembers, for the same host
-  - ( ) the host gives lasting access, and all of what was asked - reading, drafts and sending
+  - ( ) the host gives lasting access, and all of what was asked - reading, drafts and sending; changing the mailbox, which its mailbox rules need, may be unticked
   - ( ) to renew - the member signed in to that very mailbox
 ReqPost:
   - (x) the member is sent back to the page of the mailboxes: contains(output, '/#/mailboxes')
@@ -37,6 +38,7 @@ ReqPost:
   - ( ) the session remembers no sign-in any more, whatever the answer - one that is refused cannot be given again
   - ( ) as by its servers - the mailbox is owned by the member, watches no folder yet, is shared only when an administrator asked, and its access is kept sealed
   - ( ) to renew - the mailbox keeps its folder, its emails and its owner, and is to be fetched anew
+  - ( ) saras may change the mailbox only when the host let it - Google, when gmail.modify was granted
 
 examples:
   - when: ada comes back from Google, where she signed in to a mailbox of hers and granted everything
@@ -60,6 +62,8 @@ examples:
       - (+) her session remembered that sign-in; the session of ines still remembers hers: >-
           any(old.hostSignInsRemembered, r ~> contains(r, world.hostSignIn.state))
           && count(hostSignInsRemembered) == count(old.hostSignInsRemembered) - 1
+      - saras may change it, for its mailbox rules: >-
+          first(filter(mailboxes, m ~> m.email == 'ada.lovelace@gmail.example')).mayChange
 
   - when: ines, who asked for a mailbox shared with every member, comes back from Google
     given: test/signing-in-at-a-host, as coadmin
@@ -84,9 +88,19 @@ examples:
           && mailbox(world.hostRenewal.mailbox).folder == old.mailbox(world.hostRenewal.mailbox).folder
           && mailbox(world.hostRenewal.mailbox).canManage
       - it is to be fetched anew: mailbox(world.hostRenewal.mailbox).lastSyncAt == null
+      - saras may now change it, which it could not, connected before it asked: >-
+          mailbox(world.hostRenewal.mailbox).mayChange && !old.mailbox(world.hostRenewal.mailbox).mayChange
       - (+) the access kept is the one the host just gave: >-
           let kept = a ~> a.id == world.hostRenewal.mailbox
           in first(filter(mailboxesKept, kept)).config_enc != first(filter(old.mailboxesKept, kept)).config_enc
+
+  - when: ada comes back having unticked only what lets saras change her Gmail mailbox
+    given: test/renewing-at-a-host, as admin
+    input: "{ kind: 'google', state: world.hostRenewal.state, code: 'unchanged-granted-to:' + world.hostRenewal.address }"
+    then: 302
+    and:
+      - nothing went wrong - its mailbox rules alone wait: >-
+          !contains(output, 'error=') && !mailbox(world.hostRenewal.mailbox).mayChange
 
   - when: she signed in to another mailbox than the one she is renewing
     given: test/renewing-at-a-host, as admin
