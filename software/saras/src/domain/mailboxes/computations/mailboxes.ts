@@ -128,5 +128,5 @@ const ANSWERED_IN_CLEAR = /wrong version number/i;
 export const notLetIn = (detail: string): Refusal =>
   ANSWERED_IN_CLEAR.test(detail) ? new Refusal('invalid', 'mailboxes.notDirectTls') : new Refusal('invalid', 'mailboxes.connectionFailed', { detail });
 
-/** The kinds of mailboxes that hand over a file attached to an email. Those reached by their servers, so far. */
-export const handsFilesOver = (kind: string): boolean => kind === 'imap';
+/** The kinds of mailboxes that hand over a file attached to an email: those reached by their servers, and those at Google. */
+export const handsFilesOver = (kind: string): boolean => kind === 'imap' || kind === 'google';
