@@ -271,9 +271,9 @@ How the screens are designed and built is in [the design document](4-design.md).
 
 - Subject, sender (name and address), date (complete on hover), To and Cc (and Bcc, on an email my mailbox sent), and the names of the attachments.
 - An email that was written in HTML is shown as it was written: its layout, fonts, colours and links, in a frame that scrolls on its own. "Text only" shows its plain text instead, which is what an email without HTML shows.
-- Shown as written, an email runs nothing, and loads nothing from anywhere but its images: an image hosted elsewhere is shown, as in a mail client that loads images, which may tell its sender that I opened the email. One that shows nothing, there only to tell the sender, is not loaded, and I am told when one was held back. No image says where the email is read from. A link opens in a tab of its own ([decision 0091](decisions/0091-an-email-shows-its-images-but-not-the-one-that-only-tracks.md)).
+- Shown as written, an email runs nothing, and loads nothing from anywhere but its images: an image hosted elsewhere is shown, as in a mail client that loads images, which may tell its sender that I opened the email. One that shows nothing, there only to tell the sender, is not loaded, and I am told when one was held back. No image says where the email is read from. An image the message carries as a file, a signature's logo or a picture pasted in it, is read from the mailbox when the email is opened and shown in its place ([decision 0107](decisions/0107-an-email-shows-the-images-its-message-carries.md)). A link opens in a tab of its own ([decision 0091](decisions/0091-an-email-shows-its-images-but-not-the-one-that-only-tracks.md)).
 - An attachment opens from its name: it is read from the mailbox at that moment, in a tab of its own when it is an image, a PDF or plain text, and saved otherwise. Only its name, type and size are kept.
-- Known limitations: no HTML is kept of a mailbox connected by Microsoft sign-in, and attachments open only for a mailbox connected by its servers (see the deviations).
+- Known limitations: no HTML is kept of a mailbox connected by Microsoft sign-in, and attachments open only for a mailbox connected by its servers or at Google (see the deviations).
 - Past the retention period the content is erased and the email says so.
 
 ---

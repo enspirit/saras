@@ -34,10 +34,10 @@ function findPart(payload: GmailPart | undefined, mimeType: string): GmailPart |
 }
 
 /** Every part that carries a file name, however deep, in the order of the message: a file's place among them is its place among the email's attachments. */
-export function fileParts(payload: GmailPart | undefined): GmailPart[] {
-  if (!payload) return [];
-  return [...(payload.filename ? [payload] : []), ...(payload.parts || []).flatMap(fileParts)];
-}
+export const fileParts = (payload: GmailPart | undefined): GmailPart[] => everyPart(payload).filter((part) => part.filename);
+
+/** Every part, however deep, in the order of the message. */
+export const everyPart = (payload: GmailPart | undefined): GmailPart[] => (payload ? [payload, ...(payload.parts || []).flatMap(everyPart)] : []);
 
 export const typeOf = (part: GmailPart): string => part.mimeType || 'application/octet-stream';
 

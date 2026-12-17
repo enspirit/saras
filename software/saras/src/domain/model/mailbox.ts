@@ -139,6 +139,12 @@ export interface AttachedFile {
   content: Buffer;
 }
 
+/**
+ * A file of a message, asked for by its place among those the email lists, from 0; or by the
+ * Content-ID its HTML names it with (`cid:`), without its angle brackets.
+ */
+export type FileWanted = { place: number } | { contentId: string };
+
 /** What every kind of mailbox knows how to do. */
 export interface MailProvider {
   /** Throws when the credentials do not work. */
@@ -152,11 +158,11 @@ export interface MailProvider {
   /** Sends an email that answers none, and tells what the sent message carries, the thread of the host with it (decision 0072). */
   begin(email: OutgoingNewEmail): Promise<SentAs>;
   /**
-   * The nth file attached to an email, read again from the mailbox; null when the mailbox no
-   * longer has the message, or the message no such file. Absent for a kind of mailbox that
-   * does not hand files over yet.
+   * Files of an email, read again from the mailbox in one reading of its message, each in the
+   * place it was asked: null where the mailbox no longer has the message, or the message no such
+   * file. Absent for a kind of mailbox that does not hand files over yet.
    */
-  attachment?(email: Pick<Email, 'providerId' | 'folder'>, index: number): Promise<AttachedFile | null>;
+  files?(email: Pick<Email, 'providerId' | 'folder'>, wanted: FileWanted[]): Promise<(AttachedFile | null)[]>;
   /**
    * Does to the messages of threads what their moves ask (decision 0098), on one connection, and says where those it moved are now:
    * a host numbers a message anew when it moves it, and saras must know it by that number to read its files and answer it.

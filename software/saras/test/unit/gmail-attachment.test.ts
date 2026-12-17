@@ -1,6 +1,6 @@
 // A file attached to an email of a Gmail mailbox, read again, against a stand-in of the Gmail API as its documentation says it
 // answers (users.messages.get, users.messages.attachments.get): a file is at its place among the parts that carry a name, as the
-// email lists them; its content is in the part when it is small, and asked for by its identifier otherwise.
+// email lists them, or by the Content-ID its HTML names it with; its content is in the part when it is small, and asked for by its identifier otherwise.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGmailProvider } from '../../src/tooling/mail/gmail.ts';
@@ -25,6 +25,7 @@ const message: GmailMessage = {
         parts: [
           { mimeType: 'text/html', body: { data: b64('<p><img src="cid:image001.png@01DB"></p>') } },
           { mimeType: 'image/png', filename: 'image001.png', headers: [{ name: 'Content-ID', value: '<image001.png@01DB>' }], body: { attachmentId: 'ANGjdJ_logo', size: PNG.length } },
+          { mimeType: 'image/gif', headers: [{ name: 'Content-Id', value: '<ii_unnamed>' }], body: { data: b64('GIF89a'), size: 6 } },
         ],
       },
       { mimeType: 'application/pdf', filename: 'contrat.pdf', body: { attachmentId: 'ANGjdJ_contract', size: 7 } },
@@ -46,7 +47,12 @@ function mailbox() {
     return Response.json({ error: { code: 404 } }, { status: 404 });
   };
   const provider = createGmailProvider({ email: 'me@corp.example', display_name: '' }, { getAccessToken: async () => 'access', fetchImpl });
-  return { asked, read: (providerId: string, index: number) => provider.attachment!({ providerId, folder: 'INBOX' }, index) };
+  const email = (providerId: string) => ({ providerId, folder: 'INBOX' });
+  return {
+    asked,
+    read: (providerId: string, place: number) => provider.files!(email(providerId), [{ place }]).then(([file]) => file),
+    shown: (...contentIds: string[]) => provider.files!(email('g1'), contentIds.map((contentId) => ({ contentId }))),
+  };
 }
 
 test('a Gmail mailbox hands its files over, each at the place the email lists it', async () => {
@@ -71,4 +77,13 @@ test('no such file, or a message the mailbox no longer has, is nothing', async (
   const { read } = mailbox();
   assert.equal(await read('g1', 3), null);
   assert.equal(await read('gone', 0), null);
+});
+
+test('an image the HTML names by its Content-ID is found among the parts, with a name or without, in one reading of the message', async () => {
+  const { shown, asked } = mailbox();
+  const [logo, unnamed, none] = await shown('image001.png@01DB', 'ii_unnamed', 'nowhere');
+  assert.deepEqual(logo, { name: 'image001.png', type: 'image/png', content: PNG });
+  assert.deepEqual(unnamed, { name: '', type: 'image/gif', content: Buffer.from('GIF89a') });
+  assert.equal(none, null);
+  assert.deepEqual(asked.filter((path) => path === '/messages/g1'), ['/messages/g1']);
 });

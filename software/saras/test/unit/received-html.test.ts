@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { htmlToKeep, isPastRetention } from '../../src/domain/emails/computations/emails.ts';
-import { holdsHostedImages, receivedDocument } from '../../src/tooling/received-html.ts';
+import { asData, fileImagesOf, holdsHostedImages, receivedDocument } from '../../src/tooling/received-html.ts';
 
 /** What the document shows: its body. */
 const shown = (html: string): string => receivedDocument(html).match(/<body>([\s\S]*)<\/body>/)?.[1] ?? '';
@@ -25,7 +25,7 @@ const REBUILT: [string, string, string][] = [
   ['one that shows nothing is held back, with what it said of itself: it is there only to tell that the email was opened', '<img src="https://tracker.example/open.gif?id=42" width="1" height="1" alt="logo">', '<img width="1" height="1" alt="logo">'],
   ['so is one its style hides, or shrinks to a pixel', '<img src="https://t.example/a.gif" style="display:none"><img src="http://t.example/b.gif" style="width:0px;height:0px"><img src="https://t.example/c.gif" height="0">', '<img style="display:none"><img style="width:0px;height:0px"><img height="0">'],
   ['an image that reads from elsewhere than the web is held back', '<img src="file:///etc/passwd"><img src="https://x.example/a b.png">', '<img><img>'],
-  ['so is one the message refers to without carrying it here', '<img src="cid:logo@client.example">', '<img>'],
+  ['so is one the message refers to without carrying it here, when the mailbox did not hand it over', '<img src="cid:logo@client.example">', '<img>'],
   ['an image the HTML carries in itself is shown', `<img src="${PIXEL}" alt="x">`, `<img alt="x" src="${PIXEL}">`],
   ['one that is not an image is not', '<img src="data:text/html;base64,PHNjcmlwdD4=">', '<img>'],
   ['a quote inside a value cannot end it', `<p title='say "hi" <b>'>t</p>`, '<p title="say &quot;hi&quot; &lt;b&gt;">t</p>'],
@@ -48,6 +48,22 @@ test('its style sheets are kept, in the head, and cannot end the element they ar
 
 test('the document is one of its own: UTF-8, links opening elsewhere than in its frame, telling no host where it is read from, on white', () => {
   assert.match(receivedDocument('<p>é</p>'), /^<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><meta name="referrer" content="no-referrer"><style>html\{color-scheme:light;/);
+});
+
+test('an image the message carries as a file, named by its Content-ID, is put in as data when the mailbox handed it over', () => {
+  const carried = new Map([['image001.png@01DB', PIXEL]]);
+  const body = (html: string): string => receivedDocument(html, carried).match(/<body>([\s\S]*)<\/body>/)?.[1] ?? '';
+  assert.equal(body('<img src="cid:image001.png@01DB" width="120" alt="logo">'), `<img width="120" alt="logo" src="${PIXEL}">`);
+  assert.equal(body('<img src="CID:image001.png%4001DB">'), `<img src="${PIXEL}">`, 'its scheme in any case, and the Content-ID escaped as an address may');
+  assert.equal(body('<img src="cid:other@01DB">'), '<img>', 'one it did not hand over is held back');
+  assert.equal(body('<img src="cid:image001.png@01DB" width="1">'), `<img width="1" src="${PIXEL}">`, 'a file shows only to who opens it: no pixel tells the sender');
+});
+
+test('the images of files an HTML shows are found each once, in order; only an image a browser shows without running anything of it becomes data', () => {
+  assert.deepEqual(fileImagesOf('<img src="cid:a@x"><IMG SRC=\'cid:b%40x\'><img src="cid:a@x"><img src="https://x.example/c.png"><a href="cid:d@x">d</a>'), ['a@x', 'b@x']);
+  assert.equal(asData('image/png; name="a.png"', Buffer.from('png')), 'data:image/png;base64,cG5n');
+  assert.equal(asData('image/svg+xml', Buffer.from('<svg/>')), null);
+  assert.equal(asData('text/html', Buffer.from('<p>')), null);
 });
 
 test('an email that holds an image hosted elsewhere and showing nothing is known as such', () => {

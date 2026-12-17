@@ -78,7 +78,7 @@ test('fifty messages that carry a file are read in two commands, as five are', a
 
 test('a file is still handed over when a member asks for it, whole', async () => {
   const { provider } = await fetched(RAW.slice(0, 1));
-  const file = await provider.attachment!({ providerId: '1:1', folder: 'INBOX' }, 0);
+  const file = await provider.files!({ providerId: '1:1', folder: 'INBOX' }, [{ place: 0 }]).then(([one]) => one);
   assert.deepEqual([file!.name, file!.type, file!.content.equals(FILE)], ['devis.pdf', 'application/pdf', true]);
 });
 

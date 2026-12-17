@@ -1,6 +1,6 @@
 // Generic mailbox: IMAP to read, SMTP to send.
 import type { ImapCredentials, MailProvider, Sender } from '../../domain/model/mailbox.ts';
-import { attachment } from './imap/attachments.ts';
+import { files } from './imap/attachments.ts';
 import { smtpVerified, withFolder } from './imap/connection.ts';
 import { listFolders } from './imap/folders.ts';
 import { change } from './imap/change.ts';
@@ -19,6 +19,6 @@ export const createImapProvider = (account: Sender, cfg: ImapCredentials): MailP
   reading: (fn) => reading(cfg, fn),
   send: (reply) => send(account, cfg, reply),
   begin: (email) => begin(account, cfg, email),
-  attachment: (email, index) => attachment(cfg, email, index),
+  files: (email, wanted) => files(cfg, email, wanted),
   change: (moves) => change(cfg, moves),
 });
