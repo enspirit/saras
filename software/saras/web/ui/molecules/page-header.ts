@@ -32,14 +32,16 @@ export interface PageSectionOptions {
   icon?: IconName;
   /** What the section is for, in a sentence. */
   intro?: Child;
+  /** Whether the title is shown; not where a tab above says it already, and it then only names the section. */
+  titled?: boolean;
 }
 
 /** A part of a page under its own title: where it acts, what it is for, what can be done there, then what it holds. */
-export function PageSection({ title, where, icon, intro }: PageSectionOptions, action: Child, ...children: Child[]): HTMLElement {
+export function PageSection({ title, where, icon, intro, titled = true }: PageSectionOptions, action: Child, ...children: Child[]): HTMLElement {
   return h('section', { class: 'page-section', 'aria-label': title },
     h('div', { class: 'page-section__head' },
       icon && h('div', { class: 'page-section__icon' }, Icon(icon)),
-      h('div', { class: 'page-section__text' }, where && h('div', { class: 'page-section__where' }, where), Heading(2, title), intro && h('p', { class: 'page-section__intro' }, intro)),
+      h('div', { class: 'page-section__text' }, where && h('div', { class: 'page-section__where' }, where), titled && Heading(2, title), intro && h('p', { class: 'page-section__intro' }, intro)),
       h('div', { class: 'page-section__actions' }, action),
     ),
     children);

@@ -86,7 +86,7 @@ const listOf = (lines: SortingLine[], mailboxes: Mailbox[], family: RuleFamily):
 
 /** A part of the page: the rules of a family, with the button that writes one more. */
 const familySection = (family: RuleFamily, lines: SortingLine[], mailboxes: Mailbox[]): Child => PageSection(
-  { title: t('rules.familyTitle', { family }), where: t('rules.sortingWhere'), icon: family === 'sender' ? 'users' : 'kanban', intro: t('rules.familyIntro', { family }) },
+  { title: t('rules.familyTitle', { family }), titled: false, icon: family === 'sender' ? 'users' : 'kanban', intro: t('rules.familyIntro', { family }) },
   newButton(family), listOf(lines.filter((line) => !inTheMailbox(line) && familyOf(line) === family), mailboxes, family),
 );
 
@@ -103,7 +103,7 @@ const rulesTabs = (tab: RulesTab): HTMLElement => Tabs([
 let shown: RulesTab = 'sender';
 
 const mailboxSection = (lines: SortingLine[], mailboxes: Mailbox[]): Child =>
-  PageSection({ title: t('rules.mailboxTitle'), where: t('rules.mailboxWhere'), icon: 'mail', intro: t('rules.mailboxIntro') }, null,
+  PageSection({ title: t('rules.mailboxTitle'), titled: false, icon: 'mail', intro: t('rules.mailboxIntro') }, null,
     mailboxCases({ lines: lines.filter(inTheMailbox), mailboxes, done, again: () => void sortingRulesPage() }));
 
 export const sortingRulesPage = guard(async (part?: string) => {
