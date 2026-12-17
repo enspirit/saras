@@ -14,7 +14,7 @@ import { t } from '../i18n.ts';
 import { showPage, showPageAsRead } from '../navigation.ts';
 import { messageOf, toast } from './actions.ts';
 import type { Open } from './board-addresses.ts';
-import { boardMenu, fetchButton, fetchedSaid } from './board-parts.ts';
+import { boardMenu, fetchButton, fetchedSaid, kanbanSearch } from './board-parts.ts';
 import { changedSince, onlyChanged, sinceControl } from './since.ts';
 import { boardAfterMove, openFrom, readBoardOnScreen } from './board-threads.ts';
 import type { BoardRead } from './board-threads.ts';
@@ -138,11 +138,11 @@ export async function showBoardKanban({ board, threads, counts, changed, readAt 
   kanban = KanbanView({
     title: board.title,
     meta: fetchedSaid(mailboxes),
+    search: kanbanSearch((text) => hrefOf(board, text)),
     action: [processToggle(board.definition.origin, false, hrefOf(board)), fetchButton(mailboxes, true), boardMenu(board)],
     highlight: sinceControl({ changed: Object.values(changed ?? {}).reduce((sum, n) => sum + (n ?? 0), 0) }),
     filters: processFilters(withWriting(board, screen.writing.length), mailboxes),
-    columns,
-    detail: open,
+    columns, detail: open,
     onClose: () => (location.hash = hrefOf(board)), closeLabel: t('boards.closeThread'),
   });
   shell(kanban);

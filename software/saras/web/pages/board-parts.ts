@@ -83,8 +83,18 @@ document.addEventListener('keydown', (event) => {
   current.open();
 });
 
+/** Whether the next search field shown takes the keyboard: a search typed on a kanban goes on in the list it leads to. */
+let carried = false;
+
 /** The search of a list, folded behind its button until it is pressed, or while nothing is searched: the button beside the title, the field under it. */
 export function searchField(value: string, onSearch: (text: string) => void): FoldedSearch {
-  current = FoldedSearchField({ label: t('mailbox.searchLabel'), clearLabel: t('mailbox.searchClear'), value, onSearch });
-  return current;
+  const field = FoldedSearchField({ label: t('mailbox.searchLabel'), clearLabel: t('mailbox.searchClear'), value, onSearch });
+  current = field;
+  if (carried) setTimeout(() => void (field.open(), field.field.querySelector('input')?.setSelectionRange(value.length, value.length)));
+  carried = false;
+  return field;
 }
+
+/** The search of a kanban, which is not searched: what is typed leads to the list of every step, as searched, the keyboard still in its field (decision 0110). */
+export const kanbanSearch = (searched: (text: string) => string): FoldedSearch =>
+  searchField('', (text) => void (text && ((carried = true), (location.hash = searched(text)))));

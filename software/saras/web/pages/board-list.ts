@@ -9,7 +9,7 @@ import { t } from '../i18n.ts';
 import type { Open } from './board-addresses.ts';
 import { boardMenu, emptyList, fetchButton, searchField, searchScope } from './board-parts.ts';
 import { filterButton } from './process-filters.ts';
-import { processToggle } from './process-shown.ts';
+import { processAsList, processToggle } from './process-shown.ts';
 import { boardAfterMove, openFrom, readBoardOnScreen } from './board-threads.ts';
 import { lastWordOnList, withWriting } from './list-last-word.ts';
 import { isFiltered, sameFilter, withoutStep } from './process-filter.ts';
@@ -117,8 +117,13 @@ async function reread(shown: ListShown, search: string, mayFail = false, reader:
   return read && mine === asked ? shownOf(read.threads) : null;
 }
 
-/** The list as searched now: its address changes without the page being shown again, and its threads are read again. */
+/** Whether a board is a kanban once nothing is searched in it: one kept as such, or the process, unless the member sees it as a list. */
+const kanbanUnsearched = ({ definition: { origin }, kept }: BoardOnScreen): boolean =>
+  'board' in origin ? kept?.mode === 'kanban' : origin.step === 'all' && !processAsList();
+
+/** The list as searched now: its address changes without the page being shown again, and its threads are read again. A kanban searched no more is a kanban again. */
 async function searched(shown: ListShown, text: string, redrawn: () => void): Promise<void> {
+  if (!text && kanbanUnsearched(shown.board)) return void (location.hash = hrefOf(shown.board));
   history.replaceState(null, '', hrefOf(shown.board, text));
   const threads = await reread(shown, text);
   if (!threads) return;

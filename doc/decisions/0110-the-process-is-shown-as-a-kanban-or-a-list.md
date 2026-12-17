@@ -11,6 +11,7 @@
 **A button at the end of the head of *All conversations*, before Fetch, shows it the other way: a kanban as a list, a list as a kanban.** The choice is kept in this browser, and the process opens so until the member changes it.
 
 - **As a list**, the process is the list a search beyond a step already gave: every step, newest first, filtered as the kanban was, the one read beside it. Searched, it is a list either way.
+- **A kanban has a search too**, its loop before the button, as a list has: what is typed there leads to the list, as searched, the keyboard still in its field; searched no more, it is a kanban again. A kanban is still not searched in its columns.
 - **Its entry in the menu** takes the glyph of how it is shown.
 - **The steps and the boards a member keeps** do not have the button: a step is a list, and a kept board says how it is shown in its form.
 
