@@ -50,3 +50,9 @@
 .reading-head__address, .reading-head__to, .reading-head__date { font-size: var(--text-sm); color: var(--color-text-muted); overflow-wrap: anywhere; }
 .reading-head__files { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .reading-head__date { white-space: nowrap; }
+
+/* On a narrow sheet, the action of an email unfolded is its icon alone, as it is folded: its word is said to who cannot see (thread-message.css). */
+@container (max-width: 520px) {
+  .thread-message--open .thread-message__actions > .btn--tool:not(.btn--icon-only) { width: var(--control-md); padding: 0; }
+  .thread-message--open .thread-message__actions > .btn--tool > .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

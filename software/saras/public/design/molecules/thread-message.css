@@ -128,9 +128,19 @@
 @container (max-width: 520px) {
   .thread-message__row { grid-template-columns: var(--space-5) minmax(0, 1fr); }
   .thread-message__when { grid-column: 2; }
-  /* An email unfolded says who wrote it and to whom over the whole width; what is done with it goes on a line of its own, under. */
-  .thread-message__head:has(> [aria-expanded="true"]) { flex-wrap: wrap; }
-  .thread-message__head:has(> [aria-expanded="true"]) > .thread-message__row { flex-basis: 100%; padding-bottom: 0; }
+  /* An email unfolded keeps a head of two lines: who wrote it and when, beside what is done with it, its icons alone; then to whom,
+     on one line that ends in "…". Its address is said by its menu of rules; a tap on the row folds it, which is the chevron's work. */
+  .thread-message__row[aria-expanded="true"] { grid-template-columns: var(--space-5) minmax(0, 1fr) auto; padding-right: 0; }
+  .thread-message__row[aria-expanded="true"] .thread-message__when { grid-column: 3; grid-row: 1; align-self: start; height: 1lh; display: inline-flex; align-items: center; }
+  .thread-message__row[aria-expanded="true"] .thread-message__second { display: none; }
+  .thread-message__row[aria-expanded="true"] .thread-message__to { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .thread-message--open .thread-message__fold { display: none; }
+  /* The word of its action is said to who cannot see only: reading.css, which may restyle a button. */
+  /* The email is not set under the name: its text, and its page as written, take the width of the sheet. */
+  .thread-message__body { padding: var(--space-3) var(--space-4) var(--space-4); }
+  .thread-message__body--flush { padding: 0; }
+  .thread-message__body > .message-frame { margin-left: calc(var(--space-4) * -1); margin-right: calc(var(--space-4) * -1); width: calc(100% + 2 * var(--space-4)); }
+  .thread-message__body > .message-frame:last-child { margin-bottom: calc(var(--space-4) * -1); }
   /* What is done next takes the width of the sheet, edge to edge: the replies on a line, what puts the thread away on the next, each line filled. */
   .thread-foot { padding-left: var(--space-3); padding-right: var(--space-3); }
   .thread-foot > *, .thread-foot__aside > * { flex: 1 1 auto; }
@@ -138,5 +148,4 @@
   /* A button that opens a menu is held by what places the menu: it fills that too. */
   .thread-foot__aside > span { display: flex; }
   .thread-foot__aside > span > button { flex: 1 1 auto; }
-  .thread-message__head:has(> [aria-expanded="true"]) > .thread-message__actions { flex: 1 1 100%; justify-content: flex-end; padding: 0 var(--space-2) var(--space-1); }
 }
