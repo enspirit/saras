@@ -77,16 +77,16 @@
   .reply-area--alone .ai-help__label::before { margin: 0; font-size: var(--text-md); }
   .reply-area--alone .ai-help__note { align-items: center; white-space: nowrap; }
   .reply-area--alone .ai-help__note > span { overflow: hidden; text-overflow: ellipsis; }
-  /* Send, then attaching and dropping the draft as their icons at the far end, their names said to who cannot see; what is still to do, and how the draft stands, on lines under them. */
+  /* Send, then attaching, the AI and dropping the draft as their icons at the far end, their names said to who cannot see; what is still to do, and how the draft stands, on lines under them. */
   .reply-area__actions { row-gap: var(--space-1); padding-block: var(--space-2); }
   .reply-area__actions > .btn--primary + .btn--ghost { margin-left: auto; }
-  /* The AI waits to be asked for: its sparkle, among the icons of the line of Send, unfolds its help above, in its colour while it is open. */
-  .reply-area__help-toggle { display: inline-flex; }
-  .reply-area__help-toggle[aria-expanded="true"] { color: var(--color-ai-ink); background: var(--color-ai); }
-  .reply-area:not(.reply-area--help-open) > .reply-area__help { display: none; }
   .reply-area__actions > :is(.caution, .draft-status) { order: 1; flex-basis: 100%; }
   .reply-area__aside { margin-left: 0; }
   .reply-area__actions > .btn--ghost:not(.btn--icon-only) .label, .reply-area__aside .btn .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The AI waits to be asked for: its sparkle unfolds its help above the line of Send, and is in the AI's colour while it is open. */
+  .reply-area__help-toggle { display: inline-flex; }
+  .reply-area__help-toggle[aria-expanded="true"] { color: var(--color-ai-ink); background: var(--color-ai); }
+  .reply-area:not(.reply-area--help-open) > .reply-area__help { display: none; }
   /* On a phone the path shows its numbers, and the name of the step one is on. */
   .steps { grid-auto-columns: auto; justify-content: start; }
   .steps__step:not([aria-current="step"]) .steps__label { display: none; }
