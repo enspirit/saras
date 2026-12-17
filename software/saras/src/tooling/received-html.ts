@@ -114,14 +114,17 @@ const styleSheets = (html: string): string => [...html.matchAll(STYLE)].map(([, 
 /**
  * How an email that says nothing of it looks: a sheet of paper, white whatever the theme of the
  * interface, with a margin, in the fonts and sizes the interface reads in, and no wider than
- * where it is shown. An email that says how it looks is obeyed: its style sheets come after.
+ * where it is shown. A word is cut only where it fits no line, so that a table of a signature keeps
+ * its names whole; a link, which is long, is cut wherever it must. On a phone, the margin is
+ * smaller. An email that says how it looks is obeyed: its style sheets come after.
  */
 const OURS = `<style>
 html{color-scheme:light;background:#fff}
 html,body{height:auto!important;min-height:0!important}
-body{margin:0;padding:16px 20px;color:#1f2328;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+body{margin:0;padding:16px 20px;color:#1f2328;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.5;overflow-wrap:break-word}
 img,table{max-width:100%}img{height:auto}
-a{color:#1a56db}
+a{color:#1a56db;overflow-wrap:anywhere}
+@media (max-width:480px){body{padding:12px 16px}}
 blockquote{margin:0 0 0 2px;padding:0 0 0 12px;border-left:2px solid #d0d7de;color:#57606a}
 hr{border:0;border-top:1px solid #d8dee4;margin:16px 0}
 pre{white-space:pre-wrap}
