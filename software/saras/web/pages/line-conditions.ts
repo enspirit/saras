@@ -1,10 +1,11 @@
 // The conditions of a sorting line, as the conditions of a board are (board-conditions.ts): a list one adds to, where only
 // those the line has are there and the others are offered (decision 0097). Who wrote, as an address, everyone at a domain or a
 // pattern; words of the subject; newsletters; the mailbox it holds for. None of them is shown for a line that does not have it,
-// so a new kind of condition is one more choice of Add a condition, and not one more field in every dialog.
+// so a new kind of condition is one more choice of Add a condition, and not one more field in every dialog. Who wrote is what tells
+// the two families of rules apart (decision 0102): a sender rule always has it, and a sorting rule is never offered it.
 
 import { domainOf, kindOfPattern } from '../../shared/rule.ts';
-import type { PatternKind } from '../../shared/rule.ts';
+import type { PatternKind, RuleFamily } from '../../shared/rule.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { t } from '../i18n.ts';
 import { isAdmin } from '../session.ts';
@@ -39,19 +40,19 @@ const presentOf = (start: LineStart): string[] => [
   start.pattern !== null && 'who', start.subject && 'subject', start.newsletter && 'newsletter', (typeof start.mailbox === 'number' || !isAdmin()) && 'mailbox',
 ].filter((key): key is string => typeof key === 'string');
 
-/** Each condition: its name, the word that links it to its value, and the control that holds it. */
-function conditionsOf(c: Omit<LineConditions, 'list'>): Condition[] {
+/** Each condition: its name, the word that links it to its value, and the control that holds it; who wrote, as the family of the rule says. */
+function conditionsOf(c: Omit<LineConditions, 'list'>, family: RuleFamily | null): Condition[] {
   const group = t('boards.groupEmail');
   return [
-    { key: 'who', name: t('rules.from'), verb: c.kind, control: c.who, group },
+    ...(family === 'sorting' ? [] : [{ key: 'who', name: t('rules.from'), verb: c.kind, control: c.who, group, fixed: family === 'sender' }]),
     { key: 'subject', name: t('rules.subject'), verb: '', control: c.subject, group },
     { key: 'newsletter', name: t('rules.newsletter'), verb: '', control: Muted(t('rules.newsletterHow')), group },
     { key: 'mailbox', name: t('rules.mailbox'), verb: '', control: c.mailbox, group },
   ];
 }
 
-/** `more` are conditions only some lines have, offered first, with those of them the line starts with: the steps of a move (line-having.ts). */
-export function lineConditions(start: LineStart, mailboxes: Mailbox[], more: { conditions: Condition[]; present: string[]; emptyText?: string } = { conditions: [], present: [] }): LineConditions {
+/** `more` are conditions only some lines have, offered first, with those of them the line starts with: the values a stay asks (line-having.ts). A case of the mailbox has no family. */
+export function lineConditions(start: LineStart, mailboxes: Mailbox[], more: { conditions: Condition[]; present: string[]; emptyText?: string }, family: RuleFamily | null): LineConditions {
   const kind = Select(KINDS.map((k) => ({ value: k, label: t(KIND_LABEL[k]), selected: kindOf(start.pattern) === k })), { 'aria-label': t('rules.from') });
   const who = Input({ maxLength: 200, value: typed(start.pattern), 'aria-label': t('rules.from') });
   const subject = Input({ maxLength: 200, value: start.subject ?? '', placeholder: t('rules.subjectPlaceholder'), 'aria-label': t('rules.subject') });
@@ -61,7 +62,7 @@ export function lineConditions(start: LineStart, mailboxes: Mailbox[], more: { c
   shown();
   const controls = { kind, who, subject, mailbox };
   const list = ConditionList({
-    conditions: [...more.conditions, ...conditionsOf(controls)], present: [...more.present, ...presentOf(start)],
+    conditions: [...more.conditions, ...conditionsOf(controls, family)], present: [...more.present, ...presentOf(start)],
     addLabel: t('boards.addCondition'), removeLabel: (name) => t('boards.removeCondition', { name }), emptyText: more.emptyText ?? t('rules.noCondition'),
   });
   return { ...controls, list };

@@ -1,13 +1,14 @@
-// The rules of an organisation, in two parts told apart by where they act and by their shape: the sorting rules, in saras, a list of
-// rules on what happens to a conversation (it starts, they reply, it stays in a step: decisions 0071, 0088, 0096, 0099), with what
-// the conversations they meet are given; and what becomes of the emails in the mailbox they came from, three settings that each say
+// The rules of an organisation, in parts told apart by where they act and by their shape: the rules in saras, lists of rules on what
+// happens to a conversation (it starts, they reply, it stays in a step: decisions 0071, 0088, 0096, 0099), with what the
+// conversations they meet are given, in two lists: the sender rules, which name who wrote, and the sorting rules, which name nobody
+// and move conversations from one step to another (decision 0102); and what becomes of the emails in the mailbox they came from, three settings that each say
 // when they hold (mailbox-cases.ts, decision 0100). A sorting rule is written from a conversation to sort (sender-of-thread.ts), from
 // any email somebody else wrote, or here, in the same dialog (line-dialog.ts); it is changed and taken away here.
 
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { STATUS } from '../../shared/attribute.ts';
-import { inTheMailbox } from '../../shared/rule.ts';
-import type { SortingLine } from '../../shared/rule.ts';
+import { familyOf, inTheMailbox } from '../../shared/rule.ts';
+import type { RuleFamily, SortingLine } from '../../shared/rule.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { forgetSortingLine, readSortingLines } from '../api/rules.ts';
 import { t } from '../i18n.ts';
@@ -51,11 +52,16 @@ const done: Done = (message, undo) => {
   void sortingRulesPage();
 };
 
-/** A new rule, in the dialog: it gives nothing yet. */
-const newButton = (): Child => Button(t('rules.new'), { variant: 'primary', icon: 'plus', onClick: guard(() => lineDialog({ pattern: '', gives: {} }, null, t('rules.newTitle'), done)) });
+/** What a new rule of each family starts from, giving nothing yet: a sender rule, who wrote, to say; a sorting rule, a conversation that stays in a step. */
+const STARTS: Record<RuleFamily, { pattern: string | null; on?: 'stay' }> = { sender: { pattern: '' }, sorting: { pattern: null, on: 'stay' } };
+
+/** A new rule of a family, in the dialog. */
+const newButton = (family: RuleFamily): Child => Button(t('rules.new', { family }), {
+  variant: 'primary', icon: 'plus', onClick: guard(() => lineDialog({ ...STARTS[family], gives: {} }, null, t('rules.new', { family }), done)),
+});
 
 /** Change the rule, in the dialog, where the member manages it. */
-const editButton = (line: SortingLine): Child => line.canManage && Button(t('common.edit'), { size: 'small', onClick: guard(() => lineDialog(line, line, t('rules.editTitle', { line: lineName(line) }), done)) });
+const editButton = (line: SortingLine): Child => line.canManage && Button(t('common.edit'), { size: 'small', onClick: guard(() => lineDialog(line, line, t('rules.editTitle', { family: familyOf(line), line: lineName(line) }), done)) });
 
 /** What a rule answers, as its dialog says it: a conversation that starts; a reply in the steps it names, by their names, or every step of a kind; a stay, the steps as chips and the days. */
 function answers({ on, standingIn, afterDays }: SortingLine): Child {
@@ -64,21 +70,30 @@ function answers({ on, standingIn, afterDays }: SortingLine): Child {
   return ValueChips([t('rules.staysIn'), stepChips(standingIn), t('rules.forDaysCount', { days: afterDays ?? 0 })]);
 }
 
-const lineRow = (mailboxes: Mailbox[]) => (line: SortingLine): Child[] => [
-  [answers(line), ' ', having(line)], who(line), words(line), heldFor(line, mailboxes), given(line), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)],
+/** A row: who wrote first, for a sender rule, which is named after them; a sorting rule names nobody. */
+const lineRow = (mailboxes: Mailbox[], family: RuleFamily) => (line: SortingLine): Child[] => [
+  ...(family === 'sender' ? [who(line)] : []), [answers(line), ' ', having(line)], words(line), heldFor(line, mailboxes), given(line), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)],
 ];
 
-/** The sorting rules: their table, or a line that says there is none yet. */
-const listOf = (lines: SortingLine[], mailboxes: Mailbox[]): Child => (lines.length
-  ? Table({ columns: [t('rules.when'), t('rules.from'), t('rules.subject'), t('rules.mailbox'), t('rules.given'), t('rules.by')], actions: t('common.actions') }, lines.map(lineRow(mailboxes)))
-  : Card({}, Text({ muted: true }, t('rules.none'))));
+const columnsOf = (family: RuleFamily): string[] => [...(family === 'sender' ? [t('rules.from')] : []), t('rules.when'), t('rules.subject'), t('rules.mailbox'), t('rules.given'), t('rules.by')];
+
+/** The rules of a family: their table, or a line that says there is none yet. */
+const listOf = (lines: SortingLine[], mailboxes: Mailbox[], family: RuleFamily): Child => (lines.length
+  ? Table({ columns: columnsOf(family), actions: t('common.actions') }, lines.map(lineRow(mailboxes, family)))
+  : Card({}, Text({ muted: true }, t('rules.none', { family }))));
+
+/** A part of the page: the rules of a family, with the button that writes one more. */
+const familySection = (family: RuleFamily, lines: SortingLine[], mailboxes: Mailbox[]): Child => PageSection(
+  { title: t('rules.familyTitle', { family }), where: t('rules.sortingWhere'), icon: family === 'sender' ? 'users' : 'kanban', intro: t('rules.familyIntro', { family }) },
+  newButton(family), listOf(lines.filter((line) => !inTheMailbox(line) && familyOf(line) === family), mailboxes, family),
+);
 
 export const sortingRulesPage = guard(async () => {
   const [lines, mailboxes] = await Promise.all([readSortingLines(), readMailboxes()]);
   shell(Page(
     PageHeader({ title: t('rules.title'), intro: t('rules.intro') }),
-    PageSection({ title: t('rules.sortingTitle'), where: t('rules.sortingWhere'), icon: 'kanban', intro: t('rules.sortingIntro') }, newButton(),
-      listOf(lines.filter((line) => !inTheMailbox(line)), mailboxes)),
+    familySection('sender', lines, mailboxes),
+    familySection('sorting', lines, mailboxes),
     PageSection({ title: t('rules.mailboxTitle'), where: t('rules.mailboxWhere'), icon: 'mail', intro: t('rules.mailboxIntro') }, null,
       mailboxCases({ lines: lines.filter(inTheMailbox), mailboxes, done, again: () => void sortingRulesPage() })),
   ));

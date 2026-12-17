@@ -9,8 +9,8 @@
 import { STATUS } from '../../shared/attribute.ts';
 import type { Attribute } from '../../shared/attribute.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
-import { MOST_DAYS, inTheMailbox } from '../../shared/rule.ts';
-import type { Gives, Having, LineEvent, MailboxEffect, SortingLineGiven, StepNamed } from '../../shared/rule.ts';
+import { MOST_DAYS, familyOf, inTheMailbox } from '../../shared/rule.ts';
+import type { Gives, Having, LineEvent, MailboxEffect, RuleFamily, SortingLineGiven, StepNamed } from '../../shared/rule.ts';
 import { STEPS, givenByRule } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
 import { session } from '../session.ts';
@@ -67,6 +67,8 @@ export interface LineFields {
   also: ValuePairsHandle;
   /** Of a case: what becomes of the emails. None, for a sorting rule. */
   effect: MailboxEffect | null;
+  /** Of a rule, whether it names who wrote, which it keeps whatever it answers (decision 0102); none, of a case. */
+  family: RuleFamily | null;
 }
 
 /** The fields a line is written from: all but how the When part is shown. */
@@ -123,15 +125,22 @@ const alsoGiven = (start: LineStart): ValuePairsHandle => ValuePairs({
   words: { add: t('attributes.addPair'), find: t('attributes.findAttribute'), back: t('attributes.backToAttributes'), remove: (name) => t('attributes.removePair', { name }) },
 });
 
-/** The conditions of a rule on this event, from what it starts with: those of every rule, and those only a stay or a case has. */
-function conditionsOn(on: LineEvent, start: LineStart, mailboxes: Mailbox[]): Pick<LineFields, 'conditions' | 'more'> {
+/** What a list without a condition says: of a rule on a conversation that starts, that it needs one; of the others, that every conversation counts. */
+const emptyOf = (on: LineEvent, family: RuleFamily | null): string => (family === 'sorting'
+  ? t(on === 'start' ? 'rules.noConditionSorting' : 'rules.noConditionAnySorting')
+  : t(on === 'start' ? 'rules.noCondition' : 'rules.noConditionAny'));
+
+/** The conditions of a rule on this event, from what it starts with: those of every rule of its family, and those only a stay or a case has. */
+function conditionsOn(on: LineEvent, start: LineStart, mailboxes: Mailbox[], family: RuleFamily | null): Pick<LineFields, 'conditions' | 'more'> {
   const more = moreOf(on, start, ownAttributes());
-  const emptyText = on === 'start' ? undefined : t('rules.noConditionAny');
-  return { more, conditions: lineConditions(start, mailboxes, { conditions: more ? moreConditions(more) : [], present: more ? morePresent(more) : [], emptyText }) };
+  const shown = { conditions: more ? moreConditions(more) : [], present: more ? morePresent(more) : [], emptyText: emptyOf(on, family) };
+  return { more, conditions: lineConditions(start, mailboxes, shown, family) };
 }
 
-/** What is written now, as what fields start from: the conditions are made anew from it when what the rule answers changes, without the steps of what it answered, nor a sender left blank. */
-const asStart = (now: SortingLineGiven): LineStart => ({ ...now, pattern: now.pattern && now.pattern !== '@' ? now.pattern : null, subject: now.subject ?? null, having: now.having ?? null, standingIn: null });
+/** What is written now, as what fields start from: the conditions are made anew from it when what the rule answers changes, without the steps of what it answered, nor a sender left blank, but of a sender rule. */
+const asStart = (now: SortingLineGiven, family: RuleFamily | null): LineStart => ({
+  ...now, pattern: family === 'sender' ? (now.pattern ?? '') : now.pattern && now.pattern !== '@' ? now.pattern : null, subject: now.subject ?? null, having: now.having ?? null, standingIn: null,
+});
 
 /** The days: of a stay, seven for a new one; of a case, none, which is any time. */
 const daysOf = (start: LineStart): HTMLInputElement => (start.on === 'in'
@@ -139,11 +148,11 @@ const daysOf = (start: LineStart): HTMLInputElement => (start.on === 'in'
   : Input({ type: 'number', min: 1, max: MOST_DAYS, step: 1, value: start.afterDays ?? 7, 'aria-label': t('rules.forDays') }));
 
 export function lineFields(start: LineStart, mailboxes: Mailbox[]): LineFields {
-  const on = { value: start.on ?? 'start' };
-  const f: Written = { on, days: daysOf(start), standing: standingPicker(start), goes: Select([], { 'aria-label': t('rules.given') }), also: alsoGiven(start), effect: start.effect ?? null, ...conditionsOn(on.value, start, mailboxes) };
+  const [on, family] = [{ value: start.on ?? 'start' }, start.on === 'in' ? null : familyOf(start)];
+  const f: Written = { on, family, days: daysOf(start), standing: standingPicker(start), goes: Select([], { 'aria-label': t('rules.given') }), also: alsoGiven(start), effect: start.effect ?? null, ...conditionsOn(on.value, start, mailboxes, family) };
   const when = whenPart(f, () => {
     const was = f.conditions.list.element;
-    Object.assign(f, conditionsOn(on.value, asStart(written(f)), mailboxes));
+    Object.assign(f, conditionsOn(on.value, asStart(written(f), family), mailboxes, family));
     was.replaceWith(f.conditions.list.element);
     (stepsGiven(f.goes, on.value, f.goes.value), when.shown());
   });
