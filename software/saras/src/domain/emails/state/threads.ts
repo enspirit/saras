@@ -1,6 +1,6 @@
 // State: the threads a member may see, as a box lists them and counts them. A thread stands where
 // its status says, with the values of its attributes; it is titled by its first email, which says
-// when it began, whether we began it and then to whom; it tells the text of its newest, who wrote it and when; and it is dated by the
+// when it began, whether we began it and then to whom; it tells the text of its newest, who wrote it and when, and the one before it; and it is dated by the
 // newest that is theirs, which is what orders a list: an answer of ours leaves its thread where it was. The reply said of it is that
 // of the email a reply answers, and so is the proposal the AI wrote. Whose an email is, is the central module's to say (computations/sides.ts).
 import type { EmailStatus, ThreadSummary } from '../../../../shared/email.ts';
@@ -26,19 +26,25 @@ const AS_THE_AI_WROTE = `COALESCE(
   ${proposedOf('l.id')},
   FALSE)`;
 
-/** Each thread as a line of a box: its title, who began it, when, whether that is us and to whom it then went, from its first email; its text from its newest, with who wrote that one, when, and whether it is ours; its date, when somebody else last wrote; its reply from the newest it received, and whether what waits for that one is as the AI wrote it; its standing, its attributes and its count. */
+/** The email before the newest of a thread (p), as its card says it: who wrote it, whether it is ours, how it starts; none in a thread of one email. */
+const PREVIOUS = `CASE WHEN p.id IS NULL THEN NULL ELSE json_build_object(
+  'fromName', p.from_name, 'fromAddr', p.from_addr, 'isOurs', ${SIDES.ours('p')}, 'snippet', substr(${textTold('p')}, 1, 160)) END`;
+
+/** Each thread as a line of a box: its title, who began it, when, whether that is us and to whom it then went, from its first email; its text from its newest, with who wrote that one, when, and whether it is ours, and the one before it; its date, when somebody else last wrote; its reply from the newest it received, and whether what waits for that one is as the AI wrote it; its standing, its attributes and its count. */
 export const THREAD_LINE = `SELECT t.id, l.id AS "emailId", f.from_name AS "fromName", f.from_addr AS "fromAddr", f.subject, t.title, f.date AS started, ${beginsOurs('f')} AS "firstIsOurs", f.to_json AS "toJson", ${LAST_HEARD} AS date, t.status,
   substr(${textTold('n')}, 1, 160) AS snippet, n.from_name AS "lastFromName", n.from_addr AS "lastFromAddr", n.date AS "lastDate", ${SIDES.ours('n')} AS "lastIsOurs", a.email AS mailbox, a.shared,
   t.attributes_json AS "attributesJson",
   ${replyModeOf('l.id')} AS "replyMode",
   ${AS_THE_AI_WROTE} AS proposed,
-  (SELECT count(*)::int FROM emails x WHERE x.thread_ref = t.id) AS messages
+  (SELECT count(*)::int FROM emails x WHERE x.thread_ref = t.id) AS messages,
+  ${PREVIOUS} AS previous
   FROM threads t
   JOIN accounts a ON a.id = t.account_id
   JOIN LATERAL (SELECT y.* FROM emails y WHERE y.thread_ref = t.id ORDER BY y.date DESC, y.id DESC LIMIT 1) n ON TRUE
   JOIN LATERAL (SELECT y.* FROM emails y WHERE y.thread_ref = t.id ORDER BY ${answeredFirst('y')} LIMIT 1) l ON TRUE
   JOIN LATERAL (SELECT y.* FROM emails y WHERE y.thread_ref = t.id ORDER BY ${firstFirst('y')} LIMIT 1) f ON TRUE
-  JOIN LATERAL (SELECT max(y.date) AS date FROM emails y WHERE y.thread_ref = t.id AND NOT ${SIDES.ours('y')}) r ON TRUE`;
+  JOIN LATERAL (SELECT max(y.date) AS date FROM emails y WHERE y.thread_ref = t.id AND NOT ${SIDES.ours('y')}) r ON TRUE
+  LEFT JOIN LATERAL (SELECT y.* FROM emails y WHERE y.thread_ref = t.id ORDER BY y.date DESC, y.id DESC OFFSET 1 LIMIT 1) p ON TRUE`;
 
 /** What a thread line dates: when it began, when somebody else last wrote in it, when its newest email was written. */
 type Dated = 'started' | 'date' | 'lastDate';

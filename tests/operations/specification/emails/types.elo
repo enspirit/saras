@@ -59,9 +59,12 @@ Correspondent = { name: String, address: String }
 # ours, and the member who sent the newest of ours from saras, when one did.
 ThreadChanges = { theirs: Int, ours: Int, by: String|Null }
 
+# The email before the newest of a thread, as its card says it: who wrote it, whether it is ours, how it starts.
+PreviousEmail = { fromName: String, fromAddr: String, isOurs: Bool, snippet: String }
+
 # A thread as a line of a box: its title, who began it and when, whether its mailbox sent that email and whom
 # it then went to, the text of its newest email,
-# who wrote that one, when, and whether it is ours, the date somebody else last wrote in it, its
+# who wrote that one, when, and whether it is ours, the email before it, none in a thread of one email, the date somebody else last wrote in it, its
 # number as a thread, the number of the newest email received in it, whose attributes it tells
 # and for which it says whether the AI wrote a proposal, and how many emails it holds.
 ThreadSummary = {
@@ -73,6 +76,7 @@ ThreadSummary = {
   lastFromAddr: String,
   lastDate: String,
   lastIsOurs: Bool,
+  previous: PreviousEmail|Null,
   firstIsOurs: Bool,
   firstTo: [Correspondent],
   proposed: Bool,

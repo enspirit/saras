@@ -94,6 +94,8 @@ export interface ThreadSummary extends Omit<EmailSummary, 'id' | 'sent' | 'side'
   lastDate: string;
   /** Whether its newest email is ours: us, or internal and counted as ours by the way the organisation is told by. */
   lastIsOurs: boolean;
+  /** The email before its newest, so that a card says the last two: none in a thread of one email. */
+  previous: PreviousEmail | null;
   /** Whether we began it: its mailbox sent its first email, which answers none. It is then with whom that email went to, `firstTo`, and not with who wrote it. */
   firstIsOurs: boolean;
   firstTo: Address[];
@@ -104,6 +106,14 @@ export interface ThreadSummary extends Omit<EmailSummary, 'id' | 'sent' | 'side'
   proposed: boolean;
   /** What changed in it since the moment asked, when that is asked and something did: see ThreadChanges. */
   changes?: ThreadChanges;
+}
+
+/** The email before the newest of a thread, as its card says it: who wrote it, whether it is ours as `lastIsOurs` says it, and how it starts. */
+export interface PreviousEmail {
+  fromName: string;
+  fromAddr: string;
+  isOurs: boolean;
+  snippet: string;
 }
 
 /**

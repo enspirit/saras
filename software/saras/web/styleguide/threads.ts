@@ -20,13 +20,14 @@ export const sampleStates = (): HTMLSpanElement[] => (Object.keys(STATES) as Thr
 /** Whose an email is: theirs, solid, then ours, hollow. */
 export const sampleWays = (): HTMLSpanElement[] => [WayMark('mail', { ours: false, label: t('reading.received') }), WayMark('send', { ours: true, label: t('reading.sent') })];
 
-/** What the card says of a conversation of three emails, in the state given: its last email is our reply when we wrote last. `over` says what differs. */
+/** What the card says of a conversation of three emails, in the state given: its last two, our reply the last when we wrote last. `over` says what differs. */
 export function sampleEntry(is: ThreadStateIs = 'theirs', over: Partial<ThreadCardEntry> = {}): ThreadCardEntry {
   const sent = is === 'ours';
   return {
-    party: 'Claire Martin', title: t('styleguide.sample.subject'),
+    title: t('styleguide.sample.subject'), party: sent ? 'Alex Morgan' : 'Claire Martin',
     state: { is, label: t(STATES[is]) },
     snippet: t(sent ? 'styleguide.sample.reply' : 'styleguide.sample.snippet'),
+    before: sent ? { who: 'Claire Martin', text: t('styleguide.sample.snippet') } : { who: 'Alex Morgan', text: t('styleguide.sample.reply') },
     dates: { started: fmtWhen(STARTED), last: fmtDate(LAST), title: t(sent ? 'mailbox.thread.lastSent' : 'mailbox.thread.lastReceived', { started: fmtFull(STARTED), last: fmtFull(LAST) }) },
     count: t('mailbox.thread.count', { count: 3 }),
     ...over,
@@ -37,6 +38,7 @@ export const sampleThread = (is?: ThreadStateIs, over?: Partial<ThreadCardEntry>
 
 /** What differs of a conversation of one email: that email's date alone, and its count. */
 const alone = (): Partial<ThreadCardEntry> => ({
+  before: undefined,
   dates: { last: fmtWhen(STARTED), title: t('mailbox.thread.oneReceived', { when: fmtFull(STARTED) }) },
   count: t('mailbox.thread.count', { count: 1 }),
 });

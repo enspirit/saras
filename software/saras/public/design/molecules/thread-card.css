@@ -1,5 +1,5 @@
 /* ---- Thread card: one conversation, the same as a line of a list and as a card of a kanban ----
-   Who and where it stands; its title; its last email; its values; then, under a line, its dates and its count.
+   Its title and where it stands; its last two emails, as a dialogue; its values; then, under a line, its dates and its count.
    In a list, a thick line stands between two conversations, with room on either side: the fine line inside a card is not its end. */
 .thread-card {
   display: grid; gap: 2px; width: 100%;
@@ -14,15 +14,21 @@
 .thread-card:hover { background: var(--color-hover); }
 /* The conversation that is open: the accent is its own, which is why no state wears it. */
 .thread-card[aria-current="true"] { background: var(--color-accent-soft); }
-.thread-card[aria-current="true"] .thread-card__party { color: var(--color-accent); }
+.thread-card[aria-current="true"] .thread-card__title { color: var(--color-accent); }
 
-/* Who it is with, then where it stands, to the right; under the name where the card is narrow. */
-.thread-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
-.thread-card__party { flex: 1 1 9em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--weight-strong); }
-.thread-card__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); font-weight: var(--weight-medium); }
+/* Its title, on two lines at most, then where it stands, to the right; under the title where the card is narrow. */
+.thread-card__head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-1) var(--space-2); min-width: 0; margin-bottom: var(--space-1); }
+.thread-card__title {
+  flex: 1 1 9em; min-width: 0;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+  font-weight: var(--weight-strong);
+}
 
-/* Its last email, as a line of dialogue: who wrote it, then how it starts. */
-.thread-card__last { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: var(--text-sm); color: var(--color-text-muted); }
+/* Its last two emails, as lines of dialogue: who wrote each, then how it starts. The last on two lines; the one before it on one, quieter. */
+.thread-card__said { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: var(--text-sm); color: var(--color-text); }
+.thread-card__said--before { -webkit-line-clamp: 1; color: var(--color-text-muted); }
+.thread-card__who { font-weight: var(--weight-strong); }
+.thread-card__said--before .thread-card__who { font-weight: var(--weight-medium); }
 .thread-card__tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); min-width: 0; margin-top: var(--space-1); }
 
 /* Under a line: when it began and when its last email was written, to the left; the shared mailbox and the count, to the right. */
