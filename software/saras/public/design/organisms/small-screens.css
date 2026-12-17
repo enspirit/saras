@@ -28,9 +28,9 @@
   /* Under the notch of a phone and over the line it draws at its bottom, once installed: the page keeps clear of both. */
   .shell__main { padding-top: env(safe-area-inset-top); }
   .shell__nav { padding-bottom: calc(var(--space-1) + env(safe-area-inset-bottom)); padding-inline: max(var(--space-1), env(safe-area-inset-left)) max(var(--space-1), env(safe-area-inset-right)); }
-  /* While a reply is written, the keyboard takes half the screen: the bar gives its room, and the header keeps its title only. */
-  .shell:has(.editor__surface:focus) .shell__nav { display: none; }
-  .shell__main:has(.editor__surface:focus) .attribute-bar { display: none; }
+  /* While a reply or a new email is written, whichever line has the keyboard, it takes half the screen: the bar gives its room, and the header keeps its title only. */
+  .shell:has(.reply-area:focus-within) .shell__nav { display: none; }
+  .shell__main:has(.reply-area:focus-within) .attribute-bar { display: none; }
   /* A thread opened over a kanban takes the whole screen: there is no room for a veil beside it. */
   .kanban__panel { width: 100%; border-left: 0; }
   .mailbox { grid-template-columns: 1fr; }
@@ -61,6 +61,28 @@
   /* A title says its first two lines, a step smaller: the pencil opens it whole. */
   .reading-head__top h1 { font-size: calc((var(--text-md) + var(--text-lg)) / 2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .workflow-path__current > .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* A new email is the only row of its sheet: the row that says who begins it says nothing the title does not, and its text takes the height left, down to Send. */
+  .thread-message:has(.reply-area--alone) > .thread-message__head { display: none; }
+  :is(.reading__body, .thread-messages, .thread-message, .thread-message__body):has(.reply-area--alone), .reply-area--alone, .reply-area--alone :is(.reply-area__write, .editor) { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .reply-area--alone .editor__surface { flex: 1 0 auto; min-height: 96px; }
+  /* The tools that shape the text show while it is written, and stay at the top as it scrolls: until then, the text has their line. */
+  .reply-area .editor:not(:focus-within) .editor__toolbar { display: none; }
+  .reply-area .editor__toolbar { position: sticky; top: 0; z-index: 1; background: var(--color-surface); }
+  /* The AI with a new email is one line: its spark says what it is, its note says it in one line. A reply's keeps its lines, for the prompt to write with. */
+  .reply-area--alone .reply-area__help { padding-top: 0; border-top: 0; }
+  .reply-area--alone .ai-help { gap: var(--space-1); padding: var(--space-1) var(--space-2); }
+  .reply-area--alone .ai-help__row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .reply-area--alone .ai-help__row > * { flex: none; }
+  .reply-area--alone .ai-help__label { margin: 0; font-size: 0; }
+  .reply-area--alone .ai-help__label::before { margin: 0; font-size: var(--text-md); }
+  .reply-area--alone .ai-help__note { align-items: center; white-space: nowrap; }
+  .reply-area--alone .ai-help__note > span { overflow: hidden; text-overflow: ellipsis; }
+  /* Send, then attaching and dropping the draft as their icons at the far end, their names said to who cannot see; what is still to do, and how the draft stands, on lines under them. */
+  .reply-area__actions { row-gap: var(--space-1); padding-block: var(--space-2); }
+  .reply-area__actions > .btn--ghost { margin-left: auto; }
+  .reply-area__actions > :is(.caution, .draft-status) { order: 1; flex-basis: 100%; }
+  .reply-area__aside { margin-left: 0; }
+  .reply-area__actions > .btn--ghost .label, .reply-area__aside .btn .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* On a phone the path shows its numbers, and the name of the step one is on. */
   .steps { grid-auto-columns: auto; justify-content: start; }
   .steps__step:not([aria-current="step"]) .steps__label { display: none; }

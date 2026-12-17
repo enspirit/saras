@@ -13,5 +13,8 @@
     "notSent": "Not sent",
     "toNobody": "To nobody yet",
     "kept": "Written {when}, not sent"
-  }
+  },
+  "helpNote": "Only your text is sent to the AI.",
+  "typosTitle": "Corrects spelling and grammar, and changes nothing else. Only your text is sent to the AI.",
+  "styleTitle": "Rewrites for clarity and tone, keeping the meaning. Only your text is sent to the AI."
 }
