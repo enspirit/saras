@@ -115,7 +115,7 @@ function writing(draft: NewEmail | null, waiting: FileToSend[], mailboxes: Mailb
   };
   let path = pathFrom(w.step, begin) as HTMLElement;
   const sendButton = ActionButton(t('composer.send'), t('composer.sending'), () => send(w, keeper, board), { variant: 'primary', icon: 'send' });
-  const area = ReplyArea({ label: t('newEmail.title'), notice: notices(draft), recipients: headOf(w), write: w.editor.element, files: files.element, help: newEmailHelp(w.editor, () => w.changed()), actions: [sendButton, files.button, keeper.status], aside: keeper.discard });
+  const area = ReplyArea({ label: t('newEmail.title'), notice: notices(draft), recipients: headOf(w), write: w.editor.element, files: files.element, help: newEmailHelp(w.editor, () => w.changed()), helpLabel: t('composer.help'), actions: [sendButton, files.button, keeper.status], aside: keeper.discard, alone: true });
   focusIn(w);
   const row = { who: called(me().name, me().email), snippet: '', when: '', sent: true, glyph: 'pencil' as const, way: t('reading.beingWritten') };
   return sheet(path, ThreadMessage(row, { address: t('newEmail.beginsThread'), when: '', body: area, flush: true }), valuesOf(w));

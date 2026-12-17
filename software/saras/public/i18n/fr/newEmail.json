@@ -13,5 +13,8 @@
     "notSent": "Non envoyé",
     "toNobody": "Sans destinataire",
     "kept": "Écrit {when}, pas envoyé"
-  }
+  },
+  "helpNote": "Seul votre texte est envoyé à l’IA.",
+  "typosTitle": "Corrige l’orthographe et la grammaire, sans rien changer d’autre. Seul votre texte est transmis à l’IA.",
+  "styleTitle": "Reformule pour la clarté et le ton, en gardant le sens. Seul votre texte est transmis à l’IA."
 }

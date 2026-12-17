@@ -55,10 +55,14 @@ const aiNotSetUp = (): HTMLDivElement => AiHelpOff({
   text: [t('composer.noAiText'), ' ', isAdmin() ? tRich('composer.noAiSetUp', {}, { link: (label) => Link(label, '#/settings/ai') }) : t('composer.noAiAsk')],
 });
 
-/** CheckTypos and ImproveStyle, a button each: `ask` says what asking for one does. */
-const typosAndStyle = (ask: (help: Help) => () => Promise<void>): HTMLElement[] => [
-  ActionButton(t('composer.typos'), t('composer.working'), ask((emailId, html) => run(checkTypos, emailId, html)), { variant: 'ai', size: 'small', icon: 'spell-check', title: t('composer.typosTitle') }),
-  ActionButton(t('composer.style'), t('composer.working'), ask((emailId, html) => run(improveStyle, emailId, html)), { variant: 'ai', size: 'small', icon: 'pen-line', title: t('composer.styleTitle') }),
+/** What each says it sends: a reply's, that the email received is not sent; a new email's, that only its text is, since it answers none. */
+const replySays = (): { typos: string; style: string } => ({ typos: t('composer.typosTitle'), style: t('composer.styleTitle') });
+const newEmailSays = (): { typos: string; style: string } => ({ typos: t('newEmail.typosTitle'), style: t('newEmail.styleTitle') });
+
+/** CheckTypos and ImproveStyle, a button each: `ask` says what asking for one does, `says` what each says it sends. */
+const typosAndStyle = (ask: (help: Help) => () => Promise<void>, says = replySays()): HTMLElement[] => [
+  ActionButton(t('composer.typos'), t('composer.working'), ask((emailId, html) => run(checkTypos, emailId, html)), { variant: 'ai', size: 'small', icon: 'spell-check', title: says.typos }),
+  ActionButton(t('composer.style'), t('composer.working'), ask((emailId, html) => run(improveStyle, emailId, html)), { variant: 'ai', size: 'small', icon: 'pen-line', title: says.style }),
 ];
 
 /** What is written of a new email, replaced: by what the AI answered, which a note says with the way back; or by what it was before. */
@@ -78,7 +82,7 @@ export function newEmailHelp(editor: RichEditorHandle, changed: () => void): HTM
     const proposal = await help(null, editor.getHtml());
     replaced(editor, proposal.html, changed, doneBy(proposal));
   };
-  return AiHelp({ label: t('composer.help'), note: t('composer.helpNote') }, ...typosAndStyle(ask));
+  return AiHelp({ label: t('composer.help'), note: t('newEmail.helpNote') }, ...typosAndStyle(ask, newEmailSays()));
 }
 
 /** The three kinds of help, as equals, each asked for with what is written at that moment. */
