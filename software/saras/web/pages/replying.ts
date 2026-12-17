@@ -129,7 +129,7 @@ export function replyArea(email: EmailWithItsReply, prompts: Prompt[], follows: 
     recipients: lines,
     write: reply.editor.element,
     files: files.element,
-    help: replyHelp(reply, prompts),
+    help: replyHelp(reply, prompts), helpLabel: t('composer.help'),
     actions: [sendButton(reply, keeper, follows.sent), files.button, reply.caution, keeper.status],
     aside: keeper.discard,
   });

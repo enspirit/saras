@@ -19,3 +19,5 @@
   background: var(--color-surface);
 }
 .reply-area__aside { margin-left: auto; }
+/* The sparkle that unfolds the AI help is a small screen's: elsewhere the help is always there. */
+.reply-area__help-toggle { display: none; }
