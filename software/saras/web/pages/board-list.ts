@@ -9,6 +9,7 @@ import { t } from '../i18n.ts';
 import type { Open } from './board-addresses.ts';
 import { boardMenu, emptyList, fetchButton, searchField, searchScope } from './board-parts.ts';
 import { filterButton } from './process-filters.ts';
+import { processToggle } from './process-shown.ts';
 import { boardAfterMove, openFrom, readBoardOnScreen } from './board-threads.ts';
 import { lastWordOnList, withWriting } from './list-last-word.ts';
 import { isFiltered, sameFilter, withoutStep } from './process-filter.ts';
@@ -172,7 +173,7 @@ export async function showBoardList({ board, threads, readAt }: BoardRead, { thr
   takesOver = false;
   shell(MailboxView({
     place: here, title: board.title, highlight: sinceControl({ changed: threads.filter((e) => e.changes).length }), search: searchField(search, (text) => void searched(shown, text, again)),
-    action: [fetchButton(mailboxes, true), boardMenu(board)],
+    action: [processToggle(board.definition.origin, true, hrefOf(board)), fetchButton(mailboxes, true), boardMenu(board)],
     controls: lastWordOnList(withWriting(board, shown.writing.length), search),
     filters: filterButton(board, mailboxes, { list: true, search }),
     tools: [places.scope.element, places.bar.element],

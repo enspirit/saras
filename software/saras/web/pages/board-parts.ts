@@ -12,7 +12,6 @@ import { showPage } from '../navigation.ts';
 import { ActionButton, toast } from './actions.ts';
 import { boardHref, editHref } from './board-addresses.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
-import { seenEverything } from './since.ts';
 import { sayFetched } from './what-was-fetched.ts';
 import { ButtonLink } from '../ui/atoms/button.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
@@ -46,13 +45,11 @@ export const fetchButton = (mailboxes: Mailbox[], saysWhen = false): HTMLButtonE
     variant: 'ghost', icon: 'refresh-cw', iconOnly: true, title: (saysWhen && fetchedSaid(mailboxes)) || t('mailbox.refreshTitle'),
   });
 
-/** The menu of a board after fetching, however it is shown, for what is done to it now and then: the way to its definition, where it has one a member keeps, for who manages it; that everything on it was seen. */
-export function boardMenu({ definition, canManage }: BoardOnScreen): HTMLSpanElement {
+/** The menu of a board after fetching, however it is shown, for what is done to it now and then: the way to its definition, where it has one a member keeps, for who manages it; nothing where there is none. */
+export function boardMenu({ definition, canManage }: BoardOnScreen): HTMLSpanElement | null {
   const href = editHref(definition.origin);
-  return ActionsMenu(t('boards.more'), [
-    ...(canManage && href ? [{ label: t('boards.edit'), icon: 'pencil' as const, onPick: () => void (location.hash = href) }] : []),
-    { label: t('since.seen'), icon: 'check' as const, onPick: seenEverything },
-  ], { size: 'medium' });
+  if (!canManage || !href) return null;
+  return ActionsMenu(t('boards.more'), [{ label: t('boards.edit'), icon: 'pencil', onPick: () => void (location.hash = href) }], { size: 'medium' });
 }
 
 /** When mail was last fetched, whichever mailbox it was. */

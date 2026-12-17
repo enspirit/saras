@@ -1,6 +1,7 @@
 // The frame of every signed-in screen: the process and the boards the workflow gives for its steps, those the member kept, the configuration pages,
 // who is signed in and the way out. On a phone, the page that leads to everything that is not a box.
 
+import { processAsList } from './process-shown.ts';
 import { changedSince, forgetLooked, highlighting, sinceControl } from './since.ts';
 import { signOut } from '../api/access.ts';
 import { arrangeBoards } from '../api/boards.ts';
@@ -27,7 +28,6 @@ import { Sortable } from '../ui/molecules/sortable.ts';
 import { AppShell } from '../ui/organisms/app-shell.ts';
 import { Page } from '../ui/organisms/page.ts';
 import { run } from '../operation.ts';
-import { workflowChoice } from './workflow-choice.ts';
 
 /** `label` is a translation key. */
 const CONFIGURATION: { path: string; label: string; icon: IconName; admin?: boolean; operator?: boolean }[] = [
@@ -103,8 +103,8 @@ export function shell(content: Child): void {
       brand: session.brand, since: sinceControl(),
       compose: newEmail(),
       // The process says how many threads no step holds: its steps do, each for itself. Its entry has a name of its own, which may be
-      // shorter than its title: the menu has less room than the head of the kanban, and a cog beside the entry.
-      process: { entry: { ...entryOf(boardOfEveryStep()), label: t('nav.processEntry'), count: undefined }, steps: stepEntries(false), resting: stepEntries(true), settings: workflowChoice() },
+      // shorter than its title: the menu has less room than the head of the kanban.
+      process: { entry: { ...entryOf(boardOfEveryStep(session.counts, processAsList() ? 'list' : 'kanban')), label: t('nav.processEntry'), count: undefined }, steps: stepEntries(false), resting: stepEntries(true) },
       boards: { title: t('nav.boards'), items: boardEntries() },
       pages: { title: t('nav.configuration'), items: pages.map((p) => item(p.path, t(p.label), p.icon)) },
       // On a phone the steps where somebody's turn it is fill the bar: this entry leads to everything else, a new email and every step included.

@@ -1,5 +1,7 @@
 # 0087 — A board's head says the board above, and what narrows it below
 
+> The entry *I have seen everything here* of its menu ⋯ is superseded by [0108](0108-i-have-seen-everything-is-said-in-one-place.md).
+
 > Partly supersedes [0084](0084-a-board-is-filtered-by-one-button-wherever-it-is-shown.md): the button of the filters of a list beside its search, and [0082](0082-a-board-highlights-what-changed-since-a-moment.md): the control of a moment on the line of the switch.
 
 ## Context

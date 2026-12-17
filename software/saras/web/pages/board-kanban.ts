@@ -24,6 +24,7 @@ import { newEmailOn } from './new-email.ts';
 import { newEmailsOn } from './new-emails-on-board.ts';
 import type { NewEmailCard } from './new-emails-on-board.ts';
 import { processFilters } from './process-filters.ts';
+import { processToggle } from './process-shown.ts';
 import { withWriting } from './list-last-word.ts';
 import { entryOfThread } from './thread-entry.ts';
 import { threadDetail } from './thread-reading.ts';
@@ -137,7 +138,7 @@ export async function showBoardKanban({ board, threads, counts, changed, readAt 
   kanban = KanbanView({
     title: board.title,
     meta: fetchedSaid(mailboxes),
-    action: [fetchButton(mailboxes, true), boardMenu(board)],
+    action: [processToggle(board.definition.origin, false, hrefOf(board)), fetchButton(mailboxes, true), boardMenu(board)],
     highlight: sinceControl({ changed: Object.values(changed ?? {}).reduce((sum, n) => sum + (n ?? 0), 0) }),
     filters: processFilters(withWriting(board, screen.writing.length), mailboxes),
     columns,
