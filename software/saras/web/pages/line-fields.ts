@@ -1,6 +1,6 @@
 // The fields of a rule (decisions 0071, 0081, 0089), on its page and in the dialog an email opens, in three parts read in order
-// (decision 0097). When: what a sorting rule answers, a conversation that starts, a reply of theirs, or a conversation that stays in
-// a step for some days (decisions 0096, 0099), with the steps of a reply or of a stay, and the days. Only if: the conditions it has,
+// (decision 0097). When: what a sorting rule answers, any email of theirs, a conversation that starts, a reply of theirs, or a
+// conversation that stays in a step for some days (decisions 0103, 0096, 0099), with the steps of a reply or of a stay, and the days. Only if: the conditions it has,
 // and only those (line-conditions.ts), which are made anew when what it answers changes, since a stay has conditions of its own
 // (line-having.ts). Then, in saras: the step its conversations go to, or none, and values of the organisation's own
 // attributes, one at a time (ValuePairs). A case of the mailbox (decision 0100) has the first two parts and no third, which its
@@ -78,7 +78,7 @@ type Written = Omit<LineFields, 'when'>;
 export const lineName = ({ pattern, subject, newsletter }: { pattern: string | null; subject?: string | null; newsletter?: boolean }): string =>
   [pattern, subject ? t('rules.quoted', { subject }) : null, newsletter ? t('rules.newsletters') : null].filter(Boolean).join(' · ');
 
-/** The steps a line may give: of a conversation that starts, any but the one where it starts, or none, and it stays to sort; of a reply or a stay, any, or none, and it stays where it is. */
+/** The steps a line may give: of a conversation that starts, any but the one where it starts, or none, and it stays to sort; of any email, a reply or a stay, any, or none, and it stays where it is. */
 function stepsGiven(goes: HTMLSelectElement, on: LineEvent, chosen: string): void {
   const choices = [{ value: '', label: t(on === 'start' ? 'rules.staysToSort' : 'rules.staysWhereItIs') }, ...STEPS.filter(({ key }) => on !== 'start' || givenByRule(key)).map(({ key }) => ({ value: key, label: nameOfStep(key) }))];
   goes.replaceChildren(...choices.map(({ value, label }) => new Option(label, value, false, value === chosen)));
@@ -91,8 +91,8 @@ const standingPicker = (start: LineStart): ValuePickerHandle => ValuePicker({
 });
 
 /** What a sorting rule may answer. */
-const EVENTS = ['start', 'reply', 'stay'] as const;
-const EVENT_LABEL: Record<(typeof EVENTS)[number], string> = { start: 'rules.onStart', reply: 'rules.onReply', stay: 'rules.onStay' };
+const EVENTS = ['email', 'start', 'reply', 'stay'] as const;
+const EVENT_LABEL: Record<(typeof EVENTS)[number], string> = { email: 'rules.onEmail', start: 'rules.onStart', reply: 'rules.onReply', stay: 'rules.onStay' };
 
 type WhenPart = { element: HTMLElement; shown: () => void };
 
@@ -125,10 +125,11 @@ const alsoGiven = (start: LineStart): ValuePairsHandle => ValuePairs({
   words: { add: t('attributes.addPair'), find: t('attributes.findAttribute'), back: t('attributes.backToAttributes'), remove: (name) => t('attributes.removePair', { name }) },
 });
 
-/** What a list without a condition says: of a rule on a conversation that starts, that it needs one; of the others, that every conversation counts. */
-const emptyOf = (on: LineEvent, family: RuleFamily | null): string => (family === 'sorting'
-  ? t(on === 'start' ? 'rules.noConditionSorting' : 'rules.noConditionAnySorting')
-  : t(on === 'start' ? 'rules.noCondition' : 'rules.noConditionAny'));
+/** What a list without a condition says: of a rule on a conversation that starts or on any email, that it needs one; of the others, that every conversation counts. */
+const emptyOf = (on: LineEvent, family: RuleFamily | null): string => {
+  const needsOne = on === 'start' || on === 'email';
+  return family === 'sorting' ? t(needsOne ? 'rules.noConditionSorting' : 'rules.noConditionAnySorting') : t(needsOne ? 'rules.noCondition' : 'rules.noConditionAny');
+};
 
 /** The conditions of a rule on this event, from what it starts with: those of every rule of its family, and those only a stay or a case has. */
 function conditionsOn(on: LineEvent, start: LineStart, mailboxes: Mailbox[], family: RuleFamily | null): Pick<LineFields, 'conditions' | 'more'> {
@@ -167,10 +168,11 @@ export const lineFieldsShown = (f: LineFields): Child[] => [
   !f.effect && FormSection(t('rules.thenInSaras'), FormLines(FormLine(t('rules.given'), f.goes, { end: null }), f.also.element)),
 ];
 
-/** What it answers, as written: nothing of a conversation that starts; the steps of the others; the days of a stay, and of a case that says some. */
+/** What it answers, as written: nothing of a conversation that starts; any email, without steps; the steps of the others; the days of a stay, and of a case that says some. */
 function answersWritten(f: Written): Pick<SortingLineGiven, 'on' | 'standingIn' | 'afterDays' | 'effect'> {
   const [on, days] = [f.on.value, f.days.value.trim()];
   if (on === 'start') return {};
+  if (on === 'email') return { on };
   const standing = { on, standingIn: f.standing.values() as StepNamed[] };
   if (on === 'in') return { ...standing, effect: f.effect ?? undefined, ...(days ? { afterDays: Number(days) } : {}) };
   return { ...standing, ...(on === 'stay' ? { afterDays: Number(days) } : {}) };

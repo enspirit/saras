@@ -1,7 +1,7 @@
 // Pure: what a rule is (decisions 0071, 0077). Its definition says everything of it: what happens to a thread for it to be asked,
 // the step the thread must stand in, what else must be true of the thread, and what it then gives from what the organisation keeps
 // for it. Asked when a thread starts or applied now to those that stand there, it is the same rule and says the same.
-import type { Gives, RuleKind } from '../../../../shared/rule.ts';
+import type { Gives, LineEvent, RuleKind } from '../../../../shared/rule.ts';
 import { FIRST_STEP } from '../../../../shared/workflow.ts';
 import type { StepKey } from '../../../../shared/workflow.ts';
 import { heldOnceGiven } from './given.ts';
@@ -45,18 +45,26 @@ export interface Rule<Kept> {
 }
 
 /**
+ * What lines answer a thread on an event: of a reply of theirs, those on a reply and those on any email; of a thread that starts or
+ * stands to sort, those on a thread that starts, but where we may have begun it or a member wrote in it; and those on any email, which
+ * speak of who wrote it whoever began the thread, and of a thread a member wrote in, since it is to sort again (decision 0103).
+ */
+export const eventsOf = (thread: Asked, event: RuleEvent): LineEvent[] =>
+  event === 'replied' ? ['reply', 'email'] : thread.answers || thread.written ? ['email'] : ['start', 'email'];
+
+/**
  * The sorting lines: of a thread somebody else began, which stands in the source of the workflow, where nobody spoke of it yet, the most
  * precise line its sender, its subject and whether it is a newsletter meet says where it goes. Not of one whose first email answers an email saras does not hold: we may have
  * begun it. Not of one a member wrote a reply in, kept, leaving or left: that is a member's word, which a rule does not undo (decision 0071).
  * Of a reply of theirs, the most precise line on a reply that the email and the step of its thread meet: a member wrote that line to
- * say where such a thread goes, wherever a member had put it (decision 0096).
+ * say where such a thread goes, wherever a member had put it (decision 0096). A line on any email, on both (decision 0103).
  */
 export const SORTING: Rule<LinesByDomain> = {
   kind: 'sorting',
   events: ['started', 'requested', 'replied'],
   from: FIRST_STEP,
-  when: (thread, event) => !thread.us && (event === 'replied' || (!thread.answers && !thread.written)),
-  gives: (thread, lines, event) => lineSpeaking(lines, thread.mailbox, thread, event === 'replied' ? 'reply' : 'start')?.gives,
+  when: (thread) => !thread.us,
+  gives: (thread, lines, event) => lineSpeaking(lines, thread.mailbox, thread, eventsOf(thread, event))?.gives,
 };
 
 /** The rules, in the order they are asked: the first that gives an attribute a value gives it. */

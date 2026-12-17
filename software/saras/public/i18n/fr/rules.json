@@ -40,6 +40,7 @@
   "when": "Quand",
   "replyIn": "Ils répondent, dans {steps}",
   "everyStepOfKind": "toute étape {kind, select, source {à trier} active {en cours} done {terminée} other {mise de côté}}",
+  "onEmail": "Tout email",
   "onStart": "Une conversation commence",
   "onReply": "Ils répondent",
   "standingIn": "Dans",

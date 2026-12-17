@@ -63,9 +63,10 @@ const newButton = (family: RuleFamily): Child => Button(t('rules.new', { family 
 /** Change the rule, in the dialog, where the member manages it. */
 const editButton = (line: SortingLine): Child => line.canManage && Button(t('common.edit'), { size: 'small', onClick: guard(() => lineDialog(line, line, t('rules.editTitle', { family: familyOf(line), line: lineName(line) }), done)) });
 
-/** What a rule answers, as its dialog says it: a conversation that starts; a reply in the steps it names, by their names, or every step of a kind; a stay, the steps as chips and the days. */
+/** What a rule answers, as its dialog says it: any email; a conversation that starts; a reply in the steps it names, by their names, or every step of a kind; a stay, the steps as chips and the days. */
 function answers({ on, standingIn, afterDays }: SortingLine): Child {
   if (on === 'start') return Muted(t('rules.onStart'));
+  if (on === 'email') return t('rules.onEmail');
   if (on === 'reply') return t('rules.replyIn', { steps: inOrder(standingIn ?? []).map(nameOf).join(', ') });
   return ValueChips([t('rules.staysIn'), stepChips(standingIn), t('rules.forDaysCount', { days: afterDays ?? 0 })]);
 }

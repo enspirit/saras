@@ -1,6 +1,7 @@
 // What a member says of a sender from a conversation to sort (decisions 0071, 0076, 0077): under its email, beside Reply, the steps that
 // put a conversation away, and "always": that what this address writes, or what everyone at its domain writes, is put there, in the
-// mailbox the conversation arrived in: what is to sort now, the conversation read among it, and what arrives from now on.
+// mailbox the conversation arrived in: what is to sort now, the conversation read among it, and every email of theirs that arrives
+// from now on, a reply in a conversation put away included (decision 0103).
 // And what a conversation says when a rule put it where it stands.
 
 import { isUs } from '../../shared/email.ts';
@@ -35,7 +36,7 @@ interface Applied {
 }
 
 /**
- * Always means always (decision 0077): WriteSortingLine, for the mailbox the email arrived in, which the member may use since they read the
+ * Always means always (decisions 0077, 0103): WriteSortingLine, on every email of theirs, for the mailbox the email arrived in, which the member may use since they read the
  * email, writes the line and applies the rule, the conversation read among what it moves. Taken back (TakeBackSortingLine), the line is as
  * it was, and what the rule moved and nobody moved since is to sort again.
  */
@@ -43,7 +44,7 @@ async function alwaysIn(email: EmailWithItsReply, pattern: string, sink: StepKey
   const mailbox = (await readMailboxes()).find((kept) => kept.email === email.mailbox);
   if (!mailbox) throw new Error(t('server.mailboxes.notFound'));
   const gives = { status: sink };
-  const { line, was, changed, emails } = await run(writeSortingLine, { pattern, mailbox: mailbox.id, gives });
+  const { line, was, changed, emails } = await run(writeSortingLine, { pattern, on: 'email', mailbox: mailbox.id, gives });
   return { count: changed, undo: () => run(takeBackSortingLine, line.id, { gives, was, emails }) };
 }
 

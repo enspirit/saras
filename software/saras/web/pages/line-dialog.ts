@@ -37,7 +37,7 @@ const sameWords = (kept: string | null, words: string | null): boolean => (kept 
 async function startOf(email: From, { pattern, subject, newsletter = false }: Speaking): Promise<{ start: LineStart; line: SortingLine | null }> {
   const [mailboxes, lines] = await Promise.all([readMailboxes(), readSortingLines()]);
   const mailbox = mailboxes.find((kept) => kept.email === email.mailbox)?.id;
-  const same = (kept: SortingLine): boolean => kept.on === 'start' && kept.pattern === pattern && sameWords(kept.subject, subject) && kept.newsletter === newsletter && kept.mailbox === mailbox;
+  const same = (kept: SortingLine): boolean => (kept.on === 'start' || kept.on === 'email') && kept.pattern === pattern && sameWords(kept.subject, subject) && kept.newsletter === newsletter && kept.mailbox === mailbox;
   const line = lines.find((kept) => same(kept) && kept.canManage) ?? null;
   return { start: line ?? { pattern, subject, newsletter, mailbox, gives: {} }, line };
 }

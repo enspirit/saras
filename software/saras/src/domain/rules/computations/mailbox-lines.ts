@@ -70,7 +70,7 @@ export interface InTheMailbox {
 
 /** What the cases want of a thread: each effect one of whose cases holds; in the bin rather than archived, where both are. */
 export function wantedBy(lines: Line[], mailbox: number, { days, values, ...facts }: Standing): InTheMailbox {
-  const holding = lines.filter(metBy(mailbox, facts, 'in')).filter((line) => (line.afterDays ?? 0) <= days && has(line.having, values));
+  const holding = lines.filter(metBy(mailbox, facts, ['in'])).filter((line) => (line.afterDays ?? 0) <= days && has(line.having, values));
   const wanted = new Set(holding.map((line) => line.effect));
   return { read: wanted.has('read'), place: wanted.has('delete') ? 'bin' : wanted.has('archive') ? 'archive' : null };
 }
