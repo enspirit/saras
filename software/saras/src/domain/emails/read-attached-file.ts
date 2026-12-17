@@ -15,9 +15,10 @@ const placeOf = (index: unknown): number => (/^\d{1,4}$/.test(String(index)) ? N
 
 async function readFrom({ db, mail }: Pick<Untransacted, 'db' | 'mail'>, actor: Actor, email: OwnedEmailRow, place: number): Promise<AttachedFile | null> {
   const provider = mail.providerFor(await db.transaction((tx) => mailboxFor(tx, actor, email.account_id)));
-  if (!provider.attachment) throw new Refusal('invalid', 'emails.attachmentsNotRead');
+  if (!provider.files) throw new Refusal('invalid', 'emails.attachmentsNotRead');
   try {
-    return await provider.attachment({ providerId: email.provider_id, folder: email.folder }, place);
+    const [file] = await provider.files({ providerId: email.provider_id, folder: email.folder }, [{ place }]);
+    return file ?? null;
   } catch (e) {
     throw new Refusal('upstream', 'emails.attachmentFailed', { detail: errorMessage(e) });
   }

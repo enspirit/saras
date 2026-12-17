@@ -31,19 +31,37 @@ const QUOTE = [
   '--mix--',
 ].join('\r\n');
 
+/** A signature with a logo the message carries in itself, as Outlook and Gmail write it. */
+const LOGO = Buffer.from('iVBORw0KGgo=', 'base64');
+const SIGNED = [
+  'From: "Claire Martin" <claire@client.example>',
+  'To: me@corp.example',
+  'Subject: Avec notre logo',
+  'Message-ID: <html-2@client.example>',
+  `Date: ${new Date(Date.now() - 7_200_000).toUTCString()}`,
+  'MIME-Version: 1.0',
+  'Content-Type: multipart/related; boundary="rel"',
+  '',
+  ...['--rel', 'Content-Type: text/html; charset=utf-8', '', '<p>Claire</p><img src="cid:image001.png@01DB" alt="logo"><img src="cid:gone@01DB" alt="none">'],
+  ...['--rel', 'Content-Type: image/png; name="image001.png"', 'Content-ID: <image001.png@01DB>', 'Content-Disposition: inline; filename="image001.png"', 'Content-Transfer-Encoding: base64', '', LOGO.toString('base64')],
+  '--rel--',
+].join('\r\n');
+
 let stack: Stack;
 const me = createClient(() => stack.url);
 const eve = createClient(() => stack.url);
 let quote: number;
 let plain: number;
+let signed: number;
 
 before(async () => {
-  stack = await startStack({ messages: [{ raw: QUOTE }, ...INBOX] });
+  stack = await startStack({ messages: [{ raw: QUOTE }, { raw: SIGNED }, ...INBOX] });
   assert.equal((await signUp(me, 'bob@corp.example')).status, 201);
   await connectInbox(me, stack.imapAccount);
   const emails: { id: number; subject: string }[] = (await me('GET', '/emails?box=sort')).body.emails;
   quote = emails.find((email) => /piece jointe/.test(email.subject))!.id;
   plain = emails.find((email) => /Merci/.test(email.subject))!.id;
+  signed = emails.find((email) => /logo/.test(email.subject))!.id;
 });
 after(() => stack.stop());
 
@@ -66,6 +84,11 @@ test('as it was written: its layout, its images and its links, and neither its s
   assert.match(document, /<style>\.big\{font-size:20px\}<\/style>/);
   assert.match(document, /<p class="big" style="color:#336">Bonjour<\/p><img alt="logo" src="https:\/\/client\.example\/logo\.png" referrerpolicy="no-referrer"><img width="1" height="1"><a href="https:\/\/client\.example\/devis" target="_blank" rel="noopener noreferrer">le devis<\/a>/);
   assert.doesNotMatch(document, /alert|tracker\.example|onclick|<script/);
+});
+
+test('an image the message carries as a file is read from the mailbox and put in the document as data; one it lacks is held back', async () => {
+  const document = (await me('GET', `/emails/${signed}/html`)).raw.toString('utf8');
+  assert.match(document, new RegExp(`<p>Claire</p><img alt="logo" src="data:image/png;base64,${LOGO.toString('base64').replace(/[+/=]/g, '\\$&')}"><img alt="none">`));
 });
 
 test('the document may run nothing and reach no host but for its images, whatever it holds; a page of ours frames it, and no other', async () => {

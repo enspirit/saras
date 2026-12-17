@@ -1,6 +1,6 @@
 # 0013 — An email is shown as written, in a document that does nothing
 
-> **Superseded in part by [0091](0091-an-email-shows-its-images-but-not-the-one-that-only-tracks.md)**: an image hosted elsewhere is now shown, unless it shows nothing.
+> **Superseded in part by [0091](0091-an-email-shows-its-images-but-not-the-one-that-only-tracks.md)**: an image hosted elsewhere is now shown, unless it shows nothing; and by [0107](0107-an-email-shows-the-images-its-message-carries.md): an image the message carries as a file (`cid:`) is too.
 
 ## Context
 

@@ -29,6 +29,20 @@ const LEADS_SOMEWHERE_SAFE = /^(https?:\/\/|mailto:)/i;
 const CARRIED_IMAGE = /^data:image\/(png|jpe?g|gif|webp);base64,[a-z0-9+/=\s]+$/i;
 /** An image hosted elsewhere, shown as a mail client shows it (decision 0091): written with its scheme, or with none, read as https. */
 const HOSTED_IMAGE = /^(https?:)?\/\/[^\s"'<>]+$/i;
+/** An image the email carries as a file of its message, named by its Content-ID (RFC 2392): read again from the mailbox, and put in as data. */
+const FILE_IMAGE = /^cid:(.+)$/i;
+/** The images of files, by Content-ID, as data the document carries. */
+export type CarriedImages = Map<string, string>;
+const contentIdOf = (src: string): string | null => {
+  const id = FILE_IMAGE.exec(src)?.[1];
+  if (!id) return null;
+  try {
+    return decodeURIComponent(id).trim();
+  } catch {
+    return id.trim();
+  }
+};
+
 /** A size that shows nothing: 0 or 1 pixel. */
 const NO_SIZE = /^\s*[01](px)?\s*$/i;
 /** A style that shows nothing of the image. */
@@ -46,44 +60,49 @@ function attributesOf(inside: string): Map<string, string> {
   return found;
 }
 
+/** The attributes of every image of an HTML. */
+const imagesOf = (html: string): Map<string, string>[] =>
+  [...html.matchAll(TAG)].filter(([, closing, name = '']) => !closing && name.toLowerCase() === 'img').map(([, , , inside = '']) => attributesOf(inside));
+
 /** An image there only to tell its host that the email was opened: one that shows nothing. */
 const isTracking = (written: Map<string, string>): boolean =>
   NO_SIZE.test(written.get('width') ?? '') || NO_SIZE.test(written.get('height') ?? '') || UNSEEN.test(written.get('style') ?? '');
 
 /** Where an image is read from, as we write it; nothing for one held back. */
-function imageSource(written: Map<string, string>): string {
+function imageSource(written: Map<string, string>, carried: CarriedImages): string {
   const src = written.get('src') ?? '';
-  if (CARRIED_IMAGE.test(src)) return ` src="${quoted(src)}"`;
+  const data = carried.get(contentIdOf(src) ?? '') ?? src;
+  if (CARRIED_IMAGE.test(data)) return ` src="${quoted(data)}"`;
   if (!HOSTED_IMAGE.test(src) || isTracking(written)) return '';
   return ` src="${quoted(src.replace(/^\/\//, 'https://'))}" referrerpolicy="no-referrer"`;
 }
 
 /** What only one element may have: where a link leads, and where an image is read from. */
-function ownAttributes(name: string, written: Map<string, string>): string {
+function ownAttributes(name: string, written: Map<string, string>, carried: CarriedImages): string {
   const href = written.get('href') ?? '';
   if (name === 'a') return `${LEADS_SOMEWHERE_SAFE.test(href) ? ` href="${quoted(href)}"` : ''} target="_blank" rel="noopener noreferrer"`;
-  return name === 'img' ? imageSource(written) : '';
+  return name === 'img' ? imageSource(written, carried) : '';
 }
 
 /** A tag as we write it ourselves; nothing for one an email is not shown with. */
-function rewritten([, closing, rawName = '', inside = '']: RegExpMatchArray): string {
+function rewritten([, closing, rawName = '', inside = '']: RegExpMatchArray, carried: CarriedImages): string {
   const name = rawName.toLowerCase();
   if (!TAGS.has(name)) return '';
   if (closing) return VOID.has(name) ? '' : `</${name}>`;
   const written = attributesOf(inside);
   const kept = [...written].filter(([attribute]) => ATTRIBUTES.has(attribute)).map(([attribute, value]) => ` ${attribute}="${quoted(value)}"`);
-  return `<${name}${kept.join('')}${ownAttributes(name, written)}>`;
+  return `<${name}${kept.join('')}${ownAttributes(name, written, carried)}>`;
 }
 
 /** A stray "<" in text is escaped: nothing opens a tag but what we wrote. */
 const textOnly = (chunk: string): string => chunk.replace(/</g, '&lt;');
 
 /** The body of an email, rebuilt. */
-function body(source: string): string {
+function body(source: string, carried: CarriedImages): string {
   let out = '';
   let last = 0;
   for (const match of source.matchAll(TAG)) {
-    out += textOnly(source.slice(last, match.index)) + rewritten(match);
+    out += textOnly(source.slice(last, match.index)) + rewritten(match, carried);
     last = match.index + match[0].length;
   }
   return out + textOnly(source.slice(last));
@@ -108,16 +127,28 @@ hr{border:0;border-top:1px solid #d8dee4;margin:16px 0}
 pre{white-space:pre-wrap}
 </style>`.replace(/\n/g, '');
 
+/** The images an email shows of the files of its message: their Content-IDs, each once, in the order the HTML names them. */
+export const fileImagesOf = (html: string): string[] => [
+  ...new Set(
+    imagesOf(html)
+      .map((written) => contentIdOf(written.get('src') ?? ''))
+      .filter((id): id is string => !!id),
+  ),
+];
+
+/** As data a document carries, an image read from the mailbox: of a type a browser shows without running anything of it, or nothing. */
+export const asData = (type: string, content: Buffer): string | null => {
+  const data = `data:${type.split(';')[0]?.trim().toLowerCase()};base64,${content.toString('base64')}`;
+  return CARRIED_IMAGE.test(data) ? data : null;
+};
+
 /** A received email as a document of its own, to be shown in a frame. Links open elsewhere than in the frame; no request it makes says where it was made from. */
-export function receivedDocument(html: string): string {
+export function receivedDocument(html: string, carried: CarriedImages = new Map()): string {
   const source = html.replace(/<!--[\s\S]*?-->/g, '').replace(DECLARATION, '');
-  const shown = body(source.replace(STYLE, '').replace(DROPPED_WITH_CONTENT, ''));
+  const shown = body(source.replace(STYLE, '').replace(DROPPED_WITH_CONTENT, ''), carried);
   return `<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><meta name="referrer" content="no-referrer">${OURS}${styleSheets(source)}</head><body>${shown}</body></html>`;
 }
 
 /** Whether an email holds an image hosted elsewhere that is held back, since it shows nothing and is there only to tell that the email was opened. */
 export const holdsHostedImages = (html: string): boolean =>
-  [...html.matchAll(TAG)]
-    .filter(([, closing, name = '']) => !closing && name.toLowerCase() === 'img')
-    .map(([, , , inside = '']) => attributesOf(inside))
-    .some((written) => HOSTED_IMAGE.test(written.get('src') ?? '') && isTracking(written));
+  imagesOf(html).some((written) => HOSTED_IMAGE.test(written.get('src') ?? '') && isTracking(written));

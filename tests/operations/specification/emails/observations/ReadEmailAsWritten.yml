@@ -19,6 +19,7 @@ ReqPre:
 ReqPost:
   - ( ) its HTML is told, rebuilt as a document
   - ( ) the document may run nothing and ask nothing of any host, and only a page of ours may frame it
+  - ( ) an image the message carries as a file is read from its mailbox and put in the document - when the mailbox hands files over and answers, and the email is not past its retention; nothing of it is kept
 
 examples:
   - when: a member asks for an email kept as text only

@@ -1,5 +1,7 @@
 # 0091 — An email shows its images, but not the one that only tracks
 
+> **Superseded in part by [0107](0107-an-email-shows-the-images-its-message-carries.md):** an image an email refers to by `cid:` is shown.
+
 > **Supersedes, of [0013](0013-an-email-is-shown-as-written-in-a-document-that-does-nothing.md),** the rule that no image hosted elsewhere is loaded. The rest of 0013 stands: the document is rebuilt from a list, and runs nothing.
 
 ## Context
