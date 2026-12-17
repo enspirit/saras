@@ -28,6 +28,13 @@ export type Having = Record<string, string[]>;
 /** Whether a line is a case of an effect in the mailbox; the others are sorting rules, which act in saras. */
 export const inTheMailbox = ({ on }: { on?: LineEvent }): boolean => on === 'in';
 
+/**
+ * What a sorting rule is to a member (decision 0102): a sender rule names who wrote, an address, a domain or a pattern, whatever
+ * else it says; a sorting rule names nobody, and moves conversations by what they are and where they stand.
+ */
+export type RuleFamily = 'sender' | 'sorting';
+export const familyOf = ({ pattern }: { pattern: string | null }): RuleFamily => (pattern === null ? 'sorting' : 'sender');
+
 /** How long a member is offered to take back what they just did, a move among it: what the interface shows Undo for, in seconds. */
 export const UNDO_SECONDS = 8;
 

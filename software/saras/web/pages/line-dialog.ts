@@ -5,7 +5,7 @@
 
 import { isUs } from '../../shared/email.ts';
 import type { EmailWithItsReply } from '../../shared/email.ts';
-import { domainPattern, inTheMailbox, subjectCompared, subjectWithoutPrefixes } from '../../shared/rule.ts';
+import { domainPattern, familyOf, inTheMailbox, subjectCompared, subjectWithoutPrefixes } from '../../shared/rule.ts';
 import type { SortingLine, SortingLineWritten } from '../../shared/rule.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { readSortingLines, writeSortingLine, takeBackSortingLine } from '../api/rules.ts';
@@ -64,7 +64,7 @@ export async function lineDialog(start: LineStart, line: SortingLine | null, tit
 /** The dialog of the line of these conditions, from an email: the line kept for them, or a new one. */
 export async function ruleDialog(email: From, speaking: Speaking, done: Done): Promise<void> {
   const { start, line } = await startOf(email, speaking);
-  await lineDialog(start, line, t(line ? 'rules.editTitle' : 'rules.ruleTitle', { line: lineName(speaking) }), done);
+  await lineDialog(start, line, t(line ? 'rules.editTitle' : 'rules.ruleTitle', { family: familyOf(speaking), line: lineName(speaking) }), done);
 }
 
 /** The words a line of the subject of an email starts from, without its Re: or Fwd:, and how a menu names them: their first words. */
@@ -74,8 +74,8 @@ const wordsOf = (email: From): { words: string; label: string } => {
 };
 
 /**
- * What an email somebody else wrote offers of itself, beside Reply once it is unfolded: a rule for this address, for everyone at its
- * domain, for its subject, or for every newsletter when it is one. Nothing for an email of ours, which no rule reads, nor for a sender
+ * What an email somebody else wrote offers of itself, beside Reply once it is unfolded: a sender rule for this address or for everyone
+ * at its domain; a sorting rule for its subject, or for every newsletter when it is one (decision 0102). Nothing for an email of ours, which no rule reads, nor for a sender
  * with no address. A rule reads the first email of a thread: one written from a later email speaks of the threads such an email
  * begins, which may not be the one it is read in.
  */
@@ -87,6 +87,8 @@ export function aboutSender(email: From, done: Done): Child {
   const { words, label } = wordsOf(email);
   const ofSubject = words ? [choice(label, { pattern: null, subject: words })] : [];
   const ofNewsletters = email.newsletter ? [choice(t('rules.everyNewsletter'), { pattern: null, subject: null, newsletter: true })] : [];
-  const choices = [choice(address, { pattern: address, subject: null }), choice(domain, { pattern: domain, subject: null }), ...ofSubject, ...ofNewsletters];
-  return GroupedMenu(t('rules.ofSender'), [{ title: t('rules.ruleFor'), choices }], { variant: 'tool', size: 'medium', icon: 'ellipsis', align: 'end' });
+  const ofSender = [choice(address, { pattern: address, subject: null }), choice(domain, { pattern: domain, subject: null })];
+  const ofSorting = [...ofSubject, ...ofNewsletters];
+  const groups = [{ title: t('rules.senderRuleFor'), choices: ofSender }, ...(ofSorting.length ? [{ title: t('rules.sortingRuleFor'), choices: ofSorting }] : [])];
+  return GroupedMenu(t('rules.ofSender'), groups, { variant: 'tool', size: 'medium', icon: 'ellipsis', align: 'end' });
 }

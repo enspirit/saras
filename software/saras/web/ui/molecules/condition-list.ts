@@ -67,6 +67,8 @@ export interface Condition {
   control: HTMLElement;
   /** The group it is offered under, when one adds a condition. */
   group: string;
+  /** Whether it is always there, and cannot be taken away: what the thing it is a condition of is named after. */
+  fixed?: boolean;
 }
 
 export interface ConditionListHandle {
@@ -86,9 +88,9 @@ export interface ConditionListOptions {
 }
 
 /** One condition, a line of the form: what it is on, the linking word and its value, and the way to remove it. */
-const Row = ({ name, verb, control }: Condition, removeLabel: string, remove: () => void): HTMLDivElement =>
+const Row = ({ name, verb, control, fixed }: Condition, removeLabel: string, remove: () => void): HTMLDivElement =>
   FormLine(name, [verb && (typeof verb === 'string' ? h('span', { class: 'condition__verb' }, verb) : verb), h('span', { class: 'condition__value' }, control)],
-    { end: Button(removeLabel, { variant: 'ghost', icon: 'trash', iconOnly: true, onClick: remove }) });
+    { end: fixed ? null : Button(removeLabel, { variant: 'ghost', icon: 'trash', iconOnly: true, onClick: remove }) });
 
 /** What a condition can still be put on, under the group of each. */
 function AddMenu(absent: Condition[], add: (key: string) => void): HTMLDivElement {
@@ -98,7 +100,7 @@ function AddMenu(absent: Condition[], add: (key: string) => void): HTMLDivElemen
 
 /** Conditions that must all hold, as lines one adds to: only those given are there, the others are offered. Nothing is written between two, since all of them hold. */
 export function ConditionList({ conditions, present, addLabel, removeLabel, emptyText, onChange }: ConditionListOptions): ConditionListHandle {
-  const there = new Set(present);
+  const there = new Set([...present, ...conditions.filter((c) => c.fixed).map((c) => c.key)]);
   const element = h('div', { class: 'condition-list' });
   const change = (make: () => void): void => (make(), render(), onChange?.());
   function render(): void {
