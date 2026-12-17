@@ -22,10 +22,13 @@ export interface NavAction {
   onClick: () => void;
 }
 
-/** An entry of the menu, on one line: a name too long for it is cut, and read in full on hover. */
 /** The end of an entry: how many changed, while that is highlighted, else how many there are. */
-const endOf = ({ count, changed }: NavEntry): Child => (changed === undefined ? count && h('span', { class: 'nav-item__count' }, count) : changed ? Badge(String(changed)) : null);
+const endOf = ({ count, changed }: NavEntry): Child => {
+  if (changed !== undefined) return changed ? Badge(String(changed)) : null;
+  return count ? h('span', { class: 'nav-item__count' }, count) : null;
+};
 
+/** An entry of the menu, on one line: a name too long for it is cut, and read in full on hover. */
 export function NavItem(entry: NavEntry): HTMLAnchorElement {
   const { href, label, icon, current } = entry;
   return h('a', { class: 'nav-item', href, 'aria-current': current ? 'page' : null }, icon && Icon(icon), h('span', { class: 'nav-item__label', title: label }, label), endOf(entry));
