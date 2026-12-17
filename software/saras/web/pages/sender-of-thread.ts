@@ -15,11 +15,8 @@ import type { StepKey } from '../../shared/workflow.ts';
 import { guard } from './actions.ts';
 import { iconOf, movesOf, nameOfStep } from './marks.ts';
 import type { Done, ThreadMove } from './reading.ts';
-import { Button } from '../ui/atoms/button.ts';
-import { Notice } from '../ui/atoms/notice.ts';
-import { Link } from '../ui/atoms/text.ts';
+import { Button, ButtonLink } from '../ui/atoms/button.ts';
 import type { Child } from '../ui/dom.ts';
-import { Block } from '../ui/molecules/field.ts';
 import { GroupedMenu } from '../ui/molecules/menu.ts';
 import type { MenuChoice } from '../ui/molecules/menu.ts';
 import { ThreadFootAside } from '../ui/molecules/thread-message.ts';
@@ -96,8 +93,14 @@ export function setAside(started: EmailSummary, email: EmailWithItsReply, move: 
 const saidByRule = (email: EmailWithItsReply): string | null =>
   email.sortedBy === 'sorting' ? t('rules.sortedByLines') : Object.values(email.attributes).some((value) => value.rule === 'sorting') ? t('rules.valuedByLines') : null;
 
-/** What a conversation says when a rule put it where it stands, or gave it values, with the way to the rule. */
+/**
+ * What a conversation says when a rule put it where it stands, or gave it values: a quiet link to the rules, at the end of its
+ * attributes, which says it in full as its tooltip and to a screen reader.
+ */
 export function sortedByRule(email: EmailWithItsReply): Child {
   const said = saidByRule(email);
-  return said && Block(Notice('info', said, ' ', Link(t('rules.seeRules'), '#/rules')));
+  if (!said) return null;
+  const mark = ButtonLink(t('rules.byRule'), { href: '#/rules', variant: 'ghost', size: 'small', icon: 'play', title: `${said} ${t('rules.seeRules')}` });
+  mark.setAttribute('aria-label', `${said} ${t('rules.seeRules')}`);
+  return mark;
 }

@@ -61,10 +61,13 @@ export interface ButtonLinkOptions {
   /** Keeps it visible but inert; `title` should say why. */
   disabled?: boolean;
   title?: string;
+  /** Shown before the label. */
+  icon?: IconName;
 }
 
 /** A link that looks like a button. */
-export function ButtonLink(label: string, { href, variant = 'default', size = 'medium', disabled = false, title }: ButtonLinkOptions = {}): HTMLElement {
+export function ButtonLink(label: string, { href, variant = 'default', size = 'medium', disabled = false, title, icon }: ButtonLinkOptions = {}): HTMLElement {
   const className = cx('btn', variant !== 'default' && `btn--${variant}`, size !== 'medium' && `btn--${size}`);
-  return disabled ? h('span', { class: className, 'aria-disabled': 'true', title }, Label(label)) : h('a', { class: className, href, title }, Label(label));
+  const content = [icon && Icon(icon, { size: size === 'small' ? 'small' : 'medium' }), Label(label)];
+  return disabled ? h('span', { class: className, 'aria-disabled': 'true', title }, content) : h('a', { class: className, href, title }, content);
 }

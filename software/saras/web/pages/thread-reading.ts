@@ -41,9 +41,12 @@ import type { Child } from '../ui/dom.ts';
 import { Block } from '../ui/molecules/field.ts';
 import { Reading, ThreadTitle } from '../ui/organisms/reading.ts';
 
-/** The thread's top: its subject and the buttons that move it, on one line; under it, its attributes, given and changed through the latest email it received. */
+/**
+ * The thread's top: its subject and the buttons that move it, on one line; under it, its attributes, given and changed through the latest
+ * email it received, and at the end of their bar, when a rule put it where it stands or gave it values, a word of it.
+ */
 function threadTop(subject: string, answering: EmailWithItsReply, done: Done): { header: Child; toolbar: Child } {
-  return { header: ThreadTitle({ subject: subject || t('mailbox.noSubject'), actions: decisions(answering, done) }), toolbar: attributesOfEmail(answering, session.attributes) };
+  return { header: ThreadTitle({ subject: subject || t('mailbox.noSubject'), actions: decisions(answering, done) }), toolbar: attributesOfEmail(answering, session.attributes, sortedByRule(answering)) };
 }
 
 /**
@@ -132,5 +135,5 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied), setAside(emails[0]!, shown.latest, moveOf(shown.latest, moved), moved), offeredOf(from, moved));
   const reveal = writing ?? (repliedIn === threadId ? last : null);
   repliedIn = null;
-  return Reading({ ...threadTop(emails[0]!.subject, shown.latest, moved), place: String(threadId), reveal }, firstWords(shown), sortedByRule(shown.latest), sheet);
+  return Reading({ ...threadTop(emails[0]!.subject, shown.latest, moved), place: String(threadId), reveal }, firstWords(shown), sheet);
 }

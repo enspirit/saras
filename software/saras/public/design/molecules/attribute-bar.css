@@ -2,6 +2,7 @@
    its name then its value, and opens a Menu ---- */
 .attribute-bar {
   flex: none;
+  display: flex; align-items: center; gap: var(--space-2);
   padding: var(--space-1) var(--space-2);
   border-bottom: var(--border-width) solid var(--color-line);
   background: var(--color-surface);
@@ -9,6 +10,7 @@
 /* One hairline before each attribute, as between the tools of a bar. The one that starts a line is pushed past the edge of the
    props, which cut it: a wrapped line starts with an attribute, not a hairline. The room around keeps a focus ring whole. */
 .attribute-bar__props {
+  flex: 1; min-width: 0;
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-2);
   overflow: hidden;
   margin: calc(var(--space-1) * -1) 0 calc(var(--space-1) * -1) calc(var(--space-1) * -1);
@@ -20,5 +22,8 @@
   padding-left: var(--space-1);
   border-left: var(--border-width) solid var(--color-line);
 }
+
+/* What is said of the attributes, quietly, on the right of the bar, level with its first line: a rule gave them. */
+.attribute-bar__aside { flex: none; align-self: flex-start; display: inline-flex; align-items: center; margin-left: auto; }
 
 .value-list { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }

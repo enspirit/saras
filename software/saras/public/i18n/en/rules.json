@@ -10,6 +10,7 @@
   "forget": "Forget this rule",
   "confirmForget": "Forget the rule for {line}? What it speaks of starts conversations to sort again. Those already sorted stay where they are.",
   "sortedByLines": "A rule put this conversation here.",
+  "byRule": "By a rule",
   "seeRules": "See the rules",
   "always": "Always {move}",
   "alwaysOne": "Always…",
