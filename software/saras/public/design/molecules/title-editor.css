@@ -1,0 +1,8 @@
+/* A title renamed in place (web/ui/molecules/title-editor.ts): the heading, then its pencil; editing,
+   a field in its place with Save and Cancel, on one line where there is room, the two under it together otherwise. */
+.title-editor { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.title-editor > h1 { min-width: 0; cursor: text; }
+.title-editor--open { width: 100%; }
+.title-editor__form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); width: 100%; }
+.title-editor__form > .input { flex: 1 1 240px; min-width: 0; font-weight: var(--weight-strong); }
+.title-editor__actions { display: flex; gap: var(--space-1); margin-left: auto; }

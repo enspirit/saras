@@ -21,3 +21,9 @@ ValueSetOnSelection = { key: String, selection: Selection, value: String|Null }
 
 # A member moves an email to a step of the workflow: the one operation of a move (MoveEmail).
 MovedTo = { id: Int, status: String }
+
+# The title a member gives a thread, in the place of its subject: 200 characters at most, without the spaces around it.
+ThreadTitle = String(s | 'emails.titleTooLong': length(trim(s)) <= 200)
+
+# The title given to the thread of an email: none, or a blank one, takes it away.
+TitleGiven = { id: Int, title :? ThreadTitle }

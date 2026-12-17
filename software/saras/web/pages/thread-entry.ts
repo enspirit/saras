@@ -70,7 +70,7 @@ function freshOf({ changes, messages }: ThreadSummary): ThreadCardEntry['fresh']
 /** What the card of a thread says, wherever it is shown. */
 export const entryOfThread = (e: ThreadSummary, { mailboxes, attributes }: Among): ThreadCardEntry => ({
   party: partyOf(e),
-  title: e.subject || t('mailbox.noSubject'),
+  title: e.title || e.subject || t('mailbox.noSubject'),
   state: { is: lookOf(standing(e)), label: t(STATES[standing(e)]) },
   snippet: e.snippet,
   tags: [valuesOf(e, attributes)],

@@ -3,6 +3,8 @@ import { Chip } from '../atoms/chip.ts';
 import { Heading } from '../atoms/text.ts';
 import { h } from '../dom.ts';
 import { played } from '../motion.ts';
+import { TitleEditor } from '../molecules/title-editor.ts';
+import type { TitleEditorOptions } from '../molecules/title-editor.ts';
 import type { Child } from '../dom.ts';
 
 export interface ReadingOptions {
@@ -43,9 +45,10 @@ export function readingArriving(reading: Child): Child {
   return reading;
 }
 
-/** The top of a thread's reading pane: its subject and the decisions that move it, on one line. */
-export function ThreadTitle({ subject, actions }: { subject: string; actions?: Child }): HTMLElement {
-  return h('header', { class: 'reading-head reading-head--thread' }, h('div', { class: 'reading-head__top' }, Heading(1, subject), actions));
+/** The top of a thread's reading pane: its title, which may be renamed in place when `rename` says how, and the decisions that move it, on one line. */
+export function ThreadTitle({ subject, actions, rename }: { subject: string; actions?: Child; rename?: Omit<TitleEditorOptions, 'title'> }): HTMLElement {
+  const title = rename ? TitleEditor({ ...rename, title: subject }) : Heading(1, subject);
+  return h('header', { class: 'reading-head reading-head--thread' }, h('div', { class: 'reading-head__top' }, title, actions));
 }
 
 export interface ReadingHeaderOptions {

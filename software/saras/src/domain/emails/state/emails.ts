@@ -48,6 +48,10 @@ export const sortByMember = async (db: Sql, emailId: number, status: string): Pr
 export const keepValue = async (db: Sql, emailId: number, key: string, value: string): Promise<void> =>
   void (await db.run(`UPDATE threads t SET attributes_json = (t.attributes_json::jsonb || $1::jsonb)::text FROM emails e WHERE e.id = $2 AND t.id = e.thread_ref`, [JSON.stringify({ [key]: { value } }), emailId]));
 
+/** The title a member gives the thread of an email, in the place of its subject; none takes it away. */
+export const nameThreadOf = async (db: Sql, emailId: number, title: string | null): Promise<void> =>
+  void (await db.run(`UPDATE threads t SET title = $1 FROM emails e WHERE e.id = $2 AND t.id = e.thread_ref`, [title, emailId]));
+
 /** Takes away the value the thread of an email has for an attribute. */
 export const forgetValue = async (db: Sql, emailId: number, key: string): Promise<void> =>
   void (await db.run(`UPDATE threads t SET attributes_json = (t.attributes_json::jsonb - $1)::text FROM emails e WHERE e.id = $2 AND t.id = e.thread_ref`, [key, emailId]));

@@ -1,0 +1,73 @@
+name: NameThread
+agent: Member
+entry: PUT /api/emails/:id/title
+description: >-
+  A member gives the thread of an email a title of their own, which saras
+  shows in the place of the subject of its first email; or takes it away, and
+  that subject is shown again. Nothing of its emails changes, nor what a reply
+  says: the title is the members' alone.
+input: TitleGiven
+output: Done
+
+DomPre:
+  - ( ) the thread has another title, or none
+DomPost:
+  - (x) the email tells this title, or none: >-
+      email(input.id).title == (if isBlank(input.title | '') then null else trim(input.title))
+  - (+) every email of its thread tells it: >-
+      all(threadOf(input.id), e ~> e.title == email(input.id).title)
+ReqPre:
+  - (x) the requester is signed in
+  - (+) the member may use the email's mailbox: >-
+      withId(emailsKept, input.id) == null || seesEmail(input.id)
+  - (+) an email: withId(emailsKept, input.id) != null
+ReqPost:
+  - (+) its emails keep their subject, where they stand and their values: >-
+      all(threadOf(input.id), e ~> merge(e, {title: null}) == merge(old.email(e.id), {title: null}))
+  - ( ) a reply is written to the subject of the email it answers, whatever the title
+  - (+) an email of another thread is as it was: among(except(old.emails, ids(threadOf(input.id))), emails)
+
+examples:
+  - when: a member names the thread of the payment of an invoice
+    given: test/base, as member
+    input: { id: 1001, title: "  Invoice 2026-118 paid twice  " }
+    then: 200
+    and:
+      - it had none, and tells its title without the spaces around it: >-
+          old.email(1001).title == null && email(1001).title == 'Invoice 2026-118 paid twice'
+      - so does the question that answered it, and every member sees it: >-
+          email(1018).title == 'Invoice 2026-118 paid twice' && seenBy.admin.email(1018).title == 'Invoice 2026-118 paid twice'
+      - its subject is the one it was: email(1001).subject == old.email(1001).subject
+
+  - when: a member takes the title away again
+    given: test/base, as member
+    input: { id: 1001, title: "" }
+    then: 200
+    and:
+      - none is told: email(1001).title == null
+
+  - when: no title is given at all
+    given: test/base, as member
+    input: { id: 1002 }
+    then: 200
+    and:
+      - nothing a member is told changes: emails == old.emails
+
+counterexamples:
+  - when: nobody has an email of this number
+    for: an email
+    given: test/base, as member
+    input: { id: 9999, title: Lost }
+    then: 404 emails.notFound
+
+  - when: somebody of another organisation names an email of this one
+    for: the member may use the email's mailbox
+    given: test/base, as outsider
+    input: { id: 1001, title: Not theirs }
+    then: 404 emails.notFound
+
+  - when: the title is longer than 200 characters
+    for: TitleGiven
+    given: test/base, as member
+    input: { id: 1001, title: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+    then: 400 emails.titleTooLong

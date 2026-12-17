@@ -12,7 +12,10 @@
 // from (its address there, and whether a reply is written from there), what follows a move and what
 // follows a reply.
 
-import type { EmailWithItsReply } from '../../shared/email.ts';
+import type { EmailSummary, EmailWithItsReply } from '../../shared/email.ts';
+import { nameThread } from '../api/sorting.ts';
+import { run } from '../operation.ts';
+import type { TitleEditorOptions } from '../ui/molecules/title-editor.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import { readEmail } from '../api/emails.ts';
 import { route } from '../navigation.ts';
@@ -41,12 +44,21 @@ import type { Child } from '../ui/dom.ts';
 import { Block } from '../ui/molecules/field.ts';
 import { Reading, ThreadTitle } from '../ui/organisms/reading.ts';
 
+/** How the title of a thread is renamed: through its first email, the field starting with the title it has; saved, the thread is shown again with it. */
+const renaming = ({ id, subject, title }: EmailSummary, done: Done): Omit<TitleEditorOptions, 'title'> => ({
+  value: title ?? subject,
+  instead: subject || t('mailbox.noSubject'),
+  labels: { rename: t('reading.rename'), save: t('common.save'), cancel: t('common.cancel') },
+  onSave: (given) => run(nameThread, id, given).then(() => done(t(given ? 'reading.renamed' : 'reading.subjectAgain')), (e) => { toast(messageOf(e), true); throw e; }),
+});
+
 /**
- * The thread's top: its subject and the buttons that move it, on one line; under it, its attributes, given and changed through the latest
+ * The thread's top: its title, which a member may rename, and the buttons that move it, on one line; under it, its attributes, given and changed through the latest
  * email it received, and at the end of their bar, when a rule put it where it stands or gave it values, a word of it.
  */
-function threadTop(subject: string, answering: EmailWithItsReply, done: Done): { header: Child; toolbar: Child } {
-  return { header: ThreadTitle({ subject: subject || t('mailbox.noSubject'), actions: decisions(answering, done) }), toolbar: attributesOfEmail(answering, session.attributes, sortedByRule(answering)) };
+function threadTop(first: EmailSummary, answering: EmailWithItsReply, done: Done): { header: Child; toolbar: Child } {
+  const subject = first.title || first.subject || t('mailbox.noSubject');
+  return { header: ThreadTitle({ subject, actions: decisions(answering, done), rename: renaming(first, done) }), toolbar: attributesOfEmail(answering, session.attributes, sortedByRule(answering)) };
 }
 
 /**
@@ -135,5 +147,5 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied), setAside(emails[0]!, shown.latest, moveOf(shown.latest, moved), moved), offeredOf(from, moved));
   const reveal = writing ?? (repliedIn === threadId ? last : null);
   repliedIn = null;
-  return Reading({ ...threadTop(emails[0]!.subject, shown.latest, moved), place: String(threadId), reveal }, firstWords(shown), sheet);
+  return Reading({ ...threadTop(emails[0]!, shown.latest, moved), place: String(threadId), reveal }, firstWords(shown), sheet);
 }

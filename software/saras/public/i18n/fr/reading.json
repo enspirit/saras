@@ -30,5 +30,8 @@
   "undoSend": "Annuler",
   "undoingSend": "Annulation…",
   "sendNow": "Envoyer maintenant",
-  "notSent": "Non envoyée"
+  "notSent": "Non envoyée",
+  "rename": "Renommer la conversation",
+  "renamed": "Conversation renommée.",
+  "subjectAgain": "Son objet est de nouveau affiché."
 }

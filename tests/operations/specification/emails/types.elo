@@ -10,13 +10,15 @@ ReplyMode = String(m | m == 'sent' || m == 'draft' || m == 'leaving')
 # Whose an email is, seen from the mailbox of its thread: us, internal or them.
 Side = String(s | s == 'us' || s == 'internal' || s == 'them')
 
-# An email as a line of a box, received or sent from the mailbox, and whose it is. Its values for the
+# An email as a line of a box, received or sent from the mailbox, whose it is, and the title a member
+# gave its thread, when one did. Its values for the
 # attributes are by the attribute's key: a record of ValueOfEmail.
 EmailSummary = {
   id: Int,
   fromName: String,
   fromAddr: String,
   subject: String,
+  title: String|Null,
   date: String,
   status: EmailStatus,
   sent: Bool,
@@ -77,6 +79,7 @@ ThreadSummary = {
   fromName: String,
   fromAddr: String,
   subject: String,
+  title: String|Null,
   date: String,
   status: EmailStatus,
   snippet: String,

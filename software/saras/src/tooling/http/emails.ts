@@ -1,5 +1,5 @@
 // Routes: the emails of the boxes, one email as it was written and its files, and the
-// corrections of how they were sorted. The operations are in domain/sorting.
+// corrections of how they were sorted, and the title a member gives a thread. The operations are in domain/sorting.
 import { listEmails } from '../../domain/emails/list-emails.ts';
 import { readAttachedFile } from '../../domain/emails/read-attached-file.ts';
 import { readEmailAsWritten } from '../../domain/emails/read-email-as-written.ts';
@@ -9,6 +9,7 @@ import { Refusal } from '../../domain/refusal.ts';
 import { moveEmail } from '../../domain/sorting/move-email.ts';
 import { isStep } from '../../../shared/workflow.ts';
 import { bulkMoveEmail } from '../../domain/sorting/bulk-move-email.ts';
+import { nameThread } from '../../domain/sorting/name-thread.ts';
 import { emailFor } from '../../domain/emails/state/emails.ts';
 import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
@@ -55,6 +56,11 @@ const correctSorting: Handle = async ({ world }, req, res) => {
   done(res);
 };
 
+const name: Handle<{ id: number; title?: string }> = async ({ world }, req, res, { id, title }) => {
+  await run(world, nameThread, actorOf(req), id, title);
+  done(res);
+};
+
 /** Several emails at once: which, in the body (ticked, or all of a view), never in the address. */
 const correctSelection: Handle = async ({ world }, req, res) => void res.json(await run(world, bulkMoveEmail, actorOf(req), req.body.selection, req.body.status));
 
@@ -66,4 +72,5 @@ export const EMAILS: Route[] = [
   { method: 'get', path: '/emails/:id/html', handle: asWritten },
   { method: 'get', path: '/emails/:id/attachments/:index', handle: file },
   { method: 'post', path: '/emails/:id/status', handle: correctSorting },
+  { operation: 'NameThread', handle: name },
 ];

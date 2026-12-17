@@ -48,6 +48,7 @@ import { aSortingLineMayAnswerAReply } from './migrations/0040-a-sorting-line-ma
 import { aRuleMayAskTheMailbox } from './migrations/0041-a-rule-may-ask-the-mailbox.ts';
 import { aLineMayAnswerAnyEmail } from './migrations/0042-a-line-may-answer-any-email.ts';
 import { aCaseMayWaitHours } from './migrations/0043-a-case-may-wait-hours.ts';
+import { aMemberNamesAThread } from './migrations/0044-a-member-names-a-thread.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -106,4 +107,5 @@ export const MIGRATIONS: Migration[] = [
   aRuleMayAskTheMailbox,
   aLineMayAnswerAnyEmail,
   aCaseMayWaitHours,
+  aMemberNamesAThread,
 ];

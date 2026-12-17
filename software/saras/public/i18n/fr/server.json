@@ -86,7 +86,8 @@
     "attachmentNotFound": "Ce fichier n’est plus dans la boîte.",
     "attachmentsNotRead": "Les fichiers de ce type de boîte ne s’ouvrent pas encore d’ici.",
     "attachmentFailed": "Impossible de lire le fichier dans la boîte : {detail}",
-    "contentErased": "Le contenu de cet email a été effacé (durée de conservation dépassée)."
+    "contentErased": "Le contenu de cet email a été effacé (durée de conservation dépassée).",
+    "titleTooLong": "Un titre tient en 200 caractères au plus."
   },
   "reply": {
     "empty": "La réponse est vide.",

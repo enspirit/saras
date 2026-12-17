@@ -86,7 +86,8 @@
     "attachmentNotFound": "This file is no longer in the mailbox.",
     "attachmentsNotRead": "The files of this kind of mailbox cannot be opened from here yet.",
     "attachmentFailed": "Could not read the file from the mailbox: {detail}",
-    "contentErased": "The content of this email has been erased (retention period exceeded)."
+    "contentErased": "The content of this email has been erased (retention period exceeded).",
+    "titleTooLong": "A title holds 200 characters at most."
   },
   "reply": {
     "empty": "The reply is empty.",

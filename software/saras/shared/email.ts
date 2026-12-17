@@ -38,6 +38,8 @@ export interface EmailSummary {
   fromName: string;
   fromAddr: string;
   subject: string;
+  /** The title a member gave its thread, shown in the place of the subject; none while nobody did. */
+  title: string | null;
   date: string;
   /** Where its thread stands. */
   status: EmailStatus;
