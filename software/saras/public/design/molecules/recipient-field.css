@@ -15,3 +15,5 @@
   outline: none;
 }
 .recipients:focus-within { outline: var(--focus-width) solid var(--color-focus); outline-offset: -2px; border-radius: var(--radius-sm); }
+/* An address longer than the line is cut, and its cross stays. */
+.recipients > .chip { max-width: 100%; }

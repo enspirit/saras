@@ -11,6 +11,7 @@ import { composingAt, originAt } from './board-addresses.ts';
 import { boardKept, boardOfEveryStep, boardsOfWorkflow, hrefOf } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
 import { sameOrigin } from '../../shared/board-definition.ts';
+import { STEPS } from '../../shared/workflow.ts';
 import { called } from './people.ts';
 import { showScreen } from './screen.ts';
 import { isAdmin, isOperator, me, refreshBoards, session } from '../session.ts';
@@ -73,6 +74,11 @@ function boardEntries(): Child[] {
   return [Sortable(boards, (ids) => void arrange(ids)), NavItem({ href: '#/boards/new', label: t('nav.newBoard'), icon: 'plus', current: page === 'boards' && part === 'new' })];
 }
 
+/** Whether a board is that of a step where a thread rests, solved or put away: nobody's turn. */
+const rests = ({ definition: { origin } }: BoardOnScreen): boolean => 'step' in origin && STEPS.some((step) => step.key === origin.step && (step.kind === 'done' || step.kind === 'sink'));
+/** The entries of the steps: those where a thread waits for somebody, or those where it rests. */
+const stepEntries = (resting: boolean): NavEntry[] => boardsOfWorkflow().filter((board) => rests(board) === resting).map(entryOf);
+
 const pagesOfUser = () => CONFIGURATION.filter((p) => (!p.admin || isAdmin()) && (!p.operator || isOperator()));
 const signOutButton = (options: ButtonOptions): HTMLButtonElement => ActionButton(t('nav.signOut'), '…', async () => {
   await run(signOut);
@@ -98,11 +104,11 @@ export function shell(content: Child): void {
       compose: newEmail(),
       // The process says how many threads no step holds: its steps do, each for itself. Its entry has a name of its own, which may be
       // shorter than its title: the menu has less room than the head of the kanban, and a cog beside the entry.
-      process: { entry: { ...entryOf(boardOfEveryStep()), label: t('nav.processEntry'), count: undefined }, steps: boardsOfWorkflow().map(entryOf), settings: workflowChoice() },
+      process: { entry: { ...entryOf(boardOfEveryStep()), label: t('nav.processEntry'), count: undefined }, steps: stepEntries(false), resting: stepEntries(true), settings: workflowChoice() },
       boards: { title: t('nav.boards'), items: boardEntries() },
       pages: { title: t('nav.configuration'), items: pages.map((p) => item(p.path, t(p.label), p.icon)) },
-      // On a phone the boxes fill the bar: this entry leads to everything else.
-      more: { href: '#/more', label: t('nav.more'), icon: 'settings', current: current === 'more' || pages.some((p) => p.path === current) },
+      // On a phone the steps where somebody's turn it is fill the bar: this entry leads to everything else, the steps where a thread rests included.
+      more: { href: '#/more', label: t('nav.more'), icon: 'ellipsis', current: current === 'more' || pages.some((p) => p.path === current) || stepEntries(true).some((entry) => entry.current) },
       user: { name: called(me().name, me().email), organization: me().organization.name, choose: me().organizations.length > 1 ? '#/settings/organisations' : undefined },
       logout: signOutButton({ variant: 'ghost', icon: 'log-out', iconOnly: true }),
     }, content),
@@ -114,6 +120,7 @@ export function morePage(): void {
   shell(
     Page(
       PageHeader({ title: called(me().name, me().email), intro: me().organization.name }),
+      Card({}, stepEntries(true).map(NavItem)),
       Card({ title: t('nav.boards') }, boardEntries()),
       Card({}, pagesOfUser().map((p) => NavItem({ href: `#/${p.path}`, label: t(p.label), icon: p.icon }))),
       signOutButton({ icon: 'log-out' }),

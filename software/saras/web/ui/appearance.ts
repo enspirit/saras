@@ -27,6 +27,20 @@ export function darkLogoMedia(): string {
   return chosen === 'system' ? '(prefers-color-scheme: dark)' : chosen === 'dark' ? 'all' : 'not all';
 }
 
+/**
+ * Tells the browser the colour of the page, which it gives to what surrounds it: the status bar of a
+ * phone, the title bar of the application once installed. Read from the page, since colours are written in the tokens only.
+ */
+export function colourTheBrowser(): void {
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.body).backgroundColor);
+}
+
+/** Says it now, and again when the system goes from light to dark. */
+export function followTheColourOfThePage(): void {
+  colourTheBrowser();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', colourTheBrowser);
+}
+
 /** Remembers the choice and applies it at once, logos included. */
 export function setAppearance(chosen: Appearance): void {
   try {
@@ -38,4 +52,5 @@ export function setAppearance(chosen: Appearance): void {
   if (chosen === 'system') delete document.documentElement.dataset.appearance;
   else document.documentElement.dataset.appearance = chosen;
   for (const source of document.querySelectorAll<HTMLSourceElement>('source[data-dark-logo]')) source.media = darkLogoMedia();
+  colourTheBrowser();
 }
