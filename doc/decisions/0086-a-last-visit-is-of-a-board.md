@@ -1,5 +1,7 @@
 # 0086 — A last visit is of a board, and the process and its steps share one
 
+> **Superseded by [0106](0106-a-member-has-one-last-visit-and-one-since-control.md)**: a member has one last visit, whichever board they look at, and one control for it. What is said here of the counts of the menu, read apart, and of the thirty days stands.
+
 ## Context
 
 A board highlights what changed since the member's last visit ([0083](0083-a-member-is-told-what-changed-since-they-last-looked.md)), and one moment was kept for the whole of a membership. A member with several boards does not look at them together: one is theirs to follow all day, another is opened on Monday. With one moment, opening the first told saras that the second had been seen, and what had changed there since Monday was no longer highlighted. *I have seen everything*, said on one board, said it of all. 0083 named it as what would reverse it: a moment per board.

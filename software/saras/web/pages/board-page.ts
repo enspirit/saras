@@ -24,7 +24,7 @@ import { lookingIn } from './since.ts';
  */
 export const boardPage = guard(async (origin: BoardOrigin, open: Open) => {
   const { query } = route();
-  await lookingIn(origin);
+  await lookingIn();
   if (open.threadId) threadComing(open.threadId, undefined, open.opened, query);
   const handed = boardOnScreen(origin, open.search, filterAt(query), open.threadId);
   const [read, prompts, mailboxes] = await Promise.all([handed ?? readBoardOnScreen(origin, open.search, filterAt(query)), readPrompts(), readMailboxes(), refreshAttributes(), !handed && ('board' in origin || boardsAreOld()) && refreshBoards()]);

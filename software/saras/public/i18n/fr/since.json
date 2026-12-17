@@ -19,7 +19,7 @@
   "line": "Depuis {when}",
   "show": "Voir",
   "lookedAt": "Depuis votre visite, {when}",
-  "visit": "Votre dernière visite de ce tableau : la dernière fois que vous y étiez, avant une absence de 30 minutes ou plus.",
-  "seen": "J’ai tout vu ici",
+  "visit": "Votre dernière visite : la dernière fois que vous étiez ici, avant une absence de 30 minutes ou plus. Chaque tableau met en évidence à partir de là.",
+  "seen": "J’ai tout vu",
   "changed": "{count, plural, one {# conversation a changé} other {# conversations ont changé}} depuis {when}"
 }

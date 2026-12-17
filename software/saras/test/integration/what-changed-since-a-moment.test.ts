@@ -73,21 +73,17 @@ test('when the last visit of a member ended is told once they look again, in tha
   assert.equal(await look(), first, 'back in the first, it is still known there');
 });
 
-test('a board a member kept has a last visit of its own, the process and its steps share one', async () => {
-  const look = async (asked: object = {}): Promise<{ since: string | null; process: string | null }> => (await bruno('PUT', '/me/look', asked)).body;
-  const process = (await look()).since;
-  assert.deepEqual(await look({ board: 7 }), { since: process, process }, 'a board never looked at goes by the process');
-  const seen = await look({ board: 7, seen: true });
-  assert.ok(seen.since && seen.since > process!, 'everything seen on the board: its last visit ends now');
-  assert.equal(seen.process, process, 'and that of the process does not move');
-  assert.deepEqual(await look({ board: 7 }), seen, 'it stays, while they are there');
-  assert.equal((await look({ board: 8 })).since, process, 'another board is not told of it');
-  // Bruno left the board three hours ago: what is kept says so.
+test('a member has one last visit, whichever board they look at', async () => {
+  const look = async (asked: object = {}): Promise<string | null> => (await bruno('PUT', '/me/look', asked)).body.since;
+  const before = await look();
+  const seen = await look({ seen: true });
+  assert.ok(seen && seen > before!, 'everything seen: the last visit ends now');
+  assert.equal(await look(), seen, 'it stays, while they are there');
+  // Bruno last looked three hours ago: what is kept says so.
   const ago = new Date(Date.now() - 3 * 3_600_000).toISOString();
-  await stack.db.query(`UPDATE memberships SET looks_json = jsonb_set(looks_json::jsonb, '{7,at}', to_jsonb($1::text))::text WHERE looks_json LIKE '%"7"%'`, [ago]);
-  assert.equal((await look({ board: 7 })).since, ago, 'back after a while away, the visit before ended when they last looked');
-  assert.equal((await look()).since, process, 'and the process is as it was');
-  assert.equal((await bruno('PUT', '/me/look', { board: 'x' })).status, 400, 'a board is named by its number');
+  await stack.db.query('UPDATE memberships SET looked_at = $1 WHERE looked_at IS NOT NULL AND user_id = (SELECT id FROM users WHERE email = $2)', [ago, 'bruno@acme.example']);
+  assert.equal(await look(), ago, 'back after a while away, the visit before ended when they last looked');
+  assert.equal((await bruno('PUT', '/me/look', { board: 7 })).status, 400, 'a look names no board');
 });
 
 test('the menu counts its steps since a moment of its own, when a board is read since another', async () => {
@@ -143,7 +139,7 @@ const makeBoard = async (name: string, filter: object): Promise<number> => (awai
 const boards = async (query = ''): Promise<Map<number, { count: number; changed?: number }>> => new Map((await alice('GET', `/boards${query}`)).body.map((b: { id: number }) => [b.id, b]));
 const boardsSince = (moment: number): Promise<Map<number, { count: number; changed?: number }>> => boards(`?changedSince=${encodeURIComponent(new Date(moment).toISOString())}`);
 
-test('the boards of the menu say how many of their threads changed: since a moment, or since the last visit to each', async () => {
+test('the boards of the menu say how many of their threads changed: since a moment, or since the last visit', async () => {
   const [every, none, day] = [await makeBoard('Every', {}), await makeBoard('None', { keywords: 'nowhere-to-be-read' }), 86_400_000];
   assert.equal((await boards()).get(every)?.changed, undefined, 'nothing asked, nothing said');
   const long = await boardsSince(start.getTime() - day);
@@ -154,10 +150,9 @@ test('the boards of the menu say how many of their threads changed: since a mome
   assert.equal((await boards('?sinceVisit=true')).get(every)?.changed, undefined, 'since the last visit, before any ended: nothing said');
   await alice('PUT', '/me/look');
   await alice('PUT', '/me/look');
-  assert.equal((await boards('?sinceVisit=true')).get(every)?.changed, 0, 'a board never looked at goes by the process, looked at just now');
-  // Alice left the board of every thread a day ago, and nothing else.
-  const left = JSON.stringify({ at: new Date(start.getTime() - day).toISOString(), since: null });
-  await stack.db.query(`UPDATE memberships SET looks_json = jsonb_set(looks_json::jsonb, $1, $2::jsonb)::text WHERE looks_json <> '{}'`, [`{${every}}`, left]);
+  assert.equal((await boards('?sinceVisit=true')).get(every)?.changed, 0, 'looked at just now: nothing changed since');
+  // Alice last looked a day ago.
+  await stack.db.query('UPDATE memberships SET looked_at = $1, visit_ended_at = NULL WHERE looked_at IS NOT NULL', [new Date(start.getTime() - day).toISOString()]);
   const visited = await boards('?sinceVisit=true');
-  assert.deepEqual([visited.get(every)?.changed, visited.get(none)?.changed], [visited.get(every)?.count, 0], 'each board since its own last visit');
+  assert.deepEqual([visited.get(every)?.changed, visited.get(none)?.changed], [visited.get(every)?.count, 0], 'every board since that last visit');
 });

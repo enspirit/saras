@@ -22,6 +22,8 @@
 /* The title gives way, and is cut, before what follows it on its line. */
 .mailbox__list-head > h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mailbox__list-head > :not(h2) { flex: none; }
+/* What the boards highlight: beside the title on a small screen only (small-screens.css); a wider one shows it beside the name of the product. */
+.mailbox__highlight { display: none; }
 .mailbox__count { font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 /* At the end of the head, close together: the search, then what is done to the list. */
 .mailbox__end { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; }

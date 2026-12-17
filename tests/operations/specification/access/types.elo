@@ -42,13 +42,12 @@ Refusal = { error: String, code: String, params: . }
 # The answer of an operation that tells nothing back.
 Done = { ok: Bool }
 
-# The place a member looks at: a board they kept, by its number, or the process and its steps; and
-# whether they say they have seen everything there.
-LookAsked = { board :? Int(i | i > 0), seen :? Bool }
+# That a member looks at saras, whichever board; and whether they say they have seen everything.
+LookAsked = { seen :? Bool }
 
-# When the last visit of a member to a place ended, in the organisation their browser acts in: none
-# during the first.
-LookedIn = { since: String|Null, process: String|Null }
+# When the last visit of a member ended, in the organisation their browser acts in: none during the
+# first.
+LookedIn = { since: String|Null }
 
 # Members, invitations, leaving.
 

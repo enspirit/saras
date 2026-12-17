@@ -11,7 +11,7 @@ export interface MailboxOptions {
   meta?: string;
   /** A control at the end of the head, e.g. a refresh button. */
   action?: Child;
-  /** Beside the title, on its line: what the board highlights, since when. */
+  /** Beside the title, on its line, on a small screen only: what the boards highlight, since when, which a wider one shows beside the name of the product. */
   highlight?: Child;
   /** A list searched behind a button: the button at the end of the head, before the actions; the field on a line of its own under the head. */
   search?: { button: Child; field: Child };
@@ -52,7 +52,7 @@ export function MailboxView({ title, count, meta, action, highlight, search, fil
   return h('div', { class: cx('mailbox', Boolean(detail) && 'mailbox--reading') },
     remembered(h('section', { class: 'mailbox__list' },
       h('div', { class: 'mailbox__list-top' },
-        h('div', { class: 'mailbox__list-head' }, Heading(2, title), count ? h('span', { class: 'mailbox__count' }, count) : null, highlight, meta && h('span', { class: 'mailbox__meta' }, meta), h('span', { class: 'mailbox__end' }, search?.button, action)),
+        h('div', { class: 'mailbox__list-head' }, Heading(2, title), count ? h('span', { class: 'mailbox__count' }, count) : null, highlight && h('span', { class: 'mailbox__highlight' }, highlight), meta && h('span', { class: 'mailbox__meta' }, meta), h('span', { class: 'mailbox__end' }, search?.button, action)),
         search && h('div', { class: 'mailbox__search' }, search.field),
         (controls || filters) && h('div', { class: 'mailbox__controls' }, controls, filters && h('span', { class: 'mailbox__filters' }, filters)),
         tools),

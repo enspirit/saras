@@ -185,7 +185,7 @@
   --duration-spin: 700ms;
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
 
-  --nav-width: 230px; /* Layout */
+  --nav-width: 248px; /* Layout */
   --list-width: 400px; /* holds the switch of whose turn it is and the Since control on one line, in French too */
   /* Every page starts at the same left edge; what it holds sets its width: a table or a panel up to
      --page-width, a form or a text up to --form-width, which reads well. */

@@ -67,7 +67,7 @@ export interface KanbanViewOptions {
   meta?: string;
   /** Controls at the end of the head: the way back to the list, the board's rules, fetching. */
   action?: Child;
-  /** Beside the title, before the filters, and on its line whatever room there is: what the board highlights, since when. */
+  /** Beside the title, before the filters, and on its line whatever room there is, on a small screen only: what the boards highlight, since when, which a wider one shows beside the name of the product. */
   highlight?: Child;
   /** Beside the title, on its line: what filters the cards (a FilterBar). */
   filters?: Child;

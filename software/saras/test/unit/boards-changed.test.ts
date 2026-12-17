@@ -4,7 +4,7 @@
 //   node --test test/unit/boards-changed.test.ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Looks } from '../../src/domain/access/computations/looks.ts';
+import type { Look } from '../../src/domain/access/computations/looks.ts';
 import { COUNTED_BACK, changedOfEach, momentsOf, oldestOf } from '../../src/domain/boards/computations/changed.ts';
 import type { Since } from '../../src/domain/boards/computations/changed.ts';
 
@@ -13,19 +13,22 @@ const ago = (hours: number): Date => new Date(NOW.getTime() - hours * 3_600_000)
 const look = (at: number, since: number): { at: string; since: string } => ({ at: ago(at).toISOString(), since: ago(since).toISOString() });
 const FLOOR = new Date(NOW.getTime() - COUNTED_BACK);
 
-const LOOKS: Looks = { process: look(0.1, 16), 7: look(72, 100), 8: look(0.2, 5), 9: look(24 * 90, 24 * 91) };
+const [DURING, BACK, LONG_AGO] = [look(0.1, 16), look(72, 100), look(24 * 90, 24 * 91)];
+const all = (moment: Date | undefined): (Date | undefined)[] => [moment, moment, moment];
 
-const CASES: [string, Since, Looks, (Date | undefined)[]][] = [
-  ['nothing asked: nothing counted', {}, LOOKS, [undefined, undefined, undefined, undefined]],
-  ['a moment asked is that of every board', { changedSince: ago(4) }, LOOKS, [ago(4), ago(4), ago(4), ago(4)]],
-  ['a moment asked goes no further back than thirty days', { changedSince: ago(24 * 365) }, LOOKS, [FLOOR, FLOOR, FLOOR, FLOOR]],
-  ['since the last visit: a board left a while ago, one on screen, one left long ago, one never looked at', { sinceVisit: true }, LOOKS, [ago(72), ago(5), FLOOR, ago(16)]],
-  ['since the last visit, nowhere looked at: nothing counted', { sinceVisit: true }, {}, [undefined, undefined, undefined, undefined]],
-  ['a moment asked wins over the last visit', { changedSince: ago(1), sinceVisit: true }, LOOKS, [ago(1), ago(1), ago(1), ago(1)]],
+const CASES: [string, Since, Look | undefined, (Date | undefined)[]][] = [
+  ['nothing asked: nothing counted', {}, DURING, all(undefined)],
+  ['a moment asked is that of every board', { changedSince: ago(4) }, DURING, all(ago(4))],
+  ['a moment asked goes no further back than thirty days', { changedSince: ago(24 * 365) }, DURING, all(FLOOR)],
+  ['since the last visit, during one: when the one before ended, for every board', { sinceVisit: true }, DURING, all(ago(16))],
+  ['since the last visit, back after a while away: when they last looked', { sinceVisit: true }, BACK, all(ago(72))],
+  ['since the last visit, back after months: thirty days', { sinceVisit: true }, LONG_AGO, all(FLOOR)],
+  ['since the last visit, never looked: nothing counted', { sinceVisit: true }, undefined, all(undefined)],
+  ['a moment asked wins over the last visit', { changedSince: ago(1), sinceVisit: true }, DURING, all(ago(1))],
 ];
 
-for (const [name, asked, looks, expected] of CASES) {
-  test(name, () => assert.deepEqual(momentsOf([7, 8, 9, 10], asked, looks, NOW), expected));
+for (const [name, asked, look, expected] of CASES) {
+  test(name, () => assert.deepEqual(momentsOf(3, asked, look, NOW), expected));
 }
 
 test('the oldest of the moments, none when no board has one', () => {

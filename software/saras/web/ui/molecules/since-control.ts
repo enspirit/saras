@@ -25,6 +25,8 @@ export interface SinceControlOptions {
   label: string;
   /** The moment chosen, as the button says it; none before one is. */
   said: string | null;
+  /** The moment chosen in words, its tooltip when no badge says how many changed. */
+  saidLong?: string | null;
   moments: { title: string; choices: SinceChoice[] };
   shows: { title: string; choices: SinceChoice[] };
   clearLabel: string;
@@ -49,7 +51,7 @@ export function SinceControl(options: SinceControlOptions): HTMLElement {
   const size = small ? 'small' : 'medium';
   const badge = said && changed ? Badge(String(changed)) : null;
   const trailing = said ? [badge, !small && !short && Icon('chevron-down', { size: 'small' })].filter(Boolean) : [];
-  const title = badge && options.changedLabel ? options.changedLabel : label;
+  const title = badge && options.changedLabel ? options.changedLabel : (said && options.saidLong) || label;
   const button = Button(said ?? label, { variant: 'ghost', size, icon: 'history', iconOnly: !said || (short && Boolean(badge)), title, flush: Boolean(said), trailing: trailing.length ? trailing : undefined });
   const foot = (options.note || options.foot) && h('div', { class: 'since-menu__foot' }, options.note && h('p', { class: 'since-menu__note' }, options.note), options.foot);
   const clearing = (close: () => void): Child => said && short && MenuItem({ label: options.clearLabel, icon: 'x', onPick: () => (close(), options.onClear()) });

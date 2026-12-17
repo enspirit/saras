@@ -9,6 +9,8 @@ import type { NavAction, NavEntry } from '../molecules/nav-item.ts';
 
 export interface AppShellOptions {
   brand: Brand;
+  /** What every board highlights, since when: beside the name of the product, where a small screen does not show it. */
+  since?: Child;
   /**
    * What begins something new, above everything else: a new email. It leads to no screen of its own. A button above the menu; in the
    * bar of a small screen, an entry among the others, of their height.
@@ -40,10 +42,10 @@ const composing = (compose: NavAction): Child => [
   h('div', { class: 'shell__compose-entry' }, NavButton(compose)),
 ];
 
-export function AppShell({ brand, compose, process, boards, pages, more, user, logout }: AppShellOptions, content: Child): HTMLDivElement {
+export function AppShell({ brand, since, compose, process, boards, pages, more, user, logout }: AppShellOptions, content: Child): HTMLDivElement {
   return h('div', { class: 'shell' },
     h('nav', { class: 'shell__nav' },
-      h('div', { class: 'shell__brand' }, BrandMark(brand)),
+      h('div', { class: 'shell__brand' }, BrandMark(brand), since),
       h('div', { class: 'shell__group' }, composing(compose), h('div', { class: 'shell__process' }, NavItem(process.entry), process.settings), h('div', { class: 'shell__steps' }, process.steps.map(NavItem), h('div', { class: 'shell__resting' }, (process.resting ?? []).map(NavItem))), h('div', { class: 'shell__more' }, NavItem(more))),
       minorGroup(boards),
       minorGroup({ title: pages.title, items: pages.items.map(NavItem) }),

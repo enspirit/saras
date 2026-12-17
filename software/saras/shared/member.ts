@@ -82,14 +82,12 @@ export interface WhatVisitorsAreTold {
   retentionDays: number;
 }
 
-/** The place a member looks at: a board they kept, by its number, or the process and its steps; and whether they say they have seen everything there. */
+/** That a member looks at saras; and whether they say they have seen everything. */
 export interface LookAsked {
-  board?: number;
   seen?: boolean;
 }
 
-/** When the last visit of a member to a place ended, in the organisation their browser acts in, and when the one to the process did: none during the first. */
+/** When the last visit of a member ended, in the organisation their browser acts in: none during the first. */
 export interface LookedIn {
   since: string | null;
-  process: string | null;
 }

@@ -5,7 +5,7 @@
 import { defaultPrompts } from '../../prompts/ready-made-prompts.ts';
 import type { Member, OrganizationOfMine } from '../../../../shared/member.ts';
 import type { Sql } from '../../../tooling/db.ts';
-import type { Looks } from '../computations/looks.ts';
+import type { Look } from '../computations/looks.ts';
 import type { MemberRow, MembershipRow, Role, UserRow } from '../../model/member.ts';
 import type { OrganizationRow } from '../../model/organization.ts';
 import { Refusal } from '../../refusal.ts';
@@ -75,15 +75,20 @@ export const organizationsOf = (db: Sql, memberId: number): Promise<Organization
 export const membershipsOf = (db: Sql, memberId: number): Promise<MembershipRow[]> =>
   db.query<MembershipRow>('SELECT * FROM memberships WHERE user_id = $1 ORDER BY created_at, org_id', [memberId]);
 
-/** Where a member looked in an organisation, by place; held for the transaction when it is to be changed. */
-export async function looksOf(db: Sql, memberId: number, organizationId: number, toChange = false): Promise<Looks> {
-  const row = await db.one<{ looks_json: string }>(`SELECT looks_json FROM memberships WHERE user_id = $1 AND org_id = $2${toChange ? ' FOR UPDATE' : ''}`, [memberId, organizationId]);
-  return JSON.parse(row?.looks_json ?? '{}') as Looks;
+const ISO = `'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'`;
+
+/** When a member last looked in an organisation, and when their last visit there ended; held for the transaction when it is to be changed. */
+export async function lookOf(db: Sql, memberId: number, organizationId: number, toChange = false): Promise<Look | undefined> {
+  const row = await db.one<{ at: string | null; since: string | null }>(
+    `SELECT to_char(looked_at AT TIME ZONE 'UTC', ${ISO}) AS at, to_char(visit_ended_at AT TIME ZONE 'UTC', ${ISO}) AS since FROM memberships WHERE user_id = $1 AND org_id = $2${toChange ? ' FOR UPDATE' : ''}`,
+    [memberId, organizationId],
+  );
+  return row?.at ? { at: row.at, since: row.since } : undefined;
 }
 
-/** Keeps where a member looked in an organisation. */
-export const keepLooks = async (db: Sql, memberId: number, organizationId: number, looks: Looks): Promise<void> =>
-  void (await db.run('UPDATE memberships SET looks_json = $3 WHERE user_id = $1 AND org_id = $2', [memberId, organizationId, JSON.stringify(looks)]));
+/** Keeps when a member last looked in an organisation, and when their last visit there ended. */
+export const keepLook = async (db: Sql, memberId: number, organizationId: number, { at, since }: Look): Promise<void> =>
+  void (await db.run('UPDATE memberships SET looked_at = $3, visit_ended_at = $4 WHERE user_id = $1 AND org_id = $2', [memberId, organizationId, at, since]));
 
 /** The role of a member in an organisation. */
 export const setRole = async (db: Sql, memberId: number, organizationId: number, role: Role): Promise<void> =>

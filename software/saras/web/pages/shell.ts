@@ -1,7 +1,7 @@
 // The frame of every signed-in screen: the process and the boards the workflow gives for its steps, those the member kept, the configuration pages,
 // who is signed in and the way out. On a phone, the page that leads to everything that is not a box.
 
-import { forgetLooked, highlighting, stepsChangedSince } from './since.ts';
+import { changedSince, forgetLooked, highlighting, sinceControl } from './since.ts';
 import { signOut } from '../api/access.ts';
 import { arrangeBoards } from '../api/boards.ts';
 import { t } from '../i18n.ts';
@@ -56,11 +56,10 @@ async function arrange(ids: number[]): Promise<void> {
   }
 }
 
-/** A board as an entry of the menu, whichever it is: marked when the address is its own, or that of its form. */
-/** How many threads of a board changed, as its entry of the menu says while what changed is highlighted: a step since the visit of the process, a board a member kept since its own. */
+/** How many threads of a board changed, as its entry of the menu says while what changed is highlighted, since the moment every board highlights from. */
 function changedOn({ definition, kept }: BoardOnScreen): number | undefined {
   if (kept) return highlighting() ? kept.changed : undefined;
-  return 'step' in definition.origin && definition.origin.step !== 'all' && stepsChangedSince() ? (session.changed?.[definition.origin.step] ?? 0) : undefined;
+  return 'step' in definition.origin && definition.origin.step !== 'all' && changedSince() ? (session.changed?.[definition.origin.step] ?? 0) : undefined;
 }
 
 /** An entry of the menu for a board. */
@@ -100,7 +99,7 @@ export function shell(content: Child): void {
   const pages = pagesOfUser();
   showScreen(
     AppShell({
-      brand: session.brand,
+      brand: session.brand, since: sinceControl(),
       compose: newEmail(),
       // The process says how many threads no step holds: its steps do, each for itself. Its entry has a name of its own, which may be
       // shorter than its title: the menu has less room than the head of the kanban, and a cog beside the entry.

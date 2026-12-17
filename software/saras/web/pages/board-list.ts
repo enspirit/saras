@@ -171,7 +171,7 @@ export async function showBoardList({ board, threads, readAt }: BoardRead, { thr
   if (takesOver) readingArriving(detail);
   takesOver = false;
   shell(MailboxView({
-    place: here, title: board.title, highlight: sinceControl({ short: true, changed: threads.filter((e) => e.changes).length }), search: searchField(search, (text) => void searched(shown, text, again)),
+    place: here, title: board.title, highlight: sinceControl({ changed: threads.filter((e) => e.changes).length }), search: searchField(search, (text) => void searched(shown, text, again)),
     action: [fetchButton(mailboxes, true), boardMenu(board)],
     controls: lastWordOnList(withWriting(board, shown.writing.length), search),
     filters: filterButton(board, mailboxes, { list: true, search }),

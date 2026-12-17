@@ -19,8 +19,8 @@
 .kanban__meta { margin-left: auto; font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; }
 .kanban__action { display: flex; align-items: center; gap: var(--space-1); }
 .kanban__head > h2 + .kanban__action, .kanban__count + .kanban__action, .kanban__highlight + .kanban__action, .kanban__filters + .kanban__action { margin-left: auto; }
-/* What the board highlights, beside its title: before the filters, and staying on the line of the title when they go under it. */
-.kanban__highlight { display: flex; flex: none; }
+/* What the boards highlight, beside the title on a small screen (small-screens.css): before the filters, and staying on the line of the title when they go under it. A wider one shows it beside the name of the product. */
+.kanban__highlight { display: none; flex: none; }
 /* The filters, or the conditions said, on the line of the title, after a hairline: they take the room there is. When it cannot hold them
    (kanban.ts measures it), they go whole under the title, on a line of their own; and where even that line is too short, it is scrolled. */
 .kanban__head:has(> .kanban__filters) { flex-wrap: wrap; row-gap: 0; }

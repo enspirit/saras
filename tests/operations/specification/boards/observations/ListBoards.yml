@@ -4,7 +4,7 @@ entry: GET /api/boards
 description: >-
   Tells a member the boards they see: their own and the shared ones of their
   organisation, in the order they gave them, each with how it is shown and how many threads
-  it shows them. Asked since a moment, or since their last visit to each board,
+  it shows them. Asked since a moment, or since their last visit,
   each also says how many of those threads changed: thirty days back at most.
 input: BoardsAsked
 output: Boards
@@ -29,7 +29,7 @@ ReqPost:
   - ( ) until the member arranges them, the shared ones come first, then their own, each as it was made
   - (x) since a moment, each says how many of its threads changed, no more than it shows: >-
       input.changedSince == null || all(output, b ~> b.changed <= b.count)
-  - ( ) since the last visit, the moment of each board is when the member's last visit to it ended, that of the process for a board they never looked at; a board with none says nothing
+  - ( ) since the last visit, the moment of every board is when the member's last visit ended, whichever board they looked at; before any ended, none says anything
   - ( ) a thread changed when an email of it came into its mailbox after the moment, as ReadProcess says it
   - ( ) no moment goes further back than thirty days
 
