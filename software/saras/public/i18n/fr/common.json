@@ -8,6 +8,10 @@
   "httpError": "Erreur {status}",
   "actions": "Actions",
   "loading": "Chargement…",
+  "offlineTitle": "Pas de connexion",
+  "offline": "Pas de connexion : saras ne parvient pas à joindre son serveur.",
+  "offlineAbout": "saras ne parvient pas à joindre son serveur. Vos emails ne sont pas conservés sur cet appareil : ils reviennent dès que la connexion est rétablie.",
+  "retry": "Réessayer",
   "ago": {
     "now": "à l’instant",
     "minutes": "il y a {count} min",

@@ -20,7 +20,18 @@
   .shell__compose-entry { display: contents; }
   .shell__nav .nav-item { flex-direction: column; justify-content: center; gap: 2px; min-height: var(--control-lg); padding: var(--space-1); font-size: var(--text-xs); text-align: center; }
   .shell__nav .nav-item[aria-current="page"] { background: var(--color-accent-soft); box-shadow: none; }
-  .shell__nav .nav-item__label { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* A name that one line cannot hold takes two, rather than be cut where two steps read the same. */
+  .shell__nav .nav-item__label { flex: none; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; white-space: normal; line-height: var(--leading-tight); }
+  /* The bar holds the steps where it is somebody's turn: those where a thread rests are on the page of More. */
+  .shell__resting { display: none; }
+  /* Under the notch of a phone and over the line it draws at its bottom, once installed: the page keeps clear of both. */
+  .shell__main { padding-top: env(safe-area-inset-top); }
+  .shell__nav { padding-bottom: calc(var(--space-1) + env(safe-area-inset-bottom)); padding-inline: max(var(--space-1), env(safe-area-inset-left)) max(var(--space-1), env(safe-area-inset-right)); }
+  /* While a reply is written, the keyboard takes half the screen: the bar gives its room, and the header keeps its title only. */
+  .shell:has(.editor__surface:focus) .shell__nav { display: none; }
+  .shell__main:has(.editor__surface:focus) :is(.attribute-bar, .mailbox__back, .workflow-path) { display: none; }
+  /* A thread opened over a kanban takes the whole screen: there is no room for a veil beside it. */
+  .kanban__panel { width: 100%; border-left: 0; }
   .shell__nav .nav-item__count { display: none; }
   .mailbox { grid-template-columns: 1fr; }
   .mailbox--reading .mailbox__list { display: none; }
@@ -39,4 +50,10 @@
   /* On a phone the path shows its numbers, and the name of the step one is on. */
   .steps { grid-auto-columns: auto; justify-content: start; }
   .steps__step:not([aria-current="step"]) .steps__label { display: none; }
+}
+/* With a keyboard up on a small screen, little is left: Send goes back under what is written, which keeps the lines there are. */
+@media (max-width: 860px) and (max-height: 520px) { .reading__body .reply-area__actions { position: static; } }
+/* ---- Touch: what a finger presses is as tall as a finger needs, one height per line still (decision 0069) ---- */
+@media (pointer: coarse) {
+  :root { --control-xs: 26px; --control-sm: 34px; --control-md: 40px; --control-lg: 48px; }
 }

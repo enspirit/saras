@@ -18,11 +18,17 @@ export class ApiError extends Error {
   }
 }
 
+/** The code of a request that reached no server: no connection, or a server that is down. */
+const OFFLINE = 'offline';
+
 export async function api<T = unknown>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
   const res = await fetch(`/api${path}`, {
     method,
     headers: method === 'GET' ? {} : { 'content-type': 'application/json' },
     body: method === 'GET' ? undefined : JSON.stringify(body || {}),
+  }).catch(() => {
+    // The server was not reached: said in our words, not in the browser's.
+    throw new ApiError(t('common.offline'), 0, OFFLINE);
   });
   const data = (await res.json().catch(() => ({}))) as Refused;
   if (!res.ok) throw refusal(res, data);
@@ -56,3 +62,6 @@ export function problemText(problem: Problem): string {
  * by the 401 status, which a wrong password also gets.
  */
 export const isSignedOut = (e: unknown): boolean => e instanceof ApiError && e.code === 'auth.signedOut';
+
+/** True for the error of a request that reached no server. */
+export const isOffline = (e: unknown): boolean => e instanceof ApiError && e.code === OFFLINE;

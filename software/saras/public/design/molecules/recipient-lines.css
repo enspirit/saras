@@ -1,5 +1,6 @@
 /* ---- Recipient lines: one line each over the whole width; a line offered stays closed until asked for, or filled ---- */
-.recipient-lines { display: grid; }
+/* No wider than the sheet, whatever the addresses: a long one goes under the label, and what offers a line stays in view. */
+.recipient-lines { display: grid; grid-template-columns: minmax(0, 1fr); }
 .recipient-lines > * + * { border-top: var(--border-width) solid var(--color-line); }
 .recipient-lines__first { display: flex; align-items: flex-start; }
 .recipient-lines__first > .recipients { flex: 1 1 auto; min-width: 0; }

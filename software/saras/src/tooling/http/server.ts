@@ -17,6 +17,7 @@ import { RULES } from './rules.ts';
 import { EMAILS } from './emails.ts';
 import { MAILBOXES } from './mailboxes.ts';
 import { MEMBERS } from './members.ts';
+import { brandSaid, manifestOf } from './manifest.ts';
 import { HEADERS } from './pages.ts';
 import { PROMPTS } from './prompts.ts';
 import { checkOf } from './inputs.ts';
@@ -60,6 +61,10 @@ const jsonOnly: RequestHandler = (req, res, next) => {
 
 /** The interface's files. A company's brand folder takes precedence, file by file: what it lacks falls back to the default brand. */
 function serveInterface(app: Express, config: Config): void {
+  const brands = [...(config.brandDir ? [resolve(config.brandDir)] : []), resolve(PUBLIC_DIR, 'brand')];
+  // What installs the interface on a device, and what keeps it there (decision 0096): each is asked for again at every visit.
+  app.get('/manifest.webmanifest', (_req, res) => void res.type('application/manifest+json').set('cache-control', 'no-cache').json(manifestOf(brandSaid(brands))));
+  app.get('/sw.js', (_req, res) => void res.set('cache-control', 'no-cache').sendFile(resolve(PUBLIC_DIR, 'js/worker.js')));
   if (config.brandDir) app.use('/brand', express.static(resolve(config.brandDir)));
   app.use(express.static(PUBLIC_DIR));
 }

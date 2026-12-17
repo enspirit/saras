@@ -26,7 +26,11 @@
 /* At the end of the head, close together: the search, then what is done to the list. */
 .mailbox__end { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; }
 .mailbox__meta + .mailbox__end { margin-left: 0; }
-@media (max-width: 600px) { .mailbox__list-head { gap: var(--space-1); } }
+/* On a phone, a title its line cannot hold takes a second one before it is cut. */
+@media (max-width: 600px) {
+  .mailbox__list-head { gap: var(--space-1); }
+  .mailbox__list-head > h2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; line-height: var(--leading-tight); }
+}
 .mailbox__meta { margin-left: auto; font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; }
 .mailbox__detail { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
 .mailbox__detail > .empty, .mailbox__detail > .slot > .empty { flex: 1; }

@@ -2,6 +2,7 @@
 // and minified, and the translations, one file per language. `--watch` rebuilds on change.
 import { context } from 'esbuild';
 import type { BuildOptions } from 'esbuild';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -23,11 +24,37 @@ const interfaceBundle: BuildOptions = {
   target: 'es2022',
   minify: true,
   sourcemap: true,
+  // What was written is what the worker is marked with.
+  metafile: true,
   // The licences of the libraries bundled stay with their code.
   legalComments: 'eof',
   loader: { '.woff2': 'file' },
   logLevel: 'info',
 };
+
+/**
+ * The service worker, alone in one file: a browser loads it by itself, apart from the pages, and it
+ * shares no chunk with them. Served as /sw.js (src/tooling/http/server.ts). It carries the mark of
+ * the interface it was built with, and forgets what it kept of another (web/worker.ts).
+ */
+const workerBundle = (mark: string): BuildOptions => ({
+  absWorkingDir: fileURLToPath(root),
+  entryPoints: [{ in: 'web/worker.ts', out: 'worker' }],
+  outdir: 'public/js',
+  bundle: true,
+  format: 'iife',
+  target: 'es2022',
+  minify: true,
+  define: { BUILD: JSON.stringify(mark) },
+  logLevel: 'info',
+});
+
+/** The mark of an interface: a digest of the files written for it, in the order of their names. */
+function markOf(written: string[]): string {
+  const digest = createHash('sha256');
+  for (const path of written.filter((path) => !path.endsWith('.map')).sort()) digest.update(path).update(readFileSync(new URL(path, root)));
+  return digest.digest('hex').slice(0, 12);
+}
 
 interface Catalogue {
   languages: { tag: string }[];
@@ -44,11 +71,12 @@ function bundleTranslations(): void {
   }
 }
 
+const watching = process.argv.includes('--watch');
+// The interface first: the worker is marked with what was written of it. While watching, the mark is that of the first bundle.
 const building = await context(interfaceBundle);
+const { metafile } = await building.rebuild();
 bundleTranslations();
-if (process.argv.includes('--watch')) {
-  await building.watch();
-} else {
-  await building.rebuild();
-  await building.dispose();
-}
+const worker = await context(workerBundle(markOf(Object.keys(metafile?.outputs ?? {}))));
+await worker.rebuild();
+if (watching) await Promise.all([building.watch(), worker.watch()]);
+else await Promise.all([building.dispose(), worker.dispose()]);

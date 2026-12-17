@@ -3,11 +3,12 @@
 // comes from the design system in ./ui (atoms, molecules, organisms) and every word from the
 // translation files, through t() and tRich(). Tests enforce both.
 
-import { isSignedOut } from './api.ts';
+import { isOffline, isSignedOut } from './api.ts';
 import { chooseLanguage, readMe } from './api/settings.ts';
 import { initI18n, language, t } from './i18n.ts';
 import type { Profile } from '../shared/member.ts';
 import { forgetAhead } from './ahead.ts';
+import { keepInterface } from './installed.ts';
 import { forget } from './kept.ts';
 import { home, invitationToken, passwordResetToken, route, wireNavigation } from './navigation.ts';
 import { attributesPage } from './pages/attributes.ts';
@@ -30,9 +31,11 @@ import { sortingRulesPage } from './pages/sorting-rules.ts';
 import { screenIsBlank, showScreen } from './pages/screen.ts';
 import { settingsPage } from './pages/settings.ts';
 import { morePage } from './pages/shell.ts';
+import { noConnectionPage } from './pages/no-connection.ts';
 import { signingInPage } from './pages/signing-in.ts';
 import { administrationPage } from './pages/administration.ts';
 import { isAdmin, isOperator, needsKey, refreshAttributes, refreshBoards, refreshMe, session } from './session.ts';
+import { followTheColourOfThePage } from './ui/appearance.ts';
 import { loadBrand } from './ui/brand.ts';
 import { Loading } from './ui/molecules/loading.ts';
 import { run } from './operation.ts';
@@ -58,6 +61,8 @@ async function startApplication(): Promise<void> {
     // The server writes on the user's behalf (reply quoting): keep it told of their language.
     if (who.language !== language()) void run(chooseLanguage, language()).catch(() => {});
   } catch (e) {
+    // Without a connection nobody is signed out: the same address is tried again, when asked.
+    if (isOffline(e)) return noConnectionPage(startApplication);
     if (!isSignedOut(e)) toast(messageOf(e), true);
     session.me = null;
     return signingInPage();
@@ -130,5 +135,7 @@ initI18n()
   .then(() => loadBrand(language()))
   .then((loaded) => {
     session.brand = loaded;
-    void startApplication();
+    followTheColourOfThePage();
+    // Once the first screen is there, the device keeps the interface as this page loaded it.
+    void startApplication().then(keepInterface);
   });
