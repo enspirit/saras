@@ -1,15 +1,13 @@
 // What a member says of a sender from a conversation to sort (decisions 0071, 0076, 0077): under its email, beside Reply, the steps that
 // put a conversation away, and "always": that what this address writes, or what everyone at its domain writes, is put there, in the
-// mailbox the conversation arrived in: what is to sort now, the conversation read among it, and what arrives from now on.
+// mailbox the conversation arrived in: what is to sort now, the conversation read among it, and every email of theirs that arrives
+// from now on, a reply in a conversation put away included (decision 0103).
 // And what a conversation says when a rule put it where it stands.
 
 import { isUs } from '../../shared/email.ts';
 import type { EmailSummary, EmailWithItsReply } from '../../shared/email.ts';
 import { domainPattern } from '../../shared/rule.ts';
-import { readMailboxes } from '../api/mailboxes.ts';
-import { writeSortingLine, takeBackSortingLine } from '../api/rules.ts';
 import { t } from '../i18n.ts';
-import { run } from '../operation.ts';
 import { FIRST_STEP, SINKS } from '../../shared/workflow.ts';
 import type { StepKey } from '../../shared/workflow.ts';
 import { guard } from './actions.ts';
@@ -28,25 +26,6 @@ import { ruleDialog } from './line-dialog.ts';
 /** So many steps that put a conversation away have a button each beside Reply; more of them are behind one. */
 const SINKS_SHOWN = 2;
 
-/** What Always did: how many conversations it moved, and how to take it back. */
-interface Applied {
-  count: number;
-  undo: () => Promise<unknown>;
-}
-
-/**
- * Always means always (decision 0077): WriteSortingLine, for the mailbox the email arrived in, which the member may use since they read the
- * email, writes the line and applies the rule, the conversation read among what it moves. Taken back (TakeBackSortingLine), the line is as
- * it was, and what the rule moved and nobody moved since is to sort again.
- */
-async function alwaysIn(email: EmailWithItsReply, pattern: string, sink: StepKey): Promise<Applied> {
-  const mailbox = (await readMailboxes()).find((kept) => kept.email === email.mailbox);
-  if (!mailbox) throw new Error(t('server.mailboxes.notFound'));
-  const gives = { status: sink };
-  const { line, was, changed, emails } = await run(writeSortingLine, { pattern, mailbox: mailbox.id, gives });
-  return { count: changed, undo: () => run(takeBackSortingLine, line.id, { gives, was, emails }) };
-}
-
 /** What putting a conversation to sort away in a step is called: what the move that leads there says; the name of the step, when none does. */
 const putting = (sink: StepKey): string => movesOf(FIRST_STEP).find((move) => move.to === sink)?.label ?? nameOfStep(sink);
 
@@ -59,8 +38,8 @@ function sinks(move: ThreadMove): Child {
 
 /**
  * "Always", a group per step that puts a conversation away (decision 0074): this address, then everyone at its domain, each said by
- * its pattern alone. Each writes the line and has the rule applied, then says how many conversations it moved, with the way to take
- * it back; a failure is told.
+ * its pattern alone. Each opens the dialog of the rule, filled in: on any email of theirs, to that step (decision 0103). Nothing is
+ * written until the member confirms; then the rule is applied, and what it moved is told, with the way to take it back.
  * Its button names the step while there is one; a rule written in full, which may give values too (decision 0081), and the way to
  * every sender end it.
  */
@@ -68,10 +47,7 @@ function always(started: EmailSummary, email: EmailWithItsReply, patterns: strin
   const choice = (sink: StepKey, pattern: string): MenuChoice => ({
     label: pattern,
     icon: iconOf(sink),
-    onPick: guard(async () => {
-      const { count, undo } = await alwaysIn(email, pattern, sink);
-      done(t(count === 1 ? 'rules.appliedToOne' : 'rules.applied', { count }), undo);
-    }),
+    onPick: guard(() => ruleDialog(email, { pattern, subject: null }, done, { on: 'email', gives: { status: sink } })),
   });
   const groups = SINKS.map(({ key }) => ({ title: t('rules.always', { move: putting(key).toLocaleLowerCase() }), choices: patterns.map((pattern) => choice(key, pattern)) }));
   const write = { label: t('rules.writeRule'), icon: 'pencil' as const, onPick: guard(() => ruleDialog(started, { pattern: patterns[0]!, subject: null }, done)) };

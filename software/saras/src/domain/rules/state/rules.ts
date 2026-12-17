@@ -84,12 +84,12 @@ export async function startingOf(db: Sql, mailbox: number, emails: { fromAddr: s
 
 /**
  * What the rules give the threads that replies of theirs join at a fetch of a mailbox (decision 0096), given where those threads still
- * stand as they were read: those changed. Nothing is read of the threads when no line of the mailbox answers a reply.
+ * stand as they were read: those changed. Nothing is read of the threads when no line of the mailbox answers a reply, or any email.
  */
 export async function repliedTo(db: Sql, mailbox: number, replies: Joining[]): Promise<number[]> {
   if (!replies.length) return [];
   const lines = await SORTING.holdingFor(db, mailbox, replies.map((reply) => reply.fromAddr));
-  if (![...lines.values()].flat().some((line) => line.on === 'reply')) return [];
+  if (![...lines.values()].flat().some((line) => line.on === 'reply' || line.on === 'email')) return [];
   const threads = await heldOf(db, mailbox, [...new Set(replies.map((reply) => reply.thread))]);
   return giveOnReply(db, givenOnReply(mailbox, replies, threads, lines));
 }

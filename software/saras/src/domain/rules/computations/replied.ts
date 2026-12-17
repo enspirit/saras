@@ -1,6 +1,7 @@
 // Pure: what the rules give the threads that emails of theirs join at a fetch (decision 0096). The event is `replied`: of each
 // thread, the newest of the emails of theirs a batch brings is asked, wherever the thread stands; the rule says which steps, and
-// it may move a thread a member put there, which is what the member who wrote the line asked.
+// it may move a thread a member put there, which is what the member who wrote the line asked. A line on any email answers it too,
+// in every step (decision 0103).
 import { isNewsletter } from '../../../../shared/rule.ts';
 import type { Joining } from '../../emails/computations/threads.ts';
 import { heldOnceGiven } from './given.ts';

@@ -2,7 +2,7 @@
 // happens to a conversation (it starts, they reply, it stays in a step: decisions 0071, 0088, 0096, 0099), with what the
 // conversations they meet are given, in two lists: the sender rules, which name who wrote, and the sorting rules, which name nobody
 // and move conversations from one step to another (decision 0102); and what becomes of the emails in the mailbox they came from, three settings that each say
-// when they hold (mailbox-cases.ts, decision 0100). A sorting rule is written from a conversation to sort (sender-of-thread.ts), from
+// when they hold (mailbox-cases.ts, decision 0100). Each part is a tab of its own: #/rules, #/rules/sorting, #/rules/mailbox. A sorting rule is written from a conversation to sort (sender-of-thread.ts), from
 // any email somebody else wrote, or here, in the same dialog (line-dialog.ts); it is changed and taken away here.
 
 import type { Mailbox } from '../../shared/mailbox.ts';
@@ -30,6 +30,7 @@ import type { Child } from '../ui/dom.ts';
 import { Card } from '../ui/molecules/card.ts';
 import { PageHeader, PageSection } from '../ui/molecules/page-header.ts';
 import { Table } from '../ui/molecules/table.ts';
+import { Tabs } from '../ui/molecules/tabs.ts';
 import { Page } from '../ui/organisms/page.ts';
 
 /** What a line gives, each value as its chip: the step first, or that what it speaks of stays to sort, or where it is; a value of an attribute that is gone is not shown. */
@@ -63,9 +64,10 @@ const newButton = (family: RuleFamily): Child => Button(t('rules.new', { family 
 /** Change the rule, in the dialog, where the member manages it. */
 const editButton = (line: SortingLine): Child => line.canManage && Button(t('common.edit'), { size: 'small', onClick: guard(() => lineDialog(line, line, t('rules.editTitle', { family: familyOf(line), line: lineName(line) }), done)) });
 
-/** What a rule answers, as its dialog says it: a conversation that starts; a reply in the steps it names, by their names, or every step of a kind; a stay, the steps as chips and the days. */
+/** What a rule answers, as its dialog says it: any email; a conversation that starts; a reply in the steps it names, by their names, or every step of a kind; a stay, the steps as chips and the days. */
 function answers({ on, standingIn, afterDays }: SortingLine): Child {
   if (on === 'start') return Muted(t('rules.onStart'));
+  if (on === 'email') return t('rules.onEmail');
   if (on === 'reply') return t('rules.replyIn', { steps: inOrder(standingIn ?? []).map(nameOf).join(', ') });
   return ValueChips([t('rules.staysIn'), stepChips(standingIn), t('rules.forDaysCount', { days: afterDays ?? 0 })]);
 }
@@ -84,17 +86,29 @@ const listOf = (lines: SortingLine[], mailboxes: Mailbox[], family: RuleFamily):
 
 /** A part of the page: the rules of a family, with the button that writes one more. */
 const familySection = (family: RuleFamily, lines: SortingLine[], mailboxes: Mailbox[]): Child => PageSection(
-  { title: t('rules.familyTitle', { family }), where: t('rules.sortingWhere'), icon: family === 'sender' ? 'users' : 'kanban', intro: t('rules.familyIntro', { family }) },
+  { title: t('rules.familyTitle', { family }), titled: false, icon: family === 'sender' ? 'users' : 'kanban', intro: t('rules.familyIntro', { family }) },
   newButton(family), listOf(lines.filter((line) => !inTheMailbox(line) && familyOf(line) === family), mailboxes, family),
 );
 
-export const sortingRulesPage = guard(async () => {
+/** The three parts of the page, a tab each, by the last part of its address: the sender rules first. */
+type RulesTab = RuleFamily | 'mailbox';
+const tabOf = (part: string): RulesTab => (part === 'sorting' || part === 'mailbox' ? part : 'sender');
+const rulesTabs = (tab: RulesTab): HTMLElement => Tabs([
+  { label: t('rules.familyTitle', { family: 'sender' }), href: '#/rules', current: tab === 'sender' },
+  { label: t('rules.familyTitle', { family: 'sorting' }), href: '#/rules/sorting', current: tab === 'sorting' },
+  { label: t('rules.mailboxTitle'), href: '#/rules/mailbox', current: tab === 'mailbox' },
+]);
+
+/** The tab shown, which the page is drawn again on after a change. */
+let shown: RulesTab = 'sender';
+
+const mailboxSection = (lines: SortingLine[], mailboxes: Mailbox[]): Child =>
+  PageSection({ title: t('rules.mailboxTitle'), titled: false, icon: 'mail', intro: t('rules.mailboxIntro') }, null,
+    mailboxCases({ lines: lines.filter(inTheMailbox), mailboxes, done, again: () => void sortingRulesPage() }));
+
+export const sortingRulesPage = guard(async (part?: string) => {
+  if (part !== undefined) shown = tabOf(part);
   const [lines, mailboxes] = await Promise.all([readSortingLines(), readMailboxes()]);
-  shell(Page(
-    PageHeader({ title: t('rules.title'), intro: t('rules.intro') }),
-    familySection('sender', lines, mailboxes),
-    familySection('sorting', lines, mailboxes),
-    PageSection({ title: t('rules.mailboxTitle'), where: t('rules.mailboxWhere'), icon: 'mail', intro: t('rules.mailboxIntro') }, null,
-      mailboxCases({ lines: lines.filter(inTheMailbox), mailboxes, done, again: () => void sortingRulesPage() })),
-  ));
+  const content = shown === 'mailbox' ? mailboxSection(lines, mailboxes) : familySection(shown, lines, mailboxes);
+  shell(Page(PageHeader({ title: t('rules.title'), intro: t('rules.intro') }), rulesTabs(shown), content));
 });

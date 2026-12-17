@@ -1,7 +1,7 @@
 // Pure: the sorting lines, a rule of the organisation (decisions 0071, 0088): whether a pattern is one, and a subject; whether a thread
 // meets a line, by who began it, the words of its subject (decision 0089) and whether it is a newsletter (decision 0090); which of the
-// lines it meets speaks; who may write one. A line answers a thread that starts, a reply of theirs in a step it names (decision 0096)
-// or a stay (decision 0099); or it is a case of an effect in the mailbox (decision 0100).
+// lines it meets speaks; who may write one. A line answers a thread that starts, a reply of theirs in a step it names (decision 0096),
+// a stay (decision 0099) or any email of theirs (decision 0103); or it is a case of an effect in the mailbox (decision 0100).
 import { domainOf, kindOfPattern, subjectMeets, subjectWithoutPrefixes } from '../../../../shared/rule.ts';
 import { STATUS } from '../../../../shared/attribute.ts';
 import type { Attribute } from '../../../../shared/attribute.ts';
@@ -59,15 +59,16 @@ export type Answered = Pick<Line, 'on' | 'standingIn' | 'afterDays' | 'effect'>;
 const NOT_A_CASE = { afterDays: null, effect: null };
 
 /**
- * What a line answers, and where: a thread that starts, when nothing is said, which names no step; or a reply of theirs, in the steps
- * it names, each once, one at least (decision 0096).
+ * What a line answers, and where: a thread that starts, when nothing is said, or any email of theirs (decision 0103), which name no
+ * step; or a reply of theirs, in the steps it names, each once, one at least (decision 0096).
  */
 export function mayAnswer(given: { on?: unknown; standingIn?: unknown; effect?: unknown; afterDays?: unknown }): Verdict<Answered> {
   if (given.on === 'in') return mayStand(given);
   if (given.effect !== undefined) return refuse('invalid', 'rules.invalidEffect');
   if (given.on === 'stay') return mayStay(given);
   if (given.afterDays !== undefined) return refuse('invalid', 'rules.invalidDays');
-  if (given.on === undefined || given.on === 'start') return given.standingIn === undefined ? accept({ ...NOT_A_CASE, on: 'start', standingIn: null }) : refuse('invalid', 'rules.invalidSteps');
+  const on = given.on ?? 'start';
+  if (on === 'start' || on === 'email') return given.standingIn === undefined ? accept({ ...NOT_A_CASE, on, standingIn: null }) : refuse('invalid', 'rules.invalidSteps');
   const named = Array.isArray(given.standingIn) ? [...new Set(given.standingIn)].sort() : [];
   if (given.on !== 'reply' || !named.length || !named.every(namesSteps)) return refuse('invalid', 'rules.invalidSteps');
   return accept({ ...NOT_A_CASE, on: 'reply', standingIn: named });
@@ -75,19 +76,22 @@ export function mayAnswer(given: { on?: unknown; standingIn?: unknown; effect?: 
 
 /**
  * What a line speaks of: who wrote, words of the subject, newsletters, or several of these, each kept as it is; and what it answers.
- * Something, at least, of a thread that starts (decisions 0089, 0090); a line on a reply may speak of every reply (decision 0096).
+ * Something, at least, of a thread that starts and of any email (decisions 0089, 0090, 0103); a line on a reply may speak of every reply (decision 0096).
  */
 export function mayBeConditions(given: { pattern?: unknown; subject?: unknown; newsletter?: unknown; on?: unknown; standingIn?: unknown; effect?: unknown; afterDays?: unknown }): Verdict<Conditions> {
   const [pattern, subject] = [given.pattern, given.subject].map((said) => (typeof said === 'string' ? said : undefined));
   const newsletter = given.newsletter === true;
   const answers = mayAnswer(given);
   if (!answers.ok) return answers;
-  if (answers.value.on === 'start' && pattern === undefined && subject === undefined && !newsletter) return refuse('invalid', 'rules.speaksOfNothing');
+  if (STARTS.includes(answers.value.on) && pattern === undefined && subject === undefined && !newsletter) return refuse('invalid', 'rules.speaksOfNothing');
   const who = pattern === undefined ? accept(null) : mayBePattern(pattern);
   const words = subject === undefined ? accept(null) : mayBeSubject(subject);
   if (!who.ok) return who;
   return words.ok ? accept({ pattern: who.value, subject: words.value, newsletter, ...answers.value }) : words;
 }
+
+/** What a line answers that a thread starting may be. */
+const STARTS: LineEvent[] = ['start', 'email'];
 
 /** What a line speaks of, as it is kept. */
 export type Conditions = Pick<Line, 'pattern' | 'subject' | 'newsletter'> & Answered;
@@ -114,8 +118,7 @@ export function mayGive(given: unknown, attributes: Attribute[], on: LineEvent =
   return entries.every(fits(attributes, on)) ? accept(Object.fromEntries(entries) as Gives) : refuse('invalid', 'rules.invalidGives');
 }
 
-/** Whether a text is what a glob says, `*` being anything: its parts are looked for in order, the first at the start and the last at the end.
- *  No expression is built of it: one made of many stars goes back on itself, and a pattern is a member's to write. */
+/** Whether a text is what a glob says, `*` being anything, its parts in order: no expression, which many stars make go back on itself. */
 function said(glob: string, text: string): boolean {
   const parts = glob.split('*');
   const first = parts.shift()!;
@@ -159,11 +162,11 @@ const PRECISION: Record<PatternKind, number> = { address: 3, domain: 2, glob: 1 
 /**
  * How a line ranks among those a thread meets: by who it speaks of (an address, a domain, a glob, anyone), then with words of the
  * subject before without, then of newsletters before of any email, then for the mailbox before for all, then the longer glob, then
- * the longer words, then the older line.
+ * the longer words, then on this event before on any email (decision 0103), then the older line.
  */
 const rank = (line: Line): number[] => [
   line.pattern === null ? 0 : PRECISION[kindOfPattern(line.pattern)], line.subject === null ? 0 : 1, line.newsletter ? 1 : 0, line.mailbox === null ? 0 : 1,
-  line.pattern?.length ?? 0, line.subject?.length ?? 0, -line.id,
+  line.pattern?.length ?? 0, line.subject?.length ?? 0, line.on === 'email' ? 0 : 1, -line.id,
 ];
 
 /** Which of two ranks comes first: the higher at the first place they differ. */
@@ -176,15 +179,15 @@ const before = (a: number[], b: number[]): number => {
 export const standsIn = (named: StepNamed[], status: StepKey): boolean => named.some((name) => name === status || name === stepOf(status).kind);
 
 /**
- * Whether an email meets a line: one of what it answers, in its mailbox, written by who it speaks of, with a subject that holds its
+ * Whether an email meets a line: on one of these events, in its mailbox, written by who it speaks of, with a subject that holds its
  * words, a newsletter if it speaks of those, of a thread in a step it names if it names some; a condition it does not name holds.
  */
-export const metBy = (mailbox: number, { fromAddr, subject, newsletter, status }: Facts, on: LineEvent) => (line: Line): boolean =>
-  line.on === on && (line.mailbox === null || line.mailbox === mailbox) && (line.pattern === null || meets(line.pattern, fromAddr))
+export const metBy = (mailbox: number, { fromAddr, subject, newsletter, status }: Facts, on: readonly LineEvent[]) => (line: Line): boolean =>
+  on.includes(line.on) && (line.mailbox === null || line.mailbox === mailbox) && (line.pattern === null || meets(line.pattern, fromAddr))
   && (line.subject === null || subjectMeets(line.subject, subject)) && (!line.newsletter || newsletter) && (line.standingIn === null || standsIn(line.standingIn, status));
 
 /** Of the lines that hold for a mailbox, the one that speaks of an email: the most precise of those of its writer's domain, and of anyone, it meets. None, when none does. */
-export function lineSpeaking(lines: LinesByDomain, mailbox: number, facts: Facts, on: LineEvent = 'start'): Line | undefined {
+export function lineSpeaking(lines: LinesByDomain, mailbox: number, facts: Facts, on: readonly LineEvent[] = ['start']): Line | undefined {
   const domain = domainOf(facts.fromAddr) ?? ANYONE;
   const candidates = [...(lines.get(domain) ?? []), ...(domain === ANYONE ? [] : (lines.get(ANYONE) ?? []))];
   return candidates.filter(metBy(mailbox, facts, on)).sort((a, b) => before(rank(a), rank(b)))[0];

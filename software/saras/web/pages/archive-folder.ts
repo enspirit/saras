@@ -34,7 +34,7 @@ function folderForm(mailbox: Mailbox, folders: MailFolder[]): HTMLFormElement {
 
 /** The card, with what it says first: that when is said elsewhere, and where. */
 const card = (...children: Child[]): HTMLDivElement =>
-  Card({ title: t('mailboxes.rulesTitle'), form: true }, Block(Text({ muted: true }, t('mailboxes.rulesIntro'), ' ', Link(t('mailboxes.rulesWhere'), '#/rules'))), ...children);
+  Card({ title: t('mailboxes.rulesTitle'), form: true }, Block(Text({ muted: true }, t('mailboxes.rulesIntro'), ' ', Link(t('mailboxes.rulesWhere'), '#/rules/mailbox'))), ...children);
 
 /** What a mailbox saras may not change shows: what letting it would do, and where the member lets it, at Google. */
 const notAllowed = (mailbox: Mailbox): HTMLDivElement =>

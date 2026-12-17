@@ -20,4 +20,4 @@ export type Staying = Facts & { values: Record<string, string> };
 
 /** What the lines due give a thread that stays: what the most precise of those it meets says; nothing, when it meets none. */
 export const givenOnStay = (due: Line[], mailbox: number, { values, ...facts }: Staying): Gives | undefined =>
-  lineSpeaking(byDomain(due.filter((line) => has(line.having, values))), mailbox, facts, 'stay')?.gives;
+  lineSpeaking(byDomain(due.filter((line) => has(line.having, values))), mailbox, facts, ['stay'])?.gives;

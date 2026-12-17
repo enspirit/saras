@@ -9,10 +9,11 @@ import { STATUS } from './attribute.ts';
 /**
  * What a line answers: a thread that starts, at a fetch; an email of theirs that joins a thread saras keeps, a reply, which a line
  * answers only where the thread stands in a step it names (decision 0096); a thread that stays in a step it names for the days it
- * says (decision 0099). Or nothing that happens: `in` is a state, the thread stands in the steps it names, for some days if it
- * says, and the line is a case of an effect in the mailbox (decision 0100).
+ * says (decision 0099); any email of theirs, a thread it starts or one it joins, wherever it stands (`email`, decision 0103). Or
+ * nothing that happens: `in` is a state, the thread stands in the steps it names, for some days if it says, and the line is a case
+ * of an effect in the mailbox (decision 0100).
  */
-export const LINE_EVENTS = ['start', 'reply', 'stay', 'in'] as const;
+export const LINE_EVENTS = ['start', 'reply', 'stay', 'in', 'email'] as const;
 export type LineEvent = (typeof LINE_EVENTS)[number];
 
 /**
@@ -75,9 +76,9 @@ export interface SortingLineGiven {
   subject?: string;
   /** Whether it speaks of newsletters only (decision 0090). None, or false: of any email. */
   newsletter?: boolean;
-  /** What it answers: a thread that starts, when none is said; a reply of theirs (decision 0096); a stay (decision 0099); or `in`, and it is a case of an effect in the mailbox (decision 0100). */
+  /** What it answers: a thread that starts, when none is said; a reply of theirs (decision 0096); a stay (decision 0099); any email of theirs (decision 0103); or `in`, and it is a case of an effect in the mailbox (decision 0100). */
   on?: LineEvent;
-  /** But of a line on a thread that starts, the steps the thread stands in, by key or by kind: one at least. */
+  /** But of a line on a thread that starts or on any email, the steps the thread stands in, by key or by kind: one at least. */
   standingIn?: StepNamed[];
   /** Of a line on a stay, the days the thread has stood there: one at least. Of a case, the same, or none: as soon as it stands there. */
   afterDays?: number;
@@ -99,7 +100,7 @@ export interface SortingLine {
   subject: string | null;
   newsletter: boolean;
   on: LineEvent;
-  /** The steps the thread stands in; none, for a line on a thread that starts. */
+  /** The steps the thread stands in; none, for a line on a thread that starts or on any email. */
   standingIn: StepNamed[] | null;
   /** The days a thread stands there before the line holds; none, for a line that says none. */
   afterDays: number | null;
