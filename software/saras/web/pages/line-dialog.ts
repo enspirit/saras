@@ -61,9 +61,13 @@ export async function lineDialog(start: LineStart, line: SortingLine | null, tit
   if (saved && answer.sorted) done(saidOf(answer.sorted), undoOf(answer.sorted, line));
 }
 
-/** The dialog of the line of these conditions, from an email: the line kept for them, or a new one. */
-export async function ruleDialog(email: From, speaking: Speaking, done: Done): Promise<void> {
-  const { start, line } = await startOf(email, speaking);
+/**
+ * The dialog of the line of these conditions, from an email: the line kept for them, or a new one; `asked`, what the member already
+ * chose, such as Always (decision 0103), is filled in over it, and nothing is written until they confirm.
+ */
+export async function ruleDialog(email: From, speaking: Speaking, done: Done, asked: Pick<LineStart, 'on' | 'gives'> | null = null): Promise<void> {
+  const { start: kept, line } = await startOf(email, speaking);
+  const start = asked ? { ...kept, on: asked.on, gives: { ...kept.gives, ...asked.gives } } : kept;
   await lineDialog(start, line, t(line ? 'rules.editTitle' : 'rules.ruleTitle', { family: familyOf(speaking), line: lineName(speaking) }), done);
 }
 
