@@ -26,10 +26,11 @@ async function choose(workflow: WorkflowKey): Promise<void> {
   showPage();
 }
 
-/** The workflows, one chosen: choosing another applies it at once. */
+/** The workflows, one chosen, one under another: choosing another applies it at once. */
 export const workflowChoice = (org: Organization): HTMLFieldSetElement => Choices({
   legend: t('workflow.chooseAbout'),
   name: 'workflow',
+  rows: true,
   value: org.workflow,
   options: WORKFLOWS.map(({ key, label }) => ({ value: key, title: t(label), hint: stepsIn(key) })),
   onChange: (key) => void choose(key as WorkflowKey),
