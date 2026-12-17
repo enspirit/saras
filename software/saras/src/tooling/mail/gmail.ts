@@ -4,6 +4,7 @@ import type { MailFolder, MailProvider, Sender, SentAs } from '../../domain/mode
 import type { OutgoingReply } from '../../domain/model/reply.ts';
 import { failure } from '../errors.ts';
 import type { Fetch } from '../fetch.ts';
+import { attachment } from './gmail/attachment.ts';
 import { change } from './gmail/change.ts';
 import { readerOf } from './gmail/reader.ts';
 import { related, UPLOAD } from './gmail/upload.ts';
@@ -84,5 +85,6 @@ export function createGmailProvider(account: Sender, access: HostAccess): MailPr
     send: (reply) => send(api, account, reply),
     begin: (email) => begin(api, account, email),
     change: (moves) => change(api, moves),
+    attachment: (email, index) => attachment(api, email, index),
   };
 }

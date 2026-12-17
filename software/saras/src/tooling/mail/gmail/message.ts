@@ -3,11 +3,12 @@ import type { Address, Attachment, IncomingEmail } from '../../../domain/model/e
 import { htmlToText, parseAddress } from '../../text.ts';
 
 /** The parts of a Gmail API message (format=full) that we read. */
-interface GmailPart {
+export interface GmailPart {
   mimeType?: string;
   filename?: string;
   headers?: { name: string; value: string }[];
-  body?: { data?: string; size?: number };
+  /** The content, in base64url: in `data` when it is small, else asked for by its `attachmentId`. */
+  body?: { data?: string; size?: number; attachmentId?: string };
   parts?: GmailPart[];
 }
 
@@ -32,12 +33,16 @@ function findPart(payload: GmailPart | undefined, mimeType: string): GmailPart |
   return null;
 }
 
-/** Every part that carries a file name, however deep. */
-function attachmentsOf(payload: GmailPart | undefined): Attachment[] {
+/** Every part that carries a file name, however deep, in the order of the message: a file's place among them is its place among the email's attachments. */
+export function fileParts(payload: GmailPart | undefined): GmailPart[] {
   if (!payload) return [];
-  const own = payload.filename ? [{ name: payload.filename, type: payload.mimeType || 'application/octet-stream', size: payload.body?.size || 0 }] : [];
-  return [...own, ...(payload.parts || []).flatMap(attachmentsOf)];
+  return [...(payload.filename ? [payload] : []), ...(payload.parts || []).flatMap(fileParts)];
 }
+
+export const typeOf = (part: GmailPart): string => part.mimeType || 'application/octet-stream';
+
+const attachmentsOf = (payload: GmailPart | undefined): Attachment[] =>
+  fileParts(payload).map((part) => ({ name: part.filename || '', type: typeOf(part), size: part.body?.size || 0 }));
 
 /** Split an address list on the commas that are outside quoted display names. */
 const splitAddresses = (value: string): Address[] =>
