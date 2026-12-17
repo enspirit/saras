@@ -10,8 +10,8 @@ import { byDomain, mayAnswer, mayBeConditions, mayGive, standsIn } from '../../s
 import type { Line } from '../../src/domain/rules/computations/sorting-lines.ts';
 
 const answers: [string, { on?: unknown; standingIn?: unknown }, unknown][] = [
-  ['nothing said: a thread that starts', {}, { on: 'start', standingIn: null, afterDays: null, effect: null }],
-  ['a reply, in steps named by key and kind, each once, in order', { on: 'reply', standingIn: ['none', 'sink', 'none'] }, { on: 'reply', standingIn: ['none', 'sink'], afterDays: null, effect: null }],
+  ['nothing said: a thread that starts', {}, { on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null }],
+  ['a reply, in steps named by key and kind, each once, in order', { on: 'reply', standingIn: ['none', 'sink', 'none'] }, { on: 'reply', standingIn: ['none', 'sink'], afterDays: null, afterHours: null, effect: null }],
   ['a reply, in no step', { on: 'reply', standingIn: [] }, 'rules.invalidSteps'],
   ['a reply, in a step that is none', { on: 'reply', standingIn: ['nowhere'] }, 'rules.invalidSteps'],
   ['a thread that starts, in a step', { on: 'start', standingIn: ['none'] }, 'rules.invalidSteps'],
@@ -26,7 +26,7 @@ for (const [what, given, expected] of answers) {
 
 test('a line on a reply may speak of every reply; a line on a thread that starts may not', () => {
   const every = mayBeConditions({ on: 'reply', standingIn: ['done'] });
-  assert.deepEqual(every.ok && every.value, { pattern: null, subject: null, newsletter: false, on: 'reply', standingIn: ['done'], afterDays: null, effect: null });
+  assert.deepEqual(every.ok && every.value, { pattern: null, subject: null, newsletter: false, on: 'reply', standingIn: ['done'], afterDays: null, afterHours: null, effect: null });
   const none = mayBeConditions({});
   assert.equal(none.ok ? 'kept' : none.refusal.problem.code, 'rules.speaksOfNothing');
 });
@@ -40,7 +40,7 @@ const stands: [StepKey, string[], boolean][] = [
 ];
 for (const [status, named, expected] of stands) test(`a thread in ${status} stands in ${named.join(', ')}: ${expected}`, () => assert.equal(standsIn(named as never, status), expected));
 
-const back = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'reply', standingIn: ['none', 'ignored'], afterDays: null, effect: null, having: null, mailbox: null, gives: { status: 'sort' }, ...said });
+const back = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'reply', standingIn: ['none', 'ignored'], afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: { status: 'sort' }, ...said });
 const held = (id: number, status: StepKey): Replied => ({ id, status, statusRule: null, values: {} });
 const reply = (thread: number, fromAddr = 'ann@client.example'): Joining => ({ thread, fromAddr, subject: 'Re: Your invoice' });
 

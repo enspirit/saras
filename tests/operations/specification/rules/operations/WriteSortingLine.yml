@@ -30,8 +30,8 @@ description: >-
   ApplyStayRules answers the threads that have stood there that long, and
   writing it moves nothing. A line `in` is a case of what becomes of the emails
   in their mailbox (decision 0100): marked read, archived or deleted while their
-  thread stands in the steps it names, one at least, for the days it says if it
-  says some, of the threads it speaks of and that have the values it asks. It
+  thread stands in the steps it names, one at least, for the days or the hours
+  it says if it says some (decision 0104), of the threads it speaks of and that have the values it asks. It
   gives the thread nothing. Once it is written, ApplyMailboxRules tells each
   mailbox what the cases now want of every thread, those already there too.
 input: SortingLineGiven
@@ -41,7 +41,7 @@ DomPre:
   - ( ) what the line speaks of is not given this yet
 DomPost:
   - (x) what the line speaks of is given it, in this mailbox or in every one: >-
-      lineOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.afterDays | null, input.effect | null, input.mailbox | null).gives == input.gives
+      lineOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.afterDays | null, input.afterHours | null, input.effect | null, input.mailbox | null).gives == input.gives
 ReqPre:
   - (x) the requester is signed in
   - (x) the mailbox named is one the member may use
@@ -56,15 +56,16 @@ ReqPre:
   - ( ) a line on a stay, or a case, asks values only of attributes of the organisation, each a value of its own, one at least; no other line asks any
   - ( ) it gives something - where the threads go, or a value of an attribute - unless it is a case, which gives nothing
   - ( ) a line on a stay says for how many days, a whole number from 1 to 365; a case may; no other line says any
+  - ( ) a case may say hours instead of days, a whole number from 1 to 168, and not both; no other line says hours
   - ( ) a line on a thread that starts gives no step to sort, where such a thread stands already
   - ( ) each value it gives is one of its attribute's, an attribute of the organisation
 ReqPost:
   - (x) the line told is the one kept, and the member manages it: >-
-      output.line == lineOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.afterDays | null, input.effect | null, input.mailbox | null) && output.line.canManage
+      output.line == lineOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.afterDays | null, input.afterHours | null, input.effect | null, input.mailbox | null) && output.line.canManage
   - (x) it tells what the line of these conditions and mailbox gave before, nothing when there was no line: >-
-      output.was == (if old.speaksOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.afterDays | null, input.effect | null, input.mailbox | null) then old.lineOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.afterDays | null, input.effect | null, input.mailbox | null).gives else null)
+      output.was == (if old.speaksOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.afterDays | null, input.afterHours | null, input.effect | null, input.mailbox | null) then old.lineOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.afterDays | null, input.afterHours | null, input.effect | null, input.mailbox | null).gives else null)
   - (x) it is one line more, or the same line when these conditions had one there, less the one it replaces: >-
-      count(sortingLines) == count(old.sortingLines) + (if old.speaksOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.afterDays | null, input.effect | null, input.mailbox | null) then 0 else 1)
+      count(sortingLines) == count(old.sortingLines) + (if old.speaksOf(input.pattern | null, input.subject | null, input.newsletter | false, input.on | 'start', input.standingIn | null, input.afterDays | null, input.afterHours | null, input.effect | null, input.mailbox | null) then 0 else 1)
         - (if input.replacing != null && input.replacing != output.line.id then 1 else 0)
   - (x) every other line is as it was: >-
       all(sortingLines, l ~> l.id == output.line.id || old.sortingLine(l.id) == l)
@@ -86,7 +87,7 @@ examples:
     then: 200
     and:
       - it is the first line of the organisation: >-
-          count(old.sortingLines) == 0 && output.line == {id: 5001, pattern: 'promo@supplies.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, effect: null, having: null, mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
+          count(old.sortingLines) == 0 && output.line == {id: 5001, pattern: 'promo@supplies.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
       - who else may use the mailbox sees it: seenBy.admin.seesSortingLine(output.line.id)
       - nobody of another organisation does: "!seenBy.outsider.seesSortingLine(output.line.id)"
       - the thread this sender started before stands where it stood: email(1004).status == 'none'
@@ -181,7 +182,7 @@ examples:
     then: 200
     and:
       - the line speaks of anyone, and of the words kept in lower case: >-
-          output.line == {id: 5001, pattern: null, subject: 'facture', newsletter: false, on: 'start', standingIn: null, afterDays: null, effect: null, having: null, mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
+          output.line == {id: 5001, pattern: null, subject: 'facture', newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
       - the thread hannah started, whose subject holds them, is archived, and no other: >-
           output.changed == 1 && output.emails == [1010] && email(1010).status == 'ignored'
 
@@ -288,7 +289,16 @@ examples:
     then: 200
     and:
       - the case says its days, and gives nothing: >-
-          output.line.on == 'in' && output.line.afterDays == 3 && output.line.effect == 'delete' && output.line.gives == {}
+          output.line.on == 'in' && output.line.afterDays == 3 && output.line.afterHours == null && output.line.effect == 'delete' && output.line.gives == {}
+      - writing it moves nothing: output.changed == 0 && emails == old.emails
+
+  - when: an administrator has what waits in their camp for four hours at least marked read in their mailbox
+    given: test/base, as admin
+    input: { on: in, standingIn: [sent], afterHours: 4, effect: read, gives: {} }
+    then: 200
+    and:
+      - the case says its hours, and no days: >-
+          output.line.on == 'in' && output.line.afterHours == 4 && output.line.afterDays == null && output.line.effect == 'read'
       - writing it moves nothing: output.changed == 0 && emails == old.emails
 
 counterexamples:
@@ -435,6 +445,30 @@ counterexamples:
     given: test/base, as admin
     input: { on: in, standingIn: [sink], afterDays: 400, effect: delete, gives: {} }
     then: 400 rules.invalidDays
+
+  - when: a case says days and hours both
+    for: a case may say hours instead of days, a whole number from 1 to 168, and not both; no other line says hours
+    given: test/base, as admin
+    input: { on: in, standingIn: [sent], afterDays: 1, afterHours: 4, effect: read, gives: {} }
+    then: 400 rules.invalidHours
+
+  - when: a case says more hours than a week has
+    for: a case may say hours instead of days, a whole number from 1 to 168, and not both; no other line says hours
+    given: test/base, as admin
+    input: { on: in, standingIn: [sent], afterHours: 169, effect: read, gives: {} }
+    then: 400 rules.invalidHours
+
+  - when: a line on a stay says hours
+    for: a case may say hours instead of days, a whole number from 1 to 168, and not both; no other line says hours
+    given: test/base, as admin
+    input: { on: stay, standingIn: [none], afterHours: 4, gives: { status: ignored } }
+    then: 400 rules.invalidHours
+
+  - when: a line on a reply says hours
+    for: a case may say hours instead of days, a whole number from 1 to 168, and not both; no other line says hours
+    given: test/base, as admin
+    input: { on: reply, standingIn: [none], afterHours: 4, gives: { status: ignored } }
+    then: 400 rules.invalidHours
 
   - when: a line on a stay says no day
     for: a line on a stay says for how many days, a whole number from 1 to 365; a case may; no other line says any

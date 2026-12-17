@@ -11,13 +11,13 @@ import type { Asked, RuleEvent } from '../../src/domain/rules/computations/rules
 import { byDomain, mayAnswer, mayBeConditions, mayGive } from '../../src/domain/rules/computations/sorting-lines.ts';
 import type { Line } from '../../src/domain/rules/computations/sorting-lines.ts';
 
-const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: 'promo@shop.example', subject: null, newsletter: false, on: 'email', standingIn: null, afterDays: null, effect: null, having: null, mailbox: null, gives: { status: 'ignored' }, ...said });
+const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: 'promo@shop.example', subject: null, newsletter: false, on: 'email', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: { status: 'ignored' }, ...said });
 const BACK = line(1, { pattern: null, on: 'reply', standingIn: ['done', 'sink'], gives: { status: 'sort' } });
 const DROP = line(2, {});
 
 test('a line on any email names no step, and speaks of something', () => {
   const answered = mayAnswer({ on: 'email' });
-  assert.deepEqual(answered.ok && answered.value, { on: 'email', standingIn: null, afterDays: null, effect: null });
+  assert.deepEqual(answered.ok && answered.value, { on: 'email', standingIn: null, afterDays: null, afterHours: null, effect: null });
   const inSteps = mayAnswer({ on: 'email', standingIn: ['none'] });
   assert.equal(inSteps.ok || inSteps.refusal.problem.code, 'rules.invalidSteps');
   const nothing = mayBeConditions({ on: 'email' });

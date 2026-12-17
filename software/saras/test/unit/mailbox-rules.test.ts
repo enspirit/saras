@@ -12,21 +12,25 @@ import { authorizationUrl, changesGranted } from '../../src/tooling/mail/oauth.t
 import { labelsOf } from '../../src/tooling/mail/gmail/change.ts';
 import { inTheMailbox } from '../../shared/rule.ts';
 
-const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'in', standingIn: ['none'], afterDays: null, effect: 'read', having: null, mailbox: null, gives: {}, ...said });
+const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'in', standingIn: ['none'], afterDays: null, afterHours: null, effect: 'read', having: null, mailbox: null, gives: {}, ...said });
 const READ = line(1, { standingIn: ['active', 'done', 'sink'] });
 const ARCHIVE = line(2, { standingIn: ['none', 'ignored'], effect: 'archive' });
 const DELETE = line(3, { standingIn: ['sink'], afterDays: 3, newsletter: true, effect: 'delete' });
 const ALL = [READ, ARCHIVE, DELETE];
-const standing = (status: Standing['status'], said: Partial<Standing> = {}): Standing => ({ status, days: 0, fromAddr: 'ann@client.example', subject: 'A quote', newsletter: false, values: {}, ...said });
+const standing = (status: Standing['status'], said: Partial<Standing> = {}): Standing => ({ status, hours: 0, fromAddr: 'ann@client.example', subject: 'A quote', newsletter: false, values: {}, ...said });
 
 const wanted: [string, Line[], Standing, InTheMailbox][] = [
   ['to sort, nothing', ALL, standing('sort'), { read: false, place: null }],
   ['in progress, read: a step named by its kind', ALL, standing('todo'), { read: true, place: null }],
   ['solved, read and archived: every effect one of whose cases holds', ALL, standing('none'), { read: true, place: 'archive' }],
-  ['a newsletter put away, archived until its days pass', ALL, standing('ignored', { newsletter: true, days: 2 }), { read: true, place: 'archive' }],
-  ['then deleted, which wins over archived', ALL, standing('ignored', { newsletter: true, days: 3 }), { read: true, place: 'bin' }],
-  ['what is no newsletter is never deleted by that case', ALL, standing('ignored', { days: 30 }), { read: true, place: 'archive' }],
-  ['cases of one effect are joined by or', [ARCHIVE, line(4, { standingIn: ['sent'], afterDays: 30, effect: 'archive' })], standing('sent', { days: 31 }), { read: false, place: 'archive' }],
+  ['a newsletter put away, archived until its days pass', ALL, standing('ignored', { newsletter: true, hours: 2 * 24 }), { read: true, place: 'archive' }],
+  ['then deleted, which wins over archived', ALL, standing('ignored', { newsletter: true, hours: 3 * 24 }), { read: true, place: 'bin' }],
+  ['what is no newsletter is never deleted by that case', ALL, standing('ignored', { hours: 30 * 24 }), { read: true, place: 'archive' }],
+  ['a case of no delay holds as soon as the thread stands there', [READ], standing('sent'), { read: true, place: null }],
+  ['a case of hours waits for them', [line(1, { standingIn: ['sent'], afterHours: 4 })], standing('sent', { hours: 3 }), { read: false, place: null }],
+  ['and holds once they passed', [line(1, { standingIn: ['sent'], afterHours: 4 })], standing('sent', { hours: 4 }), { read: true, place: null }],
+  ['a day is 24 hours', [line(1, { standingIn: ['sent'], afterDays: 1 })], standing('sent', { hours: 23 }), { read: false, place: null }],
+  ['cases of one effect are joined by or', [ARCHIVE, line(4, { standingIn: ['sent'], afterDays: 30, effect: 'archive' })], standing('sent', { hours: 31 * 24 }), { read: false, place: 'archive' }],
   ['a case of who began the thread says nothing of another', [line(1, { pattern: '@shop.example' })], standing('none'), { read: false, place: null }],
   ['a case that asks a value holds for a thread that has it', [line(1, { having: { 12: ['1'] } })], standing('none', { values: { 12: '1' } }), { read: true, place: null }],
   ['and not for one that has another, or none', [line(1, { having: { 12: ['1'] } })], standing('none', { values: { 12: '2' } }), { read: false, place: null }],
@@ -58,8 +62,14 @@ for (const [what, want, was, telling, tell, now] of told) {
 }
 
 const cases: [string, Parameters<typeof mayStand>[0], unknown][] = [
-  ['steps and an effect, at any time', { standingIn: ['none', 'done', 'none'], effect: 'archive' }, { on: 'in', standingIn: ['done', 'none'], afterDays: null, effect: 'archive' }],
-  ['with days', { standingIn: ['sink'], afterDays: 3, effect: 'delete' }, { on: 'in', standingIn: ['sink'], afterDays: 3, effect: 'delete' }],
+  ['steps and an effect, at any time', { standingIn: ['none', 'done', 'none'], effect: 'archive' }, { on: 'in', standingIn: ['done', 'none'], afterDays: null, afterHours: null, effect: 'archive' }],
+  ['with days', { standingIn: ['sink'], afterDays: 3, effect: 'delete' }, { on: 'in', standingIn: ['sink'], afterDays: 3, afterHours: null, effect: 'delete' }],
+  ['with hours instead', { standingIn: ['sent'], afterHours: 4, effect: 'read' }, { on: 'in', standingIn: ['sent'], afterDays: null, afterHours: 4, effect: 'read' }],
+  ['no delay said, as null: at any time', { standingIn: ['sent'], afterDays: null, afterHours: null, effect: 'read' }, { on: 'in', standingIn: ['sent'], afterDays: null, afterHours: null, effect: 'read' }],
+  ['days and hours both', { standingIn: ['none'], afterDays: 1, afterHours: 4, effect: 'read' }, 'rules.invalidHours'],
+  ['no whole hour', { standingIn: ['none'], afterHours: 0, effect: 'read' }, 'rules.invalidHours'],
+  ['half an hour', { standingIn: ['none'], afterHours: 0.5, effect: 'read' }, 'rules.invalidHours'],
+  ['more than a week of hours', { standingIn: ['none'], afterHours: 169, effect: 'read' }, 'rules.invalidHours'],
   ['no effect', { standingIn: ['none'] }, 'rules.invalidEffect'],
   ['an effect there is not: nobody writes put back', { standingIn: ['none'], effect: 'back' }, 'rules.invalidEffect'],
   ['no step', { effect: 'read' }, 'rules.invalidSteps'],

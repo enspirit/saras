@@ -42,6 +42,13 @@ export const UNDO_SECONDS = 8;
 /** The days a line may say, at most. */
 export const MOST_DAYS = 365;
 
+/** The hours a case may say instead, at most: a week of them; beyond, days say it. */
+export const MOST_HOURS = 168;
+
+/** The units a case says its delay in. */
+export const DELAY_UNITS = ['days', 'hours'] as const;
+export type DelayUnit = (typeof DELAY_UNITS)[number];
+
 /** A step a line names, by its key, or every step of a kind: `none` is Solved, `done` every step of that kind. */
 export type StepNamed = StepKey | StepKind;
 
@@ -82,6 +89,8 @@ export interface SortingLineGiven {
   standingIn?: StepNamed[];
   /** Of a line on a stay, the days the thread has stood there: one at least. Of a case, the same, or none: as soon as it stands there. */
   afterDays?: number;
+  /** Of a case, instead of days, the hours it stands there at least: one at least, a week at most. No other line says any. */
+  afterHours?: number;
   /** Of a case, the effect it is a case of. It then gives nothing. */
   effect?: MailboxEffect;
   /** Of a line on a stay and of a case, the values the thread has: by the key of an attribute of the organisation, one of these values. None: whatever it has. */
@@ -104,6 +113,8 @@ export interface SortingLine {
   standingIn: StepNamed[] | null;
   /** The days a thread stands there before the line holds; none, for a line that says none. */
   afterDays: number | null;
+  /** Of a case, the hours it stands there instead; none, for a line that says none or says days. */
+  afterHours: number | null;
   /** The effect a case is a case of; none, for a sorting rule. */
   effect: MailboxEffect | null;
   /** The values a line asks the thread to have; none, when it asks none. */

@@ -93,3 +93,31 @@ test('deleted wins over archived once its days have passed: the emails go to the
   await software();
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'Trash', flags: [] }], 'what is in the bin is never taken out');
 }));
+
+test('a case of no delay marks read every email of a conversation, the one that started it and those that joined it since', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {
+  await saying(me, mailbox, { standingIn: ['todo', 'sent', 'none', 'ignored'], effect: 'read' });
+  await move(me, emailId, 'sent');
+  await due();
+  await software();
+  assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: ['\\Seen'] }], 'as soon as it stands there, once Undo is gone');
+  stack.arrives('INBOX', ['From: "Claire Martin" <claire@client.example>', 'To: me@corp.example', `Subject: Re: ${QUOTE}`, 'Message-ID: <devis-2@client.example>', 'In-Reply-To: <devis-1@client.example>', 'References: <devis-1@client.example>', `Date: ${new Date().toUTCString()}`, '', 'Une précision.']);
+  await me('POST', `/mailboxes/${mailbox}/fetch`);
+  await due();
+  await software();
+  assert.deepEqual(stack.folderHolds('INBOX').filter((m) => m.raw.includes(QUOTE)).map((m) => m.flags), [['\\Seen'], ['\\Seen']], 'the reply that joined is marked read too');
+}));
+
+test('a case of hours waits for them: not before, and at once after, without waiting for Undo', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {
+  await saying(me, mailbox, { standingIn: ['sent'], afterHours: 4, effect: 'read' });
+  await move(me, emailId, 'sent');
+  await due();
+  await software();
+  assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: [] }], 'just moved: not yet');
+  const back = (hours: number) => stack.db.run(`UPDATE threads SET stood_since = stood_since - make_interval(hours => $1), told_at = told_at - make_interval(hours => $1)`, [hours]);
+  await back(3);
+  await software();
+  assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: [] }], 'three hours: not yet');
+  await back(1);
+  await software();
+  assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: ['\\Seen'] }], 'four hours: marked read');
+}));

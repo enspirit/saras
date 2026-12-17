@@ -25,4 +25,6 @@ export function ValueChip(label: Child, { color = 'grey', small = false, empty =
 }
 
 /** Values side by side, as a line gives them: they wrap where the place is narrow. */
-export const ValueChips = (chips: Child): HTMLSpanElement => h('span', { class: 'value-chips' }, chips);
+/** Words between chips are each a part of their own, which the gap sets apart from the next: two of them never run together. */
+const parted = (child: Child): Child => (Array.isArray(child) ? child.map(parted) : typeof child === 'string' || typeof child === 'number' ? h('span', {}, String(child)) : child);
+export const ValueChips = (chips: Child): HTMLSpanElement => h('span', { class: 'value-chips' }, parted(chips));

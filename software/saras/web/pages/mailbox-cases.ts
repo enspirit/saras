@@ -39,7 +39,7 @@ function standsIn(named: StepNamed[]): Child {
 
 /** A case, as a sentence: joined to the one before by "or"; where it stands, for how long at least, and who, what words, what values. */
 const said = (line: SortingLine, index: number): Child => ValueChips([
-  index > 0 && Muted(t('rules.orCase')), standsIn(line.standingIn ?? []), line.afterDays !== null && t('rules.forAtLeastCount', { days: line.afterDays }),
+  index > 0 && Muted(t('rules.orCase')), standsIn(line.standingIn ?? []), line.afterDays !== null && t('rules.forAtLeastCount', { days: line.afterDays }), line.afterHours !== null && t('rules.forAtLeastHours', { hours: line.afterHours }),
   line.pattern !== null && [t('rules.from').toLowerCase(), who(line)], line.newsletter && ValueChip(t('rules.newsletters'), { small: true }), line.subject !== null && t('rules.quoted', { subject: line.subject }), having(line),
 ]);
 

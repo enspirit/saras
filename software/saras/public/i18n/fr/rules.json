@@ -76,11 +76,15 @@
   "itStandsAnywhereBut": "se trouve dans n’importe quelle étape sauf {step}",
   "forAtLeast": "Depuis au moins",
   "forAtLeastCount": "depuis au moins {days, plural, one {# jour} other {# jours}}",
+  "forAtLeastHours": "depuis au moins {hours, plural, one {# heure} other {# heures}}",
   "orCase": "ou",
   "addCase": "Ajouter un cas",
   "forgetCase": "Oublier ce cas",
   "confirmForgetCase": "Oublier ce cas ? {effect, select, archive {Ce qu’il a archivé retourne dans la boîte de réception, sauf si un autre cas le garde ou si vous en avez décidé autrement ci-dessous.} delete {Ce qu’il a supprimé reste dans la corbeille.} other {Ce qu’il a marqué comme lu reste lu.}}",
   "putsBack": "Remettre les emails dans la boîte de réception quand leur conversation ne correspond plus à aucun cas",
   "deletedHow": "L’emporte sur l’archivage. Dans la corbeille de la boîte, jamais effacé.",
-  "daysOrNone": "jours, ou rien : peu importe"
+  "orNone": "ou rien : peu importe",
+  "unit": "Jours ou heures",
+  "unitDays": "jours",
+  "unitHours": "heures"
 }

@@ -1,11 +1,11 @@
 // Pure: what becomes of the emails of a thread in their mailbox (decision 0100). Each effect, read, archived, deleted, is said by
-// its cases, the lines `in`: a case holds while the thread stands in the steps it names, for the days it says if it says some, of
+// its cases, the lines `in`: a case holds while the thread stands in the steps it names, for the days or the hours it says if it says some, of
 // the threads it speaks of by their first email, as a sorting line does, and that have the values it asks. An effect is wanted when
 // one of its cases holds: cases do not rank, they are joined by or. Deleted wins over archived. What is asked of the mailbox is the
 // difference between what is wanted and what it was last told: saras says a change, and never reads the mailbox to make it so.
 import { STATUS } from '../../../../shared/attribute.ts';
 import type { Attribute } from '../../../../shared/attribute.ts';
-import { MAILBOX_EFFECTS, MOST_DAYS } from '../../../../shared/rule.ts';
+import { MAILBOX_EFFECTS, MOST_DAYS, MOST_HOURS } from '../../../../shared/rule.ts';
 import type { Having, MailboxEffect, StepNamed } from '../../../../shared/rule.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
@@ -22,12 +22,29 @@ export const stepsNamed = (given: unknown): Verdict<StepNamed[]> => {
 export const mayBeDays = (given: unknown): Verdict<number> =>
   typeof given === 'number' && Number.isInteger(given) && given >= 1 && given <= MOST_DAYS ? accept(given) : refuse('invalid', 'rules.invalidDays');
 
-/** A case of an effect: the steps the thread stands in, one at least; for how many days, if it says; and the effect, one of the three. */
-export function mayStand(given: { standingIn?: unknown; afterDays?: unknown; effect?: unknown }): Verdict<Answered> {
-  const [steps, days] = [stepsNamed(given.standingIn), given.afterDays === undefined || given.afterDays === null ? accept(null) : mayBeDays(given.afterDays)];
+/** The hours a case says instead of days: a whole number of them, one at least, a week at most. */
+export const mayBeHours = (given: unknown): Verdict<number> =>
+  typeof given === 'number' && Number.isInteger(given) && given >= 1 && given <= MOST_HOURS ? accept(given) : refuse('invalid', 'rules.invalidHours');
+
+const unsaid = (given: unknown): boolean => given === undefined || given === null;
+
+/** How long a case waits: days, hours, or neither, which is as soon as the thread stands there; not both. */
+export function mayWait({ afterDays, afterHours }: { afterDays?: unknown; afterHours?: unknown }): Verdict<{ afterDays: number | null; afterHours: number | null }> {
+  if (!unsaid(afterDays) && !unsaid(afterHours)) return refuse('invalid', 'rules.invalidHours');
+  if (!unsaid(afterHours)) {
+    const hours = mayBeHours(afterHours);
+    return hours.ok ? accept({ afterDays: null, afterHours: hours.value }) : hours;
+  }
+  const days = unsaid(afterDays) ? accept(null) : mayBeDays(afterDays);
+  return days.ok ? accept({ afterDays: days.value, afterHours: null }) : days;
+}
+
+/** A case of an effect: the steps the thread stands in, one at least; for how many days or hours, if it says; and the effect, one of the three. */
+export function mayStand(given: { standingIn?: unknown; afterDays?: unknown; afterHours?: unknown; effect?: unknown }): Verdict<Answered> {
+  const [steps, wait] = [stepsNamed(given.standingIn), mayWait(given)];
   if (!MAILBOX_EFFECTS.includes(given.effect as MailboxEffect)) return refuse('invalid', 'rules.invalidEffect');
   if (!steps.ok) return steps;
-  return days.ok ? accept({ on: 'in', standingIn: steps.value, afterDays: days.value, effect: given.effect as MailboxEffect }) : days;
+  return wait.ok ? accept({ on: 'in', standingIn: steps.value, ...wait.value, effect: given.effect as MailboxEffect }) : wait;
 }
 
 /** The values one attribute is asked to have: some of its own, each once, in order; of a member, whoever is named. */
@@ -56,8 +73,11 @@ export const noValuesAsked = (having: unknown): Verdict<null> => (having === und
 /** Whether a thread has the values a line asks: for each attribute it names, one of those listed; a thread without a value for one has none of them. */
 export const has = (having: Having | null, values: Record<string, string>): boolean => Object.entries(having ?? {}).every(([key, asked]) => values[key] !== undefined && asked.includes(values[key]));
 
-/** A thread as a case reads it: its first email, the step it stands in, for how many whole days, and its values, by attribute. */
-export type Standing = Facts & { days: number; values: Record<string, string> };
+/** A thread as a case reads it: its first email, the step it stands in, for how many whole hours, and its values, by attribute. */
+export type Standing = Facts & { hours: number; values: Record<string, string> };
+
+/** The hours a case waits: those it says, or a day's for each day; none, as soon as the thread stands there. */
+export const hoursOf = (line: Pick<Line, 'afterDays' | 'afterHours'>): number => (line.afterDays ?? 0) * 24 + (line.afterHours ?? 0);
 
 /** Where the emails of a thread are, of the places saras puts them: the folder it archives in, or the bin. None: where they arrived. */
 export type Place = 'archive' | 'bin';
@@ -69,8 +89,8 @@ export interface InTheMailbox {
 }
 
 /** What the cases want of a thread: each effect one of whose cases holds; in the bin rather than archived, where both are. */
-export function wantedBy(lines: Line[], mailbox: number, { days, values, ...facts }: Standing): InTheMailbox {
-  const holding = lines.filter(metBy(mailbox, facts, ['in'])).filter((line) => (line.afterDays ?? 0) <= days && has(line.having, values));
+export function wantedBy(lines: Line[], mailbox: number, { hours, values, ...facts }: Standing): InTheMailbox {
+  const holding = lines.filter(metBy(mailbox, facts, ['in'])).filter((line) => hoursOf(line) <= hours && has(line.having, values));
   const wanted = new Set(holding.map((line) => line.effect));
   return { read: wanted.has('read'), place: wanted.has('delete') ? 'bin' : wanted.has('archive') ? 'archive' : null };
 }

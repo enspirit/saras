@@ -25,8 +25,9 @@ export interface Line {
   newsletter: boolean;
   on: LineEvent;
   standingIn: StepNamed[] | null;
-  /** Of a line on a stay and of a case, for how many days; of a case, its effect in the mailbox. */
+  /** Of a line on a stay and of a case, for how many days; of a case, or for how many hours instead; and its effect in the mailbox. */
   afterDays: number | null;
+  afterHours: number | null;
   effect: MailboxEffect | null;
   having: Having | null;
   mailbox: number | null;
@@ -55,18 +56,17 @@ export const mayBeSubject = (subject: string): Verdict<string> => {
 export const namesSteps = (name: unknown): name is StepNamed => isStep(name) || STEP_KINDS.includes(name as never);
 
 /** What a line answers, and where; of a case, its effect. */
-export type Answered = Pick<Line, 'on' | 'standingIn' | 'afterDays' | 'effect'>;
-const NOT_A_CASE = { afterDays: null, effect: null };
+export type Answered = Pick<Line, 'on' | 'standingIn' | 'afterDays' | 'afterHours' | 'effect'>;
+const NOT_A_CASE = { afterDays: null, afterHours: null, effect: null };
+/** What a member says a line answers, and where. */
+type Said = { on?: unknown; standingIn?: unknown; effect?: unknown; afterDays?: unknown; afterHours?: unknown };
 
-/**
- * What a line answers, and where: a thread that starts, when nothing is said, or any email of theirs (decision 0103), which name no
- * step; or a reply of theirs, in the steps it names, each once, one at least (decision 0096).
- */
-export function mayAnswer(given: { on?: unknown; standingIn?: unknown; effect?: unknown; afterDays?: unknown }): Verdict<Answered> {
+/** What a line answers, and where: a thread that starts, when nothing is said, or any email of theirs (decision 0103), which name no step; or a reply of theirs, in the steps it names, each once, one at least (decision 0096); a stay, or a case. */
+export function mayAnswer(given: Said): Verdict<Answered> {
   if (given.on === 'in') return mayStand(given);
   if (given.effect !== undefined) return refuse('invalid', 'rules.invalidEffect');
   if (given.on === 'stay') return mayStay(given);
-  if (given.afterDays !== undefined) return refuse('invalid', 'rules.invalidDays');
+  if (given.afterDays !== undefined || given.afterHours !== undefined) return refuse('invalid', given.afterHours === undefined ? 'rules.invalidDays' : 'rules.invalidHours');
   const on = given.on ?? 'start';
   if (on === 'start' || on === 'email') return given.standingIn === undefined ? accept({ ...NOT_A_CASE, on, standingIn: null }) : refuse('invalid', 'rules.invalidSteps');
   const named = Array.isArray(given.standingIn) ? [...new Set(given.standingIn)].sort() : [];
@@ -78,7 +78,7 @@ export function mayAnswer(given: { on?: unknown; standingIn?: unknown; effect?: 
  * What a line speaks of: who wrote, words of the subject, newsletters, or several of these, each kept as it is; and what it answers.
  * Something, at least, of a thread that starts and of any email (decisions 0089, 0090, 0103); a line on a reply may speak of every reply (decision 0096).
  */
-export function mayBeConditions(given: { pattern?: unknown; subject?: unknown; newsletter?: unknown; on?: unknown; standingIn?: unknown; effect?: unknown; afterDays?: unknown }): Verdict<Conditions> {
+export function mayBeConditions(given: Said & { pattern?: unknown; subject?: unknown; newsletter?: unknown }): Verdict<Conditions> {
   const [pattern, subject] = [given.pattern, given.subject].map((said) => (typeof said === 'string' ? said : undefined));
   const newsletter = given.newsletter === true;
   const answers = mayAnswer(given);

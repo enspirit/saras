@@ -26,4 +26,6 @@
 .form-line__control > .input { flex: 1; min-width: 0; }
 /* A number is as wide as what it holds, with its unit beside it. */
 .form-line__control > .input[type="number"] { flex: 0 0 96px; }
+/* A unit chosen beside it is as wide as its words. */
+.form-line__control > .input[type="number"] + select.input { flex: 0 0 auto; width: auto; }
 @media (max-width: 480px) { .form-line { --form-line-name: 84px; column-gap: var(--space-2); } }

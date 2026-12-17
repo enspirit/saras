@@ -8,7 +8,7 @@ import { givenOnStay, mayStay } from '../../src/domain/rules/computations/stay-l
 import type { Staying } from '../../src/domain/rules/computations/stay-lines.ts';
 
 const said: [string, Parameters<typeof mayStay>[0], unknown][] = [
-  ['steps and days', { standingIn: ['none', 'done', 'none'], afterDays: 7 }, { on: 'stay', standingIn: ['done', 'none'], effect: null, afterDays: 7 }],
+  ['steps and days', { standingIn: ['none', 'done', 'none'], afterDays: 7 }, { on: 'stay', standingIn: ['done', 'none'], effect: null, afterDays: 7, afterHours: null }],
   ['no step', { afterDays: 7 }, 'rules.invalidSteps'],
   ['what is no step', { standingIn: ['spam'], afterDays: 7 }, 'rules.invalidSteps'],
   ['no day', { standingIn: ['none'] }, 'rules.invalidDays'],
@@ -30,7 +30,7 @@ test('a line on a stay says days, and a case may; one on a thread that starts sa
   assert.deepEqual(mayGive({ status: 'sort' }, [], 'stay'), { ok: true, value: { status: 'sort' } });
 });
 
-const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'stay', standingIn: ['none'], effect: null, afterDays: 7, having: null, mailbox: null, gives: {}, ...said });
+const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'stay', standingIn: ['none'], effect: null, afterDays: 7, afterHours: null, having: null, mailbox: null, gives: {}, ...said });
 const THREAD: Staying = { fromAddr: 'news@shop.example', subject: 'Our sales', newsletter: true, status: 'none', values: { 12: '2' } };
 const ARCHIVED = line(1, { gives: { status: 'ignored' } });
 
@@ -44,3 +44,9 @@ const stays: [string, Line[], Partial<Staying>, unknown][] = [
   ['a line of another mailbox says nothing', [line(1, { mailbox: 9, gives: { status: 'ignored' } })], {}, undefined],
 ];
 for (const [what, lines, thread, expected] of stays) test(`of a thread that stays: ${what}`, () => assert.deepEqual(givenOnStay(lines, 1, { ...THREAD, ...thread }), expected));
+
+test('a line on a stay says days, never hours, which only a case says', () => {
+  assert.equal(mayBeConditions({ on: 'stay', standingIn: ['none'], afterHours: 4 }).ok, false);
+  assert.equal(mayBeConditions({ on: 'stay', standingIn: ['none'], afterDays: 7, afterHours: 4 }).ok, false);
+  assert.equal(mayBeConditions({ pattern: '@client.example', afterHours: 4 }).ok, false);
+});

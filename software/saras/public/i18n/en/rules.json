@@ -76,11 +76,15 @@
   "itStandsAnywhereBut": "stands in any step but {step}",
   "forAtLeast": "For at least",
   "forAtLeastCount": "for at least {days, plural, one {# day} other {# days}}",
+  "forAtLeastHours": "for at least {hours, plural, one {# hour} other {# hours}}",
   "orCase": "or",
   "addCase": "Add a case",
   "forgetCase": "Forget this case",
   "confirmForgetCase": "Forget this case? {effect, select, archive {What it archived goes back to the inbox, unless another case keeps it or you chose otherwise below.} delete {What it deleted stays in the bin.} other {What it marked read stays read.}}",
   "putsBack": "Put emails back in the inbox when their conversation no longer meets a case",
   "deletedHow": "Wins over archived. In the bin of the mailbox, never erased.",
-  "daysOrNone": "days, or none for any time"
+  "orNone": "or none for any time",
+  "unit": "Days or hours",
+  "unitDays": "days",
+  "unitHours": "hours"
 }

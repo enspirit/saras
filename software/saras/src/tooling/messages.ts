@@ -89,6 +89,7 @@ export const MESSAGES = {
   'rules.invalidGives': 'A line gives a step of the workflow, but not the one to sort unless it answers a reply, and values of the attributes of the organisation.',
   'rules.invalidEffect': 'A case says what becomes of the emails in their mailbox: marked read, archived or deleted; no other rule says so.',
   'rules.invalidDays': 'A rule on a conversation that stays in a step says for how many days, and a case may: a whole number, from 1 to 365; no other rule says any.',
+  'rules.invalidHours': 'A case may say for how many hours instead of days: a whole number, from 1 to 168, and no days then; no other rule says hours.',
   'rules.invalidHaving': 'A case, or a rule on a conversation that stays in a step, asks values of attributes of the organisation, one at least for each it names; no other rule asks any.',
   'rules.invalidSteps': 'A rule on a reply or on a conversation that stays in a step, and a case, name the steps their conversation stands in, one at least; a rule on a conversation that starts names none.',
   'rules.givesNothing': 'Say what a line gives: where its conversations go, or a value of an attribute.',
