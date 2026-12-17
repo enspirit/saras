@@ -10,6 +10,7 @@
   "forget": "Oublier cette règle",
   "confirmForget": "Oublier la règle pour {line} ? Ce dont elle parle recommence des conversations à trier. Celles déjà triées restent où elles sont.",
   "sortedByLines": "Une règle a mis cette conversation ici.",
+  "byRule": "Par une règle",
   "seeRules": "Voir les règles",
   "always": "Toujours {move}",
   "alwaysOne": "Toujours…",

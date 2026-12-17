@@ -76,10 +76,12 @@ function shownOf(entries: AttributeEntry[], fold: AttributeFold | undefined): Ch
 
 /**
  * The attributes of what is being read, as a tool bar under its header, a hairline between two of them: none starts a line when the
- * bar wraps. With a `fold`, many attributes without a value wait behind one button, and those that have one come first.
+ * bar wraps. With a `fold`, many attributes without a value wait behind one button, and those that have one come first. An `aside`
+ * ends the bar, on its right: what is said of them, quietly.
  */
-export const AttributeBar = (entries: AttributeEntry[], label: string, fold?: AttributeFold): HTMLDivElement =>
-  h('div', { class: 'attribute-bar', role: 'toolbar', 'aria-label': label }, h('div', { class: 'attribute-bar__props' }, shownOf(entries, fold)));
+export const AttributeBar = (entries: AttributeEntry[], label: string, fold?: AttributeFold, aside?: Child): HTMLDivElement =>
+  h('div', { class: 'attribute-bar', role: 'toolbar', 'aria-label': label }, h('div', { class: 'attribute-bar__props' }, shownOf(entries, fold)),
+    aside && h('div', { class: 'attribute-bar__aside' }, aside));
 
 /** A few values side by side. */
 export const ValueList = (...values: Child[]): HTMLSpanElement => h('span', { class: 'value-list' }, values);

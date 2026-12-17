@@ -85,11 +85,11 @@ function entryOf(email: Valued, attribute: Attribute, shown: (open?: string) => 
  * back, and from whichever drawing its menu was, it is the bar on screen that is replaced: a
  * value chosen while a clearing was under way is not shown on a bar that is gone.
  */
-export function attributesOf(email: Valued, attributes: Attribute[]): Child {
+export function attributesOf(email: Valued, attributes: Attribute[], aside?: Child): Child {
   const others = attributes.filter((a) => a.key !== STATUS);
-  if (!others.length) return null;
+  if (!others.length && !aside) return null;
   const fold = { unfolded: false, moreLabel: (hidden: number) => t('attributes.more', { count: hidden }), fewerLabel: t('attributes.fewer'), toggle: () => ((fold.unfolded = !fold.unfolded), shown()) };
-  const draw = (open?: string): HTMLElement => AttributeBar(others.map((attribute) => entryOf(email, attribute, shown, open)), t('attributes.ofConversation'), fold);
+  const draw = (open?: string): HTMLElement => AttributeBar(others.map((attribute) => entryOf(email, attribute, shown, open)), t('attributes.ofConversation'), fold, aside);
   const shown = (reopen?: string): void => {
     const next = draw(reopen);
     bar.replaceWith(next);
@@ -99,9 +99,9 @@ export function attributesOf(email: Valued, attributes: Attribute[]): Child {
   return bar;
 }
 
-/** The attributes of an email being read. SetEmailAttribute: each value given is its thread's at once, and said. */
-export const attributesOfEmail = (email: EmailWithItsReply, attributes: Attribute[]): Child => attributesOf({
+/** The attributes of an email being read, and what is said of them at the end of the bar. SetEmailAttribute: each value given is its thread's at once, and said. */
+export const attributesOfEmail = (email: EmailWithItsReply, attributes: Attribute[], aside?: Child): Child => attributesOf({
   attributes: email.attributes,
   give: (attribute, value) => run(setEmailAttribute, email.id, attribute.key, value || null),
   after: (attribute) => toast(t('attributes.valueSet', { name: attributeName(attribute) })),
-}, attributes);
+}, attributes, aside);
