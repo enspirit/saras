@@ -1,6 +1,6 @@
 // What a device keeps of saras, so that the application opens without a connection: the files of the
 // interface, and nothing else. Nothing the server answers under /api is kept, a mail least of all:
-// the server alone erases what it holds, and could not erase a copy on a device (decision 0096).
+// the server alone erases what it holds, and could not erase a copy on a device (decision 0101).
 // The decisions of the worker (./worker.ts), which carries them out.
 
 /** Whether a request asks for a file of the interface: read, from the address of the application, and not of its API. */

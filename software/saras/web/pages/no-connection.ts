@@ -1,5 +1,5 @@
 // What saras shows when it starts and its server cannot be reached: the interface is on the device
-// (../installed.ts), the emails are not, and never were (decision 0096).
+// (../installed.ts), the emails are not, and never were (decision 0101).
 import { t } from '../i18n.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { EmptyState } from '../ui/molecules/empty-state.ts';

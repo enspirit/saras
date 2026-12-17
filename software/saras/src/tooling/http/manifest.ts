@@ -1,6 +1,6 @@
 // What a browser is told when a person installs saras on a device: its name, its icons, how it
 // opens. It is said from the brand folder, so that an installation is installed under its own name
-// (decision 0096).
+// (decision 0101).
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 

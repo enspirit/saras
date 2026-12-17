@@ -1,7 +1,7 @@
 // The service worker: what lets a browser install saras, and open it without a connection. It asks the
 // server first, always, so that a new version is the one shown; what it kept answers only when the
 // server cannot be reached. What it keeps is decided in ./kept-interface.ts: never an answer of the API.
-// Bundled alone to public/js/worker.js, and served as /sw.js (decision 0096).
+// Bundled alone to public/js/worker.js, and served as /sw.js (decision 0101).
 import { asksForInterface, mayBeKept, toKeep } from './kept-interface.ts';
 
 /** What the build says of itself (scripts/build.ts): a mark of the interface it bundled, which changes when a file of it does. */
