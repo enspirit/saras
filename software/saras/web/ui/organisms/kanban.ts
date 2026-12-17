@@ -65,8 +65,10 @@ export interface KanbanViewOptions {
   count?: Child;
   /** A short fact about the board, e.g. when mail was last fetched. */
   meta?: string;
-  /** Controls at the end of the head: the way back to the list, the board's rules, fetching. */
+  /** Controls beside the title, before the filters: search, list or kanban, fetching, the board's menu. */
   action?: Child;
+  /** A search behind a button: the button beside the title, before the actions; the field on a line of its own under the head. */
+  search?: { button: Child; field: Child };
   /** Beside the title, before the filters, and on its line whatever room there is, on a small screen only: what the boards highlight, since when, which a wider one shows beside the name of the product. */
   highlight?: Child;
   /** Beside the title, on its line: what filters the cards (a FilterBar). */
@@ -101,16 +103,16 @@ export async function panelClosed(kanban: HTMLElement): Promise<void> {
   panel?.remove();
 }
 
-/** The head of a kanban, whose filters go under the title when its line cannot hold them, and come back beside it when it can: they are never cut in two. */
-function Head({ title, count, meta, action, highlight, filters }: KanbanViewOptions): HTMLDivElement {
+/** The head of a kanban: its title, then what is done to it, then after a hairline what narrows it; whose filters go under the title when its line cannot hold them, and come back beside it when it can: they are never cut in two. */
+function Head({ title, count, meta, action, search, highlight, filters }: KanbanViewOptions): HTMLDivElement {
   const beside = filters ? h('div', { class: 'kanban__filters' }, filters) : null;
   const head = h('div', { class: 'kanban__head' },
     Heading(2, title),
     count != null && count !== '' && h('span', { class: 'kanban__count' }, count),
     highlight && h('span', { class: 'kanban__highlight' }, highlight),
+    h('div', { class: 'kanban__action' }, search?.button, action),
     beside,
     meta && h('span', { class: 'kanban__meta' }, meta),
-    h('div', { class: 'kanban__action' }, action),
   );
   let width = -1;
   const fitted = (): void => {
@@ -125,9 +127,10 @@ function Head({ title, count, meta, action, highlight, filters }: KanbanViewOpti
 
 /** A board seen as a kanban: its emails as cards, in the columns of the mail process. */
 export function KanbanView(options: KanbanViewOptions): HTMLDivElement {
-  const { columns, detail, onClose, closeLabel } = options;
+  const { columns, detail, onClose, closeLabel, search } = options;
   return h('div', { class: 'kanban' },
     Head(options),
+    search && h('div', { class: 'kanban__search' }, search.field),
     h('div', { class: 'kanban__columns' }, columns),
     detail && onClose ? panelOver(detail, onClose, closeLabel) : null,
   );

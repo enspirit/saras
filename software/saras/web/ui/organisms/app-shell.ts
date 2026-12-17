@@ -13,9 +13,9 @@ export interface AppShellOptions {
   since?: Child;
   /** What begins something new, above everything else: a new email. It leads to no screen of its own. A button above the menu; on a small screen, the page of `more` offers it. */
   compose: NavAction;
-  /** The process, the first entry, and the steps of the workflow under it, as its children: the main entries. `settings` is what sets the process up, beside its entry, for who may. */
+  /** The process, the first entry, and the steps of the workflow under it, as its children: the main entries. */
   /** `resting` are the steps where a thread no longer waits for anybody, after the others: the bar of a small screen has no room for them, and the page of `more` leads to every step. */
-  process: { entry: NavEntry; steps: NavEntry[]; resting?: NavEntry[]; settings?: Child };
+  process: { entry: NavEntry; steps: NavEntry[]; resting?: NavEntry[] };
   /** The member's boards, under their title: their entries (a Sortable, when they can be put in order), with the one that makes a new board. */
   boards: { title: string; items: Child };
   /** Configuration pages: quieter entries, under their title. */
@@ -37,7 +37,7 @@ export function AppShell({ brand, since, compose, process, boards, pages, more, 
   return h('div', { class: 'shell' },
     h('nav', { class: 'shell__nav' },
       h('div', { class: 'shell__brand' }, BrandMark(brand), since),
-      h('div', { class: 'shell__group' }, h('div', { class: 'shell__compose' }, Button(compose.label, { variant: 'primary', icon: compose.icon, block: true, onClick: compose.onClick })), h('div', { class: 'shell__process' }, NavItem(process.entry), process.settings), h('div', { class: 'shell__steps' }, process.steps.map(NavItem), h('div', { class: 'shell__resting' }, (process.resting ?? []).map(NavItem))), h('div', { class: 'shell__more' }, NavItem(more))),
+      h('div', { class: 'shell__group' }, h('div', { class: 'shell__compose' }, Button(compose.label, { variant: 'primary', icon: compose.icon, block: true, onClick: compose.onClick })), h('div', { class: 'shell__process' }, NavItem(process.entry)), h('div', { class: 'shell__steps' }, process.steps.map(NavItem), h('div', { class: 'shell__resting' }, (process.resting ?? []).map(NavItem))), h('div', { class: 'shell__more' }, NavItem(more))),
       minorGroup(boards),
       minorGroup({ title: pages.title, items: pages.items.map(NavItem) }),
       h('div', { class: 'shell__foot' },

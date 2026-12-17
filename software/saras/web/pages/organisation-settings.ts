@@ -1,4 +1,4 @@
-// Settings → Organisation (administrators): its name, and deleting it. Its AI is
+// Settings → Organisation (administrators): its name, its workflow, and deleting it. Its AI is
 // in the tab beside; how emails are sorted is decided on the attribute "Stands in".
 
 import type { Profile } from '../../shared/member.ts';
@@ -9,6 +9,7 @@ import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
 import { SubmitForm, toast } from './actions.ts';
 import { LeavingForm } from './leaving.ts';
+import { workflowChoice } from './workflow-choice.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Input } from '../ui/atoms/input.ts';
 import type { Child } from '../ui/dom.ts';
@@ -41,5 +42,6 @@ const deleteOrganisationForm = (org: Organization): Child => LeavingForm({
 /** The organisation's own settings, for its administrators. */
 export const organisationSettings = (who: Profile): Child => [
   Card({ title: t('organization.generalTitle'), form: true }, organisationForm(who.organization)),
+  Card({ title: t('workflow.choose'), form: true }, workflowChoice(who.organization)),
   Card({ title: t('organization.deleteTitle'), form: true, danger: true }, deleteOrganisationForm(who.organization)),
 ];

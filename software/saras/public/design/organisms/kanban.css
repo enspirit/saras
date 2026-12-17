@@ -15,10 +15,11 @@
   border-bottom: var(--border-width) solid var(--color-line);
   background: var(--color-surface);
 }
+.kanban__search { padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--color-line); background: var(--color-surface); }
+.kanban__search:has(> .search-field[hidden]) { display: none; }
 .kanban__count { font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .kanban__meta { margin-left: auto; font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; }
 .kanban__action { display: flex; align-items: center; gap: var(--space-1); }
-.kanban__head > h2 + .kanban__action, .kanban__count + .kanban__action, .kanban__highlight + .kanban__action, .kanban__filters + .kanban__action { margin-left: auto; }
 /* What the boards highlight, beside the title on a small screen (small-screens.css): before the filters, and staying on the line of the title when they go under it. A wider one shows it beside the name of the product. */
 .kanban__highlight { display: none; flex: none; }
 /* The filters, or the conditions said, on the line of the title, after a hairline: they take the room there is. When it cannot hold them

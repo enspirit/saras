@@ -1,14 +1,14 @@
-// The workflow of the organisation, chosen beside the process (decision 0066): a cog, for an administrator, that opens the
-// workflows saras offers, each under its name with its steps in its own words. The steps and the moves are the same under each.
+// The workflow of the organisation, chosen in its settings (decisions 0066, 0108): the workflows saras offers, each under
+// its name with its steps in its own words. The steps and the moves are the same under each.
 import { chooseWorkflow } from '../api/settings.ts';
 import { t, tIn } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
 import { run } from '../operation.ts';
-import { dialectOf, isAdmin, me, refreshMe } from '../session.ts';
+import { dialectOf, refreshMe } from '../session.ts';
+import type { Organization } from '../../shared/organization.ts';
 import { STEPS, WORKFLOWS, onPath } from '../../shared/workflow.ts';
 import type { WorkflowKey } from '../../shared/workflow.ts';
-import type { Child } from '../ui/dom.ts';
-import { GroupedMenu } from '../ui/molecules/menu.ts';
+import { Choices } from '../ui/molecules/choices.ts';
 import { messageOf, toast } from './actions.ts';
 
 /** The steps the path of a thread shows, as a workflow names them. */
@@ -19,16 +19,19 @@ async function choose(workflow: WorkflowKey): Promise<void> {
   try {
     await run(chooseWorkflow, workflow);
     await refreshMe();
+    toast(t('settings.saved'));
   } catch (e) {
     toast(messageOf(e), true);
   }
   showPage();
 }
 
-/** The cog beside the process: nothing for who is no administrator. */
-export function workflowChoice(): Child {
-  if (!isAdmin()) return null;
-  const current = me().organization.workflow;
-  const choices = WORKFLOWS.map(({ key, label }) => ({ label: t(label), hint: stepsIn(key), current: key === current, onPick: () => void choose(key) }));
-  return GroupedMenu(t('workflow.choose'), [{ title: t('workflow.chooseAbout'), choices }], { variant: 'ghost', icon: 'settings' });
-}
+/** The workflows, one chosen, one under another: choosing another applies it at once. */
+export const workflowChoice = (org: Organization): HTMLFieldSetElement => Choices({
+  legend: t('workflow.chooseAbout'),
+  name: 'workflow',
+  rows: true,
+  value: org.workflow,
+  options: WORKFLOWS.map(({ key, label }) => ({ value: key, title: t(label), hint: stepsIn(key) })),
+  onChange: (key) => void choose(key as WorkflowKey),
+}).element;

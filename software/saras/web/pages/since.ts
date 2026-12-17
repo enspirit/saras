@@ -55,7 +55,7 @@ const [visits, said] = [new Map<string, Date | undefined>(), new Map<string, num
 const told = ({ since }: LookedIn): void => void visits.set(looker(), since ? new Date(since) : undefined);
 
 /** The member has seen everything: their last visit ends now, and every board highlights what changes from now on. */
-export const seenEverything = (): void =>
+const seenEverything = (): void =>
   void run(lookIn, { seen: true }).then((look) => (told(look), boardsChanged(), choose({ moment: 'looked' })), () => undefined);
 
 /** Forgets what the server said of the visits: the member signed out. */

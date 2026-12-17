@@ -67,5 +67,7 @@
   "filterBack": "Back to the board's own conditions",
   "filterOthers": "{count, plural, one {# more condition} other {# more conditions}}, in the board's form",
   "filterClearAll": "Remove every filter",
-  "more": "More"
+  "more": "More",
+  "showAsList": "Show as a list",
+  "showAsKanban": "Show as a kanban"
 }

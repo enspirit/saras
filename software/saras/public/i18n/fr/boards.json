@@ -67,5 +67,7 @@
   "filterBack": "Revenir aux conditions du tableau",
   "filterOthers": "{count, plural, one {# autre condition} other {# autres conditions}}, dans le formulaire du tableau",
   "filterClearAll": "Retirer tous les filtres",
-  "more": "Plus"
+  "more": "Plus",
+  "showAsList": "Afficher en liste",
+  "showAsKanban": "Afficher en kanban"
 }
