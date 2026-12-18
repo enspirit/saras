@@ -41,15 +41,23 @@ test('a mark is never read further back than the days the mailbox looks back', a
   assert.match(asked[0]!, new RegExp(`after:${Math.floor(since.getTime() / 1000)}\\b`));
 });
 
-test('what arrived is asked without what the mailbox wrote, unread only when the mailbox says so; what it sent, as it is', async () => {
+test('what arrived is asked unread only when the mailbox says so; what it sent, as it is', async () => {
   const { asked, read } = mailboxOf([]);
   await read(async (reader) => {
     await reader.listSince('INBOX', ago(1), { ...window, unreadOnly: true });
     await reader.listSince('SENT', ago(1), { ...window, sent: true });
   });
-  assert.match(asked[0]!, /labelIds=INBOX.* -from:me is:unread/);
+  assert.match(asked[0]!, /labelIds=INBOX.* is:unread/);
   assert.match(asked[1]!, /labelIds=SENT/);
-  assert.doesNotMatch(asked[1]!, /from:me|is:unread/);
+  assert.doesNotMatch(asked[1]!, /is:unread/);
+});
+
+test('what the mailbox own address wrote to it arrived as any email: an application sending in its name is listed, forward and backward', async () => {
+  const { read } = mailboxOf([received('odoo', 0.5, { fromMe: true }), received('client', 1)]);
+  const forward = await read((reader) => reader.listSince('INBOX', ago(1), window));
+  const backward = await read((reader) => reader.listBefore('INBOX', ago(0), window));
+  assert.deepEqual(forward.ids, ['id-client', 'id-odoo']);
+  assert.deepEqual(backward.ids, ['id-odoo', 'id-client']);
 });
 
 test('too much entered the label to list it from its mark: four lists, and the label is to be read from its top', async () => {
