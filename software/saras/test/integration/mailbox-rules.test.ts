@@ -137,3 +137,13 @@ test('an email a fetch keeps while its thread is told is still told what its thr
   await software();
   assert.deepEqual(stack.folderHolds('INBOX').filter((m) => m.raw.includes(QUOTE)).map((m) => m.flags), [['\\Seen'], ['\\Seen']], 'the reply is marked read all the same');
 }));
+
+test('answered from To sort, then solved: the email answered is marked read, not only the reply', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {
+  await saying(me, mailbox, { standingIn: ['todo', 'sent', 'none', 'ignored'], effect: 'read' });
+  assert.equal((await me('POST', `/emails/${emailId}/send`, { html: '<p>Merci.</p>', to: ['claire@client.example'] })).status, 200);
+  assert.equal((await me('POST', `/emails/${emailId}/send-now`)).status, 200);
+  await move(me, emailId, 'none');
+  await due();
+  await software();
+  assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: ['\\Answered', '\\Seen'] }]);
+}));
