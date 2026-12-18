@@ -50,6 +50,7 @@ import { aLineMayAnswerAnyEmail } from './migrations/0042-a-line-may-answer-any-
 import { aCaseMayWaitHours } from './migrations/0043-a-case-may-wait-hours.ts';
 import { aMemberNamesAThread } from './migrations/0044-a-member-names-a-thread.ts';
 import { aMemberHasOneLastVisit } from './migrations/0045-a-member-has-one-last-visit.ts';
+import { aMemberReadsAnEmail } from './migrations/0046-a-member-reads-an-email.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -110,4 +111,5 @@ export const MIGRATIONS: Migration[] = [
   aCaseMayWaitHours,
   aMemberNamesAThread,
   aMemberHasOneLastVisit,
+  aMemberReadsAnEmail,
 ];

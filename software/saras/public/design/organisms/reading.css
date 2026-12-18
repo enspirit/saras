@@ -43,6 +43,7 @@
 .reading-head__top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
 .reading-head__top > h1, .reading-head__top > .title-editor { flex: 1 1 240px; }
 .reading-head__top > .title-editor--open { flex-basis: 100%; }
+.reading-head__actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
 .reading-head__top h1 { font-size: var(--text-lg); overflow-wrap: anywhere; }
 .reading-head__sender { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .reading-head__who { flex: 1 1 200px; min-width: 0; display: grid; }

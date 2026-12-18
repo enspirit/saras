@@ -87,7 +87,8 @@
     "attachmentsNotRead": "Les fichiers de ce type de boîte ne s’ouvrent pas encore d’ici.",
     "attachmentFailed": "Impossible de lire le fichier dans la boîte : {detail}",
     "contentErased": "Le contenu de cet email a été effacé (durée de conservation dépassée).",
-    "titleTooLong": "Un titre tient en 200 caractères au plus."
+    "titleTooLong": "Un titre tient en 200 caractères au plus.",
+    "readInvalid": "Dites si les emails sont lus ou non lus."
   },
   "reply": {
     "empty": "La réponse est vide.",

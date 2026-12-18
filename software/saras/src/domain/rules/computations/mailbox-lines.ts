@@ -1,8 +1,9 @@
-// Pure: what becomes of the emails of a thread in their mailbox (decision 0100). Each effect, read, archived, deleted, is said by
+// Pure: what becomes of the emails of a thread in their mailbox (decision 0100). Each effect, archived, deleted, is said by
 // its cases, the lines `in`: a case holds while the thread stands in the steps it names, for the days or the hours it says if it says some, of
 // the threads it speaks of by their first email, as a sorting line does, and that have the values it asks. An effect is wanted when
 // one of its cases holds: cases do not rank, they are joined by or. Deleted wins over archived. What is asked of the mailbox is the
 // difference between what is wanted and what it was last told: saras says a change, and never reads the mailbox to make it so.
+// Whether the emails are read is no case's: a member reads them, and their mailbox is told then (decision 0112).
 import { STATUS } from '../../../../shared/attribute.ts';
 import type { Attribute } from '../../../../shared/attribute.ts';
 import { MAILBOX_EFFECTS, MOST_DAYS, MOST_HOURS } from '../../../../shared/rule.ts';
@@ -39,7 +40,7 @@ export function mayWait({ afterDays, afterHours }: { afterDays?: unknown; afterH
   return days.ok ? accept({ afterDays: days.value, afterHours: null }) : days;
 }
 
-/** A case of an effect: the steps the thread stands in, one at least; for how many days or hours, if it says; and the effect, one of the three. */
+/** A case of an effect: the steps the thread stands in, one at least; for how many days or hours, if it says; and the effect, one of the two. */
 export function mayStand(given: { standingIn?: unknown; afterDays?: unknown; afterHours?: unknown; effect?: unknown }): Verdict<Answered> {
   const [steps, wait] = [stepsNamed(given.standingIn), mayWait(given)];
   if (!MAILBOX_EFFECTS.includes(given.effect as MailboxEffect)) return refuse('invalid', 'rules.invalidEffect');
@@ -82,9 +83,8 @@ export const hoursOf = (line: Pick<Line, 'afterDays' | 'afterHours'>): number =>
 /** Where the emails of a thread are, of the places saras puts them: the folder it archives in, or the bin. None: where they arrived. */
 export type Place = 'archive' | 'bin';
 
-/** What is wanted of the emails of a thread, or what its mailbox was told: read or not, and where. */
+/** What is wanted of the emails of a thread, or what its mailbox was told: where they are. */
 export interface InTheMailbox {
-  read: boolean;
   place: Place | null;
 }
 
@@ -92,12 +92,11 @@ export interface InTheMailbox {
 export function wantedBy(lines: Line[], mailbox: number, { hours, values, ...facts }: Standing): InTheMailbox {
   const holding = lines.filter(metBy(mailbox, facts, ['in'])).filter((line) => hoursOf(line) <= hours && has(line.having, values));
   const wanted = new Set(holding.map((line) => line.effect));
-  return { read: wanted.has('read'), place: wanted.has('delete') ? 'bin' : wanted.has('archive') ? 'archive' : null };
+  return { place: wanted.has('delete') ? 'bin' : wanted.has('archive') ? 'archive' : null };
 }
 
-/** What a mailbox is asked: to mark read, to archive, to put back in the folder watched, to put in the bin. */
+/** What a mailbox is asked: to archive, to put back in the folder watched, to put in the bin. */
 export interface Tell {
-  read: boolean;
   archive: boolean;
   back: boolean;
   trash: boolean;
@@ -112,20 +111,19 @@ export interface Telling {
 
 /**
  * What to ask the mailbox, for what is wanted now and what it was told: only what changed. An email that joined since is told what
- * its thread is. Read is never unmarked, and what is in the bin is never taken out; what saras archived is put back when nothing
+ * its thread is. What is in the bin is never taken out; what saras archived is put back when nothing
  * wants it archived any more, if the organisation has it so, and nothing else is: an email its owner archived stays where it is.
  */
 export function toTell(wanted: InTheMailbox, told: InTheMailbox, { fresh, putsBack, archives }: Telling): Tell {
   const trash = wanted.place === 'bin' && (told.place !== 'bin' || fresh);
   const archive = archives && wanted.place === 'archive' && (told.place === null || fresh);
-  return { read: wanted.read && (!told.read || fresh), archive, trash, back: archives && putsBack && wanted.place === null && told.place === 'archive' };
+  return { archive, trash, back: archives && putsBack && wanted.place === null && told.place === 'archive' };
 }
 
 /** What the mailbox was told, once it did what it was asked. */
 export const toldOnce = (told: InTheMailbox, tell: Tell): InTheMailbox => ({
-  read: told.read || tell.read,
   place: tell.trash ? 'bin' : tell.archive ? 'archive' : tell.back ? null : told.place,
 });
 
 /** Whether there is something to ask. */
-export const tellsSomething = (tell: Tell): boolean => tell.read || tell.archive || tell.back || tell.trash;
+export const tellsSomething = (tell: Tell): boolean => tell.archive || tell.back || tell.trash;

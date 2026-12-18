@@ -1,0 +1,71 @@
+name: MarkEmailsRead
+agent: Member
+entry: PUT /api/emails/read
+description: >-
+  A member read emails, or wants one read again: they are marked read, or
+  unread, for everyone who may use their mailbox, and then in the mailbox
+  itself, in the same request (decision 0112). The interface asks it of the
+  emails unfolded on the screen once a thread stayed open a second, and of
+  the newest email received when a member marks a conversation unread. A
+  conversation is unread while one of its emails is. Nothing else of the
+  emails changes, nor where their thread stands.
+input: EmailsRead
+output: Done
+
+DomPre:
+  - ( ) the emails are not all as asked
+DomPost:
+  - (x) each email named is read, or unread, as asked: >-
+      all(input.ids, id ~> email(id).read == input.read)
+  - (+) every member who may use their mailbox sees it so: >-
+      all(input.ids, id ~> seenBy.admin.email(id).read == input.read)
+  - ( ) the mailbox flags the messages read, or unread, wherever saras may have put them, where saras may change it
+ReqPre:
+  - (x) the requester is signed in
+  - (+) the member may use the mailbox of each email: >-
+      all(input.ids, id ~> withId(emailsKept, id) == null || seesEmail(id))
+  - (+) an email of each number: all(input.ids, id ~> withId(emailsKept, id) != null)
+  - (x) one email at least is named, five hundred at most: count(input.ids) >= 1 && count(input.ids) <= 500
+ReqPost:
+  - (+) the emails keep where they stand, their values and their title: >-
+      all(input.ids, id ~> merge(email(id), {read: true}) == merge(old.email(id), {read: true}))
+  - (+) an email not named is as it was: among(except(old.emails, input.ids), emails)
+  - ( ) what the mailbox sent stays read
+  - ( ) a mailbox that saras may not change, or that fails, is not told; saras still says what was asked, and the failure is logged by numbers
+  - ( ) nothing of a mail is logged
+
+examples:
+  - when: a member marks the payment of an invoice unread again
+    given: test/base, as member
+    input: { ids: [1001], read: false }
+    then: 200
+    and:
+      - it was read, and is not any more: old.email(1001).read && email(1001).read == false
+      - the question that answered it is still read: email(1018).read
+      - an administrator sees it unread too: seenBy.admin.email(1001).read == false
+
+  - when: a member reads an email they marked unread
+    given: test/base, as member
+    input: { ids: [1001], read: true }
+    then: 200
+    and:
+      - it is read: email(1001).read
+
+counterexamples:
+  - when: nobody has an email of this number
+    for: an email of each number
+    given: test/base, as member
+    input: { ids: [1001, 9999], read: true }
+    then: 404 emails.notFound
+
+  - when: somebody of another organisation names an email of this one
+    for: the member may use the mailbox of each email
+    given: test/base, as outsider
+    input: { ids: [1001], read: false }
+    then: 404 emails.notFound
+
+  - when: no email is named
+    for: one email at least is named, five hundred at most
+    given: test/base, as member
+    input: { ids: [], read: true }
+    then: 400 emails.selectionInvalid

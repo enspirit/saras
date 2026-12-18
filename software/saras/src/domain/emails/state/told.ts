@@ -1,4 +1,4 @@
-// State: what the mailbox of a thread was last told of its emails, read or not and where, and since when the thread has something
+// State: what the mailbox of a thread was last told of where its emails are, and since when the thread has something
 // to be told (decision 0100). A trigger notes it when the step of a thread or its values change, a thread that starts has it from
 // the start, an email that joins one notes it here, and so does a delay that passes, or a change of the cases. Here the threads to
 // tell are read, once the time of Undo has passed, of mailboxes that answer, with what a case reads of them; noted as told; and,
@@ -21,7 +21,6 @@ export interface ToTell {
   subject: string;
   newsletter: boolean;
   values: Record<string, string>;
-  toldRead: boolean;
   toldPlace: 'archive' | 'bin' | null;
   fresh: boolean;
   /** Since when it is to tell, and when it was read: as the database says them, to the microsecond, which a `Date` would cut. */
@@ -75,7 +74,7 @@ type Row = Omit<ToTell, 'newsletter' | 'values'> & { headers: string; held: stri
 export const toTellSince = async (db: Sql, seconds: number, limit: number): Promise<ToTell[]> =>
   (await db.query<Row>(
     `SELECT t.id AS thread, t.account_id AS mailbox, t.status, floor(extract(epoch FROM now() - t.stood_since) / 3600)::int AS hours,
-            t.told_read AS "toldRead", t.told_place AS "toldPlace", t.tell_since::text AS since, now()::text AS seen,
+            t.told_place AS "toldPlace", t.tell_since::text AS since, now()::text AS seen,
             EXISTS (SELECT 1 FROM emails e WHERE e.thread_ref = t.id AND NOT ${us('e')} AND (t.told_at IS NULL OR e.created_at > t.told_at)) AS fresh,
             f.from_addr AS "fromAddr", f.subject, f.headers_json AS headers, t.attributes_json AS held
      FROM threads t JOIN accounts a ON a.id = t.account_id ${FIRST}
@@ -96,16 +95,17 @@ export async function messagesOf(db: Sql, { thread, seen }: Pick<ToTell, 'thread
 }
 
 /**
- * The mailbox was told: what it now knows of the thread, as of when it was read. If the thread changed meanwhile, it is still to
+ * The mailbox was told: what it now knows of the thread, as of when it was read. Whether it was told the emails are read is no more
+ * kept (`told_read`, decision 0112): a member reading them tells it. If the thread changed meanwhile, it is still to
  * tell, and as of when it was told before: an email a fetch kept while it was told, which it did not see, is then still one that
  * joined since, and is told what its thread is.
  */
-export const told = async (db: Sql, { thread, since, seen }: Pick<ToTell, 'thread' | 'since' | 'seen'>, now: { read: boolean; place: string | null }): Promise<void> =>
+export const told = async (db: Sql, { thread, since, seen }: Pick<ToTell, 'thread' | 'since' | 'seen'>, now: { place: string | null }): Promise<void> =>
   void (await db.run(
-    `UPDATE threads SET told_read = $4, told_place = $5, told_at = CASE WHEN tell_since = $2::timestamptz THEN $3::timestamptz ELSE told_at END, tell_after = NULL,
+    `UPDATE threads SET told_place = $4, told_at = CASE WHEN tell_since = $2::timestamptz THEN $3::timestamptz ELSE told_at END, tell_after = NULL,
        tell_since = CASE WHEN tell_since = $2::timestamptz THEN NULL ELSE tell_since END
      WHERE id = $1`,
-    [thread, since, seen, now.read, now.place],
+    [thread, since, seen, now.place],
   ));
 
 /** Threads a mailbox failed to hear of wait before it is asked again. */

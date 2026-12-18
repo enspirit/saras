@@ -33,6 +33,8 @@ export interface ThreadMessageRow {
   sent: boolean;
   /** What its glyph says: that it was received, or sent. */
   way: string;
+  /** Folded and unread: its first words bolder (decision 0112). */
+  unread?: boolean;
   /** A click on the row, or on its chevron: unfolds it, or folds it. None on a row that stays as it is: the reply being written. */
   onClick?: () => void;
   /** Reply where a reply is written, Ignore sender where a thread is sorted; none when nothing is done with one email. */
@@ -84,7 +86,7 @@ function RowOf(row: ThreadMessageRow, unfolded?: ThreadMessageUnfolded): HTMLEle
     h('span', { class: 'thread-message__when' }, unfolded ? unfolded.when : row.when),
   ];
   if (!row.onClick) return h('div', { class: 'thread-message__row thread-message__row--still' }, said);
-  return h('button', { class: 'thread-message__row', type: 'button', 'aria-expanded': String(unfolded !== undefined), onclick: row.onClick }, said);
+  return h('button', { class: cx('thread-message__row', row.unread && 'thread-message__row--unread'), type: 'button', 'aria-expanded': String(unfolded !== undefined), onclick: row.onClick }, said);
 }
 
 /** What is done with the email: its icon alone on a folded row, with its word on an unfolded one. */

@@ -7,7 +7,7 @@ import type { Fetch } from '../fetch.ts';
 import type { HostAccess } from './gmail.ts';
 import { attach } from './graph/attaching.ts';
 import { injectReplyHtml, toRecipients } from './graph/message.ts';
-import { change } from './graph/change.ts';
+import { change, mark } from './graph/change.ts';
 import { readerOf } from './graph/reader.ts';
 import { HostSaysWait, waitUntil } from './wait.ts';
 import type { GraphMessage } from './graph/message.ts';
@@ -104,5 +104,6 @@ export function createGraphProvider(_account: Sender, access: HostAccess): MailP
     send: (reply) => send(reach, reply),
     begin: (email) => begin(reach, email),
     change: (moves) => change(api, moves),
+    mark: (marking) => mark(api, marking),
   };
 }

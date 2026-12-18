@@ -20,6 +20,7 @@ export interface GraphMessage {
   body?: { contentType?: string; content?: string };
   internetMessageHeaders?: { name: string; value: string }[];
   attachments?: { name?: string; contentType?: string; size?: number }[];
+  isRead?: boolean;
 }
 
 const recipient = (r: GraphRecipient | undefined): Address => ({
@@ -62,6 +63,7 @@ export function graphToEmail(msg: GraphMessage): IncomingEmail {
     bodyHtml: '',
     attachments: (msg.attachments || []).map((a) => ({ name: a.name || '', type: a.contentType || 'application/octet-stream', size: a.size || 0 })),
     headers: automationHeaders(header),
+    read: msg.isRead === true,
   };
 }
 

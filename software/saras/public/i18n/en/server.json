@@ -87,7 +87,8 @@
     "attachmentsNotRead": "The files of this kind of mailbox cannot be opened from here yet.",
     "attachmentFailed": "Could not read the file from the mailbox: {detail}",
     "contentErased": "The content of this email has been erased (retention period exceeded).",
-    "titleTooLong": "A title holds 200 characters at most."
+    "titleTooLong": "A title holds 200 characters at most.",
+    "readInvalid": "Say whether the emails are read or unread."
   },
   "reply": {
     "empty": "The reply is empty.",

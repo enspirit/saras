@@ -51,6 +51,7 @@ function rowOf(e: EmailSummary, shown: Shown, offered: OfEmail): ThreadMessageRo
   return {
     who: e.fromName || e.fromAddr, snippet: e.snippet, when: fmtDate(e.date),
     sent: isUs(e), way: t(isUs(e) ? 'reading.sent' : 'reading.received'),
+    unread: !e.read && !shown.open.has(e.id),
     onClick: () => (location.hash = shown.at({ open: toggled })),
     action: replyTo(e, shown),
     more: shown.open.has(e.id) && offered(shown.full.get(e.id) ?? e),

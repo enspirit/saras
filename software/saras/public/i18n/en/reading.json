@@ -32,6 +32,7 @@
   "sendNow": "Send now",
   "notSent": "Not sent",
   "rename": "Rename the conversation",
+  "markUnread": "Mark as unread",
   "renamed": "Conversation renamed.",
   "subjectAgain": "Its subject is shown again."
 }

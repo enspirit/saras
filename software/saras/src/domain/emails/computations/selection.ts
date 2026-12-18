@@ -22,8 +22,8 @@ export function viewGiven(value: unknown): View {
 
 const invalid = (): Verdict<never> => refuse('invalid', 'emails.selectionInvalid', { max: TICKED_MAX });
 
-/** The emails ticked, each a positive whole number, once. */
-function ticked(ids: unknown): Verdict<Selection> {
+/** The emails ticked, each a positive whole number, once: a few hundred at most. */
+export function ticked(ids: unknown): Verdict<{ ids: number[] }> {
   if (!Array.isArray(ids) || ids.length === 0 || ids.length > TICKED_MAX) return invalid();
   const numbers = ids.map(Number);
   return numbers.every((id) => Number.isInteger(id) && id > 0) ? accept({ ids: [...new Set(numbers)] }) : invalid();

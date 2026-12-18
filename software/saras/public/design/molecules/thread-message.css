@@ -34,6 +34,8 @@
 .thread-message__row--still { cursor: default; }
 .thread-message__head:has(> .thread-message__row--still):hover { background: transparent; }
 .thread-message__second { margin-left: var(--space-3); color: var(--color-text-muted); }
+/* An email folded and unread (decision 0112): its first words as strong as who wrote it. */
+.thread-message__row--unread .thread-message__second { color: var(--color-text); font-weight: var(--weight-strong); }
 .thread-message__to { color: var(--color-text-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .thread-message__when { color: var(--color-text-muted); font-size: var(--text-xs); white-space: nowrap; }
 

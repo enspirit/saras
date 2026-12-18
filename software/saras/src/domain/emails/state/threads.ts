@@ -30,13 +30,14 @@ const AS_THE_AI_WROTE = `COALESCE(
 const PREVIOUS = `CASE WHEN p.id IS NULL THEN NULL ELSE json_build_object(
   'fromName', p.from_name, 'fromAddr', p.from_addr, 'isOurs', ${SIDES.ours('p')}, 'snippet', substr(${textTold('p')}, 1, 160)) END`;
 
-/** Each thread as a line of a box: its title, who began it, when, whether that is us and to whom it then went, from its first email; its text from its newest, with who wrote that one, when, and whether it is ours, and the one before it; its date, when somebody else last wrote; its reply from the newest it received, and whether what waits for that one is as the AI wrote it; its standing, its attributes and its count. */
+/** Each thread as a line of a box: its title, who began it, when, whether that is us and to whom it then went, from its first email; its text from its newest, with who wrote that one, when, and whether it is ours, and the one before it; its date, when somebody else last wrote; its reply from the newest it received, and whether what waits for that one is as the AI wrote it; its standing, its attributes and its count; and how many of its emails are unread. */
 export const THREAD_LINE = `SELECT t.id, l.id AS "emailId", f.from_name AS "fromName", f.from_addr AS "fromAddr", f.subject, t.title, f.date AS started, ${beginsOurs('f')} AS "firstIsOurs", f.to_json AS "toJson", ${LAST_HEARD} AS date, t.status,
   substr(${textTold('n')}, 1, 160) AS snippet, n.from_name AS "lastFromName", n.from_addr AS "lastFromAddr", n.date AS "lastDate", ${SIDES.ours('n')} AS "lastIsOurs", a.email AS mailbox, a.shared,
   t.attributes_json AS "attributesJson",
   ${replyModeOf('l.id')} AS "replyMode",
   ${AS_THE_AI_WROTE} AS proposed,
   (SELECT count(*)::int FROM emails x WHERE x.thread_ref = t.id) AS messages,
+  (SELECT count(*)::int FROM emails x WHERE x.thread_ref = t.id AND NOT x.read) AS unread,
   ${PREVIOUS} AS previous
   FROM threads t
   JOIN accounts a ON a.id = t.account_id

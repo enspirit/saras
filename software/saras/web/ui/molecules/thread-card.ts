@@ -29,9 +29,12 @@ export interface ThreadCardEntry {
   dates: { started?: string; last: string | (() => string); title: string };
   /** How many emails it holds, in words. */
   count: string;
-  /** What changed in it since the moment highlighted, in words, in the place of its count: a disc of the accent when emails of theirs came in, a ring when ours left. */
-  fresh?: { label: string; ours: boolean };
-  /** While what changed is highlighted, a card where nothing did: quieter. */
+  /**
+   * What is highlighted of it, in words, in the place of its count: what changed since the moment highlighted, a disc of the accent when emails
+   * of theirs came in, a ring when ours left; or, while what is unread is highlighted, how many of its emails are, with the disc (decision 0112).
+   */
+  fresh?: { label: string; ours: boolean; unread?: boolean };
+  /** While something is highlighted, a card where it is not: quieter. */
   faded?: boolean;
   /** Short name of the shared mailbox it arrived in, with its full address as a tooltip: said only where there are several to tell apart. */
   shared?: { label: string; title: string };
@@ -46,6 +49,9 @@ export interface ThreadCardEntry {
   /** When the card can be dragged to another column: told when the drag starts and ends. */
   drag?: { onStart: (card: HTMLElement) => void; onEnd: () => void };
 }
+
+/** The card of the conversation open, in a list or a kanban, no longer says it is unread: all of it was read (decision 0112). */
+export const currentCardRead = (): void => document.querySelectorAll('.thread-card[aria-current="true"] .thread-card__fresh--unread').forEach((said) => said.remove());
 
 /** A box before a conversation, to act on several at once. `shown`: always, rather than when hovered (once any is ticked). */
 export interface ThreadTick {
@@ -72,9 +78,9 @@ const DatesOf = ({ started, last, title }: ThreadCardEntry['dates']): HTMLElemen
     typeof last === 'string' ? last : Ticking(last),
   );
 
-/** What changed since the moment highlighted: a disc, or a ring, then its words. */
-const FreshOf = ({ label, ours }: NonNullable<ThreadCardEntry['fresh']>): HTMLElement =>
-  h('span', { class: cx('thread-card__fresh', ours && 'thread-card__fresh--ours') }, label);
+/** What is highlighted of it: a disc, or a ring, then its words. */
+const FreshOf = ({ label, ours, unread }: NonNullable<ThreadCardEntry['fresh']>): HTMLElement =>
+  h('span', { class: cx('thread-card__fresh', ours && 'thread-card__fresh--ours', unread && 'thread-card__fresh--unread') }, label);
 
 /** Under a line: its dates to the left; to the right the shared mailbox, where it is said, then how many emails, or what changed since the moment highlighted. */
 const FootOf = ({ dates, shared, count, fresh }: ThreadCardEntry): HTMLElement =>

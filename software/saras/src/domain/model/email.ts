@@ -36,6 +36,8 @@ export interface IncomingEmail {
   bodyHtml: string;
   attachments: Attachment[];
   headers: MailHeaders;
+  /** Whether the mailbox has it read, as it said when it handed it over: unread where it says nothing (decision 0112). */
+  read?: boolean;
 }
 
 /** What says which thread an email is in: what its provider and its headers give. */
@@ -86,5 +88,7 @@ export interface EmailRow {
   attributes_json: string;
   /** The few headers that tell automated mail, as fetched; '{}' for an email fetched before they were kept, or sent from saras. Its List-* headers make it a newsletter, which a sorting line may speak of (decisions 0043, 0090). */
   headers_json: string;
+  /** Whether it is read: as its mailbox had it when it was fetched, then as a member marked it, which its mailbox is told (decision 0112). What the mailbox sent is. */
+  read: boolean;
   created_at: Date;
 }

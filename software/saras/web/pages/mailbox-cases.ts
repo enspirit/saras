@@ -1,8 +1,8 @@
-// What becomes of the emails in the mailbox they came from (decision 0100): three settings, marked read, archived, deleted, each
+// What becomes of the emails in the mailbox they came from (decision 0100): two settings, archived, deleted, each
 // saying when it holds, as cases joined by "or"; none, and it never does. A case is a state of the conversation: the steps it stands
 // in, for how many days at least, and the conditions of any rule (line-fields.ts). It is written in the dialog of a rule, named after
 // its effect, and changed and taken away here. Under Archived, an administrator says whether what saras archived goes back to the
-// inbox when its conversation meets no case any more.
+// inbox when its conversation meets no case any more. No setting marks read: a member reading does (decision 0112).
 
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { MAILBOX_EFFECTS } from '../../shared/rule.ts';
@@ -28,8 +28,8 @@ import { Table } from '../ui/molecules/table.ts';
 /** What the page does once something changed: says it, and draws itself again. */
 export interface Cases { lines: SortingLine[]; mailboxes: Mailbox[]; done: Done; again: () => void }
 
-/** Where a new case stands, until its writer says: marked read, out of the step to sort; archived, where a conversation ends; deleted, in the last step. */
-const STANDS_FIRST: Record<MailboxEffect, StepNamed[]> = { read: ['todo', 'sent', 'none', 'ignored'], archive: ['none', 'ignored'], delete: ['ignored'] };
+/** Where a new case stands, until its writer says: archived, where a conversation ends; deleted, in the last step. */
+const STANDS_FIRST: Record<MailboxEffect, StepNamed[]> = { archive: ['none', 'ignored'], delete: ['ignored'] };
 
 /** The steps a case names: every step but one, said so, where it names all the others; else each as its chip. */
 function standsIn(named: StepNamed[]): Child {
@@ -70,7 +70,7 @@ function puttingBack({ again }: Cases): Child {
   return CheckField(t('rules.putsBack'), toggle);
 }
 
-const FOOT: Record<MailboxEffect, (cases: Cases) => Child> = { read: () => null, archive: puttingBack, delete: () => t('rules.deletedHow') };
+const FOOT: Record<MailboxEffect, (cases: Cases) => Child> = { archive: puttingBack, delete: () => t('rules.deletedHow') };
 
 /** The widths of the mailbox and of who wrote it, the same in each table, so that their columns line up. */
 const WIDTHS = ['22%', '20%'];

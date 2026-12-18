@@ -1,12 +1,12 @@
 // What saras asks of a mailbox reached by its servers (decisions 0098, 0100), on one connection: the messages of each thread, found by their
-// Message-ID in the folder watched, are flagged \Seen and moved to the folder it archives in; or, found there, flagged, or moved back to the
-// folder watched. A message the folder no longer holds is passed. A moved message has another UID where it lands: it is found there
+// Message-ID in the folder watched, are moved to the folder it archives in; or, found there, moved back to the
+// folder watched. A member reading a thread has them flagged \Seen, or the flag taken off, in either folder (decision 0112). A message the folder no longer holds is passed. A moved message has another UID where it lands: it is found there
 // by its Message-ID, and said, for saras to know it by it. A move or a flag the server refuses fails: nothing is said done that
 // is not; and nothing is changed where the folder it archives in is gone, which is said by its code. Deleted, the messages found in either folder are moved to the one the
 // mailbox says is its bin (\Trash): nothing is expunged, and where it names none, nothing is done (decision 0099).
 import type { ImapFlow } from 'imapflow';
 import { ARCHIVE_FOLDER_GONE } from '../../../domain/model/mailbox.ts';
-import type { ImapCredentials, MailboxChange, Relocated } from '../../../domain/model/mailbox.ts';
+import type { ImapCredentials, MailboxChange, MailboxMarking, Relocated } from '../../../domain/model/mailbox.ts';
 import { failure } from '../../errors.ts';
 import { withMailbox } from './connection.ts';
 
@@ -15,9 +15,10 @@ async function move(client: ImapFlow, uids: number[], to: string): Promise<void>
   if (!(await client.messageMove(uids, to, { uid: true }))) throw failure('the mailbox refused to move messages', { code: 'MOVE_REFUSED' });
 }
 
-/** Marks messages read, or fails, as `move` does. */
-async function seen(client: ImapFlow, uids: number[]): Promise<void> {
-  if (!(await client.messageFlagsAdd(uids, ['\\Seen'], { uid: true }))) throw failure('the mailbox refused to flag messages', { code: 'FLAG_REFUSED' });
+/** Marks messages read, or unread, or fails, as `move` does. */
+async function seen(client: ImapFlow, uids: number[], read: boolean): Promise<void> {
+  const done = read ? await client.messageFlagsAdd(uids, ['\\Seen'], { uid: true }) : await client.messageFlagsRemove(uids, ['\\Seen'], { uid: true });
+  if (!done) throw failure('the mailbox refused to flag messages', { code: 'FLAG_REFUSED' });
 }
 
 /** Fails, before anything is changed, where a folder the moves archive in is gone. */
@@ -59,39 +60,22 @@ const landed = (client: ImapFlow, folder: string, messageIds: string[]): Promise
 /** The folder the mailbox says is its bin, if it names one. */
 const binOf = async (client: ImapFlow): Promise<string | undefined> => (await client.list()).find((folder) => folder.specialUse === '\\Trash')?.path;
 
-/** Deleted: the messages of the folder watched and of the one it archives in, marked read if asked, moved to the bin; and where they are now. */
-async function binOne(client: ImapFlow, { messageIds, read, watched, archiveFolder }: MailboxChange): Promise<Relocated[]> {
+/** Deleted: the messages of the folder watched and of the one it archives in, moved to the bin; and where they are now. */
+async function binOne(client: ImapFlow, { messageIds, watched, archiveFolder }: MailboxChange): Promise<Relocated[]> {
   const bin = await binOf(client);
   if (!bin) return [];
-  for (const folder of [watched, archiveFolder].filter((name) => name !== null && name !== bin)) {
-    await inFolder(client, folder!, messageIds, async (uids) => {
-      if (read) await seen(client, uids);
-      await move(client, uids, bin);
-    });
-  }
+  for (const folder of [watched, archiveFolder].filter((name) => name !== null && name !== bin)) await inFolder(client, folder!, messageIds, (uids) => move(client, uids, bin));
   return (await landed(client, bin, messageIds)) ?? [];
 }
 
-/** In the folder watched: marked read, and archived; whether it moved any. */
-const fromWatched = (client: ImapFlow, { messageIds, read, archive, watched, archiveFolder }: MailboxChange): Promise<boolean | null> =>
-  inFolder(client, watched, messageIds, async (uids) => {
-    if (read) await seen(client, uids);
-    if (archive && archiveFolder) await move(client, uids, archiveFolder);
-    return Boolean(archive && archiveFolder);
-  });
-
-/** One change: marked read, where the messages are; archived, or put back; and where what it moved is now. */
+/** One change: archived, or put back; and where what it moved is now. */
 async function changeOne(client: ImapFlow, asked: MailboxChange): Promise<Relocated[]> {
-  const { messageIds, read, back, watched, archiveFolder } = asked;
+  const { messageIds, archive, back, watched, archiveFolder } = asked;
   if (asked.trash) return binOne(client, asked);
-  if (await fromWatched(client, asked)) return (await landed(client, archiveFolder!, messageIds)) ?? [];
-  if (!archiveFolder || (!back && !read)) return [];
-  const backed = await inFolder(client, archiveFolder, messageIds, async (uids) => {
-    if (read) await seen(client, uids);
-    if (back) await move(client, uids, watched);
-    return back;
-  });
-  return backed ? ((await landed(client, watched, messageIds)) ?? []) : [];
+  if (!archiveFolder || (!archive && !back)) return [];
+  const [from, to] = archive ? [watched, archiveFolder] : [archiveFolder, watched];
+  const moved = await inFolder(client, from, messageIds, async (uids) => (await move(client, uids, to), true));
+  return moved ? ((await landed(client, to, messageIds)) ?? []) : [];
 }
 
 export const change = (cfg: ImapCredentials, moves: MailboxChange[]): Promise<Relocated[]> =>
@@ -100,4 +84,10 @@ export const change = (cfg: ImapCredentials, moves: MailboxChange[]): Promise<Re
     await archivesThere(client, moves);
     for (const asked of moves) relocated.push(...(await changeOne(client, asked)));
     return relocated;
+  });
+
+/** The messages of a thread marked read, or unread, in the folder watched and in the one it archives in, where they are. */
+export const mark = (cfg: ImapCredentials, { messageIds, read, watched, archiveFolder }: MailboxMarking): Promise<void> =>
+  withMailbox(cfg, async (client) => {
+    for (const folder of [watched, archiveFolder].filter((name): name is string => name !== null)) await inFolder(client, folder, messageIds, (uids) => seen(client, uids, read));
   });

@@ -10,7 +10,7 @@ ReplyMode = String(m | m == 'sent' || m == 'draft' || m == 'leaving')
 # Whose an email is, seen from the mailbox of its thread: us, internal or them.
 Side = String(s | s == 'us' || s == 'internal' || s == 'them')
 
-# An email as a line of a box, received or sent from the mailbox, whose it is, and the title a member
+# An email as a line of a box, received or sent from the mailbox, whose it is, whether it is read, and the title a member
 # gave its thread, when one did. Its values for the
 # attributes are by the attribute's key: a record of ValueOfEmail.
 EmailSummary = {
@@ -27,7 +27,8 @@ EmailSummary = {
   mailbox: String,
   shared: Bool,
   replyMode: ReplyMode|Null,
-  attributes: .
+  attributes: .,
+  read: Bool
 }
 
 
@@ -66,7 +67,7 @@ PreviousEmail = { fromName: String, fromAddr: String, isOurs: Bool, snippet: Str
 # it then went to, the text of its newest email,
 # who wrote that one, when, and whether it is ours, the email before it, none in a thread of one email, the date somebody else last wrote in it, its
 # number as a thread, the number of the newest email received in it, whose attributes it tells
-# and for which it says whether the AI wrote a proposal, and how many emails it holds.
+# and for which it says whether the AI wrote a proposal, how many emails it holds, and how many of them are unread.
 ThreadSummary = {
   id: Int,
   emailId: Int,
@@ -91,6 +92,7 @@ ThreadSummary = {
   shared: Bool,
   replyMode: ReplyMode|Null,
   attributes: .,
+  unread: Int,
   changes :? ThreadChanges
 }
 
@@ -103,6 +105,9 @@ EmailsOfThread = [EmailSummary]
 
 # An email, named by its number.
 EmailNamed = { id: Int }
+
+# Emails a member read, or wants read again: named, a few hundred at most, and whether they are read.
+EmailsRead = { ids: [Int], read: Bool }
 
 # A file attached to an email: its name, its type and its size.
 AttachedFile = { name: String, type: String, size: Int }

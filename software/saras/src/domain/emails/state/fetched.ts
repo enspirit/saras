@@ -72,19 +72,21 @@ const rowOf = (email: IncomingEmail, thread: number): Record<string, unknown> =>
   from_name: email.fromName, from_addr: email.fromAddr, reply_to: email.replyTo || '', to_json: JSON.stringify(email.to), cc_json: JSON.stringify(email.cc),
   subject: email.subject, date: email.date, body_text: textToKeep(email.bodyText), attachments_json: JSON.stringify(email.attachments),
   body_html: htmlToKeep(email.bodyHtml ?? ''), headers_json: JSON.stringify(email.headers ?? {}), thread_ref: thread, bcc_json: JSON.stringify(email.bcc ?? []),
+  read: email.read === true,
 });
 
-const COLUMNS = 'provider_id, message_id, thread_id, refs, in_reply_to, from_name, from_addr, reply_to, to_json, cc_json, subject, date, body_text, attachments_json, body_html, headers_json, thread_ref, bcc_json';
-const TYPED = COLUMNS.split(', ').map((column) => `${column} ${column === 'date' ? 'timestamptz' : column === 'thread_ref' ? 'integer' : 'text'}`).join(', ');
+const COLUMNS = 'provider_id, message_id, thread_id, refs, in_reply_to, from_name, from_addr, reply_to, to_json, cc_json, subject, date, body_text, attachments_json, body_html, headers_json, thread_ref, bcc_json, read';
+const TYPES: Record<string, string> = { date: 'timestamptz', thread_ref: 'integer', read: 'boolean' };
+const TYPED = COLUMNS.split(', ').map((column) => `${column} ${TYPES[column] ?? 'text'}`).join(', ');
 
 /**
  * Keeps rows, in one statement. One already kept (same mailbox, folder and identifier) is left as it is, and so is a sent one saras
- * kept when it sent it (same mailbox and Message-ID). Where a thread stands is not touched.
+ * kept when it sent it (same mailbox and Message-ID). Where a thread stands is not touched. What the mailbox sent is read.
  */
 const keepRows = async (db: Sql, mailboxId: number, folder: string, rows: Record<string, unknown>[], sent: boolean): Promise<void> =>
   void (await db.run(
     `INSERT INTO emails (account_id, folder, sent, ${COLUMNS})
-     SELECT $1, $2, $3, ${COLUMNS.split(', ').map((column) => `x.${column}`).join(', ')} FROM jsonb_to_recordset($4::jsonb) AS x(${TYPED})
+     SELECT $1, $2, $3, ${COLUMNS.split(', ').map((column) => (column === 'read' ? '$3 OR x.read' : `x.${column}`)).join(', ')} FROM jsonb_to_recordset($4::jsonb) AS x(${TYPED})
      WHERE NOT ($3 AND x.message_id IS NOT NULL AND x.message_id <> '' AND EXISTS (SELECT 1 FROM emails k WHERE k.account_id = $1 AND k.message_id = x.message_id AND k.sent))
      ON CONFLICT (account_id, folder, provider_id) DO NOTHING`,
     [mailboxId, folder, sent, JSON.stringify(rows)],

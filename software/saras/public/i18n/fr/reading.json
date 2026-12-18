@@ -32,6 +32,7 @@
   "sendNow": "Envoyer maintenant",
   "notSent": "Non envoyée",
   "rename": "Renommer la conversation",
+  "markUnread": "Marquer comme non lu",
   "renamed": "Conversation renommée.",
   "subjectAgain": "Son objet est de nouveau affiché."
 }
