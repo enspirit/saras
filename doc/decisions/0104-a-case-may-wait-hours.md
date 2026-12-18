@@ -1,5 +1,7 @@
 # 0104 — A case of the mailbox may wait hours, and Gmail is asked one Message-ID at a time
 
+> **Its Gmail part is superseded by [0111](0111-gmail-is-asked-by-the-numbers-of-its-messages.md).**
+
 > **Adds to [0100](0100-the-mailbox-follows-where-a-thread-stands.md)** a second unit for the delay of a case, and **changes how a Gmail mailbox finds** the messages of a thread it is told of ([0098](0098-a-mailbox-rule-is-a-line-on-a-move.md)).
 
 ## Context

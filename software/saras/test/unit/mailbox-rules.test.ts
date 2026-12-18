@@ -127,7 +127,7 @@ test('only an IMAP mailbox names its archive folder, which is not the one it wat
 });
 
 test('in Gmail a change takes labels off and gives them: UNREAD to read, the folder watched to archive, the same again to put back, TRASH to delete', () => {
-  const asked = { messageIds: ['<a@x>'], read: false, archive: false, back: false, trash: false, watched: 'INBOX', archiveFolder: null };
+  const asked = { messageIds: ['<a@x>'], providerIds: ['a'], read: false, archive: false, back: false, trash: false, watched: 'INBOX', archiveFolder: null };
   assert.deepEqual(labelsOf({ ...asked, read: true, archive: true }), { removeLabelIds: ['UNREAD', 'INBOX'], addLabelIds: [] });
   assert.deepEqual(labelsOf({ ...asked, back: true, watched: 'Label_7' }), { removeLabelIds: [], addLabelIds: ['Label_7'] });
   assert.deepEqual(labelsOf({ ...asked, trash: true }), { removeLabelIds: ['INBOX'], addLabelIds: ['TRASH'] });

@@ -186,7 +186,9 @@ export interface Relocated {
  * has is passed.
  */
 export interface MailboxChange {
+  /** The Message-IDs of the emails, which IMAP and Graph find them by; and the numbers the host gave them, which Gmail is asked by (decision 0111). */
   messageIds: string[];
+  providerIds: string[];
   read: boolean;
   archive: boolean;
   back: boolean;

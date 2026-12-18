@@ -85,17 +85,24 @@ export const toTellSince = async (db: Sql, seconds: number, limit: number): Prom
     [seconds, limit],
   )).map(({ headers, held, ...row }) => ({ ...row, newsletter: isNewsletter(JSON.parse(headers || '{}')), values: valuesHeld(held) }));
 
-/** The Message-IDs of the emails a thread had received when it was read: those the mailbox is asked of. */
-export const messagesOf = async (db: Sql, { thread, seen }: Pick<ToTell, 'thread' | 'seen'>): Promise<string[]> =>
-  (await db.query<{ id: string }>(
-    `SELECT message_id AS id FROM emails WHERE thread_ref = $1 AND NOT sent AND message_id IS NOT NULL AND message_id <> '' AND created_at <= $2::timestamptz ORDER BY id`,
+/** The emails a thread had received when it was read, those the mailbox is asked of: their Message-IDs, where they have one, and the numbers their host gave them. */
+export async function messagesOf(db: Sql, { thread, seen }: Pick<ToTell, 'thread' | 'seen'>): Promise<{ messageIds: string[]; providerIds: string[] }> {
+  const rows = await db.query<{ message: string | null; provider: string }>(
+    `SELECT message_id AS message, provider_id AS provider FROM emails WHERE thread_ref = $1 AND NOT sent AND created_at <= $2::timestamptz ORDER BY id`,
     [thread, seen],
-  )).map((row) => row.id);
+  );
+  const each = (ids: (string | null)[]): string[] => [...new Set(ids.filter((id): id is string => Boolean(id)))];
+  return { messageIds: each(rows.map((row) => row.message)), providerIds: each(rows.map((row) => row.provider)) };
+}
 
-/** The mailbox was told: what it now knows of the thread, as of when it was read. If the thread changed meanwhile, it is still to tell. */
+/**
+ * The mailbox was told: what it now knows of the thread, as of when it was read. If the thread changed meanwhile, it is still to
+ * tell, and as of when it was told before: an email a fetch kept while it was told, which it did not see, is then still one that
+ * joined since, and is told what its thread is.
+ */
 export const told = async (db: Sql, { thread, since, seen }: Pick<ToTell, 'thread' | 'since' | 'seen'>, now: { read: boolean; place: string | null }): Promise<void> =>
   void (await db.run(
-    `UPDATE threads SET told_read = $4, told_place = $5, told_at = $3::timestamptz, tell_after = NULL,
+    `UPDATE threads SET told_read = $4, told_place = $5, told_at = CASE WHEN tell_since = $2::timestamptz THEN $3::timestamptz ELSE told_at END, tell_after = NULL,
        tell_since = CASE WHEN tell_since = $2::timestamptz THEN NULL ELSE tell_since END
      WHERE id = $1`,
     [thread, since, seen, now.read, now.place],
