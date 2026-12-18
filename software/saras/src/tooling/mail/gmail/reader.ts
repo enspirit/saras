@@ -27,9 +27,13 @@ interface Page {
 
 const seconds = (date: Date): number => Math.floor(date.getTime() / 1000);
 
-/** What Gmail is asked: after a time, before another, what others wrote where it is what arrived, and unread only when the mailbox says so. */
-const asked = ({ unreadOnly, sent }: Window, after: Date, before?: Date): string =>
-  [`after:${seconds(after)}`, before ? `before:${seconds(before) + 1}` : '', sent ? '' : '-from:me', unreadOnly ? 'is:unread' : ''].filter(Boolean).join(' ');
+/**
+ * What Gmail is asked: after a time, before another, and unread only when the mailbox says so. Whoever wrote it: what the mailbox's
+ * own address wrote to it (a scanner, an application sending in its name) arrived as any email does, and a copy of what it sent is
+ * told ours by its Message-ID (doc/7-us-and-them.md).
+ */
+const asked = ({ unreadOnly }: Window, after: Date, before?: Date): string =>
+  [`after:${seconds(after)}`, before ? `before:${seconds(before) + 1}` : '', unreadOnly ? 'is:unread' : ''].filter(Boolean).join(' ');
 
 const pageOf = (api: Api, label: string, q: string, token = ''): Promise<Page> =>
   api<Page>(`/messages?labelIds=${encodeURIComponent(label)}&q=${encodeURIComponent(q)}&maxResults=${PAGE}${token ? `&pageToken=${encodeURIComponent(token)}` : ''}`);

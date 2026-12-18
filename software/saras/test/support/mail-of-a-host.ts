@@ -13,6 +13,8 @@ export interface Held {
   messageId: string;
   inReplyTo?: string;
   read?: boolean;
+  /** Written by the mailbox's own address, as what it sent is: a copy to itself, or an application sending in its name. */
+  fromMe?: boolean;
 }
 
 /** What a host was asked in a turn: every request, those that listed, the messages it handed over whole, and Google's units. */

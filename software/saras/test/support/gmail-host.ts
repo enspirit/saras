@@ -12,6 +12,9 @@ const UNITS = { list: 5, light: 20, whole: 60 };
 const b64 = (text: string): string => Buffer.from(text).toString('base64url');
 const header = (name: string, value: string | undefined) => (value ? [{ name, value }] : []);
 
+/** What Gmail calls `from:me`: what the mailbox's own address wrote. */
+const isFromMe = (m: Held): boolean => m.folder === 'sent' || Boolean(m.fromMe);
+
 const whole = (m: Held) => ({
   id: m.id,
   threadId: m.thread,
@@ -19,7 +22,7 @@ const whole = (m: Held) => ({
   payload: {
     mimeType: 'text/plain',
     headers: [
-      ...header('From', m.folder === 'sent' ? 'me@corp.example' : '"Hugo Petit" <hugo@client.example>'),
+      ...header('From', isFromMe(m) ? 'me@corp.example' : '"Hugo Petit" <hugo@client.example>'),
       ...header('To', m.folder === 'sent' ? 'hugo@client.example' : 'me@corp.example'),
       ...header('Subject', m.subject), ...header('Message-ID', m.messageId), ...header('In-Reply-To', m.inReplyTo),
     ],
@@ -30,13 +33,13 @@ const whole = (m: Held) => ({
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
 
-/** The terms of a search Gmail is asked: `after:`, `before:` (in seconds), `is:unread`. */
+/** The terms of a search Gmail is asked: `after:`, `before:` (in seconds), `is:unread`, `-from:me`. */
 const matching = (q: string) => (m: Held): boolean => {
   const term = (name: string): number | null => (new RegExp(`${name}:(\\d+)`).exec(q) ? Number(new RegExp(`${name}:(\\d+)`).exec(q)![1]) * 1000 : null);
   const [after, before] = [term('after'), term('before')];
   // Gmail names a Message-ID with or without its angle brackets.
   const named = [...q.matchAll(/rfc822msgid:([^\s}]+)/g)].map(([, id]) => id!.replace(/[<>]/g, ''));
-  return (after === null || m.at.getTime() >= after) && (before === null || m.at.getTime() < before) && (!q.includes('is:unread') || !m.read) && (!named.length || named.includes(m.messageId.replace(/[<>]/g, '')));
+  return (after === null || m.at.getTime() >= after) && (before === null || m.at.getTime() < before) && (!q.includes('is:unread') || !m.read) && (!q.includes('-from:me') || !isFromMe(m)) && (!named.length || named.includes(m.messageId.replace(/[<>]/g, '')));
 };
 
 /** What the stand-in holds and counts: its messages, the label of the folder watched, what the turn spent, and the units it allows a turn. */

@@ -35,7 +35,7 @@ interface Host {
 }
 
 const raw = (m: Held): string[] => [
-  m.folder === 'sent' ? 'From: me@corp.example' : 'From: "Hugo Petit" <hugo@client.example>', `To: ${m.folder === 'sent' ? 'hugo@client.example' : 'me@corp.example'}`,
+  m.folder === 'sent' || m.fromMe ? 'From: me@corp.example' : 'From: "Hugo Petit" <hugo@client.example>', `To: ${m.folder === 'sent' ? 'hugo@client.example' : 'me@corp.example'}`,
   `Subject: ${m.subject}`, `Message-ID: ${m.messageId}`, ...(m.inReplyTo ? [`In-Reply-To: ${m.inReplyTo}`] : []), `Date: ${m.at.toUTCString()}`, '', `Bonjour, ${m.subject}.`,
 ];
 
