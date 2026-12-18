@@ -5,6 +5,7 @@
 // operations answer and refuse is said by the operations suite.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { told } from '../../src/domain/emails/state/told.ts';
 import { ARCHIVE, READ, QUOTE, move, onAStack, quoteKnownIn, saying, toTell, toldOfTheQuote, whereIsTheQuote } from '../support/mailbox-told.ts';
 
 test('archived, a thread is marked read and archived in the mailbox once its time is up, and put back when it stands there no more', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {
@@ -120,4 +121,19 @@ test('a case of hours waits for them: not before, and at once after, without wai
   await back(1);
   await software();
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: ['\\Seen'] }], 'four hours: marked read');
+}));
+
+test('an email a fetch keeps while its thread is told is still told what its thread is, at the next look', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {
+  await saying(me, mailbox, { standingIn: ['todo', 'sent', 'none', 'ignored'], effect: 'read' });
+  await move(me, emailId, 'sent');
+  await due();
+  await software();
+  const [{ thread, since }] = await stack.db.query<{ thread: number; since: string }>(`SELECT t.id AS thread, (now() - interval '1 hour')::text AS since FROM threads t JOIN emails e ON e.thread_ref = t.id WHERE e.subject = $1`, [QUOTE]);
+  stack.arrives('INBOX', ['From: "Claire Martin" <claire@client.example>', 'To: me@corp.example', `Subject: Re: ${QUOTE}`, 'Message-ID: <devis-3@client.example>', 'In-Reply-To: <devis-1@client.example>', `Date: ${new Date().toUTCString()}`, '', 'Une autre précision.']);
+  await me('POST', `/mailboxes/${mailbox}/fetch`);
+  // A look that read the thread before the fetch was kept, and is noted as told after it: it saw nothing of the reply.
+  await told(stack.db, { thread, since, seen: new Date(Date.now() + 60_000).toISOString() }, { read: true, place: null });
+  await due();
+  await software();
+  assert.deepEqual(stack.folderHolds('INBOX').filter((m) => m.raw.includes(QUOTE)).map((m) => m.flags), [['\\Seen'], ['\\Seen']], 'the reply is marked read all the same');
 }));

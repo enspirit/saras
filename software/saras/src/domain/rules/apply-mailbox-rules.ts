@@ -33,6 +33,8 @@ const waitOf = (world: Untransacted): number => Math.max(world.config.sendDelayS
 /** How long the threads a mailbox failed to hear of wait before it is asked again. */
 const WAIT_AFTER_FAILURE_MINUTES = 15;
 
+const NO_EMAIL = { messageIds: [], providerIds: [] };
+
 /** A thread to tell, what its mailbox knows of it once told, and what it is asked for that: nothing, where nothing changed or it may not be changed. */
 interface Telling {
   thread: ToTell;
@@ -51,9 +53,9 @@ async function tellingOf(tx: Sql, { mailbox, lines, putsBack }: Asked, thread: T
   const was = { read: thread.toldRead, place: thread.toldPlace };
   const archives = mailbox.kind !== 'imap' || Boolean(mailbox.archive_folder);
   const tell = toTell(wantedBy(lines, mailbox.id, thread), was, { fresh: thread.fresh, putsBack, archives });
-  const messageIds = mayChange(mailbox) && mailbox.folder && tellsSomething(tell) ? await messagesOf(tx, thread) : [];
-  if (!messageIds.length) return { thread, now: was, change: null };
-  return { thread, now: toldOnce(was, tell), change: { messageIds, ...tell, watched: mailbox.folder!, archiveFolder: mailbox.archive_folder } };
+  const emails = mayChange(mailbox) && mailbox.folder && tellsSomething(tell) ? await messagesOf(tx, thread) : NO_EMAIL;
+  if (!emails.messageIds.length && !emails.providerIds.length) return { thread, now: was, change: null };
+  return { thread, now: toldOnce(was, tell), change: { ...emails, ...tell, watched: mailbox.folder!, archiveFolder: mailbox.archive_folder } };
 }
 
 /** The mailbox, and what each of its threads has to tell it. */
