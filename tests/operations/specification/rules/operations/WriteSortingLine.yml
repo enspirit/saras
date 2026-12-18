@@ -29,7 +29,7 @@ description: >-
   many days: it gives any step or value, and may ask values of its thread;
   ApplyStayRules answers the threads that have stood there that long, and
   writing it moves nothing. A line `in` is a case of what becomes of the emails
-  in their mailbox (decision 0100): marked read, archived or deleted while their
+  in their mailbox (decision 0100): archived or deleted while their
   thread stands in the steps it names, one at least, for the days or the hours
   it says if it says some (decision 0104), of the threads it speaks of and that have the values it asks. It
   gives the thread nothing. Once it is written, ApplyMailboxRules tells each
@@ -52,7 +52,7 @@ ReqPre:
   - ( ) the pattern names one domain - no star after its @
   - ( ) the words of the subject are something once what answers or forwards an email is dropped
   - (x) a line it replaces is one the member manages
-  - ( ) a case names the steps its thread stands in, one at least, and one effect - marked read, archived or deleted - which no other line names
+  - ( ) a case names the steps its thread stands in, one at least, and one effect - archived or deleted - which no other line names; no case marks read, which a member does (decision 0112)
   - ( ) a line on a stay, or a case, asks values only of attributes of the organisation, each a value of its own, one at least; no other line asks any
   - ( ) it gives something - where the threads go, or a value of an attribute - unless it is a case, which gives nothing
   - ( ) a line on a stay says for how many days, a whole number from 1 to 365; a case may; no other line says any
@@ -260,12 +260,12 @@ examples:
           output.line.on == 'in' && output.line.effect == 'archive' && output.line.standingIn == ['done', 'sink'] && output.line.afterDays == null && output.line.gives == {}
       - writing it moves nothing: output.changed == 0 && emails == old.emails
 
-  - when: a member has every newsletter of the shared mailbox marked read once it is out of the step to sort
+  - when: a member has every newsletter of the shared mailbox archived once it is out of the step to sort
     given: test/base, as member
-    input: { on: in, standingIn: [ignored, none, sent, todo], newsletter: true, mailbox: 1001, effect: read, gives: {} }
+    input: { on: in, standingIn: [ignored, none, sent, todo], newsletter: true, mailbox: 1001, effect: archive, gives: {} }
     then: 200
     and:
-      - it is a case of the shared mailbox: output.line.effect == 'read' && output.line.mailbox == 1001 && output.line.newsletter
+      - it is a case of the shared mailbox: output.line.effect == 'archive' && output.line.mailbox == 1001 && output.line.newsletter
 
   - when: an administrator has what is solved with a high priority archived, of the threads that have that value
     given: test/base, as admin
@@ -292,13 +292,13 @@ examples:
           output.line.on == 'in' && output.line.afterDays == 3 && output.line.afterHours == null && output.line.effect == 'delete' && output.line.gives == {}
       - writing it moves nothing: output.changed == 0 && emails == old.emails
 
-  - when: an administrator has what waits in their camp for four hours at least marked read in their mailbox
+  - when: an administrator has what waits in their camp for four hours at least archived in their mailbox
     given: test/base, as admin
-    input: { on: in, standingIn: [sent], afterHours: 4, effect: read, gives: {} }
+    input: { on: in, standingIn: [sent], afterHours: 4, effect: archive, gives: {} }
     then: 200
     and:
       - the case says its hours, and no days: >-
-          output.line.on == 'in' && output.line.afterHours == 4 && output.line.afterDays == null && output.line.effect == 'read'
+          output.line.on == 'in' && output.line.afterHours == 4 && output.line.afterDays == null && output.line.effect == 'archive'
       - writing it moves nothing: output.changed == 0 && emails == old.emails
 
 counterexamples:
@@ -423,7 +423,7 @@ counterexamples:
     then: 400 rules.invalidSteps
 
   - when: a case names no effect
-    for: a case names the steps its thread stands in, one at least, and one effect - marked read, archived or deleted - which no other line names
+    for: a case names the steps its thread stands in, one at least, and one effect - archived or deleted - which no other line names; no case marks read, which a member does (decision 0112)
     given: test/base, as admin
     input: { on: in, standingIn: [done], gives: {} }
     then: 400 rules.invalidEffect
@@ -435,7 +435,7 @@ counterexamples:
     then: 400 rules.invalidEffect
 
   - when: a case names no step
-    for: a case names the steps its thread stands in, one at least, and one effect - marked read, archived or deleted - which no other line names
+    for: a case names the steps its thread stands in, one at least, and one effect - archived or deleted - which no other line names; no case marks read, which a member does (decision 0112)
     given: test/base, as admin
     input: { on: in, effect: archive, gives: {} }
     then: 400 rules.invalidSteps
@@ -449,13 +449,13 @@ counterexamples:
   - when: a case says days and hours both
     for: a case may say hours instead of days, a whole number from 1 to 168, and not both; no other line says hours
     given: test/base, as admin
-    input: { on: in, standingIn: [sent], afterDays: 1, afterHours: 4, effect: read, gives: {} }
+    input: { on: in, standingIn: [sent], afterDays: 1, afterHours: 4, effect: archive, gives: {} }
     then: 400 rules.invalidHours
 
   - when: a case says more hours than a week has
     for: a case may say hours instead of days, a whole number from 1 to 168, and not both; no other line says hours
     given: test/base, as admin
-    input: { on: in, standingIn: [sent], afterHours: 169, effect: read, gives: {} }
+    input: { on: in, standingIn: [sent], afterHours: 169, effect: archive, gives: {} }
     then: 400 rules.invalidHours
 
   - when: a line on a stay says hours
@@ -497,7 +497,7 @@ counterexamples:
   - when: a case asks a value its attribute does not have
     for: a line on a stay, or a case, asks values only of attributes of the organisation, each a value of its own, one at least; no other line asks any
     given: test/base, as admin
-    input: { on: in, standingIn: [none], having: { "1002": ["9"] }, effect: read, gives: {} }
+    input: { on: in, standingIn: [none], having: { "1002": ["9"] }, effect: archive, gives: {} }
     then: 400 rules.invalidHaving
 
   - when: a line on a thread that starts asks values of it
@@ -507,9 +507,15 @@ counterexamples:
     then: 400 rules.invalidHaving
 
   - when: a line on a thread that starts names an effect
-    for: a case names the steps its thread stands in, one at least, and one effect - marked read, archived or deleted - which no other line names
+    for: a case names the steps its thread stands in, one at least, and one effect - archived or deleted - which no other line names; no case marks read, which a member does (decision 0112)
     given: test/base, as member
-    input: { pattern: promo@supplies.example, mailbox: 1001, effect: read, gives: { status: ignored } }
+    input: { pattern: promo@supplies.example, mailbox: 1001, effect: archive, gives: { status: ignored } }
+    then: 400 rules.invalidEffect
+
+  - when: a case marks read, which a member does in reading (decision 0112)
+    for: SortingLineGiven
+    given: test/base, as admin
+    input: { on: in, standingIn: [todo], effect: read, gives: {} }
     then: 400 rules.invalidEffect
 
   - when: a line answers something else

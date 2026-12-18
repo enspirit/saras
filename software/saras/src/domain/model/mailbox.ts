@@ -3,6 +3,9 @@ import type { MailFolder, MailboxKind as AccountKind } from '../../../shared/mai
 import type { Email, IncomingEmail, ThreadHeaders } from './email.ts';
 import type { OutgoingNewEmail } from './new-email.ts';
 import type { OutgoingReply } from './reply.ts';
+import type { MailboxChange, MailboxMarking, Relocated } from './mailbox-changes.ts';
+
+export type { MailboxChange, MailboxMarking, MessagesOfThread, Relocated } from './mailbox-changes.ts';
 
 /** How a mailbox is reached; a folder of one that can be watched, identified as the provider does (IMAP path, Gmail label id, Graph folder id). */
 export type { MailFolder, MailboxKind as AccountKind } from '../../../shared/mailbox.ts';
@@ -168,33 +171,9 @@ export interface MailProvider {
    * a host numbers a message anew when it moves it, and saras must know it by that number to read its files and answer it.
    */
   change?(moves: MailboxChange[]): Promise<Relocated[]>;
+  /** Marks the messages of a thread read, or unread, wherever saras may have put them (decision 0112). A message no longer there is passed. */
+  mark?(marking: MailboxMarking): Promise<void>;
 }
 
 /** The code of the failure that says the folder a mailbox archives in is gone (decision 0098). */
 export const ARCHIVE_FOLDER_GONE = 'ARCHIVE_FOLDER_GONE';
-
-/** A message a move put elsewhere: its Message-ID, the number the host gives it now, and the folder it is in. */
-export interface Relocated {
-  messageId: string;
-  providerId: string;
-  folder: string;
-}
-
-/**
- * What a mailbox is asked: the messages of a thread, by their Message-ID, marked read, archived, put back in the folder watched,
- * from the folder it archives in, or put in its bin, from either (decision 0100): nothing is erased. A message the mailbox no longer
- * has is passed.
- */
-export interface MailboxChange {
-  /** The Message-IDs of the emails, which IMAP and Graph find them by; and the numbers the host gave them, which Gmail is asked by (decision 0111). */
-  messageIds: string[];
-  providerIds: string[];
-  read: boolean;
-  archive: boolean;
-  back: boolean;
-  trash: boolean;
-  /** The folder watched, by its provider id. */
-  watched: string;
-  /** The folder an IMAP mailbox archives in; null where the mailbox has its own. */
-  archiveFolder: string | null;
-}

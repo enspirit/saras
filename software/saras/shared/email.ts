@@ -54,6 +54,8 @@ export interface EmailSummary {
   replyMode: ReplyMode | null;
   /** Its values for the attributes of the organisation, by the attribute's key. */
   attributes: Record<string, ValueOfEmail>;
+  /** Whether it is read, for everyone who may use its mailbox, as the mailbox has it (decision 0112). */
+  read: boolean;
 }
 
 /** Where a list of emails is looked at: a box (or every box), or a board; and what is searched in it. */
@@ -82,8 +84,10 @@ export interface EmailsOfBox {
  * the attributes, how many emails it holds, and where it stands. `id` is the thread's, `emailId` that newest email received: the one a reply answers.
  * Its `date` is when somebody else last wrote in it, and a list is ordered by it: an answer of ours leaves the thread where it was.
  */
-export interface ThreadSummary extends Omit<EmailSummary, 'id' | 'sent' | 'side'> {
+export interface ThreadSummary extends Omit<EmailSummary, 'id' | 'sent' | 'side' | 'read'> {
   id: number;
+  /** How many of its emails are unread: none once every one is read (decision 0112). */
+  unread: number;
   emailId: number;
   messages: number;
   /** When it began: the date of its first email. */

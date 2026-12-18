@@ -1,7 +1,7 @@
 // ApplyMailboxRules — on the server's clock, the software tells each mailbox what becomes of the emails of the threads that have
 // something to be told (decision 0100): one whose step or values changed, once the time a member has to take a move back has
 // passed; one an email joined; one for which the delay of a case passed. What the cases of the organisation want of a thread now,
-// read, archived, deleted, is compared with what its mailbox was last told, and only the difference is asked: saras says a change,
+// archived, deleted, is compared with what its mailbox was last told, and only the difference is asked: saras says a change,
 // and never reads the mailbox to make it so. One server at a time; one connection to a mailbox for all it is asked at a look; no
 // transaction held while a mailbox is asked. What a mailbox moved is known by the number its host gives it now. A mailbox that
 // fails is logged by numbers and asked again a while after, so that it holds up no other; one whose archive folder is gone
@@ -50,7 +50,7 @@ interface Asked {
 }
 
 async function tellingOf(tx: Sql, { mailbox, lines, putsBack }: Asked, thread: ToTell): Promise<Telling> {
-  const was = { read: thread.toldRead, place: thread.toldPlace };
+  const was = { place: thread.toldPlace };
   const archives = mailbox.kind !== 'imap' || Boolean(mailbox.archive_folder);
   const tell = toTell(wantedBy(lines, mailbox.id, thread), was, { fresh: thread.fresh, putsBack, archives });
   const emails = mayChange(mailbox) && mailbox.folder && tellsSomething(tell) ? await messagesOf(tx, thread) : NO_EMAIL;

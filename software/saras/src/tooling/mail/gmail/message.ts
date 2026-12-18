@@ -17,6 +17,8 @@ export interface GmailMessage {
   threadId?: string;
   /** Epoch milliseconds, as a string. */
   internalDate?: string;
+  /** Its labels: UNREAD while nobody read it. */
+  labelIds?: string[];
   payload?: GmailPart;
 }
 
@@ -94,5 +96,6 @@ export function gmailToEmail(msg: GmailMessage): IncomingEmail {
     bodyHtml: htmlOf(msg),
     attachments: attachmentsOf(msg.payload),
     headers: automationHeaders(header),
+    read: !(msg.labelIds ?? []).includes('UNREAD'),
   };
 }

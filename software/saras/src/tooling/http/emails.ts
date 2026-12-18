@@ -1,5 +1,6 @@
 // Routes: the emails of the boxes, one email as it was written and its files, and the
-// corrections of how they were sorted, and the title a member gives a thread. The operations are in domain/sorting.
+// corrections of how they were sorted, and the title a member gives a thread. The operations are in domain/sorting; that emails
+// are read, in domain/emails.
 import { listEmails } from '../../domain/emails/list-emails.ts';
 import { readAttachedFile } from '../../domain/emails/read-attached-file.ts';
 import { readEmailAsWritten } from '../../domain/emails/read-email-as-written.ts';
@@ -11,6 +12,7 @@ import { isStep } from '../../../shared/workflow.ts';
 import { bulkMoveEmail } from '../../domain/sorting/bulk-move-email.ts';
 import { nameThread } from '../../domain/sorting/name-thread.ts';
 import { emailFor } from '../../domain/emails/state/emails.ts';
+import { markEmailsRead } from '../../domain/emails/mark-emails-read.ts';
 import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
 
@@ -64,6 +66,12 @@ const name: Handle<{ id: number; title?: string }> = async ({ world }, req, res,
 /** Several emails at once: which, in the body (ticked, or all of a view), never in the address. */
 const correctSelection: Handle = async ({ world }, req, res) => void res.json(await run(world, bulkMoveEmail, actorOf(req), req.body.selection, req.body.status));
 
+/** Emails read, or to be read again: which, in the body, never in the address. */
+const markRead: Handle<{ ids: number[]; read: boolean }> = async ({ world }, req, res, given) => {
+  await run(world, markEmailsRead, actorOf(req), given);
+  done(res);
+};
+
 export const EMAILS: Route[] = [
   { method: 'get', path: '/emails', handle: box },
   // Before the routes of one email, whose number would otherwise be read as "selection".
@@ -73,4 +81,5 @@ export const EMAILS: Route[] = [
   { method: 'get', path: '/emails/:id/attachments/:index', handle: file },
   { method: 'post', path: '/emails/:id/status', handle: correctSorting },
   { operation: 'NameThread', handle: name },
+  { operation: 'MarkEmailsRead', handle: markRead },
 ];

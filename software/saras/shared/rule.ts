@@ -17,10 +17,11 @@ export const LINE_EVENTS = ['start', 'reply', 'stay', 'in', 'email'] as const;
 export type LineEvent = (typeof LINE_EVENTS)[number];
 
 /**
- * What becomes of the emails of a thread in their mailbox, each said by its cases (decision 0100): marked read, archived, or
- * deleted, which puts them in the mailbox's bin and erases nothing. Deleted wins over archived; read is beside both.
+ * What becomes of the emails of a thread in their mailbox, each said by its cases (decision 0100): archived, or deleted, which puts
+ * them in the mailbox's bin and erases nothing. Deleted wins over archived. Whether they are read is no case's: a member reads them
+ * (decision 0112).
  */
-export const MAILBOX_EFFECTS = ['read', 'archive', 'delete'] as const;
+export const MAILBOX_EFFECTS = ['archive', 'delete'] as const;
 export type MailboxEffect = (typeof MAILBOX_EFFECTS)[number];
 
 /** Values a thread has, as a line asks them: for each attribute named, by its key, one of the values listed. */

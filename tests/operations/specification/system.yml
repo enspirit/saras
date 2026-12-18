@@ -29,6 +29,8 @@ description: |
   - **Sorting**: a member [moves a thread](#op-MoveEmail), or [several at once](#op-BulkMoveEmail),
     [says what a thread is](#op-SetEmailAttribute) for an attribute of the organisation, and
     [gives it a title](#op-NameThread) of their own, shown in the place of its subject.
+  - **Reading**: the emails a member unfolds are [marked read](#op-MarkEmailsRead), in saras and in
+    their mailbox, and a conversation they want to come back to is marked unread the same way.
   - **Answering**: a member [writes with a prompt](#op-WriteWithPrompt),
     [checks the typos](#op-CheckTypos) or [improves the style](#op-ImproveStyle), as often as
     they like, then [sends the reply](#op-SendReply), which leaves a few seconds later: until

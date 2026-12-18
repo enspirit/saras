@@ -19,9 +19,9 @@ Gives = { status :? String(s | 'rules.invalidGives': s == 'sort' || s == 'todo' 
 # mailbox, which holds while its thread stands where it names (decision 0100).
 LineEvent = String(o | 'rules.invalidSteps': o == 'start' || o == 'reply' || o == 'stay' || o == 'in' || o == 'email')
 
-# What becomes of the emails of a thread in their mailbox, which a case is a case of: marked read,
-# archived, or deleted, which puts them in its bin (decision 0100).
-MailboxEffect = String(e | 'rules.invalidEffect': e == 'read' || e == 'archive' || e == 'delete')
+# What becomes of the emails of a thread in their mailbox, which a case is a case of: archived, or
+# deleted, which puts them in its bin (decision 0100). No case marks read: a member does (decision 0112).
+MailboxEffect = String(e | 'rules.invalidEffect': e == 'archive' || e == 'delete')
 
 # Words a line looks for in the subject of a thread: something, and not a page of it; that something
 # is left once its Re: or Fwd: is dropped is the server's to say.

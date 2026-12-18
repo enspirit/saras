@@ -10,7 +10,7 @@
 // What the address says of all this is in thread-shown.ts.
 // Every board shows a thread with this, as a list or as a kanban: it says where the thread is read
 // from (its address there, and whether a reply is written from there), what follows a move and what
-// follows a reply.
+// follows a reply. What is unfolded is read once the thread stayed open a second (thread-read.ts).
 
 import type { EmailSummary, EmailWithItsReply } from '../../shared/email.ts';
 import { nameThread } from '../api/sorting.ts';
@@ -31,6 +31,7 @@ import { replyRow, resumingAt, sheetOf } from './thread-rows.ts';
 import type { OfEmail } from './thread-rows.ts';
 import { forwardButton } from './forwarding.ts';
 import { ANSWERED, showAt, shownOf, threadRead } from './thread-shown.ts';
+import { readInAMoment, unreadButton } from './thread-read.ts';
 import type { ReadFrom, Shown } from './thread-shown.ts';
 import { boardHref } from './board-addresses.ts';
 import { definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
@@ -53,12 +54,13 @@ const renaming = ({ id, subject, title }: EmailSummary, done: Done): Omit<TitleE
 });
 
 /**
- * The thread's top: its title, which a member may rename, and the buttons that move it, on one line; under it, its attributes, given and changed through the latest
+ * The thread's top: its title, which a member may rename, the buttons that move it and Mark as unread, on one line; under it, its attributes, given and changed through the latest
  * email it received, and at the end of their bar, when a rule put it where it stands or gave it values, a word of it.
  */
-function threadTop(first: EmailSummary, answering: EmailWithItsReply, done: Done): { header: Child; toolbar: Child } {
+function threadTop(first: EmailSummary, answering: EmailWithItsReply, done: Done, unread: Child): { header: Child; toolbar: Child } {
   const subject = first.title || first.subject || t('mailbox.noSubject');
-  return { header: ThreadTitle({ subject, actions: decisions(answering, done), rename: renaming(first, done) }), toolbar: attributesOfEmail(answering, session.attributes, sortedByRule(answering)) };
+  const actions = [decisions(answering, done), unread];
+  return { header: ThreadTitle({ subject, actions, rename: renaming(first, done) }), toolbar: attributesOfEmail(answering, session.attributes, sortedByRule(answering)) };
 }
 
 /**
@@ -147,5 +149,6 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied), setAside(emails[0]!, shown.latest, moveOf(shown.latest, moved), moved), offeredOf(from, moved));
   const reveal = writing ?? (repliedIn === threadId ? last : null);
   repliedIn = null;
-  return Reading({ ...threadTop(emails[0]!, shown.latest, moved), place: String(threadId), reveal }, firstWords(shown), sheet);
+  readInAMoment(shown, after.kept);
+  return Reading({ ...threadTop(emails[0]!, shown.latest, moved, unreadButton(shown, from)), place: String(threadId), reveal }, firstWords(shown), sheet);
 }

@@ -10,7 +10,7 @@ import { graphToEmail } from './message.ts';
 import type { GraphMessage } from './message.ts';
 
 /** What is read of a message. */
-export const SELECTED = 'id,internetMessageId,conversationId,subject,from,replyTo,toRecipients,ccRecipients,bccRecipients,receivedDateTime,body,internetMessageHeaders';
+export const SELECTED = 'id,internetMessageId,conversationId,subject,from,replyTo,toRecipients,ccRecipients,bccRecipients,receivedDateTime,body,internetMessageHeaders,isRead';
 
 /** The folder of what was sent is addressed by its well-known name, which stays valid whatever its id. */
 const SENT = '/me/mailFolders/sentitems';

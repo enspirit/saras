@@ -106,6 +106,7 @@ export const MESSAGES = {
   'emails.attachmentFailed': 'Could not read the file from the mailbox: {detail}',
   'emails.contentErased': 'The content of this email has been erased (retention period exceeded).',
   'emails.titleTooLong': 'A title holds 200 characters at most.',
+  'emails.readInvalid': 'Say whether the emails are read or unread.',
   'reply.empty': 'The reply is empty.',
   'assist.nothingWritten': 'Write something first: there is nothing to check or improve.',
   'assist.invalidAction': 'Unknown kind of assistance.',

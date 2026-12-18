@@ -31,6 +31,8 @@ export type HrefOf = (opened: number[] | null, more?: Record<string, string>) =>
 /** Where a thread is read from, a board: it says the address of the thread there, whether a reply is written from there to a thread standing in a step, and where an email is forwarded. */
 export interface ReadFrom {
   hrefOf: HrefOf;
+  /** The address of the board with no thread open. */
+  closed: string;
   replies: (status: unknown) => boolean;
   /** Where a forward is written: none where the member has no mailbox to write from. */
   forwards?: Forwarding;

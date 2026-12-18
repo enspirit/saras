@@ -25,3 +25,6 @@ export async function readAttachedFile(emailId: number, place: number): Promise<
   for (let at = 0; at < bytes.length; at += 0x8000) binary += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
   return btoa(binary);
 }
+
+/** MarkEmailsRead: emails read, those unfolded on the screen, or one to be read again (decision 0112). */
+export const markEmailsRead = operation({ name: 'MarkEmailsRead', call: (ids: number[], read: boolean) => api('PUT', '/emails/read', { ids, read }) });

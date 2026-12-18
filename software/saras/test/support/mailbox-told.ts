@@ -47,7 +47,6 @@ export const whereIsTheQuote = (stack: Stack): { folder: string; flags: string[]
   ['INBOX', 'Archive', 'Trash'].flatMap((folder) => stack.folderHolds(folder).filter((m) => m.raw.includes(QUOTE)).map((m) => ({ folder, flags: m.flags })));
 
 /** The cases of the organisation: where a thread stands, and what becomes of its emails. */
-export const READ = { standingIn: ['active', 'done', 'sink'], effect: 'read' };
 export const ARCHIVE = { standingIn: ['done', 'sink'], effect: 'archive' };
 
 /** The folder the mailbox archives in, and the cases written. */
@@ -68,4 +67,4 @@ export const quoteKnownIn = async (stack: Stack): Promise<string[]> =>
 /** How many threads have something to tell their mailbox, and what the mailbox of the quote was told. */
 export const toTell = async (stack: Stack): Promise<number> => (await stack.db.query<{ n: number }>('SELECT count(*)::int AS n FROM threads WHERE tell_since IS NOT NULL'))[0]!.n;
 export const toldOfTheQuote = async (stack: Stack) =>
-  (await stack.db.query('SELECT t.told_read AS read, t.told_place AS place FROM threads t JOIN emails e ON e.thread_ref = t.id WHERE e.subject = $1', [QUOTE]))[0];
+  (await stack.db.query('SELECT t.told_place AS place FROM threads t JOIN emails e ON e.thread_ref = t.id WHERE e.subject = $1', [QUOTE]))[0];

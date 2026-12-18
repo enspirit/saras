@@ -52,7 +52,7 @@ async function fetched(raws: string[]) {
 test('what is kept of a message that carries files is what reading it whole keeps: its text, its HTML with its images, and of each file its name, its type and its size', async () => {
   const { emails } = await fetched(RAW);
   for (const [i, raw] of RAW.entries()) {
-    const whole = parsedToEmail(await simpleParser(raw), `1:${i + 1}`);
+    const whole = { ...parsedToEmail(await simpleParser(raw), `1:${i + 1}`), read: false };
     const sizeless = (email: IncomingEmail) => ({ ...kept(email), attachments: email.attachments.map(({ size: _, ...file }) => file) });
     assert.deepEqual(sizeless(emails[i]!), sizeless(whole), whole.subject);
     sizesOf(whole).forEach((size, at) => assert.ok(Math.abs(sizesOf(emails[i]!)[at]! - size) <= 3, `${whole.subject}: the size of file ${at}, within what base64 pads`));

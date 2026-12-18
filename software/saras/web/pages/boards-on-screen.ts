@@ -109,6 +109,7 @@ const forwardsFrom = (board: BoardOnScreen, mailboxes: Mailbox[]): Forwarding | 
 /** A thread read from a board, as searched, by a member who writes from these mailboxes. */
 export const readingFrom = (board: BoardOnScreen, search: string, threadId: number, mailboxes: Mailbox[]): ReadFrom => ({
   hrefOf: (opened, more) => boardHref(board.definition.origin, search, threadId, opened, { ...filterSaidBy(board.definition, board.kept?.filter), ...more }),
+  closed: boardHref(board.definition.origin, search, undefined, null, filterSaidBy(board.definition, board.kept?.filter)),
   replies: (status) => repliesAt(board.definition, status),
   forwards: forwardsFrom(board, mailboxes),
 });
