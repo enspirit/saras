@@ -27,5 +27,5 @@ export function Avatar(name: string, { size = 'medium', icon, toned = false }: A
   const initials = words.slice(0, 2).map((word) => word[0]).join('').toUpperCase();
   // With an icon it stands for something other than one person, e.g. a mailbox shared by a team.
   const look = cx('avatar', size === 'small' && 'avatar--small', icon && 'avatar--neutral', toned && !icon && `avatar--toned ${toneClass(toneOf(name))}`);
-  return h('span', { class: look, 'aria-hidden': 'true' }, icon ? Icon(icon) : initials);
+  return h('span', { class: look, 'aria-hidden': 'true' }, icon ? Icon(icon) : h('span', { class: 'avatar__initials' }, initials));
 }
