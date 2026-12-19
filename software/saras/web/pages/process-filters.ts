@@ -1,27 +1,25 @@
 // The filters of the process, beside its title: one button that says how many things are filtered on and opens them
 // all. Its process comes first: where a thread stands, who wrote last, the mailboxes; then the values of each attribute
 // of the organisation. Several values of one of them may be chosen, any of which will do. Each choice is kept in the
-// address, and the kanban is read again as filtered. What is filtered is a click from a board.
+// address, and the kanban is read again as filtered. What is filtered is a click from a board. What the member adds to a board's own
+// filter, or changes of it, is theirs: it follows them onto the other boards until they remove it (filters-kept.ts, decision 0118).
 
 import { STATUS } from '../../shared/attribute.ts';
 import type { Attribute, AttributeValue } from '../../shared/attribute.ts';
 import type { BoardFilter } from '../../shared/board.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { t } from '../i18n.ts';
-import { editBoard } from '../api/boards.ts';
-import { goTo } from '../navigation.ts';
-import { run } from '../operation.ts';
-import { refreshBoards, session } from '../session.ts';
+import { showPage } from '../navigation.ts';
+import { session } from '../session.ts';
 import { attributeName, valueLabel } from './attribute-names.ts';
 import { chipOf } from './attribute-values.ts';
 import { boardHref } from './board-addresses.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
-import { isPart } from './boards-on-screen.ts';
-import { filterQuery, filterSaidBy, isFiltered, sameFilter, turnSaid, withTurn } from './process-filter.ts';
+import { attributeThing, overridden } from './filter-scope.ts';
+import { forgetScope, ownAndFixed, rescope } from './filters-kept.ts';
+import { filterSaidBy, turnSaid, withTurn } from './process-filter.ts';
 import type { Turn } from './process-filter.ts';
 import { TURNS, nothingIn } from './last-word.ts';
-import { Button } from '../ui/atoms/button.ts';
-import { Muted, Small } from '../ui/atoms/text.ts';
 import { ValueChip } from '../ui/atoms/value-chip.ts';
 import type { Tone } from '../ui/atoms/value-chip.ts';
 import type { Child } from '../ui/dom.ts';
@@ -42,6 +40,8 @@ const toggled = <T>(list: readonly T[] = [], one: T): T[] => (list.includes(one)
 
 /** One thing the process is filtered on: what it is named, the values it can take and those chosen, and how a filter is changed by one of them, or left without it. */
 interface Filtered<V> {
+  /** The thing it is, as the member's filters name it (filter-scope.ts). */
+  thing: string;
   name: string;
   values: V[];
   chosen: V[];
@@ -52,14 +52,14 @@ interface Filtered<V> {
 }
 
 const mailboxes = (all: Mailbox[], filter: BoardFilter): Filtered<Mailbox> => ({
-  name: t('boards.mailbox'), values: all, chosen: all.filter((m) => filter.mailbox?.includes(m.id)),
+  thing: 'mailbox', name: t('boards.mailbox'), values: all, chosen: all.filter((m) => filter.mailbox?.includes(m.id)),
   label: (m) => m.email,
   chip: (m, small) => (small ? ValueChip(m.email.split('@')[0] ?? m.email, { small, plain: true, title: m.email }) : m.email),
   toggle: (m) => (f) => ({ ...f, mailbox: toggled<number>(f.mailbox, m.id) as BoardFilter['mailbox'] }),
 });
 
 const valuesOf = (attribute: Attribute, filter: BoardFilter): Filtered<AttributeValue> => ({
-  name: attributeName(attribute), values: attribute.values, chosen: attribute.values.filter((v) => (filter.attributes?.[attribute.key] as string[] | undefined)?.includes(v.key)),
+  thing: attributeThing(attribute.key), name: attributeName(attribute), values: attribute.values, chosen: attribute.values.filter((v) => (filter.attributes?.[attribute.key] as string[] | undefined)?.includes(v.key)),
   label: (v) => valueLabel(attribute, v),
   chip: (v, small) => chipOf(attribute, v, small),
   tone: (v) => v.color,
@@ -68,7 +68,7 @@ const valuesOf = (attribute: Attribute, filter: BoardFilter): Filtered<Attribute
 
 /** Whose turn it is, said with the words a card says it with: them, us, or a reply being written, one at a time. */
 const lastWords = (board: BoardOnScreen, filter: BoardFilter): Filtered<Turn> => ({
-  name: t('boards.filterWhoWrote'), values: TURNS.filter((turn) => turn && !nothingIn(board, turn)), chosen: turnSaid(filter) ? [turnSaid(filter)] : [],
+  thing: 'turn', name: t('boards.filterWhoWrote'), values: TURNS.filter((turn) => turn && !nothingIn(board, turn)), chosen: turnSaid(filter) ? [turnSaid(filter)] : [],
   label: (turn) => t(`mailbox.thread.${turn}`),
   chip: (turn, small) => (small ? ValueChip(t(`mailbox.thread.${turn}`), { small, plain: true }) : t(`mailbox.thread.${turn}`)),
   toggle: (turn) => (f) => withTurn(f, turnSaid(f) === turn ? '' : turn),
@@ -80,17 +80,13 @@ const sectionOf = <V>(one: Filtered<V>, change: Change, group: string): FilterSe
   choices: one.values.map((value) => ({ label: one.chip(value, false), words: one.label(value), chosen: one.chosen.includes(value), onToggle: () => change(one.toggle(value)) })),
 });
 
-/** Once something is filtered, the way to keep it as a board, which then asks for its name. */
-const keeping = (filter: BoardFilter): Child => isFiltered(filter) &&
-  Button(t('boards.keep'), { size: 'small', title: t('boards.keepHint'), onClick: () => goTo(`#/boards/new?${new URLSearchParams(filterQuery(filter))}`) });
-
 /** One thing the process can be filtered on: whether it is set, and its section. */
 interface Thing {
-  set: boolean;
+  of: string;
   section: FilterSection;
 }
 
-const thing = <V>(one: Filtered<V>, change: Change, group: string): Thing => ({ set: one.chosen.length > 0, section: sectionOf(one, change, group) });
+const thing = <V>(one: Filtered<V>, change: Change, group: string): Thing => ({ of: one.thing, section: sectionOf(one, change, group) });
 
 const attributes = (system: boolean, filter: BoardFilter, change: Change, group: string, step = false): Thing[] =>
   session.attributes.filter((a) => a.system === system && a.values.length && !(step && a.key === STATUS)).map((a) => thing(valuesOf(a, filter), change, group));
@@ -110,36 +106,22 @@ function everything(board: BoardOnScreen, all: Mailbox[], change: Change, step: 
   ];
 }
 
-/** What the menu of the filters of a board keeps while its page is drawn again: whether it is open, the sections unfolded, what is searched. Another board starts afresh. */
-let kept: { of: string; menu: FilterKept } = { of: '', menu: { open: false, unfolded: new Set(), search: '' } };
+/** What the menu of the filters of a board keeps while its page is drawn again: whether it is open, the sections folded or unfolded, what is searched. Another board starts afresh. */
+let kept: { of: string; menu: FilterKept } = { of: '', menu: { open: false, unfolded: new Map(), search: '' } };
 
 const keptFor = ({ definition }: BoardOnScreen): FilterKept => {
   const of = JSON.stringify(definition.origin);
-  if (kept.of !== of) kept = { of, menu: { open: false, unfolded: new Set(), search: '' } };
+  if (kept.of !== of) kept = { of, menu: { open: false, unfolded: new Map(), search: '' } };
   return kept.menu;
 };
 
-/** A board kept, filtered otherwise on screen, keeps that filter: it is shown again as kept. */
-async function save({ kept: board }: BoardOnScreen, filter: BoardFilter): Promise<void> {
-  if (!board) return;
-  await run(editBoard, board.id, { name: board.name, shared: board.shared, mode: board.mode, filter, ...(board.split ? { split: board.split } : {}) });
-  await refreshBoards();
-  location.hash = boardHref({ board: board.id });
-}
-
-/** At the foot of the menu of a board kept, once filtered otherwise: the way to keep that, on this board when the member manages it and it is not a sub-board (whose filter is its board's), or as a new one. */
-function keptFoot(board: BoardOnScreen, filter: BoardFilter, edited: boolean): Child[] {
-  return [
-    edited && board.canManage && !isPart(board) && Button(t('boards.filterSave'), { size: 'small', variant: 'primary', onClick: () => void save(board, filter) }),
-    edited && keeping(filter),
-  ].filter(Boolean);
-}
-
-/** What the cross of the button does: every filter goes; on a board kept, filtered otherwise, its own filter comes back. */
-function clearing(board: BoardOnScreen, edited: boolean, show: (next: BoardFilter) => void, search: string): (() => void) | undefined {
-  if (!board.kept) return () => show({});
-  return edited ? () => void (location.hash = boardHref(board.definition.origin, search)) : undefined;
-}
+/** What the cross of the button does: the member's filters go, on every board, and this one shows its own filter again. */
+const clearing = (board: BoardOnScreen, search: string) => (): void => {
+  const href = boardHref(board.definition.origin, search);
+  forgetScope();
+  if (location.hash === href) showPage();
+  else location.hash = href;
+};
 
 /** Where the button is: beside the title of a kanban, or among the icons at the end of the head of a list, whose address says the step, and which is searched. */
 export interface FiltersWhere {
@@ -148,8 +130,11 @@ export interface FiltersWhere {
 }
 
 /** How a board is shown filtered otherwise: the address alone is changed, the page of the new one is then shown, and the menu opens again as it was left. */
-const showing = ({ definition, kept: own }: BoardOnScreen, search: string) => (next: BoardFilter): void =>
-  void (location.hash = boardHref(definition.origin, search, undefined, null, filterSaidBy({ ...definition, filter: tidied(next) }, own?.filter)));
+const showing = (board: BoardOnScreen, search: string) => (next: BoardFilter): void => {
+  const { definition, kept: own } = board;
+  rescope(board, tidied(next));
+  location.hash = boardHref(definition.origin, search, undefined, null, filterSaidBy({ ...definition, filter: tidied(next) }, own?.filter));
+};
 
 /** The button of the filters, which says how many things are filtered on: every choice is kept in the address, the board shown again as filtered, as searched. */
 export function filterButton(board: BoardOnScreen, all: Mailbox[], { list = false, search = '' }: FiltersWhere = {}): HTMLElement {
@@ -158,11 +143,11 @@ export function filterButton(board: BoardOnScreen, all: Mailbox[], { list = fals
   const change: Change = (to) => show(to(filter));
   const step = 'step' in origin && origin.step !== 'all';
   const things = everything(board, all, change, step);
-  const edited = board.kept !== undefined && !sameFilter(board.kept.filter, filter);
-  const foot = board.kept ? keptFoot(board, filter, edited) : [keeping(filter)].filter(Boolean);
+  const { own, fixed } = ownAndFixed(board);
   return FilterButton({
-    label: t('boards.filter'), count: things.filter((one) => one.set).length, clearLabel: t(board.kept ? 'boards.filterBack' : 'boards.filterClearAll'), iconOnly: list,
-    onClear: clearing(board, edited, show, search), searchLabel: t('boards.filterSearch'), searchClearLabel: t('mailbox.searchClear'), sections: things.map((one) => one.section), kept: keptFor(board), foot: foot.length ? foot : undefined,
+    label: t('boards.filter'), count: Object.keys(overridden(own, filter, fixed)).length, clearLabel: t('boards.filterClearYours'), iconOnly: list,
+    onClear: clearing(board, search), resetLabel: t('boards.filterReset'), applyLabel: t('boards.filterApply'),
+    searchLabel: t('boards.filterSearch'), searchClearLabel: t('mailbox.searchClear'), sections: things.map((one) => one.section), kept: keptFor(board),
   });
 }
 

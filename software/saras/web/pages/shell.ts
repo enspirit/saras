@@ -3,6 +3,7 @@
 
 import { processAsList } from './process-shown.ts';
 import { changedSince, forgetLooked, highlighting, sinceControl } from './since.ts';
+import { forgetScope } from './filters-kept.ts';
 import { signOut } from '../api/access.ts';
 import { arrangeBoards } from '../api/boards.ts';
 import { t } from '../i18n.ts';
@@ -106,6 +107,7 @@ const pagesOfUser = () => CONFIGURATION.filter((p) => (!p.admin || isAdmin()) &&
 async function signingOut(): Promise<void> {
   await run(signOut);
   forgetLooked();
+  forgetScope();
   location.hash = '';
   await start();
 }
