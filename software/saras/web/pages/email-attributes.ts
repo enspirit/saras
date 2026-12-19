@@ -6,7 +6,7 @@ import type { EmailWithItsReply } from '../../shared/email.ts';
 import { editAttribute, setEmailAttribute } from '../api/attributes.ts';
 import { t } from '../i18n.ts';
 import { isAdmin } from '../session.ts';
-import { messageOf, toast } from './actions.ts';
+import { messageOf, notify } from './actions.ts';
 import { attributeName } from './attribute-names.ts';
 import { chipFor, chipOf } from './attribute-values.ts';
 import type { Child } from '../ui/dom.ts';
@@ -36,7 +36,7 @@ async function setByHand(email: Valued, attribute: Attribute, value: string, sho
     shown();
     email.after(attribute);
   } catch (e) {
-    toast(messageOf(e), true);
+    notify(messageOf(e), true);
   }
 }
 
@@ -52,10 +52,10 @@ async function addValue(email: Valued, attribute: Attribute, label: string, show
     Object.assign(attribute, await run(editAttribute, attribute.key, { name: attribute.name, kind: attribute.kind, values }));
     // The server keeps so many values and no more: the one typed may not be among those it answers.
     const added = attribute.values.find((v) => v.label === label);
-    if (!added) return toast(t('attributes.valueNotAdded', { name: attributeName(attribute) }), true);
+    if (!added) return notify(t('attributes.valueNotAdded', { name: attributeName(attribute) }), true);
     await setByHand(email, attribute, added.key, shown);
   } catch (e) {
-    toast(messageOf(e), true);
+    notify(messageOf(e), true);
   }
 }
 
@@ -104,5 +104,5 @@ export function attributesOf(email: Valued, attributes: Attribute[], aside?: Chi
 export const attributesOfEmail = (email: EmailWithItsReply, attributes: Attribute[], aside?: Child): Child => attributesOf({
   attributes: email.attributes,
   give: (attribute, value) => run(setEmailAttribute, email.id, attribute.key, value || null),
-  after: (attribute) => toast(t('attributes.valueSet', { name: attributeName(attribute) })),
+  after: (attribute) => notify(t('attributes.valueSet', { name: attributeName(attribute) })),
 }, attributes, aside);

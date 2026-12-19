@@ -7,7 +7,7 @@ import { t } from '../i18n.ts';
 import type { MailServers } from '../../shared/mailbox.ts';
 import { domainOf, serversFor } from '../mail-presets.ts';
 import { goTo } from '../navigation.ts';
-import { SubmitForm, toast } from './actions.ts';
+import { SubmitForm, notify } from './actions.ts';
 import { me } from '../session.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Checkbox, Input } from '../ui/atoms/input.ts';
@@ -109,7 +109,7 @@ function serversForm(f: ServerFields, status: HTMLElement, shared: () => boolean
   const connect = Button(t('mailboxes.connect'), { variant: 'primary', type: 'submit' });
   return SubmitForm(connect, t('mailboxes.connecting'), async () => {
     await run(connectMailboxByServers, written(f, shared()));
-    toast(t('mailboxes.connected'));
+    notify(t('mailboxes.connected'));
     goTo('#/mailboxes');
   },
     FormRow(Field(t('mailboxes.email'), f.email), Field(t('mailboxes.password'), f.password)),

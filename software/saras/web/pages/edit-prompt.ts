@@ -7,7 +7,7 @@ import { createPrompt, editPrompt } from '../api/prompts.ts';
 import type { PromptContent } from '../api/prompts.ts';
 import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
-import { SubmitForm, toast } from './actions.ts';
+import { SubmitForm, notify } from './actions.ts';
 import { attributeConditions } from './attribute-conditions.ts';
 import { blanksGuide } from './blanks-guide.ts';
 import { shell } from './shell.ts';
@@ -67,7 +67,7 @@ function promptForm(prompt: Prompt | null, { fields, content }: PromptFields): H
   const save = Button(prompt ? t('common.save') : t('prompts.create'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
     await (prompt ? run(editPrompt, prompt.id, content()) : run(createPrompt, content()));
-    toast(t('prompts.saved'));
+    notify(t('prompts.saved'));
     backToPrompts();
   },
     fields,

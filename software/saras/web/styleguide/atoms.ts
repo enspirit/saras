@@ -1,7 +1,7 @@
 // The atoms, each in its variants.
 
 import { t, tRich } from '../i18n.ts';
-import { busyButton, showToast } from './samples.ts';
+import { busyButton, showNotice } from './samples.ts';
 import { sampleStates, sampleWays } from './threads.ts';
 import { Avatar } from '../ui/atoms/avatar.ts';
 import { Badge } from '../ui/atoms/badge.ts';
@@ -40,7 +40,7 @@ const buttonsCard = (): HTMLDivElement =>
 
 const peopleCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.people') },
-    Actions(Avatar('Claire Martin'), Avatar('alex@brightwater.example', { size: 'small' }), Chip('Claire Martin'), Chip('Paul Novak', { removeLabel: t('styleguide.removeRecipient', { address: 'Paul Novak' }), onRemove: () => showToast(t('styleguide.toast')) }), TodoMark(t('styleguide.toComplete'))),
+    Actions(Avatar('Claire Martin'), Avatar('alex@brightwater.example', { size: 'small' }), Chip('Claire Martin'), Chip('Paul Novak', { removeLabel: t('styleguide.removeRecipient', { address: 'Paul Novak' }), onRemove: () => showNotice(t('styleguide.toast')) }), TodoMark(t('styleguide.toComplete'))),
   );
 
 const noticesCard = (): HTMLDivElement =>

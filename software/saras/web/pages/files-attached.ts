@@ -4,7 +4,7 @@
 import type { FileAttached, FileInBase64, FileToSend } from '../../shared/file-to-send.ts';
 import { FILES_AT_MOST } from '../../shared/file-to-send.ts';
 import { language, t } from '../i18n.ts';
-import { messageOf, toast } from './actions.ts';
+import { messageOf, notify } from './actions.ts';
 import { setBusy } from '../ui/atoms/button.ts';
 import { AttachedFiles, sizeSaid } from '../ui/molecules/attached-files.ts';
 import type { AttachedFilesHandle } from '../ui/molecules/attached-files.ts';
@@ -35,7 +35,7 @@ interface Waiting {
   show: (files: FileToSend[]) => void;
 }
 
-const failed = (e: unknown): void => toast(messageOf(e), true);
+const failed = (e: unknown): void => notify(messageOf(e), true);
 
 const said = (bytes: number): string => sizeSaid(bytes, language());
 const weight = (files: { size: number }[]): number => files.reduce((sum, file) => sum + file.size, 0);
@@ -46,7 +46,7 @@ const weight = (files: { size: number }[]): number => files.reduce((sum, file) =
  */
 async function attachAll(w: Waiting, chosen: File[]): Promise<void> {
   const left = FILES_AT_MOST - weight(w.files);
-  if (weight(chosen) > left) return toast(t('files.tooLarge', { chosen: said(weight(chosen)), left: said(Math.max(0, left)), most: said(FILES_AT_MOST) }), true);
+  if (weight(chosen) > left) return notify(t('files.tooLarge', { chosen: said(weight(chosen)), left: said(Math.max(0, left)), most: said(FILES_AT_MOST) }), true);
   setBusy(w.shown.button, true);
   try {
     for (const file of chosen) w.show([...w.files, (await w.attach(await inBase64(file))).file]);

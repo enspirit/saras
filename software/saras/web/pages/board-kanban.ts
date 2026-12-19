@@ -12,7 +12,7 @@ import { STEPS } from '../../shared/workflow.ts';
 import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
 import { showPage, showPageAsRead, smallScreen } from '../navigation.ts';
-import { messageOf, toast } from './actions.ts';
+import { messageOf, notice, notify } from './actions.ts';
 import type { Open } from './board-addresses.ts';
 import { boardMenu, fetchButton, fetchedSaid, kanbanSearch } from './board-parts.ts';
 import { changedSince, onlyChanged, sinceControl } from './since.ts';
@@ -30,6 +30,7 @@ import { entryOfThread } from './thread-entry.ts';
 import { threadDetail } from './thread-reading.ts';
 import { showAt, threadComing } from './thread-shown.ts';
 import { shell } from './shell.ts';
+import { alwaysAfter } from './sender-of-thread.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { ActionsMenu } from '../ui/molecules/menu.ts';
 import { ThreadCard, cardLeaving } from '../ui/molecules/thread-card.ts';
@@ -86,12 +87,18 @@ async function movedOn(screen: OnScreen, threadId: number, kanban?: HTMLElement)
   showAt(hrefOf(screen.board));
 }
 
-/** Puts the thread where it was dropped, named by the latest email it received, then shows the board again as it now is. */
-async function move(thread: ThreadSummary, to: Box): Promise<void> {
+/**
+ * Puts the thread where it was dropped, named by the latest email it received, then shows the board again as it now is. A thread to
+ * sort put away is told by the notice, with Always (decisions 0122, 0123).
+ */
+async function move(thread: ThreadSummary, from: Box, to: Box): Promise<void> {
   try {
     await run(markEmail, thread.emailId, to);
+    const always = alwaysAfter({ fromAddr: thread.fromAddr, mailbox: thread.mailbox, ours: thread.firstIsOurs, called: thread.title || thread.subject }, from, to);
+    if (always) notice.show(always);
+    else notice.hide();
   } catch (e) {
-    toast(messageOf(e), true);
+    notify(messageOf(e), true);
   }
   showPage();
 }
@@ -100,8 +107,8 @@ async function move(thread: ThreadSummary, to: Box): Promise<void> {
 const dropOn = (to: Box, screen: OnScreen) => ({
   accepts: () => Boolean(screen.dragged && screen.dragged.from !== to),
   onDrop: () => {
-    const { thread } = screen.dragged ?? {};
-    if (thread) void move(thread, to);
+    const { thread, from } = screen.dragged ?? {};
+    if (thread && from) void move(thread, from, to);
   },
 });
 

@@ -6,7 +6,7 @@ import { joinOrganization, signIn, signOut } from '../api/access.ts';
 import { readMe } from '../api/settings.ts';
 import { language, t } from '../i18n.ts';
 import { start } from '../navigation.ts';
-import { ActionButton, SubmitForm, toast } from './actions.ts';
+import { ActionButton, SubmitForm, notify } from './actions.ts';
 import { continueSigningIn } from './second-factor.ts';
 import { passwordField, showVisitorScreen } from './visitor-screen.ts';
 import { session } from '../session.ts';
@@ -27,7 +27,7 @@ interface Joining {
 async function join({ token, invitation }: Joining): Promise<void> {
   await run(joinOrganization, token);
   history.replaceState(null, '', '/#/');
-  toast(t('invitation.joined', { organization: invitation.organization }));
+  notify(t('invitation.joined', { organization: invitation.organization }));
   await start();
 }
 

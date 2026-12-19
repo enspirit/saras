@@ -13,7 +13,7 @@ import { isSignedOut } from '../api.ts';
 import { t } from '../i18n.ts';
 import { fmtFull } from '../i18n/dates.ts';
 import { run } from '../operation.ts';
-import { ActionButton, messageOf, toast } from './actions.ts';
+import { ActionButton, messageOf, notify } from './actions.ts';
 import type { MenuChoice } from '../ui/molecules/menu.ts';
 import { forwardedHtml, forwardSubject } from './forwarded.ts';
 import type { BegunWith } from './new-email-context.ts';
@@ -67,7 +67,7 @@ async function forward(email: EmailWithItsReply, where: Forwarding): Promise<voi
   const { id } = await run(saveNewEmailAsDraft, written);
   const left = await attachFiles(email, id, written);
   showAt(where.at(id));
-  if (left.length) toast(t('forward.filesLeft', { count: left.length, names: left.join(', ') }), true);
+  if (left.length) notify(t('forward.filesLeft', { count: left.length, names: left.join(', ') }), true);
 }
 
 /** Forward, on an email unfolded, its icon alone on a phone, where the row has room for one word beside its name: Reply's; none where the member has no mailbox to write from. */
@@ -76,4 +76,4 @@ export const forwardButton = (email: EmailWithItsReply, where: Forwarding | unde
 
 /** Forward, as the menu of an email unfolded offers it on a phone, whose row keeps its date at its end (decision 0120). */
 export const forwardChoice = (email: EmailWithItsReply, where: Forwarding | undefined): MenuChoice[] =>
-  where ? [{ label: t('reading.forward'), icon: 'forward', onPick: () => void forward(email, where).catch((e: unknown) => toast(messageOf(e), true)) }] : [];
+  where ? [{ label: t('reading.forward'), icon: 'forward', onPick: () => void forward(email, where).catch((e: unknown) => notify(messageOf(e), true)) }] : [];

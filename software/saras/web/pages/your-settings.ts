@@ -7,7 +7,7 @@ import { changeOwnSettings } from '../api/settings.ts';
 import { AppearancePicker } from './appearance.ts';
 import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
-import { SubmitForm, toast } from './actions.ts';
+import { SubmitForm, notify } from './actions.ts';
 import { LanguagePicker } from './language.ts';
 import { LeavingForm } from './leaving.ts';
 import { Button } from '../ui/atoms/button.ts';
@@ -25,7 +25,7 @@ function ownSettingsForm(who: Profile): HTMLFormElement {
   const save = Button(t('common.save'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
     await run(changeOwnSettings, { name: name.value, signature: signature.value });
-    toast(t('settings.saved'));
+    notify(t('settings.saved'));
     showPage();
   },
     Field(t('settings.name'), name, { hint: t('settings.nameHint', { organization: who.organization.name }) }),
@@ -41,7 +41,7 @@ function passwordForm(): HTMLFormElement {
   const change = Button(t('settings.changePassword'), { type: 'submit' });
   return SubmitForm(change, '…', async () => {
     await run(changePassword, current.value, next.value);
-    toast(t('settings.passwordChanged'));
+    notify(t('settings.passwordChanged'));
     showPage();
   },
     Field(t('settings.currentPassword'), current),

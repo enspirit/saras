@@ -5,7 +5,7 @@ import { WRITING } from '../../shared/organization.ts';
 import { changeOrganizationSettings } from '../api/settings.ts';
 import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
-import { SubmitForm, toast } from './actions.ts';
+import { SubmitForm, notify } from './actions.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Card } from '../ui/molecules/card.ts';
 import { Choices } from '../ui/molecules/choices.ts';
@@ -25,7 +25,7 @@ function writingForm(org: Organization): HTMLFormElement {
   const save = Button(t('common.save'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
     await run(changeOrganizationSettings, { writing: writing.value() });
-    toast(t('settings.saved'));
+    notify(t('settings.saved'));
     showPage();
   }, writing.element, Actions(save));
 }

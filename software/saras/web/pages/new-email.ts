@@ -13,7 +13,7 @@ import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
 import { run } from '../operation.ts';
 import { me, session } from '../session.ts';
-import { ActionButton, guard, messageOf, toast } from './actions.ts';
+import { ActionButton, guard, messageOf, notify } from './actions.ts';
 import { numberOfNew } from './board-addresses.ts';
 import { hrefOf, newEmailHref } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
@@ -139,9 +139,9 @@ const sortedAs = (id: number, board: BoardOnScreen) => guard(async (to: string):
   if (!begun) return showPage();
   try {
     await run(markEmail, begun.emailId, to);
-    toast(t('composer.marked', { label: nameOfStep(to) }));
+    notify(t('composer.marked', { label: nameOfStep(to) }));
   } catch (e) {
-    toast(messageOf(e), true);
+    notify(messageOf(e), true);
   }
   showAt(whereBegun(board, begun.threadId));
 });

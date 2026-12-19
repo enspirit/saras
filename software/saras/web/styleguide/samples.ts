@@ -1,5 +1,5 @@
 // What the style guide shows its components with: sample emails, a sample reply area, and
-// the toast its buttons answer through.
+// the notice its buttons answer through.
 
 import { locale, t } from '../i18n.ts';
 import { samplePath } from './workflow.ts';
@@ -17,11 +17,11 @@ import { RecipientField } from '../ui/molecules/recipient-field.ts';
 import { RecipientLines } from '../ui/molecules/recipient-lines.ts';
 import type { EditorLabels } from '../ui/molecules/rich-editor-toolbar.ts';
 import { RichEditor } from '../ui/molecules/rich-editor.ts';
-import { createToast } from '../ui/molecules/toast.ts';
+import { createNoticeCard } from '../ui/molecules/notice-card.ts';
 import { ReadingHeader } from '../ui/organisms/reading.ts';
 import { ReplyArea } from '../ui/organisms/reply-area.ts';
 
-export const showToast = createToast(document.getElementById('toast') as HTMLElement);
+export const showNotice = createNoticeCard(() => t('common.close')).say;
 
 /** The wording of the editor's toolbar, as the application gives it. */
 export const editorLabels = (): EditorLabels => ({ bold: t('editor.bold'), italic: t('editor.italic'), underline: t('editor.underline'), bullets: t('editor.bullets'), numbers: t('editor.numbers'), link: t('editor.link'), linkPrompt: t('editor.linkPrompt'), linkInsert: t('editor.linkInsert'), cancel: t('common.cancel'), clear: t('editor.clear') });

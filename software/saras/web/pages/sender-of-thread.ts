@@ -1,7 +1,7 @@
 // What a member says of a sender from a conversation to sort (decisions 0071, 0076, 0077): under its email, beside Reply, the steps that
-// put a conversation away, and "always": that what this address writes, or what everyone at its domain writes, is put there, in the
-// mailbox the conversation arrived in: what is to sort now, the conversation read among it, and every email of theirs that arrives
-// from now on, a reply in a conversation put away included (decision 0103).
+// put a conversation away; once it is, "always", offered by the notice that says so (decisions 0122, 0123): that what this address writes, or
+// what everyone at its domain writes, is put there, in the mailbox the conversation arrived in: what is to sort now, and every email of
+// theirs that arrives from now on, a reply in a conversation put away included (decision 0103).
 // And what a conversation says when a rule put it where it stands.
 
 import { isUs } from '../../shared/email.ts';
@@ -10,13 +10,14 @@ import { domainPattern } from '../../shared/rule.ts';
 import { t } from '../i18n.ts';
 import { FIRST_STEP, SINKS } from '../../shared/workflow.ts';
 import type { StepKey } from '../../shared/workflow.ts';
-import { guard } from './actions.ts';
+import { guard, messageOf, notify, undoing } from './actions.ts';
+import { showPage } from '../navigation.ts';
 import { iconOf, movesOf, nameOfStep } from './marks.ts';
 import type { Done, ThreadMove } from './reading.ts';
 import { Button, ButtonLink } from '../ui/atoms/button.ts';
 import type { Child } from '../ui/dom.ts';
 import { GroupedMenu } from '../ui/molecules/menu.ts';
-import type { MenuChoice } from '../ui/molecules/menu.ts';
+import type { Noticed } from '../ui/molecules/notice-card.ts';
 import { ThreadFootAside } from '../ui/molecules/thread-message.ts';
 import { ruleDialog } from './line-dialog.ts';
 
@@ -33,36 +34,47 @@ function sinks(move: ThreadMove): Child {
   return choices.map(({ label, icon, onPick }) => Button(label, { icon, onClick: onPick }));
 }
 
-/**
- * "Always", a group per step that puts a conversation away (decision 0074): this address, then everyone at its domain, each said by
- * its pattern alone. Each opens the dialog of the rule, filled in: on any email of theirs, to that step (decision 0103). Nothing is
- * written until the member confirms; then the rule is applied, and what it moved is told, with the way to take it back.
- * Its button names the step while there is one; a rule written in full, which may give values too (decision 0081), and the way to
- * every sender end it.
- */
-function always(started: EmailSummary, email: EmailWithItsReply, patterns: string[], done: Done): Child {
-  const choice = (sink: StepKey, pattern: string): MenuChoice => ({
-    label: pattern,
-    icon: iconOf(sink),
-    onPick: guard(() => ruleDialog(email, { pattern, subject: null }, done, { on: 'email', gives: { status: sink } })),
-  });
-  const groups = SINKS.map(({ key }) => ({ title: t('rules.always', { move: putting(key).toLocaleLowerCase() }), choices: patterns.map((pattern) => choice(key, pattern)) }));
-  const write = { label: t('rules.writeRule'), icon: 'pencil' as const, onPick: guard(() => ruleDialog(started, { pattern: patterns[0]!, subject: null }, done)) };
-  const list = { title: t('rules.title'), choices: [write, { label: t('rules.seeRules'), icon: 'list' as const, weight: 'quiet' as const, onPick: () => void (location.hash = '#/rules') }] };
-  return GroupedMenu(groups.length === 1 ? groups[0]!.title : t('rules.alwaysOne'), [...groups, list], { size: 'medium', align: 'end' });
+/** What follows a rule written from the notice, wherever the reader is by then: it is told, with the way to take it back, and the page is shown again. */
+const toldWherever: Done = (message, undo) => {
+  const takeBack = (): void => void undo?.().then(showPage, (e) => notify(messageOf(e), true));
+  notify(message, false, undo && undoing(takeBack));
+  showPage();
+};
+
+/** Who began a conversation, as Always reads them: their address, the mailbox it arrived in, and whether it is us; and what the conversation is called. */
+export interface Starter {
+  fromAddr: string;
+  mailbox: string;
+  ours: boolean;
+  called: string;
 }
 
 /**
- * What a conversation to sort that someone else started offers beside Reply (decision 0076): to put it away, and to have what its
- * sender starts put away, now and from now on; `done` follows that. Its sender is who wrote its first email, as the rule reads it
- * (decision 0077), whoever wrote since: what is offered is what moves the conversation read. Nothing for any other conversation,
- * nor in a workflow where no step puts a conversation away.
+ * "Always", offered once a conversation to sort that someone else started was put away (decision 0122): what the notice of the page
+ * says of it (decision 0123), which opens the dialog of the rule of its sender's address, filled in: on any email of theirs, to that step (decision 0103);
+ * the dialog says everyone at its domain too. Nothing is written until the member confirms. Nothing from another step, nor to one
+ * that is not a sink, nor for a conversation we started.
  */
-export function setAside(started: EmailSummary, email: EmailWithItsReply, move: ThreadMove, done: Done): Child {
-  const address = started.fromAddr.trim().toLowerCase();
-  const domain = domainPattern(address);
-  if (email.status !== FIRST_STEP || isUs(started) || !domain || SINKS.length === 0) return null;
-  return ThreadFootAside(sinks(move), always(started, email, [address, domain], done));
+export function alwaysAfter(starter: Starter, from: string, to: string): Noticed | undefined {
+  const address = starter.fromAddr.trim().toLowerCase();
+  const sink = SINKS.find(({ key }) => key === to)?.key;
+  if (from !== FIRST_STEP || !sink || starter.ours || !domainPattern(address)) return undefined;
+  const asked = { on: 'email' as const, gives: { status: sink } };
+  const action = { label: t('rules.always', { move: putting(sink).toLocaleLowerCase() }), onClick: guard(() => ruleDialog(starter, { pattern: address, subject: null }, toldWherever, asked)) };
+  return { icon: iconOf(sink) ?? 'archive', said: nameOfStep(sink), what: starter.called, action };
+}
+
+/** Who began the conversation of `started`, its first email, as Always reads them. */
+export const starterOf = (started: EmailSummary): Starter => ({ fromAddr: started.fromAddr, mailbox: started.mailbox, ours: isUs(started), called: started.title || started.subject || t('mailbox.noSubject') });
+
+/**
+ * What a conversation to sort that someone else started offers beside Reply (decision 0076): to put it away, a button per step that
+ * does, or one that lists them; once it is, the notice offers Always (decision 0122). Its sender is who wrote its first email, as the
+ * rule reads it (decision 0077), whoever wrote since. Nothing for any other conversation, nor in a workflow where no step puts one away.
+ */
+export function setAside(started: EmailSummary, email: EmailWithItsReply, move: ThreadMove): Child {
+  if (email.status !== FIRST_STEP || isUs(started) || !domainPattern(started.fromAddr.trim().toLowerCase()) || SINKS.length === 0) return null;
+  return ThreadFootAside(sinks(move));
 }
 
 /** What the sorting lines gave a conversation, said: where it stands, else values of it; nothing once a member moved it and changed them. */

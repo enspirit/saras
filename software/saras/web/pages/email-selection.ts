@@ -7,7 +7,7 @@ import { correctSelection, setOnSelection } from '../api/emails.ts';
 import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
 import { session } from '../session.ts';
-import { ActionButton, toast } from './actions.ts';
+import { ActionButton, notify } from './actions.ts';
 import { iconOf, movesOf, nameOf, steps } from './marks.ts';
 import { attributeName } from './attribute-names.ts';
 import { chipOf, noValueChip } from './attribute-values.ts';
@@ -73,7 +73,7 @@ function clear(listed: Listed): void {
 async function apply(listed: Listed, run: (selection: Selection) => Promise<SelectionDone>): Promise<void> {
   const { changed } = await run(selectionOf(listed));
   clear(listed);
-  toast(t('mailbox.selection.done', { count: changed }));
+  notify(t('mailbox.selection.done', { count: changed }));
   showPage();
 }
 

@@ -1,5 +1,7 @@
 # 0076 — What is said of a sender is offered beside Reply
 
+> **Partly superseded by [0122](0122-always-is-offered-once-a-thread-to-sort-is-put-away.md)**: *Always* is offered by the notice card that says a thread to sort was put away, no longer at the foot. The buttons of the sinks stay beside Reply.
+
 ## Context
 
 A member says of a sender, from a thread to sort, that what it starts is put away from now on ([0071](0071-a-rule-gives-a-thread-its-values-when-something-happens-to-it.md)). The first slice put this at the foot of the menu of the path, behind its "…": two rows under *Always archive*. Nobody finds it there who does not know it is there, and the one moment a member knows a sender's mail is of no use to them, having just read one, shows nothing of it.

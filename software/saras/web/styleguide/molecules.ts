@@ -3,7 +3,7 @@
 import { t } from '../i18n.ts';
 import { messagesCard } from './messages.ts';
 import { controlsCard } from './controls.ts';
-import { editorLabels, proposedEditor, sampleRecipients, showToast } from './samples.ts';
+import { editorLabels, proposedEditor, sampleRecipients, showNotice } from './samples.ts';
 import { threadsCard } from './threads.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Button } from '../ui/atoms/button.ts';
@@ -31,6 +31,7 @@ import { Stats } from '../ui/molecules/stat.ts';
 import { Steps } from '../ui/molecules/steps.ts';
 import { Table } from '../ui/molecules/table.ts';
 import { Tabs } from '../ui/molecules/tabs.ts';
+import { createNoticeCard } from '../ui/molecules/notice-card.ts';
 
 const formsCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.forms') },
@@ -38,7 +39,7 @@ const formsCard = (): HTMLDivElement =>
       FormRow(Field(t('styleguide.withHint'), Input(), { hint: t('styleguide.hint') }), Field(t('styleguide.narrow'), Input({ type: 'number', value: 993 }), { size: 'narrow' }), CheckField(t('styleguide.checkbox'), Checkbox({ checked: true }), { size: 'narrow' })),
       FormSection(t('styleguide.formSection'), CheckField(t('styleguide.checkbox'), Checkbox(), { hint: t('styleguide.hint') })),
       FormSection(t('styleguide.formSectionNext'), CheckField(t('styleguide.toggle'), Toggle({ checked: true }), { hint: t('styleguide.hint') })),
-      Actions(Button(t('styleguide.confirm'), { variant: 'primary', onClick: () => showToast(t('styleguide.toast')) }), Button(t('styleguide.error'), { onClick: () => showToast(t('styleguide.toastError'), true) }), Spacer(), Button(t('styleguide.atEnd'))),
+      Actions(Button(t('styleguide.confirm'), { variant: 'primary', onClick: () => showNotice(t('styleguide.toast')) }), Button(t('styleguide.error'), { onClick: () => showNotice(t('styleguide.toastError'), true) }), Spacer(), Button(t('styleguide.atEnd'))),
     ),
   );
 
@@ -51,9 +52,9 @@ const cardCard = (): HTMLDivElement =>
 const dialogsCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.dialogs') },
     Actions(
-      Button(t('styleguide.dialogConfirm'), { onClick: async () => showToast(t('styleguide.dialogAnswer', { answer: String(await confirmDialog({ title: t('styleguide.dialogTitle'), text: t('styleguide.dialogText'), confirmLabel: t('composer.send'), cancelLabel: t('common.cancel') })) })) }),
-      Button(t('styleguide.dialogDanger'), { variant: 'danger', onClick: async () => showToast(t('styleguide.dialogAnswer', { answer: String(await confirmDialog({ title: t('styleguide.dialogDangerTitle'), text: t('styleguide.dialogDangerText'), confirmLabel: t('common.delete'), cancelLabel: t('common.cancel'), danger: true })) })) }),
-      Button(t('styleguide.dialogPrompt'), { onClick: async () => showToast(t('styleguide.dialogAnswer', { answer: String(await promptDialog({ title: t('editor.link'), label: t('editor.linkPrompt'), value: 'https://', confirmLabel: t('editor.linkInsert'), cancelLabel: t('common.cancel') })) })) }),
+      Button(t('styleguide.dialogConfirm'), { onClick: async () => showNotice(t('styleguide.dialogAnswer', { answer: String(await confirmDialog({ title: t('styleguide.dialogTitle'), text: t('styleguide.dialogText'), confirmLabel: t('composer.send'), cancelLabel: t('common.cancel') })) })) }),
+      Button(t('styleguide.dialogDanger'), { variant: 'danger', onClick: async () => showNotice(t('styleguide.dialogAnswer', { answer: String(await confirmDialog({ title: t('styleguide.dialogDangerTitle'), text: t('styleguide.dialogDangerText'), confirmLabel: t('common.delete'), cancelLabel: t('common.cancel'), danger: true })) })) }),
+      Button(t('styleguide.dialogPrompt'), { onClick: async () => showNotice(t('styleguide.dialogAnswer', { answer: String(await promptDialog({ title: t('editor.link'), label: t('editor.linkPrompt'), value: 'https://', confirmLabel: t('editor.linkInsert'), cancelLabel: t('common.cancel') })) })) }),
     ),
   );
 
@@ -104,12 +105,20 @@ const navigationCard = (): HTMLDivElement =>
     Block(Sortable([t('styleguide.navCurrent'), t('styleguide.navEntry'), t('styleguide.navNoCount')].map((label) => ({ key: label, node: NavItem({ href: '#', label, icon: 'list' }) })), () => {})),
   );
 
+/** The notice of a page, as it shows once a thread to sort is put away: its frame puts it at the foot of the page. */
+const noticeCard = (): HTMLElement => {
+  const bar = createNoticeCard(() => t('common.close'), { inPlace: true });
+  bar.show({ icon: 'archive', said: t('styleguide.noticeSaid'), what: t('styleguide.noticeWhat'), action: { label: t('styleguide.noticeAction'), onClick: bar.hide } });
+  return bar.element;
+};
+
 const emailsCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.emails') },
     Message(Prose(t('styleguide.sample.body'))),
     MessageViews([{ label: t('reading.asWritten'), show: () => Message(RichText(t('styleguide.sample.rich'))) }, { label: t('reading.asText'), show: () => MessageText(t('styleguide.sample.body'), t('reading.earlier')) }], { label: t('reading.imagesHeldShort'), explanation: t('reading.imagesHeld') }),
     EmptyState(t('styleguide.empty')),
     EmptyState(t('styleguide.empty'), { icon: 'mail', title: t('styleguide.emptyTitle'), action: Button(t('styleguide.emptyAction'), { icon: 'refresh-cw' }) }),
+    CardSection(t('styleguide.noticeCard'), noticeCard()),
   );
 
 const editorCard = (): HTMLDivElement =>

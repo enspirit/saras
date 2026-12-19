@@ -5,7 +5,7 @@ import type { OrganizationOfMine, Profile, WhatVisitorsAreTold } from '../../sha
 import { chooseOrganization, leaveOrganization, startOrganization } from '../api/access.ts';
 import { t } from '../i18n.ts';
 import { start } from '../navigation.ts';
-import { ActionButton, SubmitForm, toast } from './actions.ts';
+import { ActionButton, SubmitForm, notify } from './actions.ts';
 import { LeavingForm } from './leaving.ts';
 import { roleLabel } from './people.ts';
 import { Badge } from '../ui/atoms/badge.ts';
@@ -22,7 +22,7 @@ import { run } from '../operation.ts';
 /** The application starts over in another organisation: its boxes, its boards and what the person may do there. */
 async function startIn(hash: string, said: string): Promise<void> {
   location.hash = hash;
-  toast(said);
+  notify(said);
   await start();
 }
 

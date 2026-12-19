@@ -3,7 +3,7 @@
 import { checkPasswordReset, requestPasswordReset, resetPassword } from '../api/access.ts';
 import { t } from '../i18n.ts';
 import { start } from '../navigation.ts';
-import { messageOf, SubmitForm, toast } from './actions.ts';
+import { messageOf, SubmitForm, notify } from './actions.ts';
 import { passwordField, publicInfo, showVisitorScreen } from './visitor-screen.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Input } from '../ui/atoms/input.ts';
@@ -42,7 +42,7 @@ function newPasswordForm(token: string, address: string): HTMLFormElement {
   const submit = Button(t('lostPassword.choose'), { variant: 'primary', size: 'large', type: 'submit', block: true });
   return SubmitForm(submit, '…', async () => {
     await run(resetPassword, token, password.input.value);
-    toast(t('lostPassword.chosen'));
+    notify(t('lostPassword.chosen'));
     await toSignIn();
   },
     Field(t('auth.email'), Input({ type: 'email', value: address, disabled: true, autocomplete: 'username' })),

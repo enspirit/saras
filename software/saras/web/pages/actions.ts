@@ -6,12 +6,18 @@ import type { ButtonOptions } from '../ui/atoms/button.ts';
 import type { Child } from '../ui/dom.ts';
 import { confirmDialog } from '../ui/molecules/dialog.ts';
 import { Form } from '../ui/molecules/form.ts';
-import { createToast } from '../ui/molecules/toast.ts';
+import { createNoticeCard } from '../ui/molecules/notice-card.ts';
+import type { NoticeAction } from '../ui/molecules/notice-card.ts';
 import { UNDO_SECONDS } from '../../shared/rule.ts';
 
-// What pages share to act: the toast, buttons and forms wired to an action that takes time,
+// What pages share to act: the notice, buttons and forms wired to an action that takes time,
 // the confirmation asked before what cannot be taken back, and the guard of a page.
-export const toast = createToast(document.getElementById('toast') as HTMLElement, UNDO_SECONDS);
+/** The notice at the foot of every page, which the frame puts back each time it is drawn (decision 0123). */
+export const notice = createNoticeCard(() => t('common.close'));
+/** Says a message, or an error, with the word it offers, through the notice. */
+export const notify = notice.say;
+/** Undo, offered by a notice for as long as a move may be taken back. */
+export const undoing = (onClick: () => void, label = t('common.undo')): NoticeAction => ({ label, onClick, lasts: UNDO_SECONDS });
 
 export const messageOf = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
@@ -30,7 +36,7 @@ export function busy(button: HTMLButtonElement, label: string, fn: () => unknown
       await fn();
     } catch (e) {
       if (isSignedOut(e)) return start();
-      toast(messageOf(e), true);
+      notify(messageOf(e), true);
     } finally {
       setBusy(button, false);
       if (name === null) button.removeAttribute('aria-label');
@@ -59,6 +65,6 @@ export const guard = <A extends unknown[]>(fn: (...args: A) => Promise<void>) =>
     await fn(...args);
   } catch (e) {
     if (isSignedOut(e)) return start();
-    toast(messageOf(e), true);
+    notify(messageOf(e), true);
   }
 };

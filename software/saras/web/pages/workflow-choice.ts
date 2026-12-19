@@ -9,7 +9,7 @@ import type { Organization } from '../../shared/organization.ts';
 import { STEPS, WORKFLOWS, onPath } from '../../shared/workflow.ts';
 import type { WorkflowKey } from '../../shared/workflow.ts';
 import { Choices } from '../ui/molecules/choices.ts';
-import { messageOf, toast } from './actions.ts';
+import { messageOf, notify } from './actions.ts';
 
 /** The steps the path of a thread shows, as a workflow names them. */
 const stepsIn = (workflow: WorkflowKey): string => STEPS.filter(onPath).map((step) => tIn(dialectOf(workflow), `box.${step.key}.label`)).join(' · ');
@@ -19,9 +19,9 @@ async function choose(workflow: WorkflowKey): Promise<void> {
   try {
     await run(chooseWorkflow, workflow);
     await refreshMe();
-    toast(t('settings.saved'));
+    notify(t('settings.saved'));
   } catch (e) {
-    toast(messageOf(e), true);
+    notify(messageOf(e), true);
   }
   showPage();
 }

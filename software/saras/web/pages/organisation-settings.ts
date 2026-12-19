@@ -7,7 +7,7 @@ import { deleteOrganization } from '../api/access.ts';
 import { changeOrganizationSettings } from '../api/settings.ts';
 import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
-import { SubmitForm, toast } from './actions.ts';
+import { SubmitForm, notify } from './actions.ts';
 import { LeavingForm } from './leaving.ts';
 import { workflowChoice } from './workflow-choice.ts';
 import { Button } from '../ui/atoms/button.ts';
@@ -24,7 +24,7 @@ function organisationForm(org: Organization): HTMLFormElement {
   const save = Button(t('common.save'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
     await run(changeOrganizationSettings, { name: name.value });
-    toast(t('settings.saved'));
+    notify(t('settings.saved'));
     showPage();
   }, Field(t('organization.name'), name), Actions(save));
 }

@@ -19,7 +19,7 @@ import type { TitleEditorOptions } from '../ui/molecules/title-editor.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import { readEmail } from '../api/emails.ts';
 import { route, smallScreen } from '../navigation.ts';
-import { messageOf, toast } from './actions.ts';
+import { messageOf, notice, notify, undoing } from './actions.ts';
 import { attributesOfEmail } from './email-attributes.ts';
 import { decisions, moveOf } from './reading.ts';
 import type { Done } from './reading.ts';
@@ -38,7 +38,7 @@ import { definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
 import { FIRST_STEP, isStep, stepOf } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
 import { session } from '../session.ts';
-import { setAside, sortedByRule } from './sender-of-thread.ts';
+import { alwaysAfter, setAside, sortedByRule, starterOf } from './sender-of-thread.ts';
 import { emailMenu } from './line-dialog.ts';
 import { Notice } from '../ui/atoms/notice.ts';
 import type { Child } from '../ui/dom.ts';
@@ -50,7 +50,7 @@ const renaming = ({ id, subject, title }: EmailSummary, done: Done): Omit<TitleE
   value: title ?? subject,
   instead: subject || t('mailbox.noSubject'),
   labels: { rename: t('reading.rename'), save: t('common.save'), cancel: t('common.cancel') },
-  onSave: (given) => run(nameThread, id, given).then(() => done(t(given ? 'reading.renamed' : 'reading.subjectAgain')), (e) => { toast(messageOf(e), true); throw e; }),
+  onSave: (given) => run(nameThread, id, given).then(() => done(t(given ? 'reading.renamed' : 'reading.subjectAgain')), (e) => { notify(messageOf(e), true); throw e; }),
 });
 
 /**
@@ -59,7 +59,7 @@ const renaming = ({ id, subject, title }: EmailSummary, done: Done): Omit<TitleE
  */
 function threadTop(first: EmailSummary, answering: EmailWithItsReply, done: Done, unread: Child): { header: Child; toolbar: Child } {
   const subject = first.title || first.subject || t('mailbox.noSubject');
-  const actions = [decisions(answering, done), unread];
+  const actions = [decisions(answering, done, (to) => alwaysAfter(starterOf(first), answering.status, to)), unread];
   return { header: ThreadTitle({ subject, actions, rename: renaming(first, done) }), toolbar: attributesOfEmail(answering, session.attributes, sortedByRule(answering)) };
 }
 
@@ -92,8 +92,8 @@ const firstWords = ({ latest, answered }: Shown): Child => route().query.has('we
  */
 const droppedIn = (shown: Shown): Follows['dropped'] => (undo) => {
   const written = location.hash;
-  const takeBack = (): void => void undo?.().then(() => showAt(written), (e) => toast(messageOf(e), true));
-  if (undo) toast(t('composer.draftDiscarded'), false, { label: t('composer.draftUndo'), onClick: takeBack });
+  const takeBack = (): void => void undo?.().then(() => showAt(written), (e) => notify(messageOf(e), true));
+  if (undo) notify(t('composer.draftDiscarded'), false, undoing(takeBack, t('composer.draftUndo')));
   showAt(shown.at({ answered: null }));
 };
 
@@ -150,11 +150,11 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const emails = await threadRead(threadId);
   if (!emails.length) return null;
   const shown = await shownOf(emails, opened, from);
-  const undoing = (what: () => void, undo: () => Promise<unknown>) => ({ label: t('common.undo'), onClick: () => void undo().then(what, (e) => toast(messageOf(e), true)) });
-  const then = (what: () => void): Done => (message, undo) => (toast(message, false, undo && undoing(what, undo)), what());
+  const takingBack = (what: () => void, undo: () => Promise<unknown>) => undoing(() => void undo().then(what, (e) => notify(messageOf(e), true)));
+  const then = (what: () => void): Done => (message, undo, noticed) => (notice.show(noticed ?? { said: message, action: undo && takingBack(what, undo) }), what());
   const moved = then(route().query.has('welcome') ? () => void showThreadNow(threadId, shown.latest.id) : after.moved);
   const writing = writingOf(shown, prompts, after.replied, after.kept);
-  const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied), setAside(emails[0]!, shown.latest, moveOf(shown.latest, moved), moved), offeredOf(shown, from, moved));
+  const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied), setAside(emails[0]!, shown.latest, moveOf(shown.latest, moved, (to) => alwaysAfter(starterOf(emails[0]!), shown.latest.status, to))), offeredOf(shown, from, moved));
   const reveal = writing ?? (repliedIn === threadId ? last : null);
   repliedIn = null;
   readInAMoment(shown, after.kept);

@@ -28,6 +28,8 @@ export interface AppShellOptions {
    * Who is signed in, and in which organisation: pressed, the menu of the configuration, choosing another organisation, and signing out.
    */
   user: { name: string; organization: string; label: string; choices: MenuChoice[]; current?: boolean };
+  /** The notice of the page, at the foot of what it shows: above the bar, on a small screen. */
+  notice?: Child;
 }
 
 /** The frame of every signed-in screen. */
@@ -42,7 +44,7 @@ function userMenu({ name, organization, label, choices, current }: AppShellOptio
   return opening(MenuAnchor(button), button, (close) => Menu(rows(close), { label }));
 }
 
-export function AppShell({ brand, since, compose, process, boards, more, user }: AppShellOptions, content: Child): HTMLDivElement {
+export function AppShell({ brand, since, compose, process, boards, more, user, notice }: AppShellOptions, content: Child): HTMLDivElement {
   return h('div', { class: 'shell' },
     h('nav', { class: 'shell__nav' },
       h('div', { class: 'shell__brand' }, BrandMark(brand), since),
@@ -52,6 +54,6 @@ export function AppShell({ brand, since, compose, process, boards, more, user }:
         userMenu(user),
       ),
     ),
-    h('main', { class: 'shell__main' }, content),
+    h('main', { class: 'shell__main' }, content, notice),
   );
 }

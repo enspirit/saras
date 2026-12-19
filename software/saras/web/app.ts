@@ -18,7 +18,7 @@ import { editBoardPage } from './pages/edit-board.ts';
 import { newPasswordPage } from './pages/lost-password.ts';
 import { invitationPage } from './pages/accepting-invitation.ts';
 import { draftSettled } from './pages/keeping-a-draft.ts';
-import { messageOf, toast } from './pages/actions.ts';
+import { messageOf, notify } from './pages/actions.ts';
 import { composingAt, openAt, originAt } from './pages/board-addresses.ts';
 import { firstPromptPage } from './pages/getting-started/first-prompt.ts';
 import { organisationKeyPage } from './pages/getting-started/organisation-key.ts';
@@ -63,7 +63,7 @@ async function startApplication(): Promise<void> {
   } catch (e) {
     // Without a connection nobody is signed out: the same address is tried again, when asked.
     if (isOffline(e)) return noConnectionPage(startApplication);
-    if (!isSignedOut(e)) toast(messageOf(e), true);
+    if (!isSignedOut(e)) notify(messageOf(e), true);
     session.me = null;
     return signingInPage();
   }

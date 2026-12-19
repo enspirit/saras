@@ -7,7 +7,7 @@ import type { MailFolder, Mailbox } from '../../shared/mailbox.ts';
 import { chooseArchiveFolder, hostSignInAddress, readFolders } from '../api/mailboxes.ts';
 import { t } from '../i18n.ts';
 import { run } from '../operation.ts';
-import { SubmitForm, toast } from './actions.ts';
+import { SubmitForm, notify } from './actions.ts';
 import { Button, ButtonLink } from '../ui/atoms/button.ts';
 import { Select } from '../ui/atoms/input.ts';
 import { Link, Text } from '../ui/atoms/text.ts';
@@ -28,7 +28,7 @@ function folderForm(mailbox: Mailbox, folders: MailFolder[]): HTMLFormElement {
   const save = Button(t('common.save'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
     await run(chooseArchiveFolder, mailbox.id, folder.value || null);
-    toast(t('mailboxes.archiveFolderSaved'));
+    notify(t('mailboxes.archiveFolderSaved'));
   }, Field(t('mailboxes.archiveFolder'), folder, { hint: t('mailboxes.archiveFolderHint') }), Actions(save));
 }
 

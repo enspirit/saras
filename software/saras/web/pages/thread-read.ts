@@ -11,7 +11,7 @@ import { Button } from '../ui/atoms/button.ts';
 import { WideOnly } from '../ui/atoms/wide-only.ts';
 import type { MenuChoice } from '../ui/molecules/menu.ts';
 import { currentCardRead } from '../ui/molecules/thread-card.ts';
-import { messageOf, toast } from './actions.ts';
+import { messageOf, notify } from './actions.ts';
 import { showAt } from './thread-shown.ts';
 import type { ReadFrom, Shown } from './thread-shown.ts';
 
@@ -43,7 +43,7 @@ export function readInAMoment(shown: Shown, marked: () => void): void {
 /** Mark as unread: the newest email received, and the thread closed. Nothing where nothing was received. */
 function unreadOf({ latest }: Pick<Shown, 'latest'>, { closed }: Pick<ReadFrom, 'closed'>): (() => void) | null {
   if (isUs(latest)) return null;
-  return () => void run(markEmailsRead, [latest.id], false).then(() => showAt(closed), (e) => toast(messageOf(e), true));
+  return () => void run(markEmailsRead, [latest.id], false).then(() => showAt(closed), (e) => notify(messageOf(e), true));
 }
 
 /** That, as a button of the thread's top, on a wide screen: on a small screen, it would move the step of the thread from one thread to the next. */

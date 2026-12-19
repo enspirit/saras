@@ -4,7 +4,7 @@
 import type { Admitted, SecondFactorAsked } from '../../shared/access.ts';
 import { giveSecondFactor } from '../api/access.ts';
 import { t } from '../i18n.ts';
-import { SubmitForm } from './actions.ts';
+import { notice, SubmitForm } from './actions.ts';
 import { publicInfo, showVisitorScreen } from './visitor-screen.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Input } from '../ui/atoms/input.ts';
@@ -62,6 +62,6 @@ async function secondFactorPage(asked: SecondFactorAsked, onwards: Onwards): Pro
   code.focus();
 }
 
-/** After a password was accepted or an account opened: on to `next`, by way of the second factor where one is asked. */
+/** After a password was accepted or an account opened: what the notice said of a refused one is gone; on to `next`, by way of the second factor where one is asked. */
 export const continueSigningIn = (admitted: Admitted, onwards: Onwards): Promise<void> =>
-  admitted.secondFactor ? secondFactorPage(admitted.secondFactor, onwards) : onwards.next();
+  (notice.hide(), admitted.secondFactor ? secondFactorPage(admitted.secondFactor, onwards) : onwards.next());

@@ -6,6 +6,11 @@
 .condition__value { flex: 1; min-width: 0; display: flex; align-items: center; }
 /* The linking word, when it is chosen: as wide as what it says, beside the value it links to. */
 .form-line__control > select.input:has(+ .condition__value) { flex: 0 1 auto; width: auto; max-width: 60%; }
+/* On a phone, the value goes under its linking word, as wide as the line: an address is read whole. */
+@media (max-width: 480px) {
+  .form-line__control:has(> select.input + .condition__value) { flex-wrap: wrap; }
+  .form-line__control > select.input + .condition__value { flex-basis: 100%; }
+}
 
 /* ---- Value picker: a few values picked among those there are ---- */
 .value-picker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }

@@ -19,43 +19,46 @@ import { Message, MessageAsWritten } from '../ui/molecules/message.ts';
 import { MessageText } from '../ui/molecules/message-text.ts';
 import { Panel } from '../ui/molecules/panel.ts';
 import { WorkflowPath } from '../ui/molecules/workflow-path.ts';
+import type { Noticed } from '../ui/molecules/notice-card.ts';
 import { linesSaid } from '../ui/text-parts.ts';
 import { run } from '../operation.ts';
 
-/** After a decision about the email: says so, and shows what its list says follows. */
-/** What follows a thing done, told by its message; with `undo`, the toast offers to take it back. */
-export type Done = (message: string, undo?: () => Promise<unknown>) => void;
+/** What follows a thing done, told by its message; with `undo`, the notice offers to take it back for a while; with `noticed`, it says that instead, and what it offers next. */
+export type Done = (message: string, undo?: () => Promise<unknown>, noticed?: Noticed) => void;
+
+/** What the notice says of a move, by the step the thread was moved to: Always, once a thread to sort is put away (decision 0122); nothing for any other. */
+export type Offered = (to: string) => Noticed | undefined;
 
 /**
  * A decision is taken once what the reply area holds is kept: the step it leads to may be one no draft is written from;
  * and once what the member sent has left: a reply that is leaving does not leave from where none is written (decision 0067).
  */
-const deciding = (decide: (emailId: number) => Promise<unknown>, email: EmailWithItsReply, message: string, done: Done) => async (): Promise<void> => {
+const deciding = (decide: (emailId: number) => Promise<unknown>, email: EmailWithItsReply, message: string, done: Done, offered?: Noticed) => async (): Promise<void> => {
   await draftSettled();
   await sentFirst();
   await decide(email.id);
-  done(message);
+  done(message, undefined, offered);
 };
 
 /** The path of the workflow, in the reader's words. */
 export const pathWords = () => ({ label: t('attributes.status'), menuLabel: t('workflow.everyStep'), groups: { back: t('workflow.goBack'), forward: t('workflow.moveForward'), other: t('workflow.otherSteps') } });
 
-/** A move of the thread of the email to a step, a member's: it says so, unless the caller has other words for it, and a failure is told and moves nothing. */
+/** A move of the thread of the email to a step, a member's: it says so, unless the caller has other words for it, with what `offered` offers next; a failure is told and moves nothing. */
 export type ThreadMove = (to: string, said?: string) => Promise<void>;
-export const moveOf = (email: EmailWithItsReply, done: Done): ThreadMove => (to, said = t('composer.marked', { label: nameOfStep(to) })) =>
-  guard(deciding((id: number) => run(markEmail, id, to), email, said, done))();
+export const moveOf = (email: EmailWithItsReply, done: Done, offered?: Offered): ThreadMove => (to, said = t('composer.marked', { label: nameOfStep(to) })) =>
+  guard(deciding((id: number) => run(markEmail, id, to), email, said, done, offered?.(to)))();
 
 /**
  * Where the thread of the email stands, and the way to every other step: the path of the workflow, a member's to walk and nobody else's
  * (decision 0058). Nothing for an email that stands in no step. Once the server moved it, the path says so at once, before the board
  * the thread is read from is read again.
  */
-export function decisions(email: EmailWithItsReply, done: Done): Child {
+export function decisions(email: EmailWithItsReply, done: Done, offered?: Offered): Child {
   if (pathOf(email.status).length === 0) return null;
-  const at = (status: string): HTMLElement => WorkflowPath({ steps: pathOf(status), ...pathWords(), onMove: (to) => moveOf(email, standsIn(to))(to) });
-  const standsIn = (to: string): Done => (message, undo) => {
+  const at = (status: string): HTMLElement => WorkflowPath({ steps: pathOf(status), ...pathWords(), onMove: (to) => moveOf(email, standsIn(to), offered)(to) });
+  const standsIn = (to: string): Done => (message, undo, next) => {
     path.replaceWith((path = at(to)));
-    done(message, undo);
+    done(message, undo, next);
   };
   let path = at(email.status);
   return path;

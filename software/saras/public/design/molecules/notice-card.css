@@ -1,0 +1,24 @@
+/* ---- Notice card: what was just done, and what may follow, or what went wrong; one at a time. It floats at the foot of the screen, or
+   of the frame's page when there is one, light, above what it covers: across a phone, above the bar of the boxes; in the corner at the
+   bottom right of a wide screen ---- */
+.notice-card {
+  position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: calc(var(--z-overlay) + 1);
+  width: min(380px, calc(100% - 2 * var(--space-4)));
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-2) var(--space-2) var(--space-4);
+  background: var(--color-surface); color: var(--color-text);
+  border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-3);
+}
+.notice-card > .icon { margin-top: 2px; color: var(--color-text-muted); }
+/* What went wrong says so by its glyph and its edge, in the colour of danger: the card stays light. */
+.notice-card--error { border-color: var(--color-danger); }
+.notice-card--error > .icon { color: var(--color-danger); }
+.notice-card__text { display: grid; min-width: 0; overflow-wrap: anywhere; }
+/* What it was done to gives way, cut, before anything else. */
+.notice-card__what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-muted); }
+.notice-card > button { margin-top: calc(-1 * var(--space-1)); }
+.notice-card__actions { grid-column: 2 / 4; display: flex; justify-content: flex-end; gap: var(--space-2); }
+.notice-card--in-place { position: static; }
+@media (max-width: 860px) {
+  .notice-card { left: var(--space-3); right: var(--space-3); bottom: var(--space-3); width: auto; }
+}

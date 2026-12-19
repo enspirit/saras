@@ -6,7 +6,7 @@ import { problemText } from '../api.ts';
 import { changeMailboxServers, fetchMailboxFromTheTop, hostSignInAddress, nameMailbox, readMailboxServers, shareMailbox } from '../api/mailboxes.ts';
 import { t } from '../i18n.ts';
 import { goTo } from '../navigation.ts';
-import { ActionButton, SubmitForm, confirmAction, toast } from './actions.ts';
+import { ActionButton, SubmitForm, confirmAction, notify } from './actions.ts';
 import { isAdmin, me } from '../session.ts';
 import { mailboxRulesCard } from './archive-folder.ts';
 import { shell } from './shell.ts';
@@ -28,7 +28,7 @@ function nameCard(mailbox: Mailbox): HTMLDivElement {
   const save = Button(t('common.save'), { variant: 'primary', type: 'submit' });
   return Card({ title: t('mailboxes.nameTitle'), form: true }, SubmitForm(save, '…', async () => {
     await run(nameMailbox, mailbox.id, name.value);
-    toast(t('mailboxes.nameSaved'));
+    notify(t('mailboxes.nameSaved'));
   }, Field(t('mailboxes.name'), name, { hint: t('mailboxes.nameHint') }), Actions(save)));
 }
 
@@ -88,7 +88,7 @@ function serversCard(mailbox: Mailbox, servers: MailboxServers): HTMLDivElement 
   const save = Button(t('mailboxes.testAndSave'), { variant: 'primary', type: 'submit' });
   return Card({ title: t('mailboxes.accessTitle'), form: true }, SubmitForm(save, t('mailboxes.connecting'), async () => {
     await run(changeMailboxServers, mailbox.id, written(f));
-    toast(t('mailboxes.serversSaved'));
+    notify(t('mailboxes.serversSaved'));
     goTo('#/mailboxes');
   },
     FormRow(Field(t('mailboxes.imapServer'), f.imapHost), Field(t('mailboxes.port'), f.imapPort, { size: 'narrow' }), CheckField(t('mailboxes.directTls'), f.imapSecure, { size: 'narrow' })),
@@ -115,7 +115,7 @@ const sharingCard = (mailbox: Mailbox): HTMLDivElement =>
     Actions(ActionButton(t('mailboxes.share'), '…', async () => {
       if (!(await confirmAction(t('mailboxes.confirmShare', { email: mailbox.email }), t('mailboxes.share'), false))) return;
       await run(shareMailbox, mailbox.id);
-      toast(t('mailboxes.sharedNow'));
+      notify(t('mailboxes.sharedNow'));
       goTo('#/mailboxes');
     }, { icon: 'users' })));
 

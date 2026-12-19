@@ -9,7 +9,7 @@ import { fetchMailbox } from '../api/mailboxes.ts';
 import { t } from '../i18n.ts';
 import { fmtWhen } from '../i18n/dates.ts';
 import { showPage } from '../navigation.ts';
-import { ActionButton, toast } from './actions.ts';
+import { ActionButton, notice, notify } from './actions.ts';
 import { boardHref, editHref } from './board-addresses.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
 import { keepingChoices } from './filter-keeping.ts';
@@ -37,7 +37,7 @@ async function fetchMailboxes(mailboxes: Mailbox[]): Promise<void> {
     if (r.oldest && (!all.oldest || r.oldest < all.oldest)) all.oldest = r.oldest;
     if (r.error) errors.push(t('mailbox.accountError', { account: a.email, error: problemText(r.error) }));
   }
-  if (errors.length) toast(errors.join(' — '), true);
+  if (errors.length) notify(errors.join(' — '), true);
   else sayFetched(all);
   showPage();
 }
@@ -54,7 +54,7 @@ export const fetchButton = (mailboxes: Mailbox[], saysWhen = false): HTMLSpanEle
 /** Fetching mail, as the menu of a board offers it on a small screen, whose head has no room for its button: it says when mail was last fetched. */
 const fetchChoice = (mailboxes: Mailbox[]): MenuChoice => ({
   label: t('boards.menuFetch'), icon: 'refresh-cw', hint: fetchedSaid(mailboxes), smallScreen: true,
-  onPick: () => void (toast(t('mailbox.refreshing')), fetchMailboxes(mailboxes)),
+  onPick: () => void (notice.show({ icon: 'refresh-cw', said: t('mailbox.refreshing') }), fetchMailboxes(mailboxes)),
 });
 
 /** Where a small screen shows since when only once a moment is chosen, the choice of the menu that opens it before: it presses its button, out of sight. */

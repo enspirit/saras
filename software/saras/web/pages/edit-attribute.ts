@@ -5,7 +5,7 @@ import { ATTRIBUTE_KINDS, VALUE_COLORS } from '../../shared/attribute.ts';
 import type { Attribute, AttributeGiven, AttributeKind, ValueColor } from '../../shared/attribute.ts';
 import { createAttribute, deleteAttribute, editAttribute, readAttributes } from '../api/attributes.ts';
 import { t } from '../i18n.ts';
-import { ActionButton, confirmAction, guard, SubmitForm, toast } from './actions.ts';
+import { ActionButton, confirmAction, guard, SubmitForm, notify } from './actions.ts';
 import { attributeName, valueLabel } from './attribute-names.ts';
 import { shell } from './shell.ts';
 import { Button, ButtonLink } from '../ui/atoms/button.ts';
@@ -77,7 +77,7 @@ function attributeForm(attribute: Attribute | null): HTMLFormElement {
   const save = Button(attribute ? t('common.save') : t('attributes.create'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
     await (attribute ? run(editAttribute, attribute.key, written(f)) : run(createAttribute, written(f)));
-    toast(t('attributes.saved'));
+    notify(t('attributes.saved'));
     location.hash = '#/attributes';
   },
     Card({ form: true }, askedOf(attribute, f)),

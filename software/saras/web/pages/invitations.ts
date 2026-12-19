@@ -5,7 +5,7 @@ import type { Invitation, NewInvitation } from '../../shared/member.ts';
 import { inviteMember, revokeInvitation } from '../api/access.ts';
 import { t, tRich } from '../i18n.ts';
 import { fmtDay } from '../i18n/dates.ts';
-import { ActionButton, SubmitForm, toast } from './actions.ts';
+import { ActionButton, SubmitForm, notify } from './actions.ts';
 import { roleLabel } from './people.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Button } from '../ui/atoms/button.ts';
@@ -26,10 +26,10 @@ const copyButton = (address: string, link: HTMLInputElement): HTMLButtonElement 
     onClick: async () => {
       try {
         await navigator.clipboard.writeText(address);
-        toast(t('members.linkCopied'));
+        notify(t('members.linkCopied'));
       } catch {
         link.focus();
-        toast(t('members.copyFailed'), true);
+        notify(t('members.copyFailed'), true);
       }
     },
   });

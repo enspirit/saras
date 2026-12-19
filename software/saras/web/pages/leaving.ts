@@ -2,7 +2,7 @@
 
 import { t } from '../i18n.ts';
 import { start } from '../navigation.ts';
-import { confirmAction, SubmitForm, toast } from './actions.ts';
+import { confirmAction, SubmitForm, notify } from './actions.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Input } from '../ui/atoms/input.ts';
 import { Text } from '../ui/atoms/text.ts';
@@ -34,7 +34,7 @@ export function LeavingForm({ text, label, confirm, done, leave, nameLabel }: Le
   return SubmitForm(submit, '…', async () => {
     if (!(await confirmAction(confirm, label))) return;
     await leave(password.value, name.value);
-    toast(done);
+    notify(done);
     location.hash = '';
     await start();
   },

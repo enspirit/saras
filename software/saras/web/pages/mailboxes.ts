@@ -7,7 +7,7 @@ import { problemText } from '../api.ts';
 import { disconnectMailbox, fetchMailbox, readMailboxes } from '../api/mailboxes.ts';
 import { t } from '../i18n.ts';
 import { fmtWhen } from '../i18n/dates.ts';
-import { ActionButton, confirmAction, guard, toast } from './actions.ts';
+import { ActionButton, confirmAction, guard, notify } from './actions.ts';
 import { sayFetched } from './what-was-fetched.ts';
 import { connectMailboxPage } from './connect-mailbox.ts';
 import { editMailboxPage } from './edit-mailbox.ts';
@@ -30,7 +30,7 @@ const KIND: Record<Mailbox['kind'], string> = { imap: 'IMAP / SMTP', google: 'Go
 /** FetchMailbox, now: says what came in or what went wrong. */
 const fetchButton = (a: Mailbox): HTMLButtonElement => ActionButton(t('mailboxes.syncNow'), t('mailbox.refreshing'), async () => {
   const r = await run(fetchMailbox, a.id);
-  if (r.error) toast(problemText(r.error), true);
+  if (r.error) notify(problemText(r.error), true);
   else sayFetched(r);
   void mailboxesPage();
 }, { size: 'small', icon: 'refresh-cw' });

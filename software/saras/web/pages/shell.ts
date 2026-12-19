@@ -8,7 +8,7 @@ import { signOut } from '../api/access.ts';
 import { arrangeBoards } from '../api/boards.ts';
 import { t } from '../i18n.ts';
 import { home, route, showPage, start } from '../navigation.ts';
-import { ActionButton, messageOf, toast } from './actions.ts';
+import { ActionButton, messageOf, notice, notify } from './actions.ts';
 import { composingAt, originAt } from './board-addresses.ts';
 import { boardKept, boardOfEveryStep, boardPart, boardsOfWorkflow, hrefOf } from './boards-on-screen.ts';
 import { isUnfolded, unfold } from './menu-folded.ts';
@@ -52,7 +52,7 @@ async function arrange(ids: number[]): Promise<void> {
   try {
     await run(arrangeBoards, ids);
   } catch (e) {
-    toast(messageOf(e), true);
+    notify(messageOf(e), true);
     await refreshBoards();
     showPage();
   }
@@ -118,7 +118,7 @@ function accountChoices(): MenuChoice[] {
   return [
     { label: t('nav.configuration'), icon: 'settings', onPick: go(configurationHref()) },
     ...(me().organizations.length > 1 ? [{ label: t('nav.chooseOrganization'), icon: 'arrow-right' as IconName, onPick: go('#/settings/organisations') }] : []),
-    { label: t('nav.signOut'), icon: 'log-out', weight: 'quiet', onPick: () => void signingOut().catch((e) => toast(messageOf(e), true)) },
+    { label: t('nav.signOut'), icon: 'log-out', weight: 'quiet', onPick: () => void signingOut().catch((e) => notify(messageOf(e), true)) },
   ];
 }
 
@@ -155,6 +155,7 @@ export function shell(content: Child): void {
       // On a phone the steps where somebody's turn it is fill the bar: this entry leads to everything else, a new email and every step included.
       more: { href: '#/more', label: t('nav.more'), icon: 'ellipsis', current: current === 'more' || configuring || stepEntries(true).some((entry) => entry.current) },
       user: { name: called(me().name, me().email), organization: me().organization.name, label: t('nav.account'), choices: accountChoices(), current: configuring },
+      notice: notice.element,
     }, content),
   );
 }

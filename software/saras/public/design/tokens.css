@@ -125,8 +125,6 @@
   --value-soft: var(--color-value-grey-soft);
   --on-value-swatch: var(--color-on-value-swatch);
 
-  --color-overlay-bg: var(--color-text);
-  --color-overlay-text: var(--color-bg);
   --color-focus: var(--color-accent);
 
   /* Typography */
@@ -171,7 +169,6 @@
   --radius-pill: 999px;
   --border-width: 1px;
   --focus-width: 2px;
-  --shadow-overlay: 0 4px 16px rgb(0 0 0 / 0.25);
 
   /* Elevation: three steps, tinted with the brand's ink (resting card, docked panel, dialog). */
   --shadow-color: light-dark(color-mix(in srgb, var(--brand-ink) 9%, transparent), rgb(0 0 0 / 0.4));

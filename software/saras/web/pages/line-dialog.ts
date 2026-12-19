@@ -1,7 +1,8 @@
 // The dialog of a sorting line (decision 0081), where it is written: on the page of the sorting rules, and where an email is read.
 // An email somebody else wrote, in any conversation, offers the line of its address or of everyone at its domain, which starts from
-// that pattern, the mailbox the email arrived in, and what a line kept for them there gives already. Saved, the rule is applied, as
-// Always applies it (decision 0077), and what it changed is told, with the way to take it back.
+// that pattern, the mailbox the email arrived in, and what a line kept for them there gives already. Always, which the notice offers once a
+// conversation to sort is put away, opens it too (decision 0122). Saved, the rule is applied (decision 0077), and what it changed is
+// told, with the way to take it back.
 
 import { isUs } from '../../shared/email.ts';
 import type { EmailWithItsReply } from '../../shared/email.ts';
@@ -35,7 +36,7 @@ export interface Speaking {
 const sameWords = (kept: string | null, words: string | null): boolean => (kept === null || words === null ? kept === words : subjectCompared(kept) === subjectCompared(words));
 
 /** What the dialog starts from: the line kept for these conditions in the mailbox of the email, which the member manages; else the conditions alone, which give nothing yet. */
-async function startOf(email: From, { pattern, subject, newsletter = false }: Speaking): Promise<{ start: LineStart; line: SortingLine | null }> {
+async function startOf(email: Pick<From, 'mailbox'>, { pattern, subject, newsletter = false }: Speaking): Promise<{ start: LineStart; line: SortingLine | null }> {
   const [mailboxes, lines] = await Promise.all([readMailboxes(), readSortingLines()]);
   const mailbox = mailboxes.find((kept) => kept.email === email.mailbox)?.id;
   const same = (kept: SortingLine): boolean => (kept.on === 'start' || kept.on === 'email') && kept.pattern === pattern && sameWords(kept.subject, subject) && kept.newsletter === newsletter && kept.mailbox === mailbox;
@@ -66,7 +67,7 @@ export async function lineDialog(start: LineStart, line: SortingLine | null, tit
  * The dialog of the line of these conditions, from an email: the line kept for them, or a new one; `asked`, what the member already
  * chose, such as Always (decision 0103), is filled in over it, and nothing is written until they confirm.
  */
-export async function ruleDialog(email: From, speaking: Speaking, done: Done, asked: Pick<LineStart, 'on' | 'gives'> | null = null): Promise<void> {
+export async function ruleDialog(email: Pick<From, 'mailbox'>, speaking: Speaking, done: Done, asked: Pick<LineStart, 'on' | 'gives'> | null = null): Promise<void> {
   const { start: kept, line } = await startOf(email, speaking);
   const start = asked ? { ...kept, on: asked.on, gives: { ...kept.gives, ...asked.gives } } : kept;
   await lineDialog(start, line, t(line ? 'rules.editTitle' : 'rules.ruleTitle', { family: familyOf(speaking), line: lineName(speaking) }), done);

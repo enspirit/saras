@@ -10,7 +10,7 @@ import { readAttributes } from '../api/attributes.ts';
 import { createBoard, deleteBoard, editBoard, readBoards, tryFilter } from '../api/boards.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { t } from '../i18n.ts';
-import { ActionButton, confirmAction, guard, SubmitForm, toast } from './actions.ts';
+import { ActionButton, confirmAction, guard, SubmitForm, notify } from './actions.ts';
 import { boardHref } from './board-addresses.ts';
 import { filterAt, isFiltered } from './process-filter.ts';
 import { route } from '../navigation.ts';
@@ -83,7 +83,7 @@ function boardForm(board: Board | null, { name, shared, mode }: Said, given: () 
   const save = Button(board ? t('common.save') : t('boards.create'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
     const saved = await (board ? run(editBoard, board.id, given()) : run(createBoard, given()));
-    toast(t('boards.saved'));
+    notify(t('boards.saved'));
     location.hash = boardHref({ board: saved.id });
   },
     Field(t('boards.name'), name),

@@ -7,7 +7,7 @@ import { problemText } from '../api.ts';
 import { chooseWatchedFolder, fetchMailbox, readFolders } from '../api/mailboxes.ts';
 import { t } from '../i18n.ts';
 import { goTo } from '../navigation.ts';
-import { ActionButton, messageOf, toast } from './actions.ts';
+import { ActionButton, messageOf, notify } from './actions.ts';
 import { sayFetched } from './what-was-fetched.ts';
 import { leaveStep, PathSteps } from './getting-started/path.ts';
 import { shell } from './shell.ts';
@@ -27,13 +27,13 @@ import { run } from '../operation.ts';
 async function watchFolder(account: Mailbox, folder: string, what: WhatIsFetched): Promise<void> {
   await run(chooseWatchedFolder, account.id, folder, what);
   if (account.folder !== null) {
-    toast(t('mailboxes.folderChosen'));
+    notify(t('mailboxes.folderChosen'));
     return goTo(`#/mailboxes/edit/${account.id}`);
   }
   // The first choice goes on with the path. The button waits for the first fetch, so that
   // the newcomer arrives on their emails and not on an empty box.
   const fetched = await run(fetchMailbox, account.id);
-  if (fetched.error) toast(problemText(fetched.error), true);
+  if (fetched.error) notify(problemText(fetched.error), true);
   else sayFetched(fetched);
   leaveStep('folder');
 }
@@ -45,7 +45,7 @@ function offerFolders(account: Mailbox, folders: ChoicesHandle, confirm: HTMLBut
       folders.setOptions(list.map((f) => ({ value: f.id, title: f.name })), account.folder ?? list[0]?.id);
       confirm.disabled = false;
     })
-    .catch((e) => toast(messageOf(e), true));
+    .catch((e) => notify(messageOf(e), true));
 }
 
 /** How far back: the spans offered, with the one the mailbox has (the server's, until one is chosen) even when it is not among them. */

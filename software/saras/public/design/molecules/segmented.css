@@ -1,18 +1,21 @@
 /* ---- Segmented: a few choices side by side, the current one pressed. A control as any other: its height, its radius;
-   its segments are set in from its frame, with the radius of what a control holds ---- */
+   its segments are set in from its frame, with the radius of what a control holds. Where its choices do not fit on one line,
+   on a phone, they go on as many as they need, each as high, and share their width: none is ever out of the screen ---- */
 .segmented {
-  display: inline-flex; align-items: stretch; gap: calc(var(--control-inset) - var(--border-width));
-  height: var(--control-md); padding: calc(var(--control-inset) - var(--border-width));
+  display: inline-flex; flex-wrap: wrap; align-items: stretch; gap: calc(var(--control-inset) - var(--border-width));
+  max-width: 100%; min-height: var(--control-md); padding: calc(var(--control-inset) - var(--border-width));
   border: var(--border-width) solid var(--color-border); border-radius: var(--control-radius);
   background: var(--color-surface-sunken);
 }
-.segmented--small { height: var(--control-sm); font-size: var(--text-sm); }
+.segmented--small { min-height: var(--control-sm); font-size: var(--text-sm); }
 .segmented__option {
+  flex: 1 1 auto; min-height: calc(var(--control-md) - 2 * var(--control-inset));
   padding: 0 var(--control-pad-sm); border: 0; border-radius: var(--control-radius-inner);
   background: transparent; color: var(--color-text-muted);
   font: inherit; font-weight: var(--weight-medium); line-height: var(--leading-tight);
   cursor: pointer; white-space: nowrap;
 }
+.segmented--small .segmented__option { min-height: calc(var(--control-sm) - 2 * var(--control-inset)); }
 .segmented__option:hover:enabled { color: var(--color-text); }
 .segmented__option:disabled { opacity: 0.45; cursor: default; }
 .segmented__option[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-1); }

@@ -7,7 +7,7 @@ import type { Organization } from '../../shared/organization.ts';
 import { changeOrganizationSettings, removeOrganizationKey } from '../api/settings.ts';
 import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
-import { ActionButton, SubmitForm, toast } from './actions.ts';
+import { ActionButton, SubmitForm, notify } from './actions.ts';
 import { privacy } from './privacy.ts';
 import { isAdmin } from '../session.ts';
 import { Button } from '../ui/atoms/button.ts';
@@ -37,7 +37,7 @@ const whatItDoes = ({ writing }: Organization): Child => [
 
 const removeKeyButton = (): HTMLButtonElement => ActionButton(t('organization.deleteKey'), '…', async () => {
   await run(removeOrganizationKey);
-  toast(t('settings.keyDeleted'));
+  notify(t('settings.keyDeleted'));
   showPage();
 }, { variant: 'danger' });
 
@@ -48,7 +48,7 @@ function aiForm(org: Organization, inForce: string): HTMLFormElement {
   const save = Button(t('common.save'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
     await run(changeOrganizationSettings, { model: model.value, ...(key.value ? { openrouterKey: key.value } : {}) });
-    toast(t('settings.saved'));
+    notify(t('settings.saved'));
     showPage();
   },
     Field(t('organization.model'), model, { hint: t('organization.modelHint') }),

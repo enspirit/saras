@@ -15,7 +15,7 @@ import { t } from '../i18n.ts';
 import { run } from '../operation.ts';
 import { session } from '../session.ts';
 import { chipFor } from './attribute-values.ts';
-import { ActionButton, confirmAction, guard, messageOf, toast } from './actions.ts';
+import { ActionButton, confirmAction, guard, messageOf, notify, undoing } from './actions.ts';
 import type { Done } from './reading.ts';
 import { lineDialog } from './line-dialog.ts';
 import { lineName } from './line-fields.ts';
@@ -48,8 +48,8 @@ const forgetButton = (line: SortingLine): Child => line.canManage && ActionButto
 
 /** What follows a line saved: it says what it did, with Undo where there is one, and the page is drawn again, as after Undo. */
 const done: Done = (message, undo) => {
-  const takeBack = (): void => void undo?.().then(() => sortingRulesPage(), (e) => toast(messageOf(e), true));
-  toast(message, false, undo && { label: t('common.undo'), onClick: takeBack });
+  const takeBack = (): void => void undo?.().then(() => sortingRulesPage(), (e) => notify(messageOf(e), true));
+  notify(message, false, undo && undoing(takeBack));
   void sortingRulesPage();
 };
 
