@@ -9,7 +9,11 @@
   font-size: var(--text-xs);
   font-weight: var(--weight-strong);
   letter-spacing: 0.02em;
+  line-height: 1;
 }
+/* The initials stand in the middle of the disc both ways: their line is trimmed to the height of their capitals, which a font sets high in
+   its line otherwise, and the space after the last letter is given before the first too. */
+.avatar__initials { display: block; text-box: trim-both cap alphabetic; text-indent: 0.02em; }
 .avatar--small { width: var(--control-sm); height: var(--control-sm); }
 .avatar--neutral { background: var(--color-surface-sunken); color: var(--color-text-soft); }
 /* In the tone of the person, as a mail app tells its correspondents apart: the colour helps find them, the initials say who. */
