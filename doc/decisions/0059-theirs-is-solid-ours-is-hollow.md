@@ -1,5 +1,7 @@
 # 0059 — Theirs is solid, ours is hollow
 
+> **Superseded in part by [0120](0120-a-row-of-a-thread-reads-as-a-mail-app-s.md)**: a row begins with the avatar of who wrote it, the arrow of an email sent at its foot when it is ours; who wrote it and when on its first line, its first words under them; a fine line between two rows.
+
 > **Amends [0049](0049-a-thread-is-one-card-in-a-list-and-on-a-kanban.md) and [0051](0051-the-emails-of-a-thread-are-the-rows-of-one-sheet.md)**: an email of ours stood on a sunken ground under an arrow in the accent, and *We wrote last* was a grey pill.
 
 ## Context
