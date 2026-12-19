@@ -89,7 +89,7 @@ const FreshOf = ({ label, ours, unread }: NonNullable<ThreadCardEntry['fresh']>)
 const TopOf = ({ party, emails, dates, marks }: ThreadCardEntry): HTMLElement =>
   h('span', { class: 'thread-card__top' },
     h('span', { class: 'thread-card__names' }, marked(party, marks)),
-    emails && emails.count > 1 && h('span', { class: 'thread-card__emails', role: 'img', title: emails.label, 'aria-label': emails.label }, String(emails.count)),
+    emails && emails.count > 1 && h('span', { class: 'thread-card__emails', role: 'img', title: emails.label, 'aria-label': emails.label }, `(${emails.count})`),
     DateOf(dates),
   );
 
