@@ -27,6 +27,9 @@
 .menu__item--quiet { color: var(--color-text-muted); }
 /* What a head leaves to its menu on a small screen only, having no room for it there: a wide screen shows it in the head. */
 .menu__item--small-screen, .menu-anchor--small-screen { display: none; }
+/* The last choice of a group, and a hairline under it, halfway to the next. */
+.menu__item--ends-group { position: relative; margin-bottom: var(--space-2); }
+.menu__item--ends-group::after { content: ''; position: absolute; left: var(--space-2); right: var(--space-2); bottom: calc(var(--space-1) * -1); border-top: var(--border-width) solid var(--color-line); }
 .menu__hint { color: var(--color-text-muted); font-size: var(--text-xs); }
 .menu__mark { display: inline-flex; margin-left: auto; padding-left: var(--space-3); color: var(--color-accent); }
 .menu__item--quiet > .menu__mark { color: inherit; }
@@ -39,7 +42,10 @@
 .menu__box--ticked::before { content: "\e06c"; font-family: var(--font-icon); font-size: var(--text-xs); line-height: 1; color: var(--color-on-accent); }
 /* The tick in front, its place kept on every row; what says more at the end, lined up on the right. */
 .menu__item--mark-first > .menu__mark { order: -1; min-width: var(--icon-sm); margin-left: 0; padding-left: 0; }
-.menu__item--mark-first > .menu__hint { margin-left: auto; padding-left: var(--space-4); font-variant-numeric: tabular-nums; }
+.menu__item--mark-first > /* The last choice of a group, and a hairline under it, halfway to the next. */
+.menu__item--ends-group { position: relative; margin-bottom: var(--space-2); }
+.menu__item--ends-group::after { content: ''; position: absolute; left: var(--space-2); right: var(--space-2); bottom: calc(var(--space-1) * -1); border-top: var(--border-width) solid var(--color-line); }
+.menu__hint { margin-left: auto; padding-left: var(--space-4); font-variant-numeric: tabular-nums; }
 /* The choice in force that can be taken back: its row is tinted with its colour, and ends with its cross, in that colour. */
 .menu__row { display: flex; align-items: center; padding-right: var(--space-1); border-radius: var(--control-radius-inner); background: color-mix(in srgb, var(--value) 8%, var(--color-surface)); color: var(--value); }
 .menu__row:hover { background: color-mix(in srgb, var(--value) 12%, var(--color-surface)); }
