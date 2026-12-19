@@ -1,5 +1,7 @@
 # 0063 — The process is a kanban, and the first thing seen
 
+> Who wrote last as a switch is superseded by [0113](0113-who-wrote-last-is-a-filter-of-the-menu.md): it is a section of the menu of the filters.
+
 > Amended by [0110](0110-the-process-is-shown-as-a-kanban-or-a-list.md): a member may show it as a list, as their browser remembers.
 
 > **Partly superseded by [0084](0084-a-board-is-filtered-by-one-button-wherever-it-is-shown.md)**: the line of filters is one button and its menu, on every board, a list as a kanban; a board kept is filtered as the process is. The rest stands.

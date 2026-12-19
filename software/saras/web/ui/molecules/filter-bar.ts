@@ -1,13 +1,13 @@
-// Filters, on the line of the title of what they filter: a switch maybe, then one button that says how many things are filtered
-// on and opens what can be: a section per thing, unfolded to give values, what is chosen in each said beside its name, and a search
-// over every value at once. Once something is filtered the button is pressed, and its cross takes every filter away.
+// Filters, on the line of the title of what they filter: one button that says how many things are filtered on and opens what
+// can be: a section per thing, under the title of its group, unfolded to give values, what is chosen in each said beside its name,
+// and a search over every value at once. Once something is filtered the button is pressed, and its cross takes every filter away.
 import { Badge } from '../atoms/badge.ts';
 import { Button, ClearButton } from '../atoms/button.ts';
 import { Icon } from '../atoms/icon.ts';
 import { h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 import { Joined } from './joined.ts';
-import { Menu, MenuAnchor, MenuItem, opening } from './menu.ts';
+import { Menu, MenuAnchor, MenuGroup, MenuItem, opening } from './menu.ts';
 import { SearchField } from './search-field.ts';
 
 /** One value a thing can be filtered by: ticked when it is chosen; choosing it or taking it back filters again. */
@@ -23,6 +23,8 @@ export interface FilterChoice {
 export interface FilterSection {
   key: string;
   name: string;
+  /** The title it is shown under, with the sections after it that say the same; none for a section of no group. */
+  group?: string;
   choices: FilterChoice[];
 }
 
@@ -65,17 +67,24 @@ function Head(section: FilterSection, open: boolean, flip: () => void): HTMLButt
 const shownOf = (section: FilterSection, search: string): FilterChoice[] =>
   !search || section.name.toLowerCase().includes(search) ? section.choices : section.choices.filter((c) => c.words.toLowerCase().includes(search));
 
-/** The sections, each unfolded while it is or while something is searched, a section the search leaves no value of left out. */
+/** A section of the menu: its head, then its values while it is unfolded. */
+function sectionOf(section: FilterSection, shown: FilterChoice[], open: boolean, kept: FilterKept, redraw: () => void): HTMLElement {
+  const flip = (): void => void (kept.unfolded.delete(section.key) || kept.unfolded.add(section.key), redraw());
+  const choose = (c: FilterChoice) => () => void ((kept.open = true), c.onToggle());
+  return h('div', { class: 'filter-menu__section' }, Head(section, open, flip),
+    open && h('div', { class: 'filter-menu__values' }, shown.map((c) => MenuItem({ label: c.label, current: c.chosen, multiple: true, onPick: choose(c) }))));
+}
+
+/** The sections, each unfolded while it is or while something is searched, a section the search leaves no value of left out; the title of a group before the first section of it that is left. */
 function sectionsOf({ sections, kept }: FilterButtonOptions, redraw: () => void): Child[] {
   const search = kept.search.trim().toLowerCase();
-  return sections.map((section) => {
+  let group: string | undefined;
+  return sections.flatMap((section) => {
     const shown = shownOf(section, search);
-    if (!shown.length) return null;
-    const open = Boolean(search) || kept.unfolded.has(section.key);
-    const flip = (): void => void (kept.unfolded.delete(section.key) || kept.unfolded.add(section.key), redraw());
-    const choose = (c: FilterChoice) => () => void ((kept.open = true), c.onToggle());
-    return h('div', { class: 'filter-menu__section' }, Head(section, open, flip),
-      open && h('div', { class: 'filter-menu__values' }, shown.map((c) => MenuItem({ label: c.label, current: c.chosen, multiple: true, onPick: choose(c) }))));
+    if (!shown.length) return [];
+    const title = section.group !== undefined && section.group !== group ? MenuGroup(section.group) : null;
+    group = section.group;
+    return [title, sectionOf(section, shown, Boolean(search) || kept.unfolded.has(section.key), kept, redraw)];
   });
 }
 
@@ -101,7 +110,7 @@ export function FilterButton(options: FilterButtonOptions): HTMLElement {
 
 export interface FilterBarOptions {
   label: string;
-  /** Before the filters, what is always there and is not a menu: who wrote last as a switch, since when. */
+  /** Before the filters, what is always there and is not a menu. */
   first?: Child;
   /** The button of the filters. */
   filters?: Child;
