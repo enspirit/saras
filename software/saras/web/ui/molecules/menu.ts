@@ -36,6 +36,8 @@ export interface MenuChoice {
   /** Takes the choice back, and what the cross that does it says. */
   onClear?: () => void;
   clearLabel?: string;
+  /** Offered on a small screen only: what a head leaves to its menu there, having no room for it. */
+  smallScreen?: boolean;
   onPick: () => void;
 }
 
@@ -51,9 +53,9 @@ const boxOf = (current?: boolean): HTMLSpanElement => h('span', { class: cx('men
 
 /** A choice of a menu: its glyph, its label, what says more of it, its mark, or the box in front of a choice of several; with its cross when it is in force and can be taken back. */
 export function MenuItem(choice: MenuChoice): HTMLElement {
-  const { label, icon, hint, title, weight, current, tone, onClear, clearLabel = '', onPick, markFirst, multiple } = choice;
+  const { label, icon, hint, title, weight, current, tone, onClear, clearLabel = '', onPick, markFirst, multiple, smallScreen } = choice;
   const said = [icon && Icon(icon, { size: 'small' }), Label(label), hint && h('span', { class: 'menu__hint' }, hint)];
-  const item = h('button', { class: cx('menu__item', weight && `menu__item--${weight}`, markFirst && 'menu__item--mark-first'), type: 'button', title, ...roleOf(choice), onclick: onPick },
+  const item = h('button', { class: cx('menu__item', weight && `menu__item--${weight}`, markFirst && 'menu__item--mark-first', smallScreen && 'menu__item--small-screen'), type: 'button', title, ...roleOf(choice), onclick: onPick },
     multiple ? [boxOf(current), said] : markFirst ? [markOf(choice), said] : [said, markOf(choice)]);
   if (!onClear || !current) return item;
   return h('div', { class: cx('menu__row', toneClass(tone)) }, item, ClearButton(clearLabel, onClear, { tiny: true }));
@@ -104,8 +106,8 @@ export function opening<A extends HTMLElement>(anchor: A, button: HTMLButtonElem
   return anchor;
 }
 
-/** What holds a button and the menu it opens, when nothing else does. */
-export const MenuAnchor = (button: HTMLButtonElement): HTMLSpanElement => h('span', { class: 'menu-anchor' }, button);
+/** What holds a button and the menu it opens, when nothing else does; on a small screen only, when all it offers is offered there only. */
+export const MenuAnchor = (button: HTMLButtonElement, smallScreen = false): HTMLSpanElement => h('span', { class: cx('menu-anchor', smallScreen && 'menu-anchor--small-screen') }, button);
 
 export interface GroupedMenuOptions {
   variant?: ButtonOptions['variant'];
@@ -114,13 +116,15 @@ export interface GroupedMenuOptions {
   icon?: IconName;
   /** The edge of its button the menu is flush with: the start, unless the button ends a line. */
   align?: PopoverAlign;
+  /** Shown on a small screen only: every choice it offers is offered there only. */
+  smallScreen?: boolean;
 }
 
-/** A button that opens a menu of choices in groups, e.g. the values of each attribute. A choice made closes it. */
-export function GroupedMenu(label: string, groups: { title: string; choices: MenuChoice[] }[], { variant = 'default', size = 'small', icon, align = 'start' }: GroupedMenuOptions = {}): HTMLSpanElement {
+/** A button that opens a menu of choices in groups, e.g. the values of each attribute; a group with no title has no head. A choice made closes it. */
+export function GroupedMenu(label: string, groups: { title: string; choices: MenuChoice[] }[], { variant = 'default', size = 'small', icon, align = 'start', smallScreen }: GroupedMenuOptions = {}): HTMLSpanElement {
   const button = Button(label, { variant, size, icon, iconOnly: icon !== undefined, trailing: !icon && Icon('chevron-down', { size: 'small' }) });
   const closing = (choice: MenuChoice, close: () => void): MenuChoice => ({ ...choice, onPick: () => (close(), choice.onPick()) });
-  return opening(MenuAnchor(button), button, (close) => Menu(groups.map((group) => [MenuGroup(group.title), group.choices.map((choice) => MenuItem(closing(choice, close)))])), align);
+  return opening(MenuAnchor(button, smallScreen), button, (close) => Menu(groups.map((group) => [group.title && MenuGroup(group.title), group.choices.map((choice) => MenuItem(closing(choice, close)))])), align);
 }
 
 /** The same options: the menu is flush with the end of its button unless said, as the button is most often the last thing of a head. */
@@ -130,8 +134,8 @@ export type ActionsMenuOptions = GroupedMenuOptions;
  * The menu of what is done to the thing it sits on: a column of a kanban, a card, a line. A glyph, three dots unless another is said, whose
  * label is its name and its tooltip; it opens a short list of actions, each with its glyph, and an action taken closes it.
  */
-export function ActionsMenu(label: string, choices: MenuChoice[], { variant = 'ghost', size = 'small', icon = 'ellipsis', align = 'end' }: ActionsMenuOptions = {}): HTMLSpanElement {
+export function ActionsMenu(label: string, choices: MenuChoice[], { variant = 'ghost', size = 'small', icon = 'ellipsis', align = 'end', smallScreen }: ActionsMenuOptions = {}): HTMLSpanElement {
   const button = Button(label, { variant, size, icon, iconOnly: true });
   const rows = (close: () => void): HTMLElement[] => choices.map((choice) => MenuItem({ ...choice, onPick: () => (close(), choice.onPick()) }));
-  return opening(MenuAnchor(button), button, (close) => Menu(rows(close), { label }), align);
+  return opening(MenuAnchor(button, smallScreen), button, (close) => Menu(rows(close), { label }), align);
 }

@@ -1,12 +1,15 @@
 // What reading a thread marks (decision 0112). The emails unfolded on the screen are read once the thread stayed there a second:
 // marked so in saras, and in their mailbox, by the server, in one request; an email left folded stays unread. A member may want a
 // conversation read again: its newest email received is marked unread, and the thread is closed, so that opening it is reading it.
+// Mark as unread is a button of the thread's top on a wide screen, and a choice of the menu of that email on a small one.
 import { isUs } from '../../shared/email.ts';
 import type { EmailSummary } from '../../shared/email.ts';
 import { markEmailsRead } from '../api/emails.ts';
 import { t } from '../i18n.ts';
 import { run } from '../operation.ts';
 import { Button } from '../ui/atoms/button.ts';
+import { WideOnly } from '../ui/atoms/wide-only.ts';
+import type { MenuChoice } from '../ui/molecules/menu.ts';
 import { currentCardRead } from '../ui/molecules/thread-card.ts';
 import { messageOf, toast } from './actions.ts';
 import { showAt } from './thread-shown.ts';
@@ -37,9 +40,20 @@ export function readInAMoment(shown: Shown, marked: () => void): void {
   }, READ_AFTER_MS);
 }
 
-/** Mark as unread: the newest email received, and the thread closed. None where nothing was received. */
-export function unreadButton({ latest }: Pick<Shown, 'latest'>, { closed }: Pick<ReadFrom, 'closed'>): HTMLElement | null {
+/** Mark as unread: the newest email received, and the thread closed. Nothing where nothing was received. */
+function unreadOf({ latest }: Pick<Shown, 'latest'>, { closed }: Pick<ReadFrom, 'closed'>): (() => void) | null {
   if (isUs(latest)) return null;
-  const unread = (): void => void run(markEmailsRead, [latest.id], false).then(() => showAt(closed), (e) => toast(messageOf(e), true));
-  return Button(t('reading.markUnread'), { icon: 'mail', iconOnly: true, title: t('reading.markUnread'), onClick: unread });
+  return () => void run(markEmailsRead, [latest.id], false).then(() => showAt(closed), (e) => toast(messageOf(e), true));
+}
+
+/** That, as a button of the thread's top, on a wide screen: on a small screen, it would move the step of the thread from one thread to the next. */
+export function unreadButton(shown: Pick<Shown, 'latest'>, from: Pick<ReadFrom, 'closed'>): HTMLElement | null {
+  const unread = unreadOf(shown, from);
+  return unread && WideOnly(Button(t('reading.markUnread'), { icon: 'mail', iconOnly: true, title: t('reading.markUnread'), onClick: unread }));
+}
+
+/** That, on a small screen, as the first choice of the menu of the newest email received, the one it marks. */
+export function unreadChoices(shown: Pick<Shown, 'latest'>, from: Pick<ReadFrom, 'closed'>): MenuChoice[] {
+  const unread = unreadOf(shown, from);
+  return unread ? [{ label: t('reading.markUnread'), icon: 'mail', smallScreen: true, onPick: unread }] : [];
 }

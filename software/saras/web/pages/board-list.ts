@@ -178,7 +178,7 @@ export async function showBoardList({ board, threads, readAt }: BoardRead, { thr
   takesOver = false;
   shell(MailboxView({
     place: here, title: board.title, highlight: sinceControl({ changed: threads.filter((e) => e.changes).length }), search: searchField(search, (text) => void searched(shown, text, again)),
-    action: [processToggle(board.definition.origin, true, hrefOf(board)), fetchButton(mailboxes, true), boardMenu(board)],
+    action: [processToggle(board.definition.origin, true, hrefOf(board)), fetchButton(mailboxes, true), boardMenu(board, mailboxes)],
     filters: filterButton(withWriting(board, shown.writing.length), mailboxes, { list: true, search }),
     tools: [places.scope.element, places.bar.element],
     empty: null, backHref: here(), backLabel: t('mailbox.back'),

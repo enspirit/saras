@@ -139,7 +139,7 @@ export async function showBoardKanban({ board, threads, counts, changed, readAt 
     title: board.title,
     meta: fetchedSaid(mailboxes),
     search: kanbanSearch((text) => hrefOf(board, text)),
-    action: [processToggle(board.definition.origin, false, hrefOf(board)), fetchButton(mailboxes, true), boardMenu(board)],
+    action: [processToggle(board.definition.origin, false, hrefOf(board)), fetchButton(mailboxes, true), boardMenu(board, mailboxes)],
     highlight: sinceControl({ changed: Object.values(changed ?? {}).reduce((sum, n) => sum + (n ?? 0), 0) }),
     filters: processFilters(withWriting(board, screen.writing.length), mailboxes),
     columns, detail: open,

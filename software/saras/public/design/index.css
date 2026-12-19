@@ -34,6 +34,7 @@
 @import url("atoms/todo-mark.css") layer(atoms);
 @import url("atoms/spacer.css") layer(atoms);
 @import url("atoms/slot.css") layer(atoms);
+@import url("atoms/wide-only.css") layer(atoms);
 
 /*
  * MOLECULES — a few atoms assembled for one job: a labelled field, a card, a row of actions,

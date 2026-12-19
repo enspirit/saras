@@ -19,6 +19,7 @@ import { lineName } from './line-fields.ts';
 import type { Child } from '../ui/dom.ts';
 import { formDialog } from '../ui/molecules/dialog.ts';
 import { GroupedMenu } from '../ui/molecules/menu.ts';
+import type { MenuChoice } from '../ui/molecules/menu.ts';
 
 /** The email a line is written from: who wrote it, its subject, where it arrived, and whether it is a newsletter, once it was read whole. */
 type From = Pick<EmailWithItsReply, 'fromAddr' | 'side' | 'subject' | 'mailbox'> & { newsletter?: boolean };
@@ -78,21 +79,31 @@ const wordsOf = (email: From): { words: string; label: string } => {
 };
 
 /**
- * What an email somebody else wrote offers of itself, beside Reply once it is unfolded: a sender rule for this address or for everyone
- * at its domain; a sorting rule for its subject, or for every newsletter when it is one (decision 0102). Nothing for an email of ours, which no rule reads, nor for a sender
+ * The rules an email somebody else wrote offers, beside Reply once it is unfolded: a sender rule for this address or for everyone
+ * at its domain; a sorting rule for its subject, or for every newsletter when it is one (decision 0102). None for an email of ours, which no rule reads, nor for a sender
  * with no address. A rule reads the first email of a thread: one written from a later email speaks of the threads such an email
  * begins, which may not be the one it is read in.
  */
-export function aboutSender(email: From, done: Done): Child {
+function rulesOf(email: From, done: Done): { title: string; choices: MenuChoice[] }[] {
   const address = email.fromAddr.trim().toLowerCase();
   const domain = domainPattern(address);
-  if (isUs(email) || !domain) return null;
+  if (isUs(email) || !domain) return [];
   const choice = (label: string, speaking: Speaking) => ({ label, icon: 'play' as const, onPick: guard(() => ruleDialog(email, speaking, done)) });
   const { words, label } = wordsOf(email);
   const ofSubject = words ? [choice(label, { pattern: null, subject: words })] : [];
   const ofNewsletters = email.newsletter ? [choice(t('rules.everyNewsletter'), { pattern: null, subject: null, newsletter: true })] : [];
   const ofSender = [choice(address, { pattern: address, subject: null }), choice(domain, { pattern: domain, subject: null })];
   const ofSorting = [...ofSubject, ...ofNewsletters];
-  const groups = [{ title: t('rules.senderRuleFor'), choices: ofSender }, ...(ofSorting.length ? [{ title: t('rules.sortingRuleFor'), choices: ofSorting }] : [])];
-  return GroupedMenu(t('rules.ofSender'), groups, { variant: 'tool', size: 'medium', icon: 'ellipsis', align: 'end' });
+  return [{ title: t('rules.senderRuleFor'), choices: ofSender }, ...(ofSorting.length ? [{ title: t('rules.sortingRuleFor'), choices: ofSorting }] : [])];
+}
+
+/**
+ * The menu of an email unfolded, beside Reply: `first`, what a small screen offers there that a wide one shows elsewhere (Mark as unread, on the newest
+ * email received), then its rules. Nothing where it offers none; on a small screen only where its rules are none.
+ */
+export function aboutSender(email: From, done: Done, first: MenuChoice[] = []): Child {
+  const rules = rulesOf(email, done);
+  const groups = [...(first.length ? [{ title: '', choices: first }] : []), ...rules];
+  if (!groups.length) return null;
+  return GroupedMenu(t(first.length ? 'reading.moreOfEmail' : 'rules.ofSender'), groups, { variant: 'tool', size: 'medium', icon: 'ellipsis', align: 'end', smallScreen: !rules.length });
 }
