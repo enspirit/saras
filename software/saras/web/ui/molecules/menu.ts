@@ -38,6 +38,8 @@ export interface MenuChoice {
   clearLabel?: string;
   /** Offered on a small screen only: what a head leaves to its menu there, having no room for it. */
   smallScreen?: boolean;
+  /** The last of a group: a hairline under it sets it apart from the choices after it. */
+  endsGroup?: boolean;
   onPick: () => void;
 }
 
@@ -53,9 +55,9 @@ const boxOf = (current?: boolean): HTMLSpanElement => h('span', { class: cx('men
 
 /** A choice of a menu: its glyph, its label, what says more of it, its mark, or the box in front of a choice of several; with its cross when it is in force and can be taken back. */
 export function MenuItem(choice: MenuChoice): HTMLElement {
-  const { label, icon, hint, title, weight, current, tone, onClear, clearLabel = '', onPick, markFirst, multiple, smallScreen } = choice;
+  const { label, icon, hint, title, weight, current, tone, onClear, clearLabel = '', onPick, markFirst, multiple, smallScreen, endsGroup } = choice;
   const said = [icon && Icon(icon, { size: 'small' }), Label(label), hint && h('span', { class: 'menu__hint' }, hint)];
-  const item = h('button', { class: cx('menu__item', weight && `menu__item--${weight}`, markFirst && 'menu__item--mark-first', smallScreen && 'menu__item--small-screen'), type: 'button', title, ...roleOf(choice), onclick: onPick },
+  const item = h('button', { class: cx('menu__item', weight && `menu__item--${weight}`, markFirst && 'menu__item--mark-first', smallScreen && 'menu__item--small-screen', endsGroup && 'menu__item--ends-group'), type: 'button', title, ...roleOf(choice), onclick: onPick },
     multiple ? [boxOf(current), said] : markFirst ? [markOf(choice), said] : [said, markOf(choice)]);
   if (!onClear || !current) return item;
   return h('div', { class: cx('menu__row', toneClass(tone)) }, item, ClearButton(clearLabel, onClear, { tiny: true }));
@@ -118,6 +120,8 @@ export interface GroupedMenuOptions {
   align?: PopoverAlign;
   /** Shown on a small screen only: every choice it offers is offered there only. */
   smallScreen?: boolean;
+  /** The last of a group: a hairline under it sets it apart from the choices after it. */
+  endsGroup?: boolean;
 }
 
 /** A button that opens a menu of choices in groups, e.g. the values of each attribute; a group with no title has no head. A choice made closes it. */

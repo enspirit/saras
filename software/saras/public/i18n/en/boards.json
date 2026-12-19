@@ -41,6 +41,8 @@
   "filterReset": "Reset",
   "filterApply": "Apply",
   "more": "More",
+  "menuSince": "Highlight what changed",
+  "menuFetch": "Fetch all mailboxes",
   "showAsList": "Show as a list",
   "showAsKanban": "Show as a kanban",
   "filteredOnTheBoard": "The conversations it shows are said with the filters, on the board: change them there, and keep them.",

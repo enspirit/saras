@@ -53,26 +53,28 @@ export const fetchButton = (mailboxes: Mailbox[], saysWhen = false): HTMLSpanEle
 
 /** Fetching mail, as the menu of a board offers it on a small screen, whose head has no room for its button: it says when mail was last fetched. */
 const fetchChoice = (mailboxes: Mailbox[]): MenuChoice => ({
-  label: t('mailbox.refreshTitle'), icon: 'refresh-cw', hint: fetchedSaid(mailboxes), smallScreen: true,
+  label: t('boards.menuFetch'), icon: 'refresh-cw', hint: fetchedSaid(mailboxes), smallScreen: true,
   onPick: () => void (toast(t('mailbox.refreshing')), fetchMailboxes(mailboxes)),
 });
 
 /** Where a small screen shows since when only once a moment is chosen, the choice of the menu that opens it before: it presses its button, out of sight. */
 const openersOf = ([since]: HTMLElement[]): MenuChoice[] => (since ? [
-  { label: t('since.label'), icon: 'history', smallScreen: true, onPick: () => since.querySelector('button')?.click() },
+  { label: t('boards.menuSince'), icon: 'history', smallScreen: true, onPick: () => since.querySelector('button')?.click() },
 ] : []);
 
 /**
- * The menu of a board after fetching, however it is shown, for what is done to it now and then: on a small screen, fetching mail, and on a list
- * what highlights, `hidden` (since when); once the member filters it otherwise than its own, the way to keep that (filter-keeping.ts);
- * the way to its definition, where it has one a member keeps, for who
- * manages it. On a wide screen, nothing where there is no such way.
+ * The menu of a board after fetching, however it is shown, for what is done to it now and then. First, on a small screen only, what a wide
+ * one has in its head: fetching mail, and on a list what highlights, `hidden` (since when). Then, after a hairline, what is done to the board,
+ * on a wide screen as on a phone: the way to its definition, where it has one a member keeps, for who manages it; last, as they come and go,
+ * the ways to keep what the member filters it on (filter-keeping.ts), so that the others keep their place. On a wide screen, nothing where there is none.
  */
 export function boardMenu(board: BoardOnScreen, mailboxes: Mailbox[], hidden: HTMLElement[] = []): HTMLSpanElement {
   const href = editHref(board.definition.origin);
   const edit: MenuChoice[] = board.canManage && href ? [{ label: t('boards.edit'), icon: 'pencil', onPick: () => void (location.hash = href) }] : [];
-  const wide = [...keepingChoices(board), ...edit];
-  return ActionsMenu(t('boards.more'), [...openersOf(hidden), fetchChoice(mailboxes), ...wide], { size: 'medium', smallScreen: !wide.length });
+  const wide = [...edit, ...keepingChoices(board)];
+  const head = [fetchChoice(mailboxes), ...openersOf(hidden)];
+  if (wide.length) head[head.length - 1]!.endsGroup = true;
+  return ActionsMenu(t('boards.more'), [...head, ...wide], { size: 'medium', smallScreen: !wide.length });
 }
 
 /** When mail was last fetched, whichever mailbox it was. */
