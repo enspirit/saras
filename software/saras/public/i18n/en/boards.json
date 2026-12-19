@@ -42,5 +42,10 @@
   "more": "More",
   "showAsList": "Show as a list",
   "showAsKanban": "Show as a kanban",
-  "filteredOnTheBoard": "The conversations it shows are said with the filters, on the board: change them there, and keep them."
+  "filteredOnTheBoard": "The conversations it shows are said with the filters, on the board: change them there, and keep them.",
+  "split": "Split into sub-boards (optional)",
+  "splitHint": "Off, the board is one entry of the menu. On, it shows one sub-board per value of an attribute under it, each keeping its filter and that value.",
+  "splitBy": "One sub-board per value of",
+  "splitMode": "Sub-boards shown as",
+  "splitModeHint": "Split by where a conversation stands, a sub-board is a list."
 }

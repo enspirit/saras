@@ -13,5 +13,7 @@
   "rules": "Règles",
   "attributes": "Tri",
   "processEntry": "Conversations",
-  "process": "Toutes les conversations"
+  "process": "Toutes les conversations",
+  "foldBoard": "Masquer ses sous-tableaux",
+  "unfoldBoard": "Afficher ses sous-tableaux"
 }

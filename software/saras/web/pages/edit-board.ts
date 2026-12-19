@@ -4,7 +4,7 @@
 
 import type { Attribute } from '../../shared/attribute.ts';
 import { BOARD_MODES } from '../../shared/board.ts';
-import type { Board, BoardFilter, BoardGiven, BoardMode, FilterTried } from '../../shared/board.ts';
+import type { Board, BoardFilter, BoardGiven, BoardMode, BoardSplit, FilterTried } from '../../shared/board.ts';
 import type { ThreadSummary } from '../../shared/email.ts';
 import { readAttributes } from '../api/attributes.ts';
 import { createBoard, deleteBoard, editBoard, readBoards, tryFilter } from '../api/boards.ts';
@@ -15,6 +15,7 @@ import { boardHref } from './board-addresses.ts';
 import { filterAt, isFiltered } from './process-filter.ts';
 import { route } from '../navigation.ts';
 import { shell } from './shell.ts';
+import { splitFields } from './board-split-fields.ts';
 import { entryOfThread } from './thread-entry.ts';
 import type { Among } from './thread-entry.ts';
 import { isAdmin, refreshBoards } from '../session.ts';
@@ -78,7 +79,7 @@ const saidOf = (board: Board | null, mode: BoardMode): Said => ({
 });
 
 /** CreateBoard or EditBoard, then on to the board. */
-function boardForm(board: Board | null, { name, shared, mode }: Said, given: () => BoardGiven): HTMLFormElement {
+function boardForm(board: Board | null, { name, shared, mode }: Said, given: () => BoardGiven, split: HTMLElement[]): HTMLFormElement {
   const save = Button(board ? t('common.save') : t('boards.create'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
     const saved = await (board ? run(editBoard, board.id, given()) : run(createBoard, given()));
@@ -88,10 +89,14 @@ function boardForm(board: Board | null, { name, shared, mode }: Said, given: () 
     Field(t('boards.name'), name),
     Field(t('boards.mode'), mode),
     isAdmin() && CheckField(t('boards.shared'), shared),
+    split,
     Muted(Small(t('boards.filteredOnTheBoard'))),
     Actions(save, ButtonLink(t('common.cancel'), { href: board ? boardHref({ board: board.id }) : '#/' }), board && deleteButton(board), Muted(Small(t('boards.movesNothing')))),
   );
 }
+
+/** The split a board is given, when it splits: none is said otherwise. */
+const withSplit = (split: BoardSplit | undefined): { split?: BoardSplit } => (split ? { split } : {});
 
 /** The form for a new board, or with `boardId` for one the member manages. */
 export const editBoardPage = guard(async (boardId: number | null) => {
@@ -102,10 +107,11 @@ export const editBoardPage = guard(async (boardId: number | null) => {
   const filtered = board ? {} : filterAt(route().query);
   const said = saidOf(board, isFiltered(filtered) ? 'kanban' : 'list');
   const filter = board?.filter ?? filtered;
-  const given = (): BoardGiven => ({ name: said.name.value.trim(), shared: said.shared.checked, mode: said.mode.value as BoardMode, filter });
+  const split = splitFields(board, attributes);
+  const given = (): BoardGiven => ({ name: said.name.value.trim(), shared: said.shared.checked, mode: said.mode.value as BoardMode, filter, ...withSplit(split.given()) });
   shell(FilledPage(
     PageHeader({ title: board ? t('boards.editTitle', { name: board.name }) : t('boards.newTitle'), intro: t('boards.intro') }),
-    SplitPanel(boardForm(board, said, given), beside.element, { scrolled: true }),
+    SplitPanel(boardForm(board, said, given, split.fields), beside.element, { scrolled: true }),
   ));
   beside.show(filter);
   said.name.focus();

@@ -6,13 +6,13 @@ import type { ThreadSummary } from '../../shared/email.ts';
 import { STATUS } from '../../shared/attribute.ts';
 import { stepOf } from '../../shared/workflow.ts';
 import type { StepKey } from '../../shared/workflow.ts';
-import type { BoardFilter } from '../../shared/board.ts';
+import type { Board, BoardFilter } from '../../shared/board.ts';
 import { readProcess } from '../api/boards.ts';
 import { ApiError, problemText } from '../api.ts';
 import { readThreads } from '../api/threads.ts';
 import { heldForNext } from '../ahead.ts';
 import { refreshBoards, session } from '../session.ts';
-import { boardKept, boardOfEveryStep, boardOfStep } from './boards-on-screen.ts';
+import { boardKept, boardOfEveryStep, boardOfStep, boardPart } from './boards-on-screen.ts';
 import type { BoardOnScreen, Counts } from './boards-on-screen.ts';
 import { filterSaidBy, isFiltered, saysMore, turnOf } from './process-filter.ts';
 import { changedSince } from './since.ts';
@@ -80,18 +80,23 @@ async function readProcessOnScreen(filter: BoardFilter): Promise<BoardRead> {
 /** How many threads the process counts, all steps together. */
 const total = (counts: Counts): number => Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0);
 
+/** A board a member kept, or the sub-board of it of a value, as the menu knows them: one of a value the board no longer splits by is a list of no thread's. */
+const keptOf = (board: Board, part?: string): BoardOnScreen =>
+  part === undefined ? boardKept(board) : boardPart(board, board.parts?.find(({ value }) => value === part) ?? { value: part });
+
 /**
  * A board a member kept, as the process tells it, filtered as kept or as the member changed its filter on screen, and since the moment
  * highlighted: unsearched as a kanban, a step at a time; as a list, in one list. One the server does not tell them of is not found.
  */
-async function readKeptOnScreen(id: number, search: string, filter: BoardFilter): Promise<BoardRead> {
+async function readKeptOnScreen({ board: id, part }: { board: number; part?: string }, search: string, filter: BoardFilter): Promise<BoardRead> {
   const known = session.boards.find((b) => b.id === id) ?? (await refreshBoards()).find((b) => b.id === id);
   if (!known) throw new ApiError(problemText({ code: 'boards.notFound', params: {}, message: '' }), 404, 'boards.notFound');
-  const kanban = known.mode === 'kanban' && !search;
-  const shown = isFiltered(filter) ? filter : known.filter;
+  const kept = keptOf(known, part);
+  const kanban = kept.kept?.mode === 'kanban' && !search;
+  const shown = isFiltered(filter) ? filter : kept.definition.filter;
   const { threads, counts, changed, drafts, steps } = await readProcess(shown, changedSince(), search);
   if (steps) [session.counts, session.changed] = [steps.counts, steps.changed];
-  const board = { ...boardKept(known, shown), count: total(counts), drafts };
+  const board = { ...kept, definition: { ...kept.definition, filter: shown }, count: total(counts), drafts };
   return kanban ? { board, threads, counts, changed, readAt: Date.now() } : { board, threads: inOneList(threads, counts), readAt: Date.now() };
 }
 
@@ -106,7 +111,7 @@ async function readFilteredOnScreen(step: StepKey | 'all', search: string, filte
 
 /** Reads the board a definition comes from, as searched; the process, unsearched, as filtered, a step at a time unless the member sees it as a list; a step, or every step searched, as filtered. The counts of the steps, told with the threads of one, are remembered for the menu. */
 export async function readBoardOnScreen(origin: BoardOrigin, search = '', filter: BoardFilter = {}): Promise<BoardRead> {
-  if ('board' in origin) return readKeptOnScreen(origin.board, search, filter);
+  if ('board' in origin) return readKeptOnScreen(origin, search, filter);
   if (origin.step === 'all' && !search && !processAsList()) return readProcessOnScreen(filter);
   if (saysMore(filter)) return readFilteredOnScreen(origin.step, search, filter);
   const turn = turnOf(filter);

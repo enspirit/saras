@@ -7,4 +7,4 @@
   web: GET /api/boards -> Boards
   db:
     table: boards
-    attributes: [name, shared, mode, {filter_json: filter}]
+    attributes: [name, shared, mode, {filter_json: filter}, {split_json: split}]

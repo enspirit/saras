@@ -42,5 +42,10 @@
   "more": "Plus",
   "showAsList": "Afficher en liste",
   "showAsKanban": "Afficher en kanban",
-  "filteredOnTheBoard": "Les conversations qu'il montre se disent avec les filtres, sur le tableau : changez-les là, et gardez-les."
+  "filteredOnTheBoard": "Les conversations qu'il montre se disent avec les filtres, sur le tableau : changez-les là, et gardez-les.",
+  "split": "Diviser en sous-tableaux (facultatif)",
+  "splitHint": "Désactivé, le tableau est une seule entrée du menu. Activé, il montre sous lui un sous-tableau par valeur d’un attribut, chacun gardant son filtre et cette valeur.",
+  "splitBy": "Un sous-tableau par valeur de",
+  "splitMode": "Sous-tableaux affichés comme",
+  "splitModeHint": "Divisé selon où en est une conversation, un sous-tableau est une liste."
 }

@@ -1,17 +1,20 @@
 // A board as a screen meets it: its definition (shared/board-definition.ts), which says what the screen does, and what
 // the menu and the screen say of it. One the workflow gives is named after its step; one a member kept, by that member.
 
-import { attributesOnCards, definitionOfBoard, definitionOfEveryStep, definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
+import { attributesOnCards, definitionOfBoard, definitionOfEveryStep, definitionOfPart, definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
 import type { BoardDefinition } from '../../shared/board-definition.ts';
 import type { Attribute } from '../../shared/attribute.ts';
-import type { Board, BoardFilter, BoardMode, WhoseTurn } from '../../shared/board.ts';
+import type { Board, BoardFilter, BoardMode, BoardPart, WhoseTurn } from '../../shared/board.ts';
 import type { View } from '../../shared/email.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
-import { STEPS } from '../../shared/workflow.ts';
+import { STEPS, stepOf } from '../../shared/workflow.ts';
+import { STATUS } from '../../shared/attribute.ts';
 import type { Step, StepKey } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
 import { session } from '../session.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
+import type { Tone } from '../ui/atoms/value-chip.ts';
+import { valueLabel } from './attribute-names.ts';
 import { NEW, boardHref } from './board-addresses.ts';
 import { filterSaidBy } from './process-filter.ts';
 import type { ReadFrom } from './thread-shown.ts';
@@ -22,7 +25,11 @@ import { begunWith } from './new-email-context.ts';
 export interface BoardOnScreen {
   definition: BoardDefinition;
   title: string;
+  /** What the menu calls it, where that is shorter than its title: a sub-board, by its value alone, under its board. */
+  label?: string;
   icon: IconName;
+  /** Of a sub-board, the colour of the value it keeps, which the menu shows in the place of its icon. */
+  tone?: Tone;
   /** How many threads it shows this member, unsearched. */
   count: number;
   /** How many of its threads, whose turn it is aside, hold a reply waiting, where the server said it. */
@@ -89,6 +96,36 @@ export const boardKept = (board: Board, filter = board.filter): BoardOnScreen =>
   emptyText: t('boards.empty'),
   canManage: board.canManage,
 });
+
+/** What a sub-board is called and shown with: the name of its value; the icon of its step, split by where a thread stands, else the colour of its value. */
+function partSign(attribute: string, value: string): { title: string; icon: IconName; tone?: Tone } {
+  if (attribute === STATUS && value in WORDS) return { title: t(WORDS[value as StepKey].label), icon: stepOf(value as StepKey).icon as IconName };
+  const known = session.attributes.find(({ key }) => key === attribute);
+  const named = known?.values.find(({ key }) => key === value);
+  return { title: known && named ? valueLabel(known, named) : value, icon: 'tag', tone: named?.color ?? 'grey' };
+}
+
+/**
+ * A sub-board of a board a member kept, as the server tells it (decision 0117): kept as its board's filter with its value, which the one on screen
+ * may narrow or widen; the filter a member changes on it is not kept on its board, whose filter it is not.
+ */
+export function boardPart(board: Board, { value, count, changed }: BoardPart, filter?: BoardFilter): BoardOnScreen {
+  const definition = definitionOfPart(board, value);
+  const { title, ...sign } = partSign(board.split?.attribute ?? '', value);
+  return {
+    definition: filter ? { ...definition, filter } : definition,
+    kept: { ...board, filter: definition.filter, mode: definition.mode, count, changed },
+    title: `${board.name} › ${title}`,
+    label: title,
+    ...sign,
+    count: count ?? 0,
+    emptyText: t('boards.empty'),
+    canManage: board.canManage,
+  };
+}
+
+/** Whether a board on screen is a sub-board: a filter changed on it is not kept on its board. */
+export const isPart = ({ definition: { origin } }: BoardOnScreen): boolean => 'board' in origin && origin.part !== undefined;
 
 /** The address of a board on screen: as searched, as filtered when it is the process, and with one of its threads open. */
 export const hrefOf = ({ definition, kept }: BoardOnScreen, search = '', threadId?: number): string => boardHref(definition.origin, search, threadId, null, filterSaidBy(definition, kept?.filter));

@@ -37,6 +37,22 @@ export type WhoseTurn = Pick<BoardFilter, 'lastWord' | 'drafting'>;
 export const BOARD_MODES = ['list', 'kanban'] as const;
 export type BoardMode = (typeof BOARD_MODES)[number];
 
+/**
+ * How a board splits into sub-boards (decision 0117): one per value of an attribute, by its key (`status` for where a thread stands,
+ * or the number of one of the organisation's own), each shown as `mode` says. Split by where a thread stands, a sub-board is a list.
+ */
+export interface BoardSplit {
+  attribute: string;
+  mode: BoardMode;
+}
+
+/** A sub-board as a member sees it: the value it keeps, by its key; and, as its board says them, how many threads it shows and how many changed. */
+export interface BoardPart {
+  value: string;
+  count?: number;
+  changed?: number;
+}
+
 /** Since when the boards are asked what changed: a moment, or the member's last visit to each; neither, and nothing is counted. */
 export interface BoardsAsked {
   changedSince?: string;
@@ -59,6 +75,10 @@ export interface Board {
   count?: number;
   /** How many of them changed since the moment asked, or since the member's last visit to it: told only when one was asked, and ended. */
   changed?: number;
+  /** How it splits into sub-boards, when it does. */
+  split?: BoardSplit;
+  /** Its sub-boards, when it splits: one per value of the attribute that its filter keeps, in the order of the attribute. */
+  parts?: BoardPart[];
 }
 
 /** What a member gives to create or change a board, all of it: a change is said whole. */
@@ -67,6 +87,7 @@ export interface BoardGiven {
   shared: boolean;
   mode: BoardMode;
   filter: BoardFilter;
+  split?: BoardSplit;
 }
 
 /** What a filter being written would show: how many threads, and the most recent of them. */

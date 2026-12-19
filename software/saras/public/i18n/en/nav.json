@@ -13,5 +13,7 @@
   "rules": "Rules",
   "attributes": "Sorting",
   "processEntry": "All conversations",
-  "process": "All conversations"
+  "process": "All conversations",
+  "foldBoard": "Hide its sub-boards",
+  "unfoldBoard": "Show its sub-boards"
 }

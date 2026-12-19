@@ -81,6 +81,8 @@ export const MESSAGES = {
   'boards.nameRequired': 'A board needs a name.',
   'boards.sharedByAdministrators': 'Only administrators share a board with the organisation.',
   'boards.notYours': 'A shared board is managed by administrators.',
+  'boards.splitUnknown': 'A board splits by an attribute of the organisation.',
+  'boards.splitKanbanByStep': 'Split by where a conversation stands, sub-boards are lists.',
   'rules.notFound': 'No such line in the sorting rules.',
   'rules.noSuchRule': 'No such rule.',
   'rules.invalidPattern': 'A sender is an address, a domain (@example.com) or a pattern with * before the @ of one domain.',

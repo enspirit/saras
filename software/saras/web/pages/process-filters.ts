@@ -16,6 +16,7 @@ import { attributeName, valueLabel } from './attribute-names.ts';
 import { chipOf } from './attribute-values.ts';
 import { boardHref } from './board-addresses.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
+import { isPart } from './boards-on-screen.ts';
 import { filterQuery, filterSaidBy, isFiltered, sameFilter, turnSaid, withTurn } from './process-filter.ts';
 import type { Turn } from './process-filter.ts';
 import { TURNS, nothingIn } from './last-word.ts';
@@ -121,15 +122,15 @@ const keptFor = ({ definition }: BoardOnScreen): FilterKept => {
 /** A board kept, filtered otherwise on screen, keeps that filter: it is shown again as kept. */
 async function save({ kept: board }: BoardOnScreen, filter: BoardFilter): Promise<void> {
   if (!board) return;
-  await run(editBoard, board.id, { name: board.name, shared: board.shared, mode: board.mode, filter });
+  await run(editBoard, board.id, { name: board.name, shared: board.shared, mode: board.mode, filter, ...(board.split ? { split: board.split } : {}) });
   await refreshBoards();
   location.hash = boardHref({ board: board.id });
 }
 
-/** At the foot of the menu of a board kept, once filtered otherwise: the way to keep that, on this board when the member manages it, or as a new one. */
+/** At the foot of the menu of a board kept, once filtered otherwise: the way to keep that, on this board when the member manages it and it is not a sub-board (whose filter is its board's), or as a new one. */
 function keptFoot(board: BoardOnScreen, filter: BoardFilter, edited: boolean): Child[] {
   return [
-    edited && board.canManage && Button(t('boards.filterSave'), { size: 'small', variant: 'primary', onClick: () => void save(board, filter) }),
+    edited && board.canManage && !isPart(board) && Button(t('boards.filterSave'), { size: 'small', variant: 'primary', onClick: () => void save(board, filter) }),
     edited && keeping(filter),
   ].filter(Boolean);
 }

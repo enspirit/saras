@@ -13,6 +13,8 @@ export interface BoardRow {
   name: string;
   mode: BoardMode;
   filter_json: string;
+  /** How it splits into sub-boards, as JSON; null when it does not. */
+  split_json: string | null;
 }
 
 /** Derived notion "sees a board": it is in the member's organisation, and is theirs or shared. */
@@ -36,19 +38,22 @@ export async function boardFor(db: Sql, { member, organization }: Actor, id: num
   return board;
 }
 
-export async function addBoard(db: Sql, { member, organization }: Actor, { name, shared, mode, filter }: BoardGiven): Promise<BoardRow> {
-  const added = await db.one<BoardRow>('INSERT INTO boards (org_id, user_id, shared, name, mode, filter_json) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *', [
+const splitJson = (split: BoardGiven['split']): string | null => (split ? JSON.stringify(split) : null);
+
+export async function addBoard(db: Sql, { member, organization }: Actor, { name, shared, mode, filter, split }: BoardGiven): Promise<BoardRow> {
+  const added = await db.one<BoardRow>('INSERT INTO boards (org_id, user_id, shared, name, mode, filter_json, split_json) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *', [
     organization.id,
     member.id,
     shared,
     name,
     mode,
     JSON.stringify(filter),
+    splitJson(split),
   ]);
   return added!;
 }
 
-export const changeBoard = async (db: Sql, id: number, { name, shared, mode, filter }: BoardGiven): Promise<BoardRow> =>
-  (await db.one<BoardRow>('UPDATE boards SET name = $1, shared = $2, mode = $3, filter_json = $4 WHERE id = $5 RETURNING *', [name, shared, mode, JSON.stringify(filter), id]))!;
+export const changeBoard = async (db: Sql, id: number, { name, shared, mode, filter, split }: BoardGiven): Promise<BoardRow> =>
+  (await db.one<BoardRow>('UPDATE boards SET name = $1, shared = $2, mode = $3, filter_json = $4, split_json = $5 WHERE id = $6 RETURNING *', [name, shared, mode, JSON.stringify(filter), splitJson(split), id]))!;
 
 export const forgetBoard = async (db: Sql, id: number): Promise<void> => void (await db.run('DELETE FROM boards WHERE id = $1', [id]));
