@@ -59,15 +59,14 @@ export interface AttributeFold {
   moreLabel: (hidden: number) => string;
   fewerLabel: string;
   toggle: () => void;
+  /** Folded only when that many would be hidden, at least: four unless said, as fewer take no more room than the button would; one on a small screen, short of room. */
+  from?: number;
 }
-
-/** Folded only when that many would be hidden, at least: fewer take no more room than the button would. */
-const FOLDED_FROM = 4;
 
 /** What the bar shows: every attribute; folded, those with a value (or whose menu opens), then the button that shows the others. */
 function shownOf(entries: AttributeEntry[], fold: AttributeFold | undefined): Child[] {
   const hidden = entries.filter((entry) => entry.value === null && !entry.open);
-  if (!fold || hidden.length < FOLDED_FROM) return entries.map(AttributeProp);
+  if (!fold || hidden.length < (fold.from ?? 4)) return entries.map(AttributeProp);
   const toggle = (label: string, icon?: 'plus'): HTMLSpanElement =>
     h('span', { class: 'attribute-prop' }, Button(label, { variant: 'ghost', size: 'small', icon, onClick: fold.toggle }));
   if (fold.unfolded) return [...entries.map(AttributeProp), toggle(fold.fewerLabel)];

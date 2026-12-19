@@ -166,6 +166,17 @@ async function movedOn(shown: ListShown, detail: () => Child): Promise<void> {
 /** In a list, a thread moved out of it gives way to the next one, which the reader goes on with; one moved within it, or replied to, stays open; a draft kept or dropped is said by its card. */
 const afterIn = (shown: ListShown, kept: () => void, detail: () => Child): After => ({ moved: () => void movedOn(shown, detail), replied: showPage, kept });
 
+/**
+ * What the head of a list holds besides its title and its search: since when and the filters, which a small screen shows once they are set,
+ * offering them in the menu of the board until then; the button that shows the process as a kanban; the fetch button; that menu.
+ */
+function headOf(shown: ListShown, threads: ThreadSummary[], mailboxes: Mailbox[], search: string): { highlight: HTMLElement; filters: HTMLElement; action: Child } {
+  const { board } = shown;
+  const highlight = sinceControl({ changed: threads.filter((e) => e.changes).length });
+  const filters = filterButton(withWriting(board, shown.writing.length), mailboxes, { list: true, search });
+  return { highlight, filters, action: [processToggle(board.definition.origin, true, hrefOf(board)), fetchButton(mailboxes, true), boardMenu(board, mailboxes, [highlight, filters])] };
+}
+
 /** Shows a board as a list, with the thread the address names open beside it, or the new email written there. Searching and ticking change the list only: a thread open, a reply being written, stay as they are. */
 export async function showBoardList({ board, threads, readAt }: BoardRead, { threadId, search, opened, composing }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
   const shown: ListShown = { board, view: viewOf(board, search), threads: shownOf(threads), readAt, selectedId: threadId, cards: new Map(), writing: (await newEmailsOn(board, composing)).map(({ card }) => card) };
@@ -177,9 +188,7 @@ export async function showBoardList({ board, threads, readAt }: BoardRead, { thr
   if (takesOver) readingArriving(detail);
   takesOver = false;
   shell(MailboxView({
-    place: here, title: board.title, highlight: sinceControl({ changed: threads.filter((e) => e.changes).length }), search: searchField(search, (text) => void searched(shown, text, again)),
-    action: [processToggle(board.definition.origin, true, hrefOf(board)), fetchButton(mailboxes, true), boardMenu(board, mailboxes)],
-    filters: filterButton(withWriting(board, shown.writing.length), mailboxes, { list: true, search }),
+    place: here, title: board.title, search: searchField(search, (text) => void searched(shown, text, again)), ...headOf(shown, threads, mailboxes, search),
     tools: [places.scope.element, places.bar.element],
     empty: null, backHref: here(), backLabel: t('mailbox.back'),
     idle: places.idle.element, detail, items: [places.items.element],
