@@ -15,7 +15,7 @@ export interface MailboxOptions {
   highlight?: Child;
   /** A list searched behind a button: the button at the end of the head, before the actions; the field on a line of its own under the head. */
   search?: { button: Child; field: Child };
-  /** At the end of the head, right of the loop of the search and before the actions: the button of the filters. */
+  /** At the end of the head, right of the loop of the search and before the actions: the button of the filters; on a small screen, left of the loop, which keeps its place whatever the filters say. */
   filters?: Child;
   /** Under the head, and staying with it as the list scrolls: a search field, what is ticked. */
   tools?: Child;
@@ -50,7 +50,7 @@ export function MailboxView({ title, count, meta, action, highlight, search, fil
   return h('div', { class: cx('mailbox', Boolean(detail) && 'mailbox--reading') },
     remembered(h('section', { class: 'mailbox__list' },
       h('div', { class: 'mailbox__list-top' },
-        h('div', { class: 'mailbox__list-head' }, Heading(2, title), count ? h('span', { class: 'mailbox__count' }, count) : null, highlight && h('span', { class: 'mailbox__highlight' }, highlight), meta && h('span', { class: 'mailbox__meta' }, meta), h('span', { class: 'mailbox__end' }, search?.button, filters, action)),
+        h('div', { class: 'mailbox__list-head' }, Heading(2, title), count ? h('span', { class: 'mailbox__count' }, count) : null, highlight && h('span', { class: 'mailbox__highlight' }, highlight), meta && h('span', { class: 'mailbox__meta' }, meta), h('span', { class: 'mailbox__end' }, search?.button, filters && h('span', { class: 'mailbox__filters' }, filters), action)),
         search && h('div', { class: 'mailbox__search' }, search.field),
         tools),
       items.length ? items : empty,
