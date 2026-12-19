@@ -15,9 +15,7 @@ export interface MailboxOptions {
   highlight?: Child;
   /** A list searched behind a button: the button at the end of the head, before the actions; the field on a line of its own under the head. */
   search?: { button: Child; field: Child };
-  /** Under the head, on one line of small controls: who wrote last. */
-  controls?: Child;
-  /** At the end of that line: the button of the filters. */
+  /** At the end of the head, right of the loop of the search and before the actions: the button of the filters. */
   filters?: Child;
   /** Under the head, and staying with it as the list scrolls: a search field, what is ticked. */
   tools?: Child;
@@ -48,13 +46,12 @@ function remembered(list: HTMLElement, place: (() => string) | undefined): HTMLE
 }
 
 /** List of emails on one side, reading pane on the other. */
-export function MailboxView({ title, count, meta, action, highlight, search, filters, controls, tools, items, empty, backHref, backLabel, idle, detail, place }: MailboxOptions): HTMLDivElement {
+export function MailboxView({ title, count, meta, action, highlight, search, filters, tools, items, empty, backHref, backLabel, idle, detail, place }: MailboxOptions): HTMLDivElement {
   return h('div', { class: cx('mailbox', Boolean(detail) && 'mailbox--reading') },
     remembered(h('section', { class: 'mailbox__list' },
       h('div', { class: 'mailbox__list-top' },
-        h('div', { class: 'mailbox__list-head' }, Heading(2, title), count ? h('span', { class: 'mailbox__count' }, count) : null, highlight && h('span', { class: 'mailbox__highlight' }, highlight), meta && h('span', { class: 'mailbox__meta' }, meta), h('span', { class: 'mailbox__end' }, search?.button, action)),
+        h('div', { class: 'mailbox__list-head' }, Heading(2, title), count ? h('span', { class: 'mailbox__count' }, count) : null, highlight && h('span', { class: 'mailbox__highlight' }, highlight), meta && h('span', { class: 'mailbox__meta' }, meta), h('span', { class: 'mailbox__end' }, search?.button, filters, action)),
         search && h('div', { class: 'mailbox__search' }, search.field),
-        (controls || filters) && h('div', { class: 'mailbox__controls' }, controls, filters && h('span', { class: 'mailbox__filters' }, filters)),
         tools),
       items.length ? items : empty,
     ), place),

@@ -145,7 +145,7 @@ function clearing(board: BoardOnScreen, edited: boolean, show: (next: BoardFilte
   return edited ? () => void (location.hash = boardHref(board.definition.origin, search)) : undefined;
 }
 
-/** Where the button is: beside the title of a kanban, or small at the head of a list, whose address says the step, and which is searched. */
+/** Where the button is: beside the title of a kanban, or among the icons at the end of the head of a list, whose address says the step, and which is searched. */
 export interface FiltersWhere {
   list?: boolean;
   search?: string;
@@ -165,7 +165,7 @@ export function filterButton(board: BoardOnScreen, all: Mailbox[], { list = fals
   const edited = board.kept !== undefined && !sameFilter(board.kept.filter, filter);
   const foot = board.kept ? keptFoot(board, filter, edited) : [keeping(filter)].filter(Boolean);
   return FilterButton({
-    label: t('boards.filter'), count: things.filter((one) => one.set).length + othersIn(filter), clearLabel: t(board.kept ? 'boards.filterBack' : 'boards.filterClearAll'), small: list,
+    label: t('boards.filter'), count: things.filter((one) => one.set).length + othersIn(filter), clearLabel: t(board.kept ? 'boards.filterBack' : 'boards.filterClearAll'), iconOnly: list,
     onClear: clearing(board, edited, show, search), searchLabel: t('boards.filterSearch'), searchClearLabel: t('mailbox.searchClear'), sections: things.map((one) => one.section), kept: keptFor(board), foot: foot.length ? foot : undefined,
   });
 }
