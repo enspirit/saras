@@ -10,7 +10,8 @@
 }
 .kanban__head {
   display: flex; align-items: center; gap: var(--space-2);
-  min-height: calc(var(--control-lg) + var(--space-4));
+  /* Its line below adds to its height, as the line under the head of a list does: the title stays level with the name of the product. */
+  box-sizing: content-box; min-height: var(--head-height);
   padding: 0 var(--space-3) 0 var(--space-4);
   border-bottom: var(--border-width) solid var(--color-line);
   background: var(--color-surface);

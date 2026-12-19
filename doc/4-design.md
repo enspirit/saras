@@ -79,7 +79,7 @@ Three tiers: **brand inputs**, declared by the default brand in `public/brand/th
 | Shape | `--radius-sm`, `--radius-md` (the brand's), `--radius-lg`, `--radius-pill`, `--border-width`, `--focus-width` | |
 | Elevation | `--shadow-1` (card, table, panel), `--shadow-2` (what floats over a page: a menu, a bar of what is ticked), `--shadow-3` (dialog), `--shadow-overlay` (toast) | Tinted with the brand's ink. |
 | Motion | `--duration-fast` 120 ms, `--duration-base` 200 ms, `--duration-spin`, `--ease` | Motion confirms an action; it never performs. |
-| Layout | `--nav-width`, `--list-width`, `--page-width` 1600, `--form-width` 720, `--auth-width`, `--dialog-width`, `--dialog-form-width`, `--z-sticky`, `--z-overlay` | |
+| Layout | `--nav-width`, `--head-height` (the head of the side bar and of a board, level with each other), `--list-width`, `--page-width` 1600, `--form-width` 720, `--auth-width`, `--dialog-width`, `--dialog-form-width`, `--z-sticky`, `--z-overlay` | |
 
 ## 5. Components
 
