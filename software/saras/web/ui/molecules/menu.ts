@@ -80,11 +80,13 @@ export interface MenuOptions {
   role?: 'menu' | 'dialog';
   /** Under the rows, after a hairline: a field to add one more. */
   foot?: Child;
+  /** On a phone, a sheet over the bottom of the screen, its whole width, as tall as its rows need: for a menu too long to open under its button. */
+  sheet?: boolean;
 }
 
 /** The surface of a menu and its rows: choices, the names of their groups, or what a component of its own puts there. */
-export const Menu = (rows: Child, { label, role = 'menu', foot }: MenuOptions = {}): HTMLDivElement =>
-  h('div', { class: 'menu', role, 'aria-label': label }, h('div', { class: 'menu__rows' }, rows), foot && h('div', { class: 'menu__foot' }, foot));
+export const Menu = (rows: Child, { label, role = 'menu', foot, sheet = false }: MenuOptions = {}): HTMLDivElement =>
+  h('div', { class: cx('menu', sheet && 'menu--sheet'), role, 'aria-label': label }, h('div', { class: 'menu__rows' }, rows), foot && h('div', { class: 'menu__foot' }, foot));
 
 /** The same surface for what is read and not chosen: a few lines of text. */
 export const MenuNote = (lines: Child, label: string): HTMLDivElement => h('div', { class: 'menu menu--note', role: 'dialog', 'aria-label': label }, lines);

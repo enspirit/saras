@@ -1,6 +1,6 @@
 // Filters, on the line of the title of what they filter: one button that says how many things are filtered on and opens what
 // can be: a section per thing, under the title of its group, unfolded to give values, what is chosen in each said beside its name,
-// and a search over every value at once. Once something is filtered the button is pressed, and its cross takes every filter away.
+// and a search over every value at once; on a phone, a sheet over the bottom of the screen. Once something is filtered the button is pressed, and its cross takes every filter away.
 import { Badge } from '../atoms/badge.ts';
 import { Button, ClearButton } from '../atoms/button.ts';
 import { Icon } from '../atoms/icon.ts';
@@ -94,7 +94,7 @@ function FilterMenu(options: FilterButtonOptions): HTMLElement {
   const redraw = (): void => sections.replaceChildren(...(sectionsOf(options, redraw).filter(Boolean) as Node[]));
   const search = SearchField({ label: options.searchLabel, clearLabel: options.searchClearLabel, value: options.kept.search, onSearch: (text) => ((options.kept.search = text), redraw()) });
   redraw();
-  return Menu([h('div', { class: 'filter-menu__search' }, search), sections], { label: options.label, role: 'dialog', foot: options.foot && h('div', { class: 'filter-menu__foot' }, options.foot) });
+  return Menu([h('div', { class: 'filter-menu__search' }, search), sections], { label: options.label, role: 'dialog', sheet: true, foot: options.foot && h('div', { class: 'filter-menu__foot' }, options.foot) });
 }
 
 /** The button of the filters and its menu: pressed, with its count and its cross, once something is filtered. Opened again at once when a value chosen drew the page again. */
