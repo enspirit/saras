@@ -12,6 +12,27 @@
 export type PopoverAlign = 'start' | 'end';
 let made = 0;
 
+/** The last press on the page, seen before anything else sees it: what a popover closed by a touch elsewhere asks. */
+let pressed: { at: number; touch: boolean; target: EventTarget | null } | null = null;
+/** Starts watching the presses, once, when a first popover opens. */
+function watchPresses(): void {
+  if (pressed) return;
+  pressed = { at: 0, touch: false, target: null };
+  document.addEventListener('pointerdown', (event) => void (pressed = { at: event.timeStamp, touch: event.pointerType !== 'mouse', target: event.target }), true);
+}
+
+/**
+ * A finger that taps beside an open popover closes it, and does nothing else: the tap that follows is not a press on what was under it,
+ * an email opened behind a menu. A mouse keeps its click, which a pointer aims.
+ */
+function swallowTheTapThatCloses(opened: HTMLElement, button: HTMLElement): void {
+  const { target, touch, at } = pressed ?? { at: 0, touch: false, target: null };
+  if (!touch || !(target instanceof Node) || opened.contains(target) || button.contains(target) || performance.now() - at > 1000) return;
+  const swallow = (event: Event): void => (event.preventDefault(), event.stopPropagation());
+  window.addEventListener('click', swallow, { capture: true, once: true });
+  setTimeout(() => window.removeEventListener('click', swallow, true), 600);
+}
+
 /** Where a browser without anchor positioning puts what opens: under its button, by the numbers. */
 function placeUnder(button: HTMLElement, opened: HTMLElement, align: PopoverAlign): void {
   // A sheet, on a phone, is placed by its CSS alone: it is not under its button (`--popover-placed`, menu.css).
@@ -27,7 +48,9 @@ function show(anchor: HTMLElement, button: HTMLElement, opened: HTMLElement, ali
   by.style.setProperty('anchor-name', name);
   opened.style.setProperty('position-anchor', name);
   opened.popover = 'auto';
+  watchPresses();
   opened.dataset.align = align;
+  opened.addEventListener('beforetoggle', (event) => void ((event as ToggleEvent).newState === 'closed' && swallowTheTapThatCloses(opened, button)));
   opened.addEventListener('toggle', (event) => {
     if ((event as ToggleEvent).newState !== 'closed') return;
     opened.remove();
