@@ -14,7 +14,8 @@ let made = 0;
 
 /** Where a browser without anchor positioning puts what opens: under its button, by the numbers. */
 function placeUnder(button: HTMLElement, opened: HTMLElement, align: PopoverAlign): void {
-  if (CSS.supports('position-area', 'bottom')) return;
+  // A sheet, on a phone, is placed by its CSS alone: it is not under its button (`--popover-placed`, menu.css).
+  if (CSS.supports('position-area', 'bottom') || getComputedStyle(opened).getPropertyValue('--popover-placed').trim() === 'sheet') return;
   const { left, right, bottom } = button.getBoundingClientRect();
   const from = align === 'end' ? Math.max(0, right - opened.offsetWidth) : left;
   Object.assign(opened.style, { left: `${from}px`, top: `${bottom}px` });

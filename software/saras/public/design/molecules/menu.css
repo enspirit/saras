@@ -53,5 +53,21 @@
 .since-menu__foot { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-2) var(--space-3); font-size: var(--text-xs); color: var(--color-text-muted); }
 /* Its words wrap at the width the choices give the menu, and never widen it. */
 .since-menu__note { width: 0; min-width: 100%; margin: 0; white-space: normal; }
+/* What is done there, buttons on one line, going to the next when the menu is too narrow for them. */
+.since-menu__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 /* What is read and not chosen: a few lines, each wrapping as it needs. */
 .menu--note { display: grid; max-width: 360px; gap: var(--space-2); padding: var(--space-3); font-size: var(--text-sm); color: var(--color-text-muted); }
+/* ---- On a phone, a long menu is a sheet over the bottom of the screen: its whole width, as tall as its rows need and the screen at most,
+   the page dimmed behind it, a tap there closing it. Its rows scroll only where the screen is too short for them; nothing is cut at a height of its own. ---- */
+@media (max-width: 860px) {
+  .menu--sheet[popover] {
+    --popover-placed: sheet;
+    position-area: none; inset: auto 0 0 0; margin: 0;
+    width: auto; min-width: 0; max-width: none; max-height: calc(100dvh - env(safe-area-inset-top) - var(--space-6));
+    border-width: var(--border-width) 0 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .menu--sheet[popover]::backdrop { background: color-mix(in srgb, var(--color-scrim) 35%, transparent); }
+  .menu--sheet .menu__rows { flex: 1 1 auto; min-height: 0; max-height: none; padding: var(--space-2); }
+  .menu--sheet :is(.filter-menu__sections, .filter-menu__foot) { width: auto; }
+}
