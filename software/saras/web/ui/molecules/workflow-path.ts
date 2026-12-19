@@ -96,18 +96,48 @@ function Folded(options: WorkflowPathOptions, move: Moving): Child {
   });
 }
 
-/** Shows the line where it fits whole in the room its parent gives, and the current step alone where it does not; decided again when that room changes. */
-function fitted(root: HTMLElement, line: HTMLElement): void {
+/** Whether a box is as wide as what it holds: an item of a row of flex boxes that does not grow, whose width is that of its content. */
+function hugs(box: HTMLElement): boolean {
+  const own = getComputedStyle(box);
+  const outer = box.parentElement && getComputedStyle(box.parentElement);
+  return !!outer && outer.display.endsWith('flex') && !outer.flexDirection.startsWith('column') && own.flexGrow === '0' && own.flexBasis === 'auto';
+}
+
+/** What lays out the line the path is on: its parent, or further up, past each box that hugs what it holds, which gives no room of its own. */
+function lineOf(root: HTMLElement): HTMLElement | null {
+  let box = root.parentElement;
+  while (box?.parentElement && hugs(box)) box = box.parentElement;
+  return box;
+}
+
+/** The room what follows the path takes on that line: each element after it, up to the box that lays the line out, and the gap before each. */
+function following(root: HTMLElement, line: HTMLElement): number {
+  let width = 0;
+  for (let at: Element = root; at !== line && at.parentElement; at = at.parentElement) {
+    const gap = parseFloat(getComputedStyle(at.parentElement).columnGap) || 0;
+    for (let next = at.nextElementSibling; next; next = next.nextElementSibling) width += gap + next.getBoundingClientRect().width;
+  }
+  return width;
+}
+
+/**
+ * Shows the steps whole where they fit in the room of the line the path is on, with what follows it, and the current step alone where they do not;
+ * decided again when that room changes. Steps wider by less than half a pixel, which only rounding makes, fit.
+ */
+function fitted(root: HTMLElement, steps: HTMLElement): void {
   let room = -1;
-  const fit = (width: number): void => {
+  const fit = (line: HTMLElement, width: number): void => {
     if (width === room) return;
     room = width;
-    // The line is measured as it stands when shown: on one line, as wide as its steps.
+    // The steps are measured as they stand when shown: on one line, as wide as they are.
     root.classList.remove('workflow-path--folded');
-    root.classList.toggle('workflow-path--folded', line.offsetWidth > width);
+    root.classList.toggle('workflow-path--folded', steps.getBoundingClientRect().width + following(root, line) > width + 0.5);
   };
-  const watching = new ResizeObserver(([entry]) => entry && fit(Math.floor(entry.contentRect.width)));
-  requestAnimationFrame(() => root.parentElement && watching.observe(root.parentElement));
+  const watching = new ResizeObserver(([entry]) => entry && fit(entry.target as HTMLElement, entry.contentRect.width));
+  requestAnimationFrame(() => {
+    const line = lineOf(root);
+    if (line) watching.observe(line);
+  });
 }
 
 /** Where a thread stands in the workflow, and the way to every other step: a path where there is room for it, the current step and its menu otherwise. */
