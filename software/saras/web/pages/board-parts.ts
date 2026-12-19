@@ -56,15 +56,14 @@ const fetchChoice = (mailboxes: Mailbox[]): MenuChoice => ({
   onPick: () => void (toast(t('mailbox.refreshing')), fetchMailboxes(mailboxes)),
 });
 
-/** Where a small screen shows since when and the filters only once they are set, the choices of the menu that open them before: each presses their button, out of sight. */
-const openersOf = ([since, filters]: HTMLElement[]): MenuChoice[] => (since && filters ? [
+/** Where a small screen shows since when only once a moment is chosen, the choice of the menu that opens it before: it presses its button, out of sight. */
+const openersOf = ([since]: HTMLElement[]): MenuChoice[] => (since ? [
   { label: t('since.label'), icon: 'history', smallScreen: true, onPick: () => since.querySelector('button')?.click() },
-  { label: t('boards.filter'), icon: 'funnel', smallScreen: true, onPick: () => filters.querySelector('button')?.click() },
 ] : []);
 
 /**
  * The menu of a board after fetching, however it is shown, for what is done to it now and then: on a small screen, fetching mail, and on a list
- * what highlights and what filters, `hidden` (since when, the filters); the way to its definition, where it has one a member keeps, for who
+ * what highlights, `hidden` (since when); the way to its definition, where it has one a member keeps, for who
  * manages it. On a wide screen, nothing where there is no such way.
  */
 export function boardMenu({ definition, canManage }: BoardOnScreen, mailboxes: Mailbox[], hidden: HTMLElement[] = []): HTMLSpanElement {

@@ -21,9 +21,9 @@
   .mailbox__highlight:has(.joined) { margin-left: var(--space-2); }
   /* The filters come before the loop of the search: they widen once something is filtered, and the loop keeps its place, beside the menu. */
   .mailbox__filters { order: -1; }
-  /* At rest, since when and the filters of a list are choices of its menu ⋯: their buttons stay, out of sight and taking no room, to open their menus;
-     once one is set, it is on the line, pressed, with what it says. */
-  :is(.mailbox__highlight, .mailbox__filters):not(:has(.joined)) > .menu-anchor > .btn { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  /* At rest, since when is a choice of the menu ⋯ of a list: its button stays, out of sight and taking no room, to open its menu; once a moment
+     is chosen, it is on the line, pressed, with what it says. The filters are always on the line: what the member filters on follows them from board to board. */
+  .mailbox__highlight:not(:has(.joined)) > .menu-anchor > .btn { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .shell__more { display: contents; }
   /* What begins a new email, and every step, are on the page of More: the bar holds where one works. */
   .shell__compose, .shell__resting { display: none; }
