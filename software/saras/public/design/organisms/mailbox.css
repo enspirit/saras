@@ -16,7 +16,7 @@
 .mailbox__list-top > .filter-bar { margin: 0 var(--space-3) var(--space-2) var(--space-4); }
 .mailbox__list-head {
   display: flex; align-items: center; gap: var(--space-2);
-  min-height: calc(var(--control-lg) + var(--space-4));
+  min-height: var(--head-height);
   padding: 0 var(--space-3) 0 var(--space-4);
 }
 /* The title gives way, and is cut, before what follows it on its line. */
