@@ -107,7 +107,7 @@ function showPageNow(): void {
   // Where a new email was written before it was written on a board (decision 0075): an address kept still leads to it.
   else if (r.page === 'new-email') location.hash = composingAt(r, originAt({ page: home(), id: null })!, r.query.get('step') ?? '');
   else if (r.page === 'rules') void sortingRulesPage(r.part ?? '');
-  else if (r.page === 'more') morePage();
+  else if (r.page === 'more') morePage(r.part);
   else if (r.page === 'welcome') showGettingStarted(r.part);
   else location.hash = `#/${home()}`;
 }

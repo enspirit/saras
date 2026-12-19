@@ -1,5 +1,5 @@
-// Which boards that split into sub-boards the member closed in the menu, in this browser (decision 0117): open until they close
-// one, so that its sub-boards are seen first.
+// What the menu shows folded, in this browser: the boards that split into sub-boards the member closed (decision 0117), open until
+// they close one, so that its sub-boards are seen first.
 
 const STORAGE_KEY = 'saras.folded';
 
@@ -25,3 +25,4 @@ export function unfold(id: number, open: boolean): void {
     // Without storage the choice is not kept: every board is open.
   }
 }
+

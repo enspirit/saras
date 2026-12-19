@@ -1,7 +1,7 @@
 /* ---- Application shell: the boxes first, configuration quieter, who is signed in last ---- */
 .shell { display: grid; grid-template-columns: var(--nav-width) 1fr; height: 100vh; height: 100dvh; }
 .shell__nav {
-  display: flex; flex-direction: column; gap: var(--space-5);
+  display: flex; flex-direction: column; gap: var(--space-3);
   padding: 0 var(--space-3) var(--space-3);
   background: var(--color-surface-sunken);
   border-right: var(--border-width) solid var(--color-border);
@@ -13,25 +13,32 @@
 /* The name keeps one line: a name too long for both gives way, cut, before the control does. */
 .shell__brand > .brandmark { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .shell__group { display: grid; gap: 2px; }
-/* What begins something new stands apart, above the process. */
-.shell__compose { margin-bottom: var(--space-2); }
 /* The steps of the process, as its children: set in, along a line that ties them to it. */
 .shell__steps { display: grid; gap: 2px; margin-left: calc(var(--space-3) + var(--icon-md) / 2); padding-left: var(--space-2); border-left: var(--border-width) solid var(--color-border); }
+/* A large screen shows the process among the boards, as the first of them: the bar of a small screen alone shows it here. */
+.shell__process, .shell__steps { display: none; }
 /* The steps where a thread rests follow the others, as entries like them: a small screen alone tells them apart. */
 .shell__resting { display: contents; }
-.shell__group--minor { padding-top: var(--space-3); border-top: var(--border-width) solid var(--color-border); }
+.shell__group--minor { padding-top: var(--space-3); }
 .shell__group--minor .nav-item { min-height: var(--control-sm); padding-block: var(--space-1); font-size: var(--text-sm); }
-.shell__section {
-  padding: 0 var(--space-3) var(--space-1);
-  font-size: var(--text-xs); font-weight: var(--weight-strong);
-  text-transform: uppercase; letter-spacing: 0.08em;
-  color: var(--color-text-muted);
-}
+/* The boards are where one works: entries of the size of the main ones, their sub-boards smaller. What follows them is quieter. */
+.shell__group--boards { padding-top: 0; }
+.shell__group--boards .nav-item { min-height: 0; padding-block: var(--space-2); font-size: var(--text-md); }
+.shell__group--boards .nav-folder__parts .nav-item { padding-block: var(--space-1); font-size: var(--text-sm); }
 .shell__nav .nav-item[aria-current="page"] { background: var(--color-surface); box-shadow: var(--shadow-1); }
 .shell__more { display: none; }
 .shell__foot { display: grid; gap: var(--space-3); margin-top: auto; }
-.shell__user { display: flex; align-items: center; gap: var(--space-2); padding-left: var(--space-2); }
+.shell__user {
+  display: flex; align-items: center; gap: var(--space-2); width: 100%;
+  padding: var(--space-2); border: 0; border-radius: var(--radius-sm); background: none;
+  color: var(--color-text); font-family: inherit; text-align: start; cursor: pointer;
+}
+.shell__user:hover, .shell__user[aria-expanded="true"] { background: var(--color-hover); }
+/* On a page of the configuration, which it leads to, it is marked as the entry of the page is. */
+.shell__user[aria-current="page"] { background: var(--color-surface); box-shadow: var(--shadow-1); }
+.shell__user > .icon { color: var(--color-text-muted); }
 .shell__who { flex: 1; min-width: 0; display: grid; }
+.shell__foot > .menu-anchor { display: block; }
 .shell__name, .shell__org { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .shell__name { font-size: var(--text-sm); font-weight: var(--weight-strong); }
 .shell__org { font-size: var(--text-xs); color: var(--color-text-muted); }

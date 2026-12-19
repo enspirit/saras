@@ -10,7 +10,8 @@ import { home, route, showPage, start } from '../navigation.ts';
 import { ActionButton, messageOf, toast } from './actions.ts';
 import { composingAt, originAt } from './board-addresses.ts';
 import { boardKept, boardOfEveryStep, boardPart, boardsOfWorkflow, hrefOf } from './boards-on-screen.ts';
-import { isUnfolded, unfold } from './boards-folded.ts';
+import { isUnfolded, unfold } from './menu-folded.ts';
+import type { MenuChoice } from '../ui/molecules/menu.ts';
 import type { Board } from '../../shared/board.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
 import { sameOrigin } from '../../shared/board-definition.ts';
@@ -18,17 +19,14 @@ import { STEPS } from '../../shared/workflow.ts';
 import { called } from './people.ts';
 import { showScreen } from './screen.ts';
 import { isAdmin, isOperator, me, refreshBoards, session } from '../session.ts';
-import { Button } from '../ui/atoms/button.ts';
 import type { ButtonOptions } from '../ui/atoms/button.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
 import type { Child } from '../ui/dom.ts';
-import { Card } from '../ui/molecules/card.ts';
 import { NavFolder, NavItem } from '../ui/molecules/nav-item.ts';
 import type { NavAction, NavEntry } from '../ui/molecules/nav-item.ts';
-import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Sortable } from '../ui/molecules/sortable.ts';
 import { AppShell } from '../ui/organisms/app-shell.ts';
-import { Page } from '../ui/organisms/page.ts';
+import { NavPage } from '../ui/organisms/nav-page.ts';
 import { run } from '../operation.ts';
 
 /** `label` is a translation key. */
@@ -78,11 +76,24 @@ function boardEntry(board: Board): HTMLElement {
   return NavFolder({ entry, parts, open, toggleLabel: t(open ? 'nav.foldBoard' : 'nav.unfoldBoard'), onToggle: (now) => { unfold(board.id, now); showPage(); } });
 }
 
-/** The boards the member kept, which they put in order by dragging them, then the entry that makes a new one. */
+/** Where the menu keeps whether All conversations is open: no board a member keeps has this number. */
+const EVERY_STEP = 0;
+
+/**
+ * All conversations, the first of the boards, as a board that splits does (decision 0117): its steps are its sub-boards. Its entry has a name of its own,
+ * which may be shorter than its title, and no number: its steps say theirs.
+ */
+function everyStepEntry(): HTMLElement {
+  const entry = { ...entryOf(boardOfEveryStep(session.counts, processAsList() ? 'list' : 'kanban')), label: t('nav.processEntry'), count: undefined };
+  const open = isUnfolded(EVERY_STEP);
+  return NavFolder({ entry, parts: boardsOfWorkflow().map(entryOf), open, toggleLabel: t(open ? 'nav.foldBoard' : 'nav.unfoldBoard'), onToggle: (now) => { unfold(EVERY_STEP, now); showPage(); } });
+}
+
+/** All conversations, then the boards the member kept, which they put in order by dragging them, then the entry that makes a new one. */
 function boardEntries(): Child[] {
   const { page, part } = route();
   const boards = session.boards.map((board) => ({ key: board.id, node: boardEntry(board) }));
-  return [Sortable(boards, (ids) => void arrange(ids)), NavItem({ href: '#/boards/new', label: t('nav.newBoard'), icon: 'plus', current: page === 'boards' && part === 'new' })];
+  return [everyStepEntry(), Sortable(boards, (ids) => void arrange(ids)), NavItem({ href: '#/boards/new', label: t('nav.newBoard'), icon: 'plus', current: page === 'boards' && part === 'new' })];
 }
 
 /** Whether a board is that of a step where a thread rests, solved or put away: nobody's turn. */
@@ -91,12 +102,35 @@ const rests = ({ definition: { origin } }: BoardOnScreen): boolean => 'step' in 
 const stepEntries = (resting: boolean): NavEntry[] => boardsOfWorkflow().filter((board) => rests(board) === resting).map(entryOf);
 
 const pagesOfUser = () => CONFIGURATION.filter((p) => (!p.admin || isAdmin()) && (!p.operator || isOperator()));
-const signOutButton = (options: ButtonOptions): HTMLButtonElement => ActionButton(t('nav.signOut'), '…', async () => {
+/** Signs out, and shows the page of who signs in. */
+async function signingOut(): Promise<void> {
   await run(signOut);
   forgetLooked();
   location.hash = '';
   await start();
-}, options);
+}
+
+/** The menu of who is signed in: the configuration, choosing another organisation where they are a member of several, and signing out. */
+function accountChoices(): MenuChoice[] {
+  const go = (href: string) => () => void (location.hash = href);
+  return [
+    { label: t('nav.configuration'), icon: 'settings', onPick: go(configurationHref()) },
+    ...(me().organizations.length > 1 ? [{ label: t('nav.chooseOrganization'), icon: 'arrow-right' as IconName, onPick: go('#/settings/organisations') }] : []),
+    { label: t('nav.signOut'), icon: 'log-out', weight: 'quiet', onPick: () => void signingOut().catch((e) => toast(messageOf(e), true)) },
+  ];
+}
+
+/** Where the configuration opens: on its first page. */
+const configurationHref = (): string => `#/${pagesOfUser()[0]!.path}`;
+
+/** On a page of the configuration, what the bar holds instead of the boards: its pages. */
+const configurationEntries = (current: string): HTMLElement[] =>
+  pagesOfUser().map((p) => NavItem({ href: `#/${p.path}`, label: t(p.label), icon: p.icon, current: current === p.path }));
+
+/** On a page of the configuration, in the place of New email: the way back to the boards, as a button. */
+const backToBoards = (): NavAction & { quiet: boolean } => ({ label: t('nav.backToBoards'), icon: 'chevron-left', quiet: true, onClick: () => void (location.hash = `#/${home()}`) });
+
+const signOutButton = (options: ButtonOptions): HTMLButtonElement => ActionButton(t('nav.signOut'), '…', signingOut, options);
 
 /**
  * New email: a button, not a screen. It opens the new email over the board the member is looking at, which says what it begins with
@@ -107,34 +141,30 @@ const newEmail = (): NavAction => ({ label: t('nav.newEmail'), icon: 'pen-line',
 /** Shows `content` inside the frame, with the entry of the current page marked. */
 export function shell(content: Child): void {
   const current = route().page;
-  const item = (path: string, label: string, icon: IconName) => ({ href: `#/${path}`, label, icon, current: current === path });
   const pages = pagesOfUser();
+  const configuring = pages.some((p) => p.path === current);
   showScreen(
     AppShell({
       brand: session.brand, since: sinceControl(),
-      compose: newEmail(),
-      // The process says how many threads no step holds: its steps do, each for itself. Its entry has a name of its own, which may be
-      // shorter than its title: the menu has less room than the head of the kanban.
+      compose: configuring ? backToBoards() : newEmail(),
+      // On a small screen, the bar: the steps where it is somebody's turn. A large one shows them under All conversations, among the boards.
       process: { entry: { ...entryOf(boardOfEveryStep(session.counts, processAsList() ? 'list' : 'kanban')), label: t('nav.processEntry'), count: undefined }, steps: stepEntries(false), resting: stepEntries(true) },
-      boards: { title: t('nav.boards'), items: boardEntries() },
-      pages: { title: t('nav.configuration'), items: pages.map((p) => item(p.path, t(p.label), p.icon)) },
+      boards: { items: configuring ? configurationEntries(current) : boardEntries() },
       // On a phone the steps where somebody's turn it is fill the bar: this entry leads to everything else, a new email and every step included.
-      more: { href: '#/more', label: t('nav.more'), icon: 'ellipsis', current: current === 'more' || pages.some((p) => p.path === current) || stepEntries(true).some((entry) => entry.current) },
-      user: { name: called(me().name, me().email), organization: me().organization.name, choose: me().organizations.length > 1 ? '#/settings/organisations' : undefined },
-      logout: signOutButton({ variant: 'ghost', icon: 'log-out', iconOnly: true }),
+      more: { href: '#/more', label: t('nav.more'), icon: 'ellipsis', current: current === 'more' || configuring || stepEntries(true).some((entry) => entry.current) },
+      user: { name: called(me().name, me().email), organization: me().organization.name, label: t('nav.account'), choices: accountChoices(), current: configuring },
     }, content),
   );
 }
 
-/** On a phone: the configuration pages, who is signed in, and the way out. */
-export function morePage(): void {
-  shell(
-    Page(
-      PageHeader({ title: called(me().name, me().email), intro: me().organization.name }, Button(newEmail().label, { variant: 'primary', icon: newEmail().icon, onClick: newEmail().onClick })),
-      Card({}, boardsOfWorkflow().map(entryOf).map(NavItem)),
-      Card({ title: t('nav.boards') }, boardEntries()),
-      Card({}, pagesOfUser().map((p) => NavItem({ href: `#/${p.path}`, label: t(p.label), icon: p.icon }))),
-      signOutButton({ icon: 'log-out' }),
-    ),
-  );
+/** On a phone, the menu as a page: who is signed in, with the way out; New email; the boards, then the entry of the configuration, whose page lists its pages. */
+export function morePage(part = ''): void {
+  const configuring = part === 'configuration';
+  const items = configuring ? configurationEntries('') : [...boardEntries(), NavItem({ href: '#/more/configuration', label: t('nav.configuration'), icon: 'settings' })];
+  shell(NavPage({
+    user: { name: called(me().name, me().email), organization: me().organization.name },
+    logout: signOutButton({ variant: 'ghost', icon: 'log-out', iconOnly: true }),
+    compose: configuring ? { ...backToBoards(), onClick: () => void (location.hash = '#/more') } : newEmail(),
+    items,
+  }));
 }

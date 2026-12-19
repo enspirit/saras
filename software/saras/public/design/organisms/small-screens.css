@@ -11,7 +11,7 @@
     overflow: visible;
   }
   /* The bar holds the steps: the process, a kanban, has no room on a small screen. */
-  .shell__brand, .shell__group--minor, .shell__section, .shell__foot, .shell__process { display: none; }
+  .shell__brand, .shell__group--minor, .shell__foot, .shell__process { display: none; }
   .shell__steps { display: contents; }
   /* The steps where it is somebody's turn, the first first, then More: four entries that share the bar, each given the same room around its name, so that the longest is not cut. */
   .shell__group:not(.shell__group--minor) { flex: 1; display: flex; gap: 0; min-width: 0; }

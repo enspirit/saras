@@ -53,10 +53,10 @@ export interface NavFolderOptions {
 
 /**
  * An entry that holds others, as a board holds its sub-boards: on a block of its own, its entries set in under it along a line, so that
- * where it ends and the next entry begins is seen at once. A chevron at its end opens or closes it.
+ * where it ends and the next entry begins is seen at once. A chevron in the place of its icon, under the pointer and while it is closed, opens or closes it.
  */
 export function NavFolder({ entry, parts, open, onToggle, toggleLabel }: NavFolderOptions): HTMLDivElement {
-  const toggle = h('button', { class: 'nav-folder__toggle', type: 'button', 'aria-expanded': String(open), 'aria-label': toggleLabel, title: toggleLabel }, Icon(open ? 'chevron-down' : 'chevron-right'));
+  const toggle = h('button', { class: 'nav-folder__toggle', type: 'button', 'aria-expanded': String(open), 'aria-label': toggleLabel, title: toggleLabel }, Icon(open ? 'chevron-down' : 'chevron-right', { size: 'small' }));
   toggle.addEventListener('click', () => onToggle(!open));
   return h('div', { class: cx('nav-folder', open && 'nav-folder--open') }, h('div', { class: 'nav-folder__head' }, NavItem(entry), toggle), open && h('div', { class: 'nav-folder__parts' }, parts.map(NavItem)));
 }

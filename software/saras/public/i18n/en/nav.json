@@ -1,5 +1,4 @@
 {
-  "configuration": "Configuration",
   "mailboxes": "Connected accounts",
   "settings": "Settings",
   "prompts": "Writing",
@@ -7,7 +6,6 @@
   "administration": "Administration",
   "signOut": "Sign out",
   "more": "More",
-  "boards": "Boards",
   "newEmail": "New email",
   "newBoard": "New board",
   "rules": "Rules",
@@ -15,5 +13,9 @@
   "processEntry": "All conversations",
   "process": "All conversations",
   "foldBoard": "Hide its sub-boards",
-  "unfoldBoard": "Show its sub-boards"
+  "unfoldBoard": "Show its sub-boards",
+  "account": "Your account and the configuration",
+  "chooseOrganization": "Choose another organisation",
+  "configuration": "Configuration",
+  "backToBoards": "Back to boards"
 }

@@ -22,19 +22,26 @@
 .nav-item__dot { flex: none; display: grid; place-items: center; width: var(--icon-md); height: var(--icon-md); }
 .nav-item__dot::before { content: ""; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--value-swatch); }
 
-/* ---- Navigation folder: an entry and those it holds, on a block of their own ---- */
-.nav-folder { display: grid; gap: 2px; border-radius: var(--radius-sm); }
-/* Open, the block is tinted: where it ends, the next entry begins. */
-.nav-folder--open { padding-bottom: var(--space-1); background: var(--color-line); box-shadow: inset 0 0 0 var(--border-width) var(--color-border); }
-.nav-folder__head { display: flex; align-items: center; min-width: 0; }
+/* ---- Navigation folder: an entry and those it holds, set in under it ---- */
+.nav-folder { display: grid; gap: 2px; }
+/* Open, a little room after its last entry: where it ends, the next entry begins. */
+.nav-folder--open { padding-bottom: var(--space-2); }
+.nav-folder__head { position: relative; display: flex; align-items: center; min-width: 0; }
 .nav-folder__head > .nav-item { flex: 1; }
+/* The chevron is part of the entry: it takes the place of its icon, under the pointer and while the folder is closed. */
 .nav-folder__toggle {
-  flex: none; display: grid; place-items: center;
-  width: var(--control-sm); height: var(--control-sm);
-  border: 0; border-radius: var(--radius-sm); background: none;
+  position: absolute; inset-block: 0; inset-inline-start: calc(var(--space-3) - 2px);
+  display: grid; place-items: center;
+  width: calc(var(--icon-md) + 4px); padding: 0;
+  border: 0; background: none;
   color: var(--color-text-muted); cursor: pointer;
 }
-.nav-folder__toggle:hover { background: var(--color-hover); color: var(--color-text); }
+.nav-folder__toggle:hover { color: var(--color-text); }
+.nav-folder--open .nav-folder__toggle { opacity: 0; }
+.nav-folder__head:hover .nav-folder__toggle, .nav-folder__toggle:focus-visible { opacity: 1; }
+.nav-folder__head:hover > .nav-item > .icon, .nav-folder:not(.nav-folder--open) .nav-folder__head > .nav-item > .icon { visibility: hidden; }
 /* Its entries, set in along a line that ties them to it, and smaller. */
 .nav-folder__parts { display: grid; gap: 2px; margin-left: calc(var(--space-3) + var(--icon-md) / 2); padding-left: var(--space-2); border-left: var(--border-width) solid var(--color-border); }
 .nav-folder__parts > .nav-item { font-size: var(--text-xs); }
+/* Where nothing hovers, the chevron of an open folder is always shown: it is the only way to close it. */
+@media (hover: none) { .nav-folder--open .nav-folder__toggle { opacity: 1; } .nav-folder__head > .nav-item > .icon { visibility: hidden; } }
