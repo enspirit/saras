@@ -1,12 +1,12 @@
-// A thread as its card says it, in a list and on a kanban alike: its title (the one a member gave it, else its subject) and where it stands
-// between them and us, its last two emails, who wrote each and how it starts, its values, when it began and when that last email
-// was written, the shared mailbox it is in where there are several, and how many emails it holds.
+// A thread as its card says it, in a list and on a kanban alike, as a mail app says one (decision 0119): whom it is with, who wrote in it,
+// how many emails it holds and when its last one was written; its title (the one a member gave it, else its subject); how that last email
+// starts; where it stands between them and us, its values, and the shared mailbox it is in where there are several.
 
 import type { Attribute } from '../../shared/attribute.ts';
 import type { ThreadSummary } from '../../shared/email.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { t } from '../i18n.ts';
-import { fmtDate, fmtFull, fmtWhen, fresh } from '../i18n/dates.ts';
+import { fmtDate, fmtFull } from '../i18n/dates.ts';
 import { chipFor } from './attribute-values.ts';
 import { session } from '../session.ts';
 import { changedSince } from './since.ts';
@@ -40,33 +40,32 @@ const STATES = { theirs: 'mailbox.thread.theirs', ours: 'mailbox.thread.ours', d
 /** How a state looks: a reply that is leaving is not done yet, as a draft is not. */
 const lookOf = (is: keyof typeof STATES): ThreadStateIs => (is === 'leaving' ? 'draft' : is);
 
-/** When it began and when its last email was received or sent, how long ago while it is under a day; that email alone, with its time, when it is the only one. */
+/** When its last email was received or sent, as a mail app says it: its time today, its day otherwise; whether it was sent, and when the thread began, where the pointer rests. */
 function datesOf(e: ThreadSummary): ThreadCardEntry['dates'] {
   const sent = e.lastIsOurs;
-  if (e.messages < 2) return { last: fresh(e.lastDate, fmtWhen(e.lastDate)), title: t(sent ? 'mailbox.thread.oneSent' : 'mailbox.thread.oneReceived', { when: fmtFull(e.lastDate) }) };
-  const said = { started: fmtFull(e.started), last: fmtFull(e.lastDate) };
-  return { started: fmtWhen(e.started), last: fresh(e.lastDate, fmtDate(e.lastDate)), title: t(sent ? 'mailbox.thread.lastSent' : 'mailbox.thread.lastReceived', said) };
+  if (e.messages < 2) return { last: fmtDate(e.lastDate), title: t(sent ? 'mailbox.thread.oneSent' : 'mailbox.thread.oneReceived', { when: fmtFull(e.lastDate) }) };
+  return { last: fmtDate(e.lastDate), title: t(sent ? 'mailbox.thread.lastSent' : 'mailbox.thread.lastReceived', { started: fmtFull(e.started), last: fmtFull(e.lastDate) }) };
 }
 
 /** The shared mailbox a thread is in, by the name before its domain: said when the member sees several, where it tells them apart. */
 const sharedOf = (e: ThreadSummary, mailboxes: Mailbox[]): ThreadCardEntry['shared'] =>
   e.shared && mailboxes.filter((m) => m.shared).length > 1 ? { label: e.mailbox.split('@')[0] ?? e.mailbox, title: e.mailbox } : undefined;
 
-/**
- * Whom a thread we began went to, the first by name and how many others, said as a recipient: who an email we began it with is said to be
- * from, since a card that named us would tell every conversation we begin apart from none.
- */
-function recipientsOf({ fromName, fromAddr, firstTo: [first, ...others] }: ThreadSummary): string {
-  if (!first) return fromName || fromAddr;
-  return t('mailbox.thread.to', { who: first.name || first.address, others: others.length });
+/** Whom a thread is with, by name: who began it, or the first it went to when we did. */
+function withWhom({ fromName, fromAddr, firstIsOurs, firstTo: [first] }: ThreadSummary): string {
+  return firstIsOurs && first ? first.name || first.address : fromName || fromAddr;
 }
 
-/** Who wrote an email of a thread, by name: the first one, when we began the thread with it, by whom it went to. */
-const whoOf = (e: ThreadSummary, name: string, address: string, first: boolean): string => (first && e.firstIsOurs ? recipientsOf(e) : name || address);
-
-/** The email before the last of a thread, as its card says it, when it holds more than one. */
-const beforeOf = (e: ThreadSummary): ThreadCardEntry['before'] =>
-  e.previous ? { who: whoOf(e, e.previous.fromName, e.previous.fromAddr, e.messages === 2), text: withoutGreeting(e.previous.snippet) } : undefined;
+/**
+ * Who wrote in a thread, as its first line says it: whom it is with, then who wrote its last email when that is someone else, so that the card
+ * changes as soon as somebody answers. A thread we began and nobody answered yet says whom it went to, *To Michel*, and how many others.
+ */
+function partyOf(e: ThreadSummary): string {
+  const [first, ...others] = e.firstTo;
+  if (e.messages < 2 && e.firstIsOurs && first) return t('mailbox.thread.to', { who: first.name || first.address, others: others.length });
+  const last = e.lastFromName || e.lastFromAddr;
+  return last && last !== withWhom(e) ? `${withWhom(e)}, ${last}` : withWhom(e);
+}
 
 /** What changed in a thread since the moment highlighted, in words: emails of theirs that came in, else ours that left and who sent them. */
 function freshOf({ changes, messages }: ThreadSummary): ThreadCardEntry['fresh'] {
@@ -82,13 +81,13 @@ const unreadOf = ({ unread, messages }: ThreadSummary): ThreadCardEntry['fresh']
 /** What the card of a thread says, wherever it is shown. */
 export const entryOfThread = (e: ThreadSummary, { mailboxes, attributes }: Among): ThreadCardEntry => ({
   title: e.title || e.subject || t('mailbox.noSubject'),
-  party: whoOf(e, e.lastFromName, e.lastFromAddr, e.messages === 1),
+  with: withWhom(e),
+  party: partyOf(e),
   state: { is: lookOf(standing(e)), label: t(STATES[standing(e)]) },
   snippet: withoutGreeting(e.snippet),
-  before: beforeOf(e),
   tags: [valuesOf(e, attributes)],
   dates: datesOf(e),
-  count: t('mailbox.thread.count', { count: e.messages }),
+  emails: { count: e.messages, label: t('mailbox.thread.count', { count: e.messages }) },
   shared: sharedOf(e, mailboxes),
   fresh: changedSince() ? freshOf(e) : unreadOf(e),
   faded: changedSince() !== undefined && !e.changes,

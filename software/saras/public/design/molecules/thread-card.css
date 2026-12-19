@@ -1,11 +1,12 @@
-/* ---- Thread card: one conversation, the same as a line of a list and as a card of a kanban ----
-   Its title and where it stands; its last two emails, as a dialogue; its values; then, under a line, its dates and its count.
-   In a list, a thick line stands between two conversations, with room on either side: the fine line inside a card is not its end. */
+/* ---- Thread card: one conversation, the same as a line of a list and as a card of a kanban, as a mail app shows one (decision 0119) ----
+   Whom it is with, as an avatar; on its first line who wrote in it, how many emails, when; its title; how its last email starts; then where it stands and its values.
+   In a list, its avatar stands before it, and a fine line between two conversations. */
 .thread-card {
-  display: grid; gap: 2px; width: 100%;
-  padding: var(--space-4);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); row-gap: 1px; align-items: center;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
   border: 0;
-  border-bottom: calc(2 * var(--border-width)) solid var(--color-border);
+  border-bottom: var(--border-width) solid var(--color-line);
   background: none;
   color: inherit; font: inherit; text-align: left;
   cursor: pointer;
@@ -16,31 +17,30 @@
 .thread-card[aria-current="true"] { background: var(--color-accent-soft); }
 .thread-card[aria-current="true"] .thread-card__title { color: var(--color-accent); }
 
-/* Its title, on two lines at most, then where it stands, to the right; under the title where the card is narrow. */
-.thread-card__head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-1) var(--space-2); min-width: 0; margin-bottom: var(--space-1); }
-.thread-card__title {
-  flex: 1 1 9em; min-width: 0;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
-  font-weight: var(--weight-strong);
-}
+/* Its avatar, before every line of it, at the top. */
+.thread-card > .avatar { grid-column: 1; grid-row: 1 / span 4; align-self: start; margin-top: 2px; width: var(--control-lg); height: var(--control-lg); font-size: var(--text-md); }
+.thread-card > :not(.avatar) { grid-column: 2; min-width: 0; }
 
-/* Its last two emails, as lines of dialogue: who wrote each, then how it starts. The last on two lines; the one before it on one, quieter. */
-.thread-card__said { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: var(--text-sm); color: var(--color-text); }
-.thread-card__said--before { -webkit-line-clamp: 1; color: var(--color-text-muted); }
-.thread-card__who { font-weight: var(--weight-strong); }
-.thread-card__said--before .thread-card__who { font-weight: var(--weight-medium); }
-.thread-card__tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); min-width: 0; margin-top: var(--space-1); }
+/* Who wrote in it, how many emails, then when, at the end of the line. Read, quiet; unread, strong, as its title. */
+.thread-card__top { display: flex; align-items: baseline; gap: var(--space-2); }
+.thread-card__names { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--weight-medium); }
+.thread-card__emails { flex: none; font-size: var(--text-xs); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.thread-card__date { flex: none; margin-left: auto; font-size: var(--text-xs); color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.thread-card__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); color: var(--color-text); }
+.thread-card__snippet { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); color: var(--color-text-muted); }
+.thread-card--unread .thread-card__names, .thread-card--unread .thread-card__title { font-weight: var(--weight-strong); }
+.thread-card--unread .thread-card__date { color: var(--color-accent); font-weight: var(--weight-strong); }
 
-/* Under a line: when it began and when its last email was written, to the left; the shared mailbox and the count, to the right. */
+/* Where it stands and its values; at the end the shared mailbox, then what stands out of it, or what it holds. */
 .thread-card__foot {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-width: 0;
-  margin-top: var(--space-2); padding-top: var(--space-2);
-  border-top: var(--border-width) solid var(--color-line);
-  font-size: var(--text-xs); color: var(--color-text-muted); font-variant-numeric: tabular-nums;
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1);
+  margin-top: var(--space-1);
+  font-size: var(--text-xs); color: var(--color-text-muted);
 }
-.thread-card__dates, .thread-card__shared { display: inline-flex; align-items: center; gap: var(--space-1); }
+.thread-card__shared { display: inline-flex; align-items: center; gap: var(--space-1); }
 .thread-card__aside { display: inline-flex; align-items: center; gap: var(--space-3); margin-left: auto; }
-/* What is highlighted, in the place of the count: a disc of the accent for emails of theirs that came in, or for those unread (decision 0112); a ring for ours that left. */
+.thread-card__aside:empty { display: none; }
+/* What is highlighted: a disc of the accent for emails of theirs that came in, or for those unread (decision 0112); a ring for ours that left. */
 .thread-card__fresh { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-accent); font-weight: var(--weight-strong); white-space: nowrap; }
 .thread-card__fresh::before { content: ""; width: var(--space-2); height: var(--space-2); border: calc(var(--border-width) * 1.5) solid currentColor; border-radius: var(--radius-pill); background: currentColor; box-sizing: border-box; }
 .thread-card__fresh--ours::before { background: transparent; }
@@ -51,30 +51,39 @@
 
 /* ---- As a card of a kanban: raised on its column. Its ground and blur are tokens (--color-kanban-card, --kanban-blur): plain today, glass later. ---- */
 .thread-card--raised {
+  column-gap: var(--space-2);
   padding: var(--space-3);
   border: var(--border-width) solid var(--color-line); border-radius: var(--radius-md);
   background: var(--color-kanban-card);
   -webkit-backdrop-filter: var(--kanban-blur); backdrop-filter: var(--kanban-blur);
   box-shadow: var(--shadow-1);
 }
+/* On a narrow column its avatar, small, begins its first line, and the rest takes the whole width: its title and its first words on two lines. */
+.thread-card--raised > .avatar { grid-row: 1; align-self: center; margin-top: 0; width: var(--control-xs); height: var(--control-xs); font-size: calc(var(--text-xs) * 0.8); }
+.thread-card--raised > :not(.avatar, .thread-card__top) { grid-column: 1 / -1; }
+.thread-card--raised .thread-card__title, .thread-card--raised .thread-card__snippet { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+.thread-card--raised .thread-card__title { margin-top: var(--space-1); }
 .thread-card--raised:hover { border-color: var(--color-border); background: var(--color-kanban-card); box-shadow: var(--shadow-2); }
 .thread-card--raised:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
 .thread-card[draggable="true"] { cursor: grab; }
 .thread-card--dragged { opacity: 0.4; }
 
-/* ---- A conversation that can be ticked: its box, shown on hover and once any is ticked ---- */
-.thread-card-row {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start;
-  border-bottom: calc(2 * var(--border-width)) solid var(--color-border);
-}
-.thread-card-row > .thread-card { border-bottom: 0; padding-left: var(--space-2); }
+/* ---- A conversation that can be ticked: its box lies over its avatar, as a mail app has it, an empty disc under the pointer, the accent and a tick once ticked ---- */
+.thread-card-row { position: relative; transition: background-color var(--duration-fast) var(--ease); }
 /* The row is one thing to the pointer: its box and its conversation turn grey together. */
-.thread-card-row { transition: background-color var(--duration-fast) var(--ease); }
 .thread-card-row:hover { background: var(--color-hover); }
 .thread-card-row > .thread-card:hover, .thread-card-row > .thread-card[aria-current="true"] { background: transparent; }
-.thread-card-row > .thread-card__tick { margin: calc(var(--space-4) + 2px) 0 0 var(--space-4); opacity: 0; }
-.thread-card-row:hover > .thread-card__tick, .thread-card-row > .thread-card__tick:focus-visible,
-.thread-card-row--ticking > .thread-card__tick, .thread-card-row--ticked > .thread-card__tick { opacity: 1; }
+.thread-card-row > .thread-card__tick {
+  position: absolute; z-index: 1; top: calc(var(--space-3) + 2px); left: var(--space-4);
+  width: var(--control-lg); height: var(--control-lg);
+  border-radius: var(--radius-pill);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease);
+}
+.thread-card-row > .thread-card__tick:hover, .thread-card-row > .thread-card__tick:focus-visible, .thread-card-row > .thread-card__tick:checked { opacity: 1; }
+.thread-card-row > .thread-card__tick:checked::before { font-size: var(--text-lg); }
+/* Once any is ticked, the others keep their avatar inside a ring: a tap on it ticks it too. */
+.thread-card-row--ticking > .thread-card__tick:not(:hover, :focus-visible) { opacity: 1; background: transparent; border: calc(2 * var(--border-width)) solid var(--color-accent); }
 .thread-card-row--ticked { background: color-mix(in srgb, var(--color-accent-soft) 60%, var(--color-surface)); }
 .thread-card-row:has(> .thread-card[aria-current="true"]) { background: var(--color-accent-soft); }
 

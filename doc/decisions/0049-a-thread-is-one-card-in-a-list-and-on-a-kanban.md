@@ -1,5 +1,7 @@
 # 0049 — A thread is one card, in a list and on a kanban
 
+> **Superseded in part by [0119](0119-a-thread-card-reads-as-a-mail-app-s-line.md)**: a card is laid out as the line of a mail app, with an avatar of whom it is with, who wrote, how many emails and when on its first line, its title, the first words of its last email, then where it stands and its values; a fine line stands between two in a list. One component in a list and on a kanban, and the pill of where it stands, stand.
+
 ## Context
 
 A list showed a thread as a row of three lines and a kanban as a card of its own, two components that said nearly the same thing in two ways. Neither said when the conversation began, nor who wrote its last email; the number of its emails and a draft kept were badges among the values of its attributes; and whose the last email was hung on a small arrow before the text ([0048](0048-a-list-is-ordered-by-when-somebody-else-last-wrote.md)). A member reading a list could not tell, without opening a thread, who was waiting for whom.

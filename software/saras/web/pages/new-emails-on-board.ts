@@ -6,7 +6,7 @@ import type { Attribute } from '../../shared/attribute.ts';
 import type { NewEmailWaiting } from '../../shared/new-email.ts';
 import { readNewEmails } from '../api/composing.ts';
 import { t } from '../i18n.ts';
-import { fmtFull, fmtWhen } from '../i18n/dates.ts';
+import { fmtDate, fmtFull } from '../i18n/dates.ts';
 import { chipFor } from './attribute-values.ts';
 import { numberOfNew } from './board-addresses.ts';
 import { attributesShownBy, newEmailHref } from './boards-on-screen.ts';
@@ -32,11 +32,12 @@ function standing(n: NewEmailWaiting): Pick<ThreadCardEntry, 'state' | 'snippet'
 
 /** What the card of a new email says: whom it goes to, as the card of the thread it begins will, its subject, where it is, its values, and the files that wait with it. */
 export const entryOfNewEmail = (n: NewEmailWaiting, attributes: Attribute[]): ThreadCardEntry => ({
+  with: n.to[0] ?? '',
   party: n.to.length ? t('mailbox.thread.to', { who: n.to[0]!, others: n.to.length - 1 }) : t('newEmail.card.toNobody'),
   title: n.subject || t('mailbox.noSubject'),
   ...standing(n),
   tags: [attributes.filter((a) => !a.system).map((a) => chipFor(a, n.attributes[a.key]?.value, true))],
-  dates: { last: fmtWhen(n.savedAt), title: t('newEmail.card.kept', { when: fmtFull(n.savedAt) }) },
+  dates: { last: fmtDate(n.savedAt), title: t('newEmail.card.kept', { when: fmtFull(n.savedAt) }) },
   count: n.files.length ? t('files.sentWith', { count: n.files.length }) : t('newEmail.title'),
 });
 

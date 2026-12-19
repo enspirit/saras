@@ -28,7 +28,7 @@ const mailboxCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.mailbox') },
     MailboxView({
       title: t('box.todo.label'), count: 2, meta: t('mailbox.fetchedAt', { time: '08:13' }), action: Button(t('mailbox.refresh'), { variant: 'ghost', icon: 'refresh-cw', iconOnly: true }),
-      items: [sampleThread('theirs', { current: true }), sampleThread('ai', { party: 'Sophie Leroy', title: t('styleguide.sample.subject2') }), sampleThread('ours', { party: 'Marc Dubois', title: t('styleguide.sample.subject3') })],
+      items: [sampleThread('theirs', { current: true }), sampleThread('ai', { with: 'Sophie Leroy', party: 'Sophie Leroy', title: t('styleguide.sample.subject2') }), sampleThread('ours', { with: 'Marc Dubois', party: 'Marc Dubois, Alex Morgan', title: t('styleguide.sample.subject3') })],
       empty: EmptyState(t('box.todo.empty'), { icon: 'mail' }), idle: EmptyState(t('mailbox.select'), { icon: 'mail' }), backHref: '#', backLabel: t('mailbox.back'),
       detail: Reading({ header: sampleHeader() },
         Message(Prose(t('styleguide.sample.body'))),
@@ -39,7 +39,7 @@ const mailboxCard = (): HTMLDivElement =>
 
 /** A board seen as a kanban: a few cards in its columns, in each state a conversation may stand in, one column empty, one with more to show. */
 const kanbanCard = (): HTMLDivElement => {
-  const card = (party: string, title: string, is: ThreadStateIs, over: Partial<ThreadCardEntry> = {}) => sampleThread(is, { party, title, raised: true, ...over });
+  const card = (party: string, title: string, is: ThreadStateIs, over: Partial<ThreadCardEntry> = {}) => sampleThread(is, { with: party, party, title, raised: true, ...over });
   return Card({ title: t('styleguide.kanban') },
     KanbanView({
       title: t('styleguide.sample.board'), count: 4, action: Button(t('boards.edit'), { variant: 'ghost', icon: 'pencil', iconOnly: true }),

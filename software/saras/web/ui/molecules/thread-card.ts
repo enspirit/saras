@@ -1,7 +1,8 @@
-// One conversation, said the same way as a line of a list and as a card of a kanban: its title and where
-// it stands between them and us, in words; its last two emails, as a dialogue read downwards: the one
-// before, quieter, on a line, then the last, who wrote it and how it starts, so that a card changes as soon as somebody answers; its values; then, under a line, when it began and when that last email was received
-// or sent (how long ago, under a day), the shared mailbox it is in where that tells it apart, and how many emails it holds.
+// One conversation, said the same way as a line of a list and as a card of a kanban, as a mail app says one: whom it is with, as an
+// avatar; on its first line who wrote in it, how many emails it holds and when its last one was written; its title; how that last email
+// starts; then where it stands between them and us, in words, its values, the shared mailbox it is in where that tells it apart, and
+// what stands out of it. Unread, its names and its title are strong (decision 0119).
+import { Avatar } from '../atoms/avatar.ts';
 import { Icon } from '../atoms/icon.ts';
 import { ThreadState } from '../atoms/thread-state.ts';
 import type { ThreadStateIs } from '../atoms/thread-state.ts';
@@ -11,27 +12,27 @@ import { cx, h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 
 export interface ThreadCardEntry {
-  /** Its title, then who wrote its last email: by name, or whom it went to when we wrote it first. */
+  /** Its title; whom it is with, by name, whose avatar it shows; and who wrote in it, on its first line: whom it is with, then who wrote its last email when that is someone else. */
   title: string;
+  with: string;
   party: string;
   /** Where it stands: who wrote last, or what is being written, by a member or by the AI; and that in words. */
   state: { is: ThreadStateIs; label: string };
   /** How its last email starts. */
   snippet: string;
-  /** The email before it, said the same way: none when it is the only one. */
-  before?: { who: string; text: string };
   /** Chips: the values of the conversation. */
   tags?: Child[];
   /**
-   * When it began, unless it holds one email, and when its last email was written, both said short; and all of it in a sentence, where the pointer rests: whether that one was sent, by us, or received.
-   * The last one, given as words to ask, is said again every minute: *2 h ago* while it is fresh.
+   * When its last email was written, said short: its time today, its day otherwise; and all of it in a sentence, where the pointer rests,
+   * whether that one was sent, by us, or received. Given as words to ask, it is said again every minute.
    */
-  dates: { started?: string; last: string | (() => string); title: string };
-  /** How many emails it holds, in words. */
-  count: string;
+  dates: { last: string | (() => string); title: string };
+  /** How many emails it holds, beside its names when more than one, and that in words where the pointer rests; and in words what it holds, when that is to be said at its end (the files of a new email). */
+  emails?: { count: number; label: string };
+  count?: string;
   /**
-   * What stands out of it, in words, in the place of its count: how many of its emails are unread, with the disc (decision 0112); or, while a
-   * moment is highlighted, what changed since, a disc of the accent when emails of theirs came in, a ring when ours left. Never both.
+   * What stands out of it, in words, at its end: how many of its emails are unread, with the disc, its names and its title then strong (decision 0112);
+   * or, while a moment is highlighted, what changed since, a disc of the accent when emails of theirs came in, a ring when ours left. Never both.
    */
   fresh?: { label: string; ours: boolean; unread?: boolean };
   /** While something is highlighted, a card where it is not: quieter. */
@@ -39,21 +40,26 @@ export interface ThreadCardEntry {
   /** Short name of the shared mailbox it arrived in, with its full address as a tooltip: said only where there are several to tell apart. */
   shared?: { label: string; title: string };
   current?: boolean;
-  /** As a card of a kanban, raised on its column; a line of a list otherwise. */
+  /** As a card of a kanban, raised on its column, its avatar on its first line; a line of a list otherwise, its avatar before it. */
   raised?: boolean;
   onClick?: () => void;
   /** Told when the conversation is about to be opened: the pointer rests on it, or presses it. What opening it needs can be asked for by then. */
   onComing?: () => void;
-  /** Words searched: marked where the title, the names and the snippets hold them. */
+  /** Words searched: marked where the title, the names and the snippet hold them. */
   marks?: string[];
   /** When the card can be dragged to another column: told when the drag starts and ends. */
   drag?: { onStart: (card: HTMLElement) => void; onEnd: () => void };
 }
 
 /** The card of the conversation open, in a list or a kanban, no longer says it is unread: all of it was read (decision 0112). */
-export const currentCardRead = (): void => document.querySelectorAll('.thread-card[aria-current="true"] .thread-card__fresh--unread').forEach((said) => said.remove());
+export function currentCardRead(): void {
+  for (const card of document.querySelectorAll('.thread-card[aria-current="true"]')) {
+    card.classList.remove('thread-card--unread');
+    card.querySelector('.thread-card__fresh--unread')?.remove();
+  }
+}
 
-/** A box before a conversation, to act on several at once. `shown`: always, rather than when hovered (once any is ticked). */
+/** A box over the avatar of a conversation, to act on several at once, as a mail app has it. `shown`: once any is ticked, a ring around every avatar says it can be. */
 export interface ThreadTick {
   checked: boolean;
   label: string;
@@ -71,46 +77,48 @@ function marked(text: string, words: string[] = []): Child {
   return text.split(pattern).map((part, index) => (index % 2 ? h('mark', { class: 'thread-card__mark' }, part) : part));
 }
 
-/** When it began, an arrow, then when its last email was written: whose it was, the state of the card says. A conversation of one email says that one alone. */
-const DatesOf = ({ started, last, title }: ThreadCardEntry['dates']): HTMLElement =>
-  h('span', { class: 'thread-card__dates', role: 'img', title, 'aria-label': title },
-    started && [started, Icon('arrow-right', { size: 'small' })],
-    typeof last === 'string' ? last : Ticking(last),
-  );
+/** When its last email was written: whose it was, the state of the card says. */
+const DateOf = ({ last, title }: ThreadCardEntry['dates']): HTMLElement =>
+  h('span', { class: 'thread-card__date', role: 'img', title, 'aria-label': title }, typeof last === 'string' ? last : Ticking(last));
 
 /** What stands out of it: a disc, or a ring, then its words. */
 const FreshOf = ({ label, ours, unread }: NonNullable<ThreadCardEntry['fresh']>): HTMLElement =>
   h('span', { class: cx('thread-card__fresh', ours && 'thread-card__fresh--ours', unread && 'thread-card__fresh--unread') }, label);
 
-/** Under a line: its dates to the left; to the right the shared mailbox, where it is said, then how many emails, or what changed since the moment highlighted. */
-const FootOf = ({ dates, shared, count, fresh }: ThreadCardEntry): HTMLElement =>
-  h('span', { class: 'thread-card__foot' },
-    DatesOf(dates),
-    h('span', { class: 'thread-card__aside' },
-      shared && h('span', { class: 'thread-card__shared', title: shared.title }, Icon('users', { size: 'small' }), shared.label),
-      fresh ? FreshOf(fresh) : h('span', { class: 'thread-card__count' }, count),
-    ),
+/** Its first line: who wrote in it, how many emails it holds, then when its last one was written. */
+const TopOf = ({ party, emails, dates, marks }: ThreadCardEntry): HTMLElement =>
+  h('span', { class: 'thread-card__top' },
+    h('span', { class: 'thread-card__names' }, marked(party, marks)),
+    emails && emails.count > 1 && h('span', { class: 'thread-card__emails', role: 'img', title: emails.label, 'aria-label': emails.label }, String(emails.count)),
+    DateOf(dates),
   );
 
-/** An email of the conversation as a line of dialogue: who wrote it, then how it starts. The last one is said on two lines; the one before it, above it, on one, quieter. */
-const SaidOf = (who: string, text: string, last: boolean, marks?: string[]): HTMLElement =>
-  h('span', { class: cx('thread-card__said', !last && 'thread-card__said--before') }, h('span', { class: 'thread-card__who' }, marked(who, marks)), ' ', marked(text, marks));
+/** Its last line: where it stands and its values; at its end the shared mailbox, where it is said, then what stands out of it, or what it holds. */
+function FootOf({ state, tags = [], shared, fresh, count }: ThreadCardEntry): HTMLElement {
+  const chips = tags.flat(Infinity as 1).filter(Boolean);
+  return h('span', { class: 'thread-card__foot' },
+    ThreadState(state.label, state.is), chips,
+    h('span', { class: 'thread-card__aside' },
+      shared && h('span', { class: 'thread-card__shared', title: shared.title }, Icon('users', { size: 'small' }), shared.label),
+      fresh ? FreshOf(fresh) : count && h('span', { class: 'thread-card__count' }, count),
+    ),
+  );
+}
 
 export function ThreadCard(entry: ThreadCardEntry): HTMLButtonElement {
-  const { party, title, state, snippet, before, tags = [], current, raised, faded, onClick, onComing, marks, drag } = entry;
-  const chips = tags.flat(Infinity as 1).filter(Boolean);
-  const card = h('button', { class: cx('thread-card', raised && 'thread-card--raised', faded && 'thread-card--faded'), type: 'button', 'aria-current': current ? 'true' : null, onclick: onClick, draggable: drag ? 'true' : null },
-    h('span', { class: 'thread-card__head' }, h('span', { class: 'thread-card__title' }, marked(title, marks)), ThreadState(state.label, state.is)),
-    before && SaidOf(before.who, before.text, false, marks),
-    SaidOf(party, snippet, true, marks),
-    chips.length > 0 && h('span', { class: 'thread-card__tags' }, chips),
+  const { title, snippet, current, raised, faded, fresh, onClick, onComing, marks, drag } = entry;
+  const card = h('button', { class: cx('thread-card', raised && 'thread-card--raised', faded && 'thread-card--faded', fresh?.unread && 'thread-card--unread'), type: 'button', 'aria-current': current ? 'true' : null, onclick: onClick, draggable: drag ? 'true' : null },
+    Avatar(entry.with, { toned: true }),
+    TopOf(entry),
+    h('span', { class: 'thread-card__title' }, marked(title, marks)),
+    snippet && h('span', { class: 'thread-card__snippet' }, marked(snippet, marks)),
     FootOf(entry),
   );
   if (onComing) expected(card, onComing);
   return drag ? draggable(card, title, drag) : card;
 }
 
-/** A conversation of a list that can be ticked: its box, then the conversation itself. */
+/** A conversation of a list that can be ticked: its box, over its avatar, then the conversation itself. */
 export function TickableThreadCard(entry: ThreadCardEntry, tick: ThreadTick): HTMLDivElement {
   const box = h('input', { class: 'checkbox thread-card__tick', type: 'checkbox', checked: tick.checked, 'aria-label': tick.label });
   box.addEventListener('click', (event) => tick.onToggle(event.shiftKey));
