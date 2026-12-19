@@ -5,7 +5,9 @@ description: >-
   Tells a member the boards they see: their own and the shared ones of their
   organisation, in the order they gave them, each with how it is shown and how many threads
   it shows them. Asked since a moment, or since their last visit,
-  each also says how many of those threads changed: thirty days back at most.
+  each also says how many of those threads changed: thirty days back at most. All of
+  it is counted with the threads alone, and no email is read: a board that filters on
+  whose turn it is says no number.
 input: BoardsAsked
 output: Boards
 
@@ -16,7 +18,9 @@ ReqPost:
   - (x) a shared board is managed by the administrators, a personal one by its owner, who alone sees it: >-
       all(output, b ~> b.canManage == (!b.shared || old.administrator))
   - (x) each says how many threads it shows the member, of the mailboxes they may use: >-
-      all(output, b ~> b.count >= 0 && b.count <= old.threadsCounted)
+      all(output, b ~> b.count == null || (b.count >= 0 && b.count <= old.threadsCounted))
+  - (x) a board says no number when it filters on whose turn it is, and only then: >-
+      all(output, b ~> (b.count == null) == (b.filter.lastWord != null || b.filter.drafting != null))
   - (x) a personal board is told to its owner alone, of the four people of the Background: >-
       all(filter(output, b ~> !b.shared), b ~>
         count(filter([old.seenBy.admin.seesBoard(b.id), old.seenBy.coadmin.seesBoard(b.id),
@@ -28,9 +32,10 @@ ReqPost:
             == [!elsewhere, !elsewhere, !elsewhere])
   - ( ) until the member arranges them, the shared ones come first, then their own, each as it was made
   - (x) since a moment, each says how many of its threads changed, no more than it shows: >-
-      input.changedSince == null || all(output, b ~> b.changed <= b.count)
+      input.changedSince == null || all(output, b ~> b.changed == null || b.changed <= b.count)
   - ( ) since the last visit, the moment of every board is when the member's last visit ended, whichever board they looked at; before any ended, none says anything
   - ( ) a thread changed when an email of it came into its mailbox after the moment, as ReadProcess says it
+  - ( ) a board that says no number says nothing changed either
   - ( ) no moment goes further back than thirty days
 
 examples:

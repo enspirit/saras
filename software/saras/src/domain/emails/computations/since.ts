@@ -15,10 +15,4 @@ export const changedSince = (n: number): string => `EXISTS (SELECT 1 FROM emails
 export const changedInEachStep = (since: Date, first = 3): Conditions[] =>
   STEP_KEYS.map((step, index) => ({ sql: [`t.status = $${first + 2 * index}`, changedSince(first + 2 * index + 1)], params: [step, since] }));
 
-/** These conditions, and that the thread changed since a moment: its parameter numbered after theirs. */
-export const andChangedSince = ({ sql, params }: Conditions, since: Date, first = 3): Conditions =>
-  ({ sql: [...sql, changedSince(first + params.length)], params: [...params, since] });
 
-/** That the thread of email `e` is one of those that hold an email that came in after a moment, given as parameter `n`: said once for a whole statement, it leaves the rest of the emails unread. */
-export const amongChangedSince = (since: Date, n = 3): Conditions =>
-  ({ sql: [`e.thread_ref IN (SELECT z.thread_ref FROM emails z WHERE ${cameInSince('z', n)})`], params: [since] });

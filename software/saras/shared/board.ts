@@ -55,8 +55,8 @@ export interface Board {
   /** How it shows its threads, to everyone who sees it. */
   mode: BoardMode;
   filter: BoardFilter;
-  /** How many threads it shows this member now. */
-  count: number;
+  /** How many threads it shows this member now, counted with the threads alone: not told of a board that filters on whose turn it is (decision 0116). */
+  count?: number;
   /** How many of them changed since the moment asked, or since the member's last visit to it: told only when one was asked, and ended. */
   changed?: number;
 }

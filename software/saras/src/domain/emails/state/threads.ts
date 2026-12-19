@@ -10,6 +10,7 @@ import { proposedOf, replyModeOf } from '../computations/waiting.ts';
 import type { Conditions } from '../computations/conditions.ts';
 import type { Actor } from '../../world.ts';
 import { SEEN_BY_MEMBER, textTold } from './email-summaries.ts';
+import { mayUse } from '../../mailboxes/state/mailboxes.ts';
 
 /** The threads holding an email the member may see and that meets these conditions, whose parameters are numbered from $3. */
 const threadsMeeting = ({ sql }: Conditions): string => `SELECT e.thread_ref ${[SEEN_BY_MEMBER, ...sql].join(' AND ')}`;
@@ -76,6 +77,14 @@ export async function countThreadsMeeting(db: Sql, { member, organization }: Act
   if (!each.length) return [];
   const counts = each.map(({ sql }, index) => `(count(DISTINCT e.thread_ref) FILTER (WHERE ${sql.join(' AND ') || 'TRUE'}))::int AS "${index}"`);
   const counted = await db.one<Record<string, number>>(`SELECT ${counts.join(', ')} ${[SEEN_BY_MEMBER, ...among.sql].join(' AND ')}`, [organization.id, member.id, ...among.params, ...each.flatMap(({ params }) => params)]);
+  return each.map((_, index) => counted?.[index] ?? 0);
+}
+
+/** How many threads a member may see meet each of these sets of conditions on the thread alone, parameters numbered one set after the other from $3: no email is read. */
+export async function countThreads(db: Sql, { member, organization }: Actor, each: Conditions[]): Promise<number[]> {
+  if (!each.length) return [];
+  const counts = each.map(({ sql }, index) => `(count(*) FILTER (WHERE ${sql.join(' AND ') || 'TRUE'}))::int AS "${index}"`);
+  const counted = await db.one<Record<string, number>>(`SELECT ${counts.join(', ')} FROM threads t JOIN accounts a ON a.id = t.account_id WHERE ${mayUse('$1', '$2')}`, [organization.id, member.id, ...each.flatMap(({ params }) => params)]);
   return each.map((_, index) => counted?.[index] ?? 0);
 }
 
