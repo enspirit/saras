@@ -17,6 +17,10 @@
   .shell__group:not(.shell__group--minor) { flex: 1; display: flex; gap: 0; min-width: 0; }
   /* What every board highlights: the name of the product is not shown, so it is beside the title of the board. */
   .kanban__highlight, .mailbox__highlight { display: flex; }
+  /* Once a moment is chosen, its pressed control keeps the room from the title that its glyph alone has around it. */
+  .mailbox__highlight:has(.joined) { margin-left: var(--space-2); }
+  /* The filters come before the loop of the search: they widen once something is filtered, and the loop keeps its place, beside the menu. */
+  .mailbox__filters { order: -1; }
   .shell__more { display: contents; }
   /* What begins a new email, and every step, are on the page of More: the bar holds where one works. */
   .shell__compose, .shell__resting { display: none; }

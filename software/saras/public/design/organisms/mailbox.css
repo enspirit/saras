@@ -24,6 +24,7 @@
 /* At the end of the head, close together: the search and the filters, then what is done to the list. */
 .mailbox__end { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; }
 .mailbox__meta + .mailbox__end { margin-left: 0; }
+.mailbox__filters { display: flex; }
 /* On a phone, a title its line cannot hold takes a second one before it is cut. */
 @media (max-width: 600px) {
   .mailbox__list-head { gap: var(--space-1); }
