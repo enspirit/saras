@@ -39,6 +39,8 @@
   .kanban__head--stacked > .kanban__highlight { order: 2; padding-bottom: var(--space-2); }
   .kanban__head--stacked > .kanban__filters { order: 2; flex: 1 1 0; padding-left: 0; }
 }
+/* Where a phone stands among the columns, one per screen: shown there only (small-screens.css). */
+.kanban__dots { display: none; }
 .kanban__columns {
   flex: 1; min-height: 0;
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 320px); gap: var(--space-3);
