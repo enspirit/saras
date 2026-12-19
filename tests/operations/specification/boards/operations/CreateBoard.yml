@@ -2,9 +2,9 @@ name: CreateBoard
 agent: Member
 entry: POST /api/boards
 description: >-
-  A member makes a board: a named view of threads, those holding an email
-  its filter keeps, by the attributes of the thread and the facts of the
-  email, shown as a list or as a kanban.
+  A member makes a board: a named view of threads, those its filter keeps,
+  by where they stand, their values, their mailbox and whose turn it is, as
+  the menu of the filters says it, shown as a list or as a kanban.
 input: BoardGiven
 output: Board
 
@@ -26,14 +26,14 @@ ReqPost:
 examples:
   - when: a member makes a personal board
     given: test/base, as member
-    input: { name: Invoices, shared: false, mode: list, filter: { keywords: invoice } }
+    input: { name: Invoices, shared: false, mode: list, filter: { attributes: { "1002": ["1"] } } }
     then: 201
     and:
       - it is theirs alone: "!output.shared && output.canManage && !seenBy.admin.seesBoard(output.id)"
 
   - when: a member makes a board shown as a kanban
     given: test/base, as member
-    input: { name: This week, shared: false, mode: kanban, filter: { received: 7 } }
+    input: { name: This week, shared: false, mode: kanban, filter: { lastWord: theirs } }
     then: 201
     and:
       - it is a kanban, and the others are lists as they were: >-
@@ -41,7 +41,7 @@ examples:
 
   - when: an administrator makes a shared board
     given: test/base, as admin
-    input: { name: Urgent, shared: true, mode: list, filter: { received: 2 } }
+    input: { name: Urgent, shared: true, mode: list, filter: { attributes: { status: [todo] } } }
     then: 201
     and:
       - every member of the organisation sees it: seenBy.member.seesBoard(output.id)
@@ -59,3 +59,9 @@ counterexamples:
     given: test/base, as member
     input: { name: For all, shared: true, mode: list, filter: {} }
     then: 403 boards.sharedByAdministrators
+
+  - when: the filter speaks of a sender, as the form of a board once could
+    for: BoardGiven
+    given: test/base, as member
+    input: { name: Northwind, shared: false, mode: list, filter: { from: northwind } }
+    then: 400 request.invalid

@@ -1,6 +1,6 @@
-// Making a board, or changing one: its name, how it is shown, who sees it, the conditions that say
-// which threads it shows, and beside them what it shows now, before anything is kept. A new one may start from what was
-// filtered on the process.
+// Making a board, or changing one: its name, how it is shown, who sees it, and beside them what it shows now, before anything
+// is kept. Which threads it shows is said with the menu of the filters, on the board (decision 0115): a new one starts from
+// what was filtered there, and the form keeps the filter it was opened with.
 
 import type { Attribute } from '../../shared/attribute.ts';
 import { BOARD_MODES } from '../../shared/board.ts';
@@ -11,7 +11,6 @@ import { createBoard, deleteBoard, editBoard, readBoards, tryFilter } from '../a
 import { readMailboxes } from '../api/mailboxes.ts';
 import { t } from '../i18n.ts';
 import { ActionButton, confirmAction, guard, SubmitForm, toast } from './actions.ts';
-import { boardConditions } from './board-conditions.ts';
 import { boardHref } from './board-addresses.ts';
 import { filterAt, isFiltered } from './process-filter.ts';
 import { route } from '../navigation.ts';
@@ -79,7 +78,7 @@ const saidOf = (board: Board | null, mode: BoardMode): Said => ({
 });
 
 /** CreateBoard or EditBoard, then on to the board. */
-function boardForm(board: Board | null, { name, shared, mode }: Said, conditions: HTMLElement, given: () => BoardGiven): HTMLFormElement {
+function boardForm(board: Board | null, { name, shared, mode }: Said, given: () => BoardGiven): HTMLFormElement {
   const save = Button(board ? t('common.save') : t('boards.create'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
     const saved = await (board ? run(editBoard, board.id, given()) : run(createBoard, given()));
@@ -89,8 +88,7 @@ function boardForm(board: Board | null, { name, shared, mode }: Said, conditions
     Field(t('boards.name'), name),
     Field(t('boards.mode'), mode),
     isAdmin() && CheckField(t('boards.shared'), shared),
-    PartTitle(t('boards.showsWhere')),
-    conditions,
+    Muted(Small(t('boards.filteredOnTheBoard'))),
     Actions(save, ButtonLink(t('common.cancel'), { href: board ? boardHref({ board: board.id }) : '#/' }), board && deleteButton(board), Muted(Small(t('boards.movesNothing')))),
   );
 }
@@ -103,12 +101,12 @@ export const editBoardPage = guard(async (boardId: number | null) => {
   // A new board may start from what was filtered on the process: its conditions are there already, and it is a kanban as the process is.
   const filtered = board ? {} : filterAt(route().query);
   const said = saidOf(board, isFiltered(filtered) ? 'kanban' : 'list');
-  const conditions = boardConditions(board?.filter ?? filtered, attributes, mailboxes, () => beside.show(conditions.filter()));
-  const given = (): BoardGiven => ({ name: said.name.value.trim(), shared: said.shared.checked, mode: said.mode.value as BoardMode, filter: conditions.filter() });
+  const filter = board?.filter ?? filtered;
+  const given = (): BoardGiven => ({ name: said.name.value.trim(), shared: said.shared.checked, mode: said.mode.value as BoardMode, filter });
   shell(FilledPage(
     PageHeader({ title: board ? t('boards.editTitle', { name: board.name }) : t('boards.newTitle'), intro: t('boards.intro') }),
-    SplitPanel(boardForm(board, said, conditions.element, given), beside.element, { scrolled: true }),
+    SplitPanel(boardForm(board, said, given), beside.element, { scrolled: true }),
   ));
-  beside.show(conditions.filter());
+  beside.show(filter);
   said.name.focus();
 });

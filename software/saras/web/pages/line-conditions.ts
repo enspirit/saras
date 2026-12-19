@@ -1,4 +1,4 @@
-// The conditions of a sorting line, as the conditions of a board are (board-conditions.ts): a list one adds to, where only
+// The conditions of a sorting line: a list one adds to, where only
 // those the line has are there and the others are offered (decision 0097). Who wrote, as an address, everyone at a domain or a
 // pattern; words of the subject; newsletters; the mailbox it holds for. None of them is shown for a line that does not have it,
 // so a new kind of condition is one more choice of Add a condition, and not one more field in every dialog. Who wrote is what tells

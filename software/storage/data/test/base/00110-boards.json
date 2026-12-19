@@ -14,8 +14,8 @@
     "org_id": 1001,
     "user_id": 1001,
     "shared": false,
-    "name": "From customers",
-    "filter_json": "{\"from\":\"example\"}",
+    "name": "Our mailbox",
+    "filter_json": "{\"mailbox\":[1001]}",
     "created_at": "2026-12-09 13:43:49 +0000",
     "mode": "list"
   },

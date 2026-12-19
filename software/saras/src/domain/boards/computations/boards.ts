@@ -1,24 +1,20 @@
 // Pure: boards — the attributes a filter keeps, the conditions it puts on emails, who manages a board.
 import { STATUS } from '../../../../shared/attribute.ts';
-import type { BoardFilter, BoardGiven, ReversibleConditions } from '../../../../shared/board.ts';
+import type { BoardFilter, BoardGiven } from '../../../../shared/board.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
 import { isAttributeKey } from '../../attributes/computations/attributes.ts';
-import { containing } from '../../emails/computations/conditions.ts';
 import { RECEIVED } from '../../emails/computations/sides.ts';
 import { turnConditions } from '../../emails/computations/search.ts';
 import type { Conditions } from '../../emails/computations/conditions.ts';
 
-/** The conditions on attributes a filter keeps: those of attributes we know how to name. */
-function reduced<C extends ReversibleConditions>(conditions: C): C {
-  const { attributes, ...others } = conditions;
-  const known = Object.entries(attributes ?? {}).filter(([key]) => isAttributeKey(key));
-  return (known.length ? { ...others, attributes: Object.fromEntries(known) } : others) as C;
-}
-
 /** ReqPost of CreateBoard and EditBoard: the filter is kept reduced to the attributes we know. */
-export const filterKept = (filter: BoardFilter): BoardFilter => (filter.except ? { ...reduced(filter), except: reduced(filter.except) } : reduced(filter));
+export function filterKept(filter: BoardFilter): BoardFilter {
+  const { attributes, ...others } = filter;
+  const known = Object.entries(attributes ?? {}).filter(([key]) => isAttributeKey(key));
+  return (known.length ? { ...others, attributes: Object.fromEntries(known) } : others) as BoardFilter;
+}
 
 /** A board as it is kept: as given, its filter reduced. */
 export const boardKept = (given: BoardGiven): BoardGiven => ({ ...given, filter: filterKept(given.filter) });
@@ -52,39 +48,21 @@ function onAttribute(key: string, values: string[]): Part {
   return part("(t.attributes_json::jsonb -> '" + Number(key) + "' ->> 'value') = ANY(?)", values);
 }
 
-/** The conditions on what an email is: its attributes, where it arrived, how recent. */
-const whatItIs = (filter: BoardFilter): Part[] => [
+/** The conditions on what a thread is: its values for the attributes, where it stands among them, and its mailbox. */
+const partsOf = (filter: BoardFilter): Part[] => [
   ...Object.entries(filter.attributes ?? {}).map(([key, values]) => onAttribute(key, values)),
   ...(filter.mailbox ? [part('e.account_id = ANY(?)', filter.mailbox)] : []),
-  ...(filter.received ? [part('e.date > now() - make_interval(days => ?)', filter.received)] : []),
 ];
-
-/** The conditions on what an email says: who wrote it, and the words it holds, each of them a condition. */
-const whatItSays = (filter: BoardFilter): Part[] => [
-  ...(filter.from ? [part('(e.from_name ILIKE ? OR e.from_addr ILIKE ?)', containing(filter.from))] : []),
-  ...(filter.keywords ?? '').split(/\s+/).filter(Boolean).map((word) => part('(e.subject ILIKE ? OR e.body_text ILIKE ?)', containing(word))),
-];
-
-/** The conditions that take no parameter: whether an email came with attachments, and whose turn it is in its thread. */
-function factsOf({ attachment, lastWord, drafting }: BoardFilter): string[] {
-  const facts: string[] = [];
-  if (attachment !== undefined) facts.push(attachment ? "e.attachments_json <> '[]'" : "e.attachments_json = '[]'");
-  return [...facts, ...turnConditions({ lastWord, drafting })];
-}
-
-const partsOf = (filter: BoardFilter): Part[] => [...whatItIs(filter), ...whatItSays(filter)];
-
-/** A condition said the other way round. What is unknown is not true: an email without a value for an attribute is none of its values. */
-const reversed = ([write, param]: Part): Part => [(n) => `(${write(n)}) IS NOT TRUE`, param];
 
 /**
- * The conditions a filter puts on emails, their parameters numbered from `first`: those an email must meet, then those it must not.
- * A board shows what was received: what the mailbox sent is read in its thread.
+ * The conditions a filter puts on emails, their parameters numbered from `first`: what their thread is, and whose turn it is in
+ * it. A filter kept before decision 0115 may say more, which is not read. A board shows what was received: what the mailbox sent
+ * is read in its thread.
  */
 export function conditionsOf(filter: BoardFilter, first: number): Conditions {
-  const parts = [...partsOf(filter), ...partsOf(filter.except ?? {}).map(reversed)];
+  const parts = partsOf(filter);
   const sql = [RECEIVED, ...parts.map(([write], index) => write(first + index))];
-  return { sql: [...sql, ...factsOf(filter)], params: parts.map(([, param]) => param) };
+  return { sql: [...sql, ...turnConditions({ lastWord: filter.lastWord, drafting: filter.drafting })], params: parts.map(([, param]) => param) };
 }
 
 /** The conditions of several filters, to be met in one statement: the parameters of each are numbered after those of the one before, from `first`. */

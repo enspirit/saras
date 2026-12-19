@@ -3,7 +3,7 @@ agent: Member
 entry: PUT /api/boards/:id
 description: >-
   The one who manages a board changes its name, how it is shown, its filter,
-  or whether it is shared. What is given replaces what was kept, whole.
+  as the menu of the filters says it, or whether it is shared. What is given replaces what was kept, whole.
 input: BoardChanged
 output: Board
 # That board: what it is, and who sees it.
@@ -27,13 +27,13 @@ ReqPost:
 examples:
   - when: an administrator renames a shared board and gives it another filter
     given: test/base, as admin
-    input: { id: 1001, name: Invoices, shared: true, mode: list, filter: { keywords: invoice } }
+    input: { id: 1001, name: Sales, shared: true, mode: list, filter: { attributes: { "1002": ["2"] } } }
     then: 200
     and:
-      - it shows the thread of the two emails its new filter keeps: output.count == 1
+      - it shows the three threads whose Topic is Sales: output.count == 3
       - every member sees it as it is now, and does not manage it: >-
           let theirs = seenBy.member.board(1001)
-          in theirs.name == 'Invoices' && theirs.shared && !theirs.canManage && theirs.filter == output.filter
+          in theirs.name == 'Sales' && theirs.shared && !theirs.canManage && theirs.filter == output.filter
       - nobody of another organisation does: "!seenBy.outsider.seesBoard(1001)"
 
   - when: an administrator has a shared board shown as a kanban
@@ -54,15 +54,16 @@ examples:
 
   - when: a member changes their own board
     given: test/base, as member
-    input: { id: 1003, name: To do, shared: false, mode: list, filter: { attributes: { status: [sort, todo] }, except: { from: northwind } } }
+    input: { id: 1003, name: To do, shared: false, mode: list, filter: { attributes: { status: [sort, todo] }, lastWord: theirs } }
     then: 200
     and:
-      - it shows the threads to sort and in our camp that this sender did not write: output.count == 9 && output.canManage
+      - it shows those of the threads to sort and in our camp where they wrote last: >-
+          output.count <= old.board(1003).count && output.filter.lastWord == 'theirs' && output.canManage
       - it is still theirs alone: "!seenBy.admin.seesBoard(1003)"
 
   - when: an administrator shares a board of their own
     given: test/base, as admin
-    input: { id: 1002, name: From customers, shared: true, mode: list, filter: { from: example } }
+    input: { id: 1002, name: Our mailbox, shared: true, mode: list, filter: { mailbox: [1001] } }
     then: 200
     and:
       - every member now sees it, and does not manage it: seenBy.member.board(1002).shared && !seenBy.member.board(1002).canManage

@@ -3,10 +3,6 @@
 # The number of something kept: a board, a mailbox, an email, a member.
 Id = Int(i | i > 0)
 
-# A text a filter looks for, in the name or the address of a sender or in the words of an
-# email: something, as it is meant, and not a page of it.
-Sought = String(s | !isBlank(s) && trim(s) == s && length(s) <= 200)
-
 # The values a filter names for one attribute, by their labels: one at least, none blank.
 AttributeLabels = [String(v | !isBlank(v) && length(v) <= 60)]
 
@@ -20,23 +16,14 @@ MailboxNumbers = [Id]
 # The mailboxes a filter names: one at least, each once.
 MailboxesNamed = MailboxNumbers(l | count(l) > 0 && count(unique(l)) == count(l))
 
-# How recently an email arrived, in days: ten years at most.
-Days = Int(d | d > 0 && d <= 3650)
-
-# The conditions of a filter that can be said both ways: an email is this, or is not.
-ReversibleConditions = { attributes :? AttributeValues, mailbox :? MailboxesNamed, from :? Sought, keywords :? Sought }
-
-# A filter: every condition it says must hold. A condition that says nothing is not said.
+# A filter, as the menu of the filters says it (decision 0115): where a thread stands and its values for
+# the attributes, the mailboxes, and whose turn it is. Every condition it says must hold. A condition that
+# says nothing is not said.
 BoardFilter = {
   attributes :? AttributeValues,
   mailbox :? MailboxesNamed,
-  from :? Sought,
-  keywords :? Sought,
-  received :? Days,
-  attachment :? Bool,
   lastWord :? LastWord,
-  drafting :? Bool,
-  except :? ReversibleConditions
+  drafting :? Bool
 }
 
 # The name of a board: something, as it is meant, as short as a menu holds.
