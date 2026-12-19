@@ -1,9 +1,10 @@
-// A title that can be renamed in place: the heading, and beside it a pencil. The pencil, or a click on the
-// heading, puts a field in its place, with the title in it, then Save and Cancel; Enter saves, Escape
+// A title that can be renamed in place: the heading, and beside it a pencil, on a wide screen only. The pencil, or a click on the
+// heading, which is all a small screen has, puts a field in its place, with the title in it, then Save and Cancel; Enter saves, Escape
 // cancels. Saved empty, the title is taken away and the one it stood for is shown again: the field says it.
 import { Button, setBusy } from '../atoms/button.ts';
 import { Input } from '../atoms/input.ts';
 import { Heading } from '../atoms/text.ts';
+import { WideOnly } from '../atoms/wide-only.ts';
 import { h } from '../dom.ts';
 
 export interface TitleEditorOptions {
@@ -41,7 +42,7 @@ export function TitleEditor(options: TitleEditorOptions): HTMLElement {
     const heading = Heading(1, options.title);
     heading.addEventListener('click', () => open());
     holder.classList.remove('title-editor--open');
-    holder.replaceChildren(heading, Button(options.labels.rename, { variant: 'ghost', icon: 'pencil', iconOnly: true, onClick: () => open() }));
+    holder.replaceChildren(heading, WideOnly(Button(options.labels.rename, { variant: 'ghost', icon: 'pencil', iconOnly: true, onClick: () => open() })));
   };
   const open = (): void => (holder.classList.add('title-editor--open'), holder.replaceChildren(editing(options, shown)));
   shown();
