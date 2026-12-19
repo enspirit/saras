@@ -63,6 +63,9 @@
   .kanban-column { scroll-snap-align: start; scroll-snap-stop: always; }
   .kanban-column__head { padding: var(--space-3) var(--space-2) var(--space-2) var(--space-3); }
   .kanban-column__head > h3 { font-size: var(--text-lg); }
+  /* The count sits on the line of the larger name, not in the middle of its height; the menu stays in the middle of the head. */
+  .kanban-column__head { align-items: baseline; min-height: 0; }
+  .kanban-column__head > .kanban-column__action { align-self: center; margin-block: calc(var(--space-1) * -1); }
   .mailbox { grid-template-columns: 1fr; }
   .mailbox--reading .mailbox__list { display: none; }
   .mailbox:not(.mailbox--reading) .mailbox__detail { display: none; }
