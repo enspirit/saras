@@ -2,7 +2,7 @@
 
 > **Partly superseded by [0086](0086-a-last-visit-is-of-a-board.md)**: a last visit is of each board, the process and its steps sharing one, and the server keeps it, the browser nothing. The rest stands.
 
-> **Amended by [0112](0112-a-member-reads-an-email-and-its-mailbox-is-told.md)**: the default of the Since control is what is unread, its first choice; *since your last visit* comes after it.
+> **Amended by [0112](0112-a-member-reads-an-email-and-its-mailbox-is-told.md)**: the Since control highlights nothing until a member chooses a moment, *since your last visit* being the first: a board at rest says what is unread.
 
 ## Context
 

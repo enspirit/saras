@@ -1,8 +1,8 @@
 {
   "looked": "Depuis votre dernière visite",
-  "label": "Mettre en évidence ce qui est non lu ou a changé",
+  "label": "Mettre en évidence ce qui a changé",
   "clear": "Ne plus mettre en évidence",
-  "moments": "Mettre en évidence",
+  "moments": "Changé depuis",
   "shows": "Afficher",
   "m15": "15 dernières minutes",
   "h1": "Dernière heure",
@@ -11,7 +11,7 @@
   "yesterday": "Depuis hier",
   "d7": "7 derniers jours",
   "fade": "Tout, le reste estompé",
-  "only": "Seulement ce qui est mis en évidence",
+  "only": "Seulement ce qui a changé",
   "new": "nouveau",
   "newOf": "{count, plural, one {# nouveau} other {# nouveaux}} sur {total}",
   "sent": "envoyé",
@@ -22,8 +22,6 @@
   "visit": "Votre dernière visite : la dernière fois que vous étiez ici, avant une absence de 30 minutes ou plus. Chaque tableau met en évidence à partir de là.",
   "seen": "J’ai tout vu",
   "changed": "{count, plural, one {# conversation a changé} other {# conversations ont changé}} depuis {when}",
-  "unread": "Non lus",
-  "unreadLong": "Emails non lus",
   "unreadOne": "non lu",
   "unreadOf": "{count, plural, one {# non lu} other {# non lus}} sur {total}"
 }

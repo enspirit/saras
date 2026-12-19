@@ -9,7 +9,7 @@ import { t } from '../i18n.ts';
 import { fmtDate, fmtFull, fmtWhen, fresh } from '../i18n/dates.ts';
 import { chipFor } from './attribute-values.ts';
 import { session } from '../session.ts';
-import { fadedOut, highlightingUnread } from './since.ts';
+import { changedSince } from './since.ts';
 import { withoutGreeting } from './greeting.ts';
 import type { ThreadStateIs } from '../ui/atoms/thread-state.ts';
 import type { Child } from '../ui/dom.ts';
@@ -75,7 +75,7 @@ function freshOf({ changes, messages }: ThreadSummary): ThreadCardEntry['fresh']
   return { label: changes.by ? t('since.sentBy', { name: changes.by }) : t('since.sent'), ours: true };
 }
 
-/** How many emails of a thread are unread, in words, while what is unread is highlighted: none once it is read (decision 0112). */
+/** How many emails of a thread are unread, in words, which its card says while nothing is highlighted: none once it is read (decision 0112). */
 const unreadOf = ({ unread, messages }: ThreadSummary): ThreadCardEntry['fresh'] =>
   unread ? { label: messages < 2 ? t('since.unreadOne') : t('since.unreadOf', { count: unread, total: messages }), ours: false, unread: true } : undefined;
 
@@ -90,6 +90,6 @@ export const entryOfThread = (e: ThreadSummary, { mailboxes, attributes }: Among
   dates: datesOf(e),
   count: t('mailbox.thread.count', { count: e.messages }),
   shared: sharedOf(e, mailboxes),
-  fresh: highlightingUnread() ? unreadOf(e) : freshOf(e),
-  faded: fadedOut(e),
+  fresh: changedSince() ? freshOf(e) : unreadOf(e),
+  faded: changedSince() !== undefined && !e.changes,
 });
