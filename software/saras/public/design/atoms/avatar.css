@@ -12,3 +12,5 @@
 }
 .avatar--small { width: var(--control-sm); height: var(--control-sm); }
 .avatar--neutral { background: var(--color-surface-sunken); color: var(--color-text-soft); }
+/* In the tone of the person, as a mail app tells its correspondents apart: the colour helps find them, the initials say who. */
+.avatar--toned { background: var(--value-swatch); color: var(--on-value-swatch); }
