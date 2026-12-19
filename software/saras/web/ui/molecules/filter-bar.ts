@@ -49,8 +49,8 @@ export interface FilterButtonOptions {
   kept: FilterKept;
   /** Under the sections, after a hairline: what is done with what is filtered. */
   foot?: Child;
-  /** On a line of small controls: its glyph and its count alone. */
-  small?: boolean;
+  /** Among the icons at the end of a head: its glyph and its count alone, as tall as they are. */
+  iconOnly?: boolean;
 }
 
 const words = (section: FilterSection): string => section.choices.filter((c) => c.chosen).map((c) => c.words).join(', ');
@@ -99,10 +99,9 @@ function FilterMenu(options: FilterButtonOptions): HTMLElement {
 
 /** The button of the filters and its menu: pressed, with its count and its cross, once something is filtered. Opened again at once when a value chosen drew the page again. */
 export function FilterButton(options: FilterButtonOptions): HTMLElement {
-  const { label, count, small = false, kept } = options;
-  const size = small ? 'small' : 'medium';
-  const button = Button(label, { variant: 'ghost', size, icon: 'funnel', iconOnly: small, flush: count > 0, title: label, opens: 'dialog', trailing: count ? Badge(String(count)) : undefined });
-  const anchor = count ? Joined([button, options.onClear && ClearButton(options.clearLabel, options.onClear, { flush: true })], { small, pressed: true }) : MenuAnchor(button);
+  const { label, count, iconOnly = false, kept } = options;
+  const button = Button(label, { variant: 'ghost', size: 'medium', icon: 'funnel', iconOnly, flush: count > 0, title: label, opens: 'dialog', trailing: count ? Badge(String(count)) : undefined });
+  const anchor = count ? Joined([button, options.onClear && ClearButton(options.clearLabel, options.onClear, { flush: true })], { pressed: true }) : MenuAnchor(button);
   const again = kept.open;
   kept.open = false;
   return opening(anchor, button, () => FilterMenu(options), 'start', count > 0, again);

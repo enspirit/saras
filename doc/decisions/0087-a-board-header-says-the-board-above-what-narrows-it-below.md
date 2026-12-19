@@ -1,5 +1,7 @@
 # 0087 — A board's head says the board above, and what narrows it below
 
+> The second line of a list is superseded by [0114](0114-the-filters-of-a-list-are-beside-its-search.md): its filters are beside its search, on the first.
+
 > Who wrote last as a switch is superseded by [0113](0113-who-wrote-last-is-a-filter-of-the-menu.md): it is a section of the menu of the filters.
 
 > The entry *I have seen everything here* of its menu ⋯ is superseded by [0108](0108-i-have-seen-everything-is-said-in-one-place.md).
