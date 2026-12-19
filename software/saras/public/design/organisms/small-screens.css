@@ -38,8 +38,28 @@
   /* While a reply or a new email is written, whichever of its lines has the keyboard, it takes half the screen: the bar gives its room, and the header keeps its title only. A button pressed there raises no keyboard and moves nothing under the finger. */
   .shell:has(.reply-area :is(input, [contenteditable="true"]):focus) .shell__nav { display: none; }
   .shell__main:has(.reply-area :is(input, [contenteditable="true"]):focus) .attribute-bar { display: none; }
-  /* A thread opened over a kanban takes the whole screen: there is no room for a veil beside it. */
+  /* A thread opened over a kanban takes the whole screen: there is no room for a veil beside it. Its cross is as high as the step beside it,
+     both starting where the header's padding ends, as the way back of a thread beside a list is. */
   .kanban__panel { width: 100%; border-left: 0; }
+  .kanban__close { top: var(--space-2); right: var(--space-1); }
+  /* A board kept as a kanban has the head of a list (decision 0121): its title on two lines at most, since when once a moment is chosen, then the
+     glyph of the filters, the loop of the search and its menu; the rest is in the menu, as on a list. */
+  .kanban__head { gap: var(--space-1); padding-left: var(--space-4); }
+  .kanban__head > h2 { flex: 1 1 auto; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: var(--leading-tight); }
+  .kanban__head > .kanban__filters { order: 1; flex: none; margin-left: 0; padding-left: 0; border-left: 0; overflow: visible; }
+  .kanban__head > .kanban__action { order: 2; }
+  .kanban__highlight:has(.joined) { margin-left: var(--space-2); }
+  .kanban__highlight:not(:has(.joined)) > .menu-anchor > .btn { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  /* Its columns take the whole screen, one at a time: a swipe goes to the next one, or back, and stops there; each scrolls its cards. */
+  .kanban__columns { grid-auto-columns: 100%; gap: 0; padding: 0; align-items: stretch; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .kanban__columns::-webkit-scrollbar { display: none; }
+  /* A dot per column, the one in view filled, under the head: there is more to the side. */
+  .kanban__dots { display: flex; justify-content: center; gap: var(--space-1); padding-top: var(--space-2); }
+  .kanban__dot { width: var(--space-2); height: var(--space-2); padding: 0; border: var(--border-width) solid var(--color-text-muted); border-radius: var(--radius-pill); background: transparent; cursor: pointer; }
+  .kanban__dot[aria-current="true"] { border-color: var(--color-accent); background: var(--color-accent); }
+  .kanban-column { scroll-snap-align: start; scroll-snap-stop: always; border-radius: 0; background: transparent; }
+  .kanban-column__head { padding: var(--space-1) var(--space-3) var(--space-2) var(--space-4); }
+  .kanban-column__cards { padding: 0 var(--space-3) var(--space-4); }
   .mailbox { grid-template-columns: 1fr; }
   .mailbox--reading .mailbox__list { display: none; }
   .mailbox:not(.mailbox--reading) .mailbox__detail { display: none; }

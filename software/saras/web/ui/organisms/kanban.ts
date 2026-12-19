@@ -125,13 +125,27 @@ function Head({ title, count, meta, action, search, highlight, filters }: Kanban
   return head;
 }
 
+/**
+ * Where a phone, which shows one column at a time, stands among them: a dot per column, the one in view filled. A wider screen shows none.
+ * A tap on a dot brings its column into view.
+ */
+function DotsOf(columns: Node[], place: HTMLElement): HTMLDivElement {
+  const dots = columns.map((column, index) => h('button', { class: 'kanban__dot', type: 'button', 'aria-label': (column as HTMLElement).getAttribute?.('aria-label') ?? String(index + 1), onclick: () => place.scrollTo({ left: index * place.clientWidth, behavior: 'smooth' }) }));
+  const shown = (): void => dots.forEach((dot, index) => dot.setAttribute('aria-current', String(index === Math.round(place.scrollLeft / Math.max(place.clientWidth, 1)))));
+  place.addEventListener('scroll', shown, { passive: true });
+  shown();
+  return h('div', { class: 'kanban__dots' }, dots);
+}
+
 /** A board seen as a kanban: its emails as cards, in the columns of the mail process. */
 export function KanbanView(options: KanbanViewOptions): HTMLDivElement {
   const { columns, detail, onClose, closeLabel, search } = options;
+  const place = h('div', { class: 'kanban__columns' }, columns);
   return h('div', { class: 'kanban' },
     Head(options),
     search && h('div', { class: 'kanban__search' }, search.field),
-    h('div', { class: 'kanban__columns' }, columns),
+    DotsOf(columns, place),
+    place,
     detail && onClose ? panelOver(detail, onClose, closeLabel) : null,
   );
 }

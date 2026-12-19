@@ -11,7 +11,7 @@ import type { Prompt } from '../../shared/prompt.ts';
 import { STEPS } from '../../shared/workflow.ts';
 import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
-import { showPage, showPageAsRead } from '../navigation.ts';
+import { showPage, showPageAsRead, smallScreen } from '../navigation.ts';
 import { messageOf, toast } from './actions.ts';
 import type { Open } from './board-addresses.ts';
 import { boardMenu, fetchButton, fetchedSaid, kanbanSearch } from './board-parts.ts';
@@ -23,7 +23,7 @@ import type { BoardOnScreen } from './boards-on-screen.ts';
 import { newEmailOn } from './new-email.ts';
 import { newEmailsOn } from './new-emails-on-board.ts';
 import type { NewEmailCard } from './new-emails-on-board.ts';
-import { processFilters } from './process-filters.ts';
+import { filterButton, processFilters } from './process-filters.ts';
 import { processToggle } from './process-shown.ts';
 import { withWriting } from './last-word.ts';
 import { entryOfThread } from './thread-entry.ts';
@@ -34,6 +34,7 @@ import { Button } from '../ui/atoms/button.ts';
 import { ActionsMenu } from '../ui/molecules/menu.ts';
 import { ThreadCard, cardLeaving } from '../ui/molecules/thread-card.ts';
 import { KanbanColumn, KanbanView, panelClosed } from '../ui/organisms/kanban.ts';
+import type { KanbanViewOptions } from '../ui/organisms/kanban.ts';
 import { run } from '../operation.ts';
 
 /** How many cards a column shows before the way to show more. */
@@ -128,6 +129,20 @@ function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnSc
 const columnsOf = ({ threads, counts, changed }: BoardRead, screen: OnScreen): HTMLElement[] => STEPS.map((step) => columnOf(step.key, boardOfStep(step).title,
   threads.filter((e) => e.status === step.key && (!onlyChanged() || e.changes)), screen, { count: counts?.[step.key], changed: changedSince() && changed?.[step.key] }));
 
+/**
+ * What the head of a kanban holds besides its title and its search. On a phone, the head of a list: since when, offered in the menu of the board
+ * until a moment is chosen, and the filters as the glyph of their button, before the loop; on a wider screen, since when and the filters by name, after a hairline.
+ */
+function headOf({ board, mailboxes, writing }: OnScreen, changed: number): Pick<KanbanViewOptions, 'action' | 'highlight' | 'filters'> {
+  const highlight = sinceControl({ changed });
+  const small = smallScreen();
+  const filtered = withWriting(board, writing.length);
+  return {
+    action: [processToggle(board.definition.origin, false, hrefOf(board)), fetchButton(mailboxes, true), boardMenu(board, mailboxes, small ? [highlight] : [])],
+    highlight, filters: small ? filterButton(filtered, mailboxes, { list: true }) : processFilters(filtered, mailboxes),
+  };
+}
+
 export async function showBoardKanban({ board, threads, counts, changed, readAt }: BoardRead, { threadId, opened, composing }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
   // While a thread is open or a new email is written, the board is not read again under it: its cards say what waits once the thread is closed.
   const screen: OnScreen = { board, read: { board, threads, counts, readAt }, mailboxes, dragged: null, cards: new Map(), writing: await newEmailsOn(board, composing, true), waiting: Boolean(threadId) || composing !== null };
@@ -139,9 +154,7 @@ export async function showBoardKanban({ board, threads, counts, changed, readAt 
     title: board.title,
     meta: fetchedSaid(mailboxes),
     search: kanbanSearch((text) => hrefOf(board, text)),
-    action: [processToggle(board.definition.origin, false, hrefOf(board)), fetchButton(mailboxes, true), boardMenu(board, mailboxes)],
-    highlight: sinceControl({ changed: Object.values(changed ?? {}).reduce((sum, n) => sum + (n ?? 0), 0) }),
-    filters: processFilters(withWriting(board, screen.writing.length), mailboxes),
+    ...headOf(screen, Object.values(changed ?? {}).reduce((sum, n) => sum + (n ?? 0), 0)),
     columns, detail: open,
     onClose: () => (location.hash = hrefOf(board)), closeLabel: t('boards.closeThread'),
   });
