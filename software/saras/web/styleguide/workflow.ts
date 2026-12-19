@@ -15,6 +15,5 @@ export const samplePath = (key: StepKey = 'sent'): HTMLDivElement => WorkflowPat
   steps: pathFrom(key).map(entryOf),
   label: t('attributes.status'),
   menuLabel: t('workflow.everyStep'),
-  groups: { back: t('workflow.goBack'), forward: t('workflow.moveForward'), other: t('workflow.otherSteps') },
   onMove: () => {},
 });

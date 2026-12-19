@@ -41,7 +41,7 @@ const deciding = (decide: (emailId: number) => Promise<unknown>, email: EmailWit
 };
 
 /** The path of the workflow, in the reader's words. */
-export const pathWords = () => ({ label: t('attributes.status'), menuLabel: t('workflow.everyStep'), groups: { back: t('workflow.goBack'), forward: t('workflow.moveForward'), other: t('workflow.otherSteps') } });
+export const pathWords = () => ({ label: t('attributes.status'), menuLabel: t('workflow.everyStep') });
 
 /** A move of the thread of the email to a step, a member's: it says so, unless the caller has other words for it, with what `offered` offers next; a failure is told and moves nothing. */
 export type ThreadMove = (to: string, said?: string) => Promise<void>;
