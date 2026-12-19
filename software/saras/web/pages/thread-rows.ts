@@ -11,6 +11,7 @@ import type { Reply } from '../../shared/reply.ts';
 import { t } from '../i18n.ts';
 import { fmtDate, fmtWhen } from '../i18n/dates.ts';
 import { me } from '../session.ts';
+import { smallScreen } from '../navigation.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Chip } from '../ui/atoms/chip.ts';
 import { RichText } from '../ui/atoms/text.ts';
@@ -42,19 +43,23 @@ const goingOn = (shown: Shown, toAll = false): string => shown.at({ answered: AT
 const replyTo = (e: EmailSummary, shown: Shown): ThreadMessageAction | undefined =>
   isUs(e) || e.replyMode === 'leaving' || !shown.replies(e.status) ? undefined : { icon: 'reply', label: t('reading.reply'), pressed: e.id === shown.answered?.id, onClick: () => showAt(answering(shown, e.id)) };
 
-/** What the sheet offers of an email beside Reply, once it is unfolded, as it was read whole: Forward, and a rule for its sender. */
-export type OfEmail = (e: EmailSummary | EmailWithItsReply) => Child;
+/** What the sheet offers of an email beside Reply, once it is unfolded, as it was read whole: Forward, and a rule for its sender; on a phone, Reply among them, `reply`. */
+export type OfEmail = (e: EmailSummary | EmailWithItsReply, reply?: ThreadMessageAction) => Child;
 
-/** The row of an email: a click on a folded one opens it alone, a click on the open one folds it. */
+/**
+ * The row of an email: a click on a folded one opens it alone, a click on the open one folds it. On a phone, Reply is in the menu of the
+ * email unfolded, and a folded one offers nothing: every date stands at the end of its row (decision 0120).
+ */
 function rowOf(e: EmailSummary, shown: Shown, offered: OfEmail): ThreadMessageRow {
   const toggled = shown.open.has(e.id) ? [...shown.open].filter((id) => id !== e.id) : [e.id];
+  const small = smallScreen();
   return {
     who: e.fromName || e.fromAddr, snippet: e.snippet, when: fmtDate(e.date),
     sent: isUs(e), way: t(isUs(e) ? 'reading.sent' : 'reading.received'),
     unread: !e.read && !shown.open.has(e.id),
     onClick: () => (location.hash = shown.at({ open: toggled })),
-    action: replyTo(e, shown),
-    more: shown.open.has(e.id) && offered(shown.full.get(e.id) ?? e),
+    action: small ? undefined : replyTo(e, shown),
+    more: shown.open.has(e.id) && offered(shown.full.get(e.id) ?? e, small ? replyTo(e, shown) : undefined),
   };
 }
 

@@ -18,7 +18,7 @@ import { run } from '../operation.ts';
 import type { TitleEditorOptions } from '../ui/molecules/title-editor.ts';
 import type { Prompt } from '../../shared/prompt.ts';
 import { readEmail } from '../api/emails.ts';
-import { route } from '../navigation.ts';
+import { route, smallScreen } from '../navigation.ts';
 import { messageOf, toast } from './actions.ts';
 import { attributesOfEmail } from './email-attributes.ts';
 import { decisions, moveOf } from './reading.ts';
@@ -29,7 +29,7 @@ import { replyArea, tookBack } from './replying.ts';
 import type { Follows } from './replying.ts';
 import { replyRow, resumingAt, sheetOf } from './thread-rows.ts';
 import type { OfEmail } from './thread-rows.ts';
-import { forwardButton } from './forwarding.ts';
+import { forwardButton, forwardChoice } from './forwarding.ts';
 import { ANSWERED, showAt, shownOf, threadRead } from './thread-shown.ts';
 import { readInAMoment, unreadButton, unreadChoices } from './thread-read.ts';
 import type { ReadFrom, Shown } from './thread-shown.ts';
@@ -97,9 +97,16 @@ const droppedIn = (shown: Shown): Follows['dropped'] => (undo) => {
   showAt(shown.at({ answered: null }));
 };
 
-/** What an email unfolded offers beside Reply: Forward, once it was read whole, then its menu: on a small screen, Mark as unread for the newest received; a rule for its sender. */
-const offeredOf = (shown: Shown, from: ReadFrom, moved: Done): OfEmail => (e) =>
-  ['bodyText' in e && forwardButton(e, from.forwards), emailMenu(e, moved, e.id === shown.latest.id ? unreadChoices(shown, from) : [])];
+/**
+ * What an email unfolded offers beside Reply: Forward, once it was read whole, then its menu: on a small screen, Mark as unread for the newest received; a rule for its sender.
+ * On a phone, Reply and Forward are the first choices of that menu, which stands alone after the date (decision 0120).
+ */
+const offeredOf = (shown: Shown, from: ReadFrom, moved: Done): OfEmail => (e, reply) => {
+  const unread = e.id === shown.latest.id ? unreadChoices(shown, from) : [];
+  if (!smallScreen()) return ['bodyText' in e && forwardButton(e, from.forwards), emailMenu(e, moved, unread)];
+  const replying = reply ? [{ label: reply.label, icon: reply.icon, onPick: reply.onClick }] : [];
+  return emailMenu(e, moved, [...replying, ...('bodyText' in e ? forwardChoice(e, from.forwards) : []), ...unread]);
+};
 
 /** The thread a reply just left in: shown next, its last email, which is that reply, is brought into view. */
 let repliedIn: number | null = null;

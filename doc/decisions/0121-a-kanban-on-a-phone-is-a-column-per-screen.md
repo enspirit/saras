@@ -9,7 +9,7 @@ On a phone the process is a list ([decision 0110](0110-the-process-is-shown-as-a
 **On a phone, a board shown as a kanban has the head of a list, and shows one column at a time.**
 
 - **Its head is a list's**: its title, on two lines at most; since when, which the menu ⋯ offers until a moment is chosen; then the glyph of the filters, the loop of the search and the menu ⋯, which holds fetching too.
-- **Each column takes the width of the screen**: a swipe goes to the next one, or back, and stops there (CSS scroll snapping, no code of ours); each column scrolls its own cards.
+- **Each column takes the width of the screen**, still drawn as a column of a kanban, on its ground and with its corners, its name larger at its head: a swipe goes to the next one, or back, and stops there (CSS scroll snapping, no code of ours); each column scrolls its own cards.
 - **A dot per column, under the head**, the one in view filled, says that there are others, and where one is; a tap on a dot shows its column.
 - The cross that closes a thread opened over it is level with the step at the other end of the line, as the way back of a thread beside a list is.
 

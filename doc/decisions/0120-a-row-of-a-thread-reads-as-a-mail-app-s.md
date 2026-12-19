@@ -11,6 +11,8 @@
 - **The avatar of who wrote it**, in their tone, as on a card, at the top of the row. An email the mailbox sent keeps the arrow of 0059, small, in a ring at the foot of the avatar: whose an email is is still said by solid and hollow, and an email of theirs has no mark beside its avatar. A row that is no email yet, a reply waiting, being written or leaving, or the AI's proposal, keeps its glyph in the place of an avatar.
 - **Who wrote it on the first line, with when at its end**, on a phone as on a wide screen; **under it its first words**, quieter, or once unfolded to whom it went. Unfolded, the address follows the name, where the sheet is wide. Unread, its first words are strong, as 0112 has it, and its date in the accent, as on a card.
 - **A fine line between two rows**, as between two cards of a list.
+- **On a phone, what is done with an email is in its menu**: Reply and Forward are the first choices of the ⋯ of an email unfolded, the only button after its date, and a folded row offers nothing, without a chevron (a tap unfolds it): every date stands at the end of its row. A wider screen keeps Reply and Forward as buttons.
+- **The number of emails on a card is in parentheses**, *Thibault Roche (7)*, as the apps write it beside a name or a subject.
 - The email unfolded begins under the name, which now stands after the width of an avatar.
 
 ## Alternatives
