@@ -51,8 +51,14 @@ function onAttribute(key: string, values: string[]): Part {
 /** The conditions on what a thread is: its values for the attributes, where it stands among them, and its mailbox. */
 const partsOf = (filter: BoardFilter): Part[] => [
   ...Object.entries(filter.attributes ?? {}).map(([key, values]) => onAttribute(key, values)),
-  ...(filter.mailbox ? [part('e.account_id = ANY(?)', filter.mailbox)] : []),
+  ...(filter.mailbox ? [part('t.account_id = ANY(?)', filter.mailbox)] : []),
 ];
+
+/** The conditions on what a thread is, alone, their parameters numbered from `first`: what the menu counts with the threads and no email (decision 0116). */
+export function threadConditionsOf(filter: BoardFilter, first: number): Conditions {
+  const parts = partsOf(filter);
+  return { sql: parts.map(([write], index) => write(first + index)), params: parts.map(([, param]) => param) };
+}
 
 /**
  * The conditions a filter puts on emails, their parameters numbered from `first`: what their thread is, and whose turn it is in
@@ -63,14 +69,4 @@ export function conditionsOf(filter: BoardFilter, first: number): Conditions {
   const parts = partsOf(filter);
   const sql = [RECEIVED, ...parts.map(([write], index) => write(first + index))];
   return { sql: [...sql, ...turnConditions({ lastWord: filter.lastWord, drafting: filter.drafting })], params: parts.map(([, param]) => param) };
-}
-
-/** The conditions of several filters, to be met in one statement: the parameters of each are numbered after those of the one before, from `first`. */
-export function conditionsOfEach(filters: BoardFilter[], first: number): Conditions[] {
-  let next = first;
-  return filters.map((filter) => {
-    const conditions = conditionsOf(filter, next);
-    next += conditions.params.length;
-    return conditions;
-  });
 }

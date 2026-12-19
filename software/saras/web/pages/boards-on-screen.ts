@@ -85,7 +85,7 @@ export const boardKept = (board: Board, filter = board.filter): BoardOnScreen =>
   kept: board,
   title: board.name,
   icon: iconOfBoard(board),
-  count: board.count,
+  count: board.count ?? 0,
   emptyText: t('boards.empty'),
   canManage: board.canManage,
 });

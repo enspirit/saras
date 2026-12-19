@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Conditions } from '../../src/domain/emails/computations/conditions.ts';
-import { andChangedSince, changedInEachStep, changedSince } from '../../src/domain/emails/computations/since.ts';
+import { changedInEachStep, changedSince } from '../../src/domain/emails/computations/since.ts';
 import { turnConditions } from '../../src/domain/emails/computations/search.ts';
 import { STEP_KEYS } from '../../shared/workflow.ts';
 
@@ -34,21 +34,6 @@ for (const [name, first] of EACH) {
     const sets = changedInEachStep(SINCE, first);
     assert.deepEqual(sets.map(({ params }) => params), STEP_KEYS.map((step) => [step, SINCE]));
     numberedInTurn(sets, first);
-  });
-}
-
-const AND: [string, Conditions, number][] = [
-  ['no condition but the moment', { sql: [], params: [] }, 3],
-  ['a condition without a parameter', { sql: ["e.attachments_json <> '[]'"], params: [] }, 3],
-  ['conditions with parameters, from $3', { sql: ['t.status = $3', 'e.subject ILIKE $4'], params: ['todo', '%devis%'] }, 3],
-  ['conditions with parameters, further on', { sql: ['t.status = $9'], params: ['todo'] }, 9],
-];
-for (const [name, conditions, first] of AND) {
-  test(`these conditions and that the thread changed: ${name}`, () => {
-    const and = andChangedSince(conditions, SINCE, first);
-    assert.deepEqual(and.sql.slice(0, -1), conditions.sql);
-    assert.deepEqual(and.params, [...conditions.params, SINCE]);
-    numberedInTurn([and], first);
   });
 }
 

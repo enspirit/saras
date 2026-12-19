@@ -32,8 +32,9 @@ BoardName = String(n | 'boards.nameRequired': !isBlank(n), trim(n) == n && lengt
 # How a board shows its threads: as a list, or as a kanban, a column per step.
 BoardMode = String(m | m == 'list' || m == 'kanban')
 
-# A board as a member sees it: whether they manage it, how it is shown, how many threads it shows them.
-Board = { id: Id, name: BoardName, shared: Bool, canManage: Bool, mode: BoardMode, filter: BoardFilter, count: Int(c | c >= 0), changed :? Int(c | c >= 0) }
+# A board as a member sees it: whether they manage it, how it is shown, how many threads it shows them, counted
+# with the threads alone: none of a board that filters on whose turn it is (decision 0116).
+Board = { id: Id, name: BoardName, shared: Bool, canManage: Bool, mode: BoardMode, filter: BoardFilter, count :? Int(c | c >= 0), changed :? Int(c | c >= 0) }
 
 # Since when the boards are asked what changed: a moment, or the member's last visit to each; neither, and nothing is counted.
 BoardsAsked = { changedSince :? Datetime, sinceVisit :? Bool }

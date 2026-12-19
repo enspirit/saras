@@ -1,11 +1,11 @@
-// Since when each board of the menu counts what changed, and the conditions that count it
+// Since when each board of the menu counts what changed
 // (src/domain/boards/computations/changed.ts): a table of cases, and no database.
 // Run alone with
 //   node --test test/unit/boards-changed.test.ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Look } from '../../src/domain/access/computations/looks.ts';
-import { COUNTED_BACK, changedOfEach, momentsOf, oldestOf } from '../../src/domain/boards/computations/changed.ts';
+import { COUNTED_BACK, momentsOf } from '../../src/domain/boards/computations/changed.ts';
 import type { Since } from '../../src/domain/boards/computations/changed.ts';
 
 const NOW = new Date('2026-12-15T15:00:00Z');
@@ -30,19 +30,3 @@ const CASES: [string, Since, Look | undefined, (Date | undefined)[]][] = [
 for (const [name, asked, look, expected] of CASES) {
   test(name, () => assert.deepEqual(momentsOf(3, asked, look, NOW), expected));
 }
-
-test('the oldest of the moments, none when no board has one', () => {
-  assert.deepEqual(oldestOf([ago(4), undefined, ago(72), ago(5)]), ago(72));
-  assert.equal(oldestOf([undefined, undefined]), undefined);
-});
-
-test('each filter that has a moment says its threads that changed since it, its parameters numbered after those of the one before', () => {
-  const sets = changedOfEach([{ lastWord: 'theirs' }, { attributes: { status: ['todo'] } }, { mailbox: [3] }], [ago(4), undefined, ago(72)], 4);
-  assert.equal(sets[1], undefined, 'no moment, nothing said');
-  const [first, , third] = sets;
-  assert.deepEqual([first!.params.at(-1), third!.params.at(-1)], [ago(4), ago(72)], 'the moment of each is its last parameter');
-  const named = (sql: string[]): number[] => [...new Set([...sql.join(' ').matchAll(/\$(\d+)/g)].map(([, n]) => Number(n)))].sort((a, b) => a - b);
-  assert.deepEqual(named(first!.sql), first!.params.map((_, index) => 4 + index));
-  assert.deepEqual(named(third!.sql), third!.params.map((_, index) => 4 + first!.params.length + index));
-  assert.match(first!.sql.at(-1)!, /^EXISTS \(SELECT 1 FROM emails z WHERE z\.thread_ref = e\.thread_ref AND/);
-});

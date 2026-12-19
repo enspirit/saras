@@ -57,8 +57,8 @@ examples:
     input: { id: 1003, name: To do, shared: false, mode: list, filter: { attributes: { status: [sort, todo] }, lastWord: theirs } }
     then: 200
     and:
-      - it shows those of the threads to sort and in our camp where they wrote last: >-
-          output.count <= old.board(1003).count && output.filter.lastWord == 'theirs' && output.canManage
+      - it keeps those of the threads to sort and in our camp where they wrote last, and says no number of them: >-
+          output.count == null && output.filter.lastWord == 'theirs' && output.canManage
       - it is still theirs alone: "!seenBy.admin.seesBoard(1003)"
 
   - when: an administrator shares a board of their own
