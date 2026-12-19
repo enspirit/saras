@@ -4,7 +4,7 @@
 
 import type { BoardOrigin } from '../../shared/board-definition.ts';
 import { t } from '../i18n.ts';
-import { showPage } from '../navigation.ts';
+import { showPage, smallScreen } from '../navigation.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { WideOnly } from '../ui/atoms/wide-only.ts';
 
@@ -12,7 +12,7 @@ const STORAGE_KEY = 'saras.process';
 
 /** Whether the process is a list: on a small screen, which has no room for a kanban, always; otherwise when the member chose it, a kanban until they do. */
 export function processAsList(): boolean {
-  if (matchMedia('(max-width: 860px)').matches) return true;
+  if (smallScreen()) return true;
   try {
     return localStorage.getItem(STORAGE_KEY) === 'list';
   } catch {

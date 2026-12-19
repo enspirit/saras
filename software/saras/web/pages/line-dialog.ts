@@ -101,7 +101,7 @@ function rulesOf(email: From, done: Done): { title: string; choices: MenuChoice[
  * The menu of an email unfolded, beside Reply: `first`, what a small screen offers there that a wide one shows elsewhere (Mark as unread, on the newest
  * email received), then its rules. Nothing where it offers none; on a small screen only where its rules are none.
  */
-export function aboutSender(email: From, done: Done, first: MenuChoice[] = []): Child {
+export function emailMenu(email: From, done: Done, first: MenuChoice[] = []): Child {
   const rules = rulesOf(email, done);
   const groups = [...(first.length ? [{ title: '', choices: first }] : []), ...rules];
   if (!groups.length) return null;

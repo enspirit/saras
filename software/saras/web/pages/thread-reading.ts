@@ -39,7 +39,7 @@ import { FIRST_STEP, isStep, stepOf } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
 import { session } from '../session.ts';
 import { setAside, sortedByRule } from './sender-of-thread.ts';
-import { aboutSender } from './line-dialog.ts';
+import { emailMenu } from './line-dialog.ts';
 import { Notice } from '../ui/atoms/notice.ts';
 import type { Child } from '../ui/dom.ts';
 import { Block } from '../ui/molecules/field.ts';
@@ -99,7 +99,7 @@ const droppedIn = (shown: Shown): Follows['dropped'] => (undo) => {
 
 /** What an email unfolded offers beside Reply: Forward, once it was read whole, then its menu: on a small screen, Mark as unread for the newest received; a rule for its sender. */
 const offeredOf = (shown: Shown, from: ReadFrom, moved: Done): OfEmail => (e) =>
-  ['bodyText' in e && forwardButton(e, from.forwards), aboutSender(e, moved, e.id === shown.latest.id ? unreadChoices(shown, from) : [])];
+  ['bodyText' in e && forwardButton(e, from.forwards), emailMenu(e, moved, e.id === shown.latest.id ? unreadChoices(shown, from) : [])];
 
 /** The thread a reply just left in: shown next, its last email, which is that reply, is brought into view. */
 let repliedIn: number | null = null;

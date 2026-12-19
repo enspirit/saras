@@ -17,6 +17,7 @@ import { ActionButton, toast } from './actions.ts';
 import { forwardedHtml, forwardSubject } from './forwarded.ts';
 import type { BegunWith } from './new-email-context.ts';
 import { showAt } from './thread-shown.ts';
+import { smallScreen } from '../navigation.ts';
 
 /** Where a forward is written, which the board it is read from says: what a new email begins with there, its address, and the mailboxes the member may write from. */
 export interface Forwarding {
@@ -68,9 +69,6 @@ async function forward(email: EmailWithItsReply, where: Forwarding): Promise<voi
   if (left.length) toast(t('forward.filesLeft', { count: left.length, names: left.join(', ') }), true);
 }
 
-/** Whether the sheet is that of a phone, where the row of an email has room for one word beside its name: Reply's. */
-const narrow = (): boolean => matchMedia('(max-width: 860px)').matches;
-
-/** Forward, on an email unfolded, its icon alone on a phone; none where the member has no mailbox to write from. */
+/** Forward, on an email unfolded, its icon alone on a phone, where the row has room for one word beside its name: Reply's; none where the member has no mailbox to write from. */
 export const forwardButton = (email: EmailWithItsReply, where: Forwarding | undefined): HTMLButtonElement | null =>
-  where ? ActionButton(t('reading.forward'), t('reading.forwarding'), () => forward(email, where), { variant: 'tool', icon: 'forward', iconOnly: narrow() }) : null;
+  where ? ActionButton(t('reading.forward'), t('reading.forwarding'), () => forward(email, where), { variant: 'tool', icon: 'forward', iconOnly: smallScreen() }) : null;
