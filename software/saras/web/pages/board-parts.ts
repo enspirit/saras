@@ -1,6 +1,6 @@
 // What a board has around its threads, as a list or as a kanban: the fetch button and its menu, which leads to its
-// definition; and, as a list, the search, folded behind its button, what it says when empty, and the way from the board
-// of a step, searched, to every step.
+// definition, and fetches in its place on a small screen; and, as a list, the search, folded behind its button, what it
+// says when empty, and the way from the board of a step, searched, to every step.
 
 import type { View } from '../../shared/email.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
@@ -18,6 +18,8 @@ import type { IconName } from '../ui/atoms/icon.ts';
 import type { Child } from '../ui/dom.ts';
 import { EmptyState } from '../ui/molecules/empty-state.ts';
 import { ActionsMenu } from '../ui/molecules/menu.ts';
+import type { MenuChoice } from '../ui/molecules/menu.ts';
+import { WideOnly } from '../ui/atoms/wide-only.ts';
 import { FoldedSearchField, SearchScope } from '../ui/molecules/search-field.ts';
 import type { FoldedSearch } from '../ui/molecules/search-field.ts';
 import { run } from '../operation.ts';
@@ -39,17 +41,29 @@ async function fetchMailboxes(mailboxes: Mailbox[]): Promise<void> {
   showPage();
 }
 
-/** The button that fetches mail; where its board does not say beside its title when mail was last fetched (a list, a phone), it says it. */
-export const fetchButton = (mailboxes: Mailbox[], saysWhen = false): HTMLButtonElement =>
-  ActionButton(t('mailbox.refresh'), t('mailbox.refreshing'), () => fetchMailboxes(mailboxes), {
+/**
+ * The button that fetches mail, on a wide screen: a small screen has it in the menu of the board. Where its board does not say beside its title
+ * when mail was last fetched (a list), it says it.
+ */
+export const fetchButton = (mailboxes: Mailbox[], saysWhen = false): HTMLSpanElement =>
+  WideOnly(ActionButton(t('mailbox.refresh'), t('mailbox.refreshing'), () => fetchMailboxes(mailboxes), {
     variant: 'ghost', icon: 'refresh-cw', iconOnly: true, title: (saysWhen && fetchedSaid(mailboxes)) || t('mailbox.refreshTitle'),
-  });
+  }));
 
-/** The menu of a board after fetching, however it is shown, for what is done to it now and then: the way to its definition, where it has one a member keeps, for who manages it; nothing where there is none. */
-export function boardMenu({ definition, canManage }: BoardOnScreen): HTMLSpanElement | null {
+/** Fetching mail, as the menu of a board offers it on a small screen, whose head has no room for its button: it says when mail was last fetched. */
+const fetchChoice = (mailboxes: Mailbox[]): MenuChoice => ({
+  label: t('mailbox.refreshTitle'), icon: 'refresh-cw', hint: fetchedSaid(mailboxes), smallScreen: true,
+  onPick: () => void (toast(t('mailbox.refreshing')), fetchMailboxes(mailboxes)),
+});
+
+/**
+ * The menu of a board after fetching, however it is shown, for what is done to it now and then: on a small screen, fetching mail; the way to
+ * its definition, where it has one a member keeps, for who manages it. On a wide screen, nothing where there is no such way.
+ */
+export function boardMenu({ definition, canManage }: BoardOnScreen, mailboxes: Mailbox[]): HTMLSpanElement {
   const href = editHref(definition.origin);
-  if (!canManage || !href) return null;
-  return ActionsMenu(t('boards.more'), [{ label: t('boards.edit'), icon: 'pencil', onPick: () => void (location.hash = href) }], { size: 'medium' });
+  const edit: MenuChoice[] = canManage && href ? [{ label: t('boards.edit'), icon: 'pencil', onPick: () => void (location.hash = href) }] : [];
+  return ActionsMenu(t('boards.more'), [fetchChoice(mailboxes), ...edit], { size: 'medium', smallScreen: !edit.length });
 }
 
 /** When mail was last fetched, whichever mailbox it was. */
