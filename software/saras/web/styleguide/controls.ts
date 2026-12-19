@@ -57,7 +57,7 @@ const sampleFilters = (): HTMLElement => FilterBar({
   first: sampleSwitch(false),
   filters: FilterButton({
     label: t('styleguide.control.filters'), count: 1, clearLabel: t('styleguide.control.clear'), onClear: nothing, searchLabel: t('styleguide.control.search'), searchClearLabel: t('mailbox.searchClear'),
-    kept: { open: false, unfolded: new Set(['priority']), search: '' }, foot: Button(t('styleguide.control.keep'), { size: 'small' }),
+    resetLabel: t('boards.filterReset'), applyLabel: t('boards.filterApply'), kept: { open: false, unfolded: new Map(), search: '' },
     sections: [{ key: 'priority', name: t('styleguide.control.priority'), choices: values().map((value, place) => ({ label: chip(value), words: value.key, chosen: place === 0, onToggle: nothing })) }],
   }),
 });
