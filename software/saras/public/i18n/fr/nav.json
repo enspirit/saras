@@ -1,5 +1,4 @@
 {
-  "configuration": "Configuration",
   "mailboxes": "Comptes connectés",
   "settings": "Réglages",
   "prompts": "Rédaction",
@@ -7,7 +6,6 @@
   "administration": "Administration",
   "signOut": "Déconnexion",
   "more": "Plus",
-  "boards": "Tableaux",
   "newEmail": "Nouvel email",
   "newBoard": "Nouveau tableau",
   "rules": "Règles",
@@ -15,5 +13,9 @@
   "processEntry": "Conversations",
   "process": "Toutes les conversations",
   "foldBoard": "Masquer ses sous-tableaux",
-  "unfoldBoard": "Afficher ses sous-tableaux"
+  "unfoldBoard": "Afficher ses sous-tableaux",
+  "account": "Votre compte et la configuration",
+  "chooseOrganization": "Choisir une autre organisation",
+  "configuration": "Configuration",
+  "backToBoards": "Retour aux tableaux"
 }

@@ -97,6 +97,7 @@
  */
 @import url("organisms/auth-panel.css") layer(organisms);
 @import url("organisms/app-shell.css") layer(organisms);
+@import url("organisms/nav-page.css") layer(organisms);
 @import url("organisms/page.css") layer(organisms);
 @import url("organisms/mailbox.css") layer(organisms);
 @import url("organisms/kanban.css") layer(organisms);
