@@ -43,9 +43,10 @@
   .mailbox { grid-template-columns: 1fr; }
   .mailbox--reading .mailbox__list { display: none; }
   .mailbox:not(.mailbox--reading) .mailbox__detail { display: none; }
-  /* The way back is an arrow in front of the title, on its first line, which leaves it its room: no line of its own. */
+  /* The way back is an arrow in front of the title, which leaves it its room: no line of its own. It is as high as the step at the other end of the line,
+     both starting where the header's padding ends. */
   .mailbox__detail { position: relative; }
-  .mailbox__back { display: block; position: absolute; top: var(--space-1); left: var(--space-1); z-index: 1; }
+  .mailbox__back { display: block; position: absolute; top: var(--space-2); left: var(--space-1); z-index: 1; }
   .mailbox__detail .reading-head__top > :is(h1, .title-editor) { padding-left: calc(var(--control-md) - var(--space-2)); min-height: var(--control-md); align-content: center; }
   .page { padding: var(--space-4); }
   .columns { grid-template-columns: 1fr; }
