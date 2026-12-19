@@ -1,5 +1,7 @@
-/* ---- The emails of a thread: one sheet, a thick line between two ---- */
+/* ---- The emails of a thread: one sheet, a fine line between two, as a mail app has them ---- */
 .thread-messages {
+  /* The width of what begins a row, an avatar or a glyph: what is said of an email begins after it, and so does the email. */
+  --thread-mark: var(--control-md);
   width: 100%;
   border: var(--border-width) solid var(--color-line);
   border-radius: var(--radius-md);
@@ -8,14 +10,14 @@
   /* Clipped to its corners, and no scrolling area of its own: Send, in a reply written on the sheet, stays at the bottom of the place the thread is read in. */
   overflow: clip;
 }
-.thread-messages > * + * { border-top: calc(2 * var(--border-width)) solid var(--color-border); }
+.thread-messages > * + * { border-top: var(--border-width) solid var(--color-line); }
 
 /* ---- One email: its row, which stays where it is once unfolded ---- */
 .thread-message__head { display: flex; align-items: flex-start; }
 .thread-message__head:hover { background: var(--color-hover); }
 .thread-message__row {
   flex: 1 1 auto; min-width: 0;
-  display: grid; grid-template-columns: var(--space-5) minmax(0, 1fr) auto; column-gap: var(--space-3);
+  display: grid; grid-template-columns: var(--thread-mark) minmax(0, 1fr) auto; column-gap: var(--space-3);
   padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3);
   border: 0;
   background: transparent;
@@ -24,20 +26,23 @@
   text-align: left;
   cursor: pointer;
 }
-/* The glyph stands on the first line, whatever the row holds under it. */
-.thread-message__way { display: inline-flex; align-items: center; height: 1lh; }
-.thread-message__who { display: grid; min-width: 0; }
+/* The avatar stands at the top of the row, whatever the row holds under it; a glyph in its middle; the arrow of an email sent at its foot. */
+.thread-message__way { position: relative; display: inline-grid; place-items: center; align-self: start; width: var(--thread-mark); height: var(--thread-mark); }
+.thread-message__badge { position: absolute; right: calc(var(--space-1) * -1); bottom: calc(var(--space-1) * -1); display: inline-flex; border-radius: var(--radius-pill); box-shadow: 0 0 0 calc(2 * var(--border-width)) var(--color-surface); }
+.thread-message__who { display: grid; align-content: center; min-height: var(--thread-mark); min-width: 0; }
 .thread-message__line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thread-message__address { margin-left: var(--space-2); color: var(--color-text-muted); font-size: var(--text-sm); }
 .thread-message__line > strong { font-weight: var(--weight-strong); }
 .thread-message__state { margin-left: var(--space-3); }
 /* A row that stays as it is: the reply being written, until it is sent or discarded. */
 .thread-message__row--still { cursor: default; }
 .thread-message__head:has(> .thread-message__row--still):hover { background: transparent; }
-.thread-message__second { margin-left: var(--space-3); color: var(--color-text-muted); }
+.thread-message__second { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-muted); font-size: var(--text-sm); }
 /* An email folded and unread (decision 0112): its first words as strong as who wrote it. */
 .thread-message__row--unread .thread-message__second { color: var(--color-text); font-weight: var(--weight-strong); }
 .thread-message__to { color: var(--color-text-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
-.thread-message__when { color: var(--color-text-muted); font-size: var(--text-xs); white-space: nowrap; }
+.thread-message__when { align-self: start; display: inline-flex; align-items: center; height: calc(var(--text-md) * var(--leading)); color: var(--color-text-muted); font-size: var(--text-xs); white-space: nowrap; }
+.thread-message__row--unread .thread-message__when { color: var(--color-accent); font-weight: var(--weight-strong); }
 
 /* What is done with the email, then its chevron: level with the first line. */
 .thread-message__actions { flex: none; display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-2) 0 0; }
@@ -64,7 +69,7 @@
 /* ---- The email, under its row: its files, then what it says, under the name ---- */
 .thread-message__body {
   display: grid; gap: var(--space-3);
-  padding: var(--space-3) var(--space-4) var(--space-4) calc(var(--space-3) * 2 + var(--space-5));
+  padding: var(--space-3) var(--space-4) var(--space-4) calc(var(--space-3) * 2 + var(--thread-mark));
   border-top: var(--border-width) solid var(--color-line);
   background: var(--color-surface);
 }
@@ -74,7 +79,7 @@
 .thread-message__files { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 /* An email as it was written brings the margins of its page: it takes the body's place up to the
    edges it touches, and to the right edge of the sheet, so that its words too begin under the name. */
-.thread-message__body > .message-frame { margin: 0 calc(var(--space-4) * -1) 0 calc(var(--space-5) * -1); width: calc(100% + var(--space-5) + var(--space-4)); }
+.thread-message__body > .message-frame { margin: 0 calc(var(--space-4) * -1) 0 calc(var(--thread-mark) * -1); width: calc(100% + var(--thread-mark) + var(--space-4)); }
 .thread-message__body > .message-frame:first-child { margin-top: calc(var(--space-3) * -1); }
 .thread-message__body > .message-frame:last-child { margin-bottom: calc(var(--space-4) * -1); }
 
@@ -89,7 +94,7 @@
 
 /* ---- The middle of a long thread, behind its number: two lines above and under, as rows stacked ---- */
 .thread-fold {
-  display: grid; grid-template-columns: var(--space-5) minmax(0, 1fr); column-gap: var(--space-3); align-items: center;
+  display: grid; grid-template-columns: var(--thread-mark) minmax(0, 1fr); column-gap: var(--space-3); align-items: center;
   width: 100%;
   padding: var(--space-2) var(--space-3);
   border: 0;
@@ -119,7 +124,7 @@
 /* ---- The end of the sheet: what is done next, under the name as the email above ---- */
 .thread-foot {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
-  padding: var(--space-3) var(--space-4) var(--space-3) calc(var(--space-3) * 2 + var(--space-5));
+  padding: var(--space-3) var(--space-4) var(--space-3) calc(var(--space-3) * 2 + var(--thread-mark));
 }
 .thread-messages > .thread-foot { border-top: var(--border-width) solid var(--color-line); }
 /* What is offered beside a reply stands at the end of the line, and goes under it whole where the sheet is narrow. */
@@ -128,13 +133,10 @@
 /* On a narrow sheet, the date goes under what the row says, which keeps the width. */
 .thread-messages { container-type: inline-size; }
 @container (max-width: 520px) {
-  .thread-message__row { grid-template-columns: var(--space-5) minmax(0, 1fr); }
-  .thread-message__when { grid-column: 2; }
   /* An email unfolded keeps a head of two lines: who wrote it and when, beside what is done with it, its icons alone; then to whom,
      on one line that ends in "…". Its address is said by its menu of rules; a tap on the row folds it, which is the chevron's work. */
-  .thread-message__row[aria-expanded="true"] { grid-template-columns: var(--space-5) minmax(0, 1fr) auto; padding-right: 0; }
-  .thread-message__row[aria-expanded="true"] .thread-message__when { grid-column: 3; grid-row: 1; align-self: start; height: 1lh; display: inline-flex; align-items: center; }
-  .thread-message__row[aria-expanded="true"] .thread-message__second { display: none; }
+  .thread-message__row[aria-expanded="true"] { grid-template-columns: var(--thread-mark) minmax(0, 1fr) auto; padding-right: 0; }
+  .thread-message__row[aria-expanded="true"] .thread-message__address { display: none; }
   .thread-message__row[aria-expanded="true"] .thread-message__to { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .thread-message--open .thread-message__fold { display: none; }
   /* The word of its action is said to who cannot see only: reading.css, which may restyle a button. */

@@ -15,3 +15,6 @@
 .way-mark--ours { background: var(--color-surface); color: var(--color-text); }
 /* Not done yet: a reply that is leaving. */
 .way-mark--dashed { border-style: dashed; }
+/* Smaller, at the foot of an avatar: an email we sent, in a row of a thread. */
+.way-mark--small { width: var(--space-4); height: var(--space-4); }
+.way-mark--small > .icon { font-size: calc(var(--icon-sm) - 5px); }

@@ -1,5 +1,7 @@
 # 0051 — The emails of a thread are the rows of one sheet
 
+
+> **Superseded in part by [0120](0120-a-row-of-a-thread-reads-as-a-mail-app-s.md)**: a row begins with the avatar of who wrote it, the arrow of an email sent at its foot when it is ours; who wrote it and when on its first line, its first words under them; a fine line between two rows.
 > **Partly superseded by [0055](0055-a-reply-is-a-row-of-its-thread.md)**: the reply area is closed until asked, and opens as a row under the email it answers; no notice says which email is answered, and a thread opened does not put the member in an editor.
 
 ## Context

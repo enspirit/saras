@@ -1,10 +1,10 @@
-// The emails of a thread on one sheet, each a row: an envelope in a disc of ink when it was received;
-// the arrow of an email sent, in a ring, when the mailbox wrote it (decision 0059); who wrote it, then what it starts with; when; what can
-// be done with it; a chevron. Unfolded, nothing moves: the address takes the place of the first
-// words, a second line says to whom, the date is said whole, and the email follows under the name
-// (decision 0051). A reply that waits, or is being written, is a row too, under the email it answers;
+// The emails of a thread on one sheet, each a row, as a mail app has them (decision 0119): the avatar of who wrote it, with
+// the arrow of an email sent, in a ring, at its foot when the mailbox wrote it (decision 0059); who wrote it, and when at the end of the
+// line; under it what it starts with; what can be done with it; a chevron. Unfolded, nothing moves: the address follows the name, the second
+// line says to whom, the date is said whole, and the email follows under the name (decision 0051). A reply that waits, or is being written, is a row too, under the email it answers;
 // the middle of a long thread stands behind its number (decision 0055). So is a reply that is leaving,
 // with what its sender may still do in the place of its action (decision 0060).
+import { Avatar } from '../atoms/avatar.ts';
 import { Button } from '../atoms/button.ts';
 import { Icon } from '../atoms/icon.ts';
 import type { IconName } from '../atoms/icon.ts';
@@ -29,7 +29,7 @@ export interface ThreadMessageRow {
   snippet: string;
   /** When it was written, in short. */
   when: string;
-  /** Sent by the mailbox, from saras or a mail client: under the arrow of an email sent, in a ring. */
+  /** Sent by the mailbox, from saras or a mail client: the arrow of an email sent, in a ring, at the foot of its avatar. */
   sent: boolean;
   /** What its glyph says: that it was received, or sent. */
   way: string;
@@ -43,7 +43,7 @@ export interface ThreadMessageRow {
   control?: Child;
   /** What else is done with it, in a menu after its action, once it is unfolded: a rule for its sender. */
   more?: Child;
-  /** Its glyph when it is neither received nor sent yet: the pencil of a reply that waits, or is being written. */
+  /** Its glyph, in the place of an avatar, when it is neither received nor sent yet: the pencil of a reply that waits, or is being written. */
   glyph?: IconName;
   /** Where it stands, in a pill before its first words: a draft kept, a proposal of the AI; or the pill of a reply that is leaving, which counts by itself (thread-leaving.ts). */
   state?: { label: string; is: ThreadStateIs } | HTMLElement;
@@ -71,20 +71,25 @@ export interface ThreadMessageUnfolded {
   fills?: boolean;
 }
 
-/** Who wrote it, then its first words; unfolded, its address in their place and, under them, to whom. */
+/** Who wrote it, where it stands, and its address once unfolded; under them its first words, or once unfolded to whom. */
 const WhoOf = (row: ThreadMessageRow, unfolded?: ThreadMessageUnfolded): HTMLSpanElement =>
   h('span', { class: 'thread-message__who' },
-    h('span', { class: 'thread-message__line' }, h('strong', {}, row.who), row.state && h('span', { class: 'thread-message__state' }, row.state instanceof HTMLElement ? row.state : ThreadState(row.state.label, row.state.is)), h('span', { class: 'thread-message__second' }, unfolded ? unfolded.address : row.snippet)),
-    unfolded?.to && h('span', { class: 'thread-message__to' }, unfolded.to),
+    h('span', { class: 'thread-message__line' }, h('strong', {}, row.who), row.state && h('span', { class: 'thread-message__state' }, row.state instanceof HTMLElement ? row.state : ThreadState(row.state.label, row.state.is)), unfolded?.address && h('span', { class: 'thread-message__address' }, unfolded.address)),
+    unfolded ? unfolded.to && h('span', { class: 'thread-message__to' }, unfolded.to) : row.snippet && h('span', { class: 'thread-message__second' }, row.snippet),
   );
+
+/** Who wrote it, as their avatar, the arrow of an email sent at its foot when it is ours; a glyph instead when it is no email yet. */
+function MarkOf(row: ThreadMessageRow): HTMLSpanElement {
+  if (row.glyph) return h('span', { class: 'thread-message__way' }, WayMark(row.glyph, { ours: row.sent, dashed: row.leaving, label: row.way }));
+  return h('span', { class: 'thread-message__way', role: 'img', 'aria-label': row.way, title: row.way },
+    Avatar(row.who, { toned: true }),
+    row.sent && h('span', { class: 'thread-message__badge' }, WayMark('send', { ours: true, dashed: row.leaving, small: true })),
+  );
+}
 
 /** The row itself: a click unfolds the email, or folds it; a row that stays as it is is no button. */
 function RowOf(row: ThreadMessageRow, unfolded?: ThreadMessageUnfolded): HTMLElement {
-  const said = [
-    h('span', { class: 'thread-message__way' }, WayMark(row.glyph ?? (row.sent ? 'send' : 'mail'), { ours: row.sent, dashed: row.leaving, label: row.way })),
-    WhoOf(row, unfolded),
-    h('span', { class: 'thread-message__when' }, unfolded ? unfolded.when : row.when),
-  ];
+  const said = [MarkOf(row), WhoOf(row, unfolded), h('span', { class: 'thread-message__when' }, unfolded ? unfolded.when : row.when)];
   if (!row.onClick) return h('div', { class: 'thread-message__row thread-message__row--still' }, said);
   return h('button', { class: cx('thread-message__row', row.unread && 'thread-message__row--unread'), type: 'button', 'aria-expanded': String(unfolded !== undefined), onclick: row.onClick }, said);
 }
