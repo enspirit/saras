@@ -1,6 +1,6 @@
 // The addresses of the boards. One the workflow gives is at the address of its step (`#/inbox`), or at `#/process` for every step
-// at once, with a thread of it open after it (`#/inbox/12`); one a member kept is at its number (`#/boards/3`), with a thread of it open in its query
-// (`?thread=12`). After the `?`, either way: what is searched, the emails unfolded of the thread open, and the new email written
+// at once, with a thread of it open after it (`#/inbox/12`); one a member kept is at its number (`#/boards/3`), a sub-board of it by its value
+// (`?part=2`: decision 0117), with a thread of it open in its query (`?thread=12`). After the `?`, either way: what is searched, the emails unfolded of the thread open, and the new email written
 // there (`?new`, or `?new=todo` for a thread that begins in that step: decision 0075; `?new=12` for the one of that number, once it is kept).
 
 import type { BoardOrigin } from '../../shared/board-definition.ts';
@@ -34,12 +34,17 @@ export interface Open {
   composing: string | null;
 }
 
-/** The board an address names, when it names one: by the address of its step, or by its number. */
-export function originAt({ page, id }: Pick<Place, 'page' | 'id'>): BoardOrigin | null {
+/** What names a sub-board in the query of the address of its board: its value. */
+const PART = 'part';
+
+/** The board an address names, when it names one: by the address of its step, or by its number, and then the sub-board its query names. */
+export function originAt({ page, id, query }: Pick<Place, 'page' | 'id'> & { query?: URLSearchParams }): BoardOrigin | null {
   const step = (Object.keys(PATHS) as (StepKey | 'all')[]).find((key) => PATHS[key] === page);
   if (step) return { step };
   if (page === SEARCH) return { step: 'all' };
-  return page === 'boards' && id ? { board: id } : null;
+  if (page !== 'boards' || !id) return null;
+  const part = query?.get(PART);
+  return part ? { board: id, part } : { board: id };
 }
 
 /** The emails unfolded, as the address says them: a list of numbers, comma-separated. */
@@ -64,7 +69,10 @@ export const queryOf = (search: string, opened: number[] | null = null, more: Re
 
 /** The address of a board, as searched; of one of its threads open; and of the emails of that thread unfolded, with `more` said after its `?`. */
 export function boardHref(origin: BoardOrigin, search = '', threadId?: number, opened: number[] | null = null, more: Record<string, string> = {}): string {
-  if ('board' in origin) return `#/boards/${origin.board}${queryOf(search, opened, threadId ? { thread: String(threadId), ...more } : more)}`;
+  if ('board' in origin) {
+    const named = { ...(origin.part ? { [PART]: origin.part } : {}), ...(threadId ? { thread: String(threadId) } : {}), ...more };
+    return `#/boards/${origin.board}${queryOf(search, opened, named)}`;
+  }
   return `#/${PATHS[origin.step]}${threadId ? `/${threadId}` : ''}${queryOf(search, opened, more)}`;
 }
 

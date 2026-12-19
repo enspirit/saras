@@ -6,8 +6,8 @@ import type { Board, BoardFilter, BoardMode } from './board.ts';
 import { STEPS, replies, replyableFrom } from './workflow.ts';
 import type { Step, StepKey } from './workflow.ts';
 
-/** Where a definition comes from: a board a member kept, by its number; or the workflow, by one of its steps, or every step at once. */
-export type BoardOrigin = { board: number } | { step: StepKey | 'all' };
+/** Where a definition comes from: a board a member kept, by its number, or one of its sub-boards, by its value (decision 0117); or the workflow, by one of its steps, or every step at once. */
+export type BoardOrigin = { board: number; part?: string } | { step: StepKey | 'all' };
 
 /** What a member does from a board. Moving a thread from a step to another is theirs wherever they read it. */
 export interface BoardBehavior {
@@ -40,6 +40,15 @@ export const definitionOfBoard = ({ id, filter, mode }: Pick<Board, 'id' | 'filt
   origin: { board: id },
   filter,
   mode,
+  behavior: { reply: true, bulk: true },
+  display: EVERY_ATTRIBUTE,
+});
+
+/** The definition of a sub-board of a board a member kept: the board's filter with the value it keeps, shown as the board says of its sub-boards (decision 0117). */
+export const definitionOfPart = ({ id, filter, split }: Pick<Board, 'id' | 'filter' | 'split'>, value: string): BoardDefinition => ({
+  origin: { board: id, part: value },
+  filter: split ? { ...filter, attributes: { ...filter.attributes, [split.attribute]: [value] } } : filter,
+  mode: split?.mode ?? 'list',
   behavior: { reply: true, bulk: true },
   display: EVERY_ATTRIBUTE,
 });

@@ -32,9 +32,17 @@ BoardName = String(n | 'boards.nameRequired': !isBlank(n), trim(n) == n && lengt
 # How a board shows its threads: as a list, or as a kanban, a column per step.
 BoardMode = String(m | m == 'list' || m == 'kanban')
 
+# How a board splits into sub-boards (decision 0117): one per value of an attribute, by its key (`status`, or the number of
+# one of the organisation's own), each shown the way said here. Split by where a thread stands, a sub-board is a list.
+BoardSplit = { attribute: String(k | !isBlank(k) && length(k) <= 20), mode: BoardMode }
+
+# A sub-board as a member sees it: the value it keeps, by its key, and as a board says them, how many threads it shows and
+# how many changed.
+BoardPart = { value: String, count :? Int(c | c >= 0), changed :? Int(c | c >= 0) }
+
 # A board as a member sees it: whether they manage it, how it is shown, how many threads it shows them, counted
-# with the threads alone: none of a board that filters on whose turn it is (decision 0116).
-Board = { id: Id, name: BoardName, shared: Bool, canManage: Bool, mode: BoardMode, filter: BoardFilter, count :? Int(c | c >= 0), changed :? Int(c | c >= 0) }
+# with the threads alone: none of a board that filters on whose turn it is (decision 0116); how it splits, and its sub-boards.
+Board = { id: Id, name: BoardName, shared: Bool, canManage: Bool, mode: BoardMode, filter: BoardFilter, count :? Int(c | c >= 0), changed :? Int(c | c >= 0), split :? BoardSplit, parts :? [BoardPart] }
 
 # Since when the boards are asked what changed: a moment, or the member's last visit to each; neither, and nothing is counted.
 BoardsAsked = { changedSince :? Datetime, sinceVisit :? Bool }
@@ -43,10 +51,10 @@ BoardsAsked = { changedSince :? Datetime, sinceVisit :? Bool }
 Boards = [Board]
 
 # What a member gives to make a board.
-BoardGiven = { name: BoardName, shared: Bool, mode: BoardMode, filter: BoardFilter }
+BoardGiven = { name: BoardName, shared: Bool, mode: BoardMode, filter: BoardFilter, split :? BoardSplit }
 
 # The same, to change the board of this number.
-BoardChanged = { id: Id, name: BoardName, shared: Bool, mode: BoardMode, filter: BoardFilter }
+BoardChanged = { id: Id, name: BoardName, shared: Bool, mode: BoardMode, filter: BoardFilter, split :? BoardSplit }
 
 # A board, named by its number.
 BoardNamed = { id: Id }

@@ -14,11 +14,13 @@ DomPost:
   - (x) the board has this name and this filter, for the conditions we know, is shown the way given, and is shared or not: >-
       output.id == input.id && output.name == input.name && output.shared == input.shared
       && output.mode == input.mode
-      && sameFilter(output.filter, input.filter)
+      && sameFilter(output.filter, input.filter) && output.split == input.split
 ReqPre:
   - (x) the requester is signed in
   - (x) the member manages it, as its owner or, for a shared one, as an administrator
   - (x) only an administrator makes it shared
+  - (x) a board splits by an attribute of the organisation
+  - (x) a board split by where a thread stands shows its sub-boards as lists
 ReqPost:
   - (x) the member is listed the board as they are answered it, when they still see it: >-
       !seesBoard(output.id) || board(output.id) == output
@@ -60,6 +62,14 @@ examples:
       - it keeps those of the threads to sort and in our camp where they wrote last, and says no number of them: >-
           output.count == null && output.filter.lastWord == 'theirs' && output.canManage
       - it is still theirs alone: "!seenBy.admin.seesBoard(1003)"
+
+  - when: a member splits their board by where a thread stands, and then no longer
+    given: test/base, as member
+    input: { id: 1003, name: To follow, shared: false, mode: kanban, filter: { attributes: { status: [sort, todo] } }, split: { attribute: status, mode: list } }
+    then: 200
+    and:
+      - it has a sub-board for each of its two steps: map(output.parts, p ~> p.value) == ['sort', 'todo']
+      - it is the same board, which shows the same threads: output.count == old.board(1003).count
 
   - when: an administrator shares a board of their own
     given: test/base, as admin
@@ -147,3 +157,15 @@ counterexamples:
     given: test/base, as member
     input: { id: 1003, name: To follow, shared: true, mode: list, filter: {} }
     then: 403 boards.sharedByAdministrators
+
+  - when: a member splits their board by an attribute the organisation does not have
+    for: a board splits by an attribute of the organisation
+    given: test/base, as member
+    input: { id: 1003, name: To follow, shared: false, mode: list, filter: {}, split: { attribute: "9999", mode: list } }
+    then: 400 boards.splitUnknown
+
+  - when: a member splits their board by where a thread stands, as kanbans
+    for: a board split by where a thread stands shows its sub-boards as lists
+    given: test/base, as member
+    input: { id: 1003, name: To follow, shared: false, mode: list, filter: {}, split: { attribute: status, mode: kanban } }
+    then: 400 boards.splitKanbanByStep

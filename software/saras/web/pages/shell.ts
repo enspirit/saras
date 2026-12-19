@@ -9,7 +9,9 @@ import { t } from '../i18n.ts';
 import { home, route, showPage, start } from '../navigation.ts';
 import { ActionButton, messageOf, toast } from './actions.ts';
 import { composingAt, originAt } from './board-addresses.ts';
-import { boardKept, boardOfEveryStep, boardsOfWorkflow, hrefOf } from './boards-on-screen.ts';
+import { boardKept, boardOfEveryStep, boardPart, boardsOfWorkflow, hrefOf } from './boards-on-screen.ts';
+import { isUnfolded, unfold } from './boards-folded.ts';
+import type { Board } from '../../shared/board.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
 import { sameOrigin } from '../../shared/board-definition.ts';
 import { STEPS } from '../../shared/workflow.ts';
@@ -21,7 +23,7 @@ import type { ButtonOptions } from '../ui/atoms/button.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
 import type { Child } from '../ui/dom.ts';
 import { Card } from '../ui/molecules/card.ts';
-import { NavItem } from '../ui/molecules/nav-item.ts';
+import { NavFolder, NavItem } from '../ui/molecules/nav-item.ts';
 import type { NavAction, NavEntry } from '../ui/molecules/nav-item.ts';
 import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Sortable } from '../ui/molecules/sortable.ts';
@@ -65,12 +67,21 @@ function changedOn({ definition, kept }: BoardOnScreen): number | undefined {
 
 /** An entry of the menu for a board. */
 const entryOf = (board: BoardOnScreen): NavEntry =>
-  ({ href: hrefOf(board), label: board.title, icon: board.icon, count: board.count, current: sameOrigin(originAt(route()), board.definition.origin), changed: changedOn(board) });
+  ({ href: hrefOf(board), label: board.label ?? board.title, icon: board.icon, tone: board.tone, count: board.count, current: sameOrigin(originAt(route()), board.definition.origin), changed: changedOn(board) });
+
+/** The entry of a board a member kept; of one that splits, with its sub-boards under it, while it is open (decision 0117). */
+function boardEntry(board: Board): HTMLElement {
+  const entry = entryOf(boardKept(board));
+  if (!board.split || !board.parts?.length) return NavItem(entry);
+  const parts = (board.parts ?? []).map((part) => entryOf(boardPart(board, part)));
+  const open = isUnfolded(board.id);
+  return NavFolder({ entry, parts, open, toggleLabel: t(open ? 'nav.foldBoard' : 'nav.unfoldBoard'), onToggle: (now) => { unfold(board.id, now); showPage(); } });
+}
 
 /** The boards the member kept, which they put in order by dragging them, then the entry that makes a new one. */
 function boardEntries(): Child[] {
   const { page, part } = route();
-  const boards = session.boards.map((board) => ({ key: board.id, node: NavItem(entryOf(boardKept(board))) }));
+  const boards = session.boards.map((board) => ({ key: board.id, node: boardEntry(board) }));
   return [Sortable(boards, (ids) => void arrange(ids)), NavItem({ href: '#/boards/new', label: t('nav.newBoard'), icon: 'plus', current: page === 'boards' && part === 'new' })];
 }
 

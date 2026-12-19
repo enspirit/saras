@@ -53,6 +53,7 @@ import { aMemberHasOneLastVisit } from './migrations/0045-a-member-has-one-last-
 import { aMemberReadsAnEmail } from './migrations/0046-a-member-reads-an-email.ts';
 import { aBoardFiltersAsTheMenuDoes } from './migrations/0047-a-board-filters-as-the-menu-does.ts';
 import { aThreadSaysWhenSomethingLastCameIn } from './migrations/0048-a-thread-says-when-something-last-came-in.ts';
+import { aBoardMaySplitIntoSubBoards } from './migrations/0049-a-board-may-split-into-sub-boards.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -116,4 +117,5 @@ export const MIGRATIONS: Migration[] = [
   aMemberReadsAnEmail,
   aBoardFiltersAsTheMenuDoes,
   aThreadSaysWhenSomethingLastCameIn,
+  aBoardMaySplitIntoSubBoards,
 ];
