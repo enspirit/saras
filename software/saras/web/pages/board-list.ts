@@ -11,7 +11,7 @@ import { boardMenu, emptyList, fetchButton, searchField, searchScope } from './b
 import { filterButton } from './process-filters.ts';
 import { processAsList, processToggle } from './process-shown.ts';
 import { boardAfterMove, openFrom, readBoardOnScreen } from './board-threads.ts';
-import { lastWordOnList, withWriting } from './list-last-word.ts';
+import { withWriting } from './last-word.ts';
 import { isFiltered, sameFilter, withoutStep } from './process-filter.ts';
 import { onlyChanged, sinceControl } from './since.ts';
 import type { BoardRead } from './board-threads.ts';
@@ -179,8 +179,7 @@ export async function showBoardList({ board, threads, readAt }: BoardRead, { thr
   shell(MailboxView({
     place: here, title: board.title, highlight: sinceControl({ changed: threads.filter((e) => e.changes).length }), search: searchField(search, (text) => void searched(shown, text, again)),
     action: [processToggle(board.definition.origin, true, hrefOf(board)), fetchButton(mailboxes, true), boardMenu(board)],
-    controls: lastWordOnList(withWriting(board, shown.writing.length), search),
-    filters: filterButton(board, mailboxes, { list: true, search }),
+    filters: filterButton(withWriting(board, shown.writing.length), mailboxes, { list: true, search }),
     tools: [places.scope.element, places.bar.element],
     empty: null, backHref: here(), backLabel: t('mailbox.back'),
     idle: places.idle.element, detail, items: [places.items.element],

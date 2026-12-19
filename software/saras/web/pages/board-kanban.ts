@@ -25,7 +25,7 @@ import { newEmailsOn } from './new-emails-on-board.ts';
 import type { NewEmailCard } from './new-emails-on-board.ts';
 import { processFilters } from './process-filters.ts';
 import { processToggle } from './process-shown.ts';
-import { withWriting } from './list-last-word.ts';
+import { withWriting } from './last-word.ts';
 import { entryOfThread } from './thread-entry.ts';
 import { threadDetail } from './thread-reading.ts';
 import { showAt, threadComing } from './thread-shown.ts';
