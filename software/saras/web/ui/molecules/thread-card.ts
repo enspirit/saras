@@ -30,8 +30,8 @@ export interface ThreadCardEntry {
   /** How many emails it holds, in words. */
   count: string;
   /**
-   * What is highlighted of it, in words, in the place of its count: what changed since the moment highlighted, a disc of the accent when emails
-   * of theirs came in, a ring when ours left; or, while what is unread is highlighted, how many of its emails are, with the disc (decision 0112).
+   * What stands out of it, in words, in the place of its count: how many of its emails are unread, with the disc (decision 0112); or, while a
+   * moment is highlighted, what changed since, a disc of the accent when emails of theirs came in, a ring when ours left. Never both.
    */
   fresh?: { label: string; ours: boolean; unread?: boolean };
   /** While something is highlighted, a card where it is not: quieter. */
@@ -78,7 +78,7 @@ const DatesOf = ({ started, last, title }: ThreadCardEntry['dates']): HTMLElemen
     typeof last === 'string' ? last : Ticking(last),
   );
 
-/** What is highlighted of it: a disc, or a ring, then its words. */
+/** What stands out of it: a disc, or a ring, then its words. */
 const FreshOf = ({ label, ours, unread }: NonNullable<ThreadCardEntry['fresh']>): HTMLElement =>
   h('span', { class: cx('thread-card__fresh', ours && 'thread-card__fresh--ours', unread && 'thread-card__fresh--unread') }, label);
 

@@ -1,6 +1,7 @@
-// What a board highlights: its unread conversations (the first time they choose nothing, decision 0112), or
-// what changed since a moment the member chooses, since they last looked, the last 15 minutes to the last 7
-// days, or nothing; and whether the rest is faded or left out. Never both: unread and new are not mixed. The choice is the browser's, kept from one page to the next and
+// What a board highlights: what changed since a moment the member chooses, since they last looked, the last
+// 15 minutes to the last 7 days, or nothing, which it is until they choose; and whether what did not change
+// is faded or left out. With nothing highlighted a card says what is unread of it (decision 0112); with a
+// moment, what changed since, in its place: never both. The choice is the browser's, kept from one page to the next and
 // one visit to the next, as the language is, and the same on every board. When their last visit ended is
 // the server's (LookIn), one for every board (decision 0106). The control is one too, beside the name of
 // the product; on a small screen, where that name is not shown, beside the title of the board.
@@ -11,12 +12,10 @@ import { lookIn } from '../api/access.ts';
 import { showPage } from '../navigation.ts';
 import { run } from '../operation.ts';
 import { SinceControl } from '../ui/molecules/since-control.ts';
-import type { SinceChoice, SinceControlOptions } from '../ui/molecules/since-control.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { boardsChanged, boardsCountSince, session } from '../session.ts';
 import { MINUTE, MOMENTS, covering, momentAt as momentFrom } from './moments.ts';
 import type { Moment } from './moments.ts';
-import type { ThreadSummary } from '../../shared/email.ts';
 import type { LookedIn } from '../../shared/member.ts';
 
 const SHOWS = ['fade', 'only'] as const;
@@ -24,18 +23,18 @@ type Show = (typeof SHOWS)[number];
 
 const STORAGE_KEY = 'saras.since';
 
-/** What the member chose: what is unread, a moment, or `none`; what is unread, until they choose. */
+/** What the member chose: a moment, or `none`; nothing, until they choose. */
 interface Chosen {
-  moment: Moment | 'unread' | 'none';
+  moment: Moment | 'none';
   show: Show;
 }
 
 function chosen(): Chosen {
   try {
     const kept = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<Chosen>;
-    return { moment: kept.moment === 'none' ? 'none' : (MOMENTS.find((m) => m === kept.moment) ?? 'unread'), show: kept.show === 'only' ? 'only' : 'fade' };
+    return { moment: MOMENTS.find((m) => m === kept.moment) ?? 'none', show: kept.show === 'only' ? 'only' : 'fade' };
   } catch {
-    return { moment: 'unread', show: 'fade' };
+    return { moment: 'none', show: 'fade' };
   }
 }
 
@@ -66,20 +65,11 @@ export const forgetLooked = (): void => (visits.clear(), said.clear());
 /** When a moment is, from now. */
 const momentAt = (moment: Moment): Date | undefined => momentFrom(moment, new Date(), visits.get(looker()));
 
-/** The moment chosen, as a date: what changed since it is highlighted; none when nothing is, or what is unread. */
-export const changedSince = (): Date | undefined => ((m) => (m === 'none' || m === 'unread' ? undefined : momentAt(m)))(chosen().moment);
+/** The moment chosen, as a date: what changed since it is highlighted; none when nothing is. */
+export const changedSince = (): Date | undefined => ((m) => (m === 'none' ? undefined : momentAt(m)))(chosen().moment);
 
-/** Whether what changed since a moment is highlighted. */
-export const highlighting = (): boolean => !['none', 'unread'].includes(chosen().moment);
-
-/** Whether what is unread is highlighted, in the place of what changed. */
-export const highlightingUnread = (): boolean => chosen().moment === 'unread';
-
-/** Whether a conversation stands out: unread, or changed since the moment chosen. */
-export const standsOut = (e: ThreadSummary): boolean => (highlightingUnread() ? e.unread > 0 : Boolean(e.changes));
-
-/** Whether a conversation is faded: something is highlighted, and not it. */
-export const fadedOut = (e: ThreadSummary): boolean => (highlightingUnread() || changedSince() !== undefined) && !standsOut(e);
+/** Whether what changed is highlighted at all. */
+export const highlighting = (): boolean => chosen().moment !== 'none';
 
 /** The boards of the menu count what changed since the moment chosen: since the last visit, which the server knows; since a span of the clock, from now. */
 boardsCountSince(() => {
@@ -88,8 +78,8 @@ boardsCountSince(() => {
   return { moment, since: since ? { changedSince: since.toISOString() } : {} };
 });
 
-/** Whether only what stands out is shown, the rest being left out rather than faded. */
-export const onlyChanged = (): boolean => (highlightingUnread() || changedSince() !== undefined) && chosen().show === 'only';
+/** Whether only what changed is shown, what did not being left out rather than faded. */
+export const onlyChanged = (): boolean => changedSince() !== undefined && chosen().show === 'only';
 
 /** What a fetch brought in, highlighted: since the shortest moment that goes back to the oldest of it, the last 15 minutes when that is not told. */
 export const showBrought = (oldest?: string | null): void => choose({ moment: oldest ? covering(new Date(oldest), new Date()) : '15m' });
@@ -119,27 +109,15 @@ export interface SinceWhere {
   changed?: number;
 }
 
-/** What the button says of what is highlighted: what is unread, or the moment chosen, in short and in words; nothing when nothing is. */
-function saidOf(moment: Chosen['moment'], since: Date | undefined): Pick<SinceControlOptions, 'said' | 'saidLong' | 'icon'> {
-  if (moment === 'unread') return { said: t('since.unread'), saidLong: t('since.unreadLong'), icon: 'mail' };
-  return { said: since ? fmtDate(since.toISOString()) : null, saidLong: since && (moment === 'looked' ? t('since.lookedAt', { when: fmtWhen(since.toISOString()) }) : t(NAMES[moment as Moment])) };
-}
-
-/** The choices of what is highlighted: what is unread, first, then the moments that have a time. */
-function highlightsOf(moment: Chosen['moment']): SinceChoice[] {
-  const at = (m: Moment): string => ((when) => (when ? fmtWhen(when.toISOString()) : ''))(momentAt(m));
-  const unread: SinceChoice = { label: t('since.unreadLong'), current: moment === 'unread', onPick: () => choose({ moment: 'unread' }) };
-  return [unread, ...MOMENTS.filter((m) => momentAt(m)).map((m) => ({ label: t(NAMES[m]), hint: at(m), current: m === moment, onPick: () => choose({ moment: m }) }))];
-}
-
 /** The control of what the boards highlight. */
 export function sinceControl({ changed }: SinceWhere = {}): HTMLElement {
   const { moment, show } = chosen();
+  const at = (m: Moment): string => ((when) => (when ? fmtWhen(when.toISOString()) : ''))(momentAt(m));
   const since = changedSince();
   return SinceControl({
     label: t('since.label'), short: true, small: changed === undefined, changed: since ? changed : undefined, changedLabel: since && t('since.changed', { count: changed ?? 0, when: fmtDate(since.toISOString()) }), clearLabel: t('since.clear'), onClear: () => choose({ moment: 'none' }),
-    ...saidOf(moment, since),
-    moments: { title: t('since.moments'), choices: highlightsOf(moment) },
+    said: since && moment !== 'none' ? fmtDate(since.toISOString()) : null, saidLong: since && (moment === 'looked' ? t('since.lookedAt', { when: fmtWhen(since.toISOString()) }) : t(NAMES[moment as Moment])),
+    moments: { title: t('since.moments'), choices: MOMENTS.filter((m) => momentAt(m)).map((m) => ({ label: t(NAMES[m]), hint: at(m), current: m === moment, onPick: () => choose({ moment: m }) })) },
     shows: { title: t('since.shows'), choices: SHOWS.map((s) => ({ label: t(SHOW_NAMES[s]), current: s === show, onPick: () => choose({ show: s }) })) },
     note: momentAt('looked') ? t('since.visit') : undefined,
     foot: Button(t('since.seen'), { size: 'small', onClick: seenEverything }),

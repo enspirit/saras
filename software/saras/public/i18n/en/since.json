@@ -1,8 +1,8 @@
 {
   "looked": "Since your last visit",
-  "label": "Highlight what is unread or changed",
+  "label": "Highlight what changed",
   "clear": "Stop highlighting",
-  "moments": "Highlight",
+  "moments": "Changed since",
   "shows": "Show",
   "m15": "Last 15 minutes",
   "h1": "Last hour",
@@ -11,7 +11,7 @@
   "yesterday": "Since yesterday",
   "d7": "Last 7 days",
   "fade": "Everything, the rest faded",
-  "only": "Only what is highlighted",
+  "only": "Only what changed",
   "new": "new",
   "newOf": "{count} new of {total}",
   "sent": "sent",
@@ -22,8 +22,6 @@
   "visit": "Your last visit: when you were last here before being away 30 minutes or more. Every board highlights from it.",
   "seen": "I have seen everything",
   "changed": "{count, plural, one {# conversation changed} other {# conversations changed}} since {when}",
-  "unread": "Unread",
-  "unreadLong": "Unread emails",
   "unreadOne": "unread",
   "unreadOf": "{count} unread of {total}"
 }

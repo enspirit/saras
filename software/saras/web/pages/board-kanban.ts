@@ -15,7 +15,7 @@ import { showPage, showPageAsRead } from '../navigation.ts';
 import { messageOf, toast } from './actions.ts';
 import type { Open } from './board-addresses.ts';
 import { boardMenu, fetchButton, fetchedSaid, kanbanSearch } from './board-parts.ts';
-import { changedSince, onlyChanged, sinceControl, standsOut } from './since.ts';
+import { changedSince, onlyChanged, sinceControl } from './since.ts';
 import { boardAfterMove, openFrom, readBoardOnScreen } from './board-threads.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, boardOfStep, hrefOf, newEmailHref, readingFrom } from './boards-on-screen.ts';
@@ -124,9 +124,9 @@ function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnSc
 }
 
 /** A board as a kanban: its threads in the columns of the steps, with the board's controls. A move of the thread open that takes it off the board closes it. Another move, or a reply, leaves it open. */
-/** The columns of the kanban, one per step: while what changed is highlighted, each says how many did; with only what stands out shown, the rest is left out. */
+/** The columns of the kanban, one per step: while what changed is highlighted, each says how many did; with only those shown, the others are left out. */
 const columnsOf = ({ threads, counts, changed }: BoardRead, screen: OnScreen): HTMLElement[] => STEPS.map((step) => columnOf(step.key, boardOfStep(step).title,
-  threads.filter((e) => e.status === step.key && (!onlyChanged() || standsOut(e))), screen, { count: counts?.[step.key], changed: changedSince() && changed?.[step.key] }));
+  threads.filter((e) => e.status === step.key && (!onlyChanged() || e.changes)), screen, { count: counts?.[step.key], changed: changedSince() && changed?.[step.key] }));
 
 export async function showBoardKanban({ board, threads, counts, changed, readAt }: BoardRead, { threadId, opened, composing }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
   // While a thread is open or a new email is written, the board is not read again under it: its cards say what waits once the thread is closed.

@@ -13,7 +13,7 @@ import { processAsList, processToggle } from './process-shown.ts';
 import { boardAfterMove, openFrom, readBoardOnScreen } from './board-threads.ts';
 import { lastWordOnList, withWriting } from './list-last-word.ts';
 import { isFiltered, sameFilter, withoutStep } from './process-filter.ts';
-import { onlyChanged, sinceControl, standsOut } from './since.ts';
+import { onlyChanged, sinceControl } from './since.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, hrefOf, readingFrom, viewOf } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
@@ -103,8 +103,8 @@ function idlePane({ threads, board: { about, icon, title } }: ListShown): Child 
   return EmptyState(t('mailbox.select'), { icon, title: t('mailbox.count', { count: threads.length }), about: about ? { title: question, text: about } : undefined });
 }
 
-/** The threads a list shows of those read: only those that stand out, when only they are shown. */
-const shownOf = (threads: ThreadSummary[]): ThreadSummary[] => (onlyChanged() ? threads.filter(standsOut) : threads);
+/** The threads a list shows of those read: only those that changed, when that is what is highlighted. */
+const shownOf = (threads: ThreadSummary[]): ThreadSummary[] => (onlyChanged() ? threads.filter((e) => e.changes) : threads);
 
 /** The last search asked: an answer to an earlier one, come late, is dropped. */
 let asked = 0;
