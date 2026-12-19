@@ -88,7 +88,7 @@ function entryOf(email: Valued, attribute: Attribute, shown: (open?: string) => 
 export function attributesOf(email: Valued, attributes: Attribute[], aside?: Child): Child {
   const others = attributes.filter((a) => a.key !== STATUS);
   if (!others.length && !aside) return null;
-  const fold = { unfolded: false, moreLabel: (hidden: number) => t('attributes.more', { count: hidden }), fewerLabel: t('attributes.fewer'), toggle: () => ((fold.unfolded = !fold.unfolded), shown()) };
+  const fold = { unfolded: false, moreLabel: (hidden: number) => t('attributes.more', { count: hidden }), fewerLabel: t('attributes.fewer'), from: matchMedia('(max-width: 860px)').matches ? 1 : undefined, toggle: () => ((fold.unfolded = !fold.unfolded), shown()) };
   const draw = (open?: string): HTMLElement => AttributeBar(others.map((attribute) => entryOf(email, attribute, shown, open)), t('attributes.ofConversation'), fold, aside);
   const shown = (reopen?: string): void => {
     const next = draw(reopen);
