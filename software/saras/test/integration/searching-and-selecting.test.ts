@@ -78,10 +78,12 @@ test('what an email says is shown from a little before the word searched', async
 });
 
 test('a board is searched among what it shows', async () => {
-  const board = (await alice('POST', '/boards', { name: 'Clients', shared: false, mode: 'list', filter: { from: 'client.example' } })).body.id;
-  const found = async (search: string): Promise<string[]> => ((await boardRead(alice, board, search))?.threads ?? []).map((e: { subject: string }) => e.subject);
-  assert.deepEqual(await found('rendez-vous'), ['Report de notre rendez-vous']);
-  assert.deepEqual(await found('actus'), []);
+  const make = async (filter: unknown): Promise<number> => (await alice('POST', '/boards', { name: 'Clients', shared: false, mode: 'list', filter })).body.id;
+  const [every, elsewhere] = [await make({}), await make({ mailbox: [999_999] })];
+  const found = async (board: number, search: string): Promise<string[]> => ((await boardRead(alice, board, search))?.threads ?? []).map((e: { subject: string }) => e.subject);
+  assert.deepEqual(await found(every, 'rendez-vous'), ['Report de notre rendez-vous']);
+  assert.deepEqual(await found(every, 'nulle-part'), []);
+  assert.deepEqual(await found(elsewhere, 'rendez-vous'), [], 'what the board does not show is not found there');
 });
 
 test('what a member may not see is not acted on, whether ticked or in a board that is not theirs', async () => {

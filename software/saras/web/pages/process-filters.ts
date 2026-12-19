@@ -118,9 +118,6 @@ const keptFor = ({ definition }: BoardOnScreen): FilterKept => {
   return kept.menu;
 };
 
-/** The conditions of a filter that its menu does not say, which the form of a board does: who wrote it, its words, how recent, its attachments, what it must not be. */
-const othersIn = (filter: BoardFilter): number => (['from', 'keywords', 'received', 'attachment', 'except'] as const).filter((key) => filter[key] !== undefined).length;
-
 /** A board kept, filtered otherwise on screen, keeps that filter: it is shown again as kept. */
 async function save({ kept: board }: BoardOnScreen, filter: BoardFilter): Promise<void> {
   if (!board) return;
@@ -129,11 +126,9 @@ async function save({ kept: board }: BoardOnScreen, filter: BoardFilter): Promis
   location.hash = boardHref({ board: board.id });
 }
 
-/** At the foot of the menu of a board kept: how many of its conditions only its form says; once filtered otherwise, the way to keep that, on this board when the member manages it, or as a new one. */
+/** At the foot of the menu of a board kept, once filtered otherwise: the way to keep that, on this board when the member manages it, or as a new one. */
 function keptFoot(board: BoardOnScreen, filter: BoardFilter, edited: boolean): Child[] {
-  const others = othersIn(filter);
   return [
-    others > 0 && Small(Muted(t('boards.filterOthers', { count: others }))),
     edited && board.canManage && Button(t('boards.filterSave'), { size: 'small', variant: 'primary', onClick: () => void save(board, filter) }),
     edited && keeping(filter),
   ].filter(Boolean);
@@ -165,7 +160,7 @@ export function filterButton(board: BoardOnScreen, all: Mailbox[], { list = fals
   const edited = board.kept !== undefined && !sameFilter(board.kept.filter, filter);
   const foot = board.kept ? keptFoot(board, filter, edited) : [keeping(filter)].filter(Boolean);
   return FilterButton({
-    label: t('boards.filter'), count: things.filter((one) => one.set).length + othersIn(filter), clearLabel: t(board.kept ? 'boards.filterBack' : 'boards.filterClearAll'), iconOnly: list,
+    label: t('boards.filter'), count: things.filter((one) => one.set).length, clearLabel: t(board.kept ? 'boards.filterBack' : 'boards.filterClearAll'), iconOnly: list,
     onClear: clearing(board, edited, show, search), searchLabel: t('boards.filterSearch'), searchClearLabel: t('mailbox.searchClear'), sections: things.map((one) => one.section), kept: keptFor(board), foot: foot.length ? foot : undefined,
   });
 }

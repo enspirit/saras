@@ -48,16 +48,17 @@ async function attributes(ada: Call): Promise<string> {
 }
 
 /** The mailbox of the stack (world/mailbox), as the server reaches it: shared, its inbox watched and fetched. */
-async function mailbox(ada: Call): Promise<void> {
+async function mailbox(ada: Call): Promise<number> {
   const servers = { username: 'testuser', password: 'testpass', imapHost: '127.0.0.1', imapPort: 1143, imapSecure: false, smtpHost: '127.0.0.1', smtpPort: 1025, smtpSecure: false };
   const connected = await ada('POST', '/mailboxes/imap', { email: 'me@corp.example', displayName: 'Atelier Nord', shared: true, ...servers });
   await ada('PUT', `/mailboxes/${connected.id}/folder`, { folder: 'INBOX', days: 14, unreadOnly: false });
   await ada('POST', `/mailboxes/${connected.id}/fetch`);
+  return connected.id;
 }
 
-async function boards(ada: Call, milo: Call, topic: string): Promise<void> {
+async function boards(ada: Call, milo: Call, topic: string, mailboxId: number): Promise<void> {
   await ada('POST', '/boards', { name: 'Billing', shared: true, mode: 'list', filter: { attributes: { [topic]: ['1'] } } });
-  await ada('POST', '/boards', { name: 'From customers', shared: false, mode: 'list', filter: { from: 'example' } });
+  await ada('POST', '/boards', { name: 'Our mailbox', shared: false, mode: 'list', filter: { mailbox: [mailboxId] } });
   await milo('POST', '/boards', { name: 'To follow', shared: false, mode: 'list', filter: { attributes: { status: ['sort', 'todo'] } } });
 }
 
@@ -112,8 +113,8 @@ async function atelierNord(): Promise<void> {
   const milo = await joins(ada, 'milo@atelier.example', 'user', 'Milo Member');
   const topic = await attributes(ada);
   await ada('POST', '/prompts', { name: 'Quote', description: 'When somebody asks for a price', systemPrompt: 'Answer with our price list and offer a call.', affinity: { [topic]: ['2'] } });
-  await mailbox(ada);
-  await boards(ada, milo, topic);
+  const mailboxId = await mailbox(ada);
+  await boards(ada, milo, topic, mailboxId);
   const emails = await fetched(ada);
   await topics(ada, emails, topic);
   await sorted(ada, emails);

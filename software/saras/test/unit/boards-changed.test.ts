@@ -37,7 +37,7 @@ test('the oldest of the moments, none when no board has one', () => {
 });
 
 test('each filter that has a moment says its threads that changed since it, its parameters numbered after those of the one before', () => {
-  const sets = changedOfEach([{ from: 'claire' }, { keywords: 'invoice' }, { mailbox: [3] }], [ago(4), undefined, ago(72)], 4);
+  const sets = changedOfEach([{ lastWord: 'theirs' }, { attributes: { status: ['todo'] } }, { mailbox: [3] }], [ago(4), undefined, ago(72)], 4);
   assert.equal(sets[1], undefined, 'no moment, nothing said');
   const [first, , third] = sets;
   assert.deepEqual([first!.params.at(-1), third!.params.at(-1)], [ago(4), ago(72)], 'the moment of each is its last parameter');

@@ -621,14 +621,12 @@ These are behaviours of the system rather than screens, but they are what the pr
 ## J. Boards
 
 ### US-90 — Make a board
-**As** a member, **I want** to make a board that shows the conversations with an email meeting conditions I choose, **so that** I look at my mail the way my work is organised (a client, a subject, what is urgent).
+**As** a member, **I want** to make a board that shows the conversations meeting conditions I choose, **so that** I look at my mail the way my work is organised (a client, a subject, what is urgent).
 
 - **New board** in the menu, under **Boards**, above Configuration. A board has a name, a filter, and the way it is shown: a list or a kanban ([decision 0047](decisions/0047-a-board-says-how-it-is-shown.md)). Its icon in the menu says which.
-- The filter is made of the organisation's attributes (US-93: where the email stands, and the organisation's own) and of the facts of an email: the mailboxes it arrived in, how recently it was received, its sender (part of a name, an address or a domain), keywords (every word must appear in the subject or the text), and whether it has attachments.
-- The conditions are a list I add to: a board starts with none, and **Add a condition** offers what it has no condition on yet, my attributes first, then the facts of the email. A condition on an attribute or on the mailboxes holds values I pick one by one, each a chip I can take away; a bin removes the whole condition.
-- A conversation is shown, once, when an email received in it meets every condition there; within a condition made of several values, any of them. A condition with no value keeps every email, as does a board with no condition ([decision 0046](decisions/0046-a-board-shows-threads.md)).
-- A condition on an attribute, on the mailboxes, on the sender or on keywords can be said the other way round, by choosing its linking word: **is not**, **does not contain**. The board then leaves out the emails that have one of the values picked, that arrived in one of the mailboxes, whose sender's name or address holds the text, or that hold any of the words. An email with no value for an attribute is not left out. A conversation is left out when each email received in it is.
-- Beside the conditions, the form says how many conversations match now and shows the five most recent, a moment after each change and before anything is saved.
+- A board filters as the menu of the filters on its head does, and on nothing else ([decision 0115](decisions/0115-a-board-filters-as-its-filters-menu-does.md)): where a conversation stands, who wrote last or that a reply is being drafted, the mailboxes, and the values of each attribute of the organisation (US-93). Within one of them made of several values, any of them; every one set must hold. No sender, no words, no date: what an email says is for a sorting rule to read, which gives the conversation a value a board then filters on (US-22).
+- A board is made from what is filtered: *Keep as a board*, at the foot of the menu of the filters, opens its form with that filter, where only its name is missing. On a board I manage, the same menu changes what it keeps, once I keep it there. The form says its name, whether it is shared, and the way it is shown; it does not list conditions.
+- Beside them, the form says how many conversations the board shows now and the five most recent, before anything is saved.
 - A board is a view: it moves nothing, and deleting it leaves its conversations where they are.
 
 ### US-91 — Work from a board

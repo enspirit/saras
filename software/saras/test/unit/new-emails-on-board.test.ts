@@ -22,11 +22,7 @@ test('a board shows a new email when the thread it begins would stand there: by 
     ['its step, and another value', { attributes: { status: ['todo'], 7: ['1'] } }, false],
     ['its mailbox', { mailbox: [1, 2] }, true],
     ['another mailbox', { mailbox: [2] }, false],
-    ['all but its value', { except: { attributes: { 7: ['2'] } } }, false],
-    ['all but another value', { except: { attributes: { 7: ['1'] } } }, true],
-    ['all but its mailbox', { attributes: { status: ['todo'] }, except: { mailbox: [1] } }, false],
-    ['all but a value of an attribute it has none for', { except: { attributes: { 9: ['1'] } } }, true],
-    ['what is said of an email received is not asked of it', { from: 'lea', keywords: 'quote', received: 7, lastWord: 'theirs', attachment: true }, true],
+    ['whose turn it is is not asked of it', { lastWord: 'theirs', drafting: true }, true],
   ];
   for (const [name, filter, expected] of cases) assert.equal(standsOn(filter, written), expected, name);
 });

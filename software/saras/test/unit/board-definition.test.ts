@@ -37,8 +37,8 @@ test('the process is a kanban, and the list of what is searched in every step: a
 });
 
 test('a board a member kept says its filter and its mode; a reply is written from it, and its threads are ticked', () => {
-  const kept = { id: 7, mode: 'kanban' as const, filter: { from: 'kestrel' } };
-  assert.deepEqual(definitionOfBoard(kept), { origin: { board: 7 }, filter: { from: 'kestrel' }, mode: 'kanban', behavior: { reply: true, bulk: true }, display: { cardAttributes: 'all' } });
+  const kept = { id: 7, mode: 'kanban' as const, filter: { mailbox: [3] as [number] } };
+  assert.deepEqual(definitionOfBoard(kept), { origin: { board: 7 }, filter: { mailbox: [3] }, mode: 'kanban', behavior: { reply: true, bulk: true }, display: { cardAttributes: 'all' } });
 });
 
 test('a reply is written where the board lets one be and the step does too', () => {

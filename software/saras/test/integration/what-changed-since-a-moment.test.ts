@@ -140,7 +140,7 @@ const boards = async (query = ''): Promise<Map<number, { count: number; changed?
 const boardsSince = (moment: number): Promise<Map<number, { count: number; changed?: number }>> => boards(`?changedSince=${encodeURIComponent(new Date(moment).toISOString())}`);
 
 test('the boards of the menu say how many of their threads changed: since a moment, or since the last visit', async () => {
-  const [every, none, day] = [await makeBoard('Every', {}), await makeBoard('None', { keywords: 'nowhere-to-be-read' }), 86_400_000];
+  const [every, none, day] = [await makeBoard('Every', {}), await makeBoard('None', { mailbox: [999_999] }), 86_400_000];
   assert.equal((await boards()).get(every)?.changed, undefined, 'nothing asked, nothing said');
   const long = await boardsSince(start.getTime() - day);
   assert.ok(long.get(every)!.count > 0 && long.get(every)!.changed === long.get(every)!.count, 'since before anything came, every thread changed');

@@ -5,7 +5,7 @@
 
 import { STATUS } from '../../shared/attribute.ts';
 import type { ValueOfEmail } from '../../shared/attribute.ts';
-import type { BoardFilter, ReversibleConditions } from '../../shared/board.ts';
+import type { BoardFilter } from '../../shared/board.ts';
 import { FIRST_STEP, isStep } from '../../shared/workflow.ts';
 
 /** What a new email begins with: the step of its thread, the values it has, and the mailbox it leaves from. */
@@ -42,21 +42,19 @@ export type Begins = BegunWith;
 
 const valueOf = (n: Begins, key: string): string | undefined => (key === STATUS ? n.step : n.attributes[key]?.value);
 
-/** Whether it is what these conditions say, of those a new email can be asked: its values, and its mailbox. */
-const holds = ({ attributes = {}, mailbox }: ReversibleConditions, n: Begins, every: boolean): boolean => {
-  const said = [...Object.entries(attributes).map(([key, accepted]) => (accepted as string[]).includes(valueOf(n, key) ?? '')), ...(mailbox ? [mailbox.includes(n.mailboxId)] : [])];
-  return every ? said.every(Boolean) : said.some(Boolean);
-};
+/** Whether it is what a filter says, of what a new email can be asked: its values, and its mailbox. */
+const holds = ({ attributes = {}, mailbox }: BoardFilter, n: Begins): boolean =>
+  Object.entries(attributes).every(([key, accepted]) => (accepted as string[]).includes(valueOf(n, key) ?? '')) && (!mailbox || mailbox.includes(n.mailboxId));
 
-/** What a filter may say that is decided here, or said of an email received and not asked. */
-const KNOWN = ['attributes', 'mailbox', 'from', 'keywords', 'received', 'attachment', 'lastWord', 'drafting', 'except'];
+/** What a filter may say that is decided here, or said of a conversation that exists and not asked. */
+const KNOWN = ['attributes', 'mailbox', 'lastWord', 'drafting'];
 
 /** Whether a filter says nothing this page does not know: a kind of condition added since would show a new email where its thread will not be. */
-const known = (filter: BoardFilter): boolean => [...Object.keys(filter), ...Object.keys(filter.except ?? {})].every((kind) => KNOWN.includes(kind));
+const known = (filter: BoardFilter): boolean => Object.keys(filter).every((kind) => KNOWN.includes(kind));
 
 /**
  * Whether a board shows a new email among its conversations: the thread it begins would stand there, by its step, its values and its
- * mailbox. What a filter says of an email received (its sender, its words, its age, who wrote last, whether a reply is being written) is not asked of one that is not sent yet.
+ * mailbox. Whose turn it is (who wrote last, whether a reply is being written) is not asked of one that is not sent yet.
  * A filter that says something else, which this function was not taught, shows none.
  */
-export const standsOn = (filter: BoardFilter, n: Begins): boolean => known(filter) && holds(filter, n, true) && !(filter.except && holds(filter.except, n, false));
+export const standsOn = (filter: BoardFilter, n: Begins): boolean => known(filter) && holds(filter, n);

@@ -72,54 +72,6 @@ examples:
     and:
       - no thread is shown: output.count == 0 && output.threads == []
 
-  - when: a sender is asked for, by a part of their name in any case
-    given: test/base, as admin
-    input: { filter: { from: NORTHWIND ACCOUNTS } }
-    then: 200
-    and:
-      - the thread of the two emails they wrote: >-
-          output.count == 1 && ids(output.threads) == [1001]
-          && first(output.threads).fromName == 'Northwind Accounts' && first(output.threads).messages == 2
-
-  - when: a sender is asked for, by a part of their address
-    given: test/base, as admin
-    input: { filter: { from: northwind } }
-    then: 200
-    and:
-      - the two threads of the three emails from it: output.count == 2 && ids(output.threads) == [1018, 1001]
-
-  - when: keywords are asked for
-    given: test/base, as admin
-    input: { filter: { keywords: invoice northwind } }
-    then: 200
-    and:
-      - the thread of the emails whose subject or text holds each of them: output.count == 1 && ids(output.threads) == [1001]
-
-  - when: several conditions are given
-    given: test/base, as admin
-    input: { filter: { attributes: { status: [none] }, from: northwind } }
-    then: 200
-    and:
-      - the thread whose emails meet them all, the question's with the payment: output.count == 1 && ids(output.threads) == [1001]
-
-  - when: a condition says what an email must not be
-    given: test/base, as admin
-    input: { filter: { attributes: { status: [sort, todo] }, except: { attributes: { "1002": ["1", "2"] } } } }
-    then: 200
-    and:
-      - the six threads to sort or in our camp without one of these values, those without a Topic included, of which the five most recent are told: >-
-          output.count == 6 && ids(output.threads) == [1013, 1011, 1007, 1005, 1003]
-          && all(output.threads, t ~> fetch(t.attributes, '1002') == null)
-
-  - when: a sender and keywords are excepted
-    given: test/base, as admin
-    input: { filter: { except: { from: northwind, keywords: facture devis } } }
-    then: 200
-    and:
-      # The workshop's thread is shown for its first email, though the one that joined it holds one of the words.
-      - the threads with an email that is not from it and holds none of the words: >-
-          output.count == 15 && ids(output.threads) == [1017, 1016, 1014, 1015, 1013]
-
   - when: a mailbox is asked for
     given: test/base, as admin
     input: { filter: { mailbox: [1001] } }
@@ -134,34 +86,12 @@ examples:
     and:
       - no thread is shown: output.count == 0
 
-  - when: recent emails are asked for
-    given: test/base, as admin
-    input: { filter: { received: 1 } }
-    then: 200
-    and:
-      - the nine threads of the ten emails that arrived in the last day: output.count == 9
-
-  - when: emails with attachments are asked for
-    given: test/base, as admin
-    input: { filter: { attachment: true } }
-    then: 200
-    and:
-      - the threads of the emails that came with a file: output.count == 2 && ids(output.threads) == [1001, 1003]
-
-  - when: emails without attachments are asked for
-    given: test/base, as admin
-    input: { filter: { attachment: false } }
-    then: 200
-    and:
-      # The payment's thread is in both: its question came with a file, its first email with none.
-      - the threads with an email that came with none: output.count == 17
-
   - when: the filter names an attribute by what is no number
     given: test/base, as admin
-    input: { filter: { keywords: invoice, attributes: { colour: [red] } } }
+    input: { filter: { attributes: { "1002": ["1"], colour: [red] } } }
     then: 200
     and:
-      - it shows what the conditions we know keep: output.count == 1 && ids(output.threads) == [1001]
+      - it shows what the conditions we know keep, the two threads whose Topic is Billing: output.count == 2
 
   - when: the organisation has no mailbox
     given: test/unconnected, as admin
@@ -176,3 +106,10 @@ examples:
     then: 200
     and:
       - no thread of another organisation is shown: output.count == 0 && output.threads == []
+
+counterexamples:
+  - when: the filter speaks of words of the email, which the menu of the filters does not
+    for: FilterGiven
+    given: test/base, as admin
+    input: { filter: { keywords: invoice } }
+    then: 400 request.invalid
