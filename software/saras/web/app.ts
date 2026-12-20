@@ -17,6 +17,7 @@ import { editAttributePage } from './pages/edit-attribute.ts';
 import { editBoardPage } from './pages/edit-board.ts';
 import { newPasswordPage } from './pages/lost-password.ts';
 import { invitationPage } from './pages/accepting-invitation.ts';
+import { cameBack, leftTheBoard } from './pages/coming-back.ts';
 import { draftSettled } from './pages/keeping-a-draft.ts';
 import { messageOf, notify } from './pages/actions.ts';
 import { composingAt, openAt, originAt } from './pages/board-addresses.ts';
@@ -94,6 +95,7 @@ const showPageOfAddress = (): void => void draftSettled().then(showPageNow);
 /** Pages report their own failures, so nothing is awaited. */
 function showPageNow(): void {
   const r = route();
+  leftTheBoard();
   // Every list of threads is a board: one the workflow gives, at the address of its step, or one a member kept, at its number.
   const board = r.page === 'boards' && r.part ? null : originAt(r);
   if (board) void boardPage(board, openAt(board, r));
@@ -115,12 +117,15 @@ function showPageNow(): void {
 /**
  * One browser acts in one organisation at a time. A tab that comes back to the front after
  * another one chose a different organisation starts over there, rather than show one and act in another.
+ * In the same one, the board on screen is read again when it was read a while ago (./pages/coming-back.ts).
  */
 async function followTheBrowser(): Promise<void> {
   const shown = session.me?.organization.id;
   if (document.hidden || !shown) return;
   const now = await readMe().catch(() => null);
-  if (now && now.organization.id !== shown) await startApplication();
+  if (!now) return;
+  if (now.organization.id !== shown) await startApplication();
+  else cameBack();
 }
 
 /** A page asked to be shown again reads everything again: nothing held for the page that follows an address answers it (./ahead.ts). */

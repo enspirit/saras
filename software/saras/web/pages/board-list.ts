@@ -14,6 +14,7 @@ import { boardAfterMove, openFrom, readBoardOnScreen } from './board-threads.ts'
 import { withWriting } from './last-word.ts';
 import { isFiltered, sameFilter, withoutStep } from './process-filter.ts';
 import { onlyChanged, sinceControl } from './since.ts';
+import { onComingBack } from './coming-back.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, hrefOf, readingFrom, viewOf } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
@@ -194,4 +195,5 @@ export async function showBoardList({ board, threads, readAt }: BoardRead, { thr
     idle: places.idle.element, detail, items: [places.items.element],
   }));
   again();
+  onComingBack(() => shown.readAt, () => void relisted(shown, again));
 }

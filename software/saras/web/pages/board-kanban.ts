@@ -16,6 +16,7 @@ import { messageOf, notice, notify } from './actions.ts';
 import type { Open } from './board-addresses.ts';
 import { boardMenu, fetchButton, fetchedSaid, kanbanSearch } from './board-parts.ts';
 import { changedSince, onlyChanged, sinceControl } from './since.ts';
+import { onComingBack } from './coming-back.ts';
 import { boardAfterMove, openFrom, readBoardOnScreen } from './board-threads.ts';
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, boardOfStep, hrefOf, newEmailHref, readingFrom } from './boards-on-screen.ts';
@@ -167,6 +168,7 @@ export async function showBoardKanban({ board, threads, counts, changed, readAt 
   });
   shell(kanban);
   refreshLater(screen);
+  onComingBack(() => screen.read.readAt, () => void (screen.waiting || screen.dragged || showPage()));
 }
 
 /** Reads the board again in a while, unless another page is shown by then; later still while a thread is open or a card is dragged. */
