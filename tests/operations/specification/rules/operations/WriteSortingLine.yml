@@ -8,13 +8,10 @@ description: >-
   these conditions and this mailbox says something else, or it replaces another
   line the member manages, which is taken away. A line speaks of who began a
   thread, of words of its subject, of newsletters, or of several of these
-  (decisions 0089, 0090). It answers a thread that starts, or a reply of
-  theirs in a thread that stands in the steps it names, by key or by kind,
-  which needs no other condition and may put the thread back to sort
-  (decision 0096): a fetch asks it, and writing it moves nothing. It may answer
-  any email of theirs instead, a thread it starts, whatever its first email
-  answers, or one it joins, wherever the thread stands (decision 0103): it then
-  names no step, and speaks of something. A pattern is an
+  (decisions 0089, 0090). It answers a thread that starts, whoever wrote its
+  first email and whatever that email answers, a thread somebody writes in
+  again while it stands in a step the line names, a stay, or it is a case of
+  the mailbox (decision 0126). A pattern is an
   address, a domain or a glob of one domain, kept without regard to case;
   words of a subject are kept without the Re: or Fwd: before them, in lower
   case, and looked for where a word of a subject starts, whatever its case
@@ -27,8 +24,8 @@ description: >-
   (decision 0081). A line on a stay
   (decision 0099) names the steps a thread stands in, one at least, and for how
   many days: it gives any step or value, and may ask values of its thread;
-  ApplyStayRules answers the threads that have stood there that long, and
-  writing it moves nothing. A line `in` is a case of what becomes of the emails
+  ApplyStayRules answers the threads that rested there that long, no email
+  and no move (decision 0126), and writing it moves nothing. A line `in` is a case of what becomes of the emails
   in their mailbox (decision 0100): archived or deleted while their
   thread stands in the steps it names, one at least, for the days or the hours
   it says if it says some (decision 0104), of the threads it speaks of and that have the values it asks. It
@@ -46,8 +43,8 @@ ReqPre:
   - (x) the requester is signed in
   - (x) the mailbox named is one the member may use
   - (x) only an administrator speaks for every mailbox
-  - ( ) a line on a thread that starts, or on any email, speaks of something - who wrote, words of its subject, newsletters, or several
-  - ( ) a line on a reply or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts, or on any email, names none
+  - ( ) a line on a thread that starts speaks of something - who wrote, words of its subject, newsletters, or several
+  - ( ) a line on someone writing again or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
   - ( ) the pattern says who - it holds an @, with something after it, and no space
   - ( ) the pattern names one domain - no star after its @
   - ( ) the words of the subject are something once what answers or forwards an email is dropped
@@ -226,27 +223,25 @@ examples:
       - the newsletters a member solved stay where they were put: >-
           output.changed == 0 && email(1009).status == 'none' && email(1019).status == 'none'
 
-  - when: a member has a reply to a solved or archived thread put back to sort
+  - when: a member has an email that joins a solved or archived thread put it back to sort
     given: test/base, as member
-    input: { on: reply, standingIn: [ignored, none], mailbox: 1001, gives: { status: sort } }
+    input: { on: write, standingIn: [ignored, none], mailbox: 1001, gives: { status: sort } }
     then: 200
     and:
-      - the line answers a reply, of anyone and any subject, in both steps: >-
-          output.line.on == 'reply' && output.line.standingIn == ['ignored', 'none'] && output.line.pattern == null && output.line.subject == null
+      - the line answers someone writing again, of anyone and any subject, in both steps: >-
+          output.line.on == 'write' && output.line.standingIn == ['ignored', 'none'] && output.line.pattern == null && output.line.subject == null
       - writing it moves nothing: output.changed == 0 && emails == old.emails
 
-  - when: a member has every email an address writes archived, in any conversation
-    given: test/base, as member
-    input: { pattern: promo@supplies.example, on: email, mailbox: 1001, gives: { status: ignored } }
+  - when: an administrator names the steps of someone writing again by their kind, for one domain
+    given: test/base, as admin
+    input: { on: write, standingIn: [done, sink], pattern: "@brightlane.example", gives: { status: todo } }
     then: 200
     and:
-      - the line answers any email of theirs, in every step: >-
-          output.line.on == 'email' && output.line.standingIn == null && output.line.pattern == 'promo@supplies.example'
-      - the thread this sender started, which a member solved, stands where it stood until they write again: email(1004).status == 'none'
+      - the line keeps the kinds and who it speaks of: output.line.standingIn == ['done', 'sink'] && output.line.pattern == '@brightlane.example'
 
-  - when: an administrator names the steps of a reply by their kind
+  - when: an administrator names the steps of a stay by their kind
     given: test/base, as admin
-    input: { on: reply, standingIn: [done, sink], pattern: "@brightlane.example", gives: { status: todo } }
+    input: { on: stay, standingIn: [done, sink], afterDays: 30, pattern: "@brightlane.example", gives: { status: todo } }
     then: 200
     and:
       - the line keeps the kinds: output.line.standingIn == ['done', 'sink'] && output.line.gives.status == 'todo'
@@ -303,22 +298,34 @@ examples:
 
 counterexamples:
   - when: a line speaks of nothing
-    for: a line on a thread that starts, or on any email, speaks of something - who wrote, words of its subject, newsletters, or several
+    for: a line on a thread that starts speaks of something - who wrote, words of its subject, newsletters, or several
     given: test/base, as member
     input: { mailbox: 1001, gives: { status: ignored } }
     then: 400 rules.speaksOfNothing
 
-  - when: a line on any email speaks of nothing
-    for: a line on a thread that starts, or on any email, speaks of something - who wrote, words of its subject, newsletters, or several
+  - when: a line answers a reply, which someone writing again says now
+    for: SortingLineGiven
     given: test/base, as member
-    input: { on: email, mailbox: 1001, gives: { status: ignored } }
-    then: 400 rules.speaksOfNothing
+    input: { on: reply, standingIn: [none], mailbox: 1001, gives: { status: sort } }
+    then: 400 rules.invalidEvent
 
-  - when: a line on any email names a step
-    for: a line on a reply or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts, or on any email, names none
+  - when: a line on someone writing again names no step
+    for: a line on someone writing again or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
     given: test/base, as member
-    input: { pattern: promo@supplies.example, on: email, standingIn: [none], mailbox: 1001, gives: { status: ignored } }
+    input: { on: write, mailbox: 1001, gives: { status: sort } }
     then: 400 rules.invalidSteps
+
+  - when: a line on someone writing again says days
+    for: a line on a stay says for how many days, a whole number from 1 to 365; a case may; no other line says any
+    given: test/base, as member
+    input: { on: write, standingIn: [none], afterDays: 3, mailbox: 1001, gives: { status: sort } }
+    then: 400 rules.invalidDays
+
+  - when: a line answers any email
+    for: SortingLineGiven
+    given: test/base, as member
+    input: { pattern: promo@supplies.example, on: email, mailbox: 1001, gives: { status: ignored } }
+    then: 400 rules.invalidEvent
 
   - when: the words of the subject are blank
     for: SortingLineGiven
@@ -404,20 +411,20 @@ counterexamples:
     input: { pattern: promo@supplies.example, mailbox: 1001, gives: { "1004": "1" } }
     then: 400 rules.invalidGives
 
-  - when: a line on a reply names no step
-    for: a line on a reply or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts, or on any email, names none
+  - when: a line on a stay names an empty list of steps
+    for: a line on someone writing again or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
     given: test/base, as member
-    input: { on: reply, standingIn: [], mailbox: 1001, gives: { status: sort } }
+    input: { on: stay, standingIn: [], afterDays: 7, mailbox: 1001, gives: { status: sort } }
     then: 400 rules.invalidSteps
 
-  - when: a line on a reply names a step there is not
-    for: a line on a reply or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts, or on any email, names none
+  - when: a line on a stay names a step there is not
+    for: a line on someone writing again or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
     given: test/base, as member
-    input: { on: reply, standingIn: [elsewhere], mailbox: 1001, gives: { status: sort } }
+    input: { on: stay, standingIn: [elsewhere], afterDays: 7, mailbox: 1001, gives: { status: sort } }
     then: 400 rules.invalidSteps
 
   - when: a line on a thread that starts names a step
-    for: a line on a reply or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts, or on any email, names none
+    for: a line on someone writing again or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
     given: test/base, as member
     input: { pattern: promo@supplies.example, standingIn: [none], mailbox: 1001, gives: { status: ignored } }
     then: 400 rules.invalidSteps
@@ -464,12 +471,6 @@ counterexamples:
     input: { on: stay, standingIn: [none], afterHours: 4, gives: { status: ignored } }
     then: 400 rules.invalidHours
 
-  - when: a line on a reply says hours
-    for: a case may say hours instead of days, a whole number from 1 to 168, and not both; no other line says hours
-    given: test/base, as admin
-    input: { on: reply, standingIn: [none], afterHours: 4, gives: { status: ignored } }
-    then: 400 rules.invalidHours
-
   - when: a line on a stay says no day
     for: a line on a stay says for how many days, a whole number from 1 to 365; a case may; no other line says any
     given: test/base, as admin
@@ -483,7 +484,7 @@ counterexamples:
     then: 400 rules.invalidDays
 
   - when: a line on a stay names no step
-    for: a line on a reply or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts, or on any email, names none
+    for: a line on someone writing again or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
     given: test/base, as admin
     input: { on: stay, afterDays: 7, gives: { status: ignored } }
     then: 400 rules.invalidSteps
@@ -522,4 +523,4 @@ counterexamples:
     for: SortingLineGiven
     given: test/base, as member
     input: { on: moved, standingIn: [none], mailbox: 1001, gives: { status: sort } }
-    then: 400 rules.invalidSteps
+    then: 400 rules.invalidEvent

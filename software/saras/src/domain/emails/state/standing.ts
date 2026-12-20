@@ -33,6 +33,8 @@ const domainOf = (address: string): string => `lower(btrim(substring(${address} 
 const STANDING = `t.id, f.id AS "emailId", t.account_id AS mailbox, f.from_addr AS "fromAddr", f.subject, f.headers_json AS headers, f.us, f.in_reply_to <> '' AS answers, ${WRITTEN} AS written,
   t.status, t.status_rule AS "statusRule", t.attributes_json AS values`;
 export const FIRST = `JOIN LATERAL (SELECT y.id, y.from_addr, y.subject, y.headers_json, y.in_reply_to, ${us('y')} AS us FROM emails y WHERE y.thread_ref = t.id ORDER BY ${firstFirst('y')} LIMIT 1) f ON true`;
+/** Since when a thread `t` rests: the later of the moment it came to its step and the moment its last email came, what a rest and a delay count from (decision 0126). */
+export const QUIET = 'GREATEST(t.stood_since, t.came_at)';
 /** A thread as it is read: its values and the headers of its first email are kept as text. */
 type StandingRow = Omit<Standing, 'values' | 'newsletter'> & { values: string; headers: string };
 const standingOf = ({ headers, ...row }: StandingRow): Standing => ({ ...row, newsletter: isNewsletter(JSON.parse(headers || '{}')), values: JSON.parse(row.values) });
@@ -81,15 +83,18 @@ async function rewrite(db: Sql, threads: Rewritten[], guard: string): Promise<nu
 /** Gives threads what a rule gives them, where they still hold what it read and nobody wrote a reply in them since: those it changed. */
 export const giveByRule = (db: Sql, threads: Rewritten[]): Promise<number[]> => rewrite(db, threads, `NOT ${WRITTEN}`);
 
-/** What threads of a mailbox hold, by their numbers: what a rule reads of a thread a reply joins (decision 0096). */
+/**
+ * What threads of a mailbox hold, by their numbers, with the steps their organisation brings a thread back to sort from: what is read
+ * of a thread an email joins, before it is brought back (decision 0126).
+ */
 export const heldOf = async (db: Sql, mailboxId: number, threads: number[]): Promise<(Held & { id: number })[]> =>
   (await db.query<Omit<Held, 'values'> & { id: number; values: string }>(
-    'SELECT t.id, t.status, t.status_rule AS "statusRule", t.attributes_json AS values FROM threads t WHERE t.account_id = $1 AND t.id = ANY($2::int[]) ORDER BY t.id',
+    `SELECT t.id, t.status, t.status_rule AS "statusRule", t.attributes_json AS values FROM threads t WHERE t.account_id = $1 AND t.id = ANY($2::int[]) ORDER BY t.id`,
     [mailboxId, threads],
   )).map((row) => ({ ...row, id: Number(row.id), values: JSON.parse(row.values) }));
 
-/** Gives threads what a rule says of the replies that joined them, where they still hold what it read: a reply moves a thread wherever a member had put it. Those it changed. */
-export const giveOnReply = (db: Sql, threads: Rewritten[]): Promise<number[]> => rewrite(db, threads, 'true');
+/** Gives the threads an email joined what a line on someone writing again says, where they still hold what was read: wherever a member had put them (decision 0126). Those it changed. */
+export const bringBack = (db: Sql, threads: Rewritten[]): Promise<number[]> => rewrite(db, threads, 'true');
 
 /** Gives threads what a rule says of those that stay (decision 0099), where they still hold what it read: those it changed. */
 export const giveOnStay = (db: Sql, threads: Rewritten[]): Promise<number[]> => rewrite(db, threads, 'true');

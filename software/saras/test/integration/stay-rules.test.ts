@@ -26,7 +26,7 @@ async function begun(): Promise<Begun> {
   const clock = async (job = 'apply-stay-rules') => assert.equal((await anonymous('POST', `/software/${job}`, {}, { 'content-type': 'application/json', authorization: `Bearer ${TOKEN}` })).status, 200);
   // Days are not waited for: since when the threads stand where they do is dated back, and so is all that waits on a time.
   const days = async (n: number) => {
-    await stack.db.run(`UPDATE threads SET stood_since = stood_since - make_interval(days => $1), stay_seen = stay_seen - make_interval(days => $1)`, [n]);
+    await stack.db.run(`UPDATE threads SET stood_since = stood_since - make_interval(days => $1), came_at = came_at - make_interval(days => $1), stay_seen = stay_seen - make_interval(days => $1)`, [n]);
     await stack.db.run(`UPDATE emails SET created_at = created_at - make_interval(days => $1)`, [n]);
     await stack.db.run(`UPDATE sorting_lines SET written_at = written_at - make_interval(days => $1)`, [n]);
   };

@@ -1,0 +1,79 @@
+// The rules of one moment of a conversation, as one table, the same in every tab of the page of the rules (decision 0126): when it
+// answers (the steps, the days), only if (who wrote, the subject, newsletters, the mailbox, the values), then (a step and values in
+// saras, or what becomes of the emails in the mailbox), and who wrote it. A case of the mailbox (decision 0100) is a row as any rule.
+
+import type { Mailbox } from '../../shared/mailbox.ts';
+import { STATUS } from '../../shared/attribute.ts';
+import type { SortingLine, StepNamed } from '../../shared/rule.ts';
+import { STEPS, isStep } from '../../shared/workflow.ts';
+import { forgetSortingLine } from '../api/rules.ts';
+import { t } from '../i18n.ts';
+import { run } from '../operation.ts';
+import { session } from '../session.ts';
+import { chipFor } from './attribute-values.ts';
+import { ActionButton, confirmAction, guard } from './actions.ts';
+import type { Done } from './reading.ts';
+import { lineDialog } from './line-dialog.ts';
+import { lineName } from './line-fields.ts';
+import { having, heldFor, nameOf, stepChips, who } from './line-said.ts';
+import { nameOfStep, steps } from './marks.ts';
+import { Button } from '../ui/atoms/button.ts';
+import { Muted, Text } from '../ui/atoms/text.ts';
+import { ValueChip, ValueChips } from '../ui/atoms/value-chip.ts';
+import type { Child } from '../ui/dom.ts';
+import { Card } from '../ui/molecules/card.ts';
+import { Table } from '../ui/molecules/table.ts';
+
+/** What the table needs of the page: the mailboxes a rule may name, and what follows a change. */
+export interface Listed { mailboxes: Mailbox[]; done: Done; again: () => void }
+
+/** The steps a rule names: every step but one, said so, where it names all the others; else each as its chip. */
+function standsIn(named: StepNamed[]): Child {
+  const left = STEPS.filter(({ key }) => !named.includes(key));
+  return named.every(isStep) && left.length === 1 ? t('rules.itStandsAnywhereBut', { step: nameOf(left[0].key) }) : [t('rules.standsIn'), stepChips(named)];
+}
+
+/** When it answers: where the conversation stands, and for how long, of a rule on a rest or a case. */
+const when = (line: SortingLine): Child => ValueChips([
+  standsIn(line.standingIn ?? []),
+  line.afterDays !== null && t(line.on === 'in' ? 'rules.forAtLeastCount' : 'rules.forDaysCount', { days: line.afterDays }),
+  line.afterHours !== null && t('rules.forAtLeastHours', { hours: line.afterHours }),
+]);
+
+/** Only if: what it asks of who wrote, the subject, the mailbox and the values; every conversation, where it asks nothing. */
+function onlyIf(line: SortingLine, mailboxes: Mailbox[]): Child {
+  const asked = [line.pattern !== null && who(line), line.newsletter && ValueChip(t('rules.newsletters'), { small: true }), line.subject !== null && t('rules.quoted', { subject: line.subject }),
+    line.mailbox !== null && heldFor(line, mailboxes), having(line)].filter((said) => said !== false);
+  return line.pattern === null && !line.newsletter && line.subject === null && line.mailbox === null && !line.having ? Muted(t('rules.everyConversation')) : ValueChips(asked);
+}
+
+/** Then: what becomes of the emails, of a case; else the step it gives, or that it stays where it is, and the values it gives. */
+const then = ({ gives, on, effect }: SortingLine): Child => (effect ? ValueChip(t('rules.inTheMailbox', { effect }), { plain: true }) : ValueChips([
+  gives.status ? ValueChip(nameOfStep(gives.status), { color: steps().find((step) => step.key === gives.status)?.color }) : Muted(t(on === 'start' ? 'rules.staysToSort' : 'rules.staysWhereItIs')),
+  session.attributes.filter((attribute) => attribute.key !== STATUS && gives[attribute.key] !== undefined).map((attribute) => chipFor(attribute, gives[attribute.key])),
+]));
+
+const titleOf = (line: SortingLine): string =>
+  line.effect ? t('rules.caseTitle', { effect: line.effect }) : lineName(line) ? t('rules.editTitle', { line: lineName(line) }) : t('rules.editRule');
+
+const editButton = (line: SortingLine, { done }: Listed): Child => line.canManage && Button(t('common.edit'), { size: 'small', onClick: guard(() => lineDialog(line, line, titleOf(line), done)) });
+
+/** ForgetSortingLine, once confirmed. */
+const forgetButton = (line: SortingLine, { again }: Listed): Child => line.canManage && ActionButton(t('rules.forget'), '…', async () => {
+  const asked = line.effect ? t('rules.confirmForgetCase', { effect: line.effect }) : t('rules.confirmForget', { line: lineName(line) || t('rules.everyConversation') });
+  if (!(await confirmAction(asked, t('rules.forget')))) return;
+  await run(forgetSortingLine, line.id);
+  again();
+}, { variant: 'danger', size: 'small', icon: 'trash', iconOnly: true });
+
+/** The widths of Only if, Then and Written by, the same in every tab: When, or Only if where there is no When, takes what is left. */
+const WIDTHS = ['26%', '22%', '16%'];
+
+/** The rules of a moment: one table, When first unless they all answer a conversation that starts; or a line that says there is none yet. */
+export function ruleTable(lines: SortingLine[], listed: Listed, foot: Child = null): Child {
+  if (!lines.length) return Card({}, Text({ muted: true }, t('rules.noneYet')));
+  const timed = lines.some((line) => line.on !== 'start');
+  const rows = lines.map((line): Child[] => [...(timed ? [when(line)] : []), onlyIf(line, listed.mailboxes), then(line), line.by ?? Muted(t('rules.byNobody')), [editButton(line, listed), forgetButton(line, listed)]]);
+  const columns = [...(timed ? [t('rules.when')] : []), t('rules.onlyIf'), t('rules.then'), t('rules.by')];
+  return Table({ columns, widths: timed ? WIDTHS : WIDTHS.slice(1), actions: t('common.actions'), foot }, rows);
+}

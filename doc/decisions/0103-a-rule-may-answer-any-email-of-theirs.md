@@ -1,5 +1,7 @@
 # 0103 — A rule may answer any email of theirs, and Always does
 
+> **Superseded by [0126](0126-a-rule-answers-three-moments-of-a-conversation.md)**: a new email that joins a conversation brings it back to To sort from the steps a setting names, and no line answers it; a line is no sender rule nor sorting rule.
+
 > **Adds to [0096](0096-a-sorting-line-may-answer-a-reply.md)** a fourth event a sorting line answers, beside a thread that starts, a reply and a stay, and **changes what Always writes** ([0077](0077-a-rule-is-applied-now-to-what-it-speaks-of.md)).
 
 ## Context

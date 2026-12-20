@@ -77,7 +77,7 @@ test('an email that joins an archived thread is archived with it', onAStack(asyn
   await due();
   await software();
   const held = (folder: string) => stack.folderHolds(folder).filter((m) => m.raw.includes(QUOTE)).map((m) => [m.raw.includes('relance-1') ? 'reply' : 'quote', ...m.flags]);
-  assert.deepEqual([held('INBOX'), held('Archive').sort()], [[], [['quote'], ['reply']]], 'no rule on a reply moved the thread: its new email is told what the thread is');
+  assert.deepEqual([held('INBOX'), held('Archive').sort()], [[], [['quote'], ['reply']]], 'an archived conversation does not come back to sort: its new email is told what the thread is');
   assert.equal(await toTell(stack), 0);
 }));
 

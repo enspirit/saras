@@ -92,31 +92,38 @@ const keepRows = async (db: Sql, mailboxId: number, folder: string, rows: Record
     [mailboxId, folder, sent, JSON.stringify(rows)],
   ));
 
+/** Keeps the rows of a batch, where there are some, and says how many, in which threads, by number: what a reviewer follows an email by, and never a subject or a correspondent. */
+async function keepAll(db: Sql, mailboxId: number, folder: string, rows: Record<string, unknown>[], sent: boolean): Promise<void> {
+  if (!rows.length) return;
+  await keepRows(db, mailboxId, folder, rows, sent);
+  log.debug('emails.kept', { kept: rows.length, sent, threads: [...new Set(rows.map((row) => row.thread_ref as number))].slice(0, 50) });
+}
+
 /** What the threads a batch starts are given, which the rules of the organisation say (rules/state/rules.ts, `startingOf`): the fetch asks it, and this module knows no rule. */
 export type StartingOf = (db: Sql, mailboxId: number, emails: IncomingEmail[], placed: Placed[]) => Promise<Starting[]>;
 
-/** What the rules give the threads replies joined, given (rules/state/rules.ts, `repliedTo`, decision 0096): the fetch asks it once they are kept. */
+/** What brings back to sort the threads emails joined (rules/state/rules.ts, `repliedTo`, decision 0126): the fetch asks it once they are kept. */
 export type RepliedTo = (db: Sql, mailboxId: number, replies: Joining[]) => Promise<unknown>;
 
-/** The rules a fetch asks: of the threads a batch starts, and of those its replies join. */
+/** The rules a fetch asks: of the threads a batch starts, and of those its emails join. */
 export interface RulesAtFetch {
   starting: StartingOf;
   replied: RepliedTo;
 }
 
-/** Without rules, every thread a batch starts is to sort, and a reply moves none. */
+/** Without rules, every thread a batch starts is to sort, and an email that joins one moves none. */
 const NO_RULES: RulesAtFetch = {
   starting: async (_db, _mailbox, _emails, placed) => [...new Set(placed.flatMap(({ key }) => key ?? []))].map((key) => ({ key })),
   replied: async () => undefined,
 };
 
-/** Of the Message-IDs of a batch received, those of what the mailbox sent: copies of ours, which are no reply of theirs. */
+/** Of the Message-IDs of a batch, those of what the mailbox sent and saras keeps: copies of what saras sent, or of what it read sent, which are no new email. */
 async function copiesOfOurs(db: Sql, mailboxId: number, messageIds: string[]): Promise<Set<string>> {
   const rows = await db.query<{ message_id: string }>('SELECT message_id FROM emails WHERE account_id = $1 AND sent AND message_id = ANY($2::text[])', [mailboxId, messageIds.filter(Boolean)]);
   return new Set(rows.map((row) => row.message_id));
 }
 
-/** The emails of a received batch that joined a thread kept before it, but copies of ours: the replies, oldest first, which the rules are asked of. */
+/** The emails of a batch that joined a thread kept before it, but what saras keeps as sent: those someone wrote in the thread again, oldest first (decision 0126). */
 async function repliesOf(db: Sql, mailboxId: number, emails: IncomingEmail[], placed: Placed[]): Promise<Joining[]> {
   const joined = emails.flatMap((email, i) => (placed[i]!.id === undefined ? [] : [{ email, thread: placed[i]!.id! }]));
   if (!joined.length) return [];
@@ -131,7 +138,7 @@ const oldestFirst = (emails: IncomingEmail[]): IncomingEmail[] => [...emails].so
  * Keeps a batch of emails a mailbox handed over, each in its thread: the one it joins, else one it starts, to sort. A sent one starts
  * none, and is not kept when it joins none. A thread that starts is given what the rules of the organisation say of the email that
  * starts it (decision 0071). Says what those that started a thread answer, which saras does not hold. Five statements, whatever the
- * number of emails, and two more where emails of theirs join threads kept, for the rules of a reply (decision 0096).
+ * number of emails, and three more where emails join threads kept, to bring them back to sort (decision 0126).
  */
 export async function keepArrived(db: Sql, mailboxId: number, folder: string, arrived: IncomingEmail[], sent = false, rules = NO_RULES): Promise<Answered> {
   if (!arrived.length) return NOTHING_ANSWERED;
@@ -142,13 +149,11 @@ export async function keepArrived(db: Sql, mailboxId: number, folder: string, ar
   const started = starts ? await threadsStarted(db, mailboxId, await rules.starting(db, mailboxId, emails, placed)) : new Map<string, number>();
   const threadOf = (p: Placed): number | undefined => p.id ?? started.get(p.key);
   const rows = emails.flatMap((email, i) => (threadOf(placed[i]!) === undefined ? [] : [rowOf(email, threadOf(placed[i]!)!)]));
-  if (rows.length) {
-    await keepRows(db, mailboxId, folder, rows, sent);
-    // The threads the emails joined, by number: what a reviewer follows an email by, and never a subject or a correspondent.
-    log.debug('emails.kept', { kept: rows.length, sent, threads: [...new Set(rows.map((row) => row.thread_ref as number))].slice(0, 50) });
-  }
-  if (!sent) await rules.replied(db, mailboxId, await repliesOf(db, mailboxId, emails, placed));
-  // An email that joins a thread is told what its thread is, in its mailbox (decision 0100), once the rules of a reply spoke.
+  // Read before they are kept: of a batch of what was sent, what saras sent is kept already, and what another mail client sent is not yet.
+  const joined = await repliesOf(db, mailboxId, emails, placed);
+  await keepAll(db, mailboxId, folder, rows, sent);
+  await rules.replied(db, mailboxId, joined);
+  // An email that joins a thread is told what its thread is, in its mailbox (decision 0100), once it came back to sort if it does.
   if (!sent) await tellJoined(db, [...new Set(placed.flatMap((p) => p.id ?? []))]);
   return sent ? NOTHING_ANSWERED : answeredBy(emails, placed);
 }

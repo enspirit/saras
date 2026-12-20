@@ -44,7 +44,7 @@ test('a line moves at once what its sender started and is to sort, gives what th
     await fetch();
     const [other, old] = [await thread(/^Une autre/), await thread(/^Re: Une vieille/)];
     assert.deepEqual([other.status, await sortedBy(me, other.emailId)], ['ignored', 'sorting'], 'what she starts is archived, her address read without regard to case');
-    assert.deepEqual([old.status, await sortedBy(me, old.emailId)], ['sort', null], 'an answer to an email saras does not hold is a conversation no line speaks of');
+    assert.deepEqual([old.status, await sortedBy(me, old.emailId)], ['ignored', 'sorting'], 'an answer to an email saras does not hold is sorted as any other conversation (decision 0126)');
   } finally {
     await stack.stop();
   }

@@ -19,15 +19,15 @@ const cases: [string, Partial<Asked & Held>, string | undefined][] = [
   ['to sort, from a sender no line speaks of', { fromAddr: 'bob@elsewhere.example' }, undefined],
   ['to sort, in a mailbox the line does not hold for', { mailbox: 9 }, undefined],
   ['to sort, that we began', { us: true }, undefined],
-  ['to sort, whose first email answers one saras does not hold', { answers: true }, undefined],
+  ['to sort, whose first email answers one saras does not hold', { answers: true }, 'ignored'],
   ['to sort, in which a member writes a reply', { written: true }, undefined],
   ['in our camp, where a member put it', { status: 'todo' }, undefined],
   ['archived already', { status: 'ignored' }, undefined],
 ];
 for (const [what, said, given] of cases) test(`of a thread ${what}, the sorting lines say ${given ?? 'nothing'}`, () => assert.equal(saidBy(SORTING, 'requested', thread(said), lines)?.status, given));
 
-test('the sorting lines are asked when a thread starts, when a member asks and when they reply, and speak of what stands in the source of the workflow', () => {
-  assert.deepEqual([SORTING.kind, SORTING.events, SORTING.from], ['sorting', ['started', 'requested', 'replied'], 'sort']);
+test('the sorting lines are asked when a thread starts and when a member asks, and speak of what stands in the source of the workflow', () => {
+  assert.deepEqual([SORTING.kind, SORTING.events, SORTING.from], ['sorting', ['started', 'requested'], 'sort']);
   assert.equal(saidBy(SORTING, 'started', thread({}), lines)?.status, 'ignored');
   assert.equal(saidBy({ ...SORTING, events: ['started'] }, 'requested', thread({}), lines), undefined, 'on an event a rule does not name, it says nothing');
 });

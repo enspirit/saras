@@ -1,5 +1,7 @@
 # 0096 — A sorting line may answer a reply
 
+> **Superseded by [0126](0126-a-rule-answers-three-moments-of-a-conversation.md)**: a new email that joins a conversation brings it back to To sort from the steps a setting names, and no line answers it; a line is no sender rule nor sorting rule.
+
 > **Adds to [0071](0071-a-rule-gives-a-thread-its-values-when-something-happens-to-it.md)** a third event a rule is asked on, beside a thread that starts and a rule applied now, and to [0043](0043-nothing-sorts-an-email-but-a-member.md) a second thing a member may ask a rule to do.
 
 ## Context

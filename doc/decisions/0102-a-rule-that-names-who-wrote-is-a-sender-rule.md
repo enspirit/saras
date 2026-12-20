@@ -1,5 +1,7 @@
 # 0102 — A rule that names who wrote is a sender rule; the others are sorting rules
 
+> **Superseded by [0126](0126-a-rule-answers-three-moments-of-a-conversation.md)**: a new email that joins a conversation brings it back to To sort from the steps a setting names, and no line answers it; a line is no sender rule nor sorting rule.
+
 > **Adds to [0088](0088-the-senders-are-the-first-condition-of-a-sorting-line.md) and [0100](0100-the-mailbox-follows-where-a-thread-stands.md)** how the page of the rules shows the sorting lines: in two lists, by whether they name who wrote.
 
 ## Context

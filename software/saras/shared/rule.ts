@@ -1,19 +1,19 @@
 // The rules of an organisation: what gives a thread its values when something happens to it, without a member (decision 0071).
-// The first, and the only one yet, is the sorting lines: a table of lines, each its conditions, who began a thread (a pattern of an
-// address), words of its subject, whether it is a newsletter, and what a thread it speaks of is given (decisions 0088 to 0090).
-// A line may also be a case of what becomes of the emails in their mailbox (decision 0100): it gives the thread nothing, and says an
-// effect, which holds while the thread stands where it names.
+// They answer three moments of a conversation (decision 0126): it starts; someone writes in it again, where it stands in a step the
+// line names; it rests, quiet in a step for some days. Each time a line gives it a step and values, or, as it rests, a case of what
+// becomes of the emails in their mailbox holds (decision 0100). A line is its conditions, who began a thread (a
+// pattern of an address), words of its subject, whether it is a newsletter (decisions 0088 to 0090), and what it gives.
 import type { StepKey, StepKind } from './workflow.ts';
 import { STATUS } from './attribute.ts';
 
 /**
- * What a line answers: a thread that starts, at a fetch; an email of theirs that joins a thread saras keeps, a reply, which a line
- * answers only where the thread stands in a step it names (decision 0096); a thread that stays in a step it names for the days it
- * says (decision 0099); any email of theirs, a thread it starts or one it joins, wherever it stands (`email`, decision 0103). Or
- * nothing that happens: `in` is a state, the thread stands in the steps it names, for some days if it says, and the line is a case
- * of an effect in the mailbox (decision 0100).
+ * What a line answers: a conversation that starts, at a fetch; one somebody writes in again, an email saras did not send joining it
+ * where it stands in a step the line names (decision 0126); one that rests in a step it names for the days it says (decision
+ * 0099), and it gives; or nothing that happens: `in` is a state, the thread stands in the steps it names, for some time if it says,
+ * and the line is a case of an effect in the mailbox (decision 0100). A rest counts from when the conversation last had something:
+ * an email, or a move (decision 0126).
  */
-export const LINE_EVENTS = ['start', 'reply', 'stay', 'in', 'email'] as const;
+export const LINE_EVENTS = ['start', 'write', 'stay', 'in'] as const;
 export type LineEvent = (typeof LINE_EVENTS)[number];
 
 /**
@@ -30,12 +30,9 @@ export type Having = Record<string, string[]>;
 /** Whether a line is a case of an effect in the mailbox; the others are sorting rules, which act in saras. */
 export const inTheMailbox = ({ on }: { on?: LineEvent }): boolean => on === 'in';
 
-/**
- * What a sorting rule is to a member (decision 0102): a sender rule names who wrote, an address, a domain or a pattern, whatever
- * else it says; a sorting rule names nobody, and moves conversations by what they are and where they stand.
- */
-export type RuleFamily = 'sender' | 'sorting';
-export const familyOf = ({ pattern }: { pattern: string | null }): RuleFamily => (pattern === null ? 'sorting' : 'sender');
+/** The moments of a conversation a rule answers, each a part of the page of the rules (decision 0126). */
+export const RULE_MOMENTS = ['starts', 'writes', 'rests'] as const;
+export type RuleMoment = (typeof RULE_MOMENTS)[number];
 
 /** How long a member is offered to take back what they just did, a move among it: what the interface shows Undo for, in seconds. */
 export const UNDO_SECONDS = 8;
@@ -84,9 +81,9 @@ export interface SortingLineGiven {
   subject?: string;
   /** Whether it speaks of newsletters only (decision 0090). None, or false: of any email. */
   newsletter?: boolean;
-  /** What it answers: a thread that starts, when none is said; a reply of theirs (decision 0096); a stay (decision 0099); any email of theirs (decision 0103); or `in`, and it is a case of an effect in the mailbox (decision 0100). */
+  /** What it answers: a thread that starts, when none is said; a stay (decision 0099); or `in`, and it is a case of an effect in the mailbox (decision 0100). */
   on?: LineEvent;
-  /** But of a line on a thread that starts or on any email, the steps the thread stands in, by key or by kind: one at least. */
+  /** But of a line on a thread that starts, the steps the thread stands in, by key or by kind: one at least. */
   standingIn?: StepNamed[];
   /** Of a line on a stay, the days the thread has stood there: one at least. Of a case, the same, or none: as soon as it stands there. */
   afterDays?: number;
@@ -110,7 +107,7 @@ export interface SortingLine {
   subject: string | null;
   newsletter: boolean;
   on: LineEvent;
-  /** The steps the thread stands in; none, for a line on a thread that starts or on any email. */
+  /** The steps the thread stands in; none, for a line on a thread that starts. */
   standingIn: StepNamed[] | null;
   /** The days a thread stands there before the line holds; none, for a line that says none. */
   afterDays: number | null;

@@ -9,7 +9,7 @@ import { isNewsletter } from '../../../../shared/rule.ts';
 import { STEPS } from '../../../../shared/workflow.ts';
 import { us } from '../computations/sides.ts';
 import type { StepKey } from '../../../../shared/workflow.ts';
-import { FIRST } from './standing.ts';
+import { FIRST, QUIET } from './standing.ts';
 
 /** A thread to tell its mailbox of: where it stands and for how many whole hours, its first email and its values, as a case reads them; what the mailbox was told, and whether emails joined since. */
 export interface ToTell {
@@ -30,8 +30,8 @@ export interface ToTell {
 
 /** The kind of each step, by its key: a line names a step by either. */
 const KINDS = JSON.stringify(Object.fromEntries(STEPS.map(({ key, kind }) => [key, kind])));
-/** When the delay of a case `l` passes for a thread `t`: in hours, a day being 24 of them, as a case reads a thread (`hoursOf`). */
-const PASSES = 't.stood_since + make_interval(hours => COALESCE(l.after_days, 0) * 24 + COALESCE(l.after_hours, 0))';
+/** When the delay of a case `l` passes for a thread `t`: in hours, a day being 24 of them, as a case reads a thread (`hoursOf`), from when it last had something (`QUIET`). */
+const PASSES = `${QUIET} + make_interval(hours => COALESCE(l.after_days, 0) * 24 + COALESCE(l.after_hours, 0))`;
 
 /** The values a thread has, by attribute, of what it keeps: each with who or what gave it. */
 const valuesHeld = (held: string): Record<string, string> =>
@@ -73,7 +73,7 @@ type Row = Omit<ToTell, 'newsletter' | 'values'> & { headers: string; held: stri
  */
 export const toTellSince = async (db: Sql, seconds: number, limit: number): Promise<ToTell[]> =>
   (await db.query<Row>(
-    `SELECT t.id AS thread, t.account_id AS mailbox, t.status, floor(extract(epoch FROM now() - t.stood_since) / 3600)::int AS hours,
+    `SELECT t.id AS thread, t.account_id AS mailbox, t.status, floor(extract(epoch FROM now() - ${QUIET}) / 3600)::int AS hours,
             t.told_place AS "toldPlace", t.tell_since::text AS since, now()::text AS seen,
             EXISTS (SELECT 1 FROM emails e WHERE e.thread_ref = t.id AND NOT ${us('e')} AND (t.told_at IS NULL OR e.created_at > t.told_at)) AS fresh,
             f.from_addr AS "fromAddr", f.subject, f.headers_json AS headers, t.attributes_json AS held

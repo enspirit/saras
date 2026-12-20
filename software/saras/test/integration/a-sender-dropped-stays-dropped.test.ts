@@ -1,5 +1,6 @@
-// A sorting line may answer any email of theirs (decision 0103): at a fetch, what the sender writes is put where the line says, a
-// conversation it starts as one it answers in, whatever a line on a reply says; and the line is kept by the database as written.
+// A sender dropped stays dropped (decision 0126): a line on a conversation that starts archives what promo begins, one whose first
+// email answers an email saras does not hold included; what they write again there leaves it archived, since Archived is no step a
+// conversation comes back to sort from; and the database keeps no new line on a reply or on any email.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { keepArrived } from '../../src/domain/emails/state/fetched.ts';
@@ -12,17 +13,14 @@ const RULES = { starting: startingOf, replied: repliedTo };
 let db: Db;
 let drop: () => Promise<void>;
 let mailbox: number;
-let org: number;
-let user: number;
 
-/** An organisation, a member, a mailbox, and two lines: a reply to a solved or archived conversation goes back to sort; what promo writes is archived. */
+/** An organisation as it starts, a member, a mailbox, and a line: what promo begins is archived. */
 before(async () => {
   ({ db, drop } = await testDatabase());
-  org = (await db.one<{ id: number }>(`INSERT INTO organizations (name) VALUES ('Acme') RETURNING id`))!.id;
-  user = (await db.one<{ id: number }>(`INSERT INTO users (email, password_hash) VALUES ('ada@acme.example', 'x') RETURNING id`))!.id;
+  const org = (await db.one<{ id: number }>(`INSERT INTO organizations (name) VALUES ('Acme') RETURNING id`))!.id;
+  const user = (await db.one<{ id: number }>(`INSERT INTO users (email, password_hash) VALUES ('ada@acme.example', 'x') RETURNING id`))!.id;
   mailbox = (await db.one<{ id: number }>(`INSERT INTO accounts (org_id, user_id, kind, email, config_enc) VALUES ($1, $2, 'imap', 'me@acme.example', '') RETURNING id`, [org, user]))!.id;
-  await db.run(`INSERT INTO sorting_lines (org_id, user_id, on_event, standing_in, gives_json) VALUES ($1, $2, 'reply', '{done,sink}', '{"status":"sort"}')`, [org, user]);
-  await db.run(`INSERT INTO sorting_lines (org_id, user_id, pattern, on_event, gives_json) VALUES ($1, $2, 'promo@shop.example', 'email', '{"status":"ignored"}')`, [org, user]);
+  await db.run(`INSERT INTO sorting_lines (org_id, user_id, pattern, on_event, gives_json) VALUES ($1, $2, 'promo@shop.example', 'start', '{"status":"ignored"}')`, [org, user]);
 });
 after(() => drop());
 
@@ -49,25 +47,10 @@ test('and one whose first email answers an email saras does not hold', async () 
   assert.deepEqual(await stands(await threadOf(first.messageId!)), ['ignored', 'sorting']);
 });
 
-test('the sender writing again in a solved conversation archives it, and does not put it back to sort', async () => {
+test('the sender writing again there leaves it archived', async () => {
   const first = email({});
   await fetched([first]);
   const thread = await threadOf(first.messageId!);
-  await db.run(`UPDATE threads SET status = 'none', status_rule = NULL WHERE id = $1`, [thread]);
   await fetched([email({ inReplyTo: first.messageId!, refs: first.messageId!, subject: 'Re: Sale' })]);
   assert.deepEqual(await stands(thread), ['ignored', 'sorting']);
-});
-
-test('somebody else answering there puts it back to sort, as the line on a reply says', async () => {
-  const first = email({});
-  await fetched([first]);
-  const thread = await threadOf(first.messageId!);
-  await fetched([email({ fromAddr: 'ann@client.example', inReplyTo: first.messageId!, refs: first.messageId!, subject: 'Re: Sale' })]);
-  assert.deepEqual(await stands(thread), ['sort', 'sorting']);
-});
-
-test('a line on any email names no step, and speaks of something', async () => {
-  const refused = (sql: string): Promise<void> => assert.rejects(db.run(sql, [org, user]));
-  await refused(`INSERT INTO sorting_lines (org_id, user_id, pattern, on_event, standing_in, gives_json) VALUES ($1, $2, 'a@shop.example', 'email', '{none}', '{"status":"ignored"}')`);
-  await refused(`INSERT INTO sorting_lines (org_id, user_id, on_event, gives_json) VALUES ($1, $2, 'email', '{"status":"ignored"}')`);
 });

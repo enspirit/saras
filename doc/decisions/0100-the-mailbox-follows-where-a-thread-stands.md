@@ -1,5 +1,7 @@
 # 0100 — The mailbox follows where a thread stands
 
+> **Amended by [0126](0126-a-rule-answers-three-moments-of-a-conversation.md)**: a delay counts from when the conversation last had something, the later of the moment it came to its step and the moment its last email came.
+
 > **Amended by [0112](0112-a-member-reads-an-email-and-its-mailbox-is-told.md)**: no case marks read any more. A member reading an email marks it read, in saras and in its mailbox; *Archived when* and *Deleted when* stay as decided here.
 
 > **Amends [0098](0098-a-mailbox-rule-is-a-line-on-a-move.md) and [0099](0099-a-rule-may-answer-a-stay-and-ask-to-delete.md)**: what happens in the mailbox is no longer a list of rules on moves and stays that ask it something. It is three settings, *marked read when*, *archived when*, *deleted when*, each said by cases, and a case is a state of the thread. Nothing of 0098 was released: a line on a move, the steps it reaches, what a line asks and *put back* are gone. Sorting rules are as 0096 and 0099 left them.

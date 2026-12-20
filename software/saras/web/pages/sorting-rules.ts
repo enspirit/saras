@@ -1,50 +1,30 @@
-// The rules of an organisation, in parts told apart by where they act and by their shape: the rules in saras, lists of rules on what
-// happens to a conversation (it starts, they reply, it stays in a step: decisions 0071, 0088, 0096, 0099), with what the
-// conversations they meet are given, in two lists: the sender rules, which name who wrote, and the sorting rules, which name nobody
-// and move conversations from one step to another (decision 0102); and what becomes of the emails in the mailbox they came from, three settings that each say
-// when they hold (mailbox-cases.ts, decision 0100). Each part is a tab of its own: #/rules, #/rules/sorting, #/rules/mailbox. A sorting rule is written from a conversation to sort (sender-of-thread.ts), from
-// any email somebody else wrote, or here, in the same dialog (line-dialog.ts); it is changed and taken away here.
+// The rules of an organisation, a tab for each moment of a conversation they answer (decision 0126), each one table of the same
+// shape (rule-table.ts): when it starts, the rules that give a new conversation its step and values (decisions 0071, 0088); when
+// somebody writes in it again, those that move it from the steps they name; when it rests, those that move it after some days
+// (decision 0099) and the cases of what becomes of its emails in their mailbox (mailbox-cases.ts, decision 0100). Each tab has its
+// own address: #/rules, #/rules/writes, #/rules/rests. A rule is written from an email somebody else wrote, from the notice that
+// offers Always (sender-of-thread.ts), or here, in the same dialog (line-dialog.ts); it is changed and taken away here.
 
-import type { Mailbox } from '../../shared/mailbox.ts';
-import { STATUS } from '../../shared/attribute.ts';
-import { familyOf, inTheMailbox } from '../../shared/rule.ts';
-import type { RuleFamily, SortingLine } from '../../shared/rule.ts';
+import type { LineEvent, RuleMoment, SortingLine } from '../../shared/rule.ts';
+import { RULE_MOMENTS } from '../../shared/rule.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
-import { forgetSortingLine, readSortingLines } from '../api/rules.ts';
+import { readSortingLines } from '../api/rules.ts';
 import { t } from '../i18n.ts';
-import { run } from '../operation.ts';
-import { session } from '../session.ts';
-import { chipFor } from './attribute-values.ts';
-import { ActionButton, confirmAction, guard, messageOf, notify, undoing } from './actions.ts';
+import { guard, messageOf, notify, undoing } from './actions.ts';
 import type { Done } from './reading.ts';
 import { lineDialog } from './line-dialog.ts';
-import { lineName } from './line-fields.ts';
-import { having, heldFor, inOrder, nameOf, stepChips, who, words } from './line-said.ts';
-import { mailboxCases } from './mailbox-cases.ts';
-import { nameOfStep, steps } from './marks.ts';
+import type { LineStart } from './line-fields.ts';
+import { newCase, puttingBack } from './mailbox-cases.ts';
+import { ruleTable } from './rule-table.ts';
+import type { Listed } from './rule-table.ts';
 import { shell } from './shell.ts';
 import { Button } from '../ui/atoms/button.ts';
-import { Muted, Text } from '../ui/atoms/text.ts';
-import { ValueChip, ValueChips } from '../ui/atoms/value-chip.ts';
 import type { Child } from '../ui/dom.ts';
-import { Card } from '../ui/molecules/card.ts';
-import { PageHeader, PageSection } from '../ui/molecules/page-header.ts';
-import { Table } from '../ui/molecules/table.ts';
+import { Menu, MenuAnchor, MenuItem, opening as popping } from '../ui/molecules/menu.ts';
+import type { MenuChoice } from '../ui/molecules/menu.ts';
+import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Tabs } from '../ui/molecules/tabs.ts';
 import { Page } from '../ui/organisms/page.ts';
-
-/** What a line gives, each value as its chip: the step first, or that what it speaks of stays to sort, or where it is; a value of an attribute that is gone is not shown. */
-const given = ({ gives, on }: SortingLine): Child => ValueChips([
-  gives.status ? ValueChip(nameOfStep(gives.status), { color: steps().find((step) => step.key === gives.status)?.color }) : Muted(t(on === 'start' ? 'rules.staysToSort' : 'rules.staysWhereItIs')),
-  session.attributes.filter((attribute) => attribute.key !== STATUS && gives[attribute.key] !== undefined).map((attribute) => chipFor(attribute, gives[attribute.key])),
-]);
-
-/** ForgetSortingLine, once confirmed. */
-const forgetButton = (line: SortingLine): Child => line.canManage && ActionButton(t('rules.forget'), '…', async () => {
-  if (!(await confirmAction(t('rules.confirmForget', { line: lineName(line) }), t('rules.forget')))) return;
-  await run(forgetSortingLine, line.id);
-  void sortingRulesPage();
-}, { variant: 'danger', size: 'small', icon: 'trash', iconOnly: true });
 
 /** What follows a line saved: it says what it did, with Undo where there is one, and the page is drawn again, as after Undo. */
 const done: Done = (message, undo) => {
@@ -53,62 +33,48 @@ const done: Done = (message, undo) => {
   void sortingRulesPage();
 };
 
-/** What a new rule of each family starts from, giving nothing yet: a sender rule, who wrote, to say; a sorting rule, a conversation that stays in a step. */
-const STARTS: Record<RuleFamily, { pattern: string | null; on?: 'stay' }> = { sender: { pattern: '' }, sorting: { pattern: null, on: 'stay' } };
+/** What a new rule starts from, giving nothing yet: who wrote, to say; Solved and In our camp, for someone writing; Solved, for a week, for a rest. */
+const STARTS: Record<RuleMoment, LineStart> = {
+  starts: { pattern: '', gives: {} },
+  writes: { pattern: null, on: 'write', standingIn: ['active', 'done'], gives: { status: 'sort' } },
+  rests: { pattern: null, on: 'stay', standingIn: ['none'], afterDays: 7, gives: {} },
+};
 
-/** A new rule of a family, in the dialog. */
-const newButton = (family: RuleFamily): Child => Button(t('rules.new', { family }), {
-  variant: 'primary', icon: 'plus', onClick: guard(() => lineDialog({ ...STARTS[family], gives: {} }, null, t('rules.new', { family }), done)),
-});
+const opening = (start: LineStart) => guard(() => lineDialog(start, null, t('rules.new'), done));
 
-/** Change the rule, in the dialog, where the member manages it. */
-const editButton = (line: SortingLine): Child => line.canManage && Button(t('common.edit'), { size: 'small', onClick: guard(() => lineDialog(line, line, t('rules.editTitle', { family: familyOf(line), line: lineName(line) }), done)) });
+/** A button that opens its choices, flush with its end: a choice made closes them. */
+const menuOf = (button: HTMLButtonElement, choices: MenuChoice[]): Child =>
+  popping(MenuAnchor(button), button, (close) => Menu(choices.map((choice) => MenuItem({ ...choice, onPick: () => (close(), choice.onPick()) }))), 'end');
 
-/** What a rule answers, as its dialog says it: any email; a conversation that starts; a reply in the steps it names, by their names, or every step of a kind; a stay, the steps as chips and the days. */
-function answers({ on, standingIn, afterDays }: SortingLine): Child {
-  if (on === 'start') return Muted(t('rules.onStart'));
-  if (on === 'email') return t('rules.onEmail');
-  if (on === 'reply') return t('rules.replyIn', { steps: inOrder(standingIn ?? []).map(nameOf).join(', ') });
-  return ValueChips([t('rules.staysIn'), stepChips(standingIn), t('rules.forDaysCount', { days: afterDays ?? 0 })]);
+/** A new rule, in the dialog; of a rest, a move in saras or a case of the mailbox, chosen from a menu under the same button. */
+function newButton(moment: RuleMoment): Child {
+  const button = Button(t('rules.new'), { variant: 'primary', icon: 'plus', onClick: moment === 'rests' ? undefined : opening(STARTS[moment]) });
+  if (moment !== 'rests') return button;
+  const choices = [{ label: t('rules.moveIt'), icon: 'kanban' as const, onPick: opening(STARTS.rests) },
+    ...(['archive', 'delete'] as const).map((effect) => ({ label: t('rules.inTheMailbox', { effect }), icon: 'mail' as const, onPick: opening(newCase(effect)) }))];
+  return menuOf(button, choices);
 }
 
-/** A row: who wrote first, for a sender rule, which is named after them; a sorting rule names nobody. */
-const lineRow = (mailboxes: Mailbox[], family: RuleFamily) => (line: SortingLine): Child[] => [
-  ...(family === 'sender' ? [who(line)] : []), [answers(line), ' ', having(line)], words(line), heldFor(line, mailboxes), given(line), line.by ?? Muted(t('rules.byNobody')), [editButton(line), forgetButton(line)],
-];
+/** The events each tab lists the rules of. */
+const EVENTS: Record<RuleMoment, LineEvent[]> = { starts: ['start'], writes: ['write'], rests: ['stay', 'in'] };
 
-const columnsOf = (family: RuleFamily): string[] => [...(family === 'sender' ? [t('rules.from')] : []), t('rules.when'), t('rules.subject'), t('rules.mailbox'), t('rules.given'), t('rules.by')];
-
-/** The rules of a family: their table, or a line that says there is none yet. */
-const listOf = (lines: SortingLine[], mailboxes: Mailbox[], family: RuleFamily): Child => (lines.length
-  ? Table({ columns: columnsOf(family), actions: t('common.actions') }, lines.map(lineRow(mailboxes, family)))
-  : Card({}, Text({ muted: true }, t('rules.none', { family }))));
-
-/** A part of the page: the rules of a family, with the button that writes one more. */
-const familySection = (family: RuleFamily, lines: SortingLine[], mailboxes: Mailbox[]): Child => PageSection(
-  { title: t('rules.familyTitle', { family }), titled: false, icon: family === 'sender' ? 'users' : 'kanban', intro: t('rules.familyIntro', { family }) },
-  newButton(family), listOf(lines.filter((line) => !inTheMailbox(line) && familyOf(line) === family), mailboxes, family),
-);
-
-/** The three parts of the page, a tab each, by the last part of its address: the sender rules first. */
-type RulesTab = RuleFamily | 'mailbox';
-const tabOf = (part: string): RulesTab => (part === 'sorting' || part === 'mailbox' ? part : 'sender');
-const rulesTabs = (tab: RulesTab): HTMLElement => Tabs([
-  { label: t('rules.familyTitle', { family: 'sender' }), href: '#/rules', current: tab === 'sender' },
-  { label: t('rules.familyTitle', { family: 'sorting' }), href: '#/rules/sorting', current: tab === 'sorting' },
-  { label: t('rules.mailboxTitle'), href: '#/rules/mailbox', current: tab === 'mailbox' },
-]);
+/** The tabs, by the last part of the address: the rules on a conversation that starts first. Older addresses lead where their rules are now. */
+const tabOf = (part: string): RuleMoment => (part === 'writes' ? 'writes' : ['rests', 'sorting', 'mailbox'].includes(part) ? 'rests' : 'starts');
+const HREF: Record<RuleMoment, string> = { starts: '#/rules', writes: '#/rules/writes', rests: '#/rules/rests' };
+const rulesTabs = (tab: RuleMoment): HTMLElement => Tabs(RULE_MOMENTS.map((moment) => ({ label: t('rules.momentTitle', { moment }), href: HREF[moment], current: tab === moment })));
 
 /** The tab shown, which the page is drawn again on after a change. */
-let shown: RulesTab = 'sender';
+let shown: RuleMoment = 'starts';
 
-const mailboxSection = (lines: SortingLine[], mailboxes: Mailbox[]): Child =>
-  PageSection({ title: t('rules.mailboxTitle'), titled: false, icon: 'mail', intro: t('rules.mailboxIntro') }, null,
-    mailboxCases({ lines: lines.filter(inTheMailbox), mailboxes, done, again: () => void sortingRulesPage() }));
+/** The rules of a tab; of a rest, whether what saras archived goes back, under them, where a case archives. */
+function content(lines: SortingLine[], listed: Listed): Child {
+  const its = lines.filter((line) => EVENTS[shown].includes(line.on));
+  return ruleTable(its, listed, shown === 'rests' && its.some((line) => line.effect === 'archive') ? puttingBack(listed.again) : null);
+}
 
 export const sortingRulesPage = guard(async (part?: string) => {
   if (part !== undefined) shown = tabOf(part);
   const [lines, mailboxes] = await Promise.all([readSortingLines(), readMailboxes()]);
-  const content = shown === 'mailbox' ? mailboxSection(lines, mailboxes) : familySection(shown, lines, mailboxes);
-  shell(Page(PageHeader({ title: t('rules.title'), intro: t('rules.intro') }), rulesTabs(shown), content));
+  const listed = { mailboxes, done, again: () => void sortingRulesPage() };
+  shell(Page(PageHeader({ title: t('rules.title') }, newButton(shown)), rulesTabs(shown), content(lines, listed)));
 });

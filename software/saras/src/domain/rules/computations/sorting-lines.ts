@@ -1,7 +1,7 @@
 // Pure: the sorting lines, a rule of the organisation (decisions 0071, 0088): whether a pattern is one, and a subject; whether a thread
 // meets a line, by who began it, the words of its subject (decision 0089) and whether it is a newsletter (decision 0090); which of the
-// lines it meets speaks; who may write one. A line answers a thread that starts, a reply of theirs in a step it names (decision 0096),
-// a stay (decision 0099) or any email of theirs (decision 0103); or it is a case of an effect in the mailbox (decision 0100).
+// lines it meets speaks; who may write one. A line answers a conversation that starts or one that rests in a step it names (decisions
+// 0099, 0126); or it is a case of an effect in the mailbox (decision 0100).
 import { domainOf, kindOfPattern, subjectMeets, subjectWithoutPrefixes } from '../../../../shared/rule.ts';
 import { STATUS } from '../../../../shared/attribute.ts';
 import type { Attribute } from '../../../../shared/attribute.ts';
@@ -13,10 +13,11 @@ import type { Verdict } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
 import { mayStand } from './mailbox-lines.ts';
 import { mayStay } from './stay-lines.ts';
+import { mayWrite } from './written-again.ts';
 
 /**
  * A line as the decision reads it: who wrote and words of the subject (none: any), whether it speaks of newsletters only, what it
- * answers and, of a reply, the steps the thread stands in; the mailbox it holds for (none: every mailbox), and what it gives.
+ * answers and, of a rest or a case, the steps the thread stands in; the mailbox it holds for (none: every mailbox), and what it gives.
  */
 export interface Line {
   id: number;
@@ -61,37 +62,32 @@ const NOT_A_CASE = { afterDays: null, afterHours: null, effect: null };
 /** What a member says a line answers, and where. */
 type Said = { on?: unknown; standingIn?: unknown; effect?: unknown; afterDays?: unknown; afterHours?: unknown };
 
-/** What a line answers, and where: a thread that starts, when nothing is said, or any email of theirs (decision 0103), which name no step; or a reply of theirs, in the steps it names, each once, one at least (decision 0096); a stay, or a case. */
+/** What a line answers, and where: a conversation that starts, when nothing is said, which names no step; someone writing again, a rest, or a case (decision 0126). */
 export function mayAnswer(given: Said): Verdict<Answered> {
   if (given.on === 'in') return mayStand(given);
   if (given.effect !== undefined) return refuse('invalid', 'rules.invalidEffect');
   if (given.on === 'stay') return mayStay(given);
+  if (given.on === 'write') return mayWrite(given);
   if (given.afterDays !== undefined || given.afterHours !== undefined) return refuse('invalid', given.afterHours === undefined ? 'rules.invalidDays' : 'rules.invalidHours');
-  const on = given.on ?? 'start';
-  if (on === 'start' || on === 'email') return given.standingIn === undefined ? accept({ ...NOT_A_CASE, on, standingIn: null }) : refuse('invalid', 'rules.invalidSteps');
-  const named = Array.isArray(given.standingIn) ? [...new Set(given.standingIn)].sort() : [];
-  if (given.on !== 'reply' || !named.length || !named.every(namesSteps)) return refuse('invalid', 'rules.invalidSteps');
-  return accept({ ...NOT_A_CASE, on: 'reply', standingIn: named });
+  if ((given.on ?? 'start') !== 'start') return refuse('invalid', 'rules.invalidEvent');
+  return given.standingIn === undefined ? accept({ ...NOT_A_CASE, on: 'start', standingIn: null }) : refuse('invalid', 'rules.invalidSteps');
 }
 
 /**
  * What a line speaks of: who wrote, words of the subject, newsletters, or several of these, each kept as it is; and what it answers.
- * Something, at least, of a thread that starts and of any email (decisions 0089, 0090, 0103); a line on a reply may speak of every reply (decision 0096).
+ * Something, at least, of a conversation that starts (decisions 0089, 0090); the other lines may speak of every conversation.
  */
 export function mayBeConditions(given: Said & { pattern?: unknown; subject?: unknown; newsletter?: unknown }): Verdict<Conditions> {
   const [pattern, subject] = [given.pattern, given.subject].map((said) => (typeof said === 'string' ? said : undefined));
   const newsletter = given.newsletter === true;
   const answers = mayAnswer(given);
   if (!answers.ok) return answers;
-  if (STARTS.includes(answers.value.on) && pattern === undefined && subject === undefined && !newsletter) return refuse('invalid', 'rules.speaksOfNothing');
+  if (answers.value.on === 'start' && pattern === undefined && subject === undefined && !newsletter) return refuse('invalid', 'rules.speaksOfNothing');
   const who = pattern === undefined ? accept(null) : mayBePattern(pattern);
   const words = subject === undefined ? accept(null) : mayBeSubject(subject);
   if (!who.ok) return who;
   return words.ok ? accept({ pattern: who.value, subject: words.value, newsletter, ...answers.value }) : words;
 }
-
-/** What a line answers that a thread starting may be. */
-const STARTS: LineEvent[] = ['start', 'email'];
 
 /** What a line speaks of, as it is kept. */
 export type Conditions = Pick<Line, 'pattern' | 'subject' | 'newsletter'> & Answered;
@@ -106,7 +102,7 @@ export interface Facts {
 
 /**
  * Whether a value is one a line may give for an attribute: a value of one of the organisation's own, or a step; of a line on a thread
- * that starts, a step but the source, where it starts already; of a line on a reply or on a stay, any.
+ * that starts, a step but the source, where it starts already; of the others, any.
  */
 const fits = (attributes: Attribute[], on: LineEvent) => ([key, value]: [string, unknown]): boolean =>
   key === STATUS ? (on === 'start' ? givenByRule(value) : isStep(value)) : attributes.some((attribute) => attribute.key === key && attribute.values.some((known) => known.key === value));
@@ -162,11 +158,11 @@ const PRECISION: Record<PatternKind, number> = { address: 3, domain: 2, glob: 1 
 /**
  * How a line ranks among those a thread meets: by who it speaks of (an address, a domain, a glob, anyone), then with words of the
  * subject before without, then of newsletters before of any email, then for the mailbox before for all, then the longer glob, then
- * the longer words, then on this event before on any email (decision 0103), then the older line.
+ * the longer words, then the older line.
  */
 const rank = (line: Line): number[] => [
   line.pattern === null ? 0 : PRECISION[kindOfPattern(line.pattern)], line.subject === null ? 0 : 1, line.newsletter ? 1 : 0, line.mailbox === null ? 0 : 1,
-  line.pattern?.length ?? 0, line.subject?.length ?? 0, line.on === 'email' ? 0 : 1, -line.id,
+  line.pattern?.length ?? 0, line.subject?.length ?? 0, -line.id,
 ];
 
 /** Which of two ranks comes first: the higher at the first place they differ. */

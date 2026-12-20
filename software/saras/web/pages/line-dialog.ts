@@ -6,7 +6,7 @@
 
 import { isUs } from '../../shared/email.ts';
 import type { EmailWithItsReply } from '../../shared/email.ts';
-import { domainPattern, familyOf, inTheMailbox, subjectCompared, subjectWithoutPrefixes } from '../../shared/rule.ts';
+import { domainPattern, inTheMailbox, subjectCompared, subjectWithoutPrefixes } from '../../shared/rule.ts';
 import type { SortingLine, SortingLineWritten } from '../../shared/rule.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { readSortingLines, writeSortingLine, takeBackSortingLine } from '../api/rules.ts';
@@ -39,7 +39,7 @@ const sameWords = (kept: string | null, words: string | null): boolean => (kept 
 async function startOf(email: Pick<From, 'mailbox'>, { pattern, subject, newsletter = false }: Speaking): Promise<{ start: LineStart; line: SortingLine | null }> {
   const [mailboxes, lines] = await Promise.all([readMailboxes(), readSortingLines()]);
   const mailbox = mailboxes.find((kept) => kept.email === email.mailbox)?.id;
-  const same = (kept: SortingLine): boolean => (kept.on === 'start' || kept.on === 'email') && kept.pattern === pattern && sameWords(kept.subject, subject) && kept.newsletter === newsletter && kept.mailbox === mailbox;
+  const same = (kept: SortingLine): boolean => kept.on === 'start' && kept.pattern === pattern && sameWords(kept.subject, subject) && kept.newsletter === newsletter && kept.mailbox === mailbox;
   const line = lines.find((kept) => same(kept) && kept.canManage) ?? null;
   return { start: line ?? { pattern, subject, newsletter, mailbox, gives: {} }, line };
 }
@@ -70,7 +70,7 @@ export async function lineDialog(start: LineStart, line: SortingLine | null, tit
 export async function ruleDialog(email: Pick<From, 'mailbox'>, speaking: Speaking, done: Done, asked: Pick<LineStart, 'on' | 'gives'> | null = null): Promise<void> {
   const { start: kept, line } = await startOf(email, speaking);
   const start = asked ? { ...kept, on: asked.on, gives: { ...kept.gives, ...asked.gives } } : kept;
-  await lineDialog(start, line, t(line ? 'rules.editTitle' : 'rules.ruleTitle', { family: familyOf(speaking), line: lineName(speaking) }), done);
+  await lineDialog(start, line, t(line ? 'rules.editTitle' : 'rules.ruleTitle', { line: lineName(speaking) }), done);
 }
 
 /** The words a line of the subject of an email starts from, without its Re: or Fwd:, and how a menu names them: their first words. */
@@ -80,8 +80,8 @@ const wordsOf = (email: From): { words: string; label: string } => {
 };
 
 /**
- * The rules an email somebody else wrote offers, beside Reply once it is unfolded: a sender rule for this address or for everyone
- * at its domain; a sorting rule for its subject, or for every newsletter when it is one (decision 0102). None for an email of ours, which no rule reads, nor for a sender
+ * The rules an email somebody else wrote offers, beside Reply once it is unfolded: a rule for this address or for everyone at its
+ * domain, for its subject, or for every newsletter when it is one (decision 0126). None for an email of ours, which no rule reads, nor for a sender
  * with no address. A rule reads the first email of a thread: one written from a later email speaks of the threads such an email
  * begins, which may not be the one it is read in.
  */
@@ -94,8 +94,7 @@ function rulesOf(email: From, done: Done): { title: string; choices: MenuChoice[
   const ofSubject = words ? [choice(label, { pattern: null, subject: words })] : [];
   const ofNewsletters = email.newsletter ? [choice(t('rules.everyNewsletter'), { pattern: null, subject: null, newsletter: true })] : [];
   const ofSender = [choice(address, { pattern: address, subject: null }), choice(domain, { pattern: domain, subject: null })];
-  const ofSorting = [...ofSubject, ...ofNewsletters];
-  return [{ title: t('rules.senderRuleFor'), choices: ofSender }, ...(ofSorting.length ? [{ title: t('rules.sortingRuleFor'), choices: ofSorting }] : [])];
+  return [{ title: t('rules.ruleFor'), choices: [...ofSender, ...ofSubject, ...ofNewsletters] }];
 }
 
 /**

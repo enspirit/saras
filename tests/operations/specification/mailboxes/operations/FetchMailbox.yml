@@ -17,7 +17,7 @@ description: >-
 input: MailboxNamed
 output: FetchResult
 # Emails arrive, and the mailbox is fetched. What each mailbox, each box and each board counts of
-# the emails changes with them. No thread moves, but one a reply of theirs joins where a sorting line on a reply, or on any email, speaks of it. Where the organisation writes proposals at fetch, the fetch
+# the emails changes with them. No thread moves, but one an email joins where a line on someone writing again speaks of it (decision 0126). Where the organisation writes proposals at fetch, the fetch
 # triggers PrepareProposals, within the call: what that one changes moves too.
 
 # The software is told nothing through the front door: what it does is seen by an administrator of
@@ -36,11 +36,11 @@ ReqPost:
   - (x) an email that arrived stands where its thread stood; when it starts one, to sort, or where a sorting line puts it, as FetchMailboxNow says: >-
       all(seenBy.admin.emailsTold, e ~> old.seenBy.admin.seesEmail(e.id) || e.status == 'sort'
         || any(old.seenBy.admin.emailsTold, k ~> k.status == e.status) || contains(old.seenBy.admin.stepsGiven, e.status))
-  - (x) an email already kept is left as it is, but where its thread stands when a line on a reply, or on any email, moves it: >-
-      all(old.seenBy.admin.emails, was ~> seenBy.admin.email(was.id) == was || any(old.seenBy.admin.sortingLines | [], l ~> l.on == 'reply' || l.on == 'email'))
-  - (x) no thread moves, but one a reply of theirs joins where a line on a reply, or on any email, speaks of it, as FetchMailboxNow says: >-
+  - (x) an email already kept is left as it is, but where its thread stands when a line on someone writing again moves it: >-
+      all(old.seenBy.admin.emails, was ~> seenBy.admin.email(was.id) == was || any(old.seenBy.admin.sortingLines | [], l ~> l.on == 'write'))
+  - (x) no thread moves, but one an email joins where a line on someone writing again speaks of it, as FetchMailboxNow says: >-
       all(old.seenBy.admin.emails, was ~> seenBy.admin.email(was.id).status == was.status
-        || any(old.seenBy.admin.sortingLines | [], l ~> l.on == 'reply' || l.on == 'email'))
+        || any(old.seenBy.admin.sortingLines | [], l ~> l.on == 'write'))
   - ( ) a reply the mailbox sent is kept once, in the thread it answers, and one that answers no email kept is not kept
   - (x) how many that leaves for later fetches is told: output.toCome >= 0
   - (x) what went wrong, fetching or preparing, is told and kept as the mailbox's last error: >-

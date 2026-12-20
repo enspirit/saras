@@ -27,10 +27,10 @@ ReqPre:
 ReqPost:
   - (x) what it did not keep of the folder is kept, and nothing else: count(emails) == count(old.emails) + output.fetched
   - (+) no other email is kept, for anybody: count(db.emails) == count(old.db.emails) + output.fetched
-  - (x) an email already kept is left as it is, but where its thread stands when a line on a reply, or on any email, moves it: >-
-      all(old.emails, was ~> email(was.id) == was || any(old.sortingLines | [], l ~> l.on == 'reply' || l.on == 'email'))
-  - (x) no thread moves, but one a reply of theirs joins where a line on a reply, or on any email, speaks of it (decision 0096): >-
-      all(old.emails, was ~> email(was.id).status == was.status || any(old.sortingLines | [], l ~> l.on == 'reply' || l.on == 'email'))
+  - (x) an email already kept is left as it is, but where its thread stands when a line on someone writing again moves it: >-
+      all(old.emails, was ~> email(was.id) == was || any(old.sortingLines | [], l ~> l.on == 'write'))
+  - (x) no thread moves, but one an email joins where a line on someone writing again speaks of it (decision 0126): >-
+      all(old.emails, was ~> email(was.id).status == was.status || any(old.sortingLines | [], l ~> l.on == 'write'))
         && (output.fetched > 0 || threadBoxes == old.threadBoxes)
   - ( ) the folder the mailbox keeps what it sent in is read from its top too
   - ( ) no further back than the days chosen for the mailbox, no more at a time than the number the server is set up for, and what is left comes on its own, as FetchMailbox says

@@ -100,7 +100,7 @@ test('a case of hours waits for them: not before, and at once after, without wai
   await due();
   await software();
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: [] }], 'just moved: not yet');
-  const back = (hours: number) => stack.db.run(`UPDATE threads SET stood_since = stood_since - make_interval(hours => $1), told_at = told_at - make_interval(hours => $1)`, [hours]);
+  const back = (hours: number) => stack.db.run(`UPDATE threads SET stood_since = stood_since - make_interval(hours => $1), came_at = came_at - make_interval(hours => $1), told_at = told_at - make_interval(hours => $1)`, [hours]);
   await back(3);
   await software();
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: [] }], 'three hours: not yet');

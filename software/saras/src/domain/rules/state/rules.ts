@@ -6,14 +6,14 @@ import { domainOf } from '../../../../shared/rule.ts';
 import type { ListHeaders } from '../../../../shared/rule.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import type { Joining, Placed, Starting } from '../../emails/computations/threads.ts';
-import { giveByRule, giveOnReply, heldOf, takeBackFromRule, threadsBegunBy, threadsStandingIn } from '../../emails/state/standing.ts';
+import { bringBack, giveByRule, heldOf, takeBackFromRule, threadsBegunBy, threadsStandingIn } from '../../emails/state/standing.ts';
 import { heldOnceTakenBack } from '../computations/given.ts';
 import type { Actor } from '../../world.ts';
 import { RULES, givenNow, saidBy } from '../computations/rules.ts';
 import type { Rule } from '../computations/rules.ts';
 import { ANYONE, byDomain } from '../computations/sorting-lines.ts';
 import type { LinesByDomain } from '../computations/sorting-lines.ts';
-import { givenOnReply } from '../computations/replied.ts';
+import { givenOnWrite } from '../computations/written-again.ts';
 import { startingBy } from '../computations/started.ts';
 import type { AskedAtStart } from '../computations/started.ts';
 import { linesHoldingFor, linesSeenBy } from './sorting-lines.ts';
@@ -83,13 +83,14 @@ export async function startingOf(db: Sql, mailbox: number, emails: { fromAddr: s
 }
 
 /**
- * What the rules give the threads that replies of theirs join at a fetch of a mailbox (decision 0096), given where those threads still
- * stand as they were read: those changed. Nothing is read of the threads when no line of the mailbox answers a reply, or any email.
+ * What the lines on someone writing again give the threads emails joined at a fetch of a mailbox, saras having sent none of them
+ * (decision 0126), given where those threads still stand as they were read: those changed. One statement reads the lines, for who
+ * wrote; when none is on someone writing, nothing more is asked; else one reads the threads, and one moves those that change.
  */
-export async function repliedTo(db: Sql, mailbox: number, replies: Joining[]): Promise<number[]> {
-  if (!replies.length) return [];
-  const lines = await SORTING.holdingFor(db, mailbox, replies.map((reply) => reply.fromAddr));
-  if (![...lines.values()].flat().some((line) => line.on === 'reply' || line.on === 'email')) return [];
-  const threads = await heldOf(db, mailbox, [...new Set(replies.map((reply) => reply.thread))]);
-  return giveOnReply(db, givenOnReply(mailbox, replies, threads, lines));
+export async function repliedTo(db: Sql, mailbox: number, emails: Joining[]): Promise<number[]> {
+  if (!emails.length) return [];
+  const lines = await SORTING.holdingFor(db, mailbox, emails.map((email) => email.fromAddr));
+  if (![...lines.values()].flat().some((line) => line.on === 'write')) return [];
+  const moved = givenOnWrite(mailbox, emails, await heldOf(db, mailbox, [...new Set(emails.map((email) => email.thread))]), lines);
+  return moved.length ? bringBack(db, moved) : [];
 }

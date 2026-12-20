@@ -28,7 +28,7 @@ async function begun(): Promise<Begun> {
     await stack.db.run(`UPDATE emails SET created_at = created_at - interval '2 hours'`);
   };
   // Days are not waited for either: since when the threads stand where they do is dated back, and when their mailbox was told.
-  const days = (n: number) => stack.db.run(`UPDATE threads SET stood_since = stood_since - make_interval(days => $1), told_at = told_at - make_interval(days => $1)`, [n]);
+  const days = (n: number) => stack.db.run(`UPDATE threads SET stood_since = stood_since - make_interval(days => $1), came_at = came_at - make_interval(days => $1), told_at = told_at - make_interval(days => $1)`, [n]);
   return { stack, me, mailbox, emailId, software, due, days };
 }
 

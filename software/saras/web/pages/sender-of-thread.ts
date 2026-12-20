@@ -1,7 +1,7 @@
 // What a member says of a sender from a conversation to sort (decisions 0071, 0076, 0077): under its email, beside Reply, the steps that
 // put a conversation away; once it is, "always", offered by the notice that says so (decisions 0122, 0123): that what this address writes, or
-// what everyone at its domain writes, is put there, in the mailbox the conversation arrived in: what is to sort now, and every email of
-// theirs that arrives from now on, a reply in a conversation put away included (decision 0103).
+// what everyone at its domain writes, is put there, in the mailbox the conversation arrived in: what is to sort now, and every
+// conversation of theirs that starts from now on (decision 0126).
 // And what a conversation says when a rule put it where it stands.
 
 import { isUs } from '../../shared/email.ts';
@@ -51,7 +51,7 @@ export interface Starter {
 
 /**
  * "Always", offered once a conversation to sort that someone else started was put away (decision 0122): what the notice of the page
- * says of it (decision 0123), which opens the dialog of the rule of its sender's address, filled in: on any email of theirs, to that step (decision 0103);
+ * says of it (decision 0123), which opens the dialog of the rule of its sender's address, filled in: on a conversation that starts, to that step (decision 0126);
  * the dialog says everyone at its domain too. Nothing is written until the member confirms. Nothing from another step, nor to one
  * that is not a sink, nor for a conversation we started.
  */
@@ -59,7 +59,7 @@ export function alwaysAfter(starter: Starter, from: string, to: string): Noticed
   const address = starter.fromAddr.trim().toLowerCase();
   const sink = SINKS.find(({ key }) => key === to)?.key;
   if (from !== FIRST_STEP || !sink || starter.ours || !domainPattern(address)) return undefined;
-  const asked = { on: 'email' as const, gives: { status: sink } };
+  const asked = { on: 'start' as const, gives: { status: sink } };
   const action = { label: t('rules.always', { move: putting(sink).toLocaleLowerCase() }), onClick: guard(() => ruleDialog(starter, { pattern: address, subject: null }, toldWherever, asked)) };
   return { icon: iconOf(sink) ?? 'archive', said: nameOfStep(sink), what: starter.called, action };
 }

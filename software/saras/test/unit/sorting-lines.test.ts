@@ -134,8 +134,8 @@ test('a thread that starts is given the values a line gives, each saying it is t
   ]);
 });
 
-test('a thread that starts with an email that answers one is to sort, whatever a line says of its sender: who began it is not known', () => {
+test('a thread that starts with an email that answers one saras does not hold is sorted as any other (decision 0126)', () => {
   const lines: Line[] = [{ id: 1, pattern: '@client.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: { status: 'ignored' } }];
   const emails = [{ fromAddr: 'ann@client.example', subject: 'Hello', inReplyTo: '<ours@corp.example>' }, { fromAddr: 'ann@client.example', subject: 'Hello', inReplyTo: '' }];
-  assert.deepEqual(startingBy(emails, [{ key: 'm:<a>' }, { key: 'm:<b>' }], 7, asking(lines)), [{ key: 'm:<a>' }, { key: 'm:<b>', status: 'ignored', rule: 'sorting' }]);
+  assert.deepEqual(startingBy(emails, [{ key: 'm:<a>' }, { key: 'm:<b>' }], 7, asking(lines)), [{ key: 'm:<a>', status: 'ignored', rule: 'sorting' }, { key: 'm:<b>', status: 'ignored', rule: 'sorting' }]);
 });
