@@ -21,6 +21,7 @@ import { Panel } from '../ui/molecules/panel.ts';
 import { WorkflowPath } from '../ui/molecules/workflow-path.ts';
 import type { Noticed } from '../ui/molecules/notice-card.ts';
 import { linesSaid } from '../ui/text-parts.ts';
+import { smallScreen } from '../navigation.ts';
 import { run } from '../operation.ts';
 
 /** What follows a thing done, told by its message; with `undo`, the notice offers to take it back for a while; with `noticed`, it says that instead, and what it offers next. */
@@ -84,10 +85,17 @@ function replyPanel(r: Reply): Child {
 }
 
 
+/**
+ * How many lines an email as written takes. On a phone, at the width it has, a character counted wider than it is, and three lines more for what
+ * its text does not say of its page (a list, the room around a paragraph): its frame is rather too tall than too short, since a frame that
+ * scrolls inside the thread holds the thread back (decision 0125).
+ */
+const linesOf = (text: string): number => (smallScreen() ? linesSaid(text, Math.min(90, Math.floor(innerWidth / 8))) + 3 : linesSaid(text));
+
 /** The email itself: as it was written when it can be shown so, with its text one click away; its text otherwise. */
 export function originalOf(email: EmailWithItsReply): Child {
   // As written whenever the email has HTML, in a frame as tall as what its text says, else its text; an image held back is said under it.
-  if (email.hasHtml) return [MessageAsWritten(`/api/emails/${email.id}/html`, t('reading.frameTitle'), linesSaid(email.bodyText)), email.hostedImagesHeld && Text({ small: true, muted: true }, t('reading.imagesHeld'))];
+  if (email.hasHtml) return [MessageAsWritten(`/api/emails/${email.id}/html`, t('reading.frameTitle'), linesOf(email.bodyText)), email.hostedImagesHeld && Text({ small: true, muted: true }, t('reading.imagesHeld'))];
   return email.bodyText ? MessageText(email.bodyText, t('reading.earlier')) : Text({ muted: true }, t('reading.erased'));
 }
 

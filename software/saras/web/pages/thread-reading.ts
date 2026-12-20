@@ -29,7 +29,7 @@ import { replyArea, tookBack } from './replying.ts';
 import type { Follows } from './replying.ts';
 import { replyRow, resumingAt, sheetOf } from './thread-rows.ts';
 import type { OfEmail } from './thread-rows.ts';
-import { forwardButton, forwardChoice } from './forwarding.ts';
+import { forwardBeside, forwardButton, forwardChoice } from './forwarding.ts';
 import { ANSWERED, showAt, shownOf, threadRead } from './thread-shown.ts';
 import { readInAMoment, unreadButton, unreadChoices } from './thread-read.ts';
 import type { ReadFrom, Shown } from './thread-shown.ts';
@@ -108,6 +108,10 @@ const offeredOf = (shown: Shown, from: ReadFrom, moved: Done): OfEmail => (e, re
   return emailMenu(e, moved, [...replying, ...('bodyText' in e ? forwardChoice(e, from.forwards) : []), ...unread]);
 };
 
+/** What the foot of the thread offers beside Reply: on a phone, Forward; for a thread to sort, the steps that put it away. */
+const besideReply = (first: EmailSummary, shown: Shown, from: ReadFrom, moved: Done): Child =>
+  [forwardBeside(shown.latest, from.forwards), setAside(first, shown.latest, moveOf(shown.latest, moved, (to) => alwaysAfter(starterOf(first), shown.latest.status, to)))];
+
 /** The thread a reply just left in: shown next, its last email, which is that reply, is brought into view. */
 let repliedIn: number | null = null;
 
@@ -154,7 +158,7 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const then = (what: () => void): Done => (message, undo, noticed) => (notice.show(noticed ?? { said: message, action: undo && takingBack(what, undo) }), what());
   const moved = then(route().query.has('welcome') ? () => void showThreadNow(threadId, shown.latest.id) : after.moved);
   const writing = writingOf(shown, prompts, after.replied, after.kept);
-  const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied), setAside(emails[0]!, shown.latest, moveOf(shown.latest, moved, (to) => alwaysAfter(starterOf(emails[0]!), shown.latest.status, to))), offeredOf(shown, from, moved));
+  const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied), besideReply(emails[0]!, shown, from, moved), offeredOf(shown, from, moved));
   const reveal = writing ?? (repliedIn === threadId ? last : null);
   repliedIn = null;
   readInAMoment(shown, after.kept);

@@ -95,6 +95,22 @@
   /* A title says its first two lines, a step smaller: a tap on it opens it whole, to rename it. */
   .reading-head__top h1 { font-size: calc((var(--text-md) + var(--text-lg)) / 2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .workflow-path__current > .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* A thread scrolls as one (decision 0125): an email as written is as tall as its text, with no cap (message.css). */
+  /* A thread open takes the screen, its arrow the way back: the bar of the steps gives its place to the foot of the thread, what is done with
+     an email, which stays at the bottom of the screen as the thread scrolls, as the bar did, and is drawn as it was. */
+  .shell:has(:is(.mailbox--reading, .kanban__panel) .reading) .shell__nav { display: none; }
+  .reading__body:has(> .thread-messages > .thread-foot) { display: flex; flex-direction: column; }
+  .reading__body > .thread-messages:has(> .thread-foot) { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .reading__body .thread-messages > .thread-foot {
+    position: sticky; bottom: calc(var(--reading-pad) * -1); z-index: 1;
+    flex-wrap: nowrap; gap: 0; margin-top: auto;
+    padding: var(--space-1) max(var(--space-1), env(safe-area-inset-right)) calc(var(--space-1) + env(safe-area-inset-bottom)) max(var(--space-1), env(safe-area-inset-left));
+    border-top-color: var(--color-border); background: var(--color-surface);
+  }
+  .reading__body .thread-foot__aside { display: contents; }
+  .reading__body .thread-foot :is(.btn, .thread-foot__aside > span) { flex: 1 1 0; min-width: 0; }
+  .reading__body .thread-foot .btn { flex-direction: column; justify-content: center; gap: 2px; height: auto; min-height: var(--control-lg); padding: var(--space-1) 2px; --btn-bg: transparent; --btn-border: transparent; box-shadow: none; font-size: var(--text-xs); }
+  .reading__body .thread-foot .btn .label { white-space: nowrap; }
   /* A new email is the only row of its sheet: the row that says who begins it says nothing the title does not, and its text takes the height left, down to Send. */
   .thread-message:has(.reply-area--alone) > .thread-message__head { display: none; }
   :is(.reading__body, .thread-messages, .thread-message, .thread-message__body):has(.reply-area--alone), .reply-area--alone, .reply-area--alone :is(.reply-area__write, .editor) { flex: 1 0 auto; display: flex; flex-direction: column; }

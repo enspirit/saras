@@ -90,8 +90,11 @@ function emailOf(e: EmailSummary, shown: Shown, offered: OfEmail, fills = false)
   return ThreadMessage(rowOf(e, shown, offered), email && unfoldedOf(email, shown, fills));
 }
 
-/** The email that takes what the place it is read in leaves free: the last one unfolded, while no reply is written, which would want that room. */
-const fillingOf = (shown: Shown, writing: Child): number | undefined => (writing ? undefined : shown.emails.findLast((e) => shown.open.has(e.id))?.id);
+/**
+ * The email that takes what the place it is read in leaves free: the last one unfolded, while no reply is written, which would want that room.
+ * None on a phone: there the thread scrolls as one, its emails as tall as their text, and its foot under them (decision 0125).
+ */
+const fillingOf = (shown: Shown, writing: Child): number | undefined => (writing || smallScreen() ? undefined : shown.emails.findLast((e) => shown.open.has(e.id))?.id);
 
 /** The member, as the rows of what they write name them. */
 const myName = (): string => called(me().name, me().email);

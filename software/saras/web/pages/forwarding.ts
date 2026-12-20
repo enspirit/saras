@@ -74,6 +74,10 @@ async function forward(email: EmailWithItsReply, where: Forwarding): Promise<voi
 export const forwardButton = (email: EmailWithItsReply, where: Forwarding | undefined): HTMLButtonElement | null =>
   where ? ActionButton(t('reading.forward'), t('reading.forwarding'), () => forward(email, where), { variant: 'tool', icon: 'forward', iconOnly: smallScreen() }) : null;
 
+/** Forward, at the foot of a thread on a phone, beside Reply: it forwards the email Reply answers (decision 0125). */
+export const forwardBeside = (email: EmailWithItsReply, where: Forwarding | undefined): HTMLButtonElement | null =>
+  where && smallScreen() ? ActionButton(t('reading.forward'), t('reading.forwarding'), () => forward(email, where), { icon: 'forward' }) : null;
+
 /** Forward, as the menu of an email unfolded offers it on a phone, whose row keeps its date at its end (decision 0120). */
 export const forwardChoice = (email: EmailWithItsReply, where: Forwarding | undefined): MenuChoice[] =>
   where ? [{ label: t('reading.forward'), icon: 'forward', onPick: () => void forward(email, where).catch((e: unknown) => notify(messageOf(e), true)) }] : [];

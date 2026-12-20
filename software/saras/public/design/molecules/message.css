@@ -10,6 +10,8 @@
 /* Fitted: as tall as the lines its text says, at the line height and under the margins the page is rebuilt with, and one line to spare; past the screen's share, it scrolls.
    That height is its least too, where what holds it gives it more room (thread-message.css). */
 .message-frame--fitted { --message-lines: 12; --message-fitted: min(calc((var(--message-lines) + 1) * 1.5em + var(--space-4) * 2), 60vh); height: var(--message-fitted); min-height: var(--message-fitted); max-height: 60vh; }
+/* On a small screen, no cap: the thread scrolls as one, not the frame inside it (decision 0125). */
+@media (max-width: 860px) { .message-frame--fitted { --message-fitted: calc((var(--message-lines) + 1) * 1.5em + var(--space-4) * 2); max-height: none; } }
 
 /* ---- An email's text: what is said, what is quoted, how it is signed ---- */
 .message-text { display: grid; gap: var(--space-3); line-height: 1.6; }
