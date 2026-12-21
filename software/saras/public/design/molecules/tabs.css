@@ -23,3 +23,11 @@
   .tabs--picker > .tabs__tab { display: none; }
   .tabs--picker > .tabs__picker { display: block; width: 100%; }
 }
+/* What acts on the part shown, at the end of the line of the tabs, its foot on their rule; under them, on a small screen. */
+.tabs__end { display: flex; align-items: center; margin-left: auto; padding-bottom: var(--space-2); }
+.tabs__end .search-field { width: 18rem; }
+@media (max-width: 860px) {
+  .tabs--picker { flex-direction: column; align-items: stretch; gap: var(--space-2); }
+  .tabs--picker > .tabs__end { margin-left: 0; padding-bottom: 0; }
+  .tabs--picker > .tabs__end .search-field { flex: 1; width: auto; }
+}

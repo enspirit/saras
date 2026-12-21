@@ -71,6 +71,8 @@
   "everyConversation": "Toute conversation",
   "inTheMailbox": "{effect, select, archive {Archivée dans votre boîte} other {Supprimée dans votre boîte}}",
   "then": "Alors",
+  "searchLabel": "Adresse ou domaine",
+  "noneFound": "Aucune règle ne parle de « {search} ».",
   "noneYet": "Aucune règle pour l’instant.",
   "moveIt": "La déplacer vers une étape"
 }

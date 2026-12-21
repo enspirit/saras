@@ -7,6 +7,7 @@
 
 import type { LineEvent, RuleMoment, SortingLine } from '../../shared/rule.ts';
 import { RULE_MOMENTS } from '../../shared/rule.ts';
+import { sought } from './finding-a-rule.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { readSortingLines } from '../api/rules.ts';
 import { t } from '../i18n.ts';
@@ -19,6 +20,11 @@ import { ruleTable } from './rule-table.ts';
 import type { Listed } from './rule-table.ts';
 import { shell } from './shell.ts';
 import { Button } from '../ui/atoms/button.ts';
+import { Text } from '../ui/atoms/text.ts';
+import { Slot } from '../ui/atoms/slot.ts';
+import type { SlotHandle } from '../ui/atoms/slot.ts';
+import { Card } from '../ui/molecules/card.ts';
+import { SearchField } from '../ui/molecules/search-field.ts';
 import type { Child } from '../ui/dom.ts';
 import { Menu, MenuAnchor, MenuItem, opening as popping } from '../ui/molecules/menu.ts';
 import type { MenuChoice } from '../ui/molecules/menu.ts';
@@ -61,20 +67,32 @@ const EVENTS: Record<RuleMoment, LineEvent[]> = { starts: ['start'], writes: ['w
 /** The tabs, by the last part of the address: the rules on a conversation that starts first. Older addresses lead where their rules are now. */
 const tabOf = (part: string): RuleMoment => (part === 'writes' ? 'writes' : ['rests', 'sorting', 'mailbox'].includes(part) ? 'rests' : 'starts');
 const HREF: Record<RuleMoment, string> = { starts: '#/rules', writes: '#/rules/writes', rests: '#/rules/rests' };
-const rulesTabs = (tab: RuleMoment): HTMLElement => Tabs(RULE_MOMENTS.map((moment) => ({ label: t('rules.momentTitle', { moment }), href: HREF[moment], current: tab === moment })), { picker: t('rules.title') });
+const rulesTabs = (tab: RuleMoment, end: Child): HTMLElement => Tabs(RULE_MOMENTS.map((moment) => ({ label: t('rules.momentTitle', { moment }), href: HREF[moment], current: tab === moment })), { picker: t('rules.title'), end });
 
 /** The tab shown, which the page is drawn again on after a change. */
 let shown: RuleMoment = 'starts';
 
-/** The rules of a tab; of a rest, whether what saras archived goes back, under them, where a case archives. */
-function content(lines: SortingLine[], listed: Listed): Child {
-  const its = lines.filter((line) => EVENTS[shown].includes(line.on));
-  return ruleTable(its, listed, shown === 'rests' && its.some((line) => line.effect === 'archive') ? puttingBack(listed.again) : null);
+/** What is searched: kept from tab to tab, and once the page is drawn again after a change. */
+let searched = '';
+
+/** The rules of a tab, those whose sender is searched; of a rest, whether what saras archived goes back, under them, where a case archives. */
+function table(its: SortingLine[], listed: Listed): Child {
+  const found = searched ? its.filter((line) => line.pattern !== null && sought(line.pattern, searched)) : its;
+  if (searched && !found.length) return Card({}, Text({ muted: true }, t('rules.noneFound', { search: searched })));
+  return ruleTable(found, listed, shown === 'rests' && its.some((line) => line.effect === 'archive') ? puttingBack(listed.again) : null);
+}
+
+/** A field to find a rule by the address or domain of its sender, where some rules of the tab speak of one: it draws the table again. */
+function finding(its: SortingLine[], listed: Listed, rules: SlotHandle): Child {
+  const onSearch = (text: string): void => void ((searched = text), rules.show(table(its, listed)));
+  return its.some((line) => line.pattern !== null) && SearchField({ label: t('rules.searchLabel'), clearLabel: t('mailbox.searchClear'), value: searched, onSearch });
 }
 
 export const sortingRulesPage = guard(async (part?: string) => {
   if (part !== undefined) shown = tabOf(part);
   const [lines, mailboxes] = await Promise.all([readSortingLines(), readMailboxes()]);
   const listed = { mailboxes, done, again: () => void sortingRulesPage() };
-  shell(Page(PageHeader({ title: t('rules.title') }, newButton(shown)), rulesTabs(shown), content(lines, listed)));
+  const its = lines.filter((line) => EVENTS[shown].includes(line.on));
+  const rules = Slot(table(its, listed));
+  shell(Page(PageHeader({ title: t('rules.title') }, newButton(shown)), rulesTabs(shown, finding(its, listed, rules)), rules.element));
 });

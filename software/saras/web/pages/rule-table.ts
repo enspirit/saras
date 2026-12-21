@@ -47,9 +47,9 @@ function onlyIf(line: SortingLine): Child {
   return line.pattern === null && !line.newsletter && line.subject === null && !line.having ? Muted(t('rules.everyConversation')) : ValueChips(asked);
 }
 
-/** Then: what becomes of the emails, of a case; else the step it gives, or that it stays where it is, and the values it gives. */
+/** Then: what becomes of the emails, of a case; else the step it gives, or that it stays where it is (said but of a rule on a conversation that starts, where it stays to sort), and the values it gives. */
 const then = ({ gives, on, effect }: SortingLine): Child => (effect ? ValueChip(t('rules.inTheMailbox', { effect }), { plain: true }) : ValueChips([
-  gives.status ? ValueChip(nameOfStep(gives.status), { color: steps().find((step) => step.key === gives.status)?.color }) : Muted(t(on === 'start' ? 'rules.staysToSort' : 'rules.staysWhereItIs')),
+  gives.status ? ValueChip(nameOfStep(gives.status), { color: steps().find((step) => step.key === gives.status)?.color }) : on !== 'start' && Muted(t('rules.staysWhereItIs')),
   session.attributes.filter((attribute) => attribute.key !== STATUS && gives[attribute.key] !== undefined).map((attribute) => chipFor(attribute, gives[attribute.key])),
 ]));
 

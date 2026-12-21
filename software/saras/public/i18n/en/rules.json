@@ -71,6 +71,8 @@
   "everyConversation": "Every conversation",
   "inTheMailbox": "{effect, select, archive {Archived in your mailbox} other {Deleted in your mailbox}}",
   "then": "Then",
+  "searchLabel": "Find by address or domain",
+  "noneFound": "No rule speaks of “{search}”.",
   "noneYet": "No rule yet.",
   "moveIt": "Move it to a step"
 }
