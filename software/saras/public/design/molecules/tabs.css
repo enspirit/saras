@@ -11,8 +11,8 @@
 }
 .tabs__tab:hover { color: var(--color-text); }
 .tabs__tab[aria-current="page"] { border-bottom-color: var(--color-accent); color: var(--color-accent); font-weight: var(--weight-strong); }
-/* On a small screen, the tabs share the line, each its own room, and a long name takes two lines rather than be cut. */
+/* On a small screen, the tabs share the line, each its own room, and a long name takes two lines rather than be cut, from the left, its last line on the rule. */
 @media (max-width: 860px) {
   .tabs { gap: var(--space-3); }
-  .tabs__tab { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; font-size: var(--text-sm); text-align: center; white-space: normal; }
+  .tabs__tab { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; font-size: var(--text-sm); white-space: normal; }
 }
