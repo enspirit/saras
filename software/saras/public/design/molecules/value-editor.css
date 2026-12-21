@@ -11,6 +11,8 @@
 .value-editor:focus-within { border-color: var(--color-accent); }
 .value-editor__item { position: relative; display: inline-flex; }
 .value-editor__item > span { min-height: var(--control-sm); padding: 0 var(--space-1) 0 var(--space-2); font-size: var(--text-sm); }
+/* A value that cannot be removed (the values are fixed) ends with its name: as much room after it as before its dot. */
+.value-editor__item > span:has(> .value-editor__color:last-child) { padding-right: var(--space-2); }
 /* The name of a value under its dot: the whole of it opens its colours. */
 .value-editor__color {
   display: inline-flex; align-items: center; align-self: stretch; gap: var(--space-1);
