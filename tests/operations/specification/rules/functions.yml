@@ -32,3 +32,12 @@
 - name: stepsGiven
   description: The steps the lines who looks sees give a thread that starts.
   formaldef: map(sortingLines | [], l ~> l.gives.status)
+
+- name: machineLineOf(subject)
+  description: >-
+    The line on a thread that starts, for every mailbox, that speaks only of
+    what a machine sent (decision 0134), of anyone, with these words of the
+    subject; of any subject, when none.
+  formaldef: >-
+    find(sortingLines, l ~> l.machine && l.pattern == null && l.subject == keptAs(subject) && !l.newsletter
+      && l.on == 'start' && l.mailbox == null)

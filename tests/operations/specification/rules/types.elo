@@ -32,19 +32,19 @@ SubjectWords = String(s | 'rules.invalidSubject': !isBlank(s) && length(s) <= 20
 Having = { ...: [String] }
 
 # What a member gives to say what the threads a line speaks of are given: who wrote, words of the
-# subject, newsletters (decision 0090), several of these; what it answers, a thread that starts when
+# subject, newsletters (decision 0090), what a machine sent (decision 0134), several of these; what it answers, a thread that starts when
 # none is said, which names no step; of a stay, the steps it stands in, by key or by kind, and for how many days (decision 0099),
 # which the server checks; of a case, `in`, the steps its thread stands in, for how many days or
 # hours at least if it says (decision 0104), and the effect it is a case of (decision 0100), and then it gives nothing; with
 # a mailbox, in that one; without, in every one.
-SortingLineGiven = { pattern :? SenderPattern, subject :? SubjectWords, newsletter :? Bool, on :? LineEvent, standingIn :? [String], afterDays :? Int, afterHours :? Int, effect :? MailboxEffect, having :? Having, mailbox :? Id, gives: Gives, replacing :? Id }
+SortingLineGiven = { pattern :? SenderPattern, subject :? SubjectWords, newsletter :? Bool, machine :? Bool, on :? LineEvent, standingIn :? [String], afterDays :? Int, afterHours :? Int, effect :? MailboxEffect, having :? Having, mailbox :? Id, gives: Gives, replacing :? Id }
 
 # A sorting line as a member sees it: who wrote and words of the subject, none when it names them
 # not; what it answers and the steps, kept in order, none of a thread that starts; its days, of a
 # stay, and of a case that says some; its hours, of a case that says those instead; the effect a case is a case of, none of a sorting rule; its
 # mailbox, or none when it holds for every one, the name of the member who wrote it or replaced it
 # last, none once they are gone, and whether they manage it.
-SortingLine = { id: Id, pattern: String|Null, subject: String|Null, newsletter: Bool, on: String, standingIn: [String]|Null, afterDays: Int|Null, afterHours: Int|Null, effect: String|Null, having: Having|Null, mailbox: Id|Null, gives: Gives, by: String|Null, canManage: Bool }
+SortingLine = { id: Id, pattern: String|Null, subject: String|Null, newsletter: Bool, machine: Bool, on: String, standingIn: [String]|Null, afterDays: Int|Null, afterHours: Int|Null, effect: String|Null, having: Having|Null, mailbox: Id|Null, gives: Gives, by: String|Null, canManage: Bool }
 
 # The sorting lines a member sees.
 SortingLines = [SortingLine]

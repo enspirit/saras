@@ -9,6 +9,7 @@
 import type { ThreadHeaders } from '../../model/email.ts';
 import type { ValueOfEmail } from '../../../../shared/attribute.ts';
 import type { ListHeaders, RuleKind } from '../../../../shared/rule.ts';
+import type { MachineHeaders } from '../../../../shared/machine.ts';
 import type { StepKey } from '../../../../shared/workflow.ts';
 
 export const threadKeyOf = (email: ThreadHeaders): string => {
@@ -56,7 +57,7 @@ export interface Joining {
   thread: number;
   fromAddr: string;
   subject: string;
-  headers?: ListHeaders;
+  headers?: ListHeaders & MachineHeaders;
 }
 
 /**

@@ -39,7 +39,7 @@
   "from": "From",
   "newsletter": "Newsletter",
   "newsletterHow": "Known by its unsubscribe link",
-  "noCondition": "No condition yet: say who wrote, words of the subject, or newsletters.",
+  "noCondition": "No condition yet: say who wrote, words of the subject, newsletters, or what a machine sent.",
   "onlyIf": "Only if",
   "savedMailbox": "Saved: your mailbox follows in a few seconds.",
   "thenInSaras": "Then, in saras",
@@ -49,7 +49,7 @@
   "days": "days",
   "staysIn": "Rests in",
   "forDaysCount": "for {days, plural, one {# day} other {# days}}",
-  "noConditionAny": "No condition: every conversation counts. Add who wrote, a subject, newsletters.",
+  "noConditionAny": "No condition: every conversation counts. Add who wrote, a subject, newsletters, what a machine sent.",
   "caseTitle": "{effect, select, archive {Archived} other {Deleted}} in your mailbox when",
   "theConversation": "The conversation",
   "standsIn": "Stands in",
@@ -75,5 +75,8 @@
   "noneFound": "No rule speaks of “{search}”.",
   "landsIn": "Lands in",
   "noneYet": "No rule yet.",
-  "moveIt": "Move it to a step"
+  "moveIt": "Move it to a step",
+  "machines": "Sent by a machine",
+  "machine": "Sent by a machine",
+  "machineHow": "Known by its headers, or by an address nobody reads (no-reply@…)"
 }

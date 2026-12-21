@@ -26,6 +26,8 @@ export interface Asked {
   fromAddr: string;
   subject: string;
   newsletter: boolean;
+  /** Whether a machine sent its first email; not said, it did not. */
+  machine?: boolean;
   us: boolean;
   answers: boolean;
   written: boolean;

@@ -15,10 +15,10 @@ import type { Child } from '../ui/dom.ts';
 /** The mailbox a line holds for, by its address; every mailbox, when it names none. */
 export const heldFor = (line: SortingLine, mailboxes: Mailbox[]): Child => (line.mailbox === null ? Muted(t('rules.everyMailbox')) : mailboxes.find((mailbox) => mailbox.id === line.mailbox)?.email ?? '');
 
-/** Who a line speaks of, and what of the email: anyone, and any email, where it names none; newsletters only, where it says so. */
+/** Who a line speaks of, and what of the email: anyone, and any email, where it names none; newsletters only, or only what a machine sent, where it says so. */
 export const who = (line: SortingLine): Child => (line.pattern === null ? Muted(t('rules.anyone')) : Code(line.pattern));
-const subjectOf = (line: SortingLine): Child => (line.subject === null ? !line.newsletter && Muted(t('rules.anySubject')) : t('rules.quoted', { subject: line.subject }));
-export const words = (line: SortingLine): Child => [line.newsletter && ValueChip(t('rules.newsletters'), { small: true }), subjectOf(line)];
+const subjectOf = (line: SortingLine): Child => (line.subject === null ? !line.newsletter && !line.machine && Muted(t('rules.anySubject')) : t('rules.quoted', { subject: line.subject }));
+export const words = (line: SortingLine): Child => [line.newsletter && ValueChip(t('rules.newsletters'), { small: true }), line.machine && ValueChip(t('rules.machines'), { small: true }), subjectOf(line)];
 
 /** The steps a line names, in the order of the workflow, then the kinds. */
 export const inOrder = (named: StepNamed[]): StepNamed[] => [...STEPS.map(({ key }) => key), ...STEP_KINDS].filter((name) => named.includes(name));

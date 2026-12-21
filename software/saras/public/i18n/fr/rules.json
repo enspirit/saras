@@ -39,7 +39,7 @@
   "from": "De",
   "newsletter": "Newsletter",
   "newsletterHow": "Reconnue à son lien de désabonnement",
-  "noCondition": "Aucune condition encore : dites qui a écrit, des mots de l’objet, ou les newsletters.",
+  "noCondition": "Aucune condition encore : dites qui a écrit, des mots de l’objet, les newsletters, ou ce qu’une machine a envoyé.",
   "onlyIf": "Seulement si",
   "savedMailbox": "Enregistré : votre boîte suit dans quelques secondes.",
   "thenInSaras": "Alors, dans saras",
@@ -49,7 +49,7 @@
   "days": "jours",
   "staysIn": "Reste dans",
   "forDaysCount": "pendant {days, plural, one {# jour} other {# jours}}",
-  "noConditionAny": "Aucune condition : toute conversation compte. Ajoutez qui a écrit, un objet, les newsletters.",
+  "noConditionAny": "Aucune condition : toute conversation compte. Ajoutez qui a écrit, un objet, les newsletters, ce qu’une machine a envoyé.",
   "caseTitle": "{effect, select, archive {Archivés} other {Supprimés}} dans votre boîte quand",
   "theConversation": "La conversation",
   "standsIn": "Se trouve dans",
@@ -75,5 +75,8 @@
   "noneFound": "Aucune règle ne parle de « {search} ».",
   "landsIn": "Arrive dans",
   "noneYet": "Aucune règle pour l’instant.",
-  "moveIt": "La déplacer vers une étape"
+  "moveIt": "La déplacer vers une étape",
+  "machines": "Envoyé par une machine",
+  "machine": "Envoyé par une machine",
+  "machineHow": "Reconnu à ses en-têtes, ou à une adresse que personne ne lit (no-reply@…)"
 }

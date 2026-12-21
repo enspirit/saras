@@ -2,6 +2,7 @@
 // them, the newest is asked, whoever wrote it, we included from another mail client: the most precise line it meets, of who wrote
 // it, its subject, whether it is a newsletter and a step the thread stands in, gives the thread what it says, wherever a member had
 // put it, and the thread says a rule put it there.
+import { isMachine } from '../../../../shared/machine.ts';
 import { isNewsletter } from '../../../../shared/rule.ts';
 import type { Joining } from '../../emails/computations/threads.ts';
 import { accept, refuse } from '../../refusal.ts';
@@ -31,7 +32,7 @@ export function givenOnWrite(mailbox: number, emails: Joining[], threads: Joined
   const held = new Map(threads.map((thread) => [thread.id, thread]));
   return newestByThread(emails).flatMap(({ thread, fromAddr, subject, headers }) => {
     const was = held.get(thread);
-    const line = was && lineSpeaking(lines, mailbox, { fromAddr, subject, newsletter: isNewsletter(headers ?? {}), status: was.status }, ['write']);
+    const line = was && lineSpeaking(lines, mailbox, { fromAddr, subject, newsletter: isNewsletter(headers ?? {}), machine: isMachine(headers ?? {}, fromAddr), status: was.status }, ['write']);
     const next = was && line && heldOnceGiven(was, line.gives, SORTING.kind);
     return was && next ? [{ id: thread, was, next }] : [];
   });
