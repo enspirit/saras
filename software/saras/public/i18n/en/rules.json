@@ -73,6 +73,7 @@
   "then": "Then",
   "searchLabel": "Find by address or domain",
   "noneFound": "No rule speaks of “{search}”.",
+  "landsIn": "Lands in",
   "noneYet": "No rule yet.",
   "moveIt": "Move it to a step"
 }

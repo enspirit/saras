@@ -37,3 +37,5 @@
     letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text-muted);
   }
 }
+/* Stacked, a cell that holds nothing is no line: its column's name alone would say nothing. */
+@media (max-width: 860px) { .table--stacked td[data-label]:has(> div:empty) { display: none; } }

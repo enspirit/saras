@@ -15,7 +15,7 @@ const dataCell = (cell: Child, column: string, stacked?: boolean): HTMLTableCell
  * whatever they hold: tables given the same widths, one under the other, line up. `stacked`, on a
  * small screen, makes each row a block of its cells, one under the other, each named by its column.
  */
-export function Table({ columns, actions, title, tools, foot, widths, stacked }: { columns: string[]; actions?: string; title?: string; tools?: Child; foot?: Child; widths?: string[]; stacked?: boolean }, rows: Child[][]): HTMLDivElement {
+export function Table({ columns, actions, title, tools, foot, widths, stacked }: { columns: string[]; actions?: string; title?: Child; tools?: Child; foot?: Child; widths?: string[]; stacked?: boolean }, rows: Child[][]): HTMLDivElement {
   return h('div', { class: 'table-wrap' },
     title && h('div', { class: 'table-wrap__title' }, Heading(3, title), tools && h('div', { class: 'table-wrap__tools' }, tools)),
     h('table', { class: cx('table', widths && 'table--fixed', stacked && 'table--stacked') },

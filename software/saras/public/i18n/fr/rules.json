@@ -73,6 +73,7 @@
   "then": "Alors",
   "searchLabel": "Adresse ou domaine",
   "noneFound": "Aucune règle ne parle de « {search} ».",
+  "landsIn": "Arrive dans",
   "noneYet": "Aucune règle pour l’instant.",
   "moveIt": "La déplacer vers une étape"
 }

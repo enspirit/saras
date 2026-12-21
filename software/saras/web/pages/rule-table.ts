@@ -5,7 +5,7 @@
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { STATUS } from '../../shared/attribute.ts';
 import type { SortingLine, StepNamed } from '../../shared/rule.ts';
-import { STEPS, isStep } from '../../shared/workflow.ts';
+import { FIRST_STEP, STEPS, isStep } from '../../shared/workflow.ts';
 import { forgetSortingLine } from '../api/rules.ts';
 import { t } from '../i18n.ts';
 import { run } from '../operation.ts';
@@ -49,9 +49,13 @@ function onlyIf(line: SortingLine): Child {
 
 /** Then: what becomes of the emails, of a case; else the step it gives, or that it stays where it is (said but of a rule on a conversation that starts, where it stays to sort), and the values it gives. */
 const then = ({ gives, on, effect }: SortingLine): Child => (effect ? ValueChip(t('rules.inTheMailbox', { effect }), { plain: true }) : ValueChips([
-  gives.status ? ValueChip(nameOfStep(gives.status), { color: steps().find((step) => step.key === gives.status)?.color }) : on !== 'start' && Muted(t('rules.staysWhereItIs')),
-  session.attributes.filter((attribute) => attribute.key !== STATUS && gives[attribute.key] !== undefined).map((attribute) => chipFor(attribute, gives[attribute.key])),
+  gives.status ? stepChip(gives.status) : on !== 'start' && Muted(t('rules.staysWhereItIs')), valuesGiven(gives),
 ]));
+
+const stepChip = (status: string): Child => ValueChip(nameOfStep(status), { color: steps().find((step) => step.key === status)?.color });
+/** The values a line gives but its step. */
+const valuesGiven = (gives: SortingLine['gives']): Child[] =>
+  session.attributes.filter((attribute) => attribute.key !== STATUS && gives[attribute.key] !== undefined).map((attribute) => chipFor(attribute, gives[attribute.key]));
 
 const titleOf = (line: SortingLine): string =>
   line.effect ? t('rules.caseTitle', { effect: line.effect }) : lineName(line) ? t('rules.editTitle', { line: lineName(line) }) : t('rules.editRule');
@@ -77,13 +81,29 @@ function columnsOf(lines: SortingLine[], { mailboxes }: Listed): { key: keyof ty
   return all.filter(({ key }) => key !== 'mailbox' || several);
 }
 
-/** The rules of a moment: one table, When first unless they all answer a conversation that starts; or a line that says there is none yet. */
+/**
+ * The rules on a conversation that starts, a table for each step they give it, in the order of the workflow, those that give it none
+ * with To sort, where it stays; in each, by the domain of who wrote. Then says the values they give but the step, where any gives one, and the step is the title.
+ */
+function byStep(lines: SortingLine[], listed: Listed): Child {
+  const after = columnsOf(lines, listed).filter(({ key }) => key !== 'then' || lines.some((line) => valuesGiven(line.gives).length));
+  const widths = after.slice(1).map(({ key }) => WIDTHS[key]);
+  const order = STEPS.map(({ key }) => key as string);
+  const sorted = [...lines].sort((a, b) => (a.pattern ?? '').replace(/^.*@/, '').localeCompare((b.pattern ?? '').replace(/^.*@/, '')) || (a.pattern ?? '').localeCompare(b.pattern ?? ''));
+  return order.map((step) => sorted.filter((line) => (line.gives.status ?? FIRST_STEP) === step)).filter((group) => group.length).map((group) => {
+    const title = [t('rules.landsIn'), ' ', stepChip(group[0].gives.status ?? FIRST_STEP)];
+    const rows = group.map((line): Child[] => [...after.map(({ key, cell }) => (key === 'then' ? valuesGiven(line.gives).length > 0 && ValueChips(valuesGiven(line.gives)) : cell(line))), [editButton(line, listed), forgetButton(line, listed)]]);
+    return Table({ title, columns: after.map(({ key, title: name }) => (key === 'then' ? t('attributes.values') : name)), widths, actions: t('common.actions'), stacked: true }, rows);
+  });
+}
+
+/** The rules of a moment: one table, When first unless they all answer a conversation that starts, which are grouped by the step they give; or a line that says there is none yet. */
 export function ruleTable(lines: SortingLine[], listed: Listed, foot: Child = null): Child {
   if (!lines.length) return Card({}, Text({ muted: true }, t('rules.noneYet')));
   const timed = lines.some((line) => line.on !== 'start');
+  if (!timed) return byStep(lines, listed);
   const after = columnsOf(lines, listed);
-  const rows = lines.map((line): Child[] => [...(timed ? [when(line)] : []), ...after.map(({ cell }) => cell(line)), [editButton(line, listed), forgetButton(line, listed)]]);
-  const columns = [...(timed ? [t('rules.when')] : []), ...after.map(({ title }) => title)];
-  const widths = after.map(({ key }) => WIDTHS[key]);
-  return Table({ columns, widths: timed ? widths : widths.slice(1), actions: t('common.actions'), foot, stacked: true }, rows);
+  const rows = lines.map((line): Child[] => [when(line), ...after.map(({ cell }) => cell(line)), [editButton(line, listed), forgetButton(line, listed)]]);
+  const columns = [t('rules.when'), ...after.map(({ title }) => title)];
+  return Table({ columns, widths: after.map(({ key }) => WIDTHS[key]), actions: t('common.actions'), foot, stacked: true }, rows);
 }
