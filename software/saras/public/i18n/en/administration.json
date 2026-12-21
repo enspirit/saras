@@ -36,6 +36,7 @@
   "noName": "No name given",
   "yes": "Yes",
   "no": "No",
-  "sharedMailboxCount": "Shared mailboxes",
-  "personalMailboxCount": "Personal mailboxes"
+  "mailboxCount": "Mailboxes",
+  "promptCount": "Ready replies",
+  "organizationsLegend": "Mailboxes: shared / personal. Ready replies: all of them (those with advice for the AI)."
 }

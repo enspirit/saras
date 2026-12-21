@@ -21,6 +21,8 @@ export interface OrganizationRead {
   hasKey: boolean;
   sharedMailboxes: number;
   personalMailboxes: number;
+  prompts: number;
+  promptsWithAdvice: number;
   repliesSent: number;
 }
 
@@ -62,6 +64,8 @@ export function organizationFigures(organizations: OrganizationRead[], membershi
       administrators: members.filter((m) => m.role === 'admin').length,
       sharedMailboxes: organization.sharedMailboxes,
       personalMailboxes: organization.personalMailboxes,
+      prompts: organization.prompts,
+      promptsWithAdvice: organization.promptsWithAdvice,
       repliesSent: organization.repliesSent,
     };
   });

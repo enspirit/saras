@@ -33,6 +33,10 @@ export interface OrganizationFigures {
   sharedMailboxes: number;
   /** Mailboxes that belong to one member each. */
   personalMailboxes: number;
+  /** Its ready replies (prompts), whoever wrote them. */
+  prompts: number;
+  /** Of those, the ones with advice for the AI. */
+  promptsWithAdvice: number;
   repliesSent: number;
 }
 

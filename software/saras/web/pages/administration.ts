@@ -30,8 +30,8 @@ const organizationRow = (o: OrganizationFigures): Child[] => [
   yesOrNo(o.hasKey),
   o.members,
   o.administrators,
-  o.sharedMailboxes,
-  o.personalMailboxes,
+  `${o.sharedMailboxes} / ${o.personalMailboxes}`,
+  `${o.prompts} (${o.promptsWithAdvice})`,
   o.repliesSent,
 ];
 
@@ -48,7 +48,7 @@ const tiles = (kpis: Kpis) => [
 
 const organizationsCard = (organizations: OrganizationFigures[]): Child =>
   Card({ title: t('administration.organizations') },
-    Table({ columns: [t('administration.organization'), t('administration.created'), t('administration.lastSeen'), t('administration.writing'), t('administration.hasKey'), t('administration.memberCount'), t('administration.administratorCount'), t('administration.sharedMailboxCount'), t('administration.personalMailboxCount'), t('administration.replies')] },
+    Table({ columns: [t('administration.organization'), t('administration.created'), t('administration.lastSeen'), t('administration.writing'), t('administration.hasKey'), t('administration.memberCount'), t('administration.administratorCount'), t('administration.mailboxCount'), t('administration.promptCount'), t('administration.replies')], foot: Muted(t('administration.organizationsLegend')) },
       organizations.map(organizationRow)));
 
 const administratorsCard = (administrators: AdministratorFigures[]): Child =>

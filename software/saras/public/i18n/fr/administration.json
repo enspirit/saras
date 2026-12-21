@@ -36,6 +36,7 @@
   "noName": "Nom non renseigné",
   "yes": "Oui",
   "no": "Non",
-  "sharedMailboxCount": "Boîtes partagées",
-  "personalMailboxCount": "Boîtes personnelles"
+  "mailboxCount": "Boîtes",
+  "promptCount": "Réponses types",
+  "organizationsLegend": "Boîtes : partagées / personnelles. Réponses types : toutes (celles avec des conseils pour l’IA)."
 }

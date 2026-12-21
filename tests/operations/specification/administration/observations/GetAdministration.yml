@@ -23,6 +23,10 @@ ReqPost:
       all(output.organizations, o ~>
         o.sharedMailboxes == count(filter(db.holders, h ~> h.org_id == o.id && h.shared))
         && o.personalMailboxes == count(filter(db.holders, h ~> h.org_id == o.id && !h.shared)))
+  - (+) each organisation says how many ready replies it has, and how many of them carry advice for the AI: >-
+      all(output.organizations, o ~>
+        o.prompts == count(filter(db.prompts, p ~> p.org_id == o.id))
+        && o.promptsWithAdvice == count(filter(db.prompts, p ~> p.org_id == o.id && !isBlank(p.system_prompt))))
   - (x) the headline figures are those of what is told: output.kpis.organizations == count(output.organizations)
   - (+) the accounts are those created, and the mailboxes those connected: output.kpis.accounts == count(db.members) && output.kpis.mailboxes == count(db.mailboxes)
   - (+) a reply kept as a draft is not one sent: output.kpis.repliesSent == count(filter(db.replies, r ~> r.mode == 'sent'))
@@ -54,6 +58,9 @@ examples:
           && withId(output.organizations, 1002).sharedMailboxes == 0
           && withId(output.organizations, 1002).personalMailboxes == 0
           && withId(output.organizations, 1002).repliesSent == 0
+      - Atelier Nord has two ready replies and Bureau Sud one, each with advice for the AI: >-
+          withId(output.organizations, 1001).prompts == 2 && withId(output.organizations, 1001).promptsWithAdvice == 2
+          && withId(output.organizations, 1002).prompts == 1 && withId(output.organizations, 1002).promptsWithAdvice == 1
       - the three administrators are told, each with the address they sign in with: >-
           sort(addresses(output.administrators)) == ['ada@atelier.example', 'ines@atelier.example', 'otto@bureau.example']
       - Milo, a member who is not an administrator, is not told at all: noneAmong(addresses(output.administrators), ['milo@atelier.example'])

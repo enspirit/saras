@@ -9,6 +9,8 @@ export const organizationsRead = (db: Sql): Promise<OrganizationRead[]> =>
     `SELECT o.id, o.name, o.created_at AS "createdAt", o.automation AS writing, o.openrouter_key_enc IS NOT NULL AS "hasKey",
             (SELECT count(*)::int FROM accounts a WHERE a.org_id = o.id AND a.shared) AS "sharedMailboxes",
             (SELECT count(*)::int FROM accounts a WHERE a.org_id = o.id AND NOT a.shared) AS "personalMailboxes",
+            (SELECT count(*)::int FROM prompts p WHERE p.org_id = o.id) AS prompts,
+            (SELECT count(*)::int FROM prompts p WHERE p.org_id = o.id AND btrim(p.system_prompt) <> '') AS "promptsWithAdvice",
             (SELECT count(*)::int FROM replies r JOIN emails e ON e.id = COALESCE(r.email_id, r.begun_email_id) JOIN accounts a ON a.id = e.account_id WHERE a.org_id = o.id AND r.mode = 'sent') AS "repliesSent"
      FROM organizations o ORDER BY o.id`,
   );

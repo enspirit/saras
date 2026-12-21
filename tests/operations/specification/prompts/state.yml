@@ -5,4 +5,4 @@
   web: GET /api/prompts -> Prompts
   db:
     table: prompts
-    attributes: [name, description, {system_prompt: systemPrompt}, {reply_text: text}, {affinity_json: affinity}]
+    attributes: [org_id, name, description, {system_prompt: systemPrompt}, {reply_text: text}, {affinity_json: affinity}]

@@ -8,7 +8,7 @@ const DAY = 86_400_000;
 const NOW = new Date('2026-12-07T12:00:00Z');
 const ago = (days: number): Date => new Date(NOW.getTime() - days * DAY);
 
-const org = (over: Partial<OrganizationRead> = {}): OrganizationRead => ({ id: 1, name: 'Acme', createdAt: ago(100), writing: 'none', hasKey: false, sharedMailboxes: 0, personalMailboxes: 0, repliesSent: 0, ...over });
+const org = (over: Partial<OrganizationRead> = {}): OrganizationRead => ({ id: 1, name: 'Acme', createdAt: ago(100), writing: 'none', hasKey: false, sharedMailboxes: 0, personalMailboxes: 0, prompts: 0, promptsWithAdvice: 0, repliesSent: 0, ...over });
 const member = (over: Partial<MembershipRead> = {}): MembershipRead => ({ organizationId: 1, organization: 'Acme', userId: 1, name: '', email: 'someone@acme.example', role: 'user', joinedAt: ago(100), seenAt: null, ...over });
 
 test('a moment is within the days before now when it is no older than them, and one that never came is not', () => {
@@ -45,6 +45,11 @@ test('an organisation tells its shared mailboxes and its personal ones apart', (
   const [figures] = organizationFigures([org({ sharedMailboxes: 2, personalMailboxes: 3 })], []);
   assert.deepEqual([figures?.sharedMailboxes, figures?.personalMailboxes], [2, 3]);
   assert.equal(figures && 'mailboxes' in figures, false, 'no single count hides the split');
+});
+
+test('an organisation tells its ready replies, and how many of them have advice for the AI', () => {
+  const [figures] = organizationFigures([org({ prompts: 5, promptsWithAdvice: 2 })], []);
+  assert.deepEqual([figures?.prompts, figures?.promptsWithAdvice], [5, 2]);
 });
 
 test('an organisation in which nobody was seen has no last sight, however many members it has', () => {
