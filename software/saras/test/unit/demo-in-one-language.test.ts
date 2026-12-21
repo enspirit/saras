@@ -12,7 +12,7 @@ const each = [english, french];
 
 /** Who wrote each email of a conversation, in order: U for us, T for them. */
 const shapeOf = ({ emails }: Conversation): string => emails.map((turn) => (turn.from === US ? 'U' : 'T')).join('');
-/** Where a conversation stands and who wrote last in it: `todo/U` is in our camp, ours last. */
+/** Where a conversation stands and who wrote last in it: `ours/U` is in our camp, ours last. */
 const standOf = (c: Conversation): string => `${c.standing ?? 'sort'}/${shapeOf(c).at(-1)}`;
 /** What a conversation is besides its words: its shape, where it stands, what a member said of it, and when each email was written. */
 const told = (c: Conversation) => ({ shape: shapeOf(c), standing: c.standing, topic: c.topic, priority: c.priority, hours: c.emails.map((turn) => turn.hoursAgo) });
@@ -28,15 +28,15 @@ test('neither keeps the sample emails of the mailbox, which are in two languages
 });
 
 test('a thread stands in every step whoever wrote last', () => {
-  const expected = ['sort/T', 'sort/U', 'todo/T', 'todo/U', 'sent/T', 'sent/U', 'none/T', 'none/U', 'ignored/T', 'ignored/U'];
+  const expected = ['sort/T', 'sort/U', 'ours/T', 'ours/U', 'waiting/T', 'waiting/U', 'closed/T', 'closed/U', 'dropped/T', 'dropped/U'];
   for (const { conversations } of each) assert.deepEqual(expected.filter((stand) => !conversations.some((c) => standOf(c) === stand)), []);
 });
 
 test('what there is to move while somebody watches: asked a question and still in our camp, and answered by them and still in theirs', () => {
   for (const { conversations } of each) {
-    assert.ok(conversations.some((c) => standOf(c) === 'todo/U' && asks(c)), 'ours last with a question, in our camp');
-    assert.ok(conversations.some((c) => standOf(c) === 'todo/U' && !asks(c)), 'ours last with a promise, rightly in our camp');
-    assert.ok(conversations.some((c) => standOf(c) === 'sent/T' && c.emails.at(-1)!.hoursAgo < 24), 'theirs last today, still in their camp');
+    assert.ok(conversations.some((c) => standOf(c) === 'ours/U' && asks(c)), 'ours last with a question, in our camp');
+    assert.ok(conversations.some((c) => standOf(c) === 'ours/U' && !asks(c)), 'ours last with a promise, rightly in our camp');
+    assert.ok(conversations.some((c) => standOf(c) === 'waiting/T' && c.emails.at(-1)!.hoursAgo < 24), 'theirs last today, still in their camp');
   }
 });
 

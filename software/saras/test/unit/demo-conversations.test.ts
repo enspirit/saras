@@ -9,7 +9,7 @@ import { CONVERSATIONS } from '../../scripts/demo/conversations.ts';
 /** Who wrote each email of a conversation, in order: U for us, T for them. */
 const shapeOf = ({ emails }: Conversation): string => emails.map((turn) => (turn.from === US ? 'U' : 'T')).join('');
 const shapes = CONVERSATIONS.map(shapeOf);
-/** Where a conversation stands and who wrote last in it: `todo/U` is in our camp, ours last. */
+/** Where a conversation stands and who wrote last in it: `ours/U` is in our camp, ours last. */
 const stands = new Set(CONVERSATIONS.map((c) => `${c.standing ?? 'sort'}/${shapeOf(c).at(-1)}`));
 /** How many people write in a conversation, besides us. */
 const writers = (c: Conversation): number => new Set(c.emails.filter((turn) => turn.from !== US).map((turn) => turn.from.address)).size;
@@ -51,7 +51,7 @@ test('long emails, in short threads and in long ones, inside a thread and last o
 });
 
 test('a thread stands in every step whoever wrote last: answering and saying whose turn it is are two things', () => {
-  const expected = ['sort/T', 'sort/U', 'todo/T', 'todo/U', 'sent/T', 'sent/U', 'none/T', 'none/U', 'ignored/T', 'ignored/U'];
+  const expected = ['sort/T', 'sort/U', 'ours/T', 'ours/U', 'waiting/T', 'waiting/U', 'closed/T', 'closed/U', 'dropped/T', 'dropped/U'];
   assert.deepEqual(expected.filter((stand) => !stands.has(stand)), []);
 });
 

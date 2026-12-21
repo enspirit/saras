@@ -49,13 +49,13 @@ test('every email that arrives starts a thread to sort; one that joins a thread 
   try {
     const { threads, counts } = (await me('GET', '/threads?box=sort')).body;
     assert.equal(threads.length, 4, 'the four emails of the inbox, the newsletter among them: nothing sorts on its own');
-    assert.deepEqual(counts, { sort: 4, todo: 0, sent: 0, none: 0, ignored: 0 });
+    assert.deepEqual(counts, { sort: 4, ours: 0, waiting: 0, closed: 0, dropped: 0 });
     const thread = await quote();
-    assert.equal((await me('POST', `/emails/${thread.emailId}/status`, { status: 'none' })).status, 200);
+    assert.equal((await me('POST', `/emails/${thread.emailId}/status`, { status: 'closed' })).status, 200);
     stack.arrives('INBOX', claireAgain(1));
     await fetch();
     const after = await quote();
-    assert.deepEqual([after.status, after.messages, after.snippet], ['none', 2, 'Merci, pouvez-vous ajouter 5 licences ?'], 'solved it was, solved it stays, with the email that joined it');
+    assert.deepEqual([after.status, after.messages, after.snippet], ['closed', 2, 'Merci, pouvez-vous ajouter 5 licences ?'], 'solved it was, solved it stays, with the email that joined it');
     assert.equal((await me('GET', '/threads?box=sort')).body.threads.length, 3, 'and no thread was started for it');
   } finally {
     await stack.stop();
@@ -88,16 +88,16 @@ test('a reply sent from saras joins its thread, once, and leaves it where it sto
     const thread = await quote();
     await sayToReply(me, thread.emailId);
     assert.equal((await sendAndLeave(me, thread.emailId, { html: '<p>Voici le devis.</p>', to: ['claire@client.example'], cc: [] })).status, 200);
-    assert.equal((await quote()).status, 'todo', 'sending moved nothing');
+    assert.equal((await quote()).status, 'ours', 'sending moved nothing');
     assert.deepEqual((await emailsOf(me, thread.id)).map((e) => [e.fromAddr, e.sent]), [['claire@client.example', false], ['me@corp.example', true]]);
     assert.equal(stack.sentFolder().length, 1, 'the mailbox keeps its copy');
     await fetch();
     assert.equal((await emailsOf(me, thread.id)).length, 2, 'which is the same email: it is not kept twice');
     assert.equal((await quote()).emailId, thread.emailId, 'the thread is still answered by the email it received');
-    assert.equal((await sendAndLeave(me, thread.emailId, { html: '<p>Et la suite.</p>', to: ['claire@client.example'], cc: [], markAs: 'sent' })).status, 200);
-    assert.deepEqual([(await quote()).status, (await quote()).messages], ['todo', 3], 'sending marks nothing, whatever is given with it');
-    assert.equal((await me('POST', `/emails/${thread.emailId}/status`, { status: 'sent' })).status, 200);
-    assert.equal((await quote()).status, 'sent', 'putting it in their camp is a member saying so');
+    assert.equal((await sendAndLeave(me, thread.emailId, { html: '<p>Et la suite.</p>', to: ['claire@client.example'], cc: [], markAs: 'waiting' })).status, 200);
+    assert.deepEqual([(await quote()).status, (await quote()).messages], ['ours', 3], 'sending marks nothing, whatever is given with it');
+    assert.equal((await me('POST', `/emails/${thread.emailId}/status`, { status: 'waiting' })).status, 200);
+    assert.equal((await quote()).status, 'waiting', 'putting it in their camp is a member saying so');
   } finally {
     await stack.stop();
   }
@@ -107,12 +107,12 @@ test('a reply sent from a mail client joins its thread when the Sent folder is f
   const { stack, me, fetch, quote } = await begun();
   try {
     const thread = await quote();
-    await me('POST', `/emails/${thread.emailId}/status`, { status: 'todo' });
+    await me('POST', `/emails/${thread.emailId}/status`, { status: 'ours' });
     stack.arrives('Sent', sentFromClient('Re: Demande de devis pour 20 licences', '<devis-1@client.example>'));
     stack.arrives('Sent', sentFromClient('Une autre affaire', null));
     await fetch();
     assert.deepEqual((await emailsOf(me, thread.id)).map((e) => [e.fromAddr, e.sent]), [['claire@client.example', false], ['me@corp.example', true]]);
-    assert.equal((await quote()).status, 'todo', 'the reply moved nothing: only a member says a thread is replied');
+    assert.equal((await quote()).status, 'ours', 'the reply moved nothing: only a member says a thread is replied');
     const kept = await stack.db.query<{ subject: string }>(`SELECT subject FROM emails WHERE sent`);
     assert.deepEqual(kept.map((row) => row.subject), ['Re: Demande de devis pour 20 licences'], 'nothing is kept of a conversation saras does not hold');
     await fetch();
@@ -130,10 +130,10 @@ test('at fetch a proposal is written for the latest email of a thread a member p
     assert.equal((await me('PUT', '/organization', { writing: 'fetch' })).status, 200);
     await fetch();
     assert.equal(stack.llmRequests.length, 0, 'nothing to sort is sent to the model');
-    await me('POST', `/emails/${(await quote()).emailId}/status`, { status: 'todo' });
+    await me('POST', `/emails/${(await quote()).emailId}/status`, { status: 'ours' });
     stack.arrives('INBOX', claireAgain(1));
     await fetch();
-    assert.deepEqual([await proposedFor(stack), (await quote()).status], [['<devis-2@client.example>'], 'todo'], 'one proposal, for the email that waits for an answer; its thread stays in our camp');
+    assert.deepEqual([await proposedFor(stack), (await quote()).status], [['<devis-2@client.example>'], 'ours'], 'one proposal, for the email that waits for an answer; its thread stays in our camp');
     await fetch();
     assert.equal(stack.llmRequests.length, 1, 'and it is written once');
     stack.arrives('Sent', sentFromClient('Re: Demande de devis pour 20 licences', '<devis-2@client.example>'));

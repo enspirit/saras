@@ -51,7 +51,7 @@ test('its owner chooses the folder to watch and finds its emails to sort', async
 test('a colleague does not reach a personal mailbox', async () => {
   await join(me, eve, 'eve@corp.example');
   const [prompt] = (await me('GET', '/prompts')).body;
-  assert.deepEqual((await eve('GET', '/emails?box=sent')).body.emails, []);
+  assert.deepEqual((await eve('GET', '/emails?box=waiting')).body.emails, []);
   assert.equal((await eve('GET', `/emails/${todo[0]!.id}`)).status, 404);
   assert.equal((await eve('POST', `/emails/${todo[0]!.id}/assist`, { action: 'prompt', promptId: prompt.id })).status, 404);
   assert.equal((await eve('POST', `/emails/${todo[0]!.id}/save-as-draft`, { html: '<p>x</p>', to: ['a@b.example'] })).status, 404);

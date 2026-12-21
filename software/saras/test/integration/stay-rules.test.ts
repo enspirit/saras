@@ -53,30 +53,30 @@ const stepOfTheQuote = async (stack: Stack): Promise<string> => (await stack.db.
 const whereIsTheQuote = (stack: Stack): string[] => ['INBOX', 'Archive', 'Trash'].filter((folder) => stack.folderHolds(folder).some((m) => m.raw.includes(QUOTE)));
 
 test('Solved for seven days, a thread is given what the sorting line says: Archived; one that stands elsewhere, or for less, is left', onAStack(async ({ stack, me, emailId, clock, days }) => {
-  await write(me, { on: 'stay', standingIn: ['none'], afterDays: 7, gives: { status: 'ignored' } });
-  await move(me, emailId, 'none');
+  await write(me, { on: 'stay', standingIn: ['closed'], afterDays: 7, gives: { status: 'dropped' } });
+  await move(me, emailId, 'closed');
   await days(6);
   await clock();
-  assert.equal(await stepOfTheQuote(stack), 'none', 'six days: not yet');
+  assert.equal(await stepOfTheQuote(stack), 'closed', 'six days: not yet');
   await days(1);
   await clock();
-  assert.equal(await stepOfTheQuote(stack), 'ignored');
-  assert.deepEqual(await stack.db.query(`SELECT status, count(*)::int AS n FROM threads WHERE status <> 'sort' GROUP BY status`), [{ status: 'ignored', n: 1 }], 'those to sort stand as they did');
-  assert.deepEqual(await stack.db.query(`SELECT stood_since > now() - interval '1 minute' AS anew, stay_seen FROM threads WHERE status = 'ignored'`), [{ anew: true, stay_seen: null }], 'it stands in Archived since now');
+  assert.equal(await stepOfTheQuote(stack), 'dropped');
+  assert.deepEqual(await stack.db.query(`SELECT status, count(*)::int AS n FROM threads WHERE status <> 'sort' GROUP BY status`), [{ status: 'dropped', n: 1 }], 'those to sort stand as they did');
+  assert.deepEqual(await stack.db.query(`SELECT stood_since > now() - interval '1 minute' AS anew, stay_seen FROM threads WHERE status = 'dropped'`), [{ anew: true, stay_seen: null }], 'it stands in Archived since now');
 }));
 
 test('a line on a stay says its steps and its days, and gives; one written later reads the threads that stand already, once', onAStack(async ({ stack, me, emailId, clock, days }) => {
   const refused = async (line: object) => ((r) => [r.status, r.body.code])(await me('POST', '/sorting-lines', { gives: {}, ...line }));
-  assert.deepEqual(await refused({ on: 'stay', standingIn: ['none'], gives: { status: 'ignored' } }), [400, 'rules.invalidDays']);
-  assert.deepEqual(await refused({ on: 'stay', afterDays: 7, gives: { status: 'ignored' } }), [400, 'rules.invalidSteps']);
-  assert.deepEqual(await refused({ on: 'stay', standingIn: ['none'], afterDays: 7 }), [400, 'rules.givesNothing']);
-  assert.deepEqual(await refused({ on: 'stay', standingIn: ['none'], afterDays: 7, effect: 'archive' }), [400, 'rules.invalidEffect']);
-  await move(me, emailId, 'none');
+  assert.deepEqual(await refused({ on: 'stay', standingIn: ['closed'], gives: { status: 'dropped' } }), [400, 'rules.invalidDays']);
+  assert.deepEqual(await refused({ on: 'stay', afterDays: 7, gives: { status: 'dropped' } }), [400, 'rules.invalidSteps']);
+  assert.deepEqual(await refused({ on: 'stay', standingIn: ['closed'], afterDays: 7 }), [400, 'rules.givesNothing']);
+  assert.deepEqual(await refused({ on: 'stay', standingIn: ['closed'], afterDays: 7, effect: 'archive' }), [400, 'rules.invalidEffect']);
+  await move(me, emailId, 'closed');
   await days(8);
-  const sorting = await write(me, { on: 'stay', standingIn: ['none'], afterDays: 7, gives: { status: 'ignored' } });
-  const later = await write(me, { on: 'stay', standingIn: ['none'], afterDays: 30, gives: { status: 'ignored' } });
+  const sorting = await write(me, { on: 'stay', standingIn: ['closed'], afterDays: 7, gives: { status: 'dropped' } });
+  const later = await write(me, { on: 'stay', standingIn: ['closed'], afterDays: 30, gives: { status: 'dropped' } });
   assert.notEqual(sorting, later, 'another delay is another line');
   await clock();
-  assert.equal(await stepOfTheQuote(stack), 'ignored', 'written since: it reads the thread that stands already');
+  assert.equal(await stepOfTheQuote(stack), 'dropped', 'written since: it reads the thread that stands already');
   assert.deepEqual(whereIsTheQuote(stack), ['INBOX'], 'and asks its mailbox nothing');
 }));

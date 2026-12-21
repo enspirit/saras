@@ -43,7 +43,7 @@ examples:
     and:
       - he is told the file, five bytes of text: output.file.name == 'quote.txt' && output.file.type == 'text/plain' && output.file.size == 5
       - (+) it is the first thing the case makes, and the email's: withId(db.files_to_send, 5001).reply_id == 1002
-      - the email stands where it stood: stands(1016, 'todo')
+      - the email stands where it stood: stands(1016, 'ours')
 
   - when: a member attaches a file before anything is written, to an email that has no draft
     given: test/base, as member

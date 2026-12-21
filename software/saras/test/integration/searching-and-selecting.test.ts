@@ -20,10 +20,10 @@ test('a search is trimmed and cut; each of its words is a condition on four colu
 });
 
 test('a box is the step it holds, every box no step at all; what is searched in it follows', () => {
-  assert.deepEqual(boxConditions({ box: 'todo' }), { sql: ['t.status = $3'], params: ['todo'] });
+  assert.deepEqual(boxConditions({ box: 'ours' }), { sql: ['t.status = $3'], params: ['ours'] });
   assert.deepEqual(boxConditions({ box: 'all' }), { sql: [], params: [] });
-  const searched = boxConditions({ box: 'sent', search: 'devis' });
-  assert.deepEqual(searched.params, ['sent', '%devis%']);
+  const searched = boxConditions({ box: 'waiting', search: 'devis' });
+  assert.deepEqual(searched.params, ['waiting', '%devis%']);
   assert.match(searched.sql[1]!, /e\.subject ILIKE \$4 /);
   const everywhere = boxConditions({ box: 'all', search: 'devis' });
   assert.deepEqual([everywhere.params, everywhere.sql.length], [['%devis%'], 1]);
@@ -39,7 +39,7 @@ test('a selection is emails ticked, a few hundred at most, or all of a view, nam
   assert.equal(code({ ids: [] }), 'emails.selectionInvalid');
   assert.equal(code({ ids: [1, 'x'] }), 'emails.selectionInvalid');
   assert.equal(code({ ids: Array.from({ length: TICKED_MAX + 1 }, (_, i) => i + 1) }), 'emails.selectionInvalid');
-  assert.equal(code({ all: { box: 'none', search: ' claire ' } }), '{"all":{"box":"none","search":"claire"}}');
+  assert.equal(code({ all: { box: 'closed', search: ' claire ' } }), '{"all":{"box":"closed","search":"claire"}}');
   assert.equal(code({ all: { board: '7' } }), '{"all":{"board":7,"search":""}}');
   assert.equal(code(null), 'emails.selectionInvalid');
   assert.deepEqual(viewGiven({ box: 'nowhere' }), { box: 'sort', search: '' });
@@ -62,7 +62,7 @@ test('a box is searched in who sent each email, its subject and its text; every 
   assert.equal((await alice('POST', '/auth/signup', { email: 'alice@acme.example', password: 'un-bon-mot-de-passe', organization: 'Acme' })).status, 201);
   await connectInbox(alice, stack.imapAccount);
   const newsletter = (await box('sort')).find((e) => /actus/.test(e.subject))!;
-  assert.equal((await alice('POST', `/emails/${newsletter.id}/status`, { status: 'none' })).status, 200);
+  assert.equal((await alice('POST', `/emails/${newsletter.id}/status`, { status: 'closed' })).status, 200);
   assert.deepEqual(await subjects('/emails?box=sort&search=DEVIS'), ['Demande de devis pour 20 licences']);
   assert.deepEqual(await subjects('/emails?box=sort&search=claire'), ['Demande de devis pour 20 licences'], 'by the name of who sent it');
   assert.deepEqual(await subjects('/emails?box=sort&search=client.example'), ['Demande de devis pour 20 licences', 'Report de notre rendez-vous'], 'by their address');
@@ -89,8 +89,8 @@ test('a board is searched among what it shows', async () => {
 test('what a member may not see is not acted on, whether ticked or in a board that is not theirs', async () => {
   await join(alice, bruno, 'bruno@acme.example');
   const ids = (await box('sort')).map((e) => e.id);
-  assert.deepEqual((await bruno('POST', '/emails/selection/status', { selection: { ids }, status: 'ignored' })).body, { changed: 0 }, "alice's mailbox is her own");
+  assert.deepEqual((await bruno('POST', '/emails/selection/status', { selection: { ids }, status: 'dropped' })).body, { changed: 0 }, "alice's mailbox is her own");
   const board = (await alice('POST', '/boards', { name: 'Mine', shared: false, mode: 'list', filter: {} })).body.id;
-  assert.equal((await bruno('POST', '/emails/selection/status', { selection: { all: { board } }, status: 'ignored' })).status, 404);
+  assert.equal((await bruno('POST', '/emails/selection/status', { selection: { all: { board } }, status: 'dropped' })).status, 404);
   assert.equal((await box('sort')).length, 3);
 });

@@ -25,7 +25,7 @@ export async function connectInbox(as: ApiClient, credentials: Stack['imapAccoun
 
 /** A member says emails are in our camp, as one does who takes them up: where a proposal is written for them. */
 export async function sayToReply(as: ApiClient, ...ids: number[]): Promise<void> {
-  assert.equal((await as('POST', '/emails/selection/status', { selection: { ids }, status: 'todo' })).status, 200);
+  assert.equal((await as('POST', '/emails/selection/status', { selection: { ids }, status: 'ours' })).status, 200);
 }
 
 /**
@@ -34,6 +34,6 @@ export async function sayToReply(as: ApiClient, ...ids: number[]): Promise<void>
  */
 export async function putToReply(as: ApiClient, mailboxId: number, ids?: number[]): Promise<void> {
   const selection = ids ? { ids } : { all: { box: 'sort' } };
-  assert.equal((await as('POST', '/emails/selection/status', { selection, status: 'todo' })).status, 200);
+  assert.equal((await as('POST', '/emails/selection/status', { selection, status: 'ours' })).status, 200);
   await as('POST', `/mailboxes/${mailboxId}/fetch`);
 }

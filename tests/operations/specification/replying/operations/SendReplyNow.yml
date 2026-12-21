@@ -50,7 +50,7 @@ examples:
       - (+) it is the same reply: count(repliesKept) == count(old.repliesKept) && any(repliesKept, r ~> r.id == 1002 && r.mode == 'sent')
       - (+) its thread holds the reply, the first thing the case makes: >-
           let reply = withId(db.emails, 5001) in reply.sent && reply.thread_ref == withId(old.db.emails, 1016).thread_ref
-      - it stands where it stood: stands(1016, 'todo') && threadBoxes == old.threadBoxes
+      - it stands where it stood: stands(1016, 'ours') && threadBoxes == old.threadBoxes
       - (+) the file that waited left with it, and nothing is kept of its content: >-
           any(old.db.files_to_send, f ~> f.id == 1002) && count(db.files_to_send) == 0
       - a colleague sees it replied: seenBy.admin.repliedAs(1016, 'sent') && seenBy.admin.emailsTold == emailsTold

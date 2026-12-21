@@ -43,7 +43,7 @@ test('once a member gave it its attributes, an email is offered the prompt that 
 });
 
 test('changing what a prompt suits changes what is offered, at once; and so does where a member puts the email', async () => {
-  assert.equal((await alice('PUT', `/prompts/${quotes}`, { name: 'Quotes', systemPrompt: 'You answer requests for quotes.', affinity: { [topic]: ['2'], status: ['todo'] } })).status, 200);
+  assert.equal((await alice('PUT', `/prompts/${quotes}`, { name: 'Quotes', systemPrompt: 'You answer requests for quotes.', affinity: { [topic]: ['2'], status: ['ours'] } })).status, 200);
   assert.ok(Object.values(await suggestedFor()).every((prompt) => prompt === null), 'the appointment is its topic, but stands to sort');
   await putToReply(alice, mailbox, (await emails('sort')).filter((e) => e.subject !== NEWSLETTER).map((e) => e.id));
   assert.deepEqual(await suggestedFor(), { 'Demande de devis pour 20 licences': null, [NEWSLETTER]: null, 'Merci pour hier': null, 'Report de notre rendez-vous': quotes });
@@ -52,7 +52,7 @@ test('changing what a prompt suits changes what is offered, at once; and so does
 test('proposals written at fetch use the prompt that suits each email, else the first of the list', async () => {
   assert.equal((await alice('PUT', '/organization', { writing: 'fetch' })).status, 200);
   await alice('POST', `/mailboxes/${mailbox}/fetch`);
-  const toReply = await emails('todo');
+  const toReply = await emails('ours');
   const used: Record<string, number> = {};
   for (const email of toReply) used[email.subject] = (await alice('GET', `/emails/${email.id}`)).body.proposal.promptId;
   assert.deepEqual(used, { 'Demande de devis pour 20 licences': first, 'Merci pour hier': first, 'Report de notre rendez-vous': quotes });

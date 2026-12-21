@@ -17,7 +17,7 @@ output: ReplyLeaving
 
 DomPre:
   - (x) the email does not stand where no reply is written, which the workflow says - solved or archived: >-
-      !stands(input.id, 'none') && !stands(input.id, 'ignored')
+      !stands(input.id, 'closed') && !stands(input.id, 'dropped')
 DomPost:
   - (x) the email is replied, and its reply is leaving: repliedAs(input.id, 'leaving')
 ReqPre:
@@ -52,7 +52,7 @@ examples:
     input: { id: 1007, html: "<p>Nous regardons cela ce matin.</p>", to: [julien@morel-industrie.example], cc: [] }
     then: 200
     and:
-      - it was in our camp, and is still: old.stands(1007, 'todo') && stands(1007, 'todo')
+      - it was in our camp, and is still: old.stands(1007, 'ours') && stands(1007, 'ours')
       - it is told leaving, and not edited: output.ok && !output.wasEdited
       - it had no reply, and has one that is leaving: old.email(1007).replyMode == null && repliedAs(1007, 'leaving')
       - the boxes count what they counted: boxes == old.boxes && threadBoxes == old.threadBoxes
@@ -76,14 +76,14 @@ examples:
       - it was replied as a draft, and its reply is leaving: old.repliedAs(1016, 'draft') && repliedAs(1016, 'leaving')
       - (+) the draft is the reply that leaves, and no reply more is recorded: >-
           count(repliesKept) == count(old.repliesKept) && any(repliesKept, r ~> r.id == 1002 && r.mode == 'leaving')
-      - its thread stands where it stood: stands(1016, 'todo') && threadBoxes == old.threadBoxes
+      - its thread stands where it stood: stands(1016, 'ours') && threadBoxes == old.threadBoxes
 
   - when: a member sends a reply with a blind copy to a colleague
     given: test/base, as member
     input: { id: 1007, html: "<p>Nous regardons cela ce matin.</p>", to: [julien@morel-industrie.example], cc: [], bcc: [direction@corp.example] }
     then: 200
     and:
-      - its reply is leaving, and it stands where it stood: repliedAs(1007, 'leaving') && stands(1007, 'todo')
+      - its reply is leaving, and it stands where it stood: repliedAs(1007, 'leaving') && stands(1007, 'ours')
       - (+) the blind copy is recorded with the reply: >-
           any(repliesKept, r ~> r.email_id == 1007 && r.bcc_json == '["direction@corp.example"]')
 
@@ -92,8 +92,8 @@ examples:
     input: { id: 1017, html: "<p>Once more, with the details.</p>", to: [idris@lakeside.example], cc: [] }
     then: 200
     and:
-      - it was replied, and marked so: old.stands(1017, 'sent')
-      - it stands there still, a reply leaving: stands(1017, 'sent') && repliedAs(1017, 'leaving')
+      - it was replied, and marked so: old.stands(1017, 'waiting')
+      - it stands there still, a reply leaving: stands(1017, 'waiting') && repliedAs(1017, 'leaving')
       - the boxes count what they counted: threadBoxes == old.threadBoxes
       - (+) the reply sent before is as it was, and its thread holds one reply sent still: >-
           any(repliesKept, r ~> r.id == 1001 && r.mode == 'sent') && count(filter(db.emails, e ~> e.thread_ref == 1016 && e.sent)) == 1

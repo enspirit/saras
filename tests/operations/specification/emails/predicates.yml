@@ -7,8 +7,8 @@
 
 - name: stands(id, status)
   description: >-
-    The email of this number stands there, as its thread does: `sort`, `todo`,
-    `none`, `ignored` or `sent`.
+    The email of this number stands there, as its thread does: `sort`, `ours`,
+    `closed`, `dropped` or `waiting`.
   formaldef: email(id).status == status
 
 - name: mostRecentFirst(these)

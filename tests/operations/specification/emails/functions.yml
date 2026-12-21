@@ -33,10 +33,10 @@
 
 - name: statusOfBox(box)
   description: >-
-    Where the emails of a box stand: `sort`, `todo`, `none`, `sent` or `ignored`,
+    Where the emails of a box stand: `sort`, `ours`, `closed`, `waiting` or `dropped`,
     those to sort for a box that is none of these.
   formaldef: >-
-    if box == 'todo' then 'todo' else if box == 'none' then 'none' else if box == 'sent' then 'sent' else if box == 'ignored' then 'ignored' else 'sort'
+    if box == 'ours' then 'ours' else if box == 'closed' then 'closed' else if box == 'waiting' then 'waiting' else if box == 'dropped' then 'dropped' else 'sort'
 
 - name: ofBox(these, box)
   description: >-
@@ -54,7 +54,7 @@
 - name: standsIn(e)
   description: >-
     Where an email stands, as the attribute `status` tells it: its box, `sort`,
-    `todo`, `none`, `sent` or `ignored`.
+    `ours`, `closed`, `waiting` or `dropped`.
   formaldef: "{value: e.status}"
 
 - name: valueFor(e, key)
@@ -84,7 +84,7 @@
 
 - name: threadsCounted
   description: How many threads who looks may see, in every box.
-  formaldef: threadBoxes.sort + threadBoxes.todo + threadBoxes.sent + threadBoxes.none + threadBoxes.ignored
+  formaldef: threadBoxes.sort + threadBoxes.ours + threadBoxes.waiting + threadBoxes.closed + threadBoxes.dropped
 
 - name: boxesTold
   description: How many emails each box holds, for who looks.

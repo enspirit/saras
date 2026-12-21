@@ -13,12 +13,12 @@ const thread = (id: number, status: StepKey, day: number, lastDay = day): Thread
 
 const CASES: [string, ThreadSummary[], Partial<Record<StepKey, number>>, number[]][] = [
   ['nothing told is an empty list', [], {}, []],
-  ['ordered by when somebody else last wrote, not by our answer', [thread(1, 'todo', 3, 9), thread(2, 'sent', 5)], { todo: 1, sent: 1 }, [2, 1]],
-  ['dated alike, the greater id first', [thread(1, 'todo', 5), thread(2, 'sent', 5)], { todo: 1, sent: 1 }, [2, 1]],
-  ['every step told whole: every thread', [thread(1, 'todo', 9), thread(2, 'todo', 8), thread(3, 'none', 1)], { todo: 2, none: 1 }, [1, 2, 3]],
-  ['a step told in part stops the list at its last one told', [thread(1, 'todo', 9), thread(2, 'todo', 8), thread(3, 'none', 1)], { todo: 300, none: 1 }, [1, 2]],
-  ['what is more recent than the stop stays, whatever its step', [thread(1, 'todo', 9), thread(2, 'none', 8), thread(3, 'todo', 7), thread(4, 'none', 1)], { todo: 300, none: 2 }, [1, 2, 3]],
-  ['two steps told in part: the list stops at the more recent stop', [thread(1, 'todo', 9), thread(2, 'sent', 8), thread(3, 'todo', 7), thread(4, 'sent', 6)], { todo: 50, sent: 50 }, [1, 2, 3]],
+  ['ordered by when somebody else last wrote, not by our answer', [thread(1, 'ours', 3, 9), thread(2, 'waiting', 5)], { ours: 1, waiting: 1 }, [2, 1]],
+  ['dated alike, the greater id first', [thread(1, 'ours', 5), thread(2, 'waiting', 5)], { ours: 1, waiting: 1 }, [2, 1]],
+  ['every step told whole: every thread', [thread(1, 'ours', 9), thread(2, 'ours', 8), thread(3, 'closed', 1)], { ours: 2, closed: 1 }, [1, 2, 3]],
+  ['a step told in part stops the list at its last one told', [thread(1, 'ours', 9), thread(2, 'ours', 8), thread(3, 'closed', 1)], { ours: 300, closed: 1 }, [1, 2]],
+  ['what is more recent than the stop stays, whatever its step', [thread(1, 'ours', 9), thread(2, 'closed', 8), thread(3, 'ours', 7), thread(4, 'closed', 1)], { ours: 300, closed: 2 }, [1, 2, 3]],
+  ['two steps told in part: the list stops at the more recent stop', [thread(1, 'ours', 9), thread(2, 'waiting', 8), thread(3, 'ours', 7), thread(4, 'waiting', 6)], { ours: 50, waiting: 50 }, [1, 2, 3]],
 ];
 
 for (const [name, threads, counts, ids] of CASES) {

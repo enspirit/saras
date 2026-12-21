@@ -57,8 +57,8 @@ test('a value a member gave is never undone by a line, which moves the thread al
   try {
     const quote = await thread(/^Demande de devis/);
     assert.equal((await me('PUT', `/emails/${quote.emailId}/attributes/${topic}`, { value: '1' })).status, 200);
-    const sorted = (await me('POST', '/sorting-lines', { pattern: 'claire@client.example', mailbox, gives: { status: 'todo', [topic]: '2' } })).body;
-    assert.deepEqual([(await thread(/^Demande de devis/)).status, await valuesOf(me, quote.emailId)], ['todo', { [topic]: { value: '1' } }], 'moved, its topic the member\'s');
+    const sorted = (await me('POST', '/sorting-lines', { pattern: 'claire@client.example', mailbox, gives: { status: 'ours', [topic]: '2' } })).body;
+    assert.deepEqual([(await thread(/^Demande de devis/)).status, await valuesOf(me, quote.emailId)], ['ours', { [topic]: { value: '1' } }], 'moved, its topic the member\'s');
     assert.deepEqual(sorted.emails, [quote.emailId]);
   } finally {
     await stack.stop();
@@ -70,9 +70,9 @@ test('taken back, a value is what the line gave before, and a thread it moved is
   try {
     await me('POST', '/sorting-lines', { pattern: 'claire@client.example', mailbox, gives: { [topic]: '1' } });
     const quote = await thread(/^Demande de devis/);
-    const gives = { status: 'ignored', [topic]: '2' };
+    const gives = { status: 'dropped', [topic]: '2' };
     const sorted = (await me('POST', '/sorting-lines', { pattern: 'claire@client.example', mailbox, gives })).body;
-    assert.deepEqual([sorted.was, (await thread(/^Demande de devis/)).status, await valuesOf(me, quote.emailId)], [{ [topic]: '1' }, 'ignored', { [topic]: { value: '2', rule: 'sorting' } }]);
+    assert.deepEqual([sorted.was, (await thread(/^Demande de devis/)).status, await valuesOf(me, quote.emailId)], [{ [topic]: '1' }, 'dropped', { [topic]: { value: '2', rule: 'sorting' } }]);
     const taken = (await me('POST', `/sorting-lines/${sorted.line.id}/take-back`, { gives, was: sorted.was, emails: sorted.emails })).body;
     assert.deepEqual([taken.emails, (await thread(/^Demande de devis/)).status], [[quote.emailId], 'sort']);
     assert.deepEqual(await valuesOf(me, quote.emailId), { [topic]: { value: '1', rule: 'sorting' } }, 'its topic is the one the line gave before');

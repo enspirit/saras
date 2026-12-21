@@ -35,7 +35,7 @@ test('the values of the pre-configured attribute take the colours given at their
   assert.equal(recolored(STATUS_VALUES, [{ label: 'Renamed', key: 'x', color: 'red' }])[0]?.color, 'red', 'and takes the colour given');
   const kept = (json: string | undefined): (string | undefined)[] => inColorsKept(STATUS_VALUES, json).map((value) => value.color);
   assert.deepEqual([kept(undefined), kept('[]')], [['blue', 'purple', 'green', 'grey', 'grey'], ['blue', 'purple', 'green', 'grey', 'grey']], 'kept with no colour, as before colours were kept');
-  assert.deepEqual(kept('[{"key":"sent","color":"blue"},{"key":"gone","color":"red"}]'), ['blue', 'purple', 'blue', 'grey', 'grey'], 'kept by the key of each value');
+  assert.deepEqual(kept('[{"key":"waiting","color":"blue"},{"key":"gone","color":"red"}]'), ['blue', 'purple', 'blue', 'grey', 'grey'], 'kept by the key of each value');
 });
 
 let stack: Stack;
@@ -55,7 +55,7 @@ const about = async (subject: RegExp, as = alice): Promise<Listed> => (await toS
 test('an organisation starts with "Stands in", which is where a thread stands, and with a priority of its own, in its creator\'s language', async () => {
   assert.equal((await alice('POST', '/auth/signup', { email: 'alice@acme.example', password: 'un-bon-mot-de-passe', organization: 'Acme', language: 'fr-BE' })).status, 201);
   const [stands, own, ...others] = (await alice('GET', '/attributes')).body;
-  assert.deepEqual([stands.key, stands.system, stands.values.map((v: { key: string }) => v.key)], ['status', true, ['sort', 'todo', 'sent', 'none', 'ignored']]);
+  assert.deepEqual([stands.key, stands.system, stands.values.map((v: { key: string }) => v.key)], ['status', true, ['sort', 'ours', 'waiting', 'closed', 'dropped']]);
   assert.deepEqual(Object.keys(stands).sort(), ['key', 'kind', 'name', 'system', 'values'], 'an attribute is what it is called and its values: nothing decides it');
   assert.deepEqual([own.name, own.system, own.kind, others.length], ['Priorité', false, 'choice', 0]);
   assert.deepEqual(own.values, [{ key: '1', label: 'Haute', color: 'red' }, { key: '2', label: 'Normale', color: 'grey' }, { key: '3', label: 'Basse', color: 'blue' }]);
@@ -88,7 +88,7 @@ test('emails fetched afterwards have no value for it until a member gives one, b
 test('a value given by hand is one of the attribute\'s; it is changed, and taken away; where a thread stands is not given this way', async () => {
   const quote = await about(/devis/);
   assert.equal((await alice('PUT', `/emails/${quote.id}/attributes/${topic}`, { value: '9' })).body.code, 'attributes.valueUnknown');
-  assert.equal((await alice('PUT', `/emails/${quote.id}/attributes/status`, { value: 'todo' })).body.code, 'attributes.valueUnknown');
+  assert.equal((await alice('PUT', `/emails/${quote.id}/attributes/status`, { value: 'ours' })).body.code, 'attributes.valueUnknown');
   assert.equal((await alice('PUT', `/emails/${quote.id}/attributes/0`, { value: '1' })).body.code, 'attributes.notFound');
   assert.equal((await alice('PUT', `/emails/${quote.id}/attributes/${topic}`, { value: '2' })).status, 200);
   assert.deepEqual((await about(/devis/)).attributes[topic], { value: '2' });
@@ -99,7 +99,7 @@ test('a value given by hand is one of the attribute\'s; it is changed, and taken
 
 test('the name and the values of "Stands in" cannot be changed, nor it deleted', async () => {
   const edited = await alice('PUT', '/attributes/status', { name: 'Renamed', values: ['x', 'y'] });
-  assert.deepEqual([edited.status, edited.body.name, edited.body.values.map((v: { key: string }) => v.key)], [200, 'Stands in', ['sort', 'todo', 'sent', 'none', 'ignored']]);
+  assert.deepEqual([edited.status, edited.body.name, edited.body.values.map((v: { key: string }) => v.key)], [200, 'Stands in', ['sort', 'ours', 'waiting', 'closed', 'dropped']]);
   assert.equal((await alice('DELETE', '/attributes/status')).body.code, 'attributes.systemFixed');
 });
 
@@ -107,7 +107,7 @@ test('the colours of "Stands in" are the organisation\'s: given with its values,
   const colors = async () => (await alice('GET', '/attributes')).body[0].values.map((v: { color: string }) => v.color);
   assert.deepEqual(await colors(), ['blue', 'purple', 'green', 'grey', 'grey'], 'what they start with');
   const edited = await alice('PUT', '/attributes/status', { values: [{ label: 'Renamed', color: 'blue' }, { color: 'pink' }, { color: 'yellow' }] });
-  assert.deepEqual(edited.body.values.slice(0, 3), [{ key: 'sort', label: 'To sort', color: 'blue' }, { key: 'todo', label: 'In our camp', color: 'purple' }, { key: 'sent', label: 'In their camp', color: 'yellow' }]);
+  assert.deepEqual(edited.body.values.slice(0, 3), [{ key: 'sort', label: 'To sort', color: 'blue' }, { key: 'ours', label: 'In our camp', color: 'purple' }, { key: 'waiting', label: 'In their camp', color: 'yellow' }]);
   assert.equal((await alice('PUT', '/attributes/status', {})).status, 200, 'with no value given, they are kept');
   assert.deepEqual(await colors(), ['blue', 'purple', 'yellow', 'grey', 'grey']);
 });

@@ -31,7 +31,7 @@ const EAUVIVE: Organisation = {
 const WRITTEN: Writings = {
   onReply: 'price-list-2027.pdf',
   sent: {
-    subject: 'Workshop offer for your team leads', to: { name: 'Sofia Brandt', address: 'sofia@northgate-logistics.example' }, file: 'workshop-offer.pdf', standing: 'sent', topic: 2,
+    subject: 'Workshop offer for your team leads', to: { name: 'Sofia Brandt', address: 'sofia@northgate-logistics.example' }, file: 'workshop-offer.pdf', standing: 'waiting', topic: 2,
     html: '<p>Hello Sofia,</p><p>Thank you for your time on the phone this morning. As promised, here is our offer for a one-day workshop for your eight team leads.</p><p>Would a date in February suit you?</p><p>Kind regards,<br>Alex Morgan<br>Brightwater Consulting</p>',
   },
   waiting: {
@@ -44,7 +44,7 @@ const WRITTEN: Writings = {
 const ECRIT: Writings = {
   onReply: 'tarifs-2027.pdf',
   sent: {
-    subject: 'Offre d’atelier pour vos chefs d’équipe', to: { name: 'Sophie Brandt', address: 'sophie@logistique-portenord.example' }, file: 'offre-atelier.pdf', standing: 'sent', topic: 2,
+    subject: 'Offre d’atelier pour vos chefs d’équipe', to: { name: 'Sophie Brandt', address: 'sophie@logistique-portenord.example' }, file: 'offre-atelier.pdf', standing: 'waiting', topic: 2,
     html: '<p>Bonjour Madame Brandt,</p><p>Merci pour notre échange de ce matin. Comme convenu, voici notre offre pour un atelier d’une journée destiné à vos huit chefs d’équipe.</p><p>Une date en février vous conviendrait-elle ?</p><p>Bien cordialement,<br>Camille Martin<br>Eauvive Conseil</p>',
   },
   waiting: {
@@ -58,15 +58,15 @@ const EVERY_SHAPE: Demo = {
   conversations: [...CONVERSATIONS, ...AMONG_US],
   samples: {
     sorted: {
-      'Devis pour une formation de deux jours': 'todo',
-      'Pricing for ten more seats': 'todo',
-      'The export shows an error since Monday': 'todo',
+      'Devis pour une formation de deux jours': 'ours',
+      'Pricing for ten more seats': 'ours',
+      'The export shows an error since Monday': 'ours',
       // Settled on the phone and never answered by email: their turn all the same.
-      'Could we move our call to next week?': 'sent',
-      'Merci pour hier': 'none',
-      'Ten things to read this week': 'ignored',
-      'Les actus de la semaine': 'ignored',
-      'Winter sale: 20% off paper and ink': 'ignored',
+      'Could we move our call to next week?': 'waiting',
+      'Merci pour hier': 'closed',
+      'Ten things to read this week': 'dropped',
+      'Les actus de la semaine': 'dropped',
+      'Winter sale: 20% off paper and ink': 'dropped',
     },
     spokenOf: {
       topic: [['invoice', 'facture', 'budget'], ['quote', 'devis', 'pricing', 'proposal', 'proposition'], ['error', 'erreur', 'panne'], ['rendez-vous', 'call', 'dates', 'kick-off', 'supplier']],

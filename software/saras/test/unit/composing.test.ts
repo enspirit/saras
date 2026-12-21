@@ -66,7 +66,7 @@ test('a new email leaves with its subject and its Message-ID, answers nothing, a
 });
 
 const choice = (key: string, values: string[]): Attribute => ({ key, name: key, kind: 'choice', values: values.map((one) => ({ key: one, label: one })), system: key === 'status' });
-const ATTRIBUTES = [choice('status', ['sort', 'todo']), choice('7', ['1', '2']), choice('8', ['41'])];
+const ATTRIBUTES = [choice('status', ['sort', 'ours']), choice('7', ['1', '2']), choice('8', ['41'])];
 
 test('the thread of a new email begins with the values given that the attributes of the organisation have, and where it stands is none of them', () => {
   const cases: [unknown, Record<string, { value: string }>][] = [
@@ -77,20 +77,20 @@ test('the thread of a new email begins with the values given that the attributes
     [{ 7: { value: '3' } }, {}],
     [{ 7: '2' }, {}],
     [{ 9: { value: '1' } }, {}],
-    [{ status: { value: 'todo' } }, {}],
+    [{ status: { value: 'ours' } }, {}],
   ];
   for (const [given, kept] of cases) assert.deepEqual(valuesToBeginWith(given, ATTRIBUTES), kept, JSON.stringify(given));
 });
 
 test('a new email begins with what the board it is written on says: its step, its values, its mailbox; a draft goes on as it was', () => {
-  const sales: BoardFilter = { attributes: { status: ['todo', 'sent'], 7: ['2', '1'] }, mailbox: [9, 3] };
+  const sales: BoardFilter = { attributes: { status: ['ours', 'waiting'], 7: ['2', '1'] }, mailbox: [9, 3] };
   const cases: [Parameters<typeof begunWith>, ReturnType<typeof begunWith>][] = [
     [[{}, '', [1, 3]], { step: 'sort', attributes: {}, mailboxId: 1 }],
-    [[sales, '', [1, 3]], { step: 'todo', attributes: { 7: { value: '2' } }, mailboxId: 3 }],
-    [[sales, 'none', [1]], { step: 'none', attributes: { 7: { value: '2' } }, mailboxId: 1 }],
-    [[sales, 'nowhere', [1, 3]], { step: 'todo', attributes: { 7: { value: '2' } }, mailboxId: 3 }],
-    [[sales, '', [1, 3], { step: 'sent', attributes: {}, mailboxId: 1 }], { step: 'sent', attributes: {}, mailboxId: 1 }],
-    [[sales, 'none', [1, 3], { step: 'sent', attributes: { 8: { value: '41' } }, mailboxId: 5 }], { step: 'none', attributes: { 8: { value: '41' } }, mailboxId: 3 }],
+    [[sales, '', [1, 3]], { step: 'ours', attributes: { 7: { value: '2' } }, mailboxId: 3 }],
+    [[sales, 'closed', [1]], { step: 'closed', attributes: { 7: { value: '2' } }, mailboxId: 1 }],
+    [[sales, 'nowhere', [1, 3]], { step: 'ours', attributes: { 7: { value: '2' } }, mailboxId: 3 }],
+    [[sales, '', [1, 3], { step: 'waiting', attributes: {}, mailboxId: 1 }], { step: 'waiting', attributes: {}, mailboxId: 1 }],
+    [[sales, 'closed', [1, 3], { step: 'waiting', attributes: { 8: { value: '41' } }, mailboxId: 5 }], { step: 'closed', attributes: { 8: { value: '41' } }, mailboxId: 3 }],
   ];
   for (const [given, begun] of cases) assert.deepEqual(begunWith(...given), begun, JSON.stringify(given));
 });

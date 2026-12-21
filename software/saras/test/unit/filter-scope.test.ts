@@ -19,7 +19,7 @@ const OVERRIDDEN: [string, BoardFilter, BoardFilter, string[], Scope][] = [
   ['a value of the board taken away', ACME, {}, [], { 'attribute:7': [] }],
   ['a value changed', ACME, { attributes: { '7': ['globex'] } }, [], { 'attribute:7': ['globex'] }],
   ['the mailboxes and whose turn', {}, { mailbox: [2, 1], drafting: true }, [], { mailbox: ['1', '2'], turn: ['drafting'] }],
-  ['the step of a step is the board', { attributes: { status: ['todo'] } }, { attributes: { status: ['todo'], '7': ['acme'] } }, STEP, { 'attribute:7': ['acme'] }],
+  ['the step of a step is the board', { attributes: { status: ['ours'] } }, { attributes: { status: ['ours'], '7': ['acme'] } }, STEP, { 'attribute:7': ['acme'] }],
 ];
 
 for (const [name, own, shown, fixed, theirs] of OVERRIDDEN) {
@@ -32,7 +32,7 @@ const SCOPED: [string, BoardFilter, Scope, string[], BoardFilter][] = [
   ['a value of theirs in the place of the board\'s', ACME, { 'attribute:7': ['globex'] }, [], { attributes: { '7': ['globex'] } }],
   ['what they took away, taken away', { ...ACME, lastWord: 'ours' }, { 'attribute:7': [] }, [], { lastWord: 'ours' }],
   ['whose turn and the mailboxes', {}, { turn: ['theirs'], mailbox: ['3'] }, [], { mailbox: [3], lastWord: 'theirs' }],
-  ['a step stays itself', { attributes: { status: ['todo'] } }, { 'attribute:status': ['sent'], 'attribute:7': ['acme'] }, STEP, { attributes: { status: ['todo'], '7': ['acme'] } }],
+  ['a step stays itself', { attributes: { status: ['ours'] } }, { 'attribute:status': ['waiting'], 'attribute:7': ['acme'] }, STEP, { attributes: { status: ['ours'], '7': ['acme'] } }],
 ];
 
 for (const [name, own, scope, fixed, shown] of SCOPED) {
@@ -42,7 +42,7 @@ for (const [name, own, scope, fixed, shown] of SCOPED) {
 const RESCOPED: [string, Scope, BoardFilter, BoardFilter, string[], Scope][] = [
   ['a first value', {}, {}, ACME, [], { 'attribute:7': ['acme'] }],
   ['taken back to what the board says', { 'attribute:7': ['acme'] }, {}, {}, [], {}],
-  ['what the step could not show is kept', { 'attribute:status': ['sent'] }, { attributes: { status: ['todo'] } }, { attributes: { status: ['todo'] }, lastWord: 'theirs' }, STEP, { 'attribute:status': ['sent'], turn: ['theirs'] }],
+  ['what the step could not show is kept', { 'attribute:status': ['waiting'] }, { attributes: { status: ['ours'] } }, { attributes: { status: ['ours'] }, lastWord: 'theirs' }, STEP, { 'attribute:status': ['waiting'], turn: ['theirs'] }],
   ['theirs, the same as the board\'s own, is kept', { 'attribute:7': ['acme'] }, ACME, { ...ACME, mailbox: [1] }, [], { 'attribute:7': ['acme'], mailbox: ['1'] }],
   ['a value changed is theirs now', { 'attribute:7': ['acme'] }, {}, { attributes: { '7': ['globex'] } }, [], { 'attribute:7': ['globex'] }],
 ];

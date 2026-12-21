@@ -13,7 +13,7 @@ test('archived, a thread is archived in the mailbox once its time is up, and put
   await due();
   await software();
   assert.deepEqual([whereIsTheQuote(stack), await toTell(stack)], [[{ folder: 'INBOX', flags: [] }], 0], 'to sort: nothing is wanted, and nothing is left to tell');
-  await move(me, emailId, 'ignored');
+  await move(me, emailId, 'dropped');
   await software();
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: [] }], 'nothing is done while the move may be taken back');
   await due();
@@ -31,12 +31,12 @@ test('archived, a thread is archived in the mailbox once its time is up, and put
 test('a move taken back asks nothing; a case written later holds for the threads already there, and taken away, what it archived goes back', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {
   const look = async () => (await due(), await software());
   const [first] = await saying(me, mailbox, ARCHIVE);
-  await move(me, emailId, 'none');
+  await move(me, emailId, 'closed');
   await move(me, emailId, 'sort');
   await look();
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: [] }], 'back to sort before its time: the mailbox never heard of it');
   assert.equal((await me('DELETE', `/sorting-lines/${first}`)).status, 200);
-  await move(me, emailId, 'none');
+  await move(me, emailId, 'closed');
   await look();
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: [] }], 'no case: nothing changes');
   const [archive] = await saying(me, mailbox, ARCHIVE);
@@ -51,10 +51,10 @@ test('an organisation may leave what saras archived where it is; put back again,
   await saying(me, mailbox, ARCHIVE);
   assert.equal((await me('PUT', '/organization', { putsBack: false })).status, 200);
   assert.equal((await me('GET', '/me')).body.organization.putsBack, false);
-  await move(me, emailId, 'none');
+  await move(me, emailId, 'closed');
   await due();
   await software();
-  await move(me, emailId, 'todo');
+  await move(me, emailId, 'ours');
   await due();
   await software();
   assert.deepEqual([whereIsTheQuote(stack), await toldOfTheQuote(stack)], [[{ folder: 'Archive', flags: [] }], { place: 'archive' }], 'left archived, and known so');
@@ -67,7 +67,7 @@ test('an organisation may leave what saras archived where it is; put back again,
 
 test('a thread a sorting line starts in Archived at a fetch is archived in the mailbox too', onAStack(async ({ stack, me, mailbox, software, due }) => {
   await saying(me, mailbox, ARCHIVE);
-  await me('POST', '/sorting-lines', { pattern: '@shop.example', mailbox, gives: { status: 'ignored' } });
+  await me('POST', '/sorting-lines', { pattern: '@shop.example', mailbox, gives: { status: 'dropped' } });
   stack.arrives('INBOX', ['From: news@shop.example', 'To: me@corp.example', 'Subject: Nos soldes', 'Message-ID: <soldes-1@shop.example>', `Date: ${new Date().toUTCString()}`, '', 'Soldes.']);
   await me('POST', `/mailboxes/${mailbox}/fetch`);
   await due();
@@ -78,7 +78,7 @@ test('a thread a sorting line starts in Archived at a fetch is archived in the m
 
 test('deleted wins over archived once its days have passed: the emails go to the bin of the mailbox, from where saras archived them', onAStack(async ({ stack, me, mailbox, emailId, software, due, days }) => {
   await saying(me, mailbox, ARCHIVE, { standingIn: ['sink'], afterDays: 3, subject: 'devis', effect: 'delete' });
-  await move(me, emailId, 'ignored');
+  await move(me, emailId, 'dropped');
   await due();
   await software();
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'Archive', flags: [] }], 'archived at once; not deleted yet');
@@ -95,8 +95,8 @@ test('deleted wins over archived once its days have passed: the emails go to the
 }));
 
 test('a case of hours waits for them: not before, and at once after, without waiting for Undo', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {
-  await saying(me, mailbox, { standingIn: ['sent'], afterHours: 4, effect: 'archive' });
-  await move(me, emailId, 'sent');
+  await saying(me, mailbox, { standingIn: ['waiting'], afterHours: 4, effect: 'archive' });
+  await move(me, emailId, 'waiting');
   await due();
   await software();
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: [] }], 'just moved: not yet');
@@ -111,7 +111,7 @@ test('a case of hours waits for them: not before, and at once after, without wai
 
 test('an email a fetch keeps while its thread is told is still told what its thread is, at the next look', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {
   await saying(me, mailbox, ARCHIVE);
-  await move(me, emailId, 'none');
+  await move(me, emailId, 'closed');
   await due();
   await software();
   const [{ thread, since }] = await stack.db.query<{ thread: number; since: string }>(`SELECT t.id AS thread, (now() - interval '1 hour')::text AS since FROM threads t JOIN emails e ON e.thread_ref = t.id WHERE e.subject = $1`, [QUOTE]);

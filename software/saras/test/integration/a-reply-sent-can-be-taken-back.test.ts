@@ -43,7 +43,7 @@ test('a reply sent is leaving: nothing left yet, every member of the mailbox is 
   assert.deepEqual([stack.outbox.length, stack.sentFolder().length], [0, 0]);
   const told = await replyOf(id);
   assert.deepEqual([told.mode, told.by, told.leavesAt, told.notSent], ['leaving', 'alice@acme.example', leaving.body.leavesAt, null]);
-  assert.equal((await bruno('GET', '/emails?box=todo')).body.emails.find((e: { id: number }) => e.id === id).replyMode, 'leaving');
+  assert.equal((await bruno('GET', '/emails?box=ours')).body.emails.find((e: { id: number }) => e.id === id).replyMode, 'leaving');
   assert.deepEqual(await codeOf(send(id)), [409, 'reply.leaving']);
   assert.deepEqual(await codeOf(bruno('POST', `/emails/${id}/save-as-draft`, REPLY)), [409, 'reply.leaving']);
   assert.deepEqual(await codeOf(bruno('POST', `/emails/${id}/discard-draft`)), [409, 'reply.leaving']);
@@ -89,11 +89,11 @@ test('asked for one reply, the software hands it over whatever the time, and is 
 test('a reply whose thread was put meanwhile where none is written does not leave: it is a draft again, which tells why', async () => {
   const { id } = emails[2]!;
   assert.equal((await send(id)).status, 200);
-  assert.equal((await bruno('POST', `/emails/${id}/status`, { status: 'none' })).status, 200);
+  assert.equal((await bruno('POST', `/emails/${id}/status`, { status: 'closed' })).status, 200);
   assert.deepEqual((await software(`/emails/${id}/reply`)).body, { left: false, problem: 'emails.notReplyable' });
   assert.deepEqual([await kept(id), stack.outbox.length], [[{ mode: 'draft', not_sent: 'emails.notReplyable' }], 2]);
   assert.equal((await replyOf(id)).notSent, 'emails.notReplyable');
-  assert.equal((await bruno('POST', `/emails/${id}/status`, { status: 'todo' })).status, 200);
+  assert.equal((await bruno('POST', `/emails/${id}/status`, { status: 'ours' })).status, 200);
   assert.equal((await alice('POST', `/emails/${id}/save-as-draft`, REPLY)).status, 200);
   assert.equal((await replyOf(id)).notSent, null, 'saved again, the draft says it no more');
 });

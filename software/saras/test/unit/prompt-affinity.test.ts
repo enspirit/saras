@@ -12,9 +12,9 @@ const prompts = [standard, quotes, urgentQuotes, support];
 const suited = (values: Record<string, string>): number | undefined => bestPrompt(prompts, values)?.id;
 
 test('an email has a value for where it stands, and for each attribute it was given', () => {
-  assert.deepEqual(valuesOf({ status: 'todo', attributes: { 7: { value: 'sales' }, 8: { value: 'high' } } }), { 7: 'sales', 8: 'high', status: 'todo' });
-  assert.deepEqual(valuesOf({ status: 'none', attributes: {} }), { status: 'none' }, 'an attribute it was given nothing for has no value: not even a priority');
-  assert.equal(valuesOf({ status: 'sent', attributes: { status: { value: 'todo' } } }).status, 'sent', 'where it stands is where the email is, wherever else it is written');
+  assert.deepEqual(valuesOf({ status: 'ours', attributes: { 7: { value: 'sales' }, 8: { value: 'high' } } }), { 7: 'sales', 8: 'high', status: 'ours' });
+  assert.deepEqual(valuesOf({ status: 'closed', attributes: {} }), { status: 'closed' }, 'an attribute it was given nothing for has no value: not even a priority');
+  assert.equal(valuesOf({ status: 'waiting', attributes: { status: { value: 'ours' } } }).status, 'waiting', 'where it stands is where the email is, wherever else it is written');
 });
 
 test('the prompt that suits best names the most attributes, all of which hold', () => {
@@ -32,7 +32,7 @@ test('a prompt that names nothing suits every email alike, and is never the best
 });
 
 test('an affinity is kept reduced to attributes we know how to name, each with at least one value', () => {
-  assert.deepEqual(affinityGiven({ 7: ['sales', 'sales', ' '], status: ['todo'], priority: ['high'], 8: [], other: ['x'], 9: 'sales' }), { 7: ['sales'], status: ['todo'] }, 'the priority is named by its number, like any attribute of the organisation');
+  assert.deepEqual(affinityGiven({ 7: ['sales', 'sales', ' '], status: ['ours'], priority: ['high'], 8: [], other: ['x'], 9: 'sales' }), { 7: ['sales'], status: ['ours'] }, 'the priority is named by its number, like any attribute of the organisation');
   assert.deepEqual([affinityGiven(null), affinityGiven('x'), affinityGiven([])], [{}, {}, {}]);
   const content = promptContent({ name: 'Quotes', systemPrompt: 'Answer.', affinity: { 7: ['sales'] } });
   assert.deepEqual(content.ok && content.value.affinity, { 7: ['sales'] });

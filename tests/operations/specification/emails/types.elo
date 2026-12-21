@@ -1,7 +1,7 @@
 # Emails: the boxes, and one email with its proposal and its reply.
 
 # Where an email stands, which is where its thread does: to sort, in our camp, solved, archived, in their camp.
-EmailStatus = String(s | s == 'sort' || s == 'todo' || s == 'none' || s == 'ignored' || s == 'sent')
+EmailStatus = String(s | s == 'sort' || s == 'ours' || s == 'closed' || s == 'dropped' || s == 'waiting')
 
 # Where a reply is: sent from the mailbox, kept in saras as a draft, or leaving: sent by a member,
 # and not handed to the mailbox yet.
@@ -33,7 +33,7 @@ EmailSummary = {
 
 
 # How many emails each box holds.
-BoxCounts = { sort: Int, todo: Int, none: Int, sent: Int, ignored: Int }
+BoxCounts = { sort: Int, ours: Int, closed: Int, waiting: Int, dropped: Int }
 
 # What the menu says of each step, whatever a board filters or searches: how many threads stand in it,
 # and since a moment how many of them changed.

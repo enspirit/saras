@@ -15,8 +15,8 @@ const outcome = (verdict: Verdict<unknown>): string => (verdict.ok ? 'ok' : `${v
 const actorWith = (id: number, role: 'admin' | 'user') => ({ member: { id }, membership: { user_id: id, org_id: 1, role }, organization: { id: 1 } }) as Actor;
 
 test('a filter is kept reduced to the attributes we know; what it is otherwise is the type of its input', () => {
-  const filter = { mailbox: [3, 4], attributes: { status: ['todo'], 12: ['2'], colour: ['red'] }, drafting: true } as BoardFilter;
-  assert.deepEqual(filterKept(filter), { mailbox: [3, 4], attributes: { status: ['todo'], 12: ['2'] }, drafting: true });
+  const filter = { mailbox: [3, 4], attributes: { status: ['ours'], 12: ['2'], colour: ['red'] }, drafting: true } as BoardFilter;
+  assert.deepEqual(filterKept(filter), { mailbox: [3, 4], attributes: { status: ['ours'], 12: ['2'] }, drafting: true });
   assert.deepEqual(filterKept({ attributes: { colour: ['red'] } } as BoardFilter), {}, 'a condition on no attribute we know says nothing');
   assert.deepEqual(filterKept({ attributes: { 12: ['1'], colour: ['red'] }, lastWord: 'ours' } as BoardFilter), { attributes: { 12: ['1'] }, lastWord: 'ours' });
 });
@@ -30,8 +30,8 @@ test('only administrators share a board; its owner manages it, administrators wh
 });
 
 test('each condition of a filter is one condition on the thread of an email, with its own parameter', () => {
-  const { sql, params } = conditionsOf({ attributes: { status: ['todo', 'sent'], 12: ['2'] }, mailbox: [3] }, 3);
-  assert.deepEqual(params, [['2'], ['todo', 'sent'], [3]]);
+  const { sql, params } = conditionsOf({ attributes: { status: ['ours', 'waiting'], 12: ['2'] }, mailbox: [3] }, 3);
+  assert.deepEqual(params, [['2'], ['ours', 'waiting'], [3]]);
   assert.deepEqual(sql, [RECEIVED, `(t.attributes_json::jsonb -> '12' ->> 'value') = ANY($3)`, 't.status = ANY($4)', 't.account_id = ANY($5)'], 'before any other, and with no parameter: a board shows what was received');
   assert.deepEqual(conditionsOf({}, 3), { sql: [RECEIVED], params: [] }, 'an empty filter shows every email received');
   // Whatever a filter holds, its values travel as parameters; of the key of an attribute only a number is written.
@@ -41,8 +41,8 @@ test('each condition of a filter is one condition on the thread of an email, wit
 });
 
 test('what a filter kept before decision 0115 says beyond the menu is not read', () => {
-  const old = { attributes: { status: ['todo'] }, from: 'claire', keywords: 'promo', received: 7, attachment: true, except: { mailbox: [3] } } as BoardFilter;
-  assert.deepEqual(conditionsOf(old, 3), conditionsOf({ attributes: { status: ['todo'] } }, 3));
+  const old = { attributes: { status: ['ours'] }, from: 'claire', keywords: 'promo', received: 7, attachment: true, except: { mailbox: [3] } } as BoardFilter;
+  assert.deepEqual(conditionsOf(old, 3), conditionsOf({ attributes: { status: ['ours'] } }, 3));
 });
 
 test('who wrote last is a condition on the newest email of the thread, ours or not; whose turn it is takes no parameter', () => {
@@ -90,17 +90,17 @@ test('a member makes a board; it shows the emails its filter keeps, and says how
 test('the conditions combine: where a member put a conversation, its values, its mailbox', async () => {
   const board = async (filter: unknown): Promise<number> => (await alice('POST', '/boards', { name: 'x', shared: false, mode: 'list', filter })).body.count;
   const [newsletter] = (await alice('GET', '/emails?box=sort&search=actus')).body.emails;
-  assert.equal((await alice('POST', `/emails/${newsletter.id}/status`, { status: 'none' })).status, 200);
+  assert.equal((await alice('POST', `/emails/${newsletter.id}/status`, { status: 'closed' })).status, 200);
   assert.equal(await board({}), 4, 'no condition: every email kept from the mailbox, the newsletter marked solved included');
-  assert.equal(await board({ attributes: { status: ['none'] } }), 1, 'the newsletter, which a member marked solved');
-  assert.equal(await board({ attributes: { status: ['sort', 'none'], [topic]: ['1'] } }), 1, 'the quote');
+  assert.equal(await board({ attributes: { status: ['closed'] } }), 1, 'the newsletter, which a member marked solved');
+  assert.equal(await board({ attributes: { status: ['sort', 'closed'], [topic]: ['1'] } }), 1, 'the quote');
   assert.equal(await board({ attributes: { [topic]: ['2'] } }), 0, 'a value nobody has');
-  assert.equal(await board({ attributes: { status: ['sent', 'ignored'] } }), 0);
+  assert.equal(await board({ attributes: { status: ['waiting', 'dropped'] } }), 0);
   assert.equal(await board({ mailbox: [999] }), 0, 'a mailbox one does not have shows nothing');
 });
 
 test('the list counts the threads of each board as the board itself does, with the threads alone; whose turn it is is not counted', async () => {
-  const steps = [['sort'], ['none'], ['sort', 'none'], ['todo'], ['sort', 'todo', 'none']];
+  const steps = [['sort'], ['closed'], ['sort', 'closed'], ['ours'], ['sort', 'ours', 'closed']];
   for (const status of steps) for (const more of [{}, { lastWord: 'theirs' }]) await alice('POST', '/boards', { name: 'x', shared: false, mode: 'list', filter: { attributes: { status }, ...more } });
   const listed: { id: number; count?: number; filter: { lastWord?: string } }[] = (await alice('GET', '/boards')).body;
   assert.ok(listed.length > 15 && new Set(listed.map((board) => board.count)).size > 3, 'boards of every kind, showing different numbers');

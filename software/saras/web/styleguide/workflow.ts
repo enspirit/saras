@@ -11,7 +11,7 @@ const entryOf = (step: ReturnType<typeof pathFrom>[number]): PathEntry =>
   ({ ...step, name: stepOf(step.key).label, icon: stepOf(step.key).icon as IconName, tone: stepOf(step.key).color });
 
 /** The path of a thread that stands in a step: a line where the page gives it room, the step alone otherwise. A move does nothing here. */
-export const samplePath = (key: StepKey = 'sent'): HTMLDivElement => WorkflowPath({
+export const samplePath = (key: StepKey = 'waiting'): HTMLDivElement => WorkflowPath({
   steps: pathFrom(key).map(entryOf),
   label: t('attributes.status'),
   menuLabel: t('workflow.everyStep'),

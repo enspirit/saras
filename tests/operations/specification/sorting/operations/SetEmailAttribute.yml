@@ -89,7 +89,7 @@ examples:
     input: { id: 1017, key: "1001", value: "3" }
     then: 200
     and:
-      - it stays replied: stands(1017, 'sent')
+      - it stays replied: stands(1017, 'waiting')
 
   - when: a member takes away the value of "Stands in"
     given: test/base, as member

@@ -64,7 +64,7 @@ const met: [string, string, string, boolean][] = [
 
 for (const [what, pattern, address, expected] of met) test(`meeting: ${what}`, () => assert.equal(meets(pattern, address), expected));
 
-const line = (id: number, pattern: string, mailbox: number | null = null): Line => ({ id, pattern, subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox, gives: { status: 'ignored' } });
+const line = (id: number, pattern: string, mailbox: number | null = null): Line => ({ id, pattern, subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox, gives: { status: 'dropped' } });
 
 const speaking: [string, Line[], string, number | undefined][] = [
   ['no line, nothing is said', [], 'ann@client.example', undefined],
@@ -83,23 +83,23 @@ for (const [what, lines, address, expected] of speaking) {
 }
 
 test('where a line puts a thread is a step of the workflow, and not the one to sort', () => {
-  assert.deepEqual(['ignored', 'none', 'todo', 'sent', 'sort', 'elsewhere'].map((status) => mayGive({ status }, ATTRIBUTES).ok), [true, true, true, true, false, false]);
+  assert.deepEqual(['dropped', 'closed', 'ours', 'waiting', 'sort', 'elsewhere'].map((status) => mayGive({ status }, ATTRIBUTES).ok), [true, true, true, true, false, false]);
 });
 
 const ATTRIBUTES: Attribute[] = [
-  { key: 'status', name: 'Stands in', kind: 'choice', values: [{ key: 'sort', label: 'To sort' }, { key: 'ignored', label: 'Archived' }], system: true },
+  { key: 'status', name: 'Stands in', kind: 'choice', values: [{ key: 'sort', label: 'To sort' }, { key: 'dropped', label: 'Archived' }], system: true },
   { key: '12', name: 'Topic', kind: 'choice', values: [{ key: '1', label: 'Billing' }, { key: '2', label: 'Sales' }], system: false },
   { key: '13', name: 'Who', kind: 'member', values: [{ key: '1001', label: 'ann@corp.example' }], system: false },
 ];
 
 const gives: [string, unknown, string | Gives][] = [
-  ['a step and a topic', { status: 'ignored', 12: '1' }, { status: 'ignored', 12: '1' }],
+  ['a step and a topic', { status: 'dropped', 12: '1' }, { status: 'dropped', 12: '1' }],
   ['a topic, and no step: the thread stays where it stands', { 12: '2' }, { 12: '2' }],
   ['a member, for an attribute of members', { 13: '1001' }, { 13: '1001' }],
   ['a value left blank is no value', { status: '', 12: '1', 13: null }, { 12: '1' }],
   ['nothing', {}, 'rules.givesNothing'],
   ['nothing but blanks', { status: '', 12: '' }, 'rules.givesNothing'],
-  ['no record', 'ignored', 'rules.givesNothing'],
+  ['no record', 'dropped', 'rules.givesNothing'],
   ['a value the attribute does not have', { 12: '9' }, 'rules.invalidGives'],
   ['a member who is not one', { 13: '4242' }, 'rules.invalidGives'],
   ['an attribute the organisation does not have', { 99: '1' }, 'rules.invalidGives'],
@@ -116,26 +116,26 @@ test('the threads a batch starts are given what the sorting lines say of the ema
   const emails = ['news@letters.example', 'ann@client.example', 'bob@client.example', 'news@letters.example'].map((fromAddr) => ({ fromAddr, subject: 'Hello', inReplyTo: '' }));
   // The second joins a thread that is kept; the third answers in the thread the first started; the fourth starts its own.
   const placed = [{ key: 'm:<a>' }, { id: 12 }, { key: 'm:<a>' }, { key: 'm:<b>' }];
-  const lines: Line[] = [{ id: 1, pattern: '@client.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: { status: 'none' } }];
+  const lines: Line[] = [{ id: 1, pattern: '@client.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: { status: 'closed' } }];
   assert.deepEqual(startingBy(emails, placed, 7, asking(lines)), [{ key: 'm:<a>' }, { key: 'm:<b>' }]);
-  assert.deepEqual(startingBy(emails, placed, 7, asking([...lines, { id: 2, pattern: 'news@letters.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 7, gives: { status: 'ignored' } }])), [
-    { key: 'm:<a>', status: 'ignored', rule: 'sorting' },
-    { key: 'm:<b>', status: 'ignored', rule: 'sorting' },
+  assert.deepEqual(startingBy(emails, placed, 7, asking([...lines, { id: 2, pattern: 'news@letters.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 7, gives: { status: 'dropped' } }])), [
+    { key: 'm:<a>', status: 'dropped', rule: 'sorting' },
+    { key: 'm:<b>', status: 'dropped', rule: 'sorting' },
   ]);
   assert.deepEqual(startingBy(emails, placed, 7, []), [{ key: 'm:<a>' }, { key: 'm:<b>' }], 'without rules, every thread starts to sort');
 });
 
 test('a thread that starts is given the values a line gives, each saying it is the rule\'s, and stays to sort when the line gives no step', () => {
   const emails = [{ fromAddr: 'ann@client.example', subject: 'Hello', inReplyTo: '' }, { fromAddr: 'news@letters.example', subject: 'Hello', inReplyTo: '' }];
-  const lines: Line[] = [{ id: 1, pattern: '@client.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: { 12: '1' } }, { id: 2, pattern: 'news@letters.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 7, gives: { status: 'ignored', 12: '2' } }];
+  const lines: Line[] = [{ id: 1, pattern: '@client.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: { 12: '1' } }, { id: 2, pattern: 'news@letters.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 7, gives: { status: 'dropped', 12: '2' } }];
   assert.deepEqual(startingBy(emails, [{ key: 'm:<a>' }, { key: 'm:<b>' }], 7, asking(lines)), [
     { key: 'm:<a>', values: { 12: { value: '1', rule: 'sorting' } } },
-    { key: 'm:<b>', status: 'ignored', rule: 'sorting', values: { 12: { value: '2', rule: 'sorting' } } },
+    { key: 'm:<b>', status: 'dropped', rule: 'sorting', values: { 12: { value: '2', rule: 'sorting' } } },
   ]);
 });
 
 test('a thread that starts with an email that answers one saras does not hold is sorted as any other (decision 0126)', () => {
-  const lines: Line[] = [{ id: 1, pattern: '@client.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: { status: 'ignored' } }];
+  const lines: Line[] = [{ id: 1, pattern: '@client.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: { status: 'dropped' } }];
   const emails = [{ fromAddr: 'ann@client.example', subject: 'Hello', inReplyTo: '<ours@corp.example>' }, { fromAddr: 'ann@client.example', subject: 'Hello', inReplyTo: '' }];
-  assert.deepEqual(startingBy(emails, [{ key: 'm:<a>' }, { key: 'm:<b>' }], 7, asking(lines)), [{ key: 'm:<a>', status: 'ignored', rule: 'sorting' }, { key: 'm:<b>', status: 'ignored', rule: 'sorting' }]);
+  assert.deepEqual(startingBy(emails, [{ key: 'm:<a>' }, { key: 'm:<b>' }], 7, asking(lines)), [{ key: 'm:<a>', status: 'dropped', rule: 'sorting' }, { key: 'm:<b>', status: 'dropped', rule: 'sorting' }]);
 });

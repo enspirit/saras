@@ -34,14 +34,14 @@ const ANNEX = lines(
 
 export const LONG: Conversation[] = [
   // Four emails, they started: in their camp.
-  { subject: 'Quote for the onboarding programme', standing: 'sent', emails: [
+  { subject: 'Quote for the onboarding programme', standing: 'waiting', emails: [
     said(AISHA, 100, lines('Hello,', 'We hire a group of new advisers in February and would like you to run their onboarding programme, as last year. Could you send a quote?', 'Aisha Karim\nMeridian HR')),
     said(US, 96, lines('Hello Aisha,', 'With pleasure. Three sessions of half a day come to 4,800 euros before tax. How many people will the group count?', 'Kind regards,\nAlex Morgan')),
     said(AISHA, 72, lines('Eighteen people this time. Could the sessions take place at our office in Ghent rather than online?'), { quotes: true }),
     said(US, 70, lines('Yes, on site in Ghent suits us. For eighteen people we split the group in two for the second session, at the same price. The quote attached holds for thirty days.', 'Alex'), { quotes: true, pdf: 'quote-onboarding.pdf' }),
   ] },
   // Seven emails, they started and wrote last: in our camp.
-  { subject: 'Erreur lors de l’import des contacts', standing: 'todo', french: true, emails: [
+  { subject: 'Erreur lors de l’import des contacts', standing: 'ours', french: true, emails: [
     said(THIBAULT, 75, lines('Bonjour,', 'L’import de notre fichier de contacts s’arrête à la ligne 212 avec le message « format non reconnu ». Le même fichier passait le mois dernier.', 'Thibault Roche')),
     said(US, 73, lines('Bonjour Monsieur Roche,', 'Pouvez-vous nous envoyer le fichier, ou au moins les lignes 210 à 215 ?', 'Bien cordialement,\nAlex Morgan')),
     said(THIBAULT, 51, 'Voici le fichier complet.', { pdf: 'contacts-novembre.pdf' }),
@@ -51,7 +51,7 @@ export const LONG: Conversation[] = [
     said(THIBAULT, 2, WEEKLY_IMPORT, { quotes: true }),
   ] },
   // Ten emails, we started, they wrote last: signed, and solved.
-  { subject: 'Contract renewal for 2027', standing: 'none', emails: [
+  { subject: 'Contract renewal for 2027', standing: 'closed', emails: [
     said(US, 310, lines('Hello Helen,', 'Our contract ends on 31 December. Shall we renew it on the same terms for 2027?', 'Kind regards,\nAlex Morgan\nBrightwater Consulting')),
     said(HELEN, 290, lines('Hello Alex,', 'In principle yes. Procurement asks for a new price list and for the notice period to go from three months to two.', 'Helen')),
     said(US, 262, lines('The price list is attached: day rates are unchanged, travel is now billed at cost. Two months of notice suits us.'), { pdf: 'price-list-2027.pdf' }),

@@ -8,18 +8,18 @@ import { standsOn } from '../../web/pages/new-email-context.ts';
 import type { Begins } from '../../web/pages/new-email-context.ts';
 
 /** Written from the mailbox 1, for a thread to do, about sales (the value 2 of the attribute 7). */
-const written: Begins = { step: 'todo', mailboxId: 1, attributes: { 7: { value: '2' } } };
+const written: Begins = { step: 'ours', mailboxId: 1, attributes: { 7: { value: '2' } } };
 
 test('a board shows a new email when the thread it begins would stand there: by its step, its values and its mailbox', () => {
   const cases: [string, BoardFilter, boolean][] = [
     ['every conversation', {}, true],
-    ['the step it begins in', { attributes: { status: ['todo'] } }, true],
-    ['one step among several', { attributes: { status: ['sort', 'todo'] } }, true],
-    ['another step', { attributes: { status: ['sent'] } }, false],
+    ['the step it begins in', { attributes: { status: ['ours'] } }, true],
+    ['one step among several', { attributes: { status: ['sort', 'ours'] } }, true],
+    ['another step', { attributes: { status: ['waiting'] } }, false],
     ['its value', { attributes: { 7: ['2'] } }, true],
     ['another value', { attributes: { 7: ['1'] } }, false],
     ['a value of an attribute it has none for', { attributes: { 9: ['1'] } }, false],
-    ['its step, and another value', { attributes: { status: ['todo'], 7: ['1'] } }, false],
+    ['its step, and another value', { attributes: { status: ['ours'], 7: ['1'] } }, false],
     ['its mailbox', { mailbox: [1, 2] }, true],
     ['another mailbox', { mailbox: [2] }, false],
     ['whose turn it is is not asked of it', { lastWord: 'theirs', drafting: true }, true],
@@ -33,6 +33,6 @@ test('a board whose filter says a kind of condition this page does not know show
 });
 
 test('an address names the new email of a number once it is kept, and the step of one that is begun otherwise', () => {
-  const cases: [string | null, number | undefined][] = [['12', 12], ['', undefined], ['todo', undefined], [null, undefined], ['12a', undefined], ['0', 0]];
+  const cases: [string | null, number | undefined][] = [['12', 12], ['', undefined], ['ours', undefined], [null, undefined], ['12a', undefined], ['0', 0]];
   for (const [said, expected] of cases) assert.equal(numberOfNew(said), expected, String(said));
 });

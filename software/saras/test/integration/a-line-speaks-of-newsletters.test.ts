@@ -34,14 +34,14 @@ async function begun(): Promise<{ stack: Stack; me: ApiClient; mailbox: number; 
 test('a line of newsletters gives every newsletter that arrives, whoever sent it, and reading one says it is one', async () => {
   const { stack, me, mailbox, fetch, thread } = await begun();
   try {
-    const sorted = (await me('POST', '/sorting-lines', { newsletter: true, mailbox, gives: { status: 'ignored' } })).body;
+    const sorted = (await me('POST', '/sorting-lines', { newsletter: true, mailbox, gives: { status: 'dropped' } })).body;
     assert.deepEqual([sorted.line.pattern, sorted.line.subject, sorted.line.newsletter], [null, null, true], 'kept for anyone, any subject');
     stack.arrives('INBOX', from('news@shop.example', 'Nos soldes', 'shop-1', 1, UNSUBSCRIBE));
     stack.arrives('INBOX', from('club@weekly.example', 'Cette semaine', 'club-1', 2, LIST));
     stack.arrives('INBOX', from('ann@client.example', 'Une question', 'ann-1', 3));
     await fetch();
     const statuses = await Promise.all([/^Nos soldes/, /^Cette semaine/, /^Une question/].map(async (s) => (await thread(s)).status));
-    assert.deepEqual(statuses, ['ignored', 'ignored', 'sort'], 'newsletters go, the rest stays to sort');
+    assert.deepEqual(statuses, ['dropped', 'dropped', 'sort'], 'newsletters go, the rest stays to sort');
     const read = async (s: RegExp) => (await me('GET', `/emails/${(await thread(s)).emailId}`)).body.newsletter;
     assert.deepEqual([await read(/^Nos soldes/), await read(/^Une question/)], [true, false]);
   } finally {
@@ -52,15 +52,15 @@ test('a line of newsletters gives every newsletter that arrives, whoever sent it
 test('a line of the newsletters of a sender needs both; the line of a sender speaks before the line of every newsletter', async () => {
   const { stack, me, mailbox, fetch, thread } = await begun();
   try {
-    await me('POST', '/sorting-lines', { newsletter: true, mailbox, gives: { status: 'ignored' } });
-    await me('POST', '/sorting-lines', { pattern: '@partner.example', newsletter: true, mailbox, gives: { status: 'todo' } });
-    await me('POST', '/sorting-lines', { pattern: '@client.example', mailbox, gives: { status: 'none' } });
+    await me('POST', '/sorting-lines', { newsletter: true, mailbox, gives: { status: 'dropped' } });
+    await me('POST', '/sorting-lines', { pattern: '@partner.example', newsletter: true, mailbox, gives: { status: 'ours' } });
+    await me('POST', '/sorting-lines', { pattern: '@client.example', mailbox, gives: { status: 'closed' } });
     stack.arrives('INBOX', from('news@partner.example', 'Partner news', 'partner-1', 1, UNSUBSCRIBE));
     stack.arrives('INBOX', from('marc@partner.example', 'Une offre', 'partner-2', 2));
     stack.arrives('INBOX', from('news@client.example', 'Client news', 'client-1', 3, LIST));
     await fetch();
     const statuses = await Promise.all([/^Partner news/, /^Une offre/, /^Client news/].map(async (s) => (await thread(s)).status));
-    assert.deepEqual(statuses, ['todo', 'sort', 'none']);
+    assert.deepEqual(statuses, ['ours', 'sort', 'closed']);
   } finally {
     await stack.stop();
   }

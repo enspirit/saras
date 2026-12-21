@@ -71,12 +71,12 @@ examples:
 
   - when: an administrator says who takes care of all the emails that need no reply
     given: test/base, as admin
-    input: { key: "1003", selection: { all: { box: none } }, value: "1002" }
+    input: { key: "1003", selection: { all: { box: closed } }, value: "1002" }
     then: 200
     and:
       - the eight of them are ines's, and no other: >-
           output.changed == 8
-          && valuedAs(emailsTold, '1003', {value: '1002'}) == standing(emailsTold, 'none')
+          && valuedAs(emailsTold, '1003', {value: '1002'}) == standing(emailsTold, 'closed')
 
   - when: no box is said
     given: test/base, as member

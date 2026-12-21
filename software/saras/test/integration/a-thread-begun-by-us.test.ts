@@ -105,14 +105,14 @@ test('the answer to it joins its thread, and the copy the mailbox filed is not k
 });
 
 test('one written for another step begins its thread there', async () => {
-  const sent = await me('POST', '/new-email/send', { ...visit(), subject: 'Another matter', step: 'sent' });
+  const sent = await me('POST', '/new-email/send', { ...visit(), subject: 'Another matter', step: 'waiting' });
   const left = await me('POST', '/new-email/send-now', { id: sent.body.id });
-  assert.equal((await me('GET', `/emails/${left.body.emailId}`)).body.status, 'sent');
+  assert.equal((await me('GET', `/emails/${left.body.emailId}`)).body.status, 'waiting');
 });
 
 test('one written with values begins its thread with those the organisation has (decision 0075)', async () => {
   const topic: string = (await me('POST', '/attributes', { name: 'Topic', values: ['Sales', 'Planning'] })).body.key;
-  const attributes = { [topic]: { value: '2' }, 999: { value: '1' }, status: { value: 'none' } };
+  const attributes = { [topic]: { value: '2' }, 999: { value: '1' }, status: { value: 'closed' } };
   id = (await me('POST', '/new-email/send', { ...visit(), subject: 'Planning of the year', attributes })).body.id;
   assert.deepEqual((await mine()).attributes, { [topic]: { value: '2' } });
   const left = await me('POST', '/new-email/send-now', { id });

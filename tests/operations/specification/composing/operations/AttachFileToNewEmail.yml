@@ -53,11 +53,11 @@ examples:
 
   - when: a member attaches a file before anything is written, on a board of our camp
     given: test/base, as member
-    input: { name: "map.bin", content: "AAEC", mailboxId: 1001, step: todo, attributes: { "1002": { value: "2" } } }
+    input: { name: "map.bin", content: "AAEC", mailboxId: 1001, step: ours, attributes: { "1002": { value: "2" } } }
     then: 201
     and:
       - the draft begun is written where he looks - from that mailbox, in our camp, with the value of the board: >-
-          newEmail(output.id).mailboxId == 1001 && newEmail(output.id).step == 'todo' && fetch(newEmail(output.id).attributes, '1002').value == '2'
+          newEmail(output.id).mailboxId == 1001 && newEmail(output.id).step == 'ours' && fetch(newEmail(output.id).attributes, '1002').value == '2'
       - nothing is written of it, and the file waits: newEmail(output.id).subject == '' && count(newEmail(output.id).files) == 1
 
 counterexamples:

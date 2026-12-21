@@ -15,7 +15,7 @@ ReqPost:
       && all(output, a ~> a.system == (a.key == 'status'))
   - '(x) "Stands in" has its fixed name and its five values': >-
       first(output).name == 'Stands in' && first(output).kind == 'choice'
-      && keys(first(output).values) == ['sort', 'todo', 'sent', 'none', 'ignored']
+      && keys(first(output).values) == ['sort', 'ours', 'waiting', 'closed', 'dropped']
   - "(x) the values of a member attribute are the members of the organisation: their number, and their address": >-
       let people = old.membersTold | old.seenBy.admin.membersTold
       in all(filter(output, a ~> a.kind == 'member'), a ~> a.values == map(people, m ~> {key: String(m.id), label: m.email}))

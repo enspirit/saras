@@ -50,10 +50,10 @@ export type Counts = Partial<Record<StepKey, number>>;
 /** What is said of the board of each step: translation keys of its name, of what it says when empty, and of what it is for. */
 const WORDS: Record<StepKey, { label: string; empty: string; about: string }> = {
   sort: { label: 'box.sort.label', empty: 'box.sort.empty', about: 'box.sort.about' },
-  todo: { label: 'box.todo.label', empty: 'box.todo.empty', about: 'box.todo.about' },
-  sent: { label: 'box.sent.label', empty: 'box.sent.empty', about: 'box.sent.about' },
-  none: { label: 'box.none.label', empty: 'box.none.empty', about: 'box.none.about' },
-  ignored: { label: 'box.ignored.label', empty: 'box.ignored.empty', about: 'box.ignored.about' },
+  ours: { label: 'box.ours.label', empty: 'box.ours.empty', about: 'box.ours.about' },
+  waiting: { label: 'box.waiting.label', empty: 'box.waiting.empty', about: 'box.waiting.about' },
+  closed: { label: 'box.closed.label', empty: 'box.closed.empty', about: 'box.closed.about' },
+  dropped: { label: 'box.dropped.label', empty: 'box.dropped.empty', about: 'box.dropped.about' },
 };
 
 /** The glyph of a board a member kept, by the way it shows its threads: in the menu, and on the board itself. */

@@ -87,7 +87,7 @@ test('sent several times at once, it is leaving once, and the others are told it
 });
 
 test('kept first by a fetch as the copy the mailbox filed, it is kept once, and its thread stands where it was written for', async () => {
-  const id: number = (await bruno('POST', '/new-email/send', { ...written('Filed first'), step: 'todo' })).body.id;
+  const id: number = (await bruno('POST', '/new-email/send', { ...written('Filed first'), step: 'ours' })).body.id;
   const { message_id: messageId } = (await stack.db.one<{ message_id: string }>('SELECT message_id FROM replies WHERE id = $1', [id]))!;
   // What a server that stopped between the mailbox and the database leaves behind: the copy of the mailbox, kept as an email sent.
   await stack.db.run(
@@ -99,7 +99,7 @@ test('kept first by a fetch as the copy the mailbox filed, it is kept once, and 
   const left = await bruno('POST', '/new-email/send-now', { id });
   assert.equal(left.status, 200);
   assert.equal(await emailsOf('Filed first'), 1);
-  assert.equal((await bruno('GET', `/emails/${left.body.emailId}`)).body.status, 'todo');
+  assert.equal((await bruno('GET', `/emails/${left.body.emailId}`)).body.status, 'ours');
 });
 
 test('its writer no longer able to use the mailbox, it does not leave from it: it is a draft again, which says so; and so is a reply', async () => {

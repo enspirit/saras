@@ -13,7 +13,7 @@ output: HandedOver
 
 DomPre:
   - (x) the email does not stand where no reply is written, which the workflow says - solved or archived: >-
-      !stands(input.id, 'none') && !stands(input.id, 'ignored')
+      !stands(input.id, 'closed') && !stands(input.id, 'dropped')
 DomPost:
   - (x) the email is replied, as a draft, and stands where it stood: repliedAs(input.id, 'draft') && stands(input.id, old.email(input.id).status)
 ReqPre:
@@ -48,8 +48,8 @@ examples:
     input: { id: 1017, html: "<p>Once more, as a draft.</p>", to: [idris@lakeside.example], cc: [] }
     then: 200
     and:
-      - it was replied: old.stands(1017, 'sent')
-      - it is replied still, as a draft: stands(1017, 'sent') && repliedAs(1017, 'draft')
+      - it was replied: old.stands(1017, 'waiting')
+      - it is replied still, as a draft: stands(1017, 'waiting') && repliedAs(1017, 'draft')
       - (+) the reply sent before is kept as it was, with the draft: count(repliesKept) == count(old.repliesKept) + 1
       - the boxes count what they counted: boxes == old.boxes
 
@@ -66,7 +66,7 @@ examples:
     input: { id: 1011, html: "<p>Merci à vous, à bientôt.</p>", to: [marc@dubois-freres.example], cc: [] }
     then: 200
     and:
-      - it was in our camp, and is still: old.stands(1011, 'todo') && stands(1011, 'todo')
+      - it was in our camp, and is still: old.stands(1011, 'ours') && stands(1011, 'ours')
       - it is told kept, and not edited: output.ok && !output.wasEdited
       - the boxes count what they counted: boxes == old.boxes && threadBoxes == old.threadBoxes
       - a colleague sees it replied as a draft: seenBy.admin.emailsTold == emailsTold
@@ -95,7 +95,7 @@ examples:
     input: { id: 1013, html: "<p>Bien reçu.</p>", cc: [] }
     then: 200
     and:
-      - it is kept all the same, as a draft: repliedAs(1013, 'draft') && stands(1013, 'todo')
+      - it is kept all the same, as a draft: repliedAs(1013, 'draft') && stands(1013, 'ours')
 
   - when: a recipient is not an address yet
     given: test/base, as member

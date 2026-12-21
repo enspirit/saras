@@ -12,7 +12,7 @@ import { parsedToEmail } from '../../src/tooling/mail/imap/message.ts';
 import { buildRawReply } from '../../src/tooling/mail/mime.ts';
 import { email as claire } from '../support/email-from-claire.ts';
 
-const answered = { ...claire, id: 1, accountId: 1, folder: 'INBOX', providerId: '1:1', threadId: null, bodyHtml: '', attachments: [], bcc: [], status: 'todo', thread: 1, sent: false } as Email;
+const answered = { ...claire, id: 1, accountId: 1, folder: 'INBOX', providerId: '1:1', threadId: null, bodyHtml: '', attachments: [], bcc: [], status: 'ours', thread: 1, sent: false } as Email;
 const reply = {
   account: { email: 'me@corp.example', display_name: 'Moi Test' },
   email: answered,

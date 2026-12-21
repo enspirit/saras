@@ -48,12 +48,12 @@ export const LENGTHY: Conversation[] = [
   // One email, theirs and long. Just arrived: to sort.
   { subject: 'Request for proposal: leadership programme 2027', emails: [said(INGRID, 16, REQUEST)] },
   // Two emails: a short one of ours, then a long one of theirs. In our camp.
-  { subject: 'Votre retour sur la formation de novembre', standing: 'todo', french: true, emails: [
+  { subject: 'Votre retour sur la formation de novembre', standing: 'ours', french: true, emails: [
     said(US, 64, lines('Bonjour Madame Renaud,', 'Deux semaines ont passé depuis la formation : qu’en ont pensé vos équipes ? Quelques mots nous suffisent.', 'Bien cordialement,\nAlex Morgan')),
     said(MATHILDE, 21, FEEDBACK, { quotes: true }),
   ] },
   // Three emails, the long one of ours in the middle. Thanked, and solved.
-  { subject: 'How the certification works', standing: 'none', emails: [
+  { subject: 'How the certification works', standing: 'closed', emails: [
     said(OMAR, 125, lines('Hello,', 'I followed your two foundation modules last spring. What does it take to be certified, and how long does it usually last?', 'Omar')),
     said(US, 122, CERTIFICATION),
     said(OMAR, 121, 'Crystal clear, thank you. I will come back to you in January to start.'),

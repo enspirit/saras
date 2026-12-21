@@ -42,7 +42,7 @@ examples:
       - it was replied as a draft, and no longer is: old.repliedAs(1016, 'draft') && !repliedAs(1016, 'draft')
       - (+) one reply fewer is kept, and the reply sent to another email is as it was: >-
           count(repliesKept) == count(old.repliesKept) - 1 && any(repliesKept, r ~> r.id == 1001 && r.mode == 'sent')
-      - it stands where it stood: stands(1016, 'todo')
+      - it stands where it stood: stands(1016, 'ours')
       - the boxes count what they counted: boxes == old.boxes && threadBoxes == old.threadBoxes
       - a colleague sees it so: seenBy.admin.emailsTold == emailsTold
 

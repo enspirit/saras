@@ -12,7 +12,7 @@ const CASES: [string, BoardFilter | undefined, BoardFilter | undefined, boolean]
   ['the same, written alike', { lastWord: 'theirs' }, { lastWord: 'theirs' }, true],
   ['the same conditions, chosen in another order', { lastWord: 'ours', mailbox: [1] }, { mailbox: [1], lastWord: 'ours' }, true],
   ['the same values, ticked in another order', { attributes: { '7': ['a', 'b'] } }, { attributes: { '7': ['b', 'a'] } }, true],
-  ['the same attributes, in another order', { attributes: { '7': ['a'], status: ['todo'] } }, { attributes: { status: ['todo'], '7': ['a'] } }, true],
+  ['the same attributes, in another order', { attributes: { '7': ['a'], status: ['ours'] } }, { attributes: { status: ['ours'], '7': ['a'] } }, true],
   ['mailboxes, in another order', { mailbox: [2, 1] }, { mailbox: [1, 2] }, true],
   ['one value more', { attributes: { '7': ['a'] } }, { attributes: { '7': ['a', 'b'] } }, false],
   ['another value', { lastWord: 'ours' }, { lastWord: 'theirs' }, false],

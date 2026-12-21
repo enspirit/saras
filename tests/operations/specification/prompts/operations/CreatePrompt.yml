@@ -72,12 +72,12 @@ examples:
 
   - when: what it suits names what is no attribute, an attribute without a value, and a value twice
     given: test/base, as admin
-    input: { name: Sales, systemPrompt: Offer a call., affinity: { "1002": ["2", "2"], status: [todo], colour: [red], "1001": [], "1003": "1003" } }
+    input: { name: Sales, systemPrompt: Offer a call., affinity: { "1002": ["2", "2"], status: [ours], colour: [red], "1001": [], "1003": "1003" } }
     then: 201
     and:
       - only what names an attribute with a value is kept, each value once: >-
           let kept = prompt(output.id).affinity in
-            fetch(kept, '1002') == ['2'] && kept.status == ['todo']
+            fetch(kept, '1002') == ['2'] && kept.status == ['ours']
             && kept.colour == null && fetch(kept, '1001') == null && fetch(kept, '1003') == null
 
   - when: what it suits names attributes by a number no attribute of the organisation has

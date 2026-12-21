@@ -43,7 +43,7 @@ const done: Done = (message, undo) => {
 const STARTS: Record<RuleMoment, LineStart> = {
   starts: { pattern: '', gives: {} },
   writes: { pattern: null, on: 'write', standingIn: ['active', 'done'], gives: { status: 'sort' } },
-  rests: { pattern: null, on: 'stay', standingIn: ['none'], afterDays: 7, gives: {} },
+  rests: { pattern: null, on: 'stay', standingIn: ['closed'], afterDays: 7, gives: {} },
 };
 
 const opening = (start: LineStart) => guard(() => lineDialog(start, null, t('rules.new'), done));

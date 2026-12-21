@@ -26,10 +26,10 @@ ReqPost:
       let kept = old.emails
       in output.counts == {
         sort: count(standing(kept, 'sort')),
-        todo: count(standing(kept, 'todo')),
-        none: count(standing(kept, 'none')),
-        sent: count(standing(kept, 'sent')),
-        ignored: count(standing(kept, 'ignored'))
+        ours: count(standing(kept, 'ours')),
+        closed: count(standing(kept, 'closed')),
+        waiting: count(standing(kept, 'waiting')),
+        dropped: count(standing(kept, 'dropped'))
       }
   - ( ) only the emails of mailboxes the requester may use are told and counted
   - (x) at most the 200 most recent are told: count(output.emails) <= 200
@@ -41,7 +41,7 @@ examples:
     then: 200
     and:
       - the five emails to sort are told: ids(output.emails) == [1010, 1008, 1005, 1003, 1002]
-      - every box is counted: "output.counts == {sort: 5, todo: 5, none: 8, sent: 1, ignored: 1}"
+      - every box is counted: "output.counts == {sort: 5, ours: 5, closed: 8, waiting: 1, dropped: 1}"
       - each arrived in the shared mailbox: all(output.emails, e ~> e.mailbox == 'me@corp.example' && e.shared)
       - an administrator gave a topic to two of them: >-
           map(filter(output.emails, e ~> fetch(e.attributes, '1002') != null), e ~> [e.id, fetch(e.attributes, '1002')])
@@ -50,21 +50,21 @@ examples:
 
   - when: an administrator asks for the emails solved
     given: test/base, as admin
-    input: { box: none }
+    input: { box: closed }
     then: 200
     and:
       - eight are told, the payment's thread among them: ids(output.emails) == [1019, 1018, 1015, 1012, 1009, 1006, 1004, 1001]
 
   - when: a member asks for the emails in our camp
     given: test/base, as member
-    input: { box: todo }
+    input: { box: ours }
     then: 200
     and:
       - the five an administrator put there are told, two of them of one thread: ids(output.emails) == [1016, 1014, 1013, 1011, 1007]
 
   - when: a member asks for the emails replied
     given: test/base, as member
-    input: { box: sent }
+    input: { box: waiting }
     then: 200
     and:
       - the one an administrator replied to and marked so is told, and not the reply itself: >-
@@ -72,7 +72,7 @@ examples:
 
   - when: an administrator asks for the emails archived
     given: test/base, as coadmin
-    input: { box: ignored }
+    input: { box: dropped }
     then: 200
     and:
       - the one a member archived is told: ids(output.emails) == [1020]
@@ -84,7 +84,7 @@ examples:
     and:
       - the twenty emails are told: count(output.emails) == 20 && first(output.emails).id == 1020
       - how an email was replied is said of the two replied, the one whose reply is a draft still in our camp: >-
-          map(replied(output.emails), e ~> [e.id, e.replyMode, e.status]) == [[1017, 'sent', 'sent'], [1016, 'draft', 'todo']]
+          map(replied(output.emails), e ~> [e.id, e.replyMode, e.status]) == [[1017, 'sent', 'waiting'], [1016, 'draft', 'ours']]
 
   - when: a member asks for a box that does not exist
     given: test/base, as member
@@ -162,7 +162,7 @@ examples:
     input: { box: all, search: nothing-says-this }
     then: 200
     and:
-      - no email is told, and every box is counted all the same: "count(output.emails) == 0 && output.counts == {sort: 5, todo: 5, none: 8, sent: 1, ignored: 1}"
+      - no email is told, and every box is counted all the same: "count(output.emails) == 0 && output.counts == {sort: 5, ours: 5, closed: 8, waiting: 1, dropped: 1}"
 
   - when: a member searches blanks
     given: test/base, as member
@@ -177,7 +177,7 @@ examples:
     then: 200
     and:
       - emails are kept, of which none is told or counted: >-
-          count(old.seenBy.admin.emails) == 20 && count(output.emails) == 0 && output.counts == {sort: 0, todo: 0, none: 0, sent: 0, ignored: 0}
+          count(old.seenBy.admin.emails) == 20 && count(output.emails) == 0 && output.counts == {sort: 0, ours: 0, closed: 0, waiting: 0, dropped: 0}
 
   - when: somebody of another organisation searches a word of an email of this one
     given: test/base, as outsider
@@ -191,4 +191,4 @@ examples:
     input: { box: all }
     then: 200
     and:
-      - no email is told or counted: "count(output.emails) == 0 && output.counts == {sort: 0, todo: 0, none: 0, sent: 0, ignored: 0}"
+      - no email is told or counted: "count(output.emails) == 0 && output.counts == {sort: 0, ours: 0, closed: 0, waiting: 0, dropped: 0}"

@@ -6,7 +6,7 @@ import { definitionOfPart } from '../../shared/board-definition.ts';
 import { maySplit, partFilter, partValues } from '../../src/domain/boards/computations/split.ts';
 
 const ATTRIBUTES = [
-  { key: 'status', values: ['sort', 'todo', 'sent', 'none', 'ignored'].map((key) => ({ key, label: key })) },
+  { key: 'status', values: ['sort', 'ours', 'waiting', 'closed', 'dropped'].map((key) => ({ key, label: key })) },
   { key: '7', values: ['1', '2', '3'].map((key) => ({ key, label: key })) },
 ];
 
@@ -29,7 +29,7 @@ test('a board has a sub-board per value its filter keeps, in the order of the at
   const cases: [string, BoardSplit, BoardFilter, string[]][] = [
     ['a filter that says nothing of it', by7, { mailbox: [3] }, ['1', '2', '3']],
     ['a filter that keeps some of its values', by7, { attributes: { 7: ['3', '1'] } }, ['1', '3']],
-    ['by where a thread stands, two steps kept', { attribute: 'status', mode: 'list' }, { attributes: { status: ['todo', 'sort'] } }, ['sort', 'todo']],
+    ['by where a thread stands, two steps kept', { attribute: 'status', mode: 'list' }, { attributes: { status: ['ours', 'sort'] } }, ['sort', 'ours']],
     ['an attribute it does not know', { attribute: '8', mode: 'list' }, {}, []],
   ];
   for (const [name, split, filter, values] of cases) assert.deepEqual(partValues(split, filter, ATTRIBUTES), values, name);
@@ -37,8 +37,8 @@ test('a board has a sub-board per value its filter keeps, in the order of the at
 
 test('a sub-board keeps its board\'s filter with its value, and is shown as the board says of its sub-boards', () => {
   const split: BoardSplit = { attribute: '7', mode: 'kanban' };
-  const filter: BoardFilter = { mailbox: [3], attributes: { 7: ['1', '2'], status: ['todo'] } };
-  assert.deepEqual(partFilter(filter, split, '2'), { mailbox: [3], attributes: { 7: ['2'], status: ['todo'] } });
+  const filter: BoardFilter = { mailbox: [3], attributes: { 7: ['1', '2'], status: ['ours'] } };
+  assert.deepEqual(partFilter(filter, split, '2'), { mailbox: [3], attributes: { 7: ['2'], status: ['ours'] } });
   const definition = definitionOfPart({ id: 4, filter, split }, '2');
   assert.deepEqual([definition.origin, definition.filter, definition.mode], [{ board: 4, part: '2' }, partFilter(filter, split, '2'), 'kanban']);
   assert.deepEqual(definitionOfPart({ id: 4, filter }, '2').filter, filter, 'a board that no longer splits: its own filter');

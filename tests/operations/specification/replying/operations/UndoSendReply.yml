@@ -42,7 +42,7 @@ examples:
     and:
       - its reply was leaving, and is a draft: old.repliedAs(1016, 'leaving') && repliedAs(1016, 'draft')
       - (+) it is the same reply, and none is lost: count(repliesKept) == count(old.repliesKept) && any(repliesKept, r ~> r.id == 1002 && r.mode == 'draft')
-      - it stands where it stood: stands(1016, 'todo')
+      - it stands where it stood: stands(1016, 'ours')
       - the boxes count what they counted: boxes == old.boxes && threadBoxes == old.threadBoxes
       - a colleague sees it so: seenBy.admin.emailsTold == emailsTold
 

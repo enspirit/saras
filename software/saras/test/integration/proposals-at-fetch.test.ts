@@ -47,7 +47,7 @@ test('by default nothing is written at fetch: proposals are on demand', async ()
   mailbox = await start(alice, 'alice@acme.example');
   assert.equal((await alice('GET', '/me')).body.organization.writing, 'none');
   await requestsToReply(alice, mailbox);
-  const todo = await box(alice, 'todo');
+  const todo = await box(alice, 'ours');
   assert.equal(todo.length, 3);
   assert.equal(proposals().length, 0);
   assert.equal((await alice('GET', `/emails/${todo[0]!.id}`)).body.proposal, null);
@@ -58,7 +58,7 @@ test('"fetch" prepares a proposal for each email in our camp, to review in the a
   // Chosen after the first fetch: what that one brought in is prepared at the next.
   assert.equal((await alice('PUT', '/organization', { writing: 'fetch' })).status, 200);
   await alice('POST', `/mailboxes/${mailbox}/fetch`);
-  const todo = await box(alice, 'todo');
+  const todo = await box(alice, 'ours');
   assert.deepEqual(todo.map((e) => e.subject).sort(), REQUESTS);
   assert.deepEqual((await box(alice, 'sort')).map((e) => e.subject), ['Les 10 actus de la semaine'], 'the newsletter, which nobody put in our camp, gets none');
   assert.equal(proposals().length, 3);
@@ -66,7 +66,7 @@ test('"fetch" prepares a proposal for each email in our camp, to review in the a
     const { proposal, status } = (await alice('GET', `/emails/${email.id}`)).body;
     assert.equal(proposal.action, 'prompt');
     assert.match(proposal.html, /Voici notre proposition/);
-    assert.equal(status, 'todo', 'it still waits for its reader');
+    assert.equal(status, 'ours', 'it still waits for its reader');
   }
   // A later fetch does not write them again.
   await alice('POST', `/mailboxes/${mailbox}/fetch`);

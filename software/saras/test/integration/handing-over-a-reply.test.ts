@@ -40,7 +40,7 @@ before(async () => {
   assert.equal(toSort.length, 4);
   todo = [/devis/, /rendez-vous/].map((subject) => toSort.find((email) => subject.test(email.subject))!);
   // A member says that these are in our camp: where a proposal is written, and where most replies are.
-  assert.equal((await me('POST', '/emails/selection/status', { selection: { ids: todo.map((email) => email.id) }, status: 'todo' })).status, 200);
+  assert.equal((await me('POST', '/emails/selection/status', { selection: { ids: todo.map((email) => email.id) }, status: 'ours' })).status, 200);
 });
 after(() => stack.stop());
 
@@ -100,7 +100,7 @@ test('a sent reply is filed in the Sent folder and kept with the email, edit inc
   assert.match(stack.sentFolder()[0]!.raw, /^Bcc: lea@corp\.example/m, 'which names the blind copy, as a mail client keeps it');
 
   const after = (await me('GET', `/emails/${todo[0]!.id}`)).body;
-  assert.equal(after.status, 'todo', 'replying moved nothing: only a member says a thread is replied');
+  assert.equal(after.status, 'ours', 'replying moved nothing: only a member says a thread is replied');
   assert.equal(after.reply.wasEdited, true);
   assert.deepEqual([after.reply.to, after.reply.cc, after.reply.bcc], [['claire@client.example'], ['paul@client.example'], ['lea@corp.example']]);
   const [sent] = await stack.db.query<{ id: number }>('SELECT id FROM emails WHERE sent AND thread_ref = $1', [after.thread]);
@@ -131,7 +131,7 @@ test('sending the proposal untouched is recorded as not edited, and the original
 /** Puts another email in our camp, as a member does, and has a proposal written for it; returns the email in full. */
 async function anotherEmailWithItsProposal(): Promise<EmailDetail> {
   const [another] = (await me('GET', '/emails?box=sort&search=Merci')).body.emails;
-  assert.equal((await me('POST', `/emails/${another.id}/status`, { status: 'todo' })).status, 200);
+  assert.equal((await me('POST', `/emails/${another.id}/status`, { status: 'ours' })).status, 200);
   assert.equal((await me('POST', `/emails/${another.id}/assist`, { action: 'prompt', promptId: prompts[0]!.id })).status, 201);
   return (await me('GET', `/emails/${another.id}`)).body;
 }
@@ -150,9 +150,9 @@ test('saving as a draft keeps the reply in saras: nothing is sent, nothing reach
   assert.deepEqual(saved.body, { ok: true, wasEdited: true });
   assert.deepEqual([stack.outbox.length, stack.draftsFolder().length], [sentBefore, 0], 'nothing is sent, and nothing is filed in the mailbox');
   const after = (await me('GET', `/emails/${kept.id}`)).body;
-  assert.deepEqual([after.status, after.reply.mode, after.reply.wasEdited], ['todo', 'draft', true]);
+  assert.deepEqual([after.status, after.reply.mode, after.reply.wasEdited], ['ours', 'draft', true]);
   assert.match(after.reply.finalHtml, /PS : à finir demain/, 'the draft is told with the email, to be resumed');
-  assert.equal((await me('GET', '/emails?box=todo')).body.emails.find((e: { id: number }) => e.id === kept.id).replyMode, 'draft');
+  assert.equal((await me('GET', '/emails?box=ours')).body.emails.find((e: { id: number }) => e.id === kept.id).replyMode, 'draft');
 });
 
 test('a draft is resumed with the proposal it started from, and saved again in its place', async () => {
@@ -174,7 +174,7 @@ test('a draft is sent from saras, and becomes the reply sent', async () => {
   assert.match(unfolded(lastOf(stack.outbox).raw), /fini\./);
   assert.deepEqual(await repliesOf(kept.id), [{ mode: 'sent' }], 'the draft is the reply sent: no draft is left');
   const after = (await me('GET', `/emails/${kept.id}`)).body;
-  assert.deepEqual([after.status, after.reply.mode], ['todo', 'sent'], 'and the thread stands where it stood');
+  assert.deepEqual([after.status, after.reply.mode], ['ours', 'sent'], 'and the thread stands where it stood');
 });
 
 test('an email replied to takes a further reply, and each reply is recorded; so does one to sort; from a thread solved or archived, none', async () => {
@@ -182,13 +182,13 @@ test('an email replied to takes a further reply, and each reply is recorded; so 
   const again = await sendAndLeave(me, todo[0]!.id, { html: '<p>bis</p>', to: ['claire@client.example'] });
   assert.equal(again.status, 200);
   assert.equal(stack.outbox.length, before + 1);
-  assert.equal((await me('GET', `/emails/${todo[0]!.id}`)).body.status, 'todo');
+  assert.equal((await me('GET', `/emails/${todo[0]!.id}`)).body.status, 'ours');
   assert.deepEqual(await stack.db.query(`SELECT count(*)::int AS n FROM replies WHERE email_id = $1 AND mode = 'sent'`, [todo[0]!.id]), [{ n: 2 }]);
   await me('POST', `/emails/${todo[0]!.id}/status`, { status: 'sort' });
   assert.equal((await sendAndLeave(me, todo[0]!.id, { html: '<p>ter</p>', to: ['claire@client.example'] })).status, 200);
   assert.equal(stack.outbox.length, before + 2, 'a reply leaves from To sort, where the thread stays');
   assert.equal((await me('GET', `/emails/${todo[0]!.id}`)).body.status, 'sort');
-  for (const status of ['none', 'ignored']) {
+  for (const status of ['closed', 'dropped']) {
     await me('POST', `/emails/${todo[0]!.id}/status`, { status });
     assert.equal((await me('POST', `/emails/${todo[0]!.id}/send`, { html: '<p>quater</p>', to: ['claire@client.example'] })).body.code, 'emails.notReplyable');
   }

@@ -10,12 +10,12 @@ const WALTER: Party = { name: 'Walter Niemi', address: 'walter@niemi-group.examp
 
 export const STARTED_BY_US: Conversation[] = [
   // Two emails: ours, then theirs. In our camp.
-  { subject: 'Introduction: Brightwater and Kestrel Foods', standing: 'todo', emails: [
+  { subject: 'Introduction: Brightwater and Kestrel Foods', standing: 'ours', emails: [
     said(US, 80, lines('Hello Daniel,', 'Maya Lindholm suggested I write to you. We run workshops for teams that take on new managers, and she thought the timing might suit Kestrel Foods.', 'Would a short conversation next week be of interest?', 'Kind regards,\nAlex Morgan\nBrightwater Consulting')),
     said(DANIEL, 30, lines('Hello Alex,', 'Thanks for reaching out, and yes, the timing is good: we promoted six team leads in September. Could you send a one-page outline and a price range before we talk?', 'Daniel'), { quotes: true }),
   ] },
   // Three emails: ours, theirs, ours. In their camp.
-  { subject: 'Proposition d’atelier pour vos équipes', standing: 'sent', french: true, emails: [
+  { subject: 'Proposition d’atelier pour vos équipes', standing: 'waiting', french: true, emails: [
     said(US, 200, lines('Bonjour Madame Garnier,', 'Suite à notre échange au salon de Liège, voici comme convenu une proposition d’atelier d’une journée pour vos chefs d’équipe.', 'Je reste à votre disposition pour en parler.', 'Bien cordialement,\nAlex Morgan'), { pdf: 'proposition-atelier.pdf' }),
     said(INES, 150, lines('Bonjour,', 'Merci, la proposition nous intéresse. Deux questions : l’atelier peut-il se tenir dans nos locaux, et combien de participants au maximum ?', 'Inès Garnier')),
     said(US, 140, lines('Bonjour,', 'Oui, nous venons chez vous, et le groupe peut compter jusqu’à douze personnes. Quel mois vous conviendrait le mieux, février ou mars ?', 'Bien cordialement,\nAlex Morgan'), { quotes: true }),

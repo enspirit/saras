@@ -1,5 +1,7 @@
 # 0066 — An organisation chooses the words of its workflow
 
+> Amended by [0131](0131-the-steps-are-named-by-what-they-are.md): a fourth workflow, *Inbox zero*, and *Two camps* sets aside rather than archives.
+
 > Amended by [0130](0130-no-move-is-put-forward.md): there are no moves left to say in other words.
 
 > Where it is chosen is superseded by [0109](0109-an-organisation-chooses-its-workflow-in-its-settings.md): in Settings → Organisation, no longer a cog beside *All conversations*.

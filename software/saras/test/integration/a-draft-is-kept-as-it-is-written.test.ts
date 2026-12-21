@@ -24,13 +24,13 @@ before(async () => {
   const toSort: { id: number; subject: string }[] = (await me('GET', '/emails?box=sort')).body.emails;
   const found = (subject: RegExp): { id: number } => toSort.find((email) => subject.test(email.subject))!;
   [quote, meeting] = [found(/devis/), found(/rendez-vous/)];
-  assert.equal((await me('POST', '/emails/selection/status', { selection: { ids: [quote.id, meeting.id] }, status: 'todo' })).status, 200);
+  assert.equal((await me('POST', '/emails/selection/status', { selection: { ids: [quote.id, meeting.id] }, status: 'ours' })).status, 200);
 });
 after(() => stack.stop());
 
 /** What the line of a thread says of what waits for the newest email it received: how it is replied, and whether that is as the AI wrote it. */
 async function waiting(emailId: number): Promise<[string | null, boolean]> {
-  const line = (await me('GET', '/threads?box=todo')).body.threads.find((t: { emailId: number }) => t.emailId === emailId);
+  const line = (await me('GET', '/threads?box=ours')).body.threads.find((t: { emailId: number }) => t.emailId === emailId);
   return [line.replyMode, line.proposed];
 }
 const keep = (emailId: number, reply: object) => me('POST', `/emails/${emailId}/save-as-draft`, reply);
@@ -74,7 +74,7 @@ const proposalsOf = (emailId: number): Promise<{ aside: boolean }[]> => stack.db
 test('discarding drops the draft and sets its proposal aside: the reply area opens empty, and the thread says who wrote last', async () => {
   assert.deepEqual((await me('POST', `/emails/${quote.id}/discard-draft`)).body, { ok: true });
   const { reply, proposal: resumed, status } = await read(quote.id);
-  assert.deepEqual([reply, resumed, status], [null, null, 'todo']);
+  assert.deepEqual([reply, resumed, status], [null, null, 'ours']);
   assert.deepEqual(await waiting(quote.id), [null, false]);
   assert.deepEqual(await proposalsOf(quote.id), [{ aside: true }], 'the proposal is kept, and put forward no more');
   assert.equal((await me('POST', `/emails/${quote.id}/discard-draft`)).status, 200, 'with nothing waiting, nothing changes');

@@ -97,10 +97,10 @@ test('a file attached before anything was written is held by a draft, and goes w
 
 test('a draft begun by a file is written where the member says: from that mailbox, in the step and with the values of the board they look at', async () => {
   const mailbox = (await stack.db.one<{ id: number }>('SELECT id FROM accounts LIMIT 1'))!.id;
-  const begun = await alice('POST', '/new-email/attach-file', { name: 'here.txt', type: 'text/plain', content: 'SGVsbG8=', mailboxId: mailbox, step: 'todo' });
+  const begun = await alice('POST', '/new-email/attach-file', { name: 'here.txt', type: 'text/plain', content: 'SGVsbG8=', mailboxId: mailbox, step: 'ours' });
   assert.equal(begun.status, 201);
   const { newEmail } = (await alice('GET', `/new-emails/${begun.body.id}`)).body;
-  assert.deepEqual([newEmail.mailboxId, newEmail.step, newEmail.subject], [mailbox, 'todo', '']);
+  assert.deepEqual([newEmail.mailboxId, newEmail.step, newEmail.subject], [mailbox, 'ours', '']);
   assert.equal((await alice('POST', '/new-email/attach-file', { name: 'x.txt', content: 'SGVsbG8=', mailboxId: 999999 })).body.code, 'mailboxes.notFound', 'not from a mailbox they may not use');
   assert.equal((await alice('POST', '/new-email/discard', { id: begun.body.id })).status, 200);
 });

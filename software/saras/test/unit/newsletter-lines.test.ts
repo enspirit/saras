@@ -22,7 +22,7 @@ test('a line may speak of newsletters alone, and newsletters is no condition whe
   assert.equal(none.ok ? 'kept' : none.refusal.problem.code, 'rules.speaksOfNothing');
 });
 
-const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: { status: 'ignored' }, ...said });
+const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: { status: 'dropped' }, ...said });
 const news = { fromAddr: 'weekly@news.example', subject: 'Ten things to read', newsletter: true, status: 'sort' as const };
 
 const speaking: [string, Line[], typeof news, number | undefined][] = [

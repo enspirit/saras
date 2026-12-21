@@ -1,13 +1,13 @@
 // The workflow of a thread (decisions 0041 and 0050): the steps it stands in, named by whose turn it is (ours, theirs) and not by
 // what was written, and whether a reply can be written in each (in all but those that put a thread away: decision 0068). The keys are older than
-// the names: `todo` is our camp, `sent` theirs, `none` solved, `ignored` archived. One workflow, the same for every organisation. A thread starts in the first step and moves only when a member
+// the names: `ours` is our camp, `waiting` theirs, `closed` solved, `dropped` set aside. One workflow, the same for every organisation. A thread starts in the first step and moves only when a member
 // says so, to any step: no move is forbidden, and none is put forward over another (decision 0130).
 //
 // An organisation chooses the words its workflow is said in (decision 0066): the steps and what each allows are the
 // same under every one of them.
 
 /** The steps, in the order of the workflow: the first is where a thread starts. */
-export const STEP_KEYS = ['sort', 'todo', 'sent', 'none', 'ignored'] as const;
+export const STEP_KEYS = ['sort', 'ours', 'waiting', 'closed', 'dropped'] as const;
 export type StepKey = (typeof STEP_KEYS)[number];
 
 /**
@@ -33,10 +33,10 @@ export interface Step {
 
 export const STEPS: Step[] = [
   { key: 'sort', kind: 'source', label: 'To sort', color: 'blue', icon: 'tag' },
-  { key: 'todo', kind: 'active', label: 'In our camp', color: 'purple', icon: 'inbox' },
-  { key: 'sent', kind: 'active', label: 'In their camp', color: 'green', icon: 'timer' },
-  { key: 'none', kind: 'done', label: 'Solved', color: 'grey', icon: 'mail-check' },
-  { key: 'ignored', kind: 'sink', label: 'Archived', color: 'grey', icon: 'archive' },
+  { key: 'ours', kind: 'active', label: 'In our camp', color: 'purple', icon: 'inbox' },
+  { key: 'waiting', kind: 'active', label: 'In their camp', color: 'green', icon: 'timer' },
+  { key: 'closed', kind: 'done', label: 'Solved', color: 'grey', icon: 'mail-check' },
+  { key: 'dropped', kind: 'sink', label: 'Set aside', color: 'grey', icon: 'archive' },
 ];
 
 /** Whether a reply is written from a step: from where a thread is still open, and not from where it ended or was put away (decision 0068). */
@@ -49,12 +49,13 @@ export const onPath = ({ kind }: Step): boolean => kind !== 'sink';
 export const SINKS: Step[] = STEPS.filter((step) => step.kind === 'sink');
 
 /** The workflows an organisation chooses among: the same steps, said in other words. The first is the one an organisation starts with. */
-export const WORKFLOW_KEYS = ['camps', 'desk', 'tasks'] as const;
+export const WORKFLOW_KEYS = ['camps', 'inbox', 'desk', 'tasks'] as const;
 export type WorkflowKey = (typeof WORKFLOW_KEYS)[number];
 
 /** A workflow as it is offered: its key, and its name (a translation key). */
 export const WORKFLOWS: { key: WorkflowKey; label: string }[] = [
   { key: 'camps', label: 'workflow.name.camps' },
+  { key: 'inbox', label: 'workflow.name.inbox' },
   { key: 'desk', label: 'workflow.name.desk' },
   { key: 'tasks', label: 'workflow.name.tasks' },
 ];

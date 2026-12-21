@@ -67,7 +67,7 @@ test('without AI, every mail of the watched folder is to sort, automated mail in
     'the newsletter and the plain thanks are kept with the rest: nobody judged them',
   );
   assert.ok(inbox.emails.every((e: { status: string; sent: boolean }) => e.status === 'sort' && e.sent === false));
-  assert.deepEqual((await me('GET', '/emails?box=none')).body.emails, [], 'nothing is set aside on its own');
+  assert.deepEqual((await me('GET', '/emails?box=closed')).body.emails, [], 'nothing is set aside on its own');
 
   const detail = (await me('GET', `/emails/${inbox.emails[0].id}`)).body;
   assert.equal(detail.suggestedPromptId, null, 'no prompt says it suits such an email: the user picks');

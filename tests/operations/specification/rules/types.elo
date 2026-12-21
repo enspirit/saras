@@ -10,7 +10,7 @@ SenderPattern = String(p | 'rules.invalidPattern': !isBlank(p) && length(p) <= 2
 # steps are listed here by their key: one added to the workflow is added to this list. That it
 # gives something, that a line on a thread that starts gives no step to sort, where such a thread
 # stands already (decision 0074), and that each value is one of its attribute's, is the server's to say.
-Gives = { status :? String(s | 'rules.invalidGives': s == 'sort' || s == 'todo' || s == 'sent' || s == 'none' || s == 'ignored'), ...: String }
+Gives = { status :? String(s | 'rules.invalidGives': s == 'sort' || s == 'ours' || s == 'waiting' || s == 'closed' || s == 'dropped'), ...: String }
 
 # What a line answers (decision 0126): a thread that starts, at a fetch; a thread somebody
 # writes in again, an email saras did not send joining it in a step the line names; a thread

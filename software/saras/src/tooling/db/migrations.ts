@@ -55,6 +55,7 @@ import { aBoardFiltersAsTheMenuDoes } from './migrations/0047-a-board-filters-as
 import { aThreadSaysWhenSomethingLastCameIn } from './migrations/0048-a-thread-says-when-something-last-came-in.ts';
 import { aBoardMaySplitIntoSubBoards } from './migrations/0049-a-board-may-split-into-sub-boards.ts';
 import { aRuleAnswersThreeMomentsOfAConversation } from './migrations/0050-a-rule-answers-three-moments-of-a-conversation.ts';
+import { theStepsAreNamedByWhatTheyAre } from './migrations/0051-the-steps-are-named-by-what-they-are.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -120,4 +121,5 @@ export const MIGRATIONS: Migration[] = [
   aThreadSaysWhenSomethingLastCameIn,
   aBoardMaySplitIntoSubBoards,
   aRuleAnswersThreeMomentsOfAConversation,
+  theStepsAreNamedByWhatTheyAre,
 ];

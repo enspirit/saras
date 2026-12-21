@@ -15,7 +15,7 @@ output: Done
 
 DomPre:
   - (x) the step asked for is one of the workflow's: >-
-      input.status == 'sort' || input.status == 'todo' || input.status == 'sent' || input.status == 'none' || input.status == 'ignored'
+      input.status == 'sort' || input.status == 'ours' || input.status == 'waiting' || input.status == 'closed' || input.status == 'dropped'
 DomPost:
   - (x) the email stands where the member says: stands(input.id, input.status)
   - (+) every email of its thread stands there with it: all(threadOf(input.id), e ~> e.status == input.status)
@@ -32,86 +32,86 @@ ReqPost:
 examples:
   - when: a member puts an email to sort in our camp
     given: test/base, as member
-    input: { id: 1002, status: todo }
+    input: { id: 1002, status: ours }
     then: 200
     and:
       - it was to sort: old.stands(1002, 'sort')
       - the boxes count it where it stands: >-
-          boxes == merge(old.boxes, {sort: old.boxes.sort - 1, todo: old.boxes.todo + 1})
+          boxes == merge(old.boxes, {sort: old.boxes.sort - 1, ours: old.boxes.ours + 1})
       - a colleague sees it so: seenBy.admin.emailsTold == emailsTold
 
   - when: an administrator moves an email to sort to Solved
     given: test/base, as admin
-    input: { id: 1003, status: none }
+    input: { id: 1003, status: closed }
     then: 200
     and:
       - it was to sort: old.stands(1003, 'sort')
       - the boxes count it where it stands: >-
-          boxes == merge(old.boxes, {sort: old.boxes.sort - 1, none: old.boxes.none + 1})
+          boxes == merge(old.boxes, {sort: old.boxes.sort - 1, closed: old.boxes.closed + 1})
 
   - when: a member archives an email to sort
     given: test/base, as member
-    input: { id: 1005, status: ignored }
+    input: { id: 1005, status: dropped }
     then: 200
     and:
       - it was to sort: old.stands(1005, 'sort')
       - the boxes count it where it stands: >-
-          boxes == merge(old.boxes, {sort: old.boxes.sort - 1, ignored: old.boxes.ignored + 1})
+          boxes == merge(old.boxes, {sort: old.boxes.sort - 1, dropped: old.boxes.dropped + 1})
 
   - when: an administrator archives an email a colleague solved
     given: test/base, as coadmin
-    input: { id: 1019, status: ignored }
+    input: { id: 1019, status: dropped }
     then: 200
     and:
-      - it was solved: old.stands(1019, 'none')
+      - it was solved: old.stands(1019, 'closed')
       - the boxes count it where it stands: >-
-          boxes == merge(old.boxes, {none: old.boxes.none - 1, ignored: old.boxes.ignored + 1})
+          boxes == merge(old.boxes, {closed: old.boxes.closed - 1, dropped: old.boxes.dropped + 1})
 
   - when: an administrator moves back to sort an email a colleague archived
     given: test/base, as admin
     input: { id: 1020, status: sort }
     then: 200
     and:
-      - it was ignored: old.stands(1020, 'ignored')
+      - it was ignored: old.stands(1020, 'dropped')
       - the boxes count it where it stands: >-
-          boxes == merge(old.boxes, {ignored: old.boxes.ignored - 1, sort: old.boxes.sort + 1})
+          boxes == merge(old.boxes, {dropped: old.boxes.dropped - 1, sort: old.boxes.sort + 1})
 
   - when: a member puts back in our camp an email an administrator had solved
     given: test/base, as member
-    input: { id: 1012, status: todo }
+    input: { id: 1012, status: ours }
     then: 200
     and:
-      - it was solved: old.stands(1012, 'none')
+      - it was solved: old.stands(1012, 'closed')
       - the boxes count it where it stands: >-
-          boxes == merge(old.boxes, {none: old.boxes.none - 1, todo: old.boxes.todo + 1})
+          boxes == merge(old.boxes, {closed: old.boxes.closed - 1, ours: old.boxes.ours + 1})
 
   - when: a member puts a solved email in their camp, though no reply was sent
     given: test/base, as member
-    input: { id: 1004, status: sent }
+    input: { id: 1004, status: waiting }
     then: 200
     and:
-      - it was solved, and never replied: old.stands(1004, 'none') && !old.repliedAs(1004, 'sent')
+      - it was solved, and never replied: old.stands(1004, 'closed') && !old.repliedAs(1004, 'sent')
       - the boxes count it where it stands: >-
-          boxes == merge(old.boxes, {none: old.boxes.none - 1, sent: old.boxes.sent + 1})
+          boxes == merge(old.boxes, {closed: old.boxes.closed - 1, waiting: old.boxes.waiting + 1})
 
   - when: a member puts back in our camp an email that was in their camp
     given: test/base, as member
-    input: { id: 1017, status: todo }
+    input: { id: 1017, status: ours }
     then: 200
     and:
-      - it was replied: old.stands(1017, 'sent')
+      - it was replied: old.stands(1017, 'waiting')
       - the boxes count it where it stands: >-
-          boxes == merge(old.boxes, {sent: old.boxes.sent - 1, todo: old.boxes.todo + 1})
+          boxes == merge(old.boxes, {waiting: old.boxes.waiting - 1, ours: old.boxes.ours + 1})
 
   - when: a member moves one email of a thread of two
     given: test/base, as member
-    input: { id: 1018, status: todo }
+    input: { id: 1018, status: ours }
     then: 200
     and:
-      - the question and the payment it answers were solved: old.stands(1018, 'none') && old.stands(1001, 'none')
-      - both are in our camp, as their thread is: stands(1018, 'todo') && stands(1001, 'todo')
+      - the question and the payment it answers were solved: old.stands(1018, 'closed') && old.stands(1001, 'closed')
+      - both are in our camp, as their thread is: stands(1018, 'ours') && stands(1001, 'ours')
       - the boxes count both where they stand: >-
-          boxes == merge(old.boxes, {none: old.boxes.none - 2, todo: old.boxes.todo + 2})
+          boxes == merge(old.boxes, {closed: old.boxes.closed - 2, ours: old.boxes.ours + 2})
 
   - when: a member moves an email to the step it stands in
     given: test/base, as member
@@ -130,11 +130,11 @@ counterexamples:
   - when: no email has this number
     for: the requester may use its mailbox
     given: test/base, as member
-    input: { id: 9999, status: none }
+    input: { id: 9999, status: closed }
     then: 404 emails.notFound
 
   - when: somebody of another organisation moves an email of this one
     for: the requester may use its mailbox
     given: test/base, as outsider
-    input: { id: 1002, status: none }
+    input: { id: 1002, status: closed }
     then: 404 emails.notFound

@@ -80,43 +80,43 @@ ReqPost:
 examples:
   - when: a member has what an address writes to the shared mailbox archived
     given: test/base, as member
-    input: { pattern: promo@supplies.example, mailbox: 1001, gives: { status: ignored } }
+    input: { pattern: promo@supplies.example, mailbox: 1001, gives: { status: dropped } }
     then: 200
     and:
       - it is the first line of the organisation: >-
-          count(old.sortingLines) == 0 && output.line == {id: 5001, pattern: 'promo@supplies.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
+          count(old.sortingLines) == 0 && output.line == {id: 5001, pattern: 'promo@supplies.example', subject: null, newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true}
       - who else may use the mailbox sees it: seenBy.admin.seesSortingLine(output.line.id)
       - nobody of another organisation does: "!seenBy.outsider.seesSortingLine(output.line.id)"
-      - the thread this sender started before stands where it stood: email(1004).status == 'none'
+      - the thread this sender started before stands where it stood: email(1004).status == 'closed'
 
   - when: a member writes an address in capitals
     given: test/base, as member
-    input: { pattern: Promo@Supplies.Example, mailbox: 1001, gives: { status: ignored } }
+    input: { pattern: Promo@Supplies.Example, mailbox: 1001, gives: { status: dropped } }
     then: 200
     and:
       - it is kept in lower case: output.line.pattern == 'promo@supplies.example'
 
   - when: an administrator has everyone at a domain solved, in every mailbox
     given: test/base, as admin
-    input: { pattern: "@hosting.example", gives: { status: none } }
+    input: { pattern: "@hosting.example", gives: { status: closed } }
     then: 200
     and:
-      - the line names no mailbox: output.line.mailbox == null && output.line.gives.status == 'none'
+      - the line names no mailbox: output.line.mailbox == null && output.line.gives.status == 'closed'
       - a member sees it, and does not manage it: >-
           seenBy.member.seesSortingLine(output.line.id) && !seenBy.member.sortingLine(output.line.id).canManage
 
   - when: a member says something else of a sender who has a line in the mailbox
     given: test/senders, as member
-    input: { pattern: newsletter@news.example, mailbox: 1001, gives: { status: none } }
+    input: { pattern: newsletter@news.example, mailbox: 1001, gives: { status: closed } }
     then: 200
     and:
       - the line is the one there was, and gives what is said now: >-
-          output.line.id == 1001 && output.line.gives.status == 'none' && old.sortingLine(1001).gives.status == 'ignored'
+          output.line.id == 1001 && output.line.gives.status == 'closed' && old.sortingLine(1001).gives.status == 'dropped'
       - there are as many lines: count(sortingLines) == count(old.sortingLines)
 
   - when: an administrator says something else of a sender a member wrote a line for
     given: test/senders, as admin
-    input: { pattern: newsletter@news.example, mailbox: 1001, gives: { status: none } }
+    input: { pattern: newsletter@news.example, mailbox: 1001, gives: { status: closed } }
     then: 200
     and:
       - the line is the administrator's from now on, who said what it gives: >-
@@ -124,7 +124,7 @@ examples:
 
   - when: an administrator speaks in one mailbox of a domain that has a line for every one
     given: test/senders, as admin
-    input: { pattern: "@northwind.example", mailbox: 1001, gives: { status: todo } }
+    input: { pattern: "@northwind.example", mailbox: 1001, gives: { status: ours } }
     then: 200
     and:
       - it is another line, and the one for every mailbox is as it was: >-
@@ -132,24 +132,24 @@ examples:
 
   - when: the administrator of Bureau Sud writes a glob
     given: test/senders, as outsider
-    input: { pattern: "no-reply*@rail.example", gives: { status: ignored } }
+    input: { pattern: "no-reply*@rail.example", gives: { status: dropped } }
     then: 200
     and:
       - Atelier Nord sees what it saw: seenBy.admin.sortingLines == old.seenBy.admin.sortingLines
 
   - when: a member says something else of a sender whose line was written after the mail arrived
     given: test/senders-late, as member
-    input: { pattern: hannah@becker-partner.example, mailbox: 1001, gives: { status: todo } }
+    input: { pattern: hannah@becker-partner.example, mailbox: 1001, gives: { status: ours } }
     then: 200
     and:
       - it tells what the line gave: >-
-          output.was == {status: 'ignored'}
+          output.was == {status: 'dropped'}
       - the rule is applied, what hannah started among what it moves: >-
-          output.changed == 2 && email(1010).status == 'todo' && email(1008).status == 'none'
+          output.changed == 2 && email(1010).status == 'ours' && email(1008).status == 'closed'
 
   - when: a member changes the address of a line of the shared mailbox
     given: test/senders, as member
-    input: { pattern: claire.martin@northwind.example, mailbox: 1001, gives: { status: ignored }, replacing: 1003 }
+    input: { pattern: claire.martin@northwind.example, mailbox: 1001, gives: { status: dropped }, replacing: 1003 }
     then: 200
     and:
       - the line is another, and the one it replaces is gone: >-
@@ -167,84 +167,84 @@ examples:
 
   - when: a member has what a sender starts moved and given a topic, which a member gave already
     given: test/base, as member
-    input: { pattern: hannah@becker-partner.example, mailbox: 1001, gives: { status: todo, "1002": "2" } }
+    input: { pattern: hannah@becker-partner.example, mailbox: 1001, gives: { status: ours, "1002": "2" } }
     then: 200
     and:
       - the thread hannah started moves, and keeps the topic a member gave it: >-
-          email(1010).status == 'todo' && valueOf(1010, '1002') == {value: '1'}
+          email(1010).status == 'ours' && valueOf(1010, '1002') == {value: '1'}
 
   - when: a member has what speaks of an invoice in its subject archived, whoever wrote it
     given: test/base, as member
-    input: { subject: Facture, mailbox: 1001, gives: { status: ignored } }
+    input: { subject: Facture, mailbox: 1001, gives: { status: dropped } }
     then: 200
     and:
       - the line speaks of anyone, and of the words kept in lower case: >-
-          output.line == {id: 5001, pattern: null, subject: 'facture', newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'ignored'}, by: 'Milo Member', canManage: true}
+          output.line == {id: 5001, pattern: null, subject: 'facture', newsletter: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true}
       - the thread hannah started, whose subject holds them, is archived, and no other: >-
-          output.changed == 1 && output.emails == [1010] && email(1010).status == 'ignored'
+          output.changed == 1 && output.emails == [1010] && email(1010).status == 'dropped'
 
   - when: a member writes words without their accents
     given: test/base, as member
-    input: { subject: impayee, mailbox: 1001, gives: { status: todo } }
+    input: { subject: impayee, mailbox: 1001, gives: { status: ours } }
     then: 200
     and:
-      - the subject that holds them with its accents is met: email(1010).status == 'todo'
+      - the subject that holds them with its accents is met: email(1010).status == 'ours'
 
   - when: a member speaks of a sender and of words of the subject at once
     given: test/base, as member
-    input: { pattern: "@brightlane.example", subject: pricing, mailbox: 1001, gives: { status: todo } }
+    input: { pattern: "@brightlane.example", subject: pricing, mailbox: 1001, gives: { status: ours } }
     then: 200
     and:
-      - the thread priya started about pricing moves: output.changed == 1 && email(1008).status == 'todo'
+      - the thread priya started about pricing moves: output.changed == 1 && email(1008).status == 'ours'
       - the line is told with both: output.line.pattern == '@brightlane.example' && output.line.subject == 'pricing'
 
   - when: a member speaks of a sender and of words its threads to sort do not hold
     given: test/base, as member
-    input: { pattern: "@brightlane.example", subject: invoice, mailbox: 1001, gives: { status: todo } }
+    input: { pattern: "@brightlane.example", subject: invoice, mailbox: 1001, gives: { status: ours } }
     then: 200
     and:
       - nothing moves: output.changed == 0 && email(1008).status == 'sort'
 
   - when: a member has what speaks of an unpaid invoice moved, though its sender has a line
     given: test/senders-late, as member
-    input: { subject: impayee, mailbox: 1001, gives: { status: todo } }
+    input: { subject: impayee, mailbox: 1001, gives: { status: ours } }
     then: 200
     and:
       - the line of the sender speaks before the line of the words, and the thread hannah started goes where hers says: >-
-          email(1010).status == 'ignored'
+          email(1010).status == 'dropped'
 
   - when: an administrator has every newsletter archived, in every mailbox
     given: test/base, as admin
-    input: { newsletter: true, gives: { status: ignored } }
+    input: { newsletter: true, gives: { status: dropped } }
     then: 200
     and:
       - the line speaks of newsletters, of anyone and any subject: >-
           output.line.newsletter && output.line.pattern == null && output.line.subject == null && output.line.mailbox == null
       - the newsletters a member solved stay where they were put: >-
-          output.changed == 0 && email(1009).status == 'none' && email(1019).status == 'none'
+          output.changed == 0 && email(1009).status == 'closed' && email(1019).status == 'closed'
 
   - when: a member has an email that joins a solved or archived thread put it back to sort
     given: test/base, as member
-    input: { on: write, standingIn: [ignored, none], mailbox: 1001, gives: { status: sort } }
+    input: { on: write, standingIn: [dropped, closed], mailbox: 1001, gives: { status: sort } }
     then: 200
     and:
       - the line answers someone writing again, of anyone and any subject, in both steps: >-
-          output.line.on == 'write' && output.line.standingIn == ['ignored', 'none'] && output.line.pattern == null && output.line.subject == null
+          output.line.on == 'write' && output.line.standingIn == ['dropped', 'closed'] && output.line.pattern == null && output.line.subject == null
       - writing it moves nothing: output.changed == 0 && emails == old.emails
 
   - when: an administrator names the steps of someone writing again by their kind, for one domain
     given: test/base, as admin
-    input: { on: write, standingIn: [done, sink], pattern: "@brightlane.example", gives: { status: todo } }
+    input: { on: write, standingIn: [done, sink], pattern: "@brightlane.example", gives: { status: ours } }
     then: 200
     and:
       - the line keeps the kinds and who it speaks of: output.line.standingIn == ['done', 'sink'] && output.line.pattern == '@brightlane.example'
 
   - when: an administrator names the steps of a stay by their kind
     given: test/base, as admin
-    input: { on: stay, standingIn: [done, sink], afterDays: 30, pattern: "@brightlane.example", gives: { status: todo } }
+    input: { on: stay, standingIn: [done, sink], afterDays: 30, pattern: "@brightlane.example", gives: { status: ours } }
     then: 200
     and:
-      - the line keeps the kinds: output.line.standingIn == ['done', 'sink'] && output.line.gives.status == 'todo'
+      - the line keeps the kinds: output.line.standingIn == ['done', 'sink'] && output.line.gives.status == 'ours'
 
   - when: an administrator has what stands in a done or a sink step archived in its mailbox
     given: test/base, as admin
@@ -267,15 +267,15 @@ examples:
     input: { on: in, standingIn: [none], having: { "1001": ["1"] }, effect: archive, gives: {} }
     then: 200
     and:
-      - the case asks a value of its threads: output.line.having != null && output.line.standingIn == ['none']
+      - the case asks a value of its threads: output.line.having != null && output.line.standingIn == ['closed']
 
   - when: an administrator has what is solved for seven days archived, in saras
     given: test/base, as admin
-    input: { on: stay, standingIn: [none], afterDays: 7, gives: { status: ignored } }
+    input: { on: stay, standingIn: [none], afterDays: 7, gives: { status: dropped } }
     then: 200
     and:
       - the line is a sorting rule on a stay: >-
-          output.line.on == 'stay' && output.line.afterDays == 7 && output.line.standingIn == ['none'] && output.line.effect == null && output.line.gives.status == 'ignored'
+          output.line.on == 'stay' && output.line.afterDays == 7 && output.line.standingIn == ['closed'] && output.line.effect == null && output.line.gives.status == 'dropped'
       - writing it moves nothing: output.changed == 0 && emails == old.emails
 
   - when: an administrator has the newsletters put away for three days at least deleted in their mailbox
@@ -300,7 +300,7 @@ counterexamples:
   - when: a line speaks of nothing
     for: a line on a thread that starts speaks of something - who wrote, words of its subject, newsletters, or several
     given: test/base, as member
-    input: { mailbox: 1001, gives: { status: ignored } }
+    input: { mailbox: 1001, gives: { status: dropped } }
     then: 400 rules.speaksOfNothing
 
   - when: a line answers a reply, which someone writing again says now
@@ -324,25 +324,25 @@ counterexamples:
   - when: a line answers any email
     for: SortingLineGiven
     given: test/base, as member
-    input: { pattern: promo@supplies.example, on: email, mailbox: 1001, gives: { status: ignored } }
+    input: { pattern: promo@supplies.example, on: email, mailbox: 1001, gives: { status: dropped } }
     then: 400 rules.invalidEvent
 
   - when: the words of the subject are blank
     for: SortingLineGiven
     given: test/base, as member
-    input: { subject: "  ", mailbox: 1001, gives: { status: ignored } }
+    input: { subject: "  ", mailbox: 1001, gives: { status: dropped } }
     then: 400 rules.invalidSubject
 
   - when: the words of the subject are only what answers an email
     for: the words of the subject are something once what answers or forwards an email is dropped
     given: test/base, as member
-    input: { subject: "Re:", mailbox: 1001, gives: { status: ignored } }
+    input: { subject: "Re:", mailbox: 1001, gives: { status: dropped } }
     then: 400 rules.invalidSubject
 
   - when: the pattern is blank
     for: SortingLineGiven
     given: test/base, as member
-    input: { pattern: "  ", mailbox: 1001, gives: { status: ignored } }
+    input: { pattern: "  ", mailbox: 1001, gives: { status: dropped } }
     then: 400 rules.invalidPattern
 
   - when: what is given is to sort
@@ -354,43 +354,43 @@ counterexamples:
   - when: the pattern names nobody
     for: the pattern says who - it holds an @, with something after it, and no space
     given: test/base, as member
-    input: { pattern: supplies.example, mailbox: 1001, gives: { status: ignored } }
+    input: { pattern: supplies.example, mailbox: 1001, gives: { status: dropped } }
     then: 400 rules.invalidPattern
 
   - when: the pattern is of every sender
     for: the pattern names one domain - no star after its @
     given: test/senders, as admin
-    input: { pattern: "*@*", gives: { status: ignored } }
+    input: { pattern: "*@*", gives: { status: dropped } }
     then: 400 rules.invalidPattern
 
   - when: the pattern is of every domain under one
     for: the pattern names one domain - no star after its @
     given: test/base, as member
-    input: { pattern: "*@*.supplies.example", mailbox: 1001, gives: { status: ignored } }
+    input: { pattern: "*@*.supplies.example", mailbox: 1001, gives: { status: dropped } }
     then: 400 rules.invalidPattern
 
   - when: a member replaces the line for every mailbox
     for: a line it replaces is one the member manages
     given: test/senders, as member
-    input: { pattern: claire@northwind.example, mailbox: 1001, gives: { status: none }, replacing: 1002 }
+    input: { pattern: claire@northwind.example, mailbox: 1001, gives: { status: closed }, replacing: 1002 }
     then: 403 rules.everyMailboxByAdministrators
 
   - when: the mailbox is of another organisation
     for: the mailbox named is one the member may use
     given: test/base, as outsider
-    input: { pattern: promo@supplies.example, mailbox: 1001, gives: { status: ignored } }
+    input: { pattern: promo@supplies.example, mailbox: 1001, gives: { status: dropped } }
     then: 404 mailboxes.notFound
 
   - when: no mailbox has this number
     for: the mailbox named is one the member may use
     given: test/base, as member
-    input: { pattern: promo@supplies.example, mailbox: 4242, gives: { status: ignored } }
+    input: { pattern: promo@supplies.example, mailbox: 4242, gives: { status: dropped } }
     then: 404 mailboxes.notFound
 
   - when: a member speaks for every mailbox
     for: only an administrator speaks for every mailbox
     given: test/base, as member
-    input: { pattern: promo@supplies.example, gives: { status: ignored } }
+    input: { pattern: promo@supplies.example, gives: { status: dropped } }
     then: 403 rules.everyMailboxByAdministrators
 
   - when: a line gives nothing
@@ -426,7 +426,7 @@ counterexamples:
   - when: a line on a thread that starts names a step
     for: a line on someone writing again or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
     given: test/base, as member
-    input: { pattern: promo@supplies.example, standingIn: [none], mailbox: 1001, gives: { status: ignored } }
+    input: { pattern: promo@supplies.example, standingIn: [none], mailbox: 1001, gives: { status: dropped } }
     then: 400 rules.invalidSteps
 
   - when: a case names no effect
@@ -468,25 +468,25 @@ counterexamples:
   - when: a line on a stay says hours
     for: a case may say hours instead of days, a whole number from 1 to 168, and not both; no other line says hours
     given: test/base, as admin
-    input: { on: stay, standingIn: [none], afterHours: 4, gives: { status: ignored } }
+    input: { on: stay, standingIn: [none], afterHours: 4, gives: { status: dropped } }
     then: 400 rules.invalidHours
 
   - when: a line on a stay says no day
     for: a line on a stay says for how many days, a whole number from 1 to 365; a case may; no other line says any
     given: test/base, as admin
-    input: { on: stay, standingIn: [none], gives: { status: ignored } }
+    input: { on: stay, standingIn: [none], gives: { status: dropped } }
     then: 400 rules.invalidDays
 
   - when: a line on a thread that starts says days
     for: a line on a stay says for how many days, a whole number from 1 to 365; a case may; no other line says any
     given: test/base, as member
-    input: { pattern: promo@supplies.example, mailbox: 1001, afterDays: 7, gives: { status: ignored } }
+    input: { pattern: promo@supplies.example, mailbox: 1001, afterDays: 7, gives: { status: dropped } }
     then: 400 rules.invalidDays
 
   - when: a line on a stay names no step
     for: a line on someone writing again or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
     given: test/base, as admin
-    input: { on: stay, afterDays: 7, gives: { status: ignored } }
+    input: { on: stay, afterDays: 7, gives: { status: dropped } }
     then: 400 rules.invalidSteps
 
   - when: a line on a stay gives nothing
@@ -504,13 +504,13 @@ counterexamples:
   - when: a line on a thread that starts asks values of it
     for: a line on a stay, or a case, asks values only of attributes of the organisation, each a value of its own, one at least; no other line asks any
     given: test/base, as member
-    input: { pattern: promo@supplies.example, mailbox: 1001, having: { "1001": ["1"] }, gives: { status: ignored } }
+    input: { pattern: promo@supplies.example, mailbox: 1001, having: { "1001": ["1"] }, gives: { status: dropped } }
     then: 400 rules.invalidHaving
 
   - when: a line on a thread that starts names an effect
     for: a case names the steps its thread stands in, one at least, and one effect - archived or deleted - which no other line names; no case marks read, which a member does (decision 0112)
     given: test/base, as member
-    input: { pattern: promo@supplies.example, mailbox: 1001, effect: archive, gives: { status: ignored } }
+    input: { pattern: promo@supplies.example, mailbox: 1001, effect: archive, gives: { status: dropped } }
     then: 400 rules.invalidEffect
 
   - when: a case marks read, which a member does in reading (decision 0112)

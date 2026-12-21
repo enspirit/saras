@@ -60,7 +60,7 @@ examples:
 
   - when: two boxes are asked for
     given: test/base, as admin
-    input: { filter: { attributes: { status: [sent, ignored] } } }
+    input: { filter: { attributes: { status: [waiting, dropped] } } }
     then: 200
     and:
       - the threads of either, the one replied in dated from the email answered: output.count == 2 && ids(output.threads) == [1018, 1016]

@@ -1,13 +1,13 @@
 // The addresses of the boards. One the workflow gives is at the address of its step (`#/inbox`), or at `#/process` for every step
 // at once, with a thread of it open after it (`#/inbox/12`); one a member kept is at its number (`#/boards/3`), a sub-board of it by its value
 // (`?part=2`: decision 0117), with a thread of it open in its query (`?thread=12`). After the `?`, either way: what is searched, the emails unfolded of the thread open, and the new email written
-// there (`?new`, or `?new=todo` for a thread that begins in that step: decision 0075; `?new=12` for the one of that number, once it is kept).
+// there (`?new`, or `?new=ours` for a thread that begins in that step: decision 0075; `?new=12` for the one of that number, once it is kept).
 
 import type { BoardOrigin } from '../../shared/board-definition.ts';
 import type { StepKey } from '../../shared/workflow.ts';
 
 /** Where the board of each step is, and of every step at once: addresses older than the names of the steps (decision 0050). */
-const PATHS: Record<StepKey | 'all', string> = { sort: 'to-sort', todo: 'inbox', sent: 'replied', none: 'no-reply', ignored: 'ignored', all: 'process' };
+const PATHS: Record<StepKey | 'all', string> = { sort: 'to-sort', ours: 'inbox', waiting: 'replied', closed: 'no-reply', dropped: 'ignored', all: 'process' };
 
 /** Where the process searched was before it had a column per step: an address kept still leads to it. */
 const SEARCH = 'search';

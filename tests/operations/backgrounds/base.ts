@@ -59,7 +59,7 @@ async function mailbox(ada: Call): Promise<number> {
 async function boards(ada: Call, milo: Call, topic: string, mailboxId: number): Promise<void> {
   await ada('POST', '/boards', { name: 'Billing', shared: true, mode: 'list', filter: { attributes: { [topic]: ['1'] } } });
   await ada('POST', '/boards', { name: 'Our mailbox', shared: false, mode: 'list', filter: { mailbox: [mailboxId] } });
-  await milo('POST', '/boards', { name: 'To follow', shared: false, mode: 'list', filter: { attributes: { status: ['sort', 'todo'] } } });
+  await milo('POST', '/boards', { name: 'To follow', shared: false, mode: 'list', filter: { attributes: { status: ['sort', 'ours'] } } });
 }
 
 interface Fetched {
@@ -88,19 +88,19 @@ async function topics(ada: Call, emails: Fetched[], topic: string): Promise<void
 /** What nobody wrote to be answered, which ada solves in one go, and three emails she means to answer. */
 async function sorted(ada: Call, emails: Fetched[]): Promise<void> {
   const automated = about(emails, 'winter sale', 'maintenance', 'les actus', 'absent', 'your ticket', 'ten things');
-  await ada('POST', '/emails/selection/status', { selection: { ids: ids(automated) }, status: 'none' });
+  await ada('POST', '/emails/selection/status', { selection: { ids: ids(automated) }, status: 'closed' });
   const toReply = about(emails, 'panne du tableau', 'merci pour hier', 'report de notre');
-  await ada('POST', '/emails/selection/status', { selection: { ids: ids(toReply) }, status: 'todo' });
+  await ada('POST', '/emails/selection/status', { selection: { ids: ids(toReply) }, status: 'ours' });
 }
 
 /** Four more are handled one by one, so that every box holds something: archived, solved, and two put in our camp, the one replied to and said so, the other with a reply kept as a draft, which moves nothing. */
 async function handled(ada: Call, milo: Call, emails: Fetched[]): Promise<void> {
   const the = (words: string): Fetched => about(emails, words)[0]!;
   const [replied, drafted] = [the('the export shows'), the('devis pour')];
-  await milo('POST', `/emails/${the('signed quote').id}/status`, { status: 'ignored' });
-  await ada('POST', `/emails/${the('invoice 2026-118').id}/status`, { status: 'none' });
+  await milo('POST', `/emails/${the('signed quote').id}/status`, { status: 'dropped' });
+  await ada('POST', `/emails/${the('invoice 2026-118').id}/status`, { status: 'closed' });
   // Each is put in our camp, where it is worked on, before it is replied to.
-  await ada('POST', '/emails/selection/status', { selection: { ids: ids([replied, drafted]) }, status: 'todo' });
+  await ada('POST', '/emails/selection/status', { selection: { ids: ids([replied, drafted]) }, status: 'ours' });
   await ada('POST', `/emails/${replied.id}/send`, { html: '<p>Thank you, we will come back to you this week.</p>', to: [replied.fromAddr], cc: [], markAs: 'sent' });
   await milo('POST', `/emails/${drafted.id}/save-as-draft`, { html: '<p>A reply still to finish.</p>', to: [drafted.fromAddr], cc: [] });
 }

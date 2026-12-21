@@ -52,21 +52,21 @@ const TO_SORT: Conversation[] = [
 /** In our camp: the next move is ours, whoever wrote last. */
 const OURS: Conversation[] = [
   // Not answered yet. A reply was begun and waits as a draft.
-  { subject: 'Signed quote needed before Friday', standing: 'todo', topic: 2, priority: 1, emails: [
+  { subject: 'Signed quote needed before Friday', standing: 'ours', topic: 2, priority: 1, emails: [
     said(CLAIRE, 20, lines('Hello,', 'Thank you for the workshop proposal. Our board meets on Friday morning and I would like to bring them the signed quote. Could you send the final version, with the two extra sessions we discussed, by Thursday evening?', 'Kind regards,\nClaire Fontaine')),
   ] },
   // We answered, and it stays in our camp: what we wrote is a promise, and the work is still ours to do.
-  { subject: 'Access for two new colleagues', standing: 'todo', topic: 3, emails: [
+  { subject: 'Access for two new colleagues', standing: 'ours', topic: 3, emails: [
     said(NORA, 30, lines('Hello,', 'Two colleagues join us on Monday: Farah Idrissi and Tom Weller. Could you create their accounts on the learning platform before then, with the same rights as mine?', 'Thanks,\nNora')),
     said(US, 28, lines('Hello Nora,', 'Noted. We will create both accounts tomorrow and confirm here once they can sign in.', ALEX), { quotes: true }),
   ] },
   // We answered with a question a moment ago: it is their turn, and nobody said so yet. The one to move to their camp while somebody watches.
-  { subject: 'Dates for the January workshop', standing: 'todo', topic: 4, emails: [
+  { subject: 'Dates for the January workshop', standing: 'ours', topic: 4, emails: [
     said(MAYA, 26, lines('Hello,', 'For the January workshop, the 14th and the 21st both work for us. The 21st would be better for the team in Oslo. Which do you prefer?', 'Maya')),
     said(US, 1.5, lines('Hello Maya,', 'The 21st suits us too, let us keep it.', 'One thing we need from you before we book the trainer: how many people will attend, and would you rather have one group for the whole day or two half-day groups?', ALEX), { quotes: true }),
   ] },
   // We asked, they answered: they wrote last, and it came back to our camp.
-  { subject: 'Purchase order for the March audit', standing: 'todo', topic: 1, priority: 1, emails: [
+  { subject: 'Purchase order for the March audit', standing: 'ours', topic: 1, priority: 1, emails: [
     said(HANNAH, 75, lines('Hello,', 'The March audit is approved on our side. Please send your invoice for the first instalment so that we can pay it before the end of the month.', 'Best regards,\nHannah Becker')),
     said(US, 70, lines('Hello Hannah,', 'Thank you, that is good news. Two things we need to issue the invoice: which of your two companies should it be addressed to, and is there a purchase order number to quote?', ALEX), { quotes: true }),
     said(HANNAH, 9, lines('Hello Alex,', 'Please address it to Becker & Partner Holding, not to the consulting company. The purchase order is PO-4471, attached. Our accounts department closes on the 28th, so we would need the invoice by Wednesday.', 'Hannah'), { quotes: true, pdf: 'PO-4471.pdf' }),
@@ -76,19 +76,19 @@ const OURS: Conversation[] = [
 /** In their camp: we wait for them, whoever wrote last. */
 const THEIRS: Conversation[] = [
   // We answered with a question, and said it was their turn.
-  { subject: 'Slides from last week’s session', standing: 'sent', topic: 3, emails: [
+  { subject: 'Slides from last week’s session', standing: 'waiting', topic: 3, emails: [
     said(BEN, 70, lines('Hi,', 'Could you share the slides from last week’s session? Two people missed the afternoon.', 'Ben')),
     said(US, 66, lines('Hi Ben,', 'Here they are: https://files.brightwater.example/sessions/polderlab-2.pdf', 'One question for the next group: which of the two exercises would you like us to rework, the interview or the role play?', 'Alex'), { quotes: true }),
   ] },
   // They wrote last, and it is still their turn: what they wrote is that they will come back to us.
-  { subject: 'A workshop for your new team leads', standing: 'sent', topic: 2, emails: [
+  { subject: 'A workshop for your new team leads', standing: 'waiting', topic: 2, emails: [
     said(US, 200, lines('Hello Daniel,', 'Maya Lindholm suggested I write to you. We run workshops for teams that take on new managers, and she thought the timing might suit Kestrel Foods.', 'Would a short conversation next week be of interest?', ALEX)),
     said(DANIEL, 150, lines('Hello Alex,', 'Thanks for reaching out, and yes, the timing is good: we promoted six team leads in September. Could you send a one-page outline and a price range before we talk?', 'Daniel'), { quotes: true }),
     said(US, 140, lines('Hello Daniel,', 'Here is the outline, with the price for a group of six to ten people. Would you rather hold it on one full day, or on two mornings a week apart?', ALEX), { quotes: true, pdf: 'workshop-outline.pdf' }),
     said(DANIEL, 90, lines('Hello Alex,', 'Thank you, this looks right. I cannot choose the format on my own: I am presenting it to our HR director on the 18th and will come back to you right after with her answer.', 'Daniel'), { quotes: true }),
   ] },
   // They answered our question this morning and it still stands in their camp: it waits in the wrong one. The one to bring back to ours while somebody watches.
-  { subject: 'Service contract: two remarks', standing: 'sent', topic: 2, priority: 1, emails: [
+  { subject: 'Service contract: two remarks', standing: 'waiting', topic: 2, priority: 1, emails: [
     said(OLIVER, 120, lines('Hello,', 'Please find attached the annotated contract. Two points: the confidentiality clause (article 7) seems too broad to us, and the payment term should be 30 days end of month. What do you think?', 'Best regards,\nOliver Reynard'), { pdf: 'contract-annotated.pdf' }),
     said(US, 100, lines('Hello Oliver,', 'Thirty days end of month is fine with us. For article 7, we can limit confidentiality to three years after the end of the contract instead of leaving it unlimited. Would that suit your client?', ALEX), { quotes: true }),
     said(OLIVER, 4, lines('Hello Alex,', 'Three years suits us. Please send the amended version and we will have it signed this week.', 'Oliver Reynard'), { quotes: true }),
@@ -98,23 +98,23 @@ const THEIRS: Conversation[] = [
 /** Solved, and archived: nothing is expected of anybody. */
 const CLOSED: Conversation[] = [
   // Answered, and solved by us at once.
-  { subject: 'Billing address to correct', standing: 'none', topic: 1, emails: [
+  { subject: 'Billing address to correct', standing: 'closed', topic: 1, emails: [
     said(LUCY, 96, lines('Hello,', 'Our head office has moved: please address your next invoices to 14 Tanners Row, Leeds LS1 4AP. The VAT number does not change.', 'Kind regards,\nLucy Merchant')),
     said(US, 94, lines('Hello Lucy,', 'It is corrected: the next invoice will go to the new address.', ALEX), { quotes: true }),
   ] },
   // They wrote last, to say thanks: solved all the same.
-  { subject: 'Parking on the day of the audit', standing: 'none', topic: 4, emails: [
+  { subject: 'Parking on the day of the audit', standing: 'closed', topic: 4, emails: [
     said(GRACE, 120, lines('Hello,', 'Will your team come by car on the 12th? I can book two spaces in the visitors’ car park if you give me the plates.', 'Grace')),
     said(US, 118, lines('Hello Grace,', 'Yes, one car: 1-KXB-482. One space is enough.', 'Thank you,\nAlex')),
     said(GRACE, 117, 'Perfect, booked. See you on the 12th!', { quotes: true }),
   ] },
   // Declined politely, then archived.
-  { subject: 'Partnership opportunity for your agency', standing: 'ignored', emails: [
+  { subject: 'Partnership opportunity for your agency', standing: 'dropped', emails: [
     said(VICTOR, 180, lines('Hi there,', 'I help consultancies like yours double their inbound leads in 90 days. Do you have 15 minutes this week for a quick chat?', 'Victor Stane\nGrowthPilot')),
     said(US, 170, lines('Hello Victor,', 'Thank you, but this is not something we are looking for at the moment.', 'Kind regards,\nAlex Morgan')),
   ] },
   // Two emails, both theirs, never answered: archived.
-  { subject: 'A short demo of our lead tool?', standing: 'ignored', emails: [
+  { subject: 'A short demo of our lead tool?', standing: 'dropped', emails: [
     said(KELLY, 130, lines('Hello,', 'LeadForge finds the buyers who are looking for consultants right now. May I show you in a 20-minute demo?', 'Kelly Brandt')),
     said(KELLY, 60, 'Just bumping this to the top of your inbox. Would Thursday work?', { quotes: true }),
   ] },

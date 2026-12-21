@@ -27,8 +27,8 @@ ReqPost:
   - (x) since a moment, each thread changed says how many of its emails came after it, theirs and ours, which it holds: >-
       all(output.threads, t ~> t.changes == null || (t.changes.theirs + t.changes.ours > 0 && t.changes.theirs + t.changes.ours <= t.messages))
   - (x) since a moment, no box counts more threads changed than it holds: >-
-      input.changedSince == null || (output.changed.sort <= output.counts.sort && output.changed.todo <= output.counts.todo
-      && output.changed.sent <= output.counts.sent && output.changed.none <= output.counts.none && output.changed.ignored <= output.counts.ignored)
+      input.changedSince == null || (output.changed.sort <= output.counts.sort && output.changed.ours <= output.counts.ours
+      && output.changed.waiting <= output.counts.waiting && output.changed.closed <= output.counts.closed && output.changed.dropped <= output.counts.dropped)
   - ( ) a thread changed since a moment when one of its emails, theirs or ours, was written after it; moves between steps, values and drafts are not changes
   - ( ) the threads where a reply waits are counted among those of the box asked for, as searched, whoever wrote last in them, so that a switch offers no drafts where there are none
   - ( ) the member who sent the newest email of ours is named when it was sent from saras, and nobody otherwise
@@ -37,8 +37,8 @@ ReqPost:
   - (x) the boxes count every thread, each where it stands: >-
       input.box != 'all' || input.search != null || input.lastWord != null || input.drafting != null
       || output.counts == {
-        sort: count(standing(output.threads, 'sort')), todo: count(standing(output.threads, 'todo')), sent: count(standing(output.threads, 'sent')),
-        none: count(standing(output.threads, 'none')), ignored: count(standing(output.threads, 'ignored'))
+        sort: count(standing(output.threads, 'sort')), ours: count(standing(output.threads, 'ours')), waiting: count(standing(output.threads, 'waiting')),
+        closed: count(standing(output.threads, 'closed')), dropped: count(standing(output.threads, 'dropped'))
       }
   - (x) each thread names the newest email received in it, one the requester sees, and stands where it does: >-
       all(output.threads, t ~> old.email(t.emailId).status == t.status)
@@ -73,7 +73,7 @@ examples:
     then: 200
     and:
       - the eighteen threads of the twenty emails received are told: count(output.threads) == 18
-      - each box counts its threads: "output.counts == {sort: 5, todo: 4, sent: 1, none: 7, ignored: 1}"
+      - each box counts its threads: "output.counts == {sort: 5, ours: 4, waiting: 1, closed: 7, dropped: 1}"
       - the thread of the payment holds two emails, and names the question, the newest: >-
           let payment = withId(output.threads, 1001)
           in payment.messages == 2 && payment.emailId == 1018 && payment.subject == 'Payment sent for invoice 2026-097'
@@ -97,7 +97,7 @@ examples:
 
   - when: a member asks for the threads in our camp
     given: test/base, as member
-    input: { box: todo }
+    input: { box: ours }
     then: 200
     and:
       - they are the four an administrator put there: sort(ids(output.threads)) == [1007, 1011, 1013, 1014]
@@ -116,7 +116,7 @@ examples:
     then: 200
     and:
       - the thread an administrator replied in alone: ids(output.threads) == [1016]
-      - the boxes count every thread still: "output.counts == {sort: 5, todo: 4, sent: 1, none: 7, ignored: 1}"
+      - the boxes count every thread still: "output.counts == {sort: 5, ours: 4, waiting: 1, closed: 7, dropped: 1}"
       - the reply waiting in a thread they wrote last in is counted still: output.drafts == 1
 
   - when: a member asks for every box, of the threads they wrote last in
@@ -157,14 +157,14 @@ examples:
     then: 200
     and:
       - nothing changed: >-
-          output.changed == { sort: 0, todo: 0, sent: 0, none: 0, ignored: 0 } && all(output.threads, t ~> t.changes == null)
+          output.changed == { sort: 0, ours: 0, waiting: 0, closed: 0, dropped: 0 } && all(output.threads, t ~> t.changes == null)
 
   - when: somebody of another organisation asks for every box
     given: test/base, as outsider
     input: { box: all }
     then: 200
     and:
-      - no thread is told or counted: "count(output.threads) == 0 && output.counts == {sort: 0, todo: 0, sent: 0, none: 0, ignored: 0}"
+      - no thread is told or counted: "count(output.threads) == 0 && output.counts == {sort: 0, ours: 0, waiting: 0, closed: 0, dropped: 0}"
 
   - when: a member asks before anything was fetched
     given: test/unfetched, as member

@@ -11,7 +11,7 @@ export interface Party {
 export const US: Party = { name: 'Brightwater Consulting', address: 'me@corp.example' };
 
 /** The steps a member puts a thread in; a thread nobody sorted is in none of them. */
-export type Standing = 'todo' | 'sent' | 'none' | 'ignored';
+export type Standing = 'ours' | 'waiting' | 'closed' | 'dropped';
 
 /** One email of a conversation. */
 export interface Turn {

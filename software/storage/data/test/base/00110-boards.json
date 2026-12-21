@@ -25,7 +25,7 @@
     "user_id": 1003,
     "shared": false,
     "name": "To follow",
-    "filter_json": "{\"attributes\":{\"status\":[\"sort\",\"todo\"]}}",
+    "filter_json": "{\"attributes\":{\"status\":[\"sort\",\"ours\"]}}",
     "created_at": "2026-12-09 13:43:49 +0000",
     "mode": "list"
   },

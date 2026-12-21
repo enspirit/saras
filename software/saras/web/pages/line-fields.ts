@@ -87,7 +87,7 @@ function stepsGiven(goes: HTMLSelectElement, on: LineEvent, chosen: string): voi
 
 /** The steps a conversation stands in, by name, then every step of a kind; for a new line, where a conversation ends: Solved and Archived. */
 const standingPicker = (start: LineStart): ValuePickerHandle => ValuePicker({
-  options: stepChoices(), picked: start.standingIn ?? ['none', 'ignored'],
+  options: stepChoices(), picked: start.standingIn ?? ['closed', 'dropped'],
   addLabel: t('boards.orValue'), removeLabel: (label) => t('boards.removeValue', { label }),
 });
 

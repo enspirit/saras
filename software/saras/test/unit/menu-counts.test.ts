@@ -7,10 +7,10 @@ import { countable, menuCountsOf } from '../../src/domain/boards/computations/co
 test('a board is counted when its filter says only what a thread is, and not when it says whose turn it is', () => {
   const cases: [string, BoardFilter, boolean][] = [
     ['no condition', {}, true],
-    ['a step and a value', { attributes: { status: ['todo'], 7: ['2'] } }, true],
+    ['a step and a value', { attributes: { status: ['ours'], 7: ['2'] } }, true],
     ['a mailbox', { mailbox: [3] }, true],
     ['who wrote last', { lastWord: 'theirs' }, false],
-    ['a reply being drafted', { attributes: { status: ['todo'] }, drafting: true }, false],
+    ['a reply being drafted', { attributes: { status: ['ours'] }, drafting: true }, false],
     ['no reply being drafted', { drafting: false }, false],
   ];
   for (const [name, filter, expected] of cases) assert.equal(countable(filter), expected, name);

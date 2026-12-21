@@ -33,15 +33,15 @@ test('its writer decides of a new email as of a reply, in the words of a new ema
 
 test('a reply whose time is up is handed once, and only where a reply is written', () => {
   const cases: [string, { handed: boolean; usable?: boolean; status: EmailStatus }, string][] = [
-    ['in our camp', { handed: false, status: 'todo' }, 'hand'],
-    ['in their camp: a further reply', { handed: false, status: 'sent' }, 'hand'],
-    ['solved meanwhile', { handed: false, status: 'none' }, 'emails.notReplyable'],
-    ['archived meanwhile', { handed: false, status: 'ignored' }, 'emails.notReplyable'],
+    ['in our camp', { handed: false, status: 'ours' }, 'hand'],
+    ['in their camp: a further reply', { handed: false, status: 'waiting' }, 'hand'],
+    ['solved meanwhile', { handed: false, status: 'closed' }, 'emails.notReplyable'],
+    ['archived meanwhile', { handed: false, status: 'dropped' }, 'emails.notReplyable'],
     ['to sort, or put back there meanwhile', { handed: false, status: 'sort' }, 'hand'],
-    ['handed by a server that stopped: never again', { handed: true, status: 'todo' }, 'reply.mayHaveLeft'],
-    ['handed, whatever became of its thread', { handed: true, status: 'none' }, 'reply.mayHaveLeft'],
-    ['its sender may no longer use the mailbox', { handed: false, usable: false, status: 'todo' }, 'mailboxes.noLongerYours'],
-    ['handed, by a sender who lost the mailbox since', { handed: true, usable: false, status: 'todo' }, 'reply.mayHaveLeft'],
+    ['handed by a server that stopped: never again', { handed: true, status: 'ours' }, 'reply.mayHaveLeft'],
+    ['handed, whatever became of its thread', { handed: true, status: 'closed' }, 'reply.mayHaveLeft'],
+    ['its sender may no longer use the mailbox', { handed: false, usable: false, status: 'ours' }, 'mailboxes.noLongerYours'],
+    ['handed, by a sender who lost the mailbox since', { handed: true, usable: false, status: 'ours' }, 'reply.mayHaveLeft'],
   ];
   for (const [name, given, expected] of cases) {
     const fate = fateOf({ usable: true, ...given });

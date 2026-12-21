@@ -60,7 +60,7 @@ examples:
       - (+) it is the same reply: count(repliesKept) == count(old.repliesKept) && any(repliesKept, r ~> r.id == 1002 && r.mode == 'sent')
       - (+) its thread holds the reply, the first thing the case makes: >-
           let reply = withId(db.emails, 5001) in reply.sent && reply.thread_ref == withId(old.db.emails, 1016).thread_ref
-      - its thread stands where it stood: seenBy.admin.stands(1016, 'todo') && seenBy.admin.threadBoxes == old.seenBy.admin.threadBoxes
+      - its thread stands where it stood: seenBy.admin.stands(1016, 'ours') && seenBy.admin.threadBoxes == old.seenBy.admin.threadBoxes
 
 counterexamples:
   - when: no email has this number

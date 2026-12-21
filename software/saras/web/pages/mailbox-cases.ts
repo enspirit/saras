@@ -15,7 +15,7 @@ import type { Child } from '../ui/dom.ts';
 import { CheckField } from '../ui/molecules/field.ts';
 
 /** Where a new case stands, until its writer says: archived, where a conversation ends; deleted, in the last step. */
-const STANDS_FIRST: Record<MailboxEffect, StepNamed[]> = { archive: ['none', 'ignored'], delete: ['ignored'] };
+const STANDS_FIRST: Record<MailboxEffect, StepNamed[]> = { archive: ['closed', 'dropped'], delete: ['dropped'] };
 
 /** What a new case starts from: its effect, where it stands, for every mailbox when an administrator writes it. */
 export const newCase = (effect: MailboxEffect): LineStart => ({ pattern: null, gives: {}, on: 'in', effect, standingIn: STANDS_FIRST[effect], mailbox: isAdmin() ? null : undefined });

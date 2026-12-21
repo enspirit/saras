@@ -68,7 +68,7 @@ examples:
     input: { id: 1003, name: To follow, shared: false, mode: kanban, filter: { attributes: { status: [sort, todo] } }, split: { attribute: status, mode: list } }
     then: 200
     and:
-      - it has a sub-board for each of its two steps: map(output.parts, p ~> p.value) == ['sort', 'todo']
+      - it has a sub-board for each of its two steps: map(output.parts, p ~> p.value) == ['sort', 'ours']
       - it is the same board, which shows the same threads: output.count == old.board(1003).count
 
   - when: an administrator shares a board of their own

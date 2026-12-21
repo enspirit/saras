@@ -75,17 +75,17 @@ test('a member replies from the shared mailbox; everyone sees it done, and by wh
     to: ['claire@client.example'],
   });
   assert.deepEqual(sent.body, { ok: true, wasEdited: true });
-  assert.equal((await bruno('POST', `/emails/${quote.id}/status`, { status: 'sent' })).status, 200);
+  assert.equal((await bruno('POST', `/emails/${quote.id}/status`, { status: 'waiting' })).status, 200);
   assert.equal(stack.outbox[0]!.from, 'me@corp.example', 'sent in the name of the shared mailbox');
 
   assert.equal((await subjects(chloe)).length, 3, 'put in their camp once he sent it, it left everyone\'s list');
   const seenByChloe = (await chloe('GET', `/emails/${quote.id}`)).body;
-  assert.deepEqual([seenByChloe.status, seenByChloe.reply.by, seenByChloe.shared], ['sent', 'bruno@acme.example', true]);
+  assert.deepEqual([seenByChloe.status, seenByChloe.reply.by, seenByChloe.shared], ['waiting', 'bruno@acme.example', true]);
 });
 
 test('a colleague may answer it again: a replied email takes further replies', async () => {
   assert.equal((await sendAndLeave(chloe, quote.id, { html: '<p>bis</p>', to: ['claire@client.example'] })).status, 200);
-  assert.equal((await chloe('GET', `/emails/${quote.id}`)).body.status, 'sent', 'which leaves it where it stood');
+  assert.equal((await chloe('GET', `/emails/${quote.id}`)).body.status, 'waiting', 'which leaves it where it stood');
 });
 
 test('an administrator sees how often a prompt was used and its proposal edited, in their organisation only', async () => {
@@ -104,5 +104,5 @@ test('deleting a member keeps what belongs to the organisation', async () => {
   assert.deepEqual([stillThere.id, stillThere.shared, stillThere.canManage], [sharedId, true, true], 'the shared mailbox outlives who connected it');
   assert.equal((await bruno('GET', '/prompts')).body.length, 1);
   // One conversation is replied: a thread, whose emails (the reply sent among them) are told by it.
-  assert.equal((await chloe('GET', '/threads?box=sent')).body.threads.length, 1);
+  assert.equal((await chloe('GET', '/threads?box=waiting')).body.threads.length, 1);
 });

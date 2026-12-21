@@ -8,13 +8,13 @@ import { givenOnStay, mayStay } from '../../src/domain/rules/computations/stay-l
 import type { Staying } from '../../src/domain/rules/computations/stay-lines.ts';
 
 const said: [string, Parameters<typeof mayStay>[0], unknown][] = [
-  ['steps and days', { standingIn: ['none', 'done', 'none'], afterDays: 7 }, { on: 'stay', standingIn: ['done', 'none'], effect: null, afterDays: 7, afterHours: null }],
+  ['steps and days', { standingIn: ['closed', 'done', 'closed'], afterDays: 7 }, { on: 'stay', standingIn: ['closed', 'done'], effect: null, afterDays: 7, afterHours: null }],
   ['no step', { afterDays: 7 }, 'rules.invalidSteps'],
   ['what is no step', { standingIn: ['spam'], afterDays: 7 }, 'rules.invalidSteps'],
-  ['no day', { standingIn: ['none'] }, 'rules.invalidDays'],
-  ['no whole day', { standingIn: ['none'], afterDays: 0 }, 'rules.invalidDays'],
-  ['half a day', { standingIn: ['none'], afterDays: 1.5 }, 'rules.invalidDays'],
-  ['more than a year', { standingIn: ['none'], afterDays: 366 }, 'rules.invalidDays'],
+  ['no day', { standingIn: ['closed'] }, 'rules.invalidDays'],
+  ['no whole day', { standingIn: ['closed'], afterDays: 0 }, 'rules.invalidDays'],
+  ['half a day', { standingIn: ['closed'], afterDays: 1.5 }, 'rules.invalidDays'],
+  ['more than a year', { standingIn: ['closed'], afterDays: 366 }, 'rules.invalidDays'],
 ];
 for (const [what, given, expected] of said) {
   test(`a line on a stay says: ${what}`, () => {
@@ -26,27 +26,27 @@ for (const [what, given, expected] of said) {
 test('a line on a stay says days, and a case may; one on a thread that starts says none; a stay may speak of every thread, and give any step', () => {
   assert.equal(mayBeConditions({ pattern: '@client.example', afterDays: 7 }).ok, false);
   assert.equal(mayBeConditions({ on: 'in', standingIn: ['sink'], effect: 'delete', afterDays: 7 }).ok, true);
-  assert.equal(mayBeConditions({ on: 'stay', standingIn: ['none'], afterDays: 7 }).ok, true);
+  assert.equal(mayBeConditions({ on: 'stay', standingIn: ['closed'], afterDays: 7 }).ok, true);
   assert.deepEqual(mayGive({ status: 'sort' }, [], 'stay'), { ok: true, value: { status: 'sort' } });
 });
 
-const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'stay', standingIn: ['none'], effect: null, afterDays: 7, afterHours: null, having: null, mailbox: null, gives: {}, ...said });
-const THREAD: Staying = { fromAddr: 'news@shop.example', subject: 'Our sales', newsletter: true, status: 'none', values: { 12: '2' } };
-const ARCHIVED = line(1, { gives: { status: 'ignored' } });
+const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'stay', standingIn: ['closed'], effect: null, afterDays: 7, afterHours: null, having: null, mailbox: null, gives: {}, ...said });
+const THREAD: Staying = { fromAddr: 'news@shop.example', subject: 'Our sales', newsletter: true, status: 'closed', values: { 12: '2' } };
+const ARCHIVED = line(1, { gives: { status: 'dropped' } });
 
 const stays: [string, Line[], Partial<Staying>, unknown][] = [
-  ['a line gives what it says', [ARCHIVED], {}, { status: 'ignored' }],
-  ['in another step, nothing', [ARCHIVED], { status: 'todo' }, undefined],
+  ['a line gives what it says', [ARCHIVED], {}, { status: 'dropped' }],
+  ['in another step, nothing', [ARCHIVED], { status: 'ours' }, undefined],
   ['a step named by its kind', [line(1, { standingIn: ['done'], gives: { 12: '1' } })], {}, { 12: '1' }],
-  ['the most precise line speaks', [ARCHIVED, line(2, { pattern: '@shop.example', gives: { status: 'todo' } })], {}, { status: 'todo' }],
-  ['a line of newsletters says nothing of another email', [line(1, { newsletter: true, gives: { status: 'ignored' } })], { newsletter: false }, undefined],
-  ['a line that asks a value says nothing of a thread that has another', [line(1, { having: { 12: ['1'] }, gives: { status: 'ignored' } })], {}, undefined],
-  ['a line of another mailbox says nothing', [line(1, { mailbox: 9, gives: { status: 'ignored' } })], {}, undefined],
+  ['the most precise line speaks', [ARCHIVED, line(2, { pattern: '@shop.example', gives: { status: 'ours' } })], {}, { status: 'ours' }],
+  ['a line of newsletters says nothing of another email', [line(1, { newsletter: true, gives: { status: 'dropped' } })], { newsletter: false }, undefined],
+  ['a line that asks a value says nothing of a thread that has another', [line(1, { having: { 12: ['1'] }, gives: { status: 'dropped' } })], {}, undefined],
+  ['a line of another mailbox says nothing', [line(1, { mailbox: 9, gives: { status: 'dropped' } })], {}, undefined],
 ];
 for (const [what, lines, thread, expected] of stays) test(`of a thread that stays: ${what}`, () => assert.deepEqual(givenOnStay(lines, 1, { ...THREAD, ...thread }), expected));
 
 test('a line on a stay says days, never hours, which only a case says', () => {
-  assert.equal(mayBeConditions({ on: 'stay', standingIn: ['none'], afterHours: 4 }).ok, false);
-  assert.equal(mayBeConditions({ on: 'stay', standingIn: ['none'], afterDays: 7, afterHours: 4 }).ok, false);
+  assert.equal(mayBeConditions({ on: 'stay', standingIn: ['closed'], afterHours: 4 }).ok, false);
+  assert.equal(mayBeConditions({ on: 'stay', standingIn: ['closed'], afterDays: 7, afterHours: 4 }).ok, false);
   assert.equal(mayBeConditions({ pattern: '@client.example', afterHours: 4 }).ok, false);
 });

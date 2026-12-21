@@ -6,22 +6,22 @@
         "empty": "Rien de nouveau.",
         "about": "Les nouvelles conversations que personne n’a encore classées. Ouvrez celles qui demandent quelque chose, ou écartez-les."
       },
-      "todo": {
+      "ours": {
         "label": "Ouvert",
         "empty": "Rien d’ouvert. Les conversations arrivent dans « Nouveau » : ouvrez celles où c’est à nous d’agir.",
         "about": "Les conversations où c’est à nous d’agir : vous les ouvrez vous-même. Répondez, puis dites où en est la conversation."
       },
-      "none": {
-        "label": "Résolu",
-        "empty": "Aucun email résolu.",
-        "about": "Les conversations qui ne demandent plus rien. Vous les marquez résolues vous-même."
-      },
-      "sent": {
+      "waiting": {
         "label": "En attente",
         "empty": "Aucune conversation en attente pour l’instant.",
         "about": "Les conversations où c’est à eux d’agir : vous les mettez en attente vous-même, une fois que nous avons répondu. Un nouvel email dans l’une d’elles la laisse ici tant que vous ne la déplacez pas."
       },
-      "ignored": {
+      "closed": {
+        "label": "Résolu",
+        "empty": "Aucun email résolu.",
+        "about": "Les conversations qui ne demandent plus rien. Vous les marquez résolues vous-même."
+      },
+      "dropped": {
         "label": "Écarté",
         "empty": "Aucune conversation écartée.",
         "about": "Les conversations mises de côté sans les traiter : spam, newsletters, mails inutiles. Vous les écartez vous-même."
@@ -46,22 +46,22 @@
         "empty": "Rien à clarifier.",
         "about": "Les nouvelles conversations que personne n’a encore classées. Dites ce que chacune nous demande, ou abandonnez-la."
       },
-      "todo": {
+      "ours": {
         "label": "À faire",
         "empty": "Rien à faire. Les conversations arrivent dans « À clarifier » : marquez « À faire » celles où c’est à nous d’agir.",
         "about": "Les conversations où c’est à nous d’agir : vous les mettez ici vous-même. Répondez, puis dites où en est la conversation."
       },
-      "none": {
-        "label": "Fait",
-        "empty": "Aucun email fait.",
-        "about": "Les conversations qui ne demandent plus rien. Vous les marquez faites vous-même."
-      },
-      "sent": {
+      "waiting": {
         "label": "En attente d’eux",
         "empty": "Aucune conversation n’attend quelqu’un pour l’instant.",
         "about": "Les conversations où c’est à eux d’agir : vous les mettez ici vous-même, une fois que nous avons répondu. Un nouvel email dans l’une d’elles la laisse ici tant que vous ne la déplacez pas."
       },
-      "ignored": {
+      "closed": {
+        "label": "Fait",
+        "empty": "Aucun email fait.",
+        "about": "Les conversations qui ne demandent plus rien. Vous les marquez faites vous-même."
+      },
+      "dropped": {
         "label": "Abandonné",
         "empty": "Aucune conversation abandonnée.",
         "about": "Les conversations mises de côté sans les traiter : spam, newsletters, mails inutiles. Vous les abandonnez vous-même."
@@ -77,6 +77,46 @@
       "sortIt": "Voici votre premier email ici, à clarifier. Répondez-y ci-dessous, ou dites où il en est avec les boutons ci-dessus.",
       "writingIntro": "Pour une conversation à faire, quand l’IA rédige-t-elle une proposition de réponse ?",
       "writingFetchHint": "Une proposition m’attend dans chaque conversation que je marque « À faire ». Leur contenu est envoyé à l’IA sans que personne ne le demande."
+    }
+  },
+  "inbox": {
+    "box": {
+      "sort": {
+        "label": "À traiter",
+        "empty": "Rien à traiter.",
+        "about": "Les nouvelles conversations que personne n’a encore classées. Décidez ce que chacune demande, ou mettez-la à la corbeille."
+      },
+      "ours": {
+        "label": "À répondre",
+        "empty": "Rien à répondre. Les conversations arrivent dans « À traiter » : mettez « À répondre » celles où c’est à nous d’agir.",
+        "about": "Les conversations où c’est à nous d’agir : vous les mettez ici vous-même. Répondez, puis dites où en est la conversation."
+      },
+      "waiting": {
+        "label": "En attente",
+        "empty": "Aucune conversation en attente pour l’instant.",
+        "about": "Les conversations où c’est à eux d’agir : vous les mettez ici vous-même, une fois que nous avons répondu. Un nouvel email dans l’une d’elles la laisse ici tant que vous ne la déplacez pas."
+      },
+      "closed": {
+        "label": "Archivé",
+        "empty": "Aucune conversation archivée.",
+        "about": "Les conversations qui ne demandent plus rien, gardées pour plus tard. Vous les archivez vous-même."
+      },
+      "dropped": {
+        "label": "Corbeille",
+        "empty": "La corbeille est vide.",
+        "about": "Les conversations que nous ne gardons pas : spam, newsletters, mails inutiles. Vous les mettez à la corbeille vous-même."
+      }
+    },
+    "settings": {
+      "sentWritingFetch": "Le contenu du dernier email de chaque conversation à répondre est envoyé à l’IA au relevé."
+    },
+    "prompts": {
+      "writingFetchHint": "Le contenu du dernier email de chaque conversation à répondre est envoyé à l’IA, dix au plus par relevé et par boîte."
+    },
+    "welcome": {
+      "sortIt": "Voici votre premier email ici, à traiter. Répondez-y ci-dessous, ou dites où il en est avec les boutons ci-dessus.",
+      "writingIntro": "Pour une conversation à répondre, quand l’IA rédige-t-elle une proposition de réponse ?",
+      "writingFetchHint": "Une proposition m’attend dans chaque conversation que je mets « À répondre ». Leur contenu est envoyé à l’IA sans que personne ne le demande."
     }
   }
 }

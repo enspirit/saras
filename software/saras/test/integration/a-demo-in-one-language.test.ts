@@ -66,7 +66,7 @@ test('what was written from saras is there: a thread we began, which says whom i
   await writeSome(call, written, { replyTo, mailboxId: mailbox, topicKey: attribute.key });
   assert.deepEqual((await me('GET', `/emails/${replyTo}`)).body.filesToSend.map((file: { name: string }) => file.name), [written.onReply]);
   const line = (await me('GET', '/threads?box=all')).body.threads.find((thread: { subject: string }) => thread.subject === written.sent.subject);
-  assert.deepEqual([line.firstIsOurs, line.firstTo.map((to: { address: string }) => to.address), line.status], [true, [written.sent.to.address], 'sent']);
+  assert.deepEqual([line.firstIsOurs, line.firstTo.map((to: { address: string }) => to.address), line.status], [true, [written.sent.to.address], 'waiting']);
   const [sent] = (await me('GET', `/threads/${line.id}`)).body;
   assert.deepEqual((await me('GET', `/emails/${sent.id}`)).body.attachments.map((file: { name: string }) => file.name), [written.sent.file]);
   const waiting = (await me('GET', '/new-emails')).body.newEmails;

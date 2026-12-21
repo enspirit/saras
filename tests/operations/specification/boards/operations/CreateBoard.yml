@@ -70,7 +70,7 @@ examples:
     then: 201
     and:
       - a sub-board per step it keeps, whose counts make its own: >-
-          map(output.parts, p ~> p.value) == ['sort', 'todo'] && sum(map(output.parts, p ~> p.count)) == output.count
+          map(output.parts, p ~> p.value) == ['sort', 'ours'] && sum(map(output.parts, p ~> p.count)) == output.count
 
 counterexamples:
   - when: the name is blank

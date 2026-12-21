@@ -20,7 +20,7 @@ before(async () => {
   const org = (await db.one<{ id: number }>(`INSERT INTO organizations (name) VALUES ('Acme') RETURNING id`))!.id;
   const user = (await db.one<{ id: number }>(`INSERT INTO users (email, password_hash) VALUES ('ada@acme.example', 'x') RETURNING id`))!.id;
   mailbox = (await db.one<{ id: number }>(`INSERT INTO accounts (org_id, user_id, kind, email, config_enc) VALUES ($1, $2, 'imap', 'me@acme.example', '') RETURNING id`, [org, user]))!.id;
-  await db.run(`INSERT INTO sorting_lines (org_id, user_id, pattern, on_event, gives_json) VALUES ($1, $2, 'promo@shop.example', 'start', '{"status":"ignored"}')`, [org, user]);
+  await db.run(`INSERT INTO sorting_lines (org_id, user_id, pattern, on_event, gives_json) VALUES ($1, $2, 'promo@shop.example', 'start', '{"status":"dropped"}')`, [org, user]);
 });
 after(() => drop());
 
@@ -38,13 +38,13 @@ const stands = async (thread: number): Promise<[string, string | null]> =>
 test('a conversation the sender starts is archived, and says a rule did', async () => {
   const first = email({});
   await fetched([first]);
-  assert.deepEqual(await stands(await threadOf(first.messageId!)), ['ignored', 'sorting']);
+  assert.deepEqual(await stands(await threadOf(first.messageId!)), ['dropped', 'sorting']);
 });
 
 test('and one whose first email answers an email saras does not hold', async () => {
   const first = email({ inReplyTo: '<gone@shop.example>', refs: '<gone@shop.example>', subject: 'Re: Sale' });
   await fetched([first]);
-  assert.deepEqual(await stands(await threadOf(first.messageId!)), ['ignored', 'sorting']);
+  assert.deepEqual(await stands(await threadOf(first.messageId!)), ['dropped', 'sorting']);
 });
 
 test('the sender writing again there leaves it archived', async () => {
@@ -52,5 +52,5 @@ test('the sender writing again there leaves it archived', async () => {
   await fetched([first]);
   const thread = await threadOf(first.messageId!);
   await fetched([email({ inReplyTo: first.messageId!, refs: first.messageId!, subject: 'Re: Sale' })]);
-  assert.deepEqual(await stands(thread), ['ignored', 'sorting']);
+  assert.deepEqual(await stands(thread), ['dropped', 'sorting']);
 });

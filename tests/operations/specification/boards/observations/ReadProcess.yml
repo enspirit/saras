@@ -19,24 +19,24 @@ ReqPre:
   - (x) the requester is signed in
 ReqPost:
   - (x) no step counts more threads than stand in it for the member: >-
-      output.counts.sort <= old.threadBoxes.sort && output.counts.todo <= old.threadBoxes.todo
-      && output.counts.sent <= old.threadBoxes.sent && output.counts.none <= old.threadBoxes.none
-      && output.counts.ignored <= old.threadBoxes.ignored
+      output.counts.sort <= old.threadBoxes.sort && output.counts.ours <= old.threadBoxes.ours
+      && output.counts.waiting <= old.threadBoxes.waiting && output.counts.closed <= old.threadBoxes.closed
+      && output.counts.dropped <= old.threadBoxes.dropped
   - (x) the threads told of each step are as many as it counts, up to a hundred: >-
       count(filter(output.threads, t ~> t.status == 'sort')) == min(output.counts.sort, 100)
-      && count(filter(output.threads, t ~> t.status == 'todo')) == min(output.counts.todo, 100)
-      && count(filter(output.threads, t ~> t.status == 'sent')) == min(output.counts.sent, 100)
-      && count(filter(output.threads, t ~> t.status == 'none')) == min(output.counts.none, 100)
-      && count(filter(output.threads, t ~> t.status == 'ignored')) == min(output.counts.ignored, 100)
+      && count(filter(output.threads, t ~> t.status == 'ours')) == min(output.counts.ours, 100)
+      && count(filter(output.threads, t ~> t.status == 'waiting')) == min(output.counts.waiting, 100)
+      && count(filter(output.threads, t ~> t.status == 'closed')) == min(output.counts.closed, 100)
+      && count(filter(output.threads, t ~> t.status == 'dropped')) == min(output.counts.dropped, 100)
   - (x) each thread is told by the newest email received in it, one the member sees, and stands where that email does: >-
       all(output.threads, t ~> old.email(t.emailId).status == t.status)
   - (x) since a moment, no step counts more threads changed than it counts: >-
-      input.changedSince == null || (output.changed.sort <= output.counts.sort && output.changed.todo <= output.counts.todo
-      && output.changed.sent <= output.counts.sent && output.changed.none <= output.counts.none && output.changed.ignored <= output.counts.ignored)
+      input.changedSince == null || (output.changed.sort <= output.counts.sort && output.changed.ours <= output.counts.ours
+      && output.changed.waiting <= output.counts.waiting && output.changed.closed <= output.counts.closed && output.changed.dropped <= output.counts.dropped)
   - (x) the menu is told how many threads stand in each step, whatever is filtered: >-
-      output.steps.counts.sort == old.threadBoxes.sort && output.steps.counts.todo == old.threadBoxes.todo
-      && output.steps.counts.sent == old.threadBoxes.sent && output.steps.counts.none == old.threadBoxes.none
-      && output.steps.counts.ignored == old.threadBoxes.ignored
+      output.steps.counts.sort == old.threadBoxes.sort && output.steps.counts.ours == old.threadBoxes.ours
+      && output.steps.counts.waiting == old.threadBoxes.waiting && output.steps.counts.closed == old.threadBoxes.closed
+      && output.steps.counts.dropped == old.threadBoxes.dropped
   - (x) nothing is kept, and nothing changes: nothingChanged
   - ( ) the steps are told in the order of the workflow, and the threads of each the most recent first
   - ( ) every condition given must hold, and within one made of several values, any of them
@@ -57,7 +57,7 @@ examples:
       - every thread they may see, in the step it stands in: >-
           output.counts == old.threadBoxes && count(output.threads) == old.threadsCounted
       - the steps in the order of the workflow: >-
-          unique(map(output.threads, t ~> t.status)) == ['sort', 'todo', 'sent', 'none', 'ignored']
+          unique(map(output.threads, t ~> t.status)) == ['sort', 'ours', 'waiting', 'closed', 'dropped']
 
   - when: a member reads it
     given: test/base, as member
@@ -89,7 +89,7 @@ examples:
     then: 200
     and:
       - the thread of the draft milo kept, in our camp: >-
-          ids(output.threads) == [1014] && output.counts == { sort: 0, todo: 1, sent: 0, none: 0, ignored: 0 } && output.drafts == 1
+          ids(output.threads) == [1014] && output.counts == { sort: 0, ours: 1, waiting: 0, closed: 0, dropped: 0 } && output.drafts == 1
 
   - when: what changed since long ago is asked for
     given: test/base, as admin
@@ -106,7 +106,7 @@ examples:
     then: 200
     and:
       - nothing changed: >-
-          output.changed == { sort: 0, todo: 0, sent: 0, none: 0, ignored: 0 } && all(output.threads, t ~> t.changes == null)
+          output.changed == { sort: 0, ours: 0, waiting: 0, closed: 0, dropped: 0 } && all(output.threads, t ~> t.changes == null)
 
   - when: a value of an attribute is asked for
     given: test/base, as admin
@@ -115,7 +115,7 @@ examples:
     and:
       - the three threads whose Topic is Sales, each in its step: >-
           count(output.threads) == 3 && all(output.threads, t ~> fetch(t.attributes, '1002').value == '2')
-          && output.counts.sort + output.counts.todo + output.counts.sent + output.counts.none + output.counts.ignored == 3
+          && output.counts.sort + output.counts.ours + output.counts.waiting + output.counts.closed + output.counts.dropped == 3
 
   - when: a mailbox is asked for that is nobody's
     given: test/base, as admin
@@ -123,7 +123,7 @@ examples:
     then: 200
     and:
       - no thread, in any step: >-
-          output.threads == [] && output.counts == { sort: 0, todo: 0, sent: 0, none: 0, ignored: 0 }
+          output.threads == [] && output.counts == { sort: 0, ours: 0, waiting: 0, closed: 0, dropped: 0 }
 
   - when: a word is searched that no email holds
     given: test/base, as admin
@@ -131,7 +131,7 @@ examples:
     then: 200
     and:
       - no thread, in any step, and no reply waiting: >-
-          output.threads == [] && output.counts == { sort: 0, todo: 0, sent: 0, none: 0, ignored: 0 } && output.drafts == 0
+          output.threads == [] && output.counts == { sort: 0, ours: 0, waiting: 0, closed: 0, dropped: 0 } && output.drafts == 0
 
 counterexamples:
   - when: who wrote last is neither

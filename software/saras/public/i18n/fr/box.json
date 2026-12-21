@@ -4,25 +4,25 @@
     "empty": "Rien à trier.",
     "about": "Les nouvelles conversations que personne n’a encore classées. Dites à qui c’est le tour dans chacune, ou mettez-la de côté."
   },
-  "todo": {
+  "ours": {
     "label": "Dans notre camp",
     "empty": "Rien dans notre camp. Les conversations arrivent dans « À trier » : mettez dans notre camp celles où c’est à nous d’agir.",
     "about": "Les conversations où c’est à nous d’agir : vous les mettez ici vous-même. Répondez, puis dites où en est la conversation."
   },
-  "none": {
-    "label": "Résolu",
-    "empty": "Aucun email résolu.",
-    "about": "Les conversations qui ne demandent plus rien. Vous les marquez résolues vous-même."
-  },
-  "sent": {
+  "waiting": {
     "label": "Dans leur camp",
     "empty": "Aucune conversation dans leur camp pour l’instant.",
     "about": "Les conversations où c’est à eux d’agir : vous les mettez ici vous-même, une fois que nous avons répondu. Un nouvel email dans l’une d’elles la laisse ici tant que vous ne la déplacez pas."
   },
-  "ignored": {
-    "label": "Archivé",
-    "empty": "Aucune conversation archivée.",
-    "about": "Les conversations mises de côté sans les traiter : spam, newsletters, mails inutiles. Vous les archivez vous-même."
+  "closed": {
+    "label": "Résolu",
+    "empty": "Aucun email résolu.",
+    "about": "Les conversations qui ne demandent plus rien. Vous les marquez résolues vous-même."
+  },
+  "dropped": {
+    "label": "Mis de côté",
+    "empty": "Rien de mis de côté.",
+    "about": "Les conversations mises de côté sans les traiter : spam, newsletters, mails inutiles. Vous les mettez de côté vous-même."
   },
   "all": {
     "label": "Tout",

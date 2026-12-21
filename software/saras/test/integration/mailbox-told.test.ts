@@ -11,7 +11,7 @@ test('a mailbox that fails is asked again a while after', onAStack(async ({ stac
   const watchingTheArchive = await me('PUT', `/mailboxes/${mailbox}/folder`, { folder: 'Archive' });
   assert.deepEqual([watchingTheArchive.status, watchingTheArchive.body.code], [400, 'mailboxes.archiveIsWatched'], 'nor is its archive one to watch');
   await stack.db.run(`UPDATE accounts SET folder = 'Gone' WHERE id = $1`, [mailbox]);
-  await move(me, emailId, 'none');
+  await move(me, emailId, 'closed');
   await due();
   await software();
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: [] }]);
@@ -27,7 +27,7 @@ test('a mailbox that fails is asked again a while after', onAStack(async ({ stac
 test('a mailbox whose archive folder is gone forgets it, changes nothing, and archives once its manager names another', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {
   await saying(me, mailbox, ARCHIVE);
   await stack.db.run(`UPDATE accounts SET archive_folder = 'Gone' WHERE id = $1`, [mailbox]);
-  await move(me, emailId, 'none');
+  await move(me, emailId, 'closed');
   await due();
   await software();
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: [] }], 'nothing is changed');
@@ -42,11 +42,11 @@ test('a mailbox whose archive folder is gone forgets it, changes nothing, and ar
 
 test('a thread that changes while its mailbox is asked is still to tell', onAStack(async ({ stack, me, mailbox, emailId, due }) => {
   await saying(me, mailbox, ARCHIVE);
-  await move(me, emailId, 'none');
+  await move(me, emailId, 'closed');
   await due();
-  const read = (await toTellSince(stack.db, 60, 200)).find((thread) => thread.status === 'none')!;
+  const read = (await toTellSince(stack.db, 60, 200)).find((thread) => thread.status === 'closed')!;
   // The job asked the mailbox to archive; meanwhile the thread was put back in an active step; then the job notes what it told.
-  await move(me, emailId, 'todo');
+  await move(me, emailId, 'ours');
   await told(stack.db, read, { place: 'archive' });
   assert.deepEqual(await stack.db.query('SELECT told_place AS place, tell_since IS NOT NULL AS "toTell" FROM threads WHERE id = $1', [read.thread]), [{ place: 'archive', toTell: true }], 'known archived, and to tell again: put back');
 }));
@@ -55,7 +55,7 @@ test('a case that asks a value of a thread holds for one that has it, as soon as
   const topic: string = (await me('POST', '/attributes', { name: 'Topic', values: ['Sales', 'Billing'] })).body.key;
   await saying(me, mailbox, { ...ARCHIVE, having: { [topic]: ['1'] } });
   assert.equal((await me('PUT', `/emails/${emailId}/attributes/${topic}`, { value: '2' })).status, 200);
-  await move(me, emailId, 'none');
+  await move(me, emailId, 'closed');
   await due();
   await software();
   assert.deepEqual([whereIsTheQuote(stack), await toTell(stack)], [[{ folder: 'INBOX', flags: [] }], 0], 'Billing: left where it is, and nothing more is to tell');
@@ -67,7 +67,7 @@ test('a case that asks a value of a thread holds for one that has it, as soon as
 
 test('an email that joins an archived thread is archived with it', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {
   await saying(me, mailbox, ARCHIVE);
-  await move(me, emailId, 'ignored');
+  await move(me, emailId, 'dropped');
   await due();
   await software();
   const quote = stack.folderHolds('Archive').find((m) => m.raw.includes(QUOTE))!.raw;
@@ -83,7 +83,7 @@ test('an email that joins an archived thread is archived with it', onAStack(asyn
 
 test('an email saras archived is marked read where it is when a member reads it, and unread again', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {
   await saying(me, mailbox, ARCHIVE);
-  await move(me, emailId, 'none');
+  await move(me, emailId, 'closed');
   await due();
   await software();
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'Archive', flags: [] }]);

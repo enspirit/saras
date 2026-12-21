@@ -18,7 +18,7 @@ const AGENDA = '<p>Hello all,</p><p>Here is what we would like to cover on the d
 
 export const CROWDS: Conversation[] = [
   // Six emails between five people, us among them. We wrote last and still owe the agenda: in our camp.
-  { subject: 'Kick-off agenda for the Lisbon project', standing: 'todo', emails: [
+  { subject: 'Kick-off agenda for the Lisbon project', standing: 'ours', emails: [
     said(MARTA, 90, lines('Hello,', 'Could you propose an agenda for the kick-off on the 20th? Rui, in copy, runs the project on our side.', 'Marta'), { cc: [RUI] }),
     said(US, 86, lines('Hello Marta, hello Rui,', 'Gladly. I add Léa Martin, who will lead the project with me. A first agenda follows by Friday.', 'Alex Morgan'), { to: [MARTA], cc: [RUI, LEA] }),
     said(LEA, 84, lines('Hello both,', 'Pleased to meet you. To prepare: how many people will attend, and do they all know the scope that was signed?', 'Léa'), { to: [MARTA, RUI], cc: [US] }),
@@ -34,7 +34,7 @@ export const CROWDS: Conversation[] = [
     said(KAREN, 11, lines('Thank you both, that works. Brightwater: are the breakout rooms from noon enough for your afternoon?', 'Karen'), { to: [JOEL, TESSA], cc: [US] }),
   ] },
   // Five emails between three people, two of theirs crossing each other. We answered both, and solved it.
-  { subject: 'Rapport d’audit : version finale', standing: 'none', french: true, emails: [
+  { subject: 'Rapport d’audit : version finale', standing: 'closed', french: true, emails: [
     said(CAMILLE, 140, lines('Bonjour,', 'Vous trouverez ci-joint nos remarques sur le rapport d’audit. Hugo, en copie, a relu la partie financière.', 'Camille Petit'), { cc: [HUGO], pdf: 'remarques-rapport.pdf' }),
     said(US, 136, lines('Bonjour à tous les deux,', 'Merci. Nous intégrons vos remarques et vous envoyons la version finale jeudi.', 'Alex Morgan'), { to: [CAMILLE], cc: [HUGO] }),
     said(HUGO, 112, 'Une remarque de plus de mon côté : le tableau 4 additionne deux exercices, il faudrait les séparer.'),

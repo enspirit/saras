@@ -22,10 +22,10 @@ test('maintaining the organisation is for its administrators', () => {
 test('a member moves an email to any step of the workflow: nothing forbids a move, only a step that is not one', () => {
   const cases: [string, string][] = [
     ['sort', 'ok'],
-    ['todo', 'ok'],
-    ['sent', 'ok'],
-    ['none', 'ok'],
-    ['ignored', 'ok'],
+    ['ours', 'ok'],
+    ['waiting', 'ok'],
+    ['closed', 'ok'],
+    ['dropped', 'ok'],
     ['archived', 'invalid: emails.invalidStatus'],
   ];
   for (const [status, expected] of cases) assert.equal(outcome(mayMoveTo(status)), expected, status);

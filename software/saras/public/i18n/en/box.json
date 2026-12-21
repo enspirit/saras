@@ -4,25 +4,25 @@
     "empty": "Nothing to sort.",
     "about": "New conversations nobody has decided about yet. Say whose turn each one is, or set it aside."
   },
-  "todo": {
+  "ours": {
     "label": "In our camp",
     "empty": "Nothing in our camp. Conversations arrive in To sort: put in our camp the ones in which it is our turn.",
     "about": "Conversations in which it is our turn: you put them here yourself. Reply, then say where the conversation stands."
   },
-  "none": {
-    "label": "Solved",
-    "empty": "No solved email.",
-    "about": "Conversations that need nothing more. You mark them solved yourself."
-  },
-  "sent": {
+  "waiting": {
     "label": "In their camp",
     "empty": "No conversation in their camp yet.",
     "about": "Conversations in which it is their turn: you put them here yourself, once we answered. A new email in one of them leaves it here until you move it."
   },
-  "ignored": {
-    "label": "Archived",
-    "empty": "No archived conversation.",
-    "about": "Conversations set aside without handling them: spam, newsletters, unwanted mail. You archive them yourself."
+  "closed": {
+    "label": "Solved",
+    "empty": "No solved email.",
+    "about": "Conversations that need nothing more. You mark them solved yourself."
+  },
+  "dropped": {
+    "label": "Set aside",
+    "empty": "Nothing set aside.",
+    "about": "Conversations set aside without handling them: spam, newsletters, unwanted mail. You set them aside yourself."
   },
   "all": {
     "label": "All",

@@ -32,7 +32,7 @@ export async function emailFor<Also = unknown>(db: Sql, { member, organization }
 export const emailsAwaitingProposal = (db: Sql, mailboxId: number, limit: number): Promise<EmailRow[]> =>
   db.query<EmailRow>(
     `SELECT e.*, ${HELD_BY_THREAD} FROM emails e ${THREAD_OF_EMAIL}
-     WHERE e.account_id = $1 AND t.status = 'todo' AND NOT ${us('e')} AND e.body_text != ''
+     WHERE e.account_id = $1 AND t.status = 'ours' AND NOT ${us('e')} AND e.body_text != ''
        AND NOT EXISTS (SELECT 1 FROM emails n WHERE n.thread_ref = e.thread_ref AND (n.date, n.id) > (e.date, e.id))
        AND NOT EXISTS (SELECT 1 FROM proposals d WHERE d.email_id = e.id)
        AND NOT EXISTS (SELECT 1 FROM replies r WHERE r.email_id = e.id)

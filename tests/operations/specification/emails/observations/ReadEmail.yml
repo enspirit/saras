@@ -54,7 +54,7 @@ examples:
       - its text is told: startsWith(output.bodyText, 'Good afternoon,') && endsWith(output.bodyText, 'Northwind Accounts')
       - who it was sent to is told, and an email received names nobody in blind copy: >-
           output.to == [{name: '', address: 'me@corp.example'}] && output.cc == [] && output.bcc == []
-      - its thread is solved, and it was received: output.status == 'none' && output.thread == 1001 && !output.sent
+      - its thread is solved, and it was received: output.status == 'closed' && output.thread == 1001 && !output.sent
       - an administrator gave it a topic: "fetch(output.attributes, '1002') == {value: '1'}"
       - no prompt names that topic, so none is suggested: output.suggestedPromptId == null
       - a reply would go to who sent it: "output.recipients == {to: ['accounts@northwind.example'], cc: []}"
@@ -80,7 +80,7 @@ examples:
       - its text is told whole, where its box tells the start: >-
           length(output.bodyText) > 160 && endsWith(output.bodyText, 'Claire Fontaine')
           && length(old.email(1020).snippet) == 160
-      - it is told ignored: output.status == 'ignored'
+      - it is told ignored: output.status == 'dropped'
 
   - when: a member reads the question that joined the thread of the payment
     given: test/base, as member
@@ -126,7 +126,7 @@ examples:
     then: 200
     and:
       - the reply is told as a draft, with who saved it, and the email is still in our camp: >-
-          output.status == 'todo' && output.reply.mode == 'draft'
+          output.status == 'ours' && output.reply.mode == 'draft'
           && output.reply.by == 'milo@atelier.example' && output.reply.byName == 'Milo Member'
           && output.reply.finalText == 'A reply still to finish.'
       - the prompt for its topic is suggested all the same: output.suggestedPromptId == 1002

@@ -49,13 +49,13 @@ const stands = async (thread: number): Promise<[string, string | null]> =>
   ((row) => [row!.status, row!.status_rule])(await db.one<{ status: string; status_rule: string | null }>('SELECT status, status_rule FROM threads WHERE id = $1', [thread]));
 
 test('without a line on someone writing, a reply moves nothing', async () => {
-  const { root, thread } = await standingIn('none');
+  const { root, thread } = await standingIn('closed');
   await fetched([replyTo(root)]);
-  assert.deepEqual(await stands(thread), ['none', null]);
+  assert.deepEqual(await stands(thread), ['closed', null]);
   await writing('{active,done}', 'sort');
 });
 
-for (const status of ['none', 'todo', 'sent']) {
+for (const status of ['closed', 'ours', 'waiting']) {
   test(`a reply to a conversation in ${status} brings it back to sort, and says a rule did`, async () => {
     const { root, thread } = await standingIn(status);
     await fetched([replyTo(root)]);
@@ -64,29 +64,29 @@ for (const status of ['none', 'todo', 'sent']) {
 }
 
 test('a reply to an archived conversation leaves it there: a sender dropped stays dropped', async () => {
-  const { root, thread } = await standingIn('ignored');
+  const { root, thread } = await standingIn('dropped');
   await fetched([replyTo(root)]);
-  assert.deepEqual(await stands(thread), ['ignored', null]);
+  assert.deepEqual(await stands(thread), ['dropped', null]);
 });
 
 test('an email we sent from another mail client, read in the folder of what was sent, brings it back too', async () => {
-  const { root, thread } = await standingIn('none');
+  const { root, thread } = await standingIn('closed');
   await fetched([replyTo(root, { fromAddr: 'me@acme.example', providerId: 'Sent:1' })], true);
   assert.deepEqual(await stands(thread), ['sort', 'sorting']);
 });
 
 test('what saras sent, and the copy the mailbox received of it, bring nothing back', async () => {
-  const { root, thread } = await standingIn('none');
+  const { root, thread } = await standingIn('closed');
   const ours = replyTo(root, { fromAddr: 'me@acme.example' });
   await db.run(`INSERT INTO emails (account_id, folder, sent, provider_id, message_id, from_addr, subject, date, thread_ref) VALUES ($1, 'Sent', true, 'saras:1', $2, 'me@acme.example', 'Re: Your invoice', now(), $3)`, [mailbox, ours.messageId, thread]);
   await fetched([{ ...ours, providerId: 'Sent:2' }], true);
   await fetched([{ ...ours, providerId: 'INBOX:copy' }]);
-  assert.deepEqual(await stands(thread), ['none', null]);
+  assert.deepEqual(await stands(thread), ['closed', null]);
 });
 
 test('the most precise line speaks: one of who wrote, which names Archived, before one of anyone', async () => {
-  await writing('{sink}', 'todo', '@client.example');
-  const { root, thread } = await standingIn('ignored');
+  await writing('{sink}', 'ours', '@client.example');
+  const { root, thread } = await standingIn('dropped');
   await fetched([replyTo(root)]);
-  assert.deepEqual(await stands(thread), ['todo', 'sorting']);
+  assert.deepEqual(await stands(thread), ['ours', 'sorting']);
 });

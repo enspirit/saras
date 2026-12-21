@@ -13,10 +13,10 @@ const drawn = (key: StepKey): string => pathFrom(key).map(({ here }) => (here ? 
 test('the path says the step the thread stands in, and every other alike', () => {
   const cases: [StepKey, string][] = [
     ['sort', '* - - - -'],
-    ['todo', '- * - - -'],
-    ['sent', '- - * - -'],
-    ['none', '- - - * -'],
-    ['ignored', '- - - - *'],
+    ['ours', '- * - - -'],
+    ['waiting', '- - * - -'],
+    ['closed', '- - - * -'],
+    ['dropped', '- - - - *'],
   ];
   for (const [key, path] of cases) assert.equal(drawn(key), path, key);
 });
@@ -26,16 +26,16 @@ test('the path holds every step, in the order of the workflow', () => {
 });
 
 test('the steps that put a thread away are not drawn on the path: archived alone, and never the first step', () => {
-  assert.deepEqual(STEPS.filter((step) => !onPath(step)).map((step) => step.key), ['ignored']);
-  assert.deepEqual(pathFrom('sort').filter((step) => !step.onPath).map((step) => step.key), ['ignored']);
+  assert.deepEqual(STEPS.filter((step) => !onPath(step)).map((step) => step.key), ['dropped']);
+  assert.deepEqual(pathFrom('sort').filter((step) => !step.onPath).map((step) => step.key), ['dropped']);
 });
 
 test('what a step allows follows from its kind: one source, where a thread starts; a reply from what is open; a rule gives all but the source', () => {
   assert.deepEqual(STEPS.map((step) => step.kind), ['source', 'active', 'active', 'done', 'sink']);
   assert.equal(FIRST_STEP, 'sort');
-  assert.deepEqual(STEPS.filter(replies).map((step) => step.key), ['sort', 'todo', 'sent']);
-  assert.deepEqual(SINKS.map((step) => step.key), ['ignored']);
-  assert.deepEqual([...STEP_KEYS, 'elsewhere', undefined].filter(givenByRule), ['todo', 'sent', 'none', 'ignored']);
+  assert.deepEqual(STEPS.filter(replies).map((step) => step.key), ['sort', 'ours', 'waiting']);
+  assert.deepEqual(SINKS.map((step) => step.key), ['dropped']);
+  assert.deepEqual([...STEP_KEYS, 'elsewhere', undefined].filter(givenByRule), ['ours', 'waiting', 'closed', 'dropped']);
 });
 
 // The workflows an organisation chooses among (decision 0066): the same steps, in other words. The words of a workflow

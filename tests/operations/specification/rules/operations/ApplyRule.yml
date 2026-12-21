@@ -47,19 +47,19 @@ examples:
     and:
       - two threads move, named by their first email: output.changed == 2 && sort(output.emails) == [1008, 1010]
       - what hannah started is archived, as her line in the shared mailbox says, which speaks before the line of her domain: >-
-          email(1010).status == 'ignored' && lineOf('@becker-partner.example', null, false, 'start', null, null, null, null, null).gives.status == 'none'
-      - what priya started is solved, as the line of her domain says for every mailbox: email(1008).status == 'none'
+          email(1010).status == 'dropped' && lineOf('@becker-partner.example', null, false, 'start', null, null, null, null, null).gives.status == 'closed'
+      - what priya started is solved, as the line of her domain says for every mailbox: email(1008).status == 'closed'
       - the three other threads to sort are to sort, and every other thread is where it stood: >-
-          threadBoxes.sort == 3 && threadBoxes.none == old.threadBoxes.none + 1 && threadBoxes.ignored == old.threadBoxes.ignored + 1
-          && threadBoxes.todo == old.threadBoxes.todo && threadBoxes.sent == old.threadBoxes.sent
-      - what a notification started stands solved, where a member put it, though its domain has a line: email(1006).status == 'none'
+          threadBoxes.sort == 3 && threadBoxes.closed == old.threadBoxes.closed + 1 && threadBoxes.dropped == old.threadBoxes.dropped + 1
+          && threadBoxes.ours == old.threadBoxes.ours && threadBoxes.waiting == old.threadBoxes.waiting
+      - what a notification started stands solved, where a member put it, though its domain has a line: email(1006).status == 'closed'
 
   - when: an administrator has them applied
     given: test/senders-late, as admin
     input: { kind: sorting }
     then: 200
     and:
-      - the same two threads move: output.changed == 2 && email(1010).status == 'ignored' && email(1008).status == 'none'
+      - the same two threads move: output.changed == 2 && email(1010).status == 'dropped' && email(1008).status == 'closed'
 
   - when: there is no sorting line
     given: test/base, as member

@@ -25,7 +25,7 @@ ReqPre:
   - (x) emails are named, those ticked, each by its number, or all of a view
   - (x) the requester is signed in
   - (x) the status asked for is one of the workflow's steps: >-
-      input.status == 'sort' || input.status == 'todo' || input.status == 'sent' || input.status == 'none' || input.status == 'ignored'
+      input.status == 'sort' || input.status == 'ours' || input.status == 'waiting' || input.status == 'closed' || input.status == 'dropped'
   - (x) at most 500 emails are ticked
   - (x) a board named is one the requester sees
 ReqPost:
@@ -46,34 +46,34 @@ ReqPost:
 examples:
   - when: a member ticks three emails and says they are solved
     given: test/base, as member
-    input: { selection: { ids: [1001, 1002, 1003] }, status: none }
+    input: { selection: { ids: [1001, 1002, 1003] }, status: closed }
     then: 200
     and:
       - three emails changed, the payment among them, which was solved already: output.changed == 3
       - the boxes count them where they stand: >-
-          boxes == merge(old.boxes, {sort: old.boxes.sort - 2, none: old.boxes.none + 2})
+          boxes == merge(old.boxes, {sort: old.boxes.sort - 2, closed: old.boxes.closed + 2})
       - a colleague sees them so: seenBy.admin.emailsTold == emailsTold
 
   - when: an administrator ignores emails ticked in several boxes, one of them replied
     given: test/base, as admin
-    input: { selection: { ids: [1005, 1012, 1017, 1020] }, status: ignored }
+    input: { selection: { ids: [1005, 1012, 1017, 1020] }, status: dropped }
     then: 200
     and:
-      - four emails changed, the replied one as the others: output.changed == 4 && old.stands(1017, 'sent')
+      - four emails changed, the replied one as the others: output.changed == 4 && old.stands(1017, 'waiting')
       - the boxes count them where they stand: >-
-          boxesTold == {sort: 4, todo: 5, none: 7, sent: 0, ignored: 4}
+          boxesTold == {sort: 4, ours: 5, closed: 7, waiting: 0, dropped: 4}
 
   - when: a member ticks an email twice, with a number no email has, and puts them in our camp
     given: test/base, as member
-    input: { selection: { ids: [1001, 1001, 9999] }, status: todo }
+    input: { selection: { ids: [1001, 1001, 9999] }, status: ours }
     then: 200
     and:
       - the payment is moved with its thread, the question, which was not ticked: >-
-          output.changed == 1 && among(moved(only(old.emails, [1001, 1018]), 'todo'), emails)
+          output.changed == 1 && among(moved(only(old.emails, [1001, 1018]), 'ours'), emails)
 
   - when: an administrator archives an email ticked that a member had already archived
     given: test/base, as admin
-    input: { selection: { ids: [1020] }, status: ignored }
+    input: { selection: { ids: [1020] }, status: dropped }
     then: 200
     and:
       - it is counted as changed, though no email is told otherwise than it was: output.changed == 1 && emails == old.emails
@@ -82,64 +82,64 @@ examples:
     given: test/base, as member
     input: >-
       let kept = emailsTold
-      in {selection: {ids: slice(flat(map(kept, a ~> flat(map(kept, b ~> ids(kept))))), 0, 500)}, status: 'ignored'}
+      in {selection: {ids: slice(flat(map(kept, a ~> flat(map(kept, b ~> ids(kept))))), 0, 500)}, status: 'dropped'}
     then: 200
     and:
       - five hundred were ticked: count(input.selection.ids) == 500
       - every email is ignored: >-
-          output.changed == 20 && boxesTold == {sort: 0, todo: 0, none: 0, sent: 0, ignored: 20}
+          output.changed == 20 && boxesTold == {sort: 0, ours: 0, closed: 0, waiting: 0, dropped: 20}
 
   - when: a member puts in our camp all the emails that are solved
     given: test/base, as member
-    input: { selection: { all: { box: none } }, status: todo }
+    input: { selection: { all: { box: closed } }, status: ours }
     then: 200
     and:
       - eight emails changed, the payment's thread among them: output.changed == 8
       - each that was solved is in our camp: >-
-          among(moved(standing(old.emails, 'none'), 'todo'), emails)
-      - no other email changed: among(notStanding(old.emails, 'none'), emails)
+          among(moved(standing(old.emails, 'closed'), 'ours'), emails)
+      - no other email changed: among(notStanding(old.emails, 'closed'), emails)
 
   - when: an administrator ignores all the emails of every box
     given: test/base, as admin
-    input: { selection: { all: { box: all } }, status: ignored }
+    input: { selection: { all: { box: all } }, status: dropped }
     then: 200
     and:
       - the twenty emails received changed, and not the reply sent, which is no email of a box: output.changed == 20
-      - each is ignored: emails == moved(old.emails, 'ignored')
+      - each is ignored: emails == moved(old.emails, 'dropped')
 
   - when: a member says that all the emails found by a search in every box are solved
     given: test/base, as member
-    input: { selection: { all: { box: all, search: northwind } }, status: none }
+    input: { selection: { all: { box: all, search: northwind } }, status: closed }
     then: 200
     and:
       - three emails changed: output.changed == 3
       - each of the three found is solved: >-
-          among(moved(only(old.emails, [1001, 1018, 1020]), 'none'), emails)
+          among(moved(only(old.emails, [1001, 1018, 1020]), 'closed'), emails)
       - no other email changed: among(except(old.emails, [1001, 1018, 1020]), emails)
 
   - when: a member ignores all that a search finds in To sort, which is the emails to sort
     given: test/base, as member
-    input: { selection: { all: { box: 'sort', search: 'facture 2026-104' } }, status: ignored }
+    input: { selection: { all: { box: 'sort', search: 'facture 2026-104' } }, status: dropped }
     then: 200
     and:
       - one email changed: output.changed == 1
-      - the one found among the emails to sort is ignored: old.stands(1010, 'sort') && stands(1010, 'ignored')
+      - the one found among the emails to sort is ignored: old.stands(1010, 'sort') && stands(1010, 'dropped')
       - no other email changed: among(without(old.emails, 1010), emails)
 
   - when: a member ignores all the emails of a shared board
     given: test/base, as member
-    input: { selection: { all: { board: 1001 } }, status: ignored }
+    input: { selection: { all: { board: 1001 } }, status: dropped }
     then: 200
     and:
       - the board showed two threads, of three emails: old.shownBy(1001) == 2
       - three emails changed: output.changed == 3
       - each of the three is ignored: >-
-          among(moved(only(old.emails, [1001, 1010, 1018]), 'ignored'), emails)
+          among(moved(only(old.emails, [1001, 1010, 1018]), 'dropped'), emails)
       - no other email changed: among(except(old.emails, [1001, 1010, 1018]), emails)
 
   - when: somebody of another organisation ticks emails of this one
     given: test/base, as outsider
-    input: { selection: { ids: [1001, 1002] }, status: ignored }
+    input: { selection: { ids: [1001, 1002] }, status: dropped }
     then: 200
     and:
       - no email changed: output.changed == 0 && seenBy.member.emails == old.seenBy.member.emails
@@ -148,7 +148,7 @@ examples:
 
   - when: somebody of another organisation asks for all the emails of every box
     given: test/base, as outsider
-    input: { selection: { all: { box: all } }, status: ignored }
+    input: { selection: { all: { box: all } }, status: dropped }
     then: 200
     and:
       - no email changed: output.changed == 0 && seenBy.member.emails == old.seenBy.member.emails
@@ -158,19 +158,19 @@ counterexamples:
   - when: nothing is ticked
     for: emails are named, those ticked, each by its number, or all of a view
     given: test/base, as member
-    input: { selection: { ids: [] }, status: ignored }
+    input: { selection: { ids: [] }, status: dropped }
     then: 400 emails.selectionInvalid
 
   - when: what is ticked is not the number of an email
     for: emails are named, those ticked, each by its number, or all of a view
     given: test/base, as member
-    input: { selection: { ids: [1001, 0] }, status: ignored }
+    input: { selection: { ids: [1001, 0] }, status: dropped }
     then: 400 emails.selectionInvalid
 
   - when: the selection says neither
     for: emails are named, those ticked, each by its number, or all of a view
     given: test/base, as member
-    input: { selection: {}, status: ignored }
+    input: { selection: {}, status: dropped }
     then: 400 emails.selectionInvalid
 
   - when: five hundred and one emails are ticked
@@ -178,7 +178,7 @@ counterexamples:
     given: test/base, as member
     input: >-
       let kept = emailsTold
-      in {selection: {ids: slice(flat(map(kept, a ~> flat(map(kept, b ~> ids(kept))))), 0, 501)}, status: 'ignored'}
+      in {selection: {ids: slice(flat(map(kept, a ~> flat(map(kept, b ~> ids(kept))))), 0, 501)}, status: 'dropped'}
     then: 400 emails.selectionInvalid
 
   - when: a member says of the emails ticked that they are of a step the workflow does not have
@@ -190,11 +190,11 @@ counterexamples:
   - when: a member names a board that is an administrator's own
     for: a board named is one the requester sees
     given: test/base, as member
-    input: { selection: { all: { board: 1002 } }, status: ignored }
+    input: { selection: { all: { board: 1002 } }, status: dropped }
     then: 404 boards.notFound
 
   - when: somebody of another organisation names a shared board of this one
     for: a board named is one the requester sees
     given: test/base, as outsider
-    input: { selection: { all: { board: 1001 } }, status: ignored }
+    input: { selection: { all: { board: 1001 } }, status: dropped }
     then: 404 boards.notFound

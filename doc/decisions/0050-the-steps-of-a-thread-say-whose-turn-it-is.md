@@ -1,5 +1,7 @@
 # 0050 — The steps of a thread say whose turn it is
 
+> The keys are renamed by [0131](0131-the-steps-are-named-by-what-they-are.md): `sort`, `ours`, `waiting`, `closed`, `dropped`; the addresses of the boxes stay.
+
 ## Context
 
 The workflow of a thread ([0041](0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md)) named its steps *To sort*, *To reply*, *Replied*, *Solved*, *Ignored*. Two of them spoke of a reply, and a reply moves nothing: a thread in *Replied* was not one a reply was sent in, but one a member had put there, and a thread could stand in *To reply* with a reply sent. The card of a thread now says, beside that, who wrote last and whether a draft is kept ([0049](0049-a-thread-is-one-card-in-a-list-and-on-a-kanban.md)): the same word, *reply*, named a fact of the emails and a decision of a member.

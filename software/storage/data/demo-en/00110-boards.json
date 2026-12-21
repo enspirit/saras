@@ -5,7 +5,7 @@
     "user_id": 900001,
     "shared": true,
     "name": "High priority",
-    "filter_json": "{\"attributes\":{\"900001\":[\"1\"],\"status\":[\"sort\",\"todo\"]}}",
+    "filter_json": "{\"attributes\":{\"900001\":[\"1\"],\"status\":[\"sort\",\"ours\"]}}",
     "created_at": "2026-12-09 13:43:52 +0000",
     "mode": "list"
   },
