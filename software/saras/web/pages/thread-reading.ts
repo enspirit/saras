@@ -21,7 +21,7 @@ import { readEmail } from '../api/emails.ts';
 import { route, smallScreen } from '../navigation.ts';
 import { messageOf, notice, notify, undoing } from './actions.ts';
 import { attributesOfEmail } from './email-attributes.ts';
-import { decisions, moveOf } from './reading.ts';
+import { decisions } from './reading.ts';
 import type { Done } from './reading.ts';
 import { leavingOf } from './reply-leaving.ts';
 import type { Leaves } from './reply-leaving.ts';
@@ -38,7 +38,7 @@ import { definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
 import { FIRST_STEP, isStep, stepOf } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
 import { session } from '../session.ts';
-import { alwaysAfter, setAside, sortedByRule, starterOf } from './sender-of-thread.ts';
+import { alwaysAfter, rulesBeside, sortedByRule, starterOf } from './sender-of-thread.ts';
 import { emailMenu } from './line-dialog.ts';
 import { Notice } from '../ui/atoms/notice.ts';
 import type { Child } from '../ui/dom.ts';
@@ -108,9 +108,9 @@ const offeredOf = (shown: Shown, from: ReadFrom, moved: Done): OfEmail => (e, re
   return emailMenu(e, moved, [...replying, ...('bodyText' in e ? forwardChoice(e, from.forwards) : []), ...unread]);
 };
 
-/** What the foot of the thread offers beside Reply: on a phone, Forward; for a thread to sort, the steps that put it away. */
+/** What the foot of the thread offers beside Reply: on a phone, Forward; for a thread to sort, the rules of its first email. */
 const besideReply = (first: EmailSummary, shown: Shown, from: ReadFrom, moved: Done): Child =>
-  [forwardBeside(shown.latest, from.forwards), setAside(first, shown.latest, moveOf(shown.latest, moved, (to) => alwaysAfter(starterOf(first), shown.latest.status, to)))];
+  [forwardBeside(shown.latest, from.forwards), rulesBeside(first, shown.latest, moved)];
 
 /** The thread a reply just left in: shown next, its last email, which is that reply, is brought into view. */
 let repliedIn: number | null = null;

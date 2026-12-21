@@ -1,5 +1,7 @@
 # 0066 — An organisation chooses the words of its workflow
 
+> Amended by [0130](0130-no-move-is-put-forward.md): there are no moves left to say in other words.
+
 > Where it is chosen is superseded by [0109](0109-an-organisation-chooses-its-workflow-in-its-settings.md): in Settings → Organisation, no longer a cog beside *All conversations*.
 
 > **Amends [0041](0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md) and [0050](0050-the-steps-of-a-thread-say-whose-turn-it-is.md)**: the workflow was one, said in the same words to every organisation. It is still one; an organisation now chooses the words it is said in.

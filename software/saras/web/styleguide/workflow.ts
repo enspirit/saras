@@ -8,7 +8,7 @@ import type { PathEntry } from '../ui/molecules/workflow-path.ts';
 
 /** A step of the path as the style guide shows it: under the name and in the colour the workflow starts with. */
 const entryOf = (step: ReturnType<typeof pathFrom>[number]): PathEntry =>
-  ({ ...step, name: stepOf(step.key).label, icon: stepOf(step.key).icon as IconName, tone: stepOf(step.key).color, move: step.move && t(step.move) });
+  ({ ...step, name: stepOf(step.key).label, icon: stepOf(step.key).icon as IconName, tone: stepOf(step.key).color });
 
 /** The path of a thread that stands in a step: a line where the page gives it room, the step alone otherwise. A move does nothing here. */
 export const samplePath = (key: StepKey = 'sent'): HTMLDivElement => WorkflowPath({

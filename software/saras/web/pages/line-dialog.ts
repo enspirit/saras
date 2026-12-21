@@ -97,6 +97,12 @@ function rulesOf(email: From, done: Done): { title: string; choices: MenuChoice[
   return [{ title: t('rules.ruleFor'), choices: [...ofSender, ...ofSubject, ...ofNewsletters] }];
 }
 
+/** The rules a conversation someone else began offers at its foot, beside Reply (decision 0130): those of its first email, in a menu under its name. */
+export function rulesMenu(email: From, done: Done): Child {
+  const rules = rulesOf(email, done);
+  return rules.length ? GroupedMenu(t('rules.makeRule'), rules, { size: 'medium', align: 'end' }) : null;
+}
+
 /**
  * The menu of an email unfolded, beside Reply: `first`, what a small screen offers there that a wide one shows elsewhere (Mark as unread, on the newest
  * email received), then its rules. Nothing where it offers none; on a small screen only where its rules are none.

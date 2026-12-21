@@ -1,5 +1,7 @@
 # 0058 — The header of a thread draws the workflow as a path
 
+> Amended by [0130](0130-no-move-is-put-forward.md): a step has no tooltip, and nothing says which way it lies.
+
 > **Amended by [0124](0124-the-menu-of-the-workflow-has-no-heading.md)**: its menu has no heading, and every step but the current one is drawn alike, the natural moves marked by their arrow alone.
 
 > **Completes [0041](0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md) and [0050](0050-the-steps-of-a-thread-say-whose-turn-it-is.md)**: the header of a thread offered the natural moves of its step as buttons that each said a sentence, and said nowhere which step the thread stood in.

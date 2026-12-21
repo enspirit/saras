@@ -7,8 +7,8 @@ import { correctSelection, setOnSelection } from '../api/emails.ts';
 import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
 import { session } from '../session.ts';
-import { ActionButton, notify } from './actions.ts';
-import { iconOf, movesOf, nameOf, steps } from './marks.ts';
+import { notify } from './actions.ts';
+import { iconOf, nameOf, steps } from './marks.ts';
 import { attributeName } from './attribute-names.ts';
 import { chipOf, noValueChip } from './attribute-values.ts';
 import { Button } from '../ui/atoms/button.ts';
@@ -88,18 +88,11 @@ const setMenu = (listed: Listed): HTMLElement =>
     ],
   })));
 
-/**
- * What can be done to the emails ticked: the moves of the box they are in, as buttons, when one box is shown; every other step in a
- * menu; and the values of the other attributes.
- */
+/** What can be done to the emails ticked: every step, in a menu (decision 0130); and the values of the other attributes. */
 export const selectionActions = (listed: Listed): Child[] => {
-  const box = listed.view.board || listed.view.box === 'all' ? undefined : listed.view.box;
-  const moves = box ? movesOf(box) : [];
   const moveTo = (to: string) => apply(listed, (s) => run(correctSelection, s, to as EmailStatus));
-  const others = steps().filter((value) => value.key !== box && !moves.some((move) => move.to === value.key));
   return [
-    moves.map(({ to, label, icon }) => ActionButton(label, '…', () => moveTo(to), { variant: 'ghost', size: 'small', icon })),
-    GroupedMenu('…', [{ title: t('workflow.otherSteps'), choices: others.map((value) => ({ label: nameOf(value), icon: iconOf(value.key), onPick: () => void moveTo(value.key) })) }]),
+    GroupedMenu('…', [{ title: t('workflow.everyStep'), choices: steps().map((value) => ({ label: nameOf(value), icon: iconOf(value.key), onPick: () => void moveTo(value.key) })) }]),
     setMenu(listed),
   ];
 };

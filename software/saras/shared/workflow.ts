@@ -1,10 +1,9 @@
 // The workflow of a thread (decisions 0041 and 0050): the steps it stands in, named by whose turn it is (ours, theirs) and not by
-// what was written, whether a reply can be written in each (in all but those that put a thread away: decision 0068), and the moves a member makes between them. The keys are older than
+// what was written, and whether a reply can be written in each (in all but those that put a thread away: decision 0068). The keys are older than
 // the names: `todo` is our camp, `sent` theirs, `none` solved, `ignored` archived. One workflow, the same for every organisation. A thread starts in the first step and moves only when a member
-// says so: nothing forbids a move, the moves named here are the natural ones, offered as buttons on a thread; the list of threads
-// offers every other step too, for those ticked.
+// says so, to any step: no move is forbidden, and none is put forward over another (decision 0130).
 //
-// An organisation chooses the words its workflow is said in (decision 0066): the steps, what each allows and the moves are the
+// An organisation chooses the words its workflow is said in (decision 0066): the steps and what each allows are the
 // same under every one of them.
 
 /** The steps, in the order of the workflow: the first is where a thread starts. */
@@ -32,13 +31,6 @@ export interface Step {
   icon: string;
 }
 
-/** A move a member makes from one step to another, as its button says it (a translation key). */
-export interface Move {
-  from: StepKey;
-  to: StepKey;
-  label: string;
-}
-
 export const STEPS: Step[] = [
   { key: 'sort', kind: 'source', label: 'To sort', color: 'blue', icon: 'tag' },
   { key: 'todo', kind: 'active', label: 'In our camp', color: 'purple', icon: 'inbox' },
@@ -56,19 +48,7 @@ export const onPath = ({ kind }: Step): boolean => kind !== 'sink';
 /** The steps that put a thread away, in the order of the workflow. */
 export const SINKS: Step[] = STEPS.filter((step) => step.kind === 'sink');
 
-export const MOVES: Move[] = [
-  { from: 'sort', to: 'todo', label: 'workflow.toOurCamp' },
-  { from: 'sort', to: 'none', label: 'workflow.markSolved' },
-  { from: 'sort', to: 'ignored', label: 'workflow.archive' },
-  { from: 'todo', to: 'sent', label: 'workflow.toTheirCamp' },
-  { from: 'todo', to: 'none', label: 'workflow.markSolved' },
-  { from: 'sent', to: 'todo', label: 'workflow.backToOurCamp' },
-  { from: 'sent', to: 'none', label: 'workflow.markSolved' },
-  { from: 'none', to: 'todo', label: 'workflow.backToOurCamp' },
-  { from: 'ignored', to: 'sort', label: 'workflow.backToSort' },
-];
-
-/** The workflows an organisation chooses among: the same steps and the same moves, said in other words. The first is the one an organisation starts with. */
+/** The workflows an organisation chooses among: the same steps, said in other words. The first is the one an organisation starts with. */
 export const WORKFLOW_KEYS = ['camps', 'desk', 'tasks'] as const;
 export type WorkflowKey = (typeof WORKFLOW_KEYS)[number];
 
@@ -97,26 +77,12 @@ export const replyableFrom = (key: unknown): boolean => isStep(key) && replies(s
 /** Whether a rule may give a step to a thread that starts: any but the source, where a thread nobody spoke of stands (decision 0071). */
 export const givenByRule = (key: unknown): key is StepKey => isStep(key) && stepOf(key).kind !== 'source';
 
-/** The moves a step offers, in the order of the workflow. */
-export const movesFrom = (key: StepKey): Move[] => MOVES.filter((move) => move.from === key);
-
-/** Which way a step lies for a thread: the step it stands in, one before it in the order of the workflow, or one after it. */
-export type Way = 'here' | 'back' | 'forward';
-
-/** A step as the path of a thread says it: which way it lies, whether the path draws it or leaves it to its menu, and what the natural move that leads to it says (a translation key), when there is one. */
+/** A step as the path of a thread says it: whether the thread stands in it, and whether the path draws it or leaves it to its menu. */
 export interface StepOnPath {
   key: StepKey;
-  way: Way;
+  here: boolean;
   onPath: boolean;
-  move?: string;
 }
 
-/** Which way the step at a place lies from the one at another. */
-const wayOf = (place: number, from: number): Way => (place === from ? 'here' : place < from ? 'back' : 'forward');
-
-/** The path of a thread that stands in a step: every step in the order of the workflow, each with the way it lies and the natural move that leads to it. */
-export function pathFrom(key: StepKey): StepOnPath[] {
-  const from = STEP_KEYS.indexOf(key);
-  const moves = movesFrom(key);
-  return STEPS.map((step, place) => ({ key: step.key, way: wayOf(place, from), onPath: onPath(step), move: moves.find((move) => move.to === step.key)?.label }));
-}
+/** The path of a thread that stands in a step: every step in the order of the workflow. */
+export const pathFrom = (key: StepKey): StepOnPath[] => STEPS.map((step) => ({ key: step.key, here: step.key === key, onPath: onPath(step) }));

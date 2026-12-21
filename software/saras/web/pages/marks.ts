@@ -1,11 +1,10 @@
-// The workflow, as the interface shows it: its steps and the moves a member makes from each
+// The workflow, as the interface shows it: its steps
 // are the software's (shared/workflow.ts, decision 0041); the colours of the steps are the organisation's, which "Stands in" gives.
 import { STATUS } from '../../shared/attribute.ts';
 import type { Attribute, AttributeValue } from '../../shared/attribute.ts';
-import { STEPS, isStep, movesFrom, pathFrom, stepOf } from '../../shared/workflow.ts';
+import { STEPS, isStep, pathFrom, stepOf } from '../../shared/workflow.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
 import type { PathEntry } from '../ui/molecules/workflow-path.ts';
-import { t } from '../i18n.ts';
 import { session } from '../session.ts';
 import { valueLabel } from './attribute-names.ts';
 
@@ -24,9 +23,6 @@ export const nameOfStep = (key: string): string => nameOf(steps().find((value) =
 /** The glyph of a step. */
 export const iconOf = (key: string): IconName | undefined => (isStep(key) ? (stepOf(key).icon as IconName) : undefined);
 
-/** The moves a step offers, as buttons: where each leads, what the button says in the reader's language, and the glyph of the step it leads to. */
-export const movesOf = (key: string): { to: string; label: string; icon?: IconName }[] => (isStep(key) ? movesFrom(key) : []).map(({ to, label }) => ({ to, label: t(label), icon: iconOf(to) }));
-
-/** The path of a thread that stands in a step: every step of the workflow, under its name and in the organisation's colour, with what the natural move that leads to it says. Empty for what is no step. */
+/** The path of a thread that stands in a step: every step of the workflow, under its name and in the organisation's colour. Empty for what is no step. */
 export const pathOf = (key: string): PathEntry[] =>
-  (isStep(key) ? pathFrom(key) : []).map((step) => ({ ...step, name: nameOfStep(step.key), icon: iconOf(step.key), tone: steps().find((value) => value.key === step.key)?.color, move: step.move && t(step.move) }));
+  (isStep(key) ? pathFrom(key) : []).map((step) => ({ ...step, name: nameOfStep(step.key), icon: iconOf(step.key), tone: steps().find((value) => value.key === step.key)?.color }));

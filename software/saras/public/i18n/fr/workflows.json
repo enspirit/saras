@@ -27,14 +27,6 @@
         "about": "Les conversations mises de côté sans les traiter : spam, newsletters, mails inutiles. Vous les écartez vous-même."
       }
     },
-    "workflow": {
-      "toOurCamp": "Ouvrir",
-      "toTheirCamp": "Mettre en attente",
-      "markSolved": "Marquer comme « Résolu »",
-      "archive": "Écarter",
-      "backToOurCamp": "Rouvrir",
-      "backToSort": "Revenir à « Nouveau »"
-    },
     "settings": {
       "sentWritingFetch": "Le contenu du dernier email de chaque conversation ouverte est envoyé à l’IA au relevé."
     },
@@ -74,14 +66,6 @@
         "empty": "Aucune conversation abandonnée.",
         "about": "Les conversations mises de côté sans les traiter : spam, newsletters, mails inutiles. Vous les abandonnez vous-même."
       }
-    },
-    "workflow": {
-      "toOurCamp": "Marquer « À faire »",
-      "toTheirCamp": "Attendre leur retour",
-      "markSolved": "Marquer comme « Fait »",
-      "archive": "Abandonner",
-      "backToOurCamp": "Remettre « À faire »",
-      "backToSort": "Revenir à « À clarifier »"
     },
     "settings": {
       "sentWritingFetch": "Le contenu du dernier email de chaque conversation à faire est envoyé à l’IA au relevé."

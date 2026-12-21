@@ -1,5 +1,7 @@
 # 0124 — The menu of the workflow has no heading
 
+> Amended by [0130](0130-no-move-is-put-forward.md): no natural move ends with an arrow; `workflow.otherSteps` is gone too.
+
 > **Amends [0058](0058-the-header-of-a-thread-draws-the-workflow-as-a-path.md)**: its menu set the steps under *Go back*, *Move forward* and *Other steps*, and drew a step no natural move leads to quieter than the others.
 
 ## Context

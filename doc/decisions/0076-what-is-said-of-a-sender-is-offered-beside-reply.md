@@ -1,5 +1,7 @@
 # 0076 — What is said of a sender is offered beside Reply
 
+> Superseded by [0130](0130-no-move-is-put-forward.md): beside Reply, a conversation to sort offers rules, *Make a rule*, and no longer the steps that put it away.
+
 > **Partly superseded by [0122](0122-always-is-offered-once-a-thread-to-sort-is-put-away.md)**: *Always* is offered by the notice card that says a thread to sort was put away, no longer at the foot. The buttons of the sinks stay beside Reply.
 
 ## Context

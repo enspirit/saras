@@ -1,6 +1,6 @@
 // Where a thread stands in the workflow, and the way to any other step (decision 0058). With room, a path: the steps shown
-// on it in their order, on one line that never breaks, the current one filled; what is on its left goes back, what is on its
-// right moves on. Without room, the current step alone, as a button. Both open the same menu: the whole workflow, top to bottom, with no heading.
+// on it in their order, on one line that never breaks, the current one filled; every other step alike, one click away (decision 0130).
+// Without room, the current step alone, as a button. Both open the same menu: the whole workflow, top to bottom, with no heading.
 // While a move is under way the step it leads to is awaited: dashed, and beating, until the thread stands in it (decision 0067).
 import { Icon } from '../atoms/icon.ts';
 import type { IconName } from '../atoms/icon.ts';
@@ -17,12 +17,10 @@ export interface PathEntry {
   name: string;
   icon?: IconName;
   tone?: Tone;
-  /** The step the thread stands in, one before it, or one after it. */
-  way: 'here' | 'back' | 'forward';
+  /** Whether the thread stands in it. */
+  here: boolean;
   /** Whether the line draws it: one it does not draw is in the menu alone, or apart when the thread stands in it. */
   onPath: boolean;
-  /** What the natural move that leads to it says, when one does: the tooltip of the step, and what marks it in the menu. */
-  move?: string;
 }
 
 export interface WorkflowPathOptions {
@@ -38,33 +36,29 @@ export interface WorkflowPathOptions {
 /** Moves the thread to a step, from the line or from the menu. */
 type Moving = (key: string) => void;
 
-/** What ends a row of the menu: the tick of the current step, the arrow of a natural move. */
+/** What ends the row of the current step in the menu: its tick. */
 const Mark = (icon: IconName): HTMLSpanElement => h('span', { class: 'workflow-path__mark' }, Icon(icon, { size: 'small' }));
-
-/** The arrow of a step a natural move leads to: back or forward. */
-const arrowOf = (entry: PathEntry): IconName => (entry.way === 'back' ? 'undo' : 'arrow-right');
 
 /** The step the thread stands in: filled with its colour, and no button; in the menu, ticked, and the last of a group when the path ends with it. */
 const Here = (entry: PathEntry, mark?: Child, endsGroup = false): HTMLSpanElement =>
   h('span', { class: cx('workflow-path__step', 'workflow-path__step--here', endsGroup && 'menu__item--ends-group', toneClass(entry.tone)), 'aria-current': 'step' }, entry.icon && Icon(entry.icon, { size: 'small' }), Label(entry.name), mark);
 
-/** A step on the line: the current one filled; any other by its name, alike, with what a natural move to it says as its tooltip. */
+/** A step on the line: the current one filled; any other by its name, alike. */
 function StepOnLine(entry: PathEntry, move: (key: string) => void): HTMLElement {
-  if (entry.way === 'here') return Here(entry);
-  return h('button', { class: 'workflow-path__step', type: 'button', title: entry.move, 'aria-label': entry.move, 'data-step': entry.key, onclick: () => move(entry.key) }, Label(entry.name));
+  if (entry.here) return Here(entry);
+  return h('button', { class: 'workflow-path__step', type: 'button', 'data-step': entry.key, onclick: () => move(entry.key) }, Label(entry.name));
 }
 
 /**
- * A step in the menu: the current one filled and ticked; any other alike, so that none looks out of reach, ending with its arrow
- * when a natural move leads to it. The last step of the path ends a group: a hairline sets the steps that put a thread away apart.
+ * A step in the menu: the current one filled and ticked; any other alike, so that none looks out of reach. The last step of the path
+ * ends a group: a hairline sets the steps that put a thread away apart.
  */
 function StepInMenu(entry: PathEntry, pick: (key: string) => void, endsGroup: boolean): HTMLElement {
-  if (entry.way === 'here') return Here(entry, Mark('check'), endsGroup);
-  const natural = entry.move !== undefined;
-  return MenuItem({ label: entry.name, icon: entry.icon, title: entry.move, mark: natural ? arrowOf(entry) : undefined, endsGroup, onPick: () => pick(entry.key) });
+  if (entry.here) return Here(entry, Mark('check'), endsGroup);
+  return MenuItem({ label: entry.name, icon: entry.icon, endsGroup, onPick: () => pick(entry.key) });
 }
 
-/** The whole workflow, top to bottom, with no heading: the place of a step says which way it lies. The steps of the path, then, apart, those it does not show. */
+/** The whole workflow, top to bottom, with no heading. The steps of the path, then, apart, those it does not show. */
 function WorkflowMenu({ steps }: WorkflowPathOptions, pick: Moving): HTMLDivElement {
   const on = steps.filter((entry) => entry.onPath);
   const off = steps.filter((entry) => !entry.onPath);
@@ -80,14 +74,14 @@ const opens = (button: HTMLButtonElement, options: WorkflowPathOptions, move: Mo
 function Line(options: WorkflowPathOptions, move: Moving): HTMLElement {
   const { steps, label, menuLabel } = options;
   const track = steps.filter((entry) => entry.onPath).flatMap((entry, place) => [place > 0 && Icon('chevron-right', { size: 'small' }), StepOnLine(entry, move)]);
-  const apart = steps.filter((entry) => entry.way === 'here' && !entry.onPath).map((entry) => Here(entry));
+  const apart = steps.filter((entry) => entry.here && !entry.onPath).map((entry) => Here(entry));
   const more = h('button', { class: 'workflow-path__step workflow-path__step--more', type: 'button', title: menuLabel, 'aria-label': menuLabel }, Icon('ellipsis', { size: 'small' }), Icon('chevron-down', { size: 'small' }));
   return h('nav', { class: 'workflow-path__line', 'aria-label': label }, h('span', { class: 'workflow-path__track' }, track), apart, opens(more, options, move));
 }
 
 /** The current step alone, as a button in its colour that opens the menu: what is shown where the line does not fit. */
 function Folded(options: WorkflowPathOptions, move: Moving): Child {
-  return options.steps.filter((entry) => entry.way === 'here').map((entry) => {
+  return options.steps.filter((entry) => entry.here).map((entry) => {
     const button = h('button', { class: cx('workflow-path__current', toneClass(entry.tone)), type: 'button', title: options.label }, entry.icon && Icon(entry.icon, { size: 'small' }), Label(entry.name), Icon('chevron-down', { size: 'small' }));
     return opens(button, options, move);
   });
