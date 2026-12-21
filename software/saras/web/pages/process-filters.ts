@@ -16,6 +16,7 @@ import { chipOf } from './attribute-values.ts';
 import { boardHref } from './board-addresses.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
 import { attributeThing, overridden } from './filter-scope.ts';
+import { keepingOf } from './filter-keeping.ts';
 import { forgetScope, ownAndFixed, rescope } from './filters-kept.ts';
 import { filterSaidBy, turnSaid, withTurn } from './process-filter.ts';
 import type { Turn } from './process-filter.ts';
@@ -156,7 +157,7 @@ export function filterButton(board: BoardOnScreen, all: Mailbox[], { list = fals
   return FilterButton({
     label: t('boards.filter'), count: Object.keys(overridden(own, filter, fixed)).length, clearLabel: t('boards.filterClearYours'), iconOnly: list,
     onClear: clearing(board, search), resetLabel: t('boards.filterReset'), applyLabel: t('boards.filterApply'),
-    searchLabel: t('boards.filterSearch'), searchClearLabel: t('mailbox.searchClear'), sections, kept: keptFor(board),
+    searchLabel: t('boards.filterSearch'), searchClearLabel: t('mailbox.searchClear'), sections, kept: keptFor(board), keeping: keepingOf(board),
   });
 }
 

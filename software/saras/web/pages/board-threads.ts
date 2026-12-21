@@ -14,7 +14,7 @@ import { heldForNext } from '../ahead.ts';
 import { refreshBoards, session } from '../session.ts';
 import { boardKept, boardOfEveryStep, boardOfStep, boardPart } from './boards-on-screen.ts';
 import type { BoardOnScreen, Counts } from './boards-on-screen.ts';
-import { filterSaidBy, isFiltered, saysMore, turnOf } from './process-filter.ts';
+import { filterSaidBy, isFiltered, sameFilter, saysMore, turnOf } from './process-filter.ts';
 import { changedSince } from './since.ts';
 import { processAsList } from './process-shown.ts';
 import { inOneList } from './in-one-list.ts';
@@ -113,7 +113,8 @@ async function readFilteredOnScreen(step: StepKey | 'all', search: string, filte
 export async function readBoardOnScreen(origin: BoardOrigin, search = '', filter: BoardFilter = {}): Promise<BoardRead> {
   if ('board' in origin) return readKeptOnScreen(origin, search, filter);
   if (origin.step === 'all' && !search && !processAsList()) return readProcessOnScreen(filter);
-  if (saysMore(filter)) return readFilteredOnScreen(origin.step, search, filter);
+  // Every step in one list says where a thread stands by its filter, not by its address: that, too, is more than whose turn it is.
+  if (origin.step === 'all' ? !sameFilter(filter, turnOf(filter)) : saysMore(filter)) return readFilteredOnScreen(origin.step, search, filter);
   const turn = turnOf(filter);
   const { threads, counts, changed, drafts } = await readThreads(origin.step, search, turn, changedSince());
   [session.counts, session.changed] = [counts, changed];

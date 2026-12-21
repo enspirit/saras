@@ -12,7 +12,6 @@ import { showPage } from '../navigation.ts';
 import { ActionButton, notice, notify } from './actions.ts';
 import { boardHref, editHref } from './board-addresses.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
-import { keepingChoices } from './filter-keeping.ts';
 import { sayFetched } from './what-was-fetched.ts';
 import { ButtonLink } from '../ui/atoms/button.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
@@ -65,13 +64,13 @@ const openersOf = ([since]: HTMLElement[]): MenuChoice[] => (since ? [
 /**
  * The menu of a board after fetching, however it is shown, for what is done to it now and then. First, on a small screen only, what a wide
  * one has in its head: fetching mail, and on a list what highlights, `hidden` (since when). Then, after a hairline, what is done to the board,
- * on a wide screen as on a phone: the way to its definition, where it has one a member keeps, for who manages it; last, as they come and go,
- * the ways to keep what the member filters it on (filter-keeping.ts), so that the others keep their place. On a wide screen, nothing where there is none.
+ * on a wide screen as on a phone: the way to its definition, where it has one a member keeps, for who manages it. On a wide screen, nothing where
+ * there is none. What the member filters a board on is kept from the foot of the menu of the filters (filter-keeping.ts).
  */
 export function boardMenu(board: BoardOnScreen, mailboxes: Mailbox[], hidden: HTMLElement[] = []): HTMLSpanElement {
   const href = editHref(board.definition.origin);
   const edit: MenuChoice[] = board.canManage && href ? [{ label: t('boards.edit'), icon: 'pencil', onPick: () => void (location.hash = href) }] : [];
-  const wide = [...edit, ...keepingChoices(board)];
+  const wide = edit;
   const head = [fetchChoice(mailboxes), ...openersOf(hidden)];
   if (wide.length) head[head.length - 1]!.endsGroup = true;
   return ActionsMenu(t('boards.more'), [...head, ...wide], { size: 'medium', smallScreen: !wide.length });

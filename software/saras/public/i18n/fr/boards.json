@@ -34,7 +34,7 @@
   "keepHint": "Fait un tableau de ce qui est filtré ici : il reste dans le menu, sous le nom que vous lui donnez.",
   "filter": "Filtres",
   "filterSearch": "Chercher une valeur",
-  "filterSave": "Enregistrer le filtre",
+  "filterSave": "Enregistrer",
   "filterClearYours": "Retirer vos filtres, sur chaque tableau",
   "filterReset": "Réinitialiser",
   "filterApply": "Appliquer",

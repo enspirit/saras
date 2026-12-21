@@ -30,7 +30,7 @@
   "columnMenu": "Actions for {step}",
   "filterWhoWrote": "Who wrote",
   "filters": "Filter the process",
-  "keep": "Keep as a board",
+  "keep": "Create a board",
   "keepHint": "Makes a board of what is filtered here: it stays in the menu, under the name you give it.",
   "filter": "Filters",
   "filterSearch": "Find a value",

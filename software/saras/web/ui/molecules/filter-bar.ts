@@ -35,6 +35,15 @@ export interface FilterKept {
   /** The sections the member folded (false) or unfolded (true); the others open unfolded when one of their values is chosen, folded otherwise. */
   unfolded: Map<string, boolean>;
   search: string;
+  /** Where the menu was on the screen when a value was last pressed in it: it opens again there, wherever its button was moved to. */
+  at?: { left: number; top: number };
+}
+
+/** What the foot of the menu offers to do with what is filtered: keep it on the board, or make a board of it. */
+export interface FilterKeeping {
+  label: string;
+  title?: string;
+  onPick: () => void;
 }
 
 export interface FilterButtonOptions {
@@ -52,6 +61,8 @@ export interface FilterButtonOptions {
   searchClearLabel: string;
   sections: FilterSection[];
   kept: FilterKept;
+  /** Shown at the foot, between Reset and Apply, while there is something to keep. */
+  keeping?: FilterKeeping;
   /** Among the icons at the end of a head: its glyph and its count alone, as tall as they are. */
   iconOnly?: boolean;
 }
@@ -91,17 +102,36 @@ function sectionsOf({ sections, kept }: FilterButtonOptions, redraw: () => void)
   });
 }
 
-/** At the foot of the menu: Reset, while something is filtered; Apply, which closes it. */
-const footOf = ({ count, resetLabel, applyLabel, onClear }: FilterButtonOptions, close: () => void): HTMLElement =>
-  h('div', { class: 'filter-menu__foot' }, count > 0 && Button(resetLabel, { size: 'small', onClick: () => (close(), onClear()) }), Button(applyLabel, { size: 'small', variant: 'primary', onClick: close }));
+/** At the foot of the menu: Reset, while something is filtered; what keeps it, when there is something to keep; Apply, which closes it. */
+const footOf = ({ count, resetLabel, applyLabel, onClear, keeping }: FilterButtonOptions, close: () => void): HTMLElement =>
+  h('div', { class: 'filter-menu__foot' },
+    count > 0 && Button(resetLabel, { size: 'small', onClick: () => (close(), onClear()) }),
+    keeping && Button(keeping.label, { size: 'small', title: keeping.title, onClick: () => (close(), keeping.onPick()) }),
+    Button(applyLabel, { size: 'small', variant: 'primary', onClick: close }));
+
+/**
+ * A menu opened again where it was: what the page drew around its button may have moved the button, the menu does not follow it.
+ * Each press in it says where it is. On a phone it is a sheet, which stays where it is anyway (filter-bar.css).
+ */
+function pinned(menu: HTMLElement, kept: FilterKept, again: boolean): HTMLElement {
+  menu.addEventListener('pointerdown', () => void (kept.at = { left: menu.getBoundingClientRect().left, top: menu.getBoundingClientRect().top }), true);
+  if (!again || !kept.at) {
+    delete kept.at;
+    return menu;
+  }
+  menu.classList.add('filter-menu--pinned');
+  menu.style.setProperty('--pinned-left', `${kept.at.left}px`);
+  menu.style.setProperty('--pinned-top', `${kept.at.top}px`);
+  return menu;
+}
 
 /** The menu: a search over every value, then the sections. Unfolding one, or searching, redraws the sections alone: the search keeps the keyboard. */
-function FilterMenu(options: FilterButtonOptions, close: () => void): HTMLElement {
+function FilterMenu(options: FilterButtonOptions, close: () => void, again: boolean): HTMLElement {
   const sections = h('div', { class: 'filter-menu__sections' });
   const redraw = (): void => sections.replaceChildren(...(sectionsOf(options, redraw).filter(Boolean) as Node[]));
   const search = SearchField({ label: options.searchLabel, clearLabel: options.searchClearLabel, value: options.kept.search, onSearch: (text) => ((options.kept.search = text), redraw()) });
   redraw();
-  return Menu([h('div', { class: 'filter-menu__search' }, search), sections], { label: options.label, role: 'dialog', sheet: true, foot: footOf(options, close) });
+  return pinned(Menu([h('div', { class: 'filter-menu__search' }, search), sections], { label: options.label, role: 'dialog', sheet: true, foot: footOf(options, close) }), options.kept, again);
 }
 
 /** The button of the filters and its menu: pressed, with its count and its cross, once something is filtered. Opened again at once when a value chosen drew the page again. */
@@ -111,7 +141,7 @@ export function FilterButton(options: FilterButtonOptions): HTMLElement {
   const anchor = count ? Joined([button, ClearButton(options.clearLabel, options.onClear, { flush: true })], { pressed: true }) : MenuAnchor(button);
   const again = kept.open;
   kept.open = false;
-  return opening(anchor, button, (close) => FilterMenu(options, close), 'start', count > 0, again);
+  return opening(anchor, button, (close) => FilterMenu(options, close, again), 'start', count > 0, again);
 }
 
 export interface FilterBarOptions {

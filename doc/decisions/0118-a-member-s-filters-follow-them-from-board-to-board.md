@@ -1,5 +1,7 @@
 # 0118 — A member's filters follow them from board to board
 
+> **Changed by [0128](0128-what-is-filtered-is-kept-from-the-menu-of-the-filters.md):** what is filtered is kept from the foot of the menu of the filters, not from the menu ⋯.
+
 > Asked by the product owner on 19 December 2026, after the board folders ([0115](0115-a-board-filters-as-its-filters-menu-does.md), [0117](0117-a-board-may-split-into-sub-boards.md)): a member takes a scope, an attribute on one customer say, and works in it easily, from a board to its sub-boards and back.
 
 ## Context
