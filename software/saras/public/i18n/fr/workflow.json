@@ -7,5 +7,6 @@
     "desk": "Support client",
     "tasks": "Tâches",
     "inbox": "Inbox zero"
-  }
+  },
+  "stepsAndAway": "{path} ({away})"
 }
