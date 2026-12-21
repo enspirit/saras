@@ -23,9 +23,7 @@
   "orValue": "or…",
   "removeValue": "Remove {label}",
   "matches": "{count, plural, =0 {No conversation matches now} one {# conversation matches now} other {# conversations match now}}",
-  "matchesHint": "Follows the conditions as you change them. Nothing is saved yet.",
   "moreMatches": "{count, plural, one {and # more} other {and # more}}",
-  "movesNothing": "A board moves nothing.",
   "closeThread": "Close",
   "showMore": "Show {count} more",
   "columnEmpty": "No conversation here.",
@@ -45,10 +43,14 @@
   "menuFetch": "Fetch all mailboxes",
   "showAsList": "Show as a list",
   "showAsKanban": "Show as a kanban",
-  "filteredOnTheBoard": "The conversations it shows are said with the filters, on the board: change them there, and keep them.",
-  "split": "Split into sub-boards (optional)",
-  "splitHint": "Off, the board is one entry of the menu. On, it shows one sub-board per value of an attribute under it, each keeping its filter and that value.",
+  "split": "Split into sub-boards",
+  "splitHint": "One per value of an attribute.",
   "splitBy": "One sub-board per value of",
   "splitMode": "Sub-boards shown as",
-  "splitModeHint": "Split by where a conversation stands, a sub-board is a list."
+  "splitModeHint": "Split by where a conversation stands, a sub-board is a list.",
+  "sectionBoard": "The board",
+  "sectionFilter": "What it shows",
+  "sectionSplit": "Sub-boards",
+  "filterNone": "Every conversation",
+  "filterClear": "Remove the filters"
 }

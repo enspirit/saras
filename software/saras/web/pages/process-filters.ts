@@ -27,10 +27,10 @@ import { FilterBar, FilterButton } from '../ui/molecules/filter-bar.ts';
 import type { FilterKept, FilterSection } from '../ui/molecules/filter-bar.ts';
 
 /** A change of the filter: what it becomes. */
-type Change = (to: (filter: BoardFilter) => BoardFilter) => void;
+export type Change = (to: (filter: BoardFilter) => BoardFilter) => void;
 
 /** The filter without what says nothing: an attribute or the mailboxes left with no value. */
-function tidied({ attributes = {}, mailbox, ...others }: BoardFilter): BoardFilter {
+export function tidied({ attributes = {}, mailbox, ...others }: BoardFilter): BoardFilter {
   const named = Object.entries(attributes).filter(([, values]) => values.length);
   return { ...others, ...(mailbox?.length ? { mailbox } : {}), ...(named.length ? { attributes: Object.fromEntries(named) } : {}) };
 }
@@ -67,8 +67,8 @@ const valuesOf = (attribute: Attribute, filter: BoardFilter): Filtered<Attribute
 });
 
 /** Whose turn it is, said with the words a card says it with: them, us, or a reply being written, one at a time. */
-const lastWords = (board: BoardOnScreen, filter: BoardFilter): Filtered<Turn> => ({
-  thing: 'turn', name: t('boards.filterWhoWrote'), values: TURNS.filter((turn) => turn && !nothingIn(board, turn)), chosen: turnSaid(filter) ? [turnSaid(filter)] : [],
+const lastWords = (turns: Turn[], filter: BoardFilter): Filtered<Turn> => ({
+  thing: 'turn', name: t('boards.filterWhoWrote'), values: turns, chosen: turnSaid(filter) ? [turnSaid(filter)] : [],
   label: (turn) => t(`mailbox.thread.${turn}`),
   chip: (turn, small) => (small ? ValueChip(t(`mailbox.thread.${turn}`), { small, plain: true }) : t(`mailbox.thread.${turn}`)),
   toggle: (turn) => (f) => withTurn(f, turnSaid(f) === turn ? '' : turn),
@@ -91,20 +91,29 @@ const thing = <V>(one: Filtered<V>, change: Change, group: string): Thing => ({ 
 const attributes = (system: boolean, filter: BoardFilter, change: Change, group: string, step = false): Thing[] =>
   session.attributes.filter((a) => a.system === system && a.values.length && !(step && a.key === STATUS)).map((a) => thing(valuesOf(a, filter), change, group));
 
+/** What a filter can say of whose turn it is, and whether the list of a step says the step itself. */
+export interface Offered {
+  turns: Turn[];
+  step?: boolean;
+}
+
 /**
- * Everything the process can be filtered on, its process first: where a thread stands, but on the list of a step, which says it; who
- * wrote last; the mailboxes when there are several. Then the attributes of the organisation that have values.
+ * Everything a filter can be on, its process first: where a thread stands, but on the list of a step, which says it; who wrote
+ * last; the mailboxes when there are several. Then the attributes of the organisation that have values.
  */
-function everything(board: BoardOnScreen, all: Mailbox[], change: Change, step: boolean): Thing[] {
-  const { filter } = board.definition;
+function everything(filter: BoardFilter, all: Mailbox[], change: Change, { turns, step = false }: Offered): Thing[] {
   const process = t('boards.groupProcess');
   return [
     ...attributes(true, filter, change, process, step),
-    thing(lastWords(board, filter), change, process),
+    thing(lastWords(turns, filter), change, process),
     ...(all.length > 1 ? [thing(mailboxes(all, filter), change, process)] : []),
     ...attributes(false, filter, change, t('boards.groupAttributes')),
   ];
 }
+
+/** The sections of the menu of the filters, for a filter changed as `change` says. */
+export const filterSections = (filter: BoardFilter, all: Mailbox[], change: Change, offered: Offered): FilterSection[] =>
+  everything(filter, all, change, offered).map((one) => one.section);
 
 /** What the menu of the filters of a board keeps while its page is drawn again: whether it is open, the sections folded or unfolded, what is searched. Another board starts afresh. */
 let kept: { of: string; menu: FilterKept } = { of: '', menu: { open: false, unfolded: new Map(), search: '' } };
@@ -142,12 +151,12 @@ export function filterButton(board: BoardOnScreen, all: Mailbox[], { list = fals
   const show = showing(board, search);
   const change: Change = (to) => show(to(filter));
   const step = 'step' in origin && origin.step !== 'all';
-  const things = everything(board, all, change, step);
+  const sections = filterSections(filter, all, change, { turns: TURNS.filter((turn) => turn && !nothingIn(board, turn)), step });
   const { own, fixed } = ownAndFixed(board);
   return FilterButton({
     label: t('boards.filter'), count: Object.keys(overridden(own, filter, fixed)).length, clearLabel: t('boards.filterClearYours'), iconOnly: list,
     onClear: clearing(board, search), resetLabel: t('boards.filterReset'), applyLabel: t('boards.filterApply'),
-    searchLabel: t('boards.filterSearch'), searchClearLabel: t('mailbox.searchClear'), sections: things.map((one) => one.section), kept: keptFor(board),
+    searchLabel: t('boards.filterSearch'), searchClearLabel: t('mailbox.searchClear'), sections, kept: keptFor(board),
   });
 }
 

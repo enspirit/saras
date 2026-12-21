@@ -1,6 +1,6 @@
-// Making a board, or changing one: its name, how it is shown, who sees it, and beside them what it shows now, before anything
-// is kept. Which threads it shows is said with the menu of the filters, on the board (decision 0115): a new one starts from
-// what was filtered there, and the form keeps the filter it was opened with.
+// Making a board, or changing one, in three parts: the board (its name, how it is shown, who sees it), what it shows (its filter,
+// with the menu of the filters of a board), its sub-boards; and beside them what it shows now, following each change, before anything
+// is kept. A new one starts from what was filtered where it was kept from (decision 0127).
 
 import type { Attribute } from '../../shared/attribute.ts';
 import { BOARD_MODES } from '../../shared/board.ts';
@@ -12,6 +12,7 @@ import { readMailboxes } from '../api/mailboxes.ts';
 import { t } from '../i18n.ts';
 import { ActionButton, confirmAction, guard, SubmitForm, notify } from './actions.ts';
 import { boardHref } from './board-addresses.ts';
+import { filterFields } from './board-filter-fields.ts';
 import { filterAt, isFiltered } from './process-filter.ts';
 import { route } from '../navigation.ts';
 import { shell } from './shell.ts';
@@ -21,30 +22,30 @@ import type { Among } from './thread-entry.ts';
 import { isAdmin, refreshBoards } from '../session.ts';
 import { Button, ButtonLink } from '../ui/atoms/button.ts';
 import { Checkbox, Input, Select } from '../ui/atoms/input.ts';
-import { Muted, Small, Text } from '../ui/atoms/text.ts';
+import { Spacer } from '../ui/atoms/spacer.ts';
+import { Text } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
 import { ThreadCard } from '../ui/molecules/thread-card.ts';
 import { CheckField, Field } from '../ui/molecules/field.ts';
-import { Actions } from '../ui/molecules/form.ts';
+import { Actions, FormSection } from '../ui/molecules/form.ts';
 import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Live, PartTitle, SplitPanel } from '../ui/molecules/split-panel.ts';
 import { FilledPage } from '../ui/organisms/page.ts';
 import { run } from '../operation.ts';
 
-/** One thread the conditions keep, as the board will show it, with its values for the organisation's attributes. */
+/** One thread the filter keeps, as the board will show it, with its values for the organisation's attributes. */
 const match = (thread: ThreadSummary, among: Among): HTMLElement => ThreadCard(entryOfThread(thread, among));
 
-/** What the conditions show now: how many threads, and the most recent of them. */
+/** What the filter shows now: how many threads, and the most recent of them. */
 const shown = ({ count, threads }: FilterTried, among: Among): Child => [
   PartTitle(t('boards.matches', { count })),
-  Text({ muted: true, small: true }, t('boards.matchesHint')),
   threads.map((thread) => match(thread, among)),
   count > threads.length && Text({ muted: true, small: true }, t('boards.moreMatches', { count: count - threads.length })),
 ];
 
-/** Beside the conditions, what they show: asked again a moment after each change, the latest answer winning. */
+/** Beside the form, what the filter shows now: asked again a moment after each change, the latest answer winning. */
 function preview(among: Among): { element: HTMLElement; show(filter: BoardFilter): void } {
-  const live = Live(Text({ muted: true, small: true }, t('boards.matchesHint')));
+  const live = Live(Text({ muted: true, small: true }, t('common.loading')));
   let asked = 0;
   let timer = 0;
   const ask = async (filter: BoardFilter): Promise<void> => {
@@ -78,20 +79,24 @@ const saidOf = (board: Board | null, mode: BoardMode): Said => ({
   mode: Select(BOARD_MODES.map((one) => ({ value: one, label: t(MODE_LABEL[one]), selected: (board?.mode ?? mode) === one }))),
 });
 
+/** What the form holds besides its own fields: the board's filter as said, and the fields of its sub-boards. */
+interface Parts {
+  filter: HTMLElement;
+  split: HTMLElement[];
+}
+
 /** CreateBoard or EditBoard, then on to the board. */
-function boardForm(board: Board | null, { name, shared, mode }: Said, given: () => BoardGiven, split: HTMLElement[]): HTMLFormElement {
+function boardForm(board: Board | null, { name, shared, mode }: Said, given: () => BoardGiven, { filter, split }: Parts): HTMLFormElement {
   const save = Button(board ? t('common.save') : t('boards.create'), { variant: 'primary', type: 'submit' });
   return SubmitForm(save, '…', async () => {
     const saved = await (board ? run(editBoard, board.id, given()) : run(createBoard, given()));
     notify(t('boards.saved'));
     location.hash = boardHref({ board: saved.id });
   },
-    Field(t('boards.name'), name),
-    Field(t('boards.mode'), mode),
-    isAdmin() && CheckField(t('boards.shared'), shared),
-    split,
-    Muted(Small(t('boards.filteredOnTheBoard'))),
-    Actions(save, ButtonLink(t('common.cancel'), { href: board ? boardHref({ board: board.id }) : '#/' }), board && deleteButton(board), Muted(Small(t('boards.movesNothing')))),
+    FormSection(t('boards.sectionBoard'), Field(t('boards.name'), name), Field(t('boards.mode'), mode), isAdmin() && CheckField(t('boards.shared'), shared)),
+    filter,
+    FormSection(t('boards.sectionSplit'), split),
+    Actions(save, ButtonLink(t('common.cancel'), { href: board ? boardHref({ board: board.id }) : '#/' }), board && [Spacer(), deleteButton(board)]),
   );
 }
 
@@ -102,17 +107,17 @@ const withSplit = (split: BoardSplit | undefined): { split?: BoardSplit } => (sp
 export const editBoardPage = guard(async (boardId: number | null) => {
   const [boards, attributes, mailboxes] = await Promise.all([readBoards(), readAttributes(), readMailboxes()]);
   const board = boards.find((b) => b.id === boardId && b.canManage) ?? null;
-  const beside = preview({ mailboxes, attributes });
   // A new board may start from what was filtered on the process: its conditions are there already, and it is a kanban as the process is.
   const filtered = board ? {} : filterAt(route().query);
   const said = saidOf(board, isFiltered(filtered) ? 'kanban' : 'list');
-  const filter = board?.filter ?? filtered;
   const split = splitFields(board, attributes);
-  const given = (): BoardGiven => ({ name: said.name.value.trim(), shared: said.shared.checked, mode: said.mode.value as BoardMode, filter, ...withSplit(split.given()) });
+  const beside = preview({ mailboxes, attributes });
+  const filter = filterFields(board?.filter ?? filtered, attributes, mailboxes, beside.show);
+  const given = (): BoardGiven => ({ name: said.name.value.trim(), shared: said.shared.checked, mode: said.mode.value as BoardMode, filter: filter.filter(), ...withSplit(split.given()) });
   shell(FilledPage(
     PageHeader({ title: board ? t('boards.editTitle', { name: board.name }) : t('boards.newTitle'), intro: t('boards.intro') }),
-    SplitPanel(boardForm(board, said, given, split.fields), beside.element, { scrolled: true }),
+    SplitPanel(boardForm(board, said, given, { filter: FormSection(t('boards.sectionFilter'), filter.element), split: split.fields }), beside.element, { scrolled: true }),
   ));
-  beside.show(filter);
+  beside.show(filter.filter());
   said.name.focus();
 });

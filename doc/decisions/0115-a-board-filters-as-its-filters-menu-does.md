@@ -1,5 +1,7 @@
 # 0115 — A board filters as its menu of the filters does, and on nothing else
 
+> **Changed by [0127](0127-a-board-s-form-changes-its-filter.md):** the form of a board changes its filter, with that menu.
+
 > First of the changes of [the proposal of the board folders](https://claude.ai/artifact/7wiG7v84kyc4uhULpxMgQw), which the product owner decided on 19 December 2026: every entry of the menu becomes a board, and a board may open into sub-boards, one per value of an attribute.
 
 ## Context

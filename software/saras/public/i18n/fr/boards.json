@@ -23,9 +23,7 @@
   "orValue": "ou…",
   "removeValue": "Retirer {label}",
   "matches": "{count, plural, =0 {Aucune conversation ne correspond} one {# conversation correspond} other {# conversations correspondent}}",
-  "matchesHint": "Suit les conditions à mesure que vous les changez. Rien n’est encore enregistré.",
   "moreMatches": "{count, plural, one {et # autre} other {et # autres}}",
-  "movesNothing": "Un tableau ne déplace rien.",
   "closeThread": "Fermer",
   "showMore": "Afficher {count} de plus",
   "columnEmpty": "Aucune conversation ici.",
@@ -45,10 +43,14 @@
   "menuFetch": "Relever les boîtes",
   "showAsList": "Afficher en liste",
   "showAsKanban": "Afficher en kanban",
-  "filteredOnTheBoard": "Les conversations qu'il montre se disent avec les filtres, sur le tableau : changez-les là, et gardez-les.",
-  "split": "Diviser en sous-tableaux (facultatif)",
-  "splitHint": "Désactivé, le tableau est une seule entrée du menu. Activé, il montre sous lui un sous-tableau par valeur d’un attribut, chacun gardant son filtre et cette valeur.",
+  "split": "Diviser en sous-tableaux",
+  "splitHint": "Un par valeur d’un attribut.",
   "splitBy": "Un sous-tableau par valeur de",
   "splitMode": "Sous-tableaux affichés comme",
-  "splitModeHint": "Divisé selon où en est une conversation, un sous-tableau est une liste."
+  "splitModeHint": "Divisé selon où en est une conversation, un sous-tableau est une liste.",
+  "sectionBoard": "Le tableau",
+  "sectionFilter": "Ce qu’il montre",
+  "sectionSplit": "Sous-tableaux",
+  "filterNone": "Toutes les conversations",
+  "filterClear": "Retirer les filtres"
 }
