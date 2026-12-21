@@ -1,5 +1,7 @@
 # 0100 — The mailbox follows where a thread stands
 
+> **Amended by [0132](0132-what-a-rule-deletes-saras-forgets.md)**: once its mailbox put the emails of a thread in the bin, saras forgets the thread; it no longer keeps it until its retention.
+
 > **Amended by [0126](0126-a-rule-answers-three-moments-of-a-conversation.md)**: a delay counts from when the conversation last had something, the later of the moment it came to its step and the moment its last email came.
 
 > **Amended by [0112](0112-a-member-reads-an-email-and-its-mailbox-is-told.md)**: no case marks read any more. A member reading an email marks it read, in saras and in its mailbox; *Archived when* and *Deleted when* stay as decided here.

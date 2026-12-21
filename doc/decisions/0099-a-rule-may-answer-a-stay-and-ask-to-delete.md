@@ -1,5 +1,7 @@
 # 0099 — A rule may answer a stay, and a mailbox rule may ask to delete
 
+> **Amended by [0132](0132-what-a-rule-deletes-saras-forgets.md)**: what a rule deletes is forgotten in saras once its mailbox put it in the bin.
+
 > **Amended by [0126](0126-a-rule-answers-three-moments-of-a-conversation.md)**: a delay counts from when the conversation last had something, the later of the moment it came to its step and the moment its last email came.
 
 > **Amended by [0100](0100-the-mailbox-follows-where-a-thread-stands.md)** before it was released: a line on a stay is a sorting rule only, and gives; *deleted* is one of three effects in the mailbox, said by cases, which may wait some days. What stays of this record: the stay, its days and how a thread is read once; and that deleted is the bin.

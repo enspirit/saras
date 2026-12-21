@@ -9,7 +9,9 @@ description: >-
   by kind, for the days or hours it says if it says some, of the threads it speaks of by
   their first email and that have the values it asks. An effect is wanted when
   one of its cases holds; deleted, which puts the emails in the bin of the
-  mailbox and erases nothing, wins over archived. A thread has something to be
+  mailbox and erases nothing there, wins over archived. Once its mailbox put
+  them in the bin, saras forgets the thread, with its emails, its drafts and
+  its proposals (decision 0132). A thread has something to be
   told when its step or its values changed, whatever changed them, once the
   time a member has to take a move back has passed; when an email joined it;
   when the delay of a case passed; and when the cases changed, or how the
@@ -22,13 +24,14 @@ description: >-
   tells their mailbox (MarkEmailsRead, decision 0112). The stack under the suites has a
   change wait an hour, so that none is due during a case.
 output: Done
-# What each mailbox holds, flagged and filed; and what each mailbox was last told of each thread. No thread moves.
+# What each mailbox holds, flagged and filed; what each mailbox was last told of each thread; and the threads in the bin, forgotten. No thread moves.
 
 DomPre:
   - ( ) a thread has something to be told, and the time to take a move back has passed
 DomPost:
   - ( ) they are archived when a case of that effect holds and none to delete - in the folder a mailbox reached by its servers names, in its own elsewhere
   - ( ) they are put in the bin of the mailbox when a case to delete holds
+  - ( ) a thread whose emails its mailbox shows it put in the bin is forgotten, with all it held, unless it changed while its mailbox was told; one whose reply is leaving is forgotten once it left; one none of whose emails landed in the bin is kept
   - ( ) what saras archived is put back in the folder watched when no case to archive holds any more, where the organisation puts back
   - ( ) an email that joined a thread is told what its thread is, with the others
   - ( ) the mailbox is known to have been told, and the thread has nothing more to tell, unless it changed again meanwhile
@@ -41,7 +44,7 @@ ReqPost:
   - ( ) one server at a time tells them; two hundred threads at most at a look, the oldest first
   - ( ) a mailbox is asked nothing where nothing differs from what it was told - what a member does there by hand is left as it is
   - ( ) what saras did not archive is never put back, and nothing is marked read or unread
-  - ( ) a mailbox saras may not change is asked nothing; one reached by its servers that names no archive folder archives nothing until it names one
+  - ( ) a mailbox saras may not change is asked nothing, and forgets nothing; one reached by its servers that names no archive folder archives nothing until it names one
   - ( ) a mailbox that fails is asked again a while after, and a message it no longer holds is passed
   - ( ) a mailbox whose archive folder is gone has nothing changed, and forgets the folder until its manager names another
   - ( ) nothing is told while the interface still offers to take a move back

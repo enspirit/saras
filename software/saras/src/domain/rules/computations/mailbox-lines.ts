@@ -3,6 +3,7 @@
 // the threads it speaks of by their first email, as a sorting line does, and that have the values it asks. An effect is wanted when
 // one of its cases holds: cases do not rank, they are joined by or. Deleted wins over archived. What is asked of the mailbox is the
 // difference between what is wanted and what it was last told: saras says a change, and never reads the mailbox to make it so.
+// A thread whose emails its mailbox put in the bin, as is wanted, is forgotten in saras (decision 0132).
 // Whether the emails are read is no case's: a member reads them, and their mailbox is told then (decision 0112).
 import { STATUS } from '../../../../shared/attribute.ts';
 import type { Attribute } from '../../../../shared/attribute.ts';
@@ -127,3 +128,17 @@ export const toldOnce = (told: InTheMailbox, tell: Tell): InTheMailbox => ({
 
 /** Whether there is something to ask. */
 export const tellsSomething = (tell: Tell): boolean => tell.archive || tell.back || tell.trash;
+
+/** Whether saras may forget the thread: its mailbox was told to put its emails in the bin, and that is still what is wanted. */
+export const forgotten = (wanted: InTheMailbox, told: InTheMailbox): boolean => wanted.place === 'bin' && told.place === 'bin';
+
+/** The same Message-ID, with or without its angle brackets. */
+const sameMessage = (a: string, b: string): boolean => a.replace(/^<|>$/g, '') === b.replace(/^<|>$/g, '');
+
+/**
+ * Whether the mailbox did put the emails of a thread in its bin, as it was asked now: one of them landed there, by what it says it
+ * moved. Gmail says nothing it moved, and gives TRASH in one call to those it still holds: it is taken at its word. A mailbox that
+ * moved none, with no bin or the emails no longer where saras left them, did not: saras keeps the thread (decision 0132).
+ */
+export const binned = (kind: string, messageIds: string[], relocated: { messageId: string }[]): boolean =>
+  kind === 'google' || relocated.some(({ messageId }) => messageIds.some((id) => sameMessage(id, messageId)));

@@ -1,7 +1,8 @@
 // What becomes of the emails in their mailbox (decision 0100): once the time to take a move back has passed, the software tells a
 // real IMAP mailbox what the cases of the organisation want of a thread, archived, deleted, finding each message by its
 // Message-ID, and asks only what differs from what it told before. A move taken back asks nothing; a case written later holds for
-// the threads already there; what saras archived goes back when no case wants it, unless the organisation says otherwise. What the
+// the threads already there; what saras archived goes back when no case wants it, unless the organisation says otherwise; what it
+// put in the bin is forgotten in saras (decision 0132). What the
 // operations answer and refuse is said by the operations suite.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -76,7 +77,7 @@ test('a thread a sorting line starts in Archived at a fetch is archived in the m
   assert.equal(stack.folderHolds('INBOX').some((m) => m.raw.includes('Nos soldes')), false);
 }));
 
-test('deleted wins over archived once its days have passed: the emails go to the bin of the mailbox, from where saras archived them', onAStack(async ({ stack, me, mailbox, emailId, software, due, days }) => {
+test('deleted wins over archived once its days have passed: the emails go to the bin of the mailbox, from where saras archived them, and saras forgets the thread', onAStack(async ({ stack, me, mailbox, emailId, software, due, days }) => {
   await saying(me, mailbox, ARCHIVE, { standingIn: ['sink'], afterDays: 3, subject: 'devis', effect: 'delete' });
   await move(me, emailId, 'dropped');
   await due();
@@ -87,11 +88,37 @@ test('deleted wins over archived once its days have passed: the emails go to the
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'Archive', flags: [] }], 'two days: not yet');
   await days(1);
   await software();
-  assert.deepEqual([whereIsTheQuote(stack), await quoteKnownIn(stack), await toldOfTheQuote(stack)], [[{ folder: 'Trash', flags: [] }], ['Trash'], { place: 'bin' }], 'three days: in the bin, without waiting for Undo');
-  await move(me, emailId, 'sort');
+  assert.deepEqual([whereIsTheQuote(stack), await quoteKnownIn(stack), (await me('GET', `/emails/${emailId}`)).status], [[{ folder: 'Trash', flags: [] }], [], 404], 'three days: in the bin, without waiting for Undo; forgotten in saras');
+  stack.arrives('INBOX', ['From: "Claire Martin" <claire@client.example>', 'To: me@corp.example', `Subject: Re: ${QUOTE}`, 'Message-ID: <devis-4@client.example>', 'In-Reply-To: <devis-1@client.example>', `Date: ${new Date().toUTCString()}`, '', 'Une autre question.']);
+  await me('POST', `/mailboxes/${mailbox}/fetch`);
+  const threads = (await me('GET', '/threads?box=all')).body.threads as { subject: string; status: string }[];
+  assert.deepEqual(threads.filter((t) => t.subject.includes(QUOTE)).map((t) => t.status), ['sort'], 'a reply that comes later starts it anew');
   await due();
   await software();
-  assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'Trash', flags: [] }], 'what is in the bin is never taken out');
+  assert.deepEqual(whereIsTheQuote(stack).map(({ folder }) => folder), ['INBOX', 'Trash'], 'and stays where it came: what is in the bin is never taken out');
+}));
+
+test('a thread whose emails the mailbox did not put in its bin is not forgotten: its owner had moved them by hand', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {
+  await saying(me, mailbox, { standingIn: ['sink'], effect: 'delete' });
+  stack.takenAway('INBOX', QUOTE);
+  await move(me, emailId, 'dropped');
+  await due();
+  await software();
+  assert.deepEqual([whereIsTheQuote(stack), await quoteKnownIn(stack), await toldOfTheQuote(stack)], [[], ['INBOX'], { place: 'bin' }], 'nothing landed in the bin: saras keeps it');
+}));
+
+test('a thread whose reply is leaving is forgotten once it left', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {
+  await saying(me, mailbox, { standingIn: ['sink'], effect: 'delete' });
+  await move(me, emailId, 'dropped');
+  await due();
+  const [{ thread }] = await stack.db.query<{ thread: number }>('SELECT thread_ref AS thread FROM emails WHERE id = $1', [emailId]);
+  await stack.db.run(`INSERT INTO replies (email_id, mode, final_text, leaves_at) VALUES ($1, 'leaving', 'Merci', now() + interval '1 hour')`, [emailId]);
+  await software();
+  assert.deepEqual([whereIsTheQuote(stack), await quoteKnownIn(stack), await toTell(stack)], [[{ folder: 'Trash', flags: [] }], ['Trash'], 1], 'in the bin; kept while its reply waits to leave');
+  await stack.db.run(`UPDATE replies SET mode = 'sent' WHERE email_id = $1`, [emailId]);
+  await due();
+  await software();
+  assert.deepEqual([await quoteKnownIn(stack), await stack.db.query('SELECT id FROM threads WHERE id = $1', [thread])], [[], []], 'forgotten once it left');
 }));
 
 test('a case of hours waits for them: not before, and at once after, without waiting for Undo', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {

@@ -1,8 +1,8 @@
 // State: what the mailbox of a thread was last told of where its emails are, and since when the thread has something
 // to be told (decision 0100). A trigger notes it when the step of a thread or its values change, a thread that starts has it from
 // the start, an email that joins one notes it here, and so does a delay that passes, or a change of the cases. Here the threads to
-// tell are read, once the time of Undo has passed, of mailboxes that answer, with what a case reads of them; noted as told; and,
-// when the mailbox failed, left to wait.
+// tell are read, once the time of Undo has passed, of mailboxes that answer, with what a case reads of them; noted as told; when
+// the mailbox failed, left to wait; and, once their emails are in its bin, forgotten.
 import type { Sql } from '../../../tooling/db.ts';
 import type { Relocated } from '../../model/mailbox.ts';
 import { isNewsletter } from '../../../../shared/rule.ts';
@@ -107,6 +107,18 @@ export const told = async (db: Sql, { thread, since, seen }: Pick<ToTell, 'threa
      WHERE id = $1`,
     [thread, since, seen, now.place],
   ));
+
+/**
+ * Threads whose emails their mailbox put in the bin, as their cases want, are forgotten, with all they held: their emails, their
+ * proposals, their drafts and their files (decision 0132). Not one that changed while its mailbox was told, which is still to tell;
+ * one whose reply is leaving is to tell again, and is forgotten once it left. How many were forgotten.
+ */
+export async function forgetBinned(db: Sql, threads: number[]): Promise<number> {
+  if (!threads.length) return 0;
+  const leaving = `EXISTS (SELECT 1 FROM replies r JOIN emails e ON e.id = r.email_id WHERE e.thread_ref = threads.id AND r.mode = 'leaving')`;
+  await db.run(`UPDATE threads SET tell_since = now() WHERE id = ANY($1::int[]) AND told_place = 'bin' AND tell_since IS NULL AND ${leaving}`, [threads]);
+  return db.run(`DELETE FROM threads WHERE id = ANY($1::int[]) AND told_place = 'bin' AND tell_since IS NULL`, [threads]);
+}
 
 /** Threads a mailbox failed to hear of wait before it is asked again. */
 export const waitAfterFailure = async (db: Sql, threads: number[], minutes: number): Promise<void> =>

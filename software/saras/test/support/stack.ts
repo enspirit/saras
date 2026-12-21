@@ -72,6 +72,11 @@ const seenInMailbox = ({ imap }: Mailbox) => ({
   folderFlags: (folder: string) => imap.getMailbox(folder).messages.map((m) => m.flags),
   /** What a folder holds: each message, with its flags. */
   folderHolds: (folder: string) => imap.getMailbox(folder).messages.map((m) => ({ raw: String(m.raw), flags: m.flags })),
+  /** The messages of a folder that say these words are taken away, as their owner would move them by hand elsewhere. */
+  takenAway: (folder: string, words: string) => {
+    const { messages } = imap.getMailbox(folder);
+    for (let i = messages.length - 1; i >= 0; i--) if (String(messages[i]!.raw).includes(words)) messages.splice(i, 1);
+  },
 });
 
 async function stopAll(https: Server[], llm: Server, { imap, smtp }: Mailbox, drop: () => Promise<void>): Promise<void> {

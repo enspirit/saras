@@ -5,13 +5,14 @@
 // and never reads the mailbox to make it so. One server at a time; one connection to a mailbox for all it is asked at a look; no
 // transaction held while a mailbox is asked. What a mailbox moved is known by the number its host gives it now. A mailbox that
 // fails is logged by numbers and asked again a while after, so that it holds up no other; one whose archive folder is gone
-// forgets it, so that its manager is asked for another.
+// forgets it, so that its manager is asked for another. A thread whose emails are in the bin of its mailbox, as its cases want, is
+// forgotten in saras, once the mailbox showed it put them there (decision 0132).
 import { errorKind } from '../../tooling/errors.ts';
 import { log } from '../../tooling/log.ts';
 import type { Sql } from '../../tooling/db.ts';
 import { UNDO_SECONDS } from '../../../shared/rule.ts';
 import { archivesOneWay } from '../access/state/settings.ts';
-import { delaysPassed, messagesOf, nothingToTellWithoutCase, relocate, toTellSince, told, waitAfterFailure } from '../emails/state/told.ts';
+import { delaysPassed, forgetBinned, messagesOf, nothingToTellWithoutCase, relocate, toTellSince, told, waitAfterFailure } from '../emails/state/told.ts';
 import type { ToTell } from '../emails/state/told.ts';
 import { mayChange } from '../mailboxes/computations/changing.ts';
 import { keepArchiveFolder, mailboxById } from '../mailboxes/state/mailboxes.ts';
@@ -19,7 +20,7 @@ import { ARCHIVE_FOLDER_GONE } from '../model/mailbox.ts';
 import type { AccountRow, MailboxChange, Relocated } from '../model/mailbox.ts';
 import { operation } from '../operation.ts';
 import type { Untransacted } from '../world.ts';
-import { tellsSomething, toTell, toldOnce, wantedBy } from './computations/mailbox-lines.ts';
+import { binned, forgotten, tellsSomething, toTell, toldOnce, wantedBy } from './computations/mailbox-lines.ts';
 import type { InTheMailbox } from './computations/mailbox-lines.ts';
 import type { Line } from './computations/sorting-lines.ts';
 import { linesOn } from './state/sorting-lines.ts';
@@ -35,11 +36,12 @@ const WAIT_AFTER_FAILURE_MINUTES = 15;
 
 const NO_EMAIL = { messageIds: [], providerIds: [] };
 
-/** A thread to tell, what its mailbox knows of it once told, and what it is asked for that: nothing, where nothing changed or it may not be changed. */
+/** A thread to tell, what its mailbox knows of it once told, what it is asked for that: nothing, where nothing changed or it may not be changed; and whether saras forgets it then. */
 interface Telling {
   thread: ToTell;
   now: InTheMailbox;
   change: MailboxChange | null;
+  forgets: boolean;
 }
 
 /** What a mailbox is to do with: its row, the cases that hold for it, and whether what it archived is put back. */
@@ -52,10 +54,12 @@ interface Asked {
 async function tellingOf(tx: Sql, { mailbox, lines, putsBack }: Asked, thread: ToTell): Promise<Telling> {
   const was = { place: thread.toldPlace };
   const archives = mailbox.kind !== 'imap' || Boolean(mailbox.archive_folder);
-  const tell = toTell(wantedBy(lines, mailbox.id, thread), was, { fresh: thread.fresh, putsBack, archives });
+  const wanted = wantedBy(lines, mailbox.id, thread);
+  const tell = toTell(wanted, was, { fresh: thread.fresh, putsBack, archives });
   const emails = mayChange(mailbox) && mailbox.folder && tellsSomething(tell) ? await messagesOf(tx, thread) : NO_EMAIL;
-  if (!emails.messageIds.length && !emails.providerIds.length) return { thread, now: was, change: null };
-  return { thread, now: toldOnce(was, tell), change: { ...emails, ...tell, watched: mailbox.folder!, archiveFolder: mailbox.archive_folder } };
+  if (!emails.messageIds.length && !emails.providerIds.length) return { thread, now: was, change: null, forgets: forgotten(wanted, was) };
+  const now = toldOnce(was, tell);
+  return { thread, now, change: { ...emails, ...tell, watched: mailbox.folder!, archiveFolder: mailbox.archive_folder }, forgets: forgotten(wanted, now) };
 }
 
 /** The mailbox, and what each of its threads has to tell it. */
@@ -84,15 +88,18 @@ async function asked(world: Untransacted, mailbox: AccountRow, changes: MailboxC
   }
 }
 
-/** The threads of one mailbox: it is asked, then they are noted as told, with what it moved known by its new number. Those it failed to hear of are not. */
+/** The threads of one mailbox: it is asked, then they are noted as told, with what it moved known by its new number, and those in its bin forgotten. Those it failed to hear of are not. */
 async function tellMailbox(world: Untransacted, mailboxId: number, threads: ToTell[]): Promise<void> {
   const { mailbox, each } = await telling(world, mailboxId, threads);
   const asking = each.filter(({ change }) => change);
   const relocated = await asked(world, mailbox, asking.map(({ change }) => change!), asking.map(({ thread }) => thread.thread));
   const done = relocated ? each : each.filter(({ change }) => !change);
+  const confirmed = ({ change }: Telling) => !change?.trash || binned(mailbox.kind, change.messageIds, relocated ?? []);
   await world.db.transaction(async (tx) => {
     await relocate(tx, mailbox.id, relocated ?? []);
     for (const { thread, now } of done) await told(tx, thread, now);
+    const forgot = await forgetBinned(tx, done.filter((one) => one.forgets && confirmed(one)).map(({ thread }) => thread.thread));
+    if (forgot) log.info('mailbox-rules.forgotten', { mailbox: mailbox.id, threads: forgot });
   });
 }
 

@@ -311,7 +311,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - My mailbox follows a few seconds after the conversation gets there, once the move can no longer be undone, whatever moved it: me, a selection, a rule, an email that brought it back. A move I take back changes nothing there. A case I write today holds for the conversations already there.
 - An email that joins a conversation becomes what its conversation is: archived with it, if it is.
 - What saras archived goes back to my inbox when its conversation no longer meets a case; an administrator may have it left where it is, by a switch under the rules of *When a conversation rests*, once one archives.
-- **Deleted** wins over archived: the emails go to the bin of my mailbox, and nothing is erased for good, there or in saras.
+- **Deleted** wins over archived: the emails go to the bin of my mailbox, where nothing is erased for good, and saras forgets the conversation once they are there, with its drafts and its proposals ([decision 0132](decisions/0132-what-a-rule-deletes-saras-forgets.md)). A reply that comes later starts it anew.
 - saras says a change once, and never reads my mailbox to put it right: an email I move there by hand stays where I put it.
 - A mailbox reached by its servers names the folder it archives in, on its page; Outlook and Gmail archive their own way. A Gmail mailbox connected without the permission to change it says so on its page, with where to grant it.
 - No organisation starts with a case: until I write one, saras changes nothing in my mailbox.

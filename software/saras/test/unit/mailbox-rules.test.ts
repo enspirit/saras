@@ -3,7 +3,7 @@
 // mailbox for that, which is the difference from what it was last told; and what a mailbox lets saras do.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mayHave, mayStand, noValuesAsked, toTell, toldOnce, wantedBy } from '../../src/domain/rules/computations/mailbox-lines.ts';
+import { binned, forgotten, mayHave, mayStand, noValuesAsked, toTell, toldOnce, wantedBy } from '../../src/domain/rules/computations/mailbox-lines.ts';
 import type { InTheMailbox, Standing, Telling } from '../../src/domain/rules/computations/mailbox-lines.ts';
 import { lineSpeaking, byDomain, mayBeConditions } from '../../src/domain/rules/computations/sorting-lines.ts';
 import type { Line } from '../../src/domain/rules/computations/sorting-lines.ts';
@@ -60,6 +60,29 @@ for (const [what, want, was, telling, tell, now] of told) {
     const asked = toTell(want, was, { ...AS_USUAL, ...telling });
     assert.deepEqual([asked, toldOnce(was, asked)], [{ ...NOTHING, ...tell }, now]);
   });
+}
+
+const forgetting: [string, InTheMailbox, InTheMailbox, boolean][] = [
+  ['in the bin, as is wanted: forgotten in saras', { place: 'bin' }, { place: 'bin' }, true],
+  ['wanted in the bin, the mailbox not told so: kept, it may not be changed', { place: 'bin' }, { place: null }, false],
+  ['in the bin, no more wanted there: kept, it changed while its mailbox was told', { place: null }, { place: 'bin' }, false],
+  ['archived: kept', { place: 'archive' }, { place: 'archive' }, false],
+];
+
+for (const [name, want, told, forgets] of forgetting) {
+  test(`saras forgets a thread: ${name}`, () => assert.equal(forgotten(want, told), forgets));
+}
+
+const landing: [string, string, string[], { messageId: string }[], boolean][] = [
+  ['IMAP moved one to its bin, said with brackets', 'imap', ['a@x'], [{ messageId: '<a@x>' }], true],
+  ['Outlook moved one to Deleted Items', 'microsoft', ['<a@x>', '<b@x>'], [{ messageId: '<b@x>' }], true],
+  ['IMAP with no bin moved none', 'imap', ['<a@x>'], [], false],
+  ['what moved is of another thread', 'imap', ['<a@x>'], [{ messageId: '<c@x>' }], false],
+  ['Gmail says nothing it moved, and is taken at its word', 'google', ['<a@x>'], [], true],
+];
+
+for (const [name, kind, ids, relocated, done] of landing) {
+  test(`the mailbox put a thread in its bin: ${name}`, () => assert.equal(binned(kind, ids, relocated), done));
 }
 
 const cases: [string, Parameters<typeof mayStand>[0], unknown][] = [
