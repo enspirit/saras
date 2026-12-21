@@ -21,7 +21,7 @@ Emails and replies written in saras itself are none of these: a member who write
 - **It rests**: the lines on a stay (`stay`, which give, in saras) and the cases of *Archived when* and *Deleted when* (`in`, which act in the mailbox). Their delay counts from when the conversation last had something: the later of the moment it came to its step and the moment its last email came (`threads.came_at`). A case with no delay holds as soon as the conversation stands there, as before.
 - **No line is a sender rule or a sorting rule any more**: *From* is one condition among the others, in one list. Beside Reply, the menu says *A rule for*, then the address, the domain, the subject, every newsletter.
 - ***Always* writes a line on a conversation that starts**, filled in, in the dialog. Dropping a sender for good is that line giving **Archived**: what they write again in a conversation there stays there, unless a line on someone writing names **Archived**.
-- **The page is one table per tab, of the same shape**: *When*, *Only if*, *Then*, *Written by*, and *New rule* beside the title. The cases of the mailbox are rows of the tab *When a conversation rests*, among its lines; *New rule* there asks whether the rule moves the conversation in saras, or archives or deletes it in the mailbox.
+- **The page is one table per tab, of the same shape**: *When*, *Only if*, *Then*, *Written by*, and *New rule* beside the title. The cases of the mailbox are rows of the tab *rests*, among its lines; *New rule* there asks whether the rule moves the conversation in saras, or archives or deletes it in the mailbox.
 
 ## Alternatives
 
@@ -37,7 +37,7 @@ Emails and replies written in saras itself are none of these: a member who write
 - A new organisation has no line on `write`: nothing comes back until a member writes one, as nothing is sorted at start until one is written. Starter rules, written as an organisation begins, are a choice of their own. An organisation that had lines on a reply finds them on `write`.
 - `LineEvent` is `start`, `write`, `stay` or `in`. `RuleFamily` and `familyOf` go. `repliedTo` reads the lines for who wrote the emails a batch brings, and nothing more where none is on `write`; a fetch of the folder of what was sent asks it too, of the emails saras did not send. The rest of a line on a stay and of a case is counted from `GREATEST(stood_since, came_at)`.
 - The specification: WriteSortingLine takes `write` and refuses `reply` and `email`; the fetches say what a line on `write` moves.
-- The words: the tabs *When a conversation starts*, *When someone writes*, *When a conversation rests*; `rules.ruleFor`. The words of the two families, of `onEmail` and the intros of the page go. US-22, US-28 and the page of the rules say it.
+- The words: the tabs *starts*, *gets an email*, *rests*, under *When a conversation…*, said once; `rules.ruleFor`. The words of the two families, of `onEmail` and the intros of the page go. US-22, US-28 and the page of the rules say it.
 - Nothing sweeps a line differently: retention, the end of a membership and the deletion of an organisation take lines as before. The demo and the seeds hold no line on a reply nor on any email, and none on `write` until they are flushed again.
 
 ## What would reverse it

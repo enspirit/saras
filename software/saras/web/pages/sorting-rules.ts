@@ -61,7 +61,7 @@ const EVENTS: Record<RuleMoment, LineEvent[]> = { starts: ['start'], writes: ['w
 /** The tabs, by the last part of the address: the rules on a conversation that starts first. Older addresses lead where their rules are now. */
 const tabOf = (part: string): RuleMoment => (part === 'writes' ? 'writes' : ['rests', 'sorting', 'mailbox'].includes(part) ? 'rests' : 'starts');
 const HREF: Record<RuleMoment, string> = { starts: '#/rules', writes: '#/rules/writes', rests: '#/rules/rests' };
-const rulesTabs = (tab: RuleMoment): HTMLElement => Tabs(RULE_MOMENTS.map((moment) => ({ label: t('rules.momentTitle', { moment }), href: HREF[moment], current: tab === moment })));
+const rulesTabs = (tab: RuleMoment): HTMLElement => Tabs(RULE_MOMENTS.map((moment) => ({ label: t('rules.momentTitle', { moment }), href: HREF[moment], current: tab === moment })), t('rules.momentsLead'));
 
 /** The tab shown, which the page is drawn again on after a change. */
 let shown: RuleMoment = 'starts';
