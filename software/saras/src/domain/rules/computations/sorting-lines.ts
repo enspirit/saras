@@ -24,6 +24,8 @@ export interface Line {
   pattern: string | null;
   subject: string | null;
   newsletter: boolean;
+  /** Whether it speaks only of what a machine sent (decision 0134). */
+  machine: boolean;
   on: LineEvent;
   standingIn: StepNamed[] | null;
   /** Of a line on a stay and of a case, for how many days; of a case, or for how many hours instead; and its effect in the mailbox. */
@@ -77,26 +79,28 @@ export function mayAnswer(given: Said): Verdict<Answered> {
  * What a line speaks of: who wrote, words of the subject, newsletters, or several of these, each kept as it is; and what it answers.
  * Something, at least, of a conversation that starts (decisions 0089, 0090); the other lines may speak of every conversation.
  */
-export function mayBeConditions(given: Said & { pattern?: unknown; subject?: unknown; newsletter?: unknown }): Verdict<Conditions> {
+export function mayBeConditions(given: Said & { pattern?: unknown; subject?: unknown; newsletter?: unknown; machine?: unknown }): Verdict<Conditions> {
   const [pattern, subject] = [given.pattern, given.subject].map((said) => (typeof said === 'string' ? said : undefined));
-  const newsletter = given.newsletter === true;
+  const [newsletter, machine] = [given.newsletter === true, given.machine === true];
   const answers = mayAnswer(given);
   if (!answers.ok) return answers;
-  if (answers.value.on === 'start' && pattern === undefined && subject === undefined && !newsletter) return refuse('invalid', 'rules.speaksOfNothing');
+  if (answers.value.on === 'start' && pattern === undefined && subject === undefined && !newsletter && !machine) return refuse('invalid', 'rules.speaksOfNothing');
   const who = pattern === undefined ? accept(null) : mayBePattern(pattern);
   const words = subject === undefined ? accept(null) : mayBeSubject(subject);
   if (!who.ok) return who;
-  return words.ok ? accept({ pattern: who.value, subject: words.value, newsletter, ...answers.value }) : words;
+  return words.ok ? accept({ pattern: who.value, subject: words.value, newsletter, machine, ...answers.value }) : words;
 }
 
 /** What a line speaks of, as it is kept. */
-export type Conditions = Pick<Line, 'pattern' | 'subject' | 'newsletter'> & Answered;
+export type Conditions = Pick<Line, 'pattern' | 'subject' | 'newsletter' | 'machine'> & Answered;
 
 /** What a line reads of an email: who wrote it, its subject, whether it is a newsletter, and the step its thread stands in. Of a thread that starts, its first email. */
 export interface Facts {
   fromAddr: string;
   subject: string;
   newsletter: boolean;
+  /** Whether a machine sent it; not said, it did not. */
+  machine?: boolean;
   status: StepKey;
 }
 
@@ -157,11 +161,11 @@ const PRECISION: Record<PatternKind, number> = { address: 3, domain: 2, glob: 1 
 
 /**
  * How a line ranks among those a thread meets: by who it speaks of (an address, a domain, a glob, anyone), then with words of the
- * subject before without, then of newsletters before of any email, then for the mailbox before for all, then the longer glob, then
+ * subject before without, then of newsletters before of any email, then of what a machine sent before of any, then for the mailbox before for all, then the longer glob, then
  * the longer words, then the older line.
  */
 const rank = (line: Line): number[] => [
-  line.pattern === null ? 0 : PRECISION[kindOfPattern(line.pattern)], line.subject === null ? 0 : 1, line.newsletter ? 1 : 0, line.mailbox === null ? 0 : 1,
+  line.pattern === null ? 0 : PRECISION[kindOfPattern(line.pattern)], line.subject === null ? 0 : 1, line.newsletter ? 1 : 0, line.machine ? 1 : 0, line.mailbox === null ? 0 : 1,
   line.pattern?.length ?? 0, line.subject?.length ?? 0, -line.id,
 ];
 
@@ -176,11 +180,11 @@ export const standsIn = (named: StepNamed[], status: StepKey): boolean => named.
 
 /**
  * Whether an email meets a line: on one of these events, in its mailbox, written by who it speaks of, with a subject that holds its
- * words, a newsletter if it speaks of those, of a thread in a step it names if it names some; a condition it does not name holds.
+ * words, a newsletter if it speaks of those, sent by a machine if it speaks of that, of a thread in a step it names if it names some; a condition it does not name holds.
  */
-export const metBy = (mailbox: number, { fromAddr, subject, newsletter, status }: Facts, on: readonly LineEvent[]) => (line: Line): boolean =>
+export const metBy = (mailbox: number, { fromAddr, subject, newsletter, machine = false, status }: Facts, on: readonly LineEvent[]) => (line: Line): boolean =>
   on.includes(line.on) && (line.mailbox === null || line.mailbox === mailbox) && (line.pattern === null || meets(line.pattern, fromAddr))
-  && (line.subject === null || subjectMeets(line.subject, subject)) && (!line.newsletter || newsletter) && (line.standingIn === null || standsIn(line.standingIn, status));
+  && (line.subject === null || subjectMeets(line.subject, subject)) && (!line.newsletter || newsletter) && (!line.machine || machine) && (line.standingIn === null || standsIn(line.standingIn, status));
 
 /** Of the lines that hold for a mailbox, the one that speaks of an email: the most precise of those of its writer's domain, and of anyone, it meets. None, when none does. */
 export function lineSpeaking(lines: LinesByDomain, mailbox: number, facts: Facts, on: readonly LineEvent[] = ['start']): Line | undefined {

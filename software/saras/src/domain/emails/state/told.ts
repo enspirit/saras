@@ -5,6 +5,7 @@
 // the mailbox failed, left to wait; and, once their emails are in its bin, forgotten.
 import type { Sql } from '../../../tooling/db.ts';
 import type { Relocated } from '../../model/mailbox.ts';
+import { isMachine } from '../../../../shared/machine.ts';
 import { isNewsletter } from '../../../../shared/rule.ts';
 import { STEPS } from '../../../../shared/workflow.ts';
 import { us } from '../computations/sides.ts';
@@ -20,6 +21,7 @@ export interface ToTell {
   fromAddr: string;
   subject: string;
   newsletter: boolean;
+  machine: boolean;
   values: Record<string, string>;
   toldPlace: 'archive' | 'bin' | null;
   fresh: boolean;
@@ -65,7 +67,7 @@ export const tellMailbox = async (db: Sql, mailboxId: number): Promise<void> => 
 export const tellJoined = async (db: Sql, threads: number[]): Promise<void> =>
   void (threads.length && (await db.run('UPDATE threads SET tell_since = now() WHERE id = ANY($1::int[])', [threads])));
 
-type Row = Omit<ToTell, 'newsletter' | 'values'> & { headers: string; held: string };
+type Row = Omit<ToTell, 'newsletter' | 'machine' | 'values'> & { headers: string; held: string };
 
 /**
  * The threads to tell since `seconds` at least, the oldest first: `limit` at most. Not of a mailbox whose last fetch failed, which
@@ -82,7 +84,7 @@ export const toTellSince = async (db: Sql, seconds: number, limit: number): Prom
        AND (t.tell_after IS NULL OR t.tell_after <= now()) AND a.last_error IS NULL
      ORDER BY t.tell_since, t.id LIMIT $2`,
     [seconds, limit],
-  )).map(({ headers, held, ...row }) => ({ ...row, newsletter: isNewsletter(JSON.parse(headers || '{}')), values: valuesHeld(held) }));
+  )).map(({ headers, held, ...row }) => ({ ...row, newsletter: isNewsletter(JSON.parse(headers || '{}')), machine: isMachine(JSON.parse(headers || '{}'), row.fromAddr), values: valuesHeld(held) }));
 
 /** The emails a thread had received when it was read, those the mailbox is asked of: their Message-IDs, where they have one, and the numbers their host gave them. */
 export async function messagesOf(db: Sql, { thread, seen }: Pick<ToTell, 'thread' | 'seen'>): Promise<{ messageIds: string[]; providerIds: string[] }> {

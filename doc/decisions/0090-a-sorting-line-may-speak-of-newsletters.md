@@ -2,6 +2,8 @@
 
 > **Adds to [0089](0089-a-sorting-line-may-speak-of-the-subject.md)** a third condition of a sorting line, and to [0081](0081-a-line-of-the-senders-gives-values-and-is-written-from-any-email.md) a fourth choice beside Reply.
 
+> **[0134](0134-a-sorting-line-may-speak-of-what-a-machine-sent.md) adds** a condition of its own for what a machine sent, by the wider test this record leaves out of what a newsletter is.
+
 ## Context
 
 The product owner wants every newsletter put in a step of its own, with a value of an attribute, without naming each sender: they are many, they change, and a sender who writes newsletters also writes mail that matters. A sorting line spoke of who began a thread and of words of its subject ([0088](0088-the-senders-are-the-first-condition-of-a-sorting-line.md), [0089](0089-a-sorting-line-may-speak-of-the-subject.md)); neither tells a newsletter. Its headers do, and a fetch keeps them with every email (`List-Unsubscribe`, `List-Id`, `Auto-Submitted`, `Precedence`), from IMAP, Gmail and Outlook alike.

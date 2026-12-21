@@ -81,6 +81,8 @@ export interface SortingLineGiven {
   subject?: string;
   /** Whether it speaks of newsletters only (decision 0090). None, or false: of any email. */
   newsletter?: boolean;
+  /** Whether it speaks only of what a machine sent (decision 0134). None, or false: of any email. */
+  machine?: boolean;
   /** What it answers: a thread that starts, when none is said; a stay (decision 0099); or `in`, and it is a case of an effect in the mailbox (decision 0100). */
   on?: LineEvent;
   /** But of a line on a thread that starts, the steps the thread stands in, by key or by kind: one at least. */
@@ -106,6 +108,7 @@ export interface SortingLine {
   pattern: string | null;
   subject: string | null;
   newsletter: boolean;
+  machine: boolean;
   on: LineEvent;
   /** The steps the thread stands in; none, for a line on a thread that starts. */
   standingIn: StepNamed[] | null;

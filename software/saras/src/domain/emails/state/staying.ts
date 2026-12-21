@@ -3,6 +3,7 @@
 // with what a rule reads of them and which lines are due: those whose days have passed since the thread last had something, an email
 // or a move, and that did not read it yet, either because their day came since, or because they were written since. Then they are
 // noted as read.
+import { isMachine } from '../../../../shared/machine.ts';
 import { isNewsletter } from '../../../../shared/rule.ts';
 import { STEPS } from '../../../../shared/workflow.ts';
 import type { Sql } from '../../../tooling/db.ts';
@@ -16,6 +17,7 @@ export interface Stayed extends Held {
   fromAddr: string;
   subject: string;
   newsletter: boolean;
+  machine: boolean;
   due: number[];
   seen: string;
 }
@@ -29,7 +31,7 @@ const LINES_DUE = `SELECT array_agg(l.id ORDER BY l.id) AS due FROM sorting_line
     AND (t.status = ANY(l.standing_in) OR $2::jsonb ->> t.status = ANY(l.standing_in))
     AND ${DUE} <= now() AND (t.stay_seen IS NULL OR ${DUE} > t.stay_seen OR l.written_at > t.stay_seen)`;
 
-type Row = Omit<Stayed, 'values' | 'newsletter'> & { values: string; headers: string };
+type Row = Omit<Stayed, 'values' | 'newsletter' | 'machine'> & { values: string; headers: string };
 
 /** The threads lines on a stay are due for, those that stand the longest first: `limit` at most. */
 export const staying = async (db: Sql, limit: number): Promise<Stayed[]> =>
@@ -40,7 +42,7 @@ export const staying = async (db: Sql, limit: number): Promise<Stayed[]> =>
      JOIN LATERAL (${LINES_DUE}) d ON d.due IS NOT NULL ${FIRST}
      ORDER BY ${QUIET}, t.id LIMIT $1`,
     [limit, KINDS],
-  )).map(({ headers, ...row }) => ({ ...row, due: row.due.map(Number), newsletter: isNewsletter(JSON.parse(headers || '{}')), values: JSON.parse(row.values || '{}') }));
+  )).map(({ headers, ...row }) => ({ ...row, due: row.due.map(Number), newsletter: isNewsletter(JSON.parse(headers || '{}')), machine: isMachine(JSON.parse(headers || '{}'), row.fromAddr), values: JSON.parse(row.values || '{}') }));
 
 /** Threads the lines due read, as of then: the same lines read them no more, where they stand. */
 export const staySeen = async (db: Sql, threads: number[], seen: string): Promise<void> =>

@@ -12,7 +12,7 @@ import { authorizationUrl, changesGranted } from '../../src/tooling/mail/oauth.t
 import { labelsOf } from '../../src/tooling/mail/gmail/change.ts';
 import { inTheMailbox } from '../../shared/rule.ts';
 
-const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, on: 'in', standingIn: ['closed'], afterDays: null, afterHours: null, effect: 'archive', having: null, mailbox: null, gives: {}, ...said });
+const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, machine: false, on: 'in', standingIn: ['closed'], afterDays: null, afterHours: null, effect: 'archive', having: null, mailbox: null, gives: {}, ...said });
 const ARCHIVE = line(2, { standingIn: ['closed', 'dropped'] });
 const DELETE = line(3, { standingIn: ['sink'], afterDays: 3, newsletter: true, effect: 'delete' });
 const ALL = [ARCHIVE, DELETE];

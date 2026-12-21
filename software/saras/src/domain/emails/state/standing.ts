@@ -5,6 +5,7 @@ import type { Held } from '../../rules/computations/given.ts';
 import type { Actor } from '../../world.ts';
 import { firstFirst, us } from '../computations/sides.ts';
 import { mayUse } from '../../mailboxes/state/mailboxes.ts';
+import { isMachine } from '../../../../shared/machine.ts';
 import { isNewsletter } from '../../../../shared/rule.ts';
 
 /**
@@ -19,6 +20,7 @@ export interface Standing extends Held {
   fromAddr: string;
   subject: string;
   newsletter: boolean;
+  machine: boolean;
   us: boolean;
   answers: boolean;
   written: boolean;
@@ -36,8 +38,8 @@ export const FIRST = `JOIN LATERAL (SELECT y.id, y.from_addr, y.subject, y.heade
 /** Since when a thread `t` rests: the later of the moment it came to its step and the moment its last email came, what a rest and a delay count from (decision 0126). */
 export const QUIET = 'GREATEST(t.stood_since, t.came_at)';
 /** A thread as it is read: its values and the headers of its first email are kept as text. */
-type StandingRow = Omit<Standing, 'values' | 'newsletter'> & { values: string; headers: string };
-const standingOf = ({ headers, ...row }: StandingRow): Standing => ({ ...row, newsletter: isNewsletter(JSON.parse(headers || '{}')), values: JSON.parse(row.values) });
+type StandingRow = Omit<Standing, 'values' | 'newsletter' | 'machine'> & { values: string; headers: string };
+const standingOf = ({ headers, ...row }: StandingRow): Standing => ({ ...row, newsletter: isNewsletter(JSON.parse(headers || '{}')), machine: isMachine(JSON.parse(headers || '{}'), row.fromAddr), values: JSON.parse(row.values) });
 
 /**
  * The threads of the mailboxes a member may use that stand in a step, with what a rule reads of them; of those, when `startedAt` names
