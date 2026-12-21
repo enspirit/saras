@@ -1,5 +1,7 @@
 # 0041 — A thread stands in a step, and only a member moves it
 
+> **Amended by [0130](0130-no-move-is-put-forward.md)**: the workflow names no natural move; every step is offered alike.
+
 > **Partly superseded by [0071](0071-a-rule-gives-a-thread-its-values-when-something-happens-to-it.md)**: a thread starts to sort unless a line of the senders says where it starts; and a thread to sort is moved by the senders when a member applies them ([0077](0077-a-rule-is-applied-now-to-what-it-speaks-of.md)). A thread in any other step is moved by a member only.
 
 ## Context

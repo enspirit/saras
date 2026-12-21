@@ -3,8 +3,8 @@ agent: Member
 entry: POST /api/emails/:id/status
 description: >-
   A member moves the thread of an email to a step of the workflow, any step,
-  from any step: the natural moves are the buttons of the interface, the other
-  steps are in its menu, and nothing is forbidden. It is the one way a thread
+  from any step: the path of a thread offers every step alike, and nothing is
+  forbidden. It is the one way a thread
   changes where it stands, with the same move of several
   ([BulkMoveEmail](#op-BulkMoveEmail)) and a reply sent and marked
   ([SendReply](#op-SendReply)): nothing moves on its own.
