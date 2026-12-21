@@ -8,5 +8,5 @@
     "tasks": "Tasks",
     "inbox": "Inbox zero"
   },
-  "stepsAndAway": "{path} ({away})"
+  "stepsAndAway": "{path} · ({away})"
 }
