@@ -8,6 +8,7 @@ import { conditionsOf } from '../../src/domain/boards/computations/boards.ts';
 import { received } from '../../src/domain/emails/computations/sides.ts';
 import { boxConditions } from '../../src/domain/emails/computations/search.ts';
 import { boardHref, composingAt, editHref, openAt, originAt } from '../../web/pages/board-addresses.ts';
+import { filterAt } from '../../web/pages/process-filter.ts';
 
 test('the workflow gives a board for each step: its threads, as a list, and a reply where the step lets one be', () => {
   const said = STEPS.map((step) => ({ ...definitionOfStep(step), display: undefined }));
@@ -100,7 +101,15 @@ const ADDRESSES: [href: string, origin: object, open: object][] = [
   // A new email written on the board (decision 0075): where the board says, or in the step of a column.
   ['#/boards/3?new=', { board: 3 }, { threadId: null, search: '', opened: null, composing: '' }],
   ['#/process?filter=%7B%7D&new=ours', { step: 'all' }, { threadId: null, search: '', opened: null, composing: 'ours' }],
+  // An address kept before the steps were renamed (decision 0131) begins in the step it named.
+  ['#/process?new=todo', { step: 'all' }, { threadId: null, search: '', opened: null, composing: 'ours' }],
 ];
+
+test('a filter an address kept says the steps as they are named today', () => {
+  const said = (filter: object) => filterAt(new URLSearchParams({ filter: JSON.stringify(filter) }));
+  assert.deepEqual(said({ attributes: { status: ['todo', 'ignored', 'sort'], 1002: ['none'] } }), { attributes: { status: ['ours', 'dropped', 'sort'], 1002: ['none'] } });
+  assert.deepEqual(said({ mailbox: [1] }), { mailbox: [1] });
+});
 
 test('a board is at one address, which says the thread open, what is searched and the emails unfolded', () => {
   for (const [href, origin, open] of ADDRESSES) {

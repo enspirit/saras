@@ -6,7 +6,7 @@ import { definitionOfPart, definitionOfStep } from '../../shared/board-definitio
 import type { BoardOrigin } from '../../shared/board-definition.ts';
 import type { Board, BoardFilter } from '../../shared/board.ts';
 import { STATUS } from '../../shared/attribute.ts';
-import { stepOf } from '../../shared/workflow.ts';
+import { keyNow, stepOf } from '../../shared/workflow.ts';
 import { refreshBoards, session } from '../session.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
 import { attributeThing, hasScope, rescoped, scoped } from './filter-scope.ts';
@@ -18,11 +18,18 @@ const STORAGE_KEY = 'saras.filters';
 /** Of which organisation the filters kept are: those of another are not the member's here. */
 const where = (): string => String(session.me?.organization.id ?? '');
 
+/** The member's filters, the steps named as today: those kept before decision 0131 say the old keys. */
+function withKeysNow(scope: Scope): Scope {
+  const thing = attributeThing(STATUS);
+  const steps = scope[thing];
+  return Array.isArray(steps) ? { ...scope, [thing]: steps.map(keyNow).sort() } : scope;
+}
+
 /** The member's filters, as kept: none until they filter, or in another organisation than the one they were chosen in. */
 export function keptScope(): Scope {
   try {
     const kept = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as { of?: string; scope?: Scope };
-    return kept.of === where() && kept.scope && typeof kept.scope === 'object' ? kept.scope : {};
+    return kept.of === where() && kept.scope && typeof kept.scope === 'object' ? withKeysNow(kept.scope) : {};
   } catch {
     return {};
   }

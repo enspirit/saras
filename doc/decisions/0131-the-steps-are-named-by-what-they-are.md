@@ -24,7 +24,7 @@ The product owner set the workflows around one invariant of five positions: the 
 
 ## Consequences
 
-- A browser that kept a filter on an old key (a member's own filters, [0118](0118-a-member-s-filters-follow-them-from-board-to-board.md)) finds nothing under it until the filter is removed.
+- What a browser kept before names the old keys: a member's own filters ([0118](0118-a-member-s-filters-follow-them-from-board-to-board.md)), the filter or the new email of an address kept. The browser reads an old key as its new one (`keyNow` in `shared/workflow.ts`), so nothing kept is lost; it can go once no browser keeps one.
 - The API, the specification and the seeds name the new keys; `shared/workflow.ts` says them once.
 - US-24 and [the design](../4-design.md) name the four workflows.
 

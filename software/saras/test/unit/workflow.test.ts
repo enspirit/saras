@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { FIRST_STEP, SINKS, STEPS, STEP_KEYS, WORKFLOWS, WORKFLOW_KEYS, givenByRule, isWorkflow, onPath, pathFrom, replies } from '../../shared/workflow.ts';
+import { FIRST_STEP, SINKS, STEPS, STEP_KEYS, WORKFLOWS, WORKFLOW_KEYS, givenByRule, isWorkflow, keyNow, onPath, pathFrom, replies } from '../../shared/workflow.ts';
 import { flatten, parameterNames } from '../../web/i18n/format.ts';
 import type { StepKey } from '../../shared/workflow.ts';
 
@@ -69,4 +69,8 @@ test('a workflow only says messages the interface has, with their parameters, an
     }
     for (const workflow of WORKFLOW_KEYS.slice(1)) assert.equal(new Set(STEP_KEYS.map((key) => all[`workflows.${workflow}.box.${key}.label`])).size, STEP_KEYS.length, `${tag}: ${workflow}`);
   }
+});
+
+test('an old key of a step is its new one, and nothing else is renamed (decision 0131)', () => {
+  assert.deepEqual(['todo', 'sent', 'none', 'ignored', 'sort', 'ours', 'done', 'x'].map(keyNow), ['ours', 'waiting', 'closed', 'dropped', 'sort', 'ours', 'done', 'x']);
 });

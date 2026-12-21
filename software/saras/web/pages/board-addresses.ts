@@ -4,6 +4,7 @@
 // there (`?new`, or `?new=ours` for a thread that begins in that step: decision 0075; `?new=12` for the one of that number, once it is kept).
 
 import type { BoardOrigin } from '../../shared/board-definition.ts';
+import { keyNow } from '../../shared/workflow.ts';
 import type { StepKey } from '../../shared/workflow.ts';
 
 /** Where the board of each step is, and of every step at once: addresses older than the names of the steps (decision 0050). */
@@ -50,12 +51,15 @@ export function originAt({ page, id, query }: Pick<Place, 'page' | 'id'> & { que
 /** The emails unfolded, as the address says them: a list of numbers, comma-separated. */
 export const openedOf = (value: string | null): number[] | null => (value === null ? null : value.split(',').map(Number).filter((id) => Number.isInteger(id) && id > 0));
 
+/** The new email an address says, by its number or the step it begins in: an old key of a step, of an address kept, is its new one. */
+const composedAt = (value: string | null): string | null => (value === null ? null : keyNow(value));
+
 /** What the address of a board says of it. */
 export const openAt = (origin: BoardOrigin, { id, query }: Pick<Place, 'id' | 'query'>): Open => ({
   threadId: 'board' in origin ? Number(query.get('thread')) || null : id,
   search: query.get('search') ?? '',
   opened: openedOf(query.get('open')),
-  composing: query.get(NEW),
+  composing: composedAt(query.get(NEW)),
 });
 
 /** What an address says after its `?`: what is searched, and the emails unfolded of the thread open; `more` first. */

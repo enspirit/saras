@@ -3,7 +3,8 @@
 
 import type { BoardDefinition } from '../../shared/board-definition.ts';
 import { STATUS } from '../../shared/attribute.ts';
-import type { BoardFilter, LastWord, WhoseTurn } from '../../shared/board.ts';
+import type { BoardFilter, LastWord, SomeOf, WhoseTurn } from '../../shared/board.ts';
+import { keyNow } from '../../shared/workflow.ts';
 
 /** A filter, or a part of it, said one way only: its keys in order, the values of each in order, so that two filters that say the same read the same. */
 const tidy = (said: unknown): unknown => {
@@ -18,11 +19,18 @@ export const sameFilter = (one: BoardFilter | undefined, other: BoardFilter | un
 /** Whether a filter says anything. */
 export const isFiltered = (filter: BoardFilter): boolean => Object.keys(filter).length > 0;
 
+/** A filter whose steps are named as today: an address kept before decision 0131 says the old keys. */
+function withKeysNow(filter: BoardFilter): BoardFilter {
+  const steps = filter.attributes?.[STATUS];
+  if (!Array.isArray(steps)) return filter;
+  return { ...filter, attributes: { ...filter.attributes, [STATUS]: steps.map((key) => (typeof key === 'string' ? keyNow(key) : key)) as SomeOf<string> } };
+}
+
 /** The filter an address says after its `?`; none when it says none, or what is no filter: the server refuses what is not one. */
 export function filterAt(query: URLSearchParams): BoardFilter {
   try {
     const said: unknown = JSON.parse(query.get('filter') ?? '{}');
-    return said && typeof said === 'object' && !Array.isArray(said) ? (said as BoardFilter) : {};
+    return said && typeof said === 'object' && !Array.isArray(said) ? withKeysNow(said as BoardFilter) : {};
   } catch {
     return {};
   }

@@ -69,6 +69,12 @@ export const FIRST_STEP: StepKey = STEPS.find((step) => step.kind === 'source')!
 /** Whether a key names a step of the workflow. */
 export const isStep = (key: unknown): key is StepKey => STEP_KEYS.includes(key as StepKey);
 
+/** The keys of the steps before they were named by what they are (decision 0131): what a browser kept may still say them. */
+const RENAMED: Record<string, StepKey> = { todo: 'ours', sent: 'waiting', none: 'closed', ignored: 'dropped' };
+
+/** A key as it is named today: an old key of a step is its new one, anything else stays as it is. */
+export const keyNow = (key: string): string => RENAMED[key] ?? key;
+
 /** The step a key names. */
 export const stepOf = (key: StepKey): Step => STEPS.find((step) => step.key === key)!;
 
