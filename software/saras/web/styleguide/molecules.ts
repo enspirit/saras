@@ -44,7 +44,7 @@ const formsCard = (): HTMLDivElement =>
   );
 
 const cardCard = (): HTMLDivElement =>
-  Card({ title: t('styleguide.card'), badges: [Badge(t('styleguide.withBadge'), 'neutral'), Badge(t('mailboxes.todo', { count: 3 }))] },
+  Card({ title: t('styleguide.card'), badges: [Badge(t('styleguide.withBadge'), 'neutral'), Badge(t('mailboxes.ours', { count: 3 }))] },
     Block(Text({ muted: true }, t('styleguide.cardText'))),
     CardSection(t('styleguide.cardSection'), Text({ small: true }, t('styleguide.cardSectionText'))),
   );
