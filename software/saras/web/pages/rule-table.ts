@@ -75,5 +75,5 @@ export function ruleTable(lines: SortingLine[], listed: Listed, foot: Child = nu
   const timed = lines.some((line) => line.on !== 'start');
   const rows = lines.map((line): Child[] => [...(timed ? [when(line)] : []), onlyIf(line, listed.mailboxes), then(line), line.by ?? Muted(t('rules.byNobody')), [editButton(line, listed), forgetButton(line, listed)]]);
   const columns = [...(timed ? [t('rules.when')] : []), t('rules.onlyIf'), t('rules.then'), t('rules.by')];
-  return Table({ columns, widths: timed ? WIDTHS : WIDTHS.slice(1), actions: t('common.actions'), foot }, rows);
+  return Table({ columns, widths: timed ? WIDTHS : WIDTHS.slice(1), actions: t('common.actions'), foot, stacked: true }, rows);
 }
