@@ -49,10 +49,10 @@ examples:
 
   - when: a member sends the new email he kept as a draft, with a blind copy, for a thread in their camp
     given: test/new-email-draft, as member
-    input: { id: 1901, mailboxId: 1001, subject: "Visit of the workshop", html: "<p>Would Thursday suit you?</p>", to: [lea@fournil.example], bcc: [direction@corp.example], step: sent }
+    input: { id: 1901, mailboxId: 1001, subject: "Visit of the workshop", html: "<p>Would Thursday suit you?</p>", to: [lea@fournil.example], bcc: [direction@corp.example], step: waiting }
     then: 200
     and:
-      - his draft is what leaves: withId(old.newEmails, 1901).mode == 'draft' && newEmail(1901).mode == 'leaving' && newEmail(1901).step == 'sent'
+      - his draft is what leaves: withId(old.newEmails, 1901).mode == 'draft' && newEmail(1901).mode == 'leaving' && newEmail(1901).step == 'waiting'
       - (+) it is the same new email, and the blind copy is kept with it: >-
           count(db.new_emails) == 1 && withId(db.new_emails, 1901).bcc_json == '["direction@corp.example"]'
 

@@ -207,5 +207,5 @@ counterexamples:
   - when: a member says through it that emails are solved
     for: not "Stands in", unless the value is taken away
     given: test/base, as member
-    input: { key: status, selection: { ids: [1001] }, value: none }
+    input: { key: status, selection: { ids: [1001] }, value: closed }
     then: 400 attributes.valueUnknown

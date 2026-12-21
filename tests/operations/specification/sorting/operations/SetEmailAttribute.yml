@@ -144,5 +144,5 @@ counterexamples:
   - when: a member says through it that an email is solved
     for: not "Stands in", unless the value is taken away
     given: test/base, as member
-    input: { id: 1001, key: status, value: none }
+    input: { id: 1001, key: status, value: closed }
     then: 400 attributes.valueUnknown

@@ -225,11 +225,11 @@ examples:
 
   - when: a member has an email that joins a solved or archived thread put it back to sort
     given: test/base, as member
-    input: { on: write, standingIn: [dropped, closed], mailbox: 1001, gives: { status: sort } }
+    input: { on: write, standingIn: [closed, dropped], mailbox: 1001, gives: { status: sort } }
     then: 200
     and:
       - the line answers someone writing again, of anyone and any subject, in both steps: >-
-          output.line.on == 'write' && output.line.standingIn == ['dropped', 'closed'] && output.line.pattern == null && output.line.subject == null
+          output.line.on == 'write' && output.line.standingIn == ['closed', 'dropped'] && output.line.pattern == null && output.line.subject == null
       - writing it moves nothing: output.changed == 0 && emails == old.emails
 
   - when: an administrator names the steps of someone writing again by their kind, for one domain
@@ -257,21 +257,21 @@ examples:
 
   - when: a member has every newsletter of the shared mailbox archived once it is out of the step to sort
     given: test/base, as member
-    input: { on: in, standingIn: [ignored, none, sent, todo], newsletter: true, mailbox: 1001, effect: archive, gives: {} }
+    input: { on: in, standingIn: [closed, dropped, ours, waiting], newsletter: true, mailbox: 1001, effect: archive, gives: {} }
     then: 200
     and:
       - it is a case of the shared mailbox: output.line.effect == 'archive' && output.line.mailbox == 1001 && output.line.newsletter
 
   - when: an administrator has what is solved with a high priority archived, of the threads that have that value
     given: test/base, as admin
-    input: { on: in, standingIn: [none], having: { "1001": ["1"] }, effect: archive, gives: {} }
+    input: { on: in, standingIn: [closed], having: { "1001": ["1"] }, effect: archive, gives: {} }
     then: 200
     and:
       - the case asks a value of its threads: output.line.having != null && output.line.standingIn == ['closed']
 
   - when: an administrator has what is solved for seven days archived, in saras
     given: test/base, as admin
-    input: { on: stay, standingIn: [none], afterDays: 7, gives: { status: dropped } }
+    input: { on: stay, standingIn: [closed], afterDays: 7, gives: { status: dropped } }
     then: 200
     and:
       - the line is a sorting rule on a stay: >-
@@ -289,7 +289,7 @@ examples:
 
   - when: an administrator has what waits in their camp for four hours at least archived in their mailbox
     given: test/base, as admin
-    input: { on: in, standingIn: [sent], afterHours: 4, effect: archive, gives: {} }
+    input: { on: in, standingIn: [waiting], afterHours: 4, effect: archive, gives: {} }
     then: 200
     and:
       - the case says its hours, and no days: >-
@@ -306,7 +306,7 @@ counterexamples:
   - when: a line answers a reply, which someone writing again says now
     for: SortingLineGiven
     given: test/base, as member
-    input: { on: reply, standingIn: [none], mailbox: 1001, gives: { status: sort } }
+    input: { on: reply, standingIn: [closed], mailbox: 1001, gives: { status: sort } }
     then: 400 rules.invalidEvent
 
   - when: a line on someone writing again names no step
@@ -318,7 +318,7 @@ counterexamples:
   - when: a line on someone writing again says days
     for: a line on a stay says for how many days, a whole number from 1 to 365; a case may; no other line says any
     given: test/base, as member
-    input: { on: write, standingIn: [none], afterDays: 3, mailbox: 1001, gives: { status: sort } }
+    input: { on: write, standingIn: [closed], afterDays: 3, mailbox: 1001, gives: { status: sort } }
     then: 400 rules.invalidDays
 
   - when: a line answers any email
@@ -426,7 +426,7 @@ counterexamples:
   - when: a line on a thread that starts names a step
     for: a line on someone writing again or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
     given: test/base, as member
-    input: { pattern: promo@supplies.example, standingIn: [none], mailbox: 1001, gives: { status: dropped } }
+    input: { pattern: promo@supplies.example, standingIn: [closed], mailbox: 1001, gives: { status: dropped } }
     then: 400 rules.invalidSteps
 
   - when: a case names no effect
@@ -456,25 +456,25 @@ counterexamples:
   - when: a case says days and hours both
     for: a case may say hours instead of days, a whole number from 1 to 168, and not both; no other line says hours
     given: test/base, as admin
-    input: { on: in, standingIn: [sent], afterDays: 1, afterHours: 4, effect: archive, gives: {} }
+    input: { on: in, standingIn: [waiting], afterDays: 1, afterHours: 4, effect: archive, gives: {} }
     then: 400 rules.invalidHours
 
   - when: a case says more hours than a week has
     for: a case may say hours instead of days, a whole number from 1 to 168, and not both; no other line says hours
     given: test/base, as admin
-    input: { on: in, standingIn: [sent], afterHours: 169, effect: archive, gives: {} }
+    input: { on: in, standingIn: [waiting], afterHours: 169, effect: archive, gives: {} }
     then: 400 rules.invalidHours
 
   - when: a line on a stay says hours
     for: a case may say hours instead of days, a whole number from 1 to 168, and not both; no other line says hours
     given: test/base, as admin
-    input: { on: stay, standingIn: [none], afterHours: 4, gives: { status: dropped } }
+    input: { on: stay, standingIn: [closed], afterHours: 4, gives: { status: dropped } }
     then: 400 rules.invalidHours
 
   - when: a line on a stay says no day
     for: a line on a stay says for how many days, a whole number from 1 to 365; a case may; no other line says any
     given: test/base, as admin
-    input: { on: stay, standingIn: [none], gives: { status: dropped } }
+    input: { on: stay, standingIn: [closed], gives: { status: dropped } }
     then: 400 rules.invalidDays
 
   - when: a line on a thread that starts says days
@@ -492,13 +492,13 @@ counterexamples:
   - when: a line on a stay gives nothing
     for: it gives something - where the threads go, or a value of an attribute - unless it is a case, which gives nothing
     given: test/base, as admin
-    input: { on: stay, standingIn: [none], afterDays: 7, gives: {} }
+    input: { on: stay, standingIn: [closed], afterDays: 7, gives: {} }
     then: 400 rules.givesNothing
 
   - when: a case asks a value its attribute does not have
     for: a line on a stay, or a case, asks values only of attributes of the organisation, each a value of its own, one at least; no other line asks any
     given: test/base, as admin
-    input: { on: in, standingIn: [none], having: { "1002": ["9"] }, effect: archive, gives: {} }
+    input: { on: in, standingIn: [closed], having: { "1002": ["9"] }, effect: archive, gives: {} }
     then: 400 rules.invalidHaving
 
   - when: a line on a thread that starts asks values of it
@@ -516,11 +516,11 @@ counterexamples:
   - when: a case marks read, which a member does in reading (decision 0112)
     for: SortingLineGiven
     given: test/base, as admin
-    input: { on: in, standingIn: [todo], effect: read, gives: {} }
+    input: { on: in, standingIn: [ours], effect: read, gives: {} }
     then: 400 rules.invalidEffect
 
   - when: a line answers something else
     for: SortingLineGiven
     given: test/base, as member
-    input: { on: moved, standingIn: [none], mailbox: 1001, gives: { status: sort } }
+    input: { on: moved, standingIn: [closed], mailbox: 1001, gives: { status: sort } }
     then: 400 rules.invalidEvent

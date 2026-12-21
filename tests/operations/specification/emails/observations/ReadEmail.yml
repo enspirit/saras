@@ -112,7 +112,7 @@ examples:
     then: 200
     and:
       - the reply is told, with who sent it: >-
-          output.status == 'sent' && output.reply.mode == 'sent'
+          output.status == 'waiting' && output.reply.mode == 'sent'
           && output.reply.by == 'ada@atelier.example' && output.reply.byName == 'Ada Admin'
       - what was sent and to whom are told: >-
           output.reply.finalHtml == '<p>Thank you, we will come back to you this week.</p>'

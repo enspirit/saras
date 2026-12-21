@@ -101,7 +101,7 @@ async function handled(ada: Call, milo: Call, emails: Fetched[]): Promise<void> 
   await ada('POST', `/emails/${the('invoice 2026-118').id}/status`, { status: 'closed' });
   // Each is put in our camp, where it is worked on, before it is replied to.
   await ada('POST', '/emails/selection/status', { selection: { ids: ids([replied, drafted]) }, status: 'ours' });
-  await ada('POST', `/emails/${replied.id}/send`, { html: '<p>Thank you, we will come back to you this week.</p>', to: [replied.fromAddr], cc: [], markAs: 'sent' });
+  await ada('POST', `/emails/${replied.id}/send`, { html: '<p>Thank you, we will come back to you this week.</p>', to: [replied.fromAddr], cc: [], markAs: 'waiting' });
   await milo('POST', `/emails/${drafted.id}/save-as-draft`, { html: '<p>A reply still to finish.</p>', to: [drafted.fromAddr], cc: [] });
 }
 

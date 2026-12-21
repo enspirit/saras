@@ -49,7 +49,7 @@ examples:
 
   - when: an administrator makes a shared board
     given: test/base, as admin
-    input: { name: Urgent, shared: true, mode: list, filter: { attributes: { status: [todo] } } }
+    input: { name: Urgent, shared: true, mode: list, filter: { attributes: { status: [ours] } } }
     then: 201
     and:
       - every member of the organisation sees it: seenBy.member.seesBoard(output.id)
@@ -66,7 +66,7 @@ examples:
 
   - when: a member makes a board split by where a thread stands, of the steps its filter keeps
     given: test/base, as member
-    input: { name: Open, shared: false, mode: kanban, filter: { attributes: { status: [sort, todo] } }, split: { attribute: status, mode: list } }
+    input: { name: Open, shared: false, mode: kanban, filter: { attributes: { status: [sort, ours] } }, split: { attribute: status, mode: list } }
     then: 201
     and:
       - a sub-board per step it keeps, whose counts make its own: >-

@@ -56,7 +56,7 @@ examples:
 
   - when: a member changes their own board
     given: test/base, as member
-    input: { id: 1003, name: To do, shared: false, mode: list, filter: { attributes: { status: [sort, todo] }, lastWord: theirs } }
+    input: { id: 1003, name: To do, shared: false, mode: list, filter: { attributes: { status: [sort, ours] }, lastWord: theirs } }
     then: 200
     and:
       - it keeps those of the threads to sort and in our camp where they wrote last, and says no number of them: >-
@@ -65,7 +65,7 @@ examples:
 
   - when: a member splits their board by where a thread stands, and then no longer
     given: test/base, as member
-    input: { id: 1003, name: To follow, shared: false, mode: kanban, filter: { attributes: { status: [sort, todo] } }, split: { attribute: status, mode: list } }
+    input: { id: 1003, name: To follow, shared: false, mode: kanban, filter: { attributes: { status: [sort, ours] } }, split: { attribute: status, mode: list } }
     then: 200
     and:
       - it has a sub-board for each of its two steps: map(output.parts, p ~> p.value) == ['sort', 'ours']
