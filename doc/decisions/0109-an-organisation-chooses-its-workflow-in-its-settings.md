@@ -1,5 +1,7 @@
 # 0109 — An organisation chooses its workflow in its settings
 
+> Where it is chosen is superseded by [0129](0129-the-workflow-is-chosen-on-stands-in.md): on the attribute *Stands in*, no longer in Settings → Organisation.
+
 > **Supersedes, of [0066](0066-an-organisation-chooses-the-words-of-its-workflow.md),** where the workflow is chosen: a cog beside *All conversations*. The rest of it stands.
 
 ## Context

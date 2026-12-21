@@ -12,7 +12,7 @@
   "kindChoice": "A choice among values",
   "kindMember": "A member of the organisation",
   "preconfigured": "Pre-configured",
-  "fixed": "The name and the values of this attribute are fixed: the application relies on them. Their colours are yours.",
+  "fixed": "The name and the values of this attribute are fixed: the application relies on them. Their words are those of the workflow chosen above; their colours are yours.",
   "create": "Create the attribute",
   "saved": "Attribute saved.",
   "delete": "Delete the attribute",

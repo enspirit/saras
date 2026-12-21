@@ -19,6 +19,8 @@ import { ValueEditor } from '../ui/molecules/value-editor.ts';
 import type { ValueEditorHandle } from '../ui/molecules/value-editor.ts';
 import { Page } from '../ui/organisms/page.ts';
 import { run } from '../operation.ts';
+import { me } from '../session.ts';
+import { workflowChoice } from './workflow-choice.ts';
 
 const KIND_LABEL: Record<AttributeKind, string> = { choice: 'attributes.kindChoice', member: 'attributes.kindMember' };
 
@@ -85,11 +87,12 @@ function attributeForm(attribute: Attribute | null): HTMLFormElement {
   );
 }
 
-/** The form for a new attribute, or with `key` for one of the organisation's. */
+/** The form for a new attribute, or with `key` for one of the organisation's. "Stands in" is said in the words of the workflow, chosen above its form (decision 0129). */
 export const editAttributePage = guard(async (key: string | null) => {
   const attribute = (await readAttributes()).find((a) => a.key === key) ?? null;
   shell(Page(
     PageHeader({ title: attribute ? t('attributes.editTitle', { name: attributeName(attribute) }) : t('attributes.newTitle'), crumbs: [{ label: t('attributes.title'), href: '#/attributes' }] }),
+    attribute?.system && Card({ title: t('workflow.choose'), form: true }, workflowChoice(me().organization)),
     attributeForm(attribute),
   ));
 });

@@ -1,4 +1,4 @@
-// The workflow of the organisation, chosen in its settings (decisions 0066, 0108): the workflows saras offers, each under
+// The workflow of the organisation, chosen on the attribute "Stands in" (decisions 0066, 0129): the workflows saras offers, each under
 // its name with its steps in its own words. The steps and the moves are the same under each.
 import { chooseWorkflow } from '../api/settings.ts';
 import { t, tIn } from '../i18n.ts';

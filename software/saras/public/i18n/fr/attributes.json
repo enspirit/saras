@@ -12,7 +12,7 @@
   "kindChoice": "Un choix parmi des valeurs",
   "kindMember": "Un membre de l’organisation",
   "preconfigured": "Préconfiguré",
-  "fixed": "Le nom et les valeurs de cet attribut sont fixes : l’application s’appuie dessus. Leurs couleurs sont les vôtres.",
+  "fixed": "Le nom et les valeurs de cet attribut sont fixes : l’application s’appuie dessus. Leurs mots sont ceux du workflow choisi plus haut ; leurs couleurs sont les vôtres.",
   "create": "Créer l’attribut",
   "saved": "Attribut enregistré.",
   "delete": "Supprimer l’attribut",
