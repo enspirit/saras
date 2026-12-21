@@ -21,7 +21,7 @@ Emails and replies written in saras itself are none of these: a member who write
 - **It rests**: the lines on a stay (`stay`, which give, in saras) and the cases of *Archived when* and *Deleted when* (`in`, which act in the mailbox). Their delay counts from when the conversation last had something: the later of the moment it came to its step and the moment its last email came (`threads.came_at`). A case with no delay holds as soon as the conversation stands there, as before.
 - **No line is a sender rule or a sorting rule any more**: *From* is one condition among the others, in one list. Beside Reply, the menu says *A rule for*, then the address, the domain, the subject, every newsletter.
 - ***Always* writes a line on a conversation that starts**, filled in, in the dialog. Dropping a sender for good is that line giving **Archived**: what they write again in a conversation there stays there, unless a line on someone writing names **Archived**.
-- **The page is one table per tab, of the same shape**: *When*, *Only if*, *Then*, *Written by*, and *New rule* beside the title. The cases of the mailbox are rows of the tab *When a conversation rests*, among its lines; *New rule* there asks whether the rule moves the conversation in saras, or archives or deletes it in the mailbox.
+- **The page is one table per tab, of the same shape**: *When*, *Only if*, *Mailbox* (where the organisation has several, or a rule names one), *Then*, *Written by*, and *New rule* beside the title. The cases of the mailbox are rows of the tab *When a conversation rests*, among its lines; *New rule* there asks whether the rule moves the conversation in saras, or archives or deletes it in the mailbox.
 
 ## Alternatives
 

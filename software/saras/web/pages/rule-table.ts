@@ -40,11 +40,11 @@ const when = (line: SortingLine): Child => ValueChips([
   line.afterHours !== null && t('rules.forAtLeastHours', { hours: line.afterHours }),
 ]);
 
-/** Only if: what it asks of who wrote, the subject, the mailbox and the values; every conversation, where it asks nothing. */
-function onlyIf(line: SortingLine, mailboxes: Mailbox[]): Child {
+/** Only if: what it asks of who wrote, the subject and the values; every conversation, where it asks nothing. The mailbox has its own column. */
+function onlyIf(line: SortingLine): Child {
   const asked = [line.pattern !== null && who(line), line.newsletter && ValueChip(t('rules.newsletters'), { small: true }), line.subject !== null && t('rules.quoted', { subject: line.subject }),
-    line.mailbox !== null && heldFor(line, mailboxes), having(line)].filter((said) => said !== false);
-  return line.pattern === null && !line.newsletter && line.subject === null && line.mailbox === null && !line.having ? Muted(t('rules.everyConversation')) : ValueChips(asked);
+    having(line)].filter((said) => said !== false);
+  return line.pattern === null && !line.newsletter && line.subject === null && !line.having ? Muted(t('rules.everyConversation')) : ValueChips(asked);
 }
 
 /** Then: what becomes of the emails, of a case; else the step it gives, or that it stays where it is, and the values it gives. */
@@ -66,14 +66,24 @@ const forgetButton = (line: SortingLine, { again }: Listed): Child => line.canMa
   again();
 }, { variant: 'danger', size: 'small', icon: 'trash', iconOnly: true });
 
-/** The widths of Only if, Then and Written by, the same in every tab: When, or Only if where there is no When, takes what is left. */
-const WIDTHS = ['26%', '22%', '16%'];
+/** The widths of Only if, Mailbox, Then and Written by, the same in every tab: When, or Only if where there is no When, takes what is left. */
+const WIDTHS = { onlyIf: '18%', mailbox: '16%', then: '18%', by: '12%' };
+
+/** The columns after When: the mailbox where the organisation has several, or a rule names one. */
+function columnsOf(lines: SortingLine[], { mailboxes }: Listed): { key: keyof typeof WIDTHS; title: string; cell: (line: SortingLine) => Child }[] {
+  const all = [{ key: 'onlyIf' as const, title: t('rules.onlyIf'), cell: onlyIf }, { key: 'mailbox' as const, title: t('rules.mailbox'), cell: (line: SortingLine) => heldFor(line, mailboxes) },
+    { key: 'then' as const, title: t('rules.then'), cell: then }, { key: 'by' as const, title: t('rules.by'), cell: (line: SortingLine) => line.by ?? Muted(t('rules.byNobody')) }];
+  const several = mailboxes.length > 1 || lines.some((line) => line.mailbox !== null);
+  return all.filter(({ key }) => key !== 'mailbox' || several);
+}
 
 /** The rules of a moment: one table, When first unless they all answer a conversation that starts; or a line that says there is none yet. */
 export function ruleTable(lines: SortingLine[], listed: Listed, foot: Child = null): Child {
   if (!lines.length) return Card({}, Text({ muted: true }, t('rules.noneYet')));
   const timed = lines.some((line) => line.on !== 'start');
-  const rows = lines.map((line): Child[] => [...(timed ? [when(line)] : []), onlyIf(line, listed.mailboxes), then(line), line.by ?? Muted(t('rules.byNobody')), [editButton(line, listed), forgetButton(line, listed)]]);
-  const columns = [...(timed ? [t('rules.when')] : []), t('rules.onlyIf'), t('rules.then'), t('rules.by')];
-  return Table({ columns, widths: timed ? WIDTHS : WIDTHS.slice(1), actions: t('common.actions'), foot, stacked: true }, rows);
+  const after = columnsOf(lines, listed);
+  const rows = lines.map((line): Child[] => [...(timed ? [when(line)] : []), ...after.map(({ cell }) => cell(line)), [editButton(line, listed), forgetButton(line, listed)]]);
+  const columns = [...(timed ? [t('rules.when')] : []), ...after.map(({ title }) => title)];
+  const widths = after.map(({ key }) => WIDTHS[key]);
+  return Table({ columns, widths: timed ? widths : widths.slice(1), actions: t('common.actions'), foot, stacked: true }, rows);
 }
