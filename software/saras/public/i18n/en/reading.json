@@ -35,5 +35,16 @@
   "moreOfEmail": "More for this email",
   "markUnread": "Mark as unread",
   "renamed": "Conversation renamed.",
-  "subjectAgain": "Its subject is shown again."
+  "subjectAgain": "Its subject is shown again.",
+  "details": {
+    "open": "Details",
+    "title": "Details of the email",
+    "from": "From",
+    "to": "To",
+    "cc": "Cc",
+    "bcc": "Bcc",
+    "date": "Date",
+    "mailbox": "Mailbox",
+    "subject": "Subject"
+  }
 }

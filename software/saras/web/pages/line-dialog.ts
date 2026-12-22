@@ -106,11 +106,13 @@ export function rulesMenu(email: From, done: Done): Child {
 
 /**
  * The menu of an email unfolded, beside Reply: `first`, what a small screen offers there that a wide one shows elsewhere (Mark as unread, on the newest
- * email received), then its rules. Nothing where it offers none; on a small screen only where its rules are none.
+ * email received), then `always`, what every screen offers there (its Details), then its rules. Nothing where it offers none; on a small screen only
+ * where its rules and `always` are none.
  */
-export function emailMenu(email: From, done: Done, first: MenuChoice[] = []): Child {
+export function emailMenu(email: From, done: Done, first: MenuChoice[] = [], always: MenuChoice[] = []): Child {
   const rules = rulesOf(email, done);
-  const groups = [...(first.length ? [{ title: '', choices: first }] : []), ...rules];
+  const own = [...first, ...always];
+  const groups = [...(own.length ? [{ title: '', choices: own }] : []), ...rules];
   if (!groups.length) return null;
-  return GroupedMenu(t(first.length ? 'reading.moreOfEmail' : 'rules.ofSender'), groups, { variant: 'tool', size: 'medium', icon: 'ellipsis', align: 'end', smallScreen: !rules.length });
+  return GroupedMenu(t(own.length ? 'reading.moreOfEmail' : 'rules.ofSender'), groups, { variant: 'tool', size: 'medium', icon: 'ellipsis', align: 'end', smallScreen: !rules.length && !always.length });
 }

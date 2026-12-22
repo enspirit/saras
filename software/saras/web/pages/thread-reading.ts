@@ -29,6 +29,7 @@ import { replyArea, tookBack } from './replying.ts';
 import type { Follows } from './replying.ts';
 import { replyRow, resumingAt, sheetOf } from './thread-rows.ts';
 import type { OfEmail } from './thread-rows.ts';
+import { detailsChoice } from './email-details.ts';
 import { forwardBeside, forwardButton, forwardChoice } from './forwarding.ts';
 import { ANSWERED, showAt, shownOf, threadRead } from './thread-shown.ts';
 import { readInAMoment, unreadButton, unreadChoices } from './thread-read.ts';
@@ -98,14 +99,15 @@ const droppedIn = (shown: Shown): Follows['dropped'] => (undo) => {
 };
 
 /**
- * What an email unfolded offers beside Reply: Forward, once it was read whole, then its menu: on a small screen, Mark as unread for the newest received; a rule for its sender.
+ * What an email unfolded offers beside Reply: Forward, once it was read whole, then its menu: Mark as unread for the newest received, its Details once read whole; a rule for its sender.
  * On a phone, Reply and Forward are the first choices of that menu, which stands alone after the date (decision 0120).
  */
 const offeredOf = (shown: Shown, from: ReadFrom, moved: Done): OfEmail => (e, reply) => {
   const unread = e.id === shown.latest.id ? unreadChoices(shown, from) : [];
-  if (!smallScreen()) return ['bodyText' in e && forwardButton(e, from.forwards), emailMenu(e, moved, unread)];
+  const details = 'bodyText' in e ? [detailsChoice(e)] : [];
+  if (!smallScreen()) return ['bodyText' in e && forwardButton(e, from.forwards), emailMenu(e, moved, unread, details)];
   const replying = reply ? [{ label: reply.label, icon: reply.icon, onPick: reply.onClick }] : [];
-  return emailMenu(e, moved, [...replying, ...('bodyText' in e ? forwardChoice(e, from.forwards) : []), ...unread]);
+  return emailMenu(e, moved, [...replying, ...('bodyText' in e ? forwardChoice(e, from.forwards) : []), ...unread], details);
 };
 
 /** What the foot of the thread offers beside Reply: on a phone, Forward; for a thread to sort, the rules of its first email. */

@@ -35,5 +35,16 @@
   "moreOfEmail": "Plus pour cet email",
   "markUnread": "Marquer comme non lu",
   "renamed": "Conversation renommée.",
-  "subjectAgain": "Son objet est de nouveau affiché."
+  "subjectAgain": "Son objet est de nouveau affiché.",
+  "details": {
+    "open": "Détails",
+    "title": "Détails de l’email",
+    "from": "De",
+    "to": "À",
+    "cc": "Cc",
+    "bcc": "Cci",
+    "date": "Date",
+    "mailbox": "Boîte",
+    "subject": "Objet"
+  }
 }
