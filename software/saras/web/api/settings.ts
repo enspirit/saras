@@ -21,3 +21,5 @@ export const removeOrganizationKey = operation({ name: 'RemoveOrganizationKey', 
 export const choosePuttingBack = operation({ name: 'ChoosePuttingBack', call: (putsBack: boolean) => api('PUT', '/organization', { putsBack }) });
 /** The words of the steps change with the workflow, as ChooseWorkflow does, the attributes with those it adds, and the prompts with its replies. */
 export const applyFurnishing = operation({ name: 'ApplyFurnishing', forgets: ['attributes', 'prompts'], call: (furnishing: Pick<Furnishing, 'workflow' | 'attributes' | 'rules' | 'split' | 'replies'>) => api('POST', '/organization/furnishing', furnishing) });
+/** Everything the organisation set up goes: whatever the browser keeps of it is read again. `name` is the organisation's, typed as it is. */
+export const resetOrganization = operation({ name: 'ResetOrganization', forgets: 'everything', call: (password: string, name: string) => api('POST', '/organization/reset', { password, name }) });

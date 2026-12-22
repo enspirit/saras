@@ -1,0 +1,89 @@
+name: ResetOrganization
+agent: Administrator
+entry: POST /api/organization/reset
+description: >-
+  An administrator has the organisation made as one that starts, with the
+  members, the mailboxes and the mail it has, so that what bothers them about
+  email is asked again and a furnishing applied to it as to a new one
+  (decision 0141). Everything its members set up goes: its own attributes and
+  the colours it gave the steps, its sorting lines, its boards, shared or a
+  member's own, and its prompts; it has the general prompt again, in the
+  administrator's language, and its threads are shown in the workflow an
+  organisation starts with. No conversation holds a value any more, nor says
+  that a rule put it where it stands: each is to sort again, as when it was
+  fetched, wherever a member or a rule had put it, and a reply written in it
+  before no longer keeps the sorting lines from speaking of it. It is
+  asked as the deletion of the organisation is: with the password, and the
+  name of the organisation typed.
+input: OrganizationLeft
+output: Done
+
+DomPre:
+  - ( ) the organisation is as its administrators and its members left it
+DomPost:
+  - (x) the organisation has the attribute one that starts has, where a thread stands, and no other: >-
+      map(attributes, a ~> a.key) == ['status']
+  - (x) it has no sorting line and no board: count(sortingLines) == 0 && count(boards) == 0
+  - (x) it has one prompt, as one that starts: count(prompts) == 1
+  - (x) its threads are shown in the workflow an organisation starts with: myOrganization.workflow == 'camps'
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester is an administrator
+  - ( ) the origin is not locked out
+  - (x) the member gives their current password: input.password == world.requester.password
+  - (x) the member gives the organisation's name, as it is - spaces around and letter case aside: >-
+      lower(trim(input.name | '')) == lower(trim(me.organization.name))
+ReqPost:
+  - (x) no conversation holds a value for an attribute it had: >-
+      all(emails, e ~> all(old.attributes, a ~> a.key == 'status' || valueFor(e, a.key) == null))
+  - (x) every conversation is to sort: all(emails, e ~> e.status == 'sort')
+  - (+) none says a rule put it where it stands: "!any(db.emails, e ~> old.seesEmail(e.id) && e.status_rule != null)"
+  - (x) no email is lost: map(emails, e ~> e.id) == map(old.emails, e ~> e.id)
+  - (x) its members and its mailboxes are as they were, and who asked stays signed in: >-
+      members == old.members && mailboxes == old.mailboxes && me != null
+  - (x) every member of the organisation is told: >-
+      seenBy.member.attributes == attributes && count(seenBy.member.boards) == 0 && count(seenBy.member.sortingLines) == 0
+  - (x) nothing of another organisation changes
+  - (x) nobody of another organisation loses an attribute, a board, a line or a prompt: >-
+      seenBy.outsider.attributes == old.seenBy.outsider.attributes && seenBy.outsider.boards == old.seenBy.outsider.boards
+      && seenBy.outsider.sortingLines == old.seenBy.outsider.sortingLines && seenBy.outsider.prompts == old.seenBy.outsider.prompts
+      && seenBy.outsider.emails == old.seenBy.outsider.emails
+  - ( ) a wrong password counts as a wrong guess
+  - ( ) nothing changes in the mailboxes themselves
+
+examples:
+  - when: an administrator resets Atelier Nord, typing its name their way
+    given: test/base, as admin
+    input: "{ password: world.password, name: ' atelier NORD ' }"
+    then: 200
+    and:
+      - it had a priority, a topic and who takes an email: names(old.attributes) == ['Stands in', 'Priority', 'Topic', 'Who']
+      - it had more than the general prompt: count(old.prompts) > 1
+
+  - when: an administrator resets an organisation that has sorting lines
+    given: test/senders-late, as admin
+    input: "{ password: world.password, name: 'Atelier Nord' }"
+    then: 200
+    and:
+      - it had lines: count(old.sortingLines) > 0
+      - what a notification started, which a member had solved, is to sort again: >-
+          old.email(1006).status == 'closed' && email(1006).status == 'sort'
+
+counterexamples:
+  - when: a member who is no administrator asks
+    for: the requester is an administrator
+    given: test/base, as member
+    input: "{ password: world.password, name: 'Atelier Nord' }"
+    then: 403 auth.adminOnly
+
+  - when: the password given is not theirs
+    for: the member gives their current password
+    given: test/base, as admin
+    input: { password: not-the-password-of-ada, name: Atelier Nord }
+    then: 401 auth.wrongPassword
+
+  - when: the name given is not the organisation's
+    for: the member gives the organisation's name, as it is - spaces around and letter case aside
+    given: test/base, as admin
+    input: "{ password: world.password, name: 'Atelier' }"
+    then: 400 organization.nameMismatch

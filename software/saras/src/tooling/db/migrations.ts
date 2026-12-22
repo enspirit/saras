@@ -58,6 +58,7 @@ import { aRuleAnswersThreeMomentsOfAConversation } from './migrations/0050-a-rul
 import { theStepsAreNamedByWhatTheyAre } from './migrations/0051-the-steps-are-named-by-what-they-are.ts';
 import { aSortingLineMaySpeakOfWhatAMachineSent } from './migrations/0052-a-sorting-line-may-speak-of-what-a-machine-sent.ts';
 import { aSortingLineMaySpeakOfWhatAPersonWrote } from './migrations/0053-a-sorting-line-may-speak-of-what-a-person-wrote.ts';
+import { aThreadMayStartAgain } from './migrations/0054-a-thread-may-start-again.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -126,4 +127,5 @@ export const MIGRATIONS: Migration[] = [
   theStepsAreNamedByWhatTheyAre,
   aSortingLineMaySpeakOfWhatAMachineSent,
   aSortingLineMaySpeakOfWhatAPersonWrote,
+  aThreadMayStartAgain,
 ];

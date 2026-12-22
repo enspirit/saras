@@ -68,3 +68,6 @@ export async function keepSystemAttribute(db: Sql, organizationId: number, { key
 /** Forgets one of the organisation's own attributes. The values emails had for it are left behind, unseen. */
 export const forgetAttribute = async (db: Sql, organizationId: number, key: string): Promise<void> =>
   void (await db.run('DELETE FROM attributes WHERE org_id = $1 AND id = $2 AND key IS NULL', [organizationId, Number(key) || 0]));
+
+/** Forgets every attribute of an organisation, and the colours it gave the steps: it has those one that starts has. */
+export const forgetAttributes = async (db: Sql, organizationId: number): Promise<void> => void (await db.run('DELETE FROM attributes WHERE org_id = $1', [organizationId]));

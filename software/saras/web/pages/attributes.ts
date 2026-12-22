@@ -28,7 +28,7 @@ const attributeRow = (attribute: Attribute): Child[] => [
 export const attributesPage = guard(async () => {
   const attributes = await readAttributes();
   shell(Page(
-    PageHeader({ title: t('attributes.title'), intro: t('attributes.intro'), back: toConfiguration() }, ButtonLink(t('welcome.setUpAgain'), { href: '#/welcome/bother', icon: 'undo' }), ButtonLink(t('attributes.new'), { href: '#/attributes/new', variant: 'primary' })),
+    PageHeader({ title: t('attributes.title'), intro: t('attributes.intro'), back: toConfiguration() }, ButtonLink(t('attributes.new'), { href: '#/attributes/new', variant: 'primary' })),
     Table({ columns: [t('attributes.name'), t('attributes.values')], actions: t('common.actions'), stacked: 'titled' }, attributes.map(attributeRow)),
   ));
 });
