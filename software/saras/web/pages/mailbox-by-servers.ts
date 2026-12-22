@@ -14,6 +14,7 @@ import { Checkbox, Input } from '../ui/atoms/input.ts';
 import { Muted, Small, Text } from '../ui/atoms/text.ts';
 import { CardSection } from '../ui/molecules/card.ts';
 import { Block, CheckField, Field } from '../ui/molecules/field.ts';
+import { Disclosure } from '../ui/molecules/disclosure.ts';
 import { Actions, FormRow } from '../ui/molecules/form.ts';
 import { run } from '../operation.ts';
 
@@ -74,6 +75,8 @@ function proposer(fields: ServerFields, status: { element: HTMLElement }) {
     const next = said(found, fields.email.value);
     status.element.replaceWith(next);
     status.element = next;
+    // Folded, the servers show when they are the user's to give, and stay away once we are sure of them.
+    if (found !== 'searching') next.closest('details')?.toggleAttribute('open', found !== 'found');
   };
   const untouched = (): boolean => fields.imapHost.value === proposed;
   const propose = (servers: MailServers | null): void => {
@@ -94,10 +97,11 @@ const written = (f: ServerFields, shared: boolean): MailboxByServers => ({
   shared,
 });
 
-/** The servers, proposed and open to correction. */
-const serverSettings = (f: ServerFields, status: HTMLElement): HTMLDivElement =>
-  CardSection(t('mailboxes.serverSettings'),
+/** The servers, proposed and open to correction. Getting started, they are folded with the name, which sign-up gave: they show when we could not find them. */
+const serverSettings = (f: ServerFields, status: HTMLElement, first: boolean): HTMLElement =>
+  (first ? Disclosure : CardSection)(t('mailboxes.serverSettings'),
     status,
+    first && Field(t('mailboxes.name'), f.displayName),
     FormRow(Field(t('mailboxes.imapServer'), f.imapHost), Field(t('mailboxes.port'), f.imapPort, { size: 'narrow' }), CheckField(t('mailboxes.directTls'), f.imapSecure, { size: 'narrow' })),
     FormRow(Field(t('mailboxes.smtpServer'), f.smtpHost), Field(t('mailboxes.port'), f.smtpPort, { size: 'narrow' }), CheckField(t('mailboxes.directTls'), f.smtpSecure, { size: 'narrow' })),
     Block(Text({ muted: true, small: true }, t('mailboxes.tlsHint'))),
@@ -105,17 +109,18 @@ const serverSettings = (f: ServerFields, status: HTMLElement): HTMLDivElement =>
   );
 
 /** ConnectMailbox by its servers: tested, then connected, then on to its folder. */
-function serversForm(f: ServerFields, status: HTMLElement, shared: () => boolean): HTMLFormElement {
-  const connect = Button(t('mailboxes.connect'), { variant: 'primary', type: 'submit' });
+function serversForm(f: ServerFields, status: HTMLElement, shared: () => boolean, first: boolean): HTMLFormElement {
+  const connect = Button(t('mailboxes.connect'), first ? { variant: 'primary', type: 'submit', size: 'large', block: true } : { variant: 'primary', type: 'submit' });
   return SubmitForm(connect, t('mailboxes.connecting'), async () => {
     await run(connectMailboxByServers, written(f, shared()));
     notify(t('mailboxes.connected'));
     goTo('#/mailboxes');
   },
     FormRow(Field(t('mailboxes.email'), f.email), Field(t('mailboxes.password'), f.password)),
-    Field(t('mailboxes.name'), f.displayName),
-    serverSettings(f, status),
-    Actions(connect, Muted(Small(t('mailboxes.connectHint')))),
+    first && Block(Text({ muted: true, small: true }, t('mailboxes.passwordFirst'))),
+    !first && Field(t('mailboxes.name'), f.displayName),
+    serverSettings(f, status, first),
+    Actions(connect, !first && Muted(Small(t('mailboxes.connectHint')))),
   );
 }
 
@@ -138,5 +143,5 @@ export function MailboxByServersForm(first: boolean, shared: () => boolean): Mai
   const known = (): void => void (serversFor(fields.email.value) && propose(serversFor(fields.email.value)));
   fields.email.addEventListener('input', known);
   known();
-  return { form: serversForm(fields, status.element, shared), email: fields.email, propose, searching };
+  return { form: serversForm(fields, status.element, shared, first), email: fields.email, propose, searching };
 }
