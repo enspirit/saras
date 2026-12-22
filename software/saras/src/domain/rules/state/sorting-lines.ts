@@ -81,3 +81,6 @@ export const linesHoldingFor = async (db: Sql, mailboxId: number, domains: strin
 /** The lines on a stay, or the cases of the effects in the mailbox, that hold for a mailbox, whoever sees them (decisions 0099, 0100). */
 export const linesOn = async (db: Sql, mailboxId: number, on: 'stay' | 'in'): Promise<Line[]> =>
   (await db.query<LineRow>(`SELECT ${LINE} FROM sorting_lines l JOIN accounts a ON a.org_id = l.org_id WHERE a.id = $1 AND l.on_event = $2 AND (l.account_id IS NULL OR l.account_id = a.id) ORDER BY l.id`, [mailboxId, on])).map(lineOf);
+
+/** Forgets every line of an organisation, those of one mailbox with those for every mailbox. */
+export const forgetLines = async (db: Sql, organizationId: number): Promise<void> => void (await db.run('DELETE FROM sorting_lines WHERE org_id = $1', [organizationId]));

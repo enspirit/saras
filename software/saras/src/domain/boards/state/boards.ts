@@ -57,3 +57,6 @@ export const changeBoard = async (db: Sql, id: number, { name, shared, mode, fil
   (await db.one<BoardRow>('UPDATE boards SET name = $1, shared = $2, mode = $3, filter_json = $4, split_json = $5 WHERE id = $6 RETURNING *', [name, shared, mode, JSON.stringify(filter), splitJson(split), id]))!;
 
 export const forgetBoard = async (db: Sql, id: number): Promise<void> => void (await db.run('DELETE FROM boards WHERE id = $1', [id]));
+
+/** Forgets every board of an organisation, shared or a member's own. */
+export const forgetBoards = async (db: Sql, organizationId: number): Promise<void> => void (await db.run('DELETE FROM boards WHERE org_id = $1', [organizationId]));

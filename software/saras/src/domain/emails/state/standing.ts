@@ -7,6 +7,7 @@ import { firstFirst, us } from '../computations/sides.ts';
 import { mayUse } from '../../mailboxes/state/mailboxes.ts';
 import { isMachine } from '../../../../shared/machine.ts';
 import { isNewsletter } from '../../../../shared/rule.ts';
+import { FIRST_STEP } from '../../../../shared/workflow.ts';
 
 /**
  * A thread as a rule reads it: its mailbox, who wrote its first email, its subject and whether it is a newsletter, whether that email is us and whether it answers an email the
@@ -26,8 +27,8 @@ export interface Standing extends Held {
   written: boolean;
 }
 
-/** Whether a reply was written in thread `t`, whatever became of it. */
-const WRITTEN = 'EXISTS (SELECT 1 FROM replies r JOIN emails e ON e.id = r.email_id WHERE e.thread_ref = t.id)';
+/** Whether a reply was written in thread `t`, whatever became of it, since it started: when it was fetched, or again when its organisation was reset (decision 0141). */
+const WRITTEN = 'EXISTS (SELECT 1 FROM replies r JOIN emails e ON e.id = r.email_id WHERE e.thread_ref = t.id AND (t.started_again IS NULL OR r.sent_at > t.started_again))';
 
 /** The domain of an address, as `domainOf` (shared/rule.ts) says it: what follows its last `@`, in lower case. */
 const domainOf = (address: string): string => `lower(btrim(substring(${address} from '@([^@]*)$')))`;
@@ -103,3 +104,15 @@ export const giveOnStay = (db: Sql, threads: Rewritten[]): Promise<number[]> => 
 
 /** Takes back what a rule gave threads, where they still hold what was read of them: those it changed. */
 export const takeBackFromRule = (db: Sql, threads: Rewritten[]): Promise<number[]> => rewrite(db, threads, 'true');
+
+/**
+ * Has every thread of an organisation start again (decision 0141): it is to sort, as when it was fetched, holds no value, and does
+ * not say a rule put it where it stands; and what was written in it until now is no longer what a rule leaves it alone for.
+ */
+export const startAgain = async (db: Sql, organizationId: number): Promise<void> =>
+  void (await db.run(
+    `UPDATE threads t SET attributes_json = '{}', status_rule = NULL, stay_seen = NULL, started_again = now(), status = $2,
+            stood_since = CASE WHEN t.status = $2 THEN t.stood_since ELSE now() END
+      WHERE t.account_id IN (SELECT a.id FROM accounts a WHERE a.org_id = $1)`,
+    [organizationId, FIRST_STEP],
+  ));

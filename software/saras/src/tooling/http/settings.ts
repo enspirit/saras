@@ -8,12 +8,13 @@ import { chooseLanguage } from '../../domain/settings/choose-language.ts';
 import { chooseWorkflow } from '../../domain/settings/choose-workflow.ts';
 import { chooseWriting } from '../../domain/settings/choose-writing.ts';
 import { renameOrganization } from '../../domain/settings/rename-organization.ts';
+import { resetOrganization } from '../../domain/settings/reset-organization.ts';
 import { setOrganizationKey } from '../../domain/settings/set-organization-key.ts';
 import { setOrganizationModel } from '../../domain/settings/set-organization-model.ts';
 import { setOwnName } from '../../domain/settings/set-own-name.ts';
 import { readProfile } from '../../domain/settings/read-profile.ts';
 import { setSignature } from '../../domain/settings/set-signature.ts';
-import { actorOf, done } from './route.ts';
+import { actorOf, done, originOf } from './route.ts';
 import type { Handle, Route } from './route.ts';
 
 const profile: Handle = async ({ world }, req, res) => void res.json(await run(world, readProfile, actorOf(req)));
@@ -40,10 +41,12 @@ const organizationSettings: Handle = async ({ world }, req, res) => {
 };
 
 const furnish: Handle = async ({ world }, req, res) => (await run(world, applyFurnishing, actorOf(req), req.body), done(res));
+const reset: Handle = async ({ world }, req, res) => (await run(world, resetOrganization, originOf(req), actorOf(req), req.body), done(res));
 
 export const SETTINGS: Route[] = [
   { method: 'get', path: '/me', handle: profile },
   { method: 'put', path: '/settings', handle: ownSettings },
   { method: 'put', path: '/organization', handle: organizationSettings, for: 'administrators' },
   { operation: 'ApplyFurnishing', handle: furnish, for: 'administrators' },
+  { operation: 'ResetOrganization', handle: reset },
 ];

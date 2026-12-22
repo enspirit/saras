@@ -529,6 +529,14 @@ How the screens are designed and built is in [the design document](4-design.md).
 - Every mailbox connection, the prompts and everything saras kept are erased; every member is signed out of it. The mailboxes themselves are not touched.
 - The account of a member goes with it, unless they are a member of another organisation: they then keep it, and what they have there.
 
+### US-99 — Reset the organisation
+**As** an administrator, **I want** to reset my organisation, **so that** I can start again from what bothers us about email without connecting our mailboxes again.
+
+- In **Settings → Organisation**: the organisation's name typed in full and my password, then a confirmation ([decision 0141](decisions/0141-an-organisation-is-reset-to-be-furnished-again.md)).
+- Its attributes, rules, boards and prompts are erased, for everyone. Its members, its mailboxes and its emails stay, and nothing is fetched again.
+- Every conversation goes back to be sorted, with no value, answered or not.
+- I am then asked what bothers me about email, as when I started (US-08): what I have applied is all the organisation has, and its rules sort the conversations at once.
+
 ### US-64 — See the privacy guarantees in force
 **As** a member, **I want** to read, in the application, what happens to my emails, **so that** I can trust it — and explain it to a client who asks.
 

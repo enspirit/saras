@@ -19,7 +19,7 @@ description: |
     [chooses the folder it watches](#op-ChooseWatchedFolder), which the software then [fetches](#op-FetchMailbox),
     [prepares the prompts](#op-EditPrompt) and [chooses when proposals are written](#op-ChooseWriting).
     An administrator may [choose the workflow](#op-ChooseWorkflow) the threads are shown in: other words for the same steps.
-    What bothers them about email proposes a workflow and attributes, which they have [applied at once](#op-ApplyFurnishing).
+    What bothers them about email proposes a workflow and attributes, which they have [applied at once](#op-ApplyFurnishing), and again later, once the organisation is [reset](#op-ResetOrganization).
   - **A fetch**: the emails that arrived are [kept](#op-FetchMailbox), each in the thread it
     answers or in one of its own, to sort; the replies sent from the mailbox join their thread;
     and, where the organisation chose it, a [proposal is written](#op-PrepareProposals) for each

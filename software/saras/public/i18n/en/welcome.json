@@ -73,6 +73,5 @@
     "request": "Request",
     "billing": "Billing"
   },
-  "startOver": "Start over",
-  "setUpAgain": "Propose a board again"
+  "startOver": "Start over"
 }

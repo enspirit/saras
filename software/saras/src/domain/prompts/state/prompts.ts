@@ -58,3 +58,6 @@ export const promptsAsAdministratorsSeeThem = (db: Sql, organizationId: number):
 /** The names of the organisation's prompts. */
 export const promptNamesOf = async (db: Sql, organizationId: number): Promise<string[]> =>
   (await db.query<{ name: string }>('SELECT name FROM prompts WHERE org_id = $1', [organizationId])).map((prompt) => prompt.name);
+
+/** Forgets every prompt of an organisation: what was written with one stays, and names it no more. */
+export const forgetPrompts = async (db: Sql, organizationId: number): Promise<void> => void (await db.run('DELETE FROM prompts WHERE org_id = $1', [organizationId]));

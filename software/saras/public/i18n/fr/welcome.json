@@ -73,6 +73,5 @@
     "request": "Demande",
     "billing": "Facturation"
   },
-  "startOver": "Recommencer",
-  "setUpAgain": "Proposer à nouveau un tableau"
+  "startOver": "Recommencer"
 }
