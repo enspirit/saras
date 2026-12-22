@@ -4,7 +4,7 @@
 
 ## Context
 
-An organisation that starts is furnished with the type of an email (decision 0137): from a person, newsletter, receipt, notification. The product owner wants the first board to arrive sorted: what nobody wrote by hand is put aside and says what it is. A line speaks of who began a thread, of words of its subject and of newsletters. Newsletters are told by their list headers; a ticket, a receipt, an alert of a tool or an absence carry none, come from as many senders as there are services, and a pattern names one domain.
+An organisation that starts is furnished with the type of an email ([0137](0137-an-organisation-is-furnished-from-what-bothers-its-founder.md)): from a person, newsletter, receipt, notification. The product owner wants the first board to arrive sorted: what nobody wrote by hand is put aside and says what it is. A line speaks of who began a thread, of words of its subject and of newsletters. Newsletters are told by their list headers; a ticket, a receipt, an alert of a tool or an absence carry none, come from as many senders as there are services, and a pattern names one domain.
 
 A fetch keeps two more headers with every email, from IMAP, Gmail and Outlook alike: `Auto-Submitted` and `Precedence`. 0090 read them and left them out of what a newsletter is, rightly: they also mark what is no newsletter.
 

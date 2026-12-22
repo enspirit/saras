@@ -2,6 +2,7 @@
 // domain/settings: each field sent is one of them, applied in the order written here; a field
 // that is refused stops there, and those before it stay applied.
 import { run } from '../../domain/operation.ts';
+import { applyFurnishing } from '../../domain/settings/apply-furnishing.ts';
 import { choosePuttingBack } from '../../domain/settings/choose-putting-back.ts';
 import { chooseLanguage } from '../../domain/settings/choose-language.ts';
 import { chooseWorkflow } from '../../domain/settings/choose-workflow.ts';
@@ -38,8 +39,11 @@ const organizationSettings: Handle = async ({ world }, req, res) => {
   done(res);
 };
 
+const furnish: Handle = async ({ world }, req, res) => (await run(world, applyFurnishing, actorOf(req), req.body), done(res));
+
 export const SETTINGS: Route[] = [
   { method: 'get', path: '/me', handle: profile },
   { method: 'put', path: '/settings', handle: ownSettings },
   { method: 'put', path: '/organization', handle: organizationSettings, for: 'administrators' },
+  { operation: 'ApplyFurnishing', handle: furnish, for: 'administrators' },
 ];

@@ -136,7 +136,8 @@
     "notFound": "Organisation introuvable.",
     "invalidWriting": "Façon de préparer les réponses inconnue.",
     "invalidPuttingBack": "Remettre dans la boîte de réception se choisit ou non.",
-    "invalidWorkflow": "Workflow inconnu."
+    "invalidWorkflow": "Workflow inconnu.",
+    "invalidFurnishing": "Attribut de départ inconnu."
   },
   "assist": {
     "nothingWritten": "Écrivez d’abord quelque chose : il n’y a rien à corriger ni à améliorer.",
