@@ -9,3 +9,11 @@
 }
 .brandmark__logo { height: var(--logo-height); width: auto; display: block; }
 .brandmark--large { font-size: var(--text-xl); }
+/* Fitting a line it shares: one form at a time, the widest that fits; the whole one is still read by a screen reader. */
+.brandmark--fitting { position: relative; min-width: 0; overflow: hidden; white-space: nowrap; }
+.brandmark--fitting > .brandmark__full > .brandmark { font: inherit; letter-spacing: inherit; }
+.brandmark__short, .brandmark__icon { display: none; }
+.brandmark__icon { flex: none; width: var(--icon-lg); height: var(--icon-lg); }
+.brandmark--short > .brandmark__full, .brandmark--icon > .brandmark__full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.brandmark--short > .brandmark__short { display: inline; }
+.brandmark--icon > .brandmark__icon { display: block; }

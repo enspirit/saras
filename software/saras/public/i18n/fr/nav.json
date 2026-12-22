@@ -14,6 +14,8 @@
   "process": "Toutes les conversations",
   "foldBoard": "Masquer ses sous-tableaux",
   "unfoldBoard": "Afficher ses sous-tableaux",
+  "closeMenu": "Fermer le menu",
+  "openMenu": "Ouvrir le menu",
   "account": "Votre compte et la configuration",
   "chooseOrganization": "Choisir une autre organisation",
   "configuration": "Configuration",

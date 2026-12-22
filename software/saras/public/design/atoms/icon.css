@@ -63,6 +63,8 @@
 .icon--undo::before { content: "\e2a1"; }
 .icon--users::before { content: "\e1a4"; }
 .icon--x::before { content: "\e1b2"; }
+.icon--panel-left-close::before { content: "\e21c"; }
+.icon--panel-left-open::before { content: "\e21d"; }
 .icon--arrow-right::before { content: "\e049"; }
 .icon--book-open::before { content: "\e05f"; }
 .icon--code::before { content: "\e093"; }

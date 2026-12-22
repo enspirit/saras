@@ -1,5 +1,5 @@
 // What the menu shows folded, in this browser: the boards that split into sub-boards the member closed (decision 0117), open until
-// they close one, so that its sub-boards are seen first.
+// they close one, so that its sub-boards are seen first; and whether the menu itself is closed.
 
 const STORAGE_KEY = 'saras.folded';
 
@@ -26,3 +26,31 @@ export function unfold(id: number, open: boolean): void {
   }
 }
 
+
+// Whether the menu itself is closed, on a wide screen: a rail of its icons, so that a board has the room. A small screen has its bar instead.
+const CLOSED_KEY = 'saras.menu.closed';
+
+/** What the browser kept; without storage, the menu opens. */
+function keptClosed(): boolean {
+  try {
+    return localStorage.getItem(CLOSED_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+let closed = keptClosed();
+
+/** Whether the member closed the menu, in this browser. */
+export const menuClosed = (): boolean => closed;
+
+/** Keeps whether the menu is closed: in this browser, and for this visit at least when it keeps nothing. */
+export function closeMenu(now: boolean): void {
+  closed = now;
+  try {
+    if (now) localStorage.setItem(CLOSED_KEY, 'true');
+    else localStorage.removeItem(CLOSED_KEY);
+  } catch {
+    // Without storage the choice holds until the page is loaded again.
+  }
+}

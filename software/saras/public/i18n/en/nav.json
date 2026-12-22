@@ -14,6 +14,8 @@
   "process": "All conversations",
   "foldBoard": "Hide its sub-boards",
   "unfoldBoard": "Show its sub-boards",
+  "closeMenu": "Close the menu",
+  "openMenu": "Open the menu",
   "account": "Your account and the configuration",
   "chooseOrganization": "Choose another organisation",
   "configuration": "Configuration",

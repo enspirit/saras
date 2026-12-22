@@ -182,7 +182,7 @@
   --duration-spin: 700ms;
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
 
-  --nav-width: 248px; --head-height: calc(var(--control-lg) + var(--space-4)); /* Layout; the heads of the side bar and a board share a line */
+  --nav-width: 248px; --nav-rail-width: calc(var(--icon-md) + var(--space-3) * 4); --head-height: calc(var(--control-lg) + var(--space-4)); /* Layout; the heads of the side bar and a board share a line */
   --list-width: 400px; /* holds the switch of whose turn it is and the Since control on one line, in French too */
   /* Every page starts at the same left edge; what it holds sets its width: a table or a panel up to
      --page-width, a form or a text up to --form-width, which reads well. */

@@ -21,7 +21,7 @@ export const session: { me: Profile | null; counts: Partial<Record<Box, number>>
   boards: [],
   attributes: [],
   lines: [],
-  brand: { name: '', tagline: '', logo: null, logoDark: null, byline: '', credit: '', creditLinks: {}, euHosting: false },
+  brand: { name: '', tagline: '', logo: null, logoDark: null, shortName: null, icon: '/brand/favicon.svg', byline: '', credit: '', creditLinks: {}, euHosting: false },
 };
 
 /** The signed-in user. Only called from pages shown after sign-in. */

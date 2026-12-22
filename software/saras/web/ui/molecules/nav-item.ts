@@ -32,11 +32,11 @@ const endOf = ({ count, changed }: NavEntry): Child => {
   return count ? h('span', { class: 'nav-item__count' }, count) : null;
 };
 
-/** An entry of the menu, on one line: a name too long for it is cut, and read in full on hover. */
+/** An entry of the menu, on one line: a name too long for it is cut, and read in full on hover; in a closed menu, its icon alone, named on hover. */
 export function NavItem(entry: NavEntry): HTMLAnchorElement {
   const { href, label, icon, tone, current } = entry;
   const sign = tone ? h('span', { class: cx('nav-item__dot', toneClass(tone)) }) : icon && Icon(icon);
-  return h('a', { class: 'nav-item', href, 'aria-current': current ? 'page' : null }, sign, h('span', { class: 'nav-item__label', title: label }, label), endOf(entry));
+  return h('a', { class: 'nav-item', href, title: label, 'aria-current': current ? 'page' : null }, sign, h('span', { class: 'nav-item__label' }, label), endOf(entry));
 }
 
 export interface NavFolderOptions {

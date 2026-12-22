@@ -11,6 +11,10 @@ export interface Brand {
   logo: string | null;
   /** URL of the variant used in dark mode. */
   logoDark: string | null;
+  /** A shorter name, where the whole one has no room: under the icon of saras installed, beside since when in the menu. */
+  shortName: string | null;
+  /** URL of the glyph of the brand, its favicon: what the menu shows of it where not even the short name has room. */
+  icon: string;
   /** Who offers this installation, shown next to the name on the sign-in screen ("by …"). */
   byline: string;
   /** Small print under the sign-in form ("Engineered by …"). */
@@ -28,6 +32,8 @@ interface BrandFile {
   tagline: string | Record<string, string>;
   logo: string | null;
   logoDark: string | null;
+  /** Optional: a dozen letters at most, said where the name has no room. */
+  shortName?: string;
   /** Optional, one text or one per language: who offers the installation, and small print for the sign-in screen. */
   byline?: string | Record<string, string>;
   credit?: string | Record<string, string>;
@@ -53,5 +59,5 @@ export async function loadBrand(language: string): Promise<Brand> {
   document.title = brand.name;
   const asset = (file: string | null): string | null => (file ? `/brand/${file}` : null);
   const text = (value: string | Record<string, string> | undefined): string => (typeof value === 'string' ? value : (value?.[language] ?? Object.values(value ?? {})[0] ?? ''));
-  return { name: brand.name, tagline: text(brand.tagline), logo: asset(brand.logo), logoDark: asset(brand.logoDark), byline: text(brand.byline), credit: text(brand.credit), creditLinks: brand.creditLinks ?? {}, euHosting: brand.euHosting === true };
+  return { name: brand.name, tagline: text(brand.tagline), logo: asset(brand.logo), logoDark: asset(brand.logoDark), shortName: brand.shortName || null, icon: '/brand/favicon.svg', byline: text(brand.byline), credit: text(brand.credit), creditLinks: brand.creditLinks ?? {}, euHosting: brand.euHosting === true };
 }

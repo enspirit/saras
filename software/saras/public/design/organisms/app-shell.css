@@ -45,3 +45,23 @@
 .shell__main { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
 /* The notice of the page floats at its foot, inside it: above the bar of a small screen, never over the menu of a wide one. */
 .shell__main > .notice-card { position: absolute; }
+/* The button that closes the menu ends the line, after what every board highlights. */
+.shell__fold { display: contents; }
+.shell__brand > .brandmark { margin-inline-end: auto; }
+.shell__since { display: contents; }
+
+/* ---- Closed, on a wide screen: a rail of the icons of the entries, each named on hover, so that the page has the room ---- */
+@media (min-width: 861px) {
+  .shell--closed { grid-template-columns: var(--nav-rail-width) 1fr; }
+  .shell--closed .shell__nav { overflow-x: hidden; }
+  .shell--closed .shell__brand { justify-content: center; }
+  .shell--closed :is(.shell__brand > .brandmark, .shell__since, .nav-item__label, .nav-item__count, .nav-folder__toggle, .shell__who, .shell__user > .icon, .shell__compose .label) { display: none; }
+  .shell--closed :is(.nav-item, .shell__user) { position: relative; justify-content: center; padding-inline: 0; }
+  .shell--closed .shell__compose .btn { padding: 0; }
+  /* Every entry shows its icon, a board that splits too; its sub-boards follow it, in a column as straight as the others. */
+  .shell--closed .nav-folder__head > .nav-item > .icon { visibility: visible; }
+  .shell--closed .nav-folder__parts { margin-left: 0; padding-left: 0; border-left: 0; }
+  .shell--closed .shell__group--boards .nav-folder__parts .nav-item { padding-block: var(--space-2); }
+  /* What changed on a board, while that is highlighted: its badge sits on the corner of the icon. */
+  .shell--closed .nav-item > .badge { position: absolute; top: 0; right: 0; padding-inline: var(--space-1); }
+}
