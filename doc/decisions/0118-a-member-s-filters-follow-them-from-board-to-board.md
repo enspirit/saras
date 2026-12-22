@@ -1,6 +1,6 @@
 # 0118 — A member's filters follow them from board to board
 
-> On a phone, the filters before the loop are superseded by [0140](0140-every-board-head-ends-with-the-same-icons.md): one order everywhere.
+> On a phone, the filters before the loop are superseded by [0140](0140-every-board-head-has-the-same-icons.md): one order everywhere.
 
 > **Changed by [0128](0128-what-is-filtered-is-kept-from-the-menu-of-the-filters.md):** what is filtered is kept from the foot of the menu of the filters, not from the menu ⋯.
 

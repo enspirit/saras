@@ -27,7 +27,7 @@ import { newEmailOn } from './new-email.ts';
 import { newEmailsOn } from './new-emails-on-board.ts';
 import type { NewEmailCard } from './new-emails-on-board.ts';
 import { filterButton } from './process-filters.ts';
-import { processToggle } from './process-shown.ts';
+import { shownToggle } from './process-shown.ts';
 import { withWriting } from './last-word.ts';
 import { entryOfThread } from './thread-entry.ts';
 import { threadDetail } from './thread-reading.ts';
@@ -146,7 +146,7 @@ const columnsOf = ({ threads, counts, changed }: BoardRead, screen: OnScreen): H
 function headOf({ board, mailboxes, writing }: OnScreen, changed: number): Pick<KanbanViewOptions, 'action' | 'highlight' | 'filters'> {
   const highlight = sinceControl({ changed });
   const filters = filterButton(withWriting(board, writing.length), mailboxes, { list: true });
-  return { highlight, filters, action: [fetchButton(mailboxes, true), boardMenu(board, mailboxes, [highlight], processToggle(board.definition.origin, false, hrefOf(board)))] };
+  return { highlight, filters, action: [fetchButton(mailboxes, true), boardMenu(board, mailboxes, [highlight], shownToggle(board.definition.origin, false, hrefOf(board)))] };
 }
 
 export async function showBoardKanban({ board, threads, counts, changed, readAt }: BoardRead, { threadId, opened, composing }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {

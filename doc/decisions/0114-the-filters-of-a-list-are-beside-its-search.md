@@ -1,6 +1,6 @@
 # 0114 — The filters of a list are beside its search, at the end of its head
 
-> *The kanban stands as it is* is superseded by [0140](0140-every-board-head-ends-with-the-same-icons.md): a kanban's head is a list's.
+> *The kanban stands as it is* is superseded by [0140](0140-every-board-head-has-the-same-icons.md): a kanban's head is a list's.
 
 > **Partly supersedes [0087](0087-a-board-header-says-the-board-above-what-narrows-it-below.md)**: a list has no second line of controls under its head. The kanban stands as it is.
 

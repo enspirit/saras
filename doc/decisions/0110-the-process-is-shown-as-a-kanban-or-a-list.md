@@ -1,6 +1,6 @@
 # 0110 — The process is shown as a kanban or as a list, as the member chooses
 
-> The button that shows the process the other way is superseded by [0140](0140-every-board-head-ends-with-the-same-icons.md): it is a choice of the menu ⋯.
+> The button that shows the process the other way is superseded by [0140](0140-every-board-head-has-the-same-icons.md): it is a choice of the menu ⋯.
 
 > **Amends [0063](0063-the-process-is-a-kanban-and-the-first-thing-seen.md)**: the process is still a kanban until a member says otherwise.
 

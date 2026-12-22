@@ -53,11 +53,11 @@ export const definitionOfPart = ({ id, filter, split }: Pick<Board, 'id' | 'filt
   display: EVERY_ATTRIBUTE,
 });
 
-/** The definition the workflow gives for one of its steps: the threads that stand in it, as a list, of those a member filters it on, when they do; a reply is written from it when the step says so. */
-export const definitionOfStep = (step: Step, filter: BoardFilter = {}): BoardDefinition => ({
+/** The definition the workflow gives for one of its steps: the threads that stand in it, as a list unless a member sees it as a kanban, of those a member filters it on, when they do; a reply is written from it when the step says so. */
+export const definitionOfStep = (step: Step, filter: BoardFilter = {}, mode: BoardMode = 'list'): BoardDefinition => ({
   origin: { step: step.key },
   filter: { ...filter, attributes: { ...filter.attributes, [STATUS]: [step.key] } },
-  mode: 'list',
+  mode,
   behavior: { reply: replies(step), bulk: false },
   display: EVERY_ATTRIBUTE,
 });

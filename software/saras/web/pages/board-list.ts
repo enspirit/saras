@@ -9,7 +9,7 @@ import { t } from '../i18n.ts';
 import type { Open } from './board-addresses.ts';
 import { boardMenu, emptyList, fetchButton, searchField, searchScope } from './board-parts.ts';
 import { filterButton } from './process-filters.ts';
-import { processAsList, processToggle } from './process-shown.ts';
+import { shownAs, shownToggle } from './process-shown.ts';
 import { boardAfterMove, openFrom, readBoardOnScreen } from './board-threads.ts';
 import { withWriting } from './last-word.ts';
 import { isFiltered, sameFilter, withoutStep } from './process-filter.ts';
@@ -118,9 +118,9 @@ async function reread(shown: ListShown, search: string, mayFail = false, reader:
   return read && mine === asked ? shownOf(read.threads) : null;
 }
 
-/** Whether a board is a kanban once nothing is searched in it: one kept as such, or the process, unless the member sees it as a list. */
+/** Whether a board is a kanban once nothing is searched in it: as the member chose to see it, else one kept as such, or the process. */
 const kanbanUnsearched = ({ definition: { origin }, kept }: BoardOnScreen): boolean =>
-  'board' in origin ? kept?.mode === 'kanban' : origin.step === 'all' && !processAsList();
+  shownAs(origin, 'board' in origin ? (kept?.mode ?? 'list') : origin.step === 'all' ? 'kanban' : 'list') === 'kanban';
 
 /** The list as searched now: its address changes without the page being shown again, and its threads are read again. A kanban searched no more is a kanban again. */
 async function searched(shown: ListShown, text: string, redrawn: () => void): Promise<void> {
@@ -175,7 +175,7 @@ function headOf(shown: ListShown, threads: ThreadSummary[], mailboxes: Mailbox[]
   const { board } = shown;
   const highlight = sinceControl({ changed: threads.filter((e) => e.changes).length });
   const filters = filterButton(withWriting(board, shown.writing.length), mailboxes, { list: true, search });
-  return { highlight, filters, action: [fetchButton(mailboxes, true), boardMenu(board, mailboxes, [highlight], processToggle(board.definition.origin, true, hrefOf(board)))] };
+  return { highlight, filters, action: [fetchButton(mailboxes, true), boardMenu(board, mailboxes, [highlight], shownToggle(board.definition.origin, true, hrefOf(board)))] };
 }
 
 /** Shows a board as a list, with the thread the address names open beside it, or the new email written there. Searching and ticking change the list only: a thread open, a reply being written, stay as they are. */

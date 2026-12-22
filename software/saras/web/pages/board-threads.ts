@@ -16,7 +16,7 @@ import { boardKept, boardOfEveryStep, boardOfStep, boardPart } from './boards-on
 import type { BoardOnScreen, Counts } from './boards-on-screen.ts';
 import { filterSaidBy, isFiltered, sameFilter, saysMore, turnOf } from './process-filter.ts';
 import { changedSince } from './since.ts';
-import { processAsList } from './process-shown.ts';
+import { processAsList, shownAs } from './process-shown.ts';
 import { inOneList } from './in-one-list.ts';
 
 /** A board as it is now, and the most recent threads it shows, as searched. `counts`: how many it shows in each step, where it reads them a step at a time. */
@@ -77,6 +77,13 @@ async function readProcessOnScreen(filter: BoardFilter): Promise<BoardRead> {
   return { board: { ...boardOfEveryStep(counts, 'kanban', filter), drafts }, threads, counts, changed, readAt: Date.now() };
 }
 
+/** A step a member sees as a kanban: the process, filtered on that step too, whose other columns fold. */
+async function readStepAsKanban(step: StepKey, filter: BoardFilter): Promise<BoardRead> {
+  const { threads, counts, changed, drafts, steps } = await readProcess({ ...filter, attributes: { ...filter.attributes, [STATUS]: [step] } } as BoardFilter, changedSince());
+  if (steps) [session.counts, session.changed] = [steps.counts, steps.changed];
+  return { board: { ...boardOfStep(stepOf(step), counts[step], filter, 'kanban'), drafts }, threads, counts, changed, readAt: Date.now() };
+}
+
 /** How many threads the process counts, all steps together. */
 const total = (counts: Counts): number => Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0);
 
@@ -92,11 +99,12 @@ async function readKeptOnScreen({ board: id, part }: { board: number; part?: str
   const known = session.boards.find((b) => b.id === id) ?? (await refreshBoards()).find((b) => b.id === id);
   if (!known) throw new ApiError(problemText({ code: 'boards.notFound', params: {}, message: '' }), 404, 'boards.notFound');
   const kept = keptOf(known, part);
-  const kanban = kept.kept?.mode === 'kanban' && !search;
+  const mode = shownAs(kept.definition.origin, kept.definition.mode);
+  const kanban = mode === 'kanban' && !search;
   const shown = isFiltered(filter) ? filter : kept.definition.filter;
   const { threads, counts, changed, drafts, steps } = await readProcess(shown, changedSince(), search);
   if (steps) [session.counts, session.changed] = [steps.counts, steps.changed];
-  const board = { ...kept, definition: { ...kept.definition, filter: shown }, count: total(counts), drafts };
+  const board = { ...kept, definition: { ...kept.definition, filter: shown, mode }, count: total(counts), drafts };
   return kanban ? { board, threads, counts, changed, readAt: Date.now() } : { board, threads: inOneList(threads, counts), readAt: Date.now() };
 }
 
@@ -113,6 +121,7 @@ async function readFilteredOnScreen(step: StepKey | 'all', search: string, filte
 export async function readBoardOnScreen(origin: BoardOrigin, search = '', filter: BoardFilter = {}): Promise<BoardRead> {
   if ('board' in origin) return readKeptOnScreen(origin, search, filter);
   if (origin.step === 'all' && !search && !processAsList()) return readProcessOnScreen(filter);
+  if (origin.step !== 'all' && !search && shownAs(origin, 'list') === 'kanban') return readStepAsKanban(origin.step, filter);
   // Every step in one list says where a thread stands by its filter, not by its address: that, too, is more than whose turn it is.
   if (origin.step === 'all' ? !sameFilter(filter, turnOf(filter)) : saysMore(filter)) return readFilteredOnScreen(origin.step, search, filter);
   const turn = turnOf(filter);

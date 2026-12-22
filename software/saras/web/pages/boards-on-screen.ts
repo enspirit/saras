@@ -62,8 +62,8 @@ const WORDS: Record<StepKey, { label: string; empty: string; about: string }> = 
 export const iconOfBoard = ({ mode }: { mode: BoardMode }): IconName => (mode === 'kanban' ? 'kanban' : 'list');
 
 /** The board the workflow gives for one of its steps, which holds `count` threads. */
-export const boardOfStep = (step: Step, count = 0, filter: BoardFilter = {}): BoardOnScreen => ({
-  definition: definitionOfStep(step, filter),
+export const boardOfStep = (step: Step, count = 0, filter: BoardFilter = {}, mode: BoardMode = 'list'): BoardOnScreen => ({
+  definition: definitionOfStep(step, filter, mode),
   title: t(WORDS[step.key].label),
   icon: step.icon as IconName,
   count,
