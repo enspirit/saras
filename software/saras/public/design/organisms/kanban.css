@@ -91,7 +91,7 @@
   box-shadow: var(--shadow-3);
 }
 /* The cross that closes it, at its top right: the header of the thread leaves it its room. */
-.kanban__close { position: absolute; top: var(--space-1); right: var(--space-2); }
+.kanban__close { position: absolute; top: var(--space-2); right: var(--space-2); }
 .kanban__panel .reading-head { padding-right: calc(var(--control-md) + var(--space-3)); }
 /* Closed after a move, it slides away with its veil. */
 .kanban__veil--closing { animation: kanban-veil-closing var(--duration-base) var(--ease) forwards; }

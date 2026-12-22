@@ -43,7 +43,8 @@
 .reading-head__top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
 /* The title stays beside what is done with it while it holds on one line there; longer, it takes the line, and what is done with it goes under it, at the right
    where it stood: a title is never squeezed into a column. */
-.reading-head__top > h1, .reading-head__top > .title-editor { flex: 1 1 auto; }
+/* Its first line is as high as a control, its words in the middle: they stand level with the controls of the line, and with the cross of a panel. */
+.reading-head__top > h1, .reading-head__top > .title-editor { flex: 1 1 auto; min-height: var(--control-md); align-content: center; }
 .reading-head__top > .title-editor--open { flex-basis: 100%; }
 .reading-head__actions { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-1); margin-left: auto; }
 .reading-head__top h1 { font-size: var(--text-lg); overflow-wrap: anywhere; }
