@@ -97,7 +97,7 @@ export interface KanbanViewOptions {
   count?: Child;
   /** At the end of the head, after the filters: fetching, the board's menu. */
   action?: Child;
-  /** A search behind a button: the button beside the title; the field on a line of its own under the head. */
+  /** A search behind a button: the button beside the title, the field beside it, on a phone on a line of its own under the head. */
   search?: { button: Child; field: Child };
   /** Beside the title, on its line, on a small screen only: what the boards highlight, since when, which a wider one shows beside the name of the product. */
   highlight?: Child;
@@ -133,11 +133,11 @@ export async function panelClosed(kanban: HTMLElement): Promise<void> {
   panel?.remove();
 }
 
-/** The head of a kanban: its title and the loop of the search beside it, which leads to a list; then at its end the filters, and what is done to the board. */
+/** The head of a kanban: its title and the loop of the search beside it, which opens its field on the same line, and leads to a list; then at its end the filters, and what is done to the board. */
 const Head = ({ title, count, action, search, highlight, filters }: KanbanViewOptions): HTMLDivElement => h('div', { class: 'kanban__head' },
   Heading(2, title),
   count != null && count !== '' && h('span', { class: 'kanban__count' }, count),
-  search?.button,
+  search && h('span', { class: 'kanban__search' }, search.button, search.field),
   highlight && h('span', { class: 'kanban__highlight' }, highlight),
   h('div', { class: 'kanban__action' }, filters && h('span', { class: 'kanban__filters' }, filters), action),
 );
@@ -156,11 +156,10 @@ function DotsOf(columns: Node[], place: HTMLElement): HTMLDivElement {
 
 /** A board seen as a kanban: its emails as cards, in the columns of the mail process. */
 export function KanbanView(options: KanbanViewOptions): HTMLDivElement {
-  const { columns, detail, onClose, closeLabel, search } = options;
+  const { columns, detail, onClose, closeLabel } = options;
   const place = h('div', { class: 'kanban__columns' }, columns);
   return h('div', { class: 'kanban' },
     Head(options),
-    search && h('div', { class: 'kanban__search' }, search.field),
     DotsOf(columns, place),
     place,
     detail && onClose ? panelOver(detail, onClose, closeLabel) : null,

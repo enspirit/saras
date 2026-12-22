@@ -8,7 +8,7 @@ Each of those records decided one head, and the heads drifted apart. A list put 
 
 ## Decision
 
-**The head of every board is its title, then at the end of its line the same icons in the same order: Search, Filters, Fetch, ⋯.** A list or a kanban, a board, a sub-board, a step or All conversations, wide or on a phone. On a kanban on a wide screen the loop of the search stays beside the title: what is typed there leads to a list ([0110](0110-the-process-is-shown-as-a-kanban-or-a-list.md)).
+**The head of every board is its title, then at the end of its line the same icons in the same order: Search, Filters, Fetch, ⋯.** A list or a kanban, a board, a sub-board, a step or All conversations, wide or on a phone. On a kanban on a wide screen the loop of the search stays beside the title, and opens its field beside it, on the same line, where the room is: what is typed there leads to a list ([0110](0110-the-process-is-shown-as-a-kanban-or-a-list.md)).
 
 - **Icons only.** The filters are the funnel and their count, pressed with their cross once something is filtered, as on a list ([0114](0114-the-filters-of-a-list-are-beside-its-search.md)). When mail was last fetched is the tooltip of Fetch, on a kanban as on a list.
 - **What is done to the board now and then is in ⋯**: *Show as a list* or *Show as a kanban*, on every board, then *Change this board* for who manages a board kept; on a phone, Fetch and *Since when* first, as before.

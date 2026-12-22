@@ -16,8 +16,10 @@
   border-bottom: var(--border-width) solid var(--color-line);
   background: var(--color-surface);
 }
-.kanban__search { padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--color-line); background: var(--color-surface); }
-.kanban__search:has(> .search-field[hidden]) { display: none; }
+/* The loop of the search beside the title, and its field beside it once opened, as tall as the controls of the head: the room is there. */
+.kanban__search { display: flex; align-items: center; gap: var(--space-1); }
+.kanban__search > .search-field { width: 18rem; height: var(--control-md); }
+.kanban__search > .search-field[hidden] { display: none; }
 .kanban__count { font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .kanban__action { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; }
 .kanban__filters { display: flex; }

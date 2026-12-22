@@ -104,7 +104,7 @@ async function readKeptOnScreen({ board: id, part }: { board: number; part?: str
   const shown = isFiltered(filter) ? filter : kept.definition.filter;
   const { threads, counts, changed, drafts, steps } = await readProcess(shown, changedSince(), search);
   if (steps) [session.counts, session.changed] = [steps.counts, steps.changed];
-  const board = { ...kept, definition: { ...kept.definition, filter: shown, mode }, count: total(counts), drafts };
+  const board = { ...kept, definition: { ...kept.definition, filter: shown, mode: kanban ? mode : ('list' as const) }, count: total(counts), drafts };
   return kanban ? { board, threads, counts, changed, readAt: Date.now() } : { board, threads: inOneList(threads, counts), readAt: Date.now() };
 }
 
