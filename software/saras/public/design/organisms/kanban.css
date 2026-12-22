@@ -51,8 +51,8 @@
 }
 .kanban__columns > .kanban-column { flex: 1 0 240px; max-width: 320px; }
 .kanban__columns > .kanban-column--folded { flex: none; }
-/* With columns folded, those kept share the room they leave, up to a width a card still reads well at. */
-.kanban__columns:has(> .kanban-column--folded) > .kanban-column { max-width: 560px; }
+/* With columns folded, those kept share all the room they leave: none is left empty at the right. */
+.kanban__columns:has(> .kanban-column--folded) > .kanban-column { max-width: none; }
 
 /* ---- Kanban column: one step, its name and count, then its cards ---- */
 .kanban-column {
