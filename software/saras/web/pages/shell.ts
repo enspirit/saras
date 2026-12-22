@@ -69,7 +69,7 @@ function changedOn({ definition, kept }: BoardOnScreen): number | undefined {
 
 /** An entry of the menu for a board. */
 const entryOf = (board: BoardOnScreen): NavEntry =>
-  ({ href: hrefOf(board), label: board.label ?? board.title, icon: board.icon, tone: board.tone, count: board.count, current: sameOrigin(originAt(route()), board.definition.origin), changed: changedOn(board) });
+  ({ href: hrefOf(board), label: board.label ?? board.title, icon: board.icon, tone: board.tone, absent: board.absent, count: board.count, current: sameOrigin(originAt(route()), board.definition.origin), changed: changedOn(board) });
 
 /** The entry of a board a member kept; of one that splits, with its sub-boards under it, while it is open (decision 0117). */
 function boardEntry(board: Board): HTMLElement {

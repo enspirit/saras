@@ -1,5 +1,6 @@
 // Pure: boards — the attributes a filter keeps, the conditions it puts on emails, who manages a board.
 import { STATUS } from '../../../../shared/attribute.ts';
+import { NO_VALUE } from '../../../../shared/board.ts';
 import type { BoardFilter, BoardGiven } from '../../../../shared/board.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
@@ -42,10 +43,11 @@ export function boardsArranged(seen: number[], given: number[]): number[] {
 type Part = [write: (n: number) => string, param: unknown];
 const part = (sql: string, param: unknown): Part => [(n) => sql.replaceAll('?', '$' + n), param];
 
-/** The condition one attribute puts on the thread of an email: the step it stands in, or the value it has for another. */
+/** The condition one attribute puts on the thread of an email: the step it stands in, or the value it has for another, which may be none. */
 function onAttribute(key: string, values: string[]): Part {
   if (key === STATUS) return part('t.status = ANY(?)', values);
-  return part("(t.attributes_json::jsonb -> '" + Number(key) + "' ->> 'value') = ANY(?)", values);
+  const value = "(t.attributes_json::jsonb -> '" + Number(key) + "' ->> 'value')";
+  return part(`(${value} = ANY(?) OR (${value} IS NULL AND '${NO_VALUE}' = ANY(?)))`, values);
 }
 
 /** The conditions on what a thread is: its values for the attributes, where it stands among them, and its mailbox. */

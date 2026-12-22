@@ -2,6 +2,8 @@
 
 > **Added to by [0151](0151-a-board-may-split-per-mailbox.md)**: a board may also split per mailbox.
 >
+> Amended by [0145](0145-a-split-board-has-a-sub-board-for-what-has-no-value.md): a sub-board comes first for the threads that have no value, while there are some.
+>
 > Third of the changes of [the proposal of the board folders](https://claude.ai/artifact/7wiG7v84kyc4uhULpxMgQw), after [0115](0115-a-board-filters-as-its-filters-menu-does.md) and [0116](0116-the-menu-counts-with-the-threads-alone.md).
 
 ## Context

@@ -4,7 +4,7 @@
 import { attributesOnCards, lastWordOnEveryCard, mailboxesOnCards, definitionOfBoard, definitionOfEveryStep, definitionOfPart, definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
 import type { BoardDefinition } from '../../shared/board-definition.ts';
 import type { Attribute } from '../../shared/attribute.ts';
-import { BY_MAILBOX } from '../../shared/board.ts';
+import { BY_MAILBOX, NO_VALUE } from '../../shared/board.ts';
 import type { Board, BoardFilter, BoardMode, BoardPart, WhoseTurn } from '../../shared/board.ts';
 import type { View } from '../../shared/email.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
@@ -34,6 +34,8 @@ export interface BoardOnScreen {
   icon: IconName;
   /** Of a sub-board, the colour of the value it keeps, which the menu shows in the place of its icon. */
   tone?: Tone;
+  /** Of the sub-board of what has no value: the menu says its name in italics. */
+  absent?: boolean;
   /** How many threads it shows this member, unsearched. */
   count: number;
   /** How many of its threads, whose turn it is aside, hold a reply waiting, where the server said it. */
@@ -108,10 +110,11 @@ function mailboxSign(value: string): { title: string; icon: IconName } {
   return { title: shortAmong(mailbox.email, session.mailboxes.map(({ email }) => email)), icon: mailbox.shared ? 'users' : 'mail' };
 }
 
-/** What a sub-board is called and shown with: the name of its value; the icon of its step, split by where a thread stands, else the colour of its value; split by mailbox, its mailbox. */
-function partSign(attribute: string, value: string): { title: string; icon: IconName; tone?: Tone } {
+/** What a sub-board is called and shown with: the name of its value, or that it has none; the icon of its step, split by where a thread stands, else the colour of its value; split by mailbox, its mailbox. */
+function partSign(attribute: string, value: string): { title: string; icon: IconName; tone?: Tone; absent?: boolean } {
   if (attribute === BY_MAILBOX) return mailboxSign(value);
   if (attribute === STATUS && value in WORDS) return { title: t(WORDS[value as StepKey].label), icon: stepOf(value as StepKey).icon as IconName };
+  if (value === NO_VALUE) return { title: t('boards.noValue'), icon: 'tag', tone: 'grey', absent: true };
   const known = session.attributes.find(({ key }) => key === attribute);
   const named = known?.values.find(({ key }) => key === value);
   return { title: known && named ? valueLabel(known, named) : value, icon: 'tag', tone: named?.color ?? 'grey' };

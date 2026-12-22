@@ -1,4 +1,5 @@
 {
+  "noValue": "Undecided",
   "newTitle": "New board",
   "editTitle": "Board: {name}",
   "intro": "A board is a view: it shows the conversations its filters keep, wherever they stand.",

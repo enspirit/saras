@@ -5,7 +5,9 @@ description: >-
   A member makes a board: a named view of threads, those its filter keeps,
   by where they stand, their values, their mailbox and whose turn it is, as
   the menu of the filters says it, shown as a list or as a kanban; and, if
-  asked, split into a sub-board per value of an attribute, or per mailbox.
+  asked, split into a sub-board per value of an attribute, after one for
+  the threads that have no value of it, while it keeps some (decision
+  0145), or per mailbox.
 input: BoardGiven
 output: Board
 
@@ -24,9 +26,11 @@ ReqPost:
       && board(output.id).name == input.name && board(output.id).filter == input.filter
       && board(output.id).mode == input.mode
   - (x) it splits as asked, or not at all: board(output.id).split == input.split
-  - (x) split by an attribute with no condition on the attributes, it has a sub-board per value of that attribute, in its order: >-
+  - (x) split by an attribute with no condition on the attributes, it has a sub-board per value of that attribute, in its order, after the one of no value if any: >-
       input.split == null || input.split.attribute == 'mailbox' || input.filter.attributes != null
-        || map(output.parts, p ~> p.value) == map(first(filter(attributes, a ~> a.key == input.split.attribute)).values, v ~> v.key)
+        || map(filter(output.parts, p ~> p.value != 'none'), p ~> p.value) == map(first(filter(attributes, a ~> a.key == input.split.attribute)).values, v ~> v.key)
+  - (x) the sub-board of the threads with no value comes first, and keeps a thread: >-
+      input.split == null || all(output.parts, p ~> p.value != 'none' || (p == first(output.parts) && p.count != 0))
   - ( ) with a condition on the attribute it splits by, it has a sub-board for each value that condition keeps, in the order of the attribute
   - ( ) split by mailbox, it has a sub-board for each mailbox its filter keeps that the member may use, by its number, shared ones first
   - ( ) the filter is kept reduced to the attributes we know
@@ -61,9 +65,9 @@ examples:
     input: { name: By topic, shared: false, mode: kanban, filter: {}, split: { attribute: "1002", mode: list } }
     then: 201
     and:
-      - a sub-board per topic, Billing then Sales, each counted: >-
-          map(output.parts, p ~> p.value) == ['1', '2'] && map(output.parts, p ~> p.count) == [2, 3]
-      - the threads with no topic are in neither: sum(map(output.parts, p ~> p.count)) < output.count
+      - a sub-board of what has no topic, then one per topic, Billing then Sales, each counted: >-
+          map(output.parts, p ~> p.value) == ['none', '1', '2'] && map(filter(output.parts, p ~> p.value != 'none'), p ~> p.count) == [2, 3]
+      - every thread of the board is in one of them: first(output.parts).count > 0 && sum(map(output.parts, p ~> p.count)) == output.count
 
   - when: a member makes a board split by where a thread stands, of the steps its filter keeps
     given: test/base, as member

@@ -9,6 +9,9 @@ export type SomeOf<T> = [T, ...T[]];
 /** A list as one of at least one, if it is. */
 export const someOf = <T>(list: T[]): SomeOf<T> | undefined => (list.length ? (list as SomeOf<T>) : undefined);
 
+/** What a filter names for the threads that have no value of an attribute of the organisation, where a value's key would be (decision 0145). */
+export const NO_VALUE = 'none';
+
 /** Who wrote the newest email of a thread: somebody else, or us. */
 export const LAST_WORDS = ['theirs', 'ours'] as const;
 export type LastWord = (typeof LAST_WORDS)[number];
@@ -18,7 +21,7 @@ export type LastWord = (typeof LAST_WORDS)[number];
  * Every condition given must hold; within one made of several values, any of them does. A condition that says nothing is
  * not said: no list is empty.
  *   attributes  its values for the attributes of the organisation, by their key: where it stands (`status`), and the
- *               organisation's own (their number)
+ *               organisation's own (their number); `none` among the values of one of these keeps the threads that have none
  *   mailbox     the mailboxes it is in, each named once
  *   lastWord    who wrote last in it, its newest email: somebody else (`theirs`), or us (`ours`)
  *   drafting    whether a reply waits to be sent in it, written by a member or by the AI: as its card says it
@@ -38,9 +41,9 @@ export const BOARD_MODES = ['list', 'kanban'] as const;
 export type BoardMode = (typeof BOARD_MODES)[number];
 
 /**
- * How a board splits into sub-boards (decision 0117): one per value of an attribute, by its key (`status` for where a thread stands,
- * or the number of one of the organisation's own), or one per mailbox (`mailbox`, decision 0151), each shown as `mode` says. Split
- * by where a thread stands, a sub-board is a list.
+ * How a board splits into sub-boards (decision 0117): one per value of an attribute, after one for the threads that have none of it,
+ * while there are some (decision 0145), by its key (`status` for where a thread stands, or the number of one of the organisation's
+ * own), or one per mailbox (`mailbox`, decision 0151), each shown as `mode` says. Split by where a thread stands, a sub-board is a list.
  */
 export interface BoardSplit {
   attribute: string;

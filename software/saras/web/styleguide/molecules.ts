@@ -111,6 +111,7 @@ const navigationCard = (): HTMLDivElement =>
     NavItem({ href: '#', label: t('styleguide.navCurrent'), icon: 'mail', count: 4, current: true }),
     NavItem({ href: '#', label: t('styleguide.navEntry'), icon: 'archive', count: 12 }),
     Block(NavItem({ href: '#', label: t('styleguide.navNoCount') })),
+    NavItem({ href: '#', label: t('boards.noValue'), tone: 'grey', absent: true, count: 3 }),
     Block(Sortable([t('styleguide.navCurrent'), t('styleguide.navEntry'), t('styleguide.navNoCount')].map((label) => ({ key: label, node: NavItem({ href: '#', label, icon: 'list' }) })), () => {})),
     Block(NavTip({ title: t('welcome.tipTitle'), text: t('welcome.tipText'), closeLabel: t('common.close'), onClose: () => {} }, ButtonLink(t('welcome.tipConfiguration'), { href: '#', size: 'small', icon: 'settings' }), Button(t('welcome.startOver'), { size: 'small', icon: 'undo' }))),
   );

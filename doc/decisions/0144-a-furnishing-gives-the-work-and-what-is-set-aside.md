@@ -32,6 +32,7 @@ The product owner asked for one board at least and two at most beside *All conve
 - No table, no operation, no migration: ApplyFurnishing makes the boards with what makes any board.
 - A conversation with no type yet (fetched before the lines, or begun by us) is on neither board: it is in *All conversations*. A reset sorts everything again ([0141](0141-an-organisation-is-reset-to-be-furnished-again.md)), so that few are.
 - A member who never pressed the button sees the process as a list from this version on; who chose the kanban keeps it.
+- The work split by the category starts with nothing in a category: [0145](0145-a-split-board-has-a-sub-board-for-what-has-no-value.md) says where its conversations are then.
 
 ## What would reverse this
 
