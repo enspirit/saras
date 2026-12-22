@@ -8,6 +8,7 @@ import { guard } from '../actions.ts';
 import { boardHref } from '../board-addresses.ts';
 import { FIRST_STEP } from '../../../shared/workflow.ts';
 import { isAdmin } from '../../session.ts';
+import { applied, keepStarted } from './answers.ts';
 import { Steps } from '../../ui/molecules/steps.ts';
 
 export type PathStep = 'bother' | 'proposal' | 'connect' | 'folder' | 'read';
@@ -29,6 +30,7 @@ export const openFirstEmail = guard(async () => {
 
 /** Where the path ends, once the folder is chosen and fetched: the board of every step, for an administrator; a first email, for an invited member. */
 export function leavePath(): void {
+  if (isAdmin() && applied()) keepStarted(true);
   if (isAdmin()) location.hash = boardHref({ step: 'all' });
   else void openFirstEmail();
 }

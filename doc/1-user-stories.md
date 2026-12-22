@@ -536,6 +536,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - In **Settings → Organisation**: the organisation's name typed in full and my password, then a confirmation ([decision 0141](decisions/0141-an-organisation-is-reset-to-be-furnished-again.md)).
 - Its attributes, rules, boards and prompts are erased, for everyone. Its members, its mailboxes and its emails stay, and nothing is fetched again.
 - Every conversation goes back to be sorted, with no value, answered or not.
+- For a few days after I got started, a tip at the foot of the menu offers the same with a confirmation alone, beside the way to the configuration; I close it when I have seen it ([decision 0143](decisions/0143-who-just-started-is-shown-the-way-to-the-configuration.md)).
 - I am then asked what bothers me about email, as when I started (US-08): what I have applied is all the organisation has, and its rules sort the conversations at once.
 
 ### US-64 — See the privacy guarantees in force

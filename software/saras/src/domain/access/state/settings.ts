@@ -15,3 +15,14 @@ export const keepOfOrganization = async (db: Sql, organizationId: number, settin
 /** Whether an organisation leaves what saras archived in its mailboxes where it is, when no case wants it archived any more (decision 0100); it is put back, until it says so. */
 export const archivesOneWay = async (db: Sql, organizationId: number): Promise<boolean> =>
   Boolean((await db.one<{ one_way: boolean }>('SELECT archive_one_way AS one_way FROM organizations WHERE id = $1', [organizationId]))?.one_way);
+
+/** For how many days after a furnishing an organisation is reset with a confirmation alone (decision 0143). */
+const JUST_FURNISHED_DAYS = 7;
+
+/** Notes that an organisation was furnished now, or that it is as one that starts: furnished never. */
+export const noteFurnished = async (db: Sql, organizationId: number, furnished: boolean): Promise<void> =>
+  void (await db.run('UPDATE organizations SET furnished_at = CASE WHEN $2 THEN now() END WHERE id = $1', [organizationId, furnished]));
+
+/** Whether an organisation was furnished a few days ago at most. */
+export const justFurnished = async (db: Sql, organizationId: number): Promise<boolean> =>
+  Boolean(await db.one('SELECT 1 FROM organizations WHERE id = $1 AND furnished_at > now() - make_interval(days => $2)', [organizationId, JUST_FURNISHED_DAYS]));

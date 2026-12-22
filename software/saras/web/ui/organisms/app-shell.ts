@@ -33,6 +33,8 @@ export interface AppShellOptions {
    * The button at the end of the line of the name of the product, after since when, closes it, and opens it again, in place: `onToggle` is told, to keep it. A small screen has its bar instead.
    */
   fold: { closed: boolean; labels: { close: string; open: string }; onToggle: (closed: boolean) => void };
+  /** A tip for who just arrived, above who is signed in: the foot of the menu of a wide screen. */
+  tip?: Child;
   /** The notice of the page, at the foot of what it shows: above the bar, on a small screen. */
   notice?: Child;
 }
@@ -77,13 +79,16 @@ function brandLine(brand: Brand, since: Child, fold: AppShellOptions['fold']): H
   return line;
 }
 
-export function AppShell({ brand, since, compose, process, boards, more, user, fold, notice }: AppShellOptions, content: Child): HTMLDivElement {
+export function AppShell({ brand, since, compose, process, boards, more, user, fold, tip, notice }: AppShellOptions, content: Child): HTMLDivElement {
   return h('div', { class: cx('shell', fold.closed && 'shell--closed') },
     h('nav', { class: 'shell__nav' },
       brandLine(brand, since, fold),
       h('div', { class: 'shell__group' }, h('div', { class: 'shell__compose' }, Button(compose.label, { variant: compose.quiet ? 'default' : 'primary', icon: compose.icon, block: true, title: compose.label, onClick: compose.onClick })), h('div', { class: 'shell__process' }, NavItem(process.entry)), h('div', { class: 'shell__steps' }, process.steps.map(NavItem), h('div', { class: 'shell__resting' }, (process.resting ?? []).map(NavItem))), h('div', { class: 'shell__more' }, NavItem(more))),
       boardsGroup(boards),
-      h('div', { class: 'shell__foot' }, userMenu(user)),
+      h('div', { class: 'shell__foot' },
+        tip,
+        userMenu(user),
+      ),
     ),
     h('main', { class: 'shell__main' }, content, notice),
   );

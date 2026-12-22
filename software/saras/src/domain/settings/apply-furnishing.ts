@@ -9,7 +9,7 @@ import { isAdministrator } from '../access/computations/access.ts';
 import { furnishingGiven } from './computations/settings.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { keepOfOrganization } from '../access/state/settings.ts';
+import { keepOfOrganization, noteFurnished } from '../access/state/settings.ts';
 import { addAttribute, attributesOf } from '../attributes/state/attributes.ts';
 import { firstBoard } from '../boards/first-board.ts';
 import { addBoard, boardsSeenBy } from '../boards/state/boards.ts';
@@ -65,5 +65,6 @@ export const applyFurnishing = operation({
     await keepRules(db, actor, rules);
     if (split) await addSplitBoard(db, actor, split);
     await addReplies(db, actor, replies);
+    await noteFurnished(db, actor.organization.id, true);
   },
 });
