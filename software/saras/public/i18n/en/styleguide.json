@@ -142,7 +142,7 @@
     "medium": "Medium, 36 px: the line of a title, a form",
     "small": "Small, 28 px: a tool bar, a row",
     "filters": "The filters of a kanban",
-    "attributes": "The attributes of a thread",
+    "attributes": "The properties of a thread",
     "openMenu": "A menu, open",
     "button": "Button",
     "quiet": "Quiet",
@@ -163,7 +163,7 @@
     "add": "Add a value",
     "hint": "what says more of it",
     "move": "Move on",
-    "pairs": "Values given one at a time: one per attribute, not the filters",
+    "pairs": "Values given one at a time: one per property, not the filters",
     "back": "Back"
   },
   "controlsAlike": "Controls: one height, one radius, one padding",

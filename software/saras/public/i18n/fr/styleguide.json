@@ -142,7 +142,7 @@
     "medium": "Moyen, 36 px : la ligne d’un titre, un formulaire",
     "small": "Petit, 28 px : une barre d’outils, une ligne",
     "filters": "Les filtres d’un kanban",
-    "attributes": "Les attributs d’une conversation",
+    "attributes": "Les propriétés d’une conversation",
     "openMenu": "Un menu, ouvert",
     "button": "Bouton",
     "quiet": "Discret",
@@ -163,7 +163,7 @@
     "add": "Ajouter une valeur",
     "hint": "ce qui en dit plus",
     "move": "Avancer",
-    "pairs": "Valeurs données une à une : une par attribut, pas les filtres",
+    "pairs": "Valeurs données une à une : une par propriété, pas les filtres",
     "back": "Retour"
   },
   "controlsAlike": "Contrôles : une hauteur, un rayon, une marge",

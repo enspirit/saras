@@ -147,7 +147,7 @@
     "nameRequired": "Un tableau a besoin d’un nom.",
     "sharedByAdministrators": "Seuls les administrateurs partagent un tableau avec l’organisation.",
     "notYours": "Un tableau partagé est géré par les administrateurs.",
-    "splitUnknown": "Un tableau se divise selon un attribut de l’organisation.",
+    "splitUnknown": "Un tableau se divise selon une propriété de l’organisation.",
     "splitKanbanByStep": "Divisé selon l’étape d’une conversation, un sous-tableau est une liste."
   },
   "rules": {
@@ -157,21 +157,21 @@
     "invalidSubject": "Des mots d’un objet sont quelque chose, de 200 caractères au plus, outre Re: ou Fwd:.",
     "personOrNot": "Ce qu’une personne a écrit n’est ni une newsletter ni envoyé par une machine : dites l’un ou l’autre.",
     "speaksOfNothing": "Dites de quoi parle une ligne : qui a écrit, des mots de l’objet, des newsletters, ce qu’une machine a envoyé, ce qu’une personne a écrit, ou plusieurs à la fois.",
-    "invalidGives": "Une ligne donne une étape du flux, mais pas celle à trier sauf quand la conversation reste, et des valeurs des attributs de l’organisation.",
+    "invalidGives": "Une ligne donne une étape du flux, mais pas celle à trier sauf quand la conversation reste, et des valeurs des propriétés de l’organisation.",
     "invalidEffect": "Un cas dit ce que deviennent les emails dans leur boîte : marqués comme lus, archivés ou supprimés ; aucune autre règle ne le dit.",
     "invalidDays": "Une règle sur une conversation qui reste dans une étape dit pendant combien de jours, et un cas peut le dire : un nombre entier, de 1 à 365 ; aucune autre règle n’en dit.",
     "invalidHours": "Un cas peut dire combien d’heures au lieu de jours : un nombre entier, de 1 à 168, sans jours alors ; aucune autre règle ne dit d’heures.",
-    "invalidHaving": "Un cas, ou une règle sur une conversation qui reste dans une étape, demande des valeurs d’attributs de l’organisation, une au moins pour chacun qu’il nomme ; aucune autre règle n’en demande.",
+    "invalidHaving": "Un cas, ou une règle sur une conversation qui reste dans une étape, demande des valeurs de propriétés de l’organisation, une au moins pour chacune qu’il nomme ; aucune autre règle n’en demande.",
     "invalidSteps": "Une règle sur une conversation où quelqu’un écrit à nouveau ou qui reste dans une étape, et un cas, nomment les étapes où se trouve leur conversation, une au moins ; une règle sur une conversation qui commence n’en nomme aucune.",
     "invalidEvent": "Une règle répond à une conversation qui commence, où quelqu’un écrit à nouveau ou qui reste, ou est un cas de ce que deviennent les e-mails.",
-    "givesNothing": "Dites ce que donne une ligne : où vont ses conversations, ou une valeur d’un attribut.",
+    "givesNothing": "Dites ce que donne une ligne : où vont ses conversations, ou une valeur d’une propriété.",
     "everyMailboxByAdministrators": "Seuls les administrateurs écrivent une ligne pour toutes les boîtes."
   },
   "attributes": {
-    "notFound": "Attribut introuvable.",
-    "nameRequired": "Un attribut a besoin d’un nom.",
+    "notFound": "Propriété introuvable.",
+    "nameRequired": "Une propriété a besoin d’un nom.",
     "valuesRequired": "Un choix a besoin d’au moins deux valeurs.",
-    "systemFixed": "Le nom et les valeurs d’un attribut préconfiguré sont fixes.",
-    "valueUnknown": "Ce n’est pas une valeur de cet attribut."
+    "systemFixed": "Le nom et les valeurs d’une propriété préconfigurée sont fixes.",
+    "valueUnknown": "Ce n’est pas une valeur de cette propriété."
   }
 }

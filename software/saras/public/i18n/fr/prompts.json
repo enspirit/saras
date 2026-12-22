@@ -24,7 +24,7 @@
   "writingNoneHint": "Rien n’est envoyé à l’IA avant.",
   "writingFetchHint": "Le contenu du dernier email de chaque conversation dans notre camp est envoyé à l’IA, dix au plus par relevé et par boîte.",
   "suits": "Les emails auxquels elle convient",
-  "suitsHint": "D’après leurs attributs. La réponse type qui convient le mieux à un email est proposée d’abord à qui rédige, et rédige les propositions préparées au relevé. Aucune IA n’est consultée.",
+  "suitsHint": "D’après leurs propriétés. La réponse type qui convient le mieux à un email est proposée d’abord à qui rédige, et rédige les propositions préparées au relevé. Aucune IA n’est consultée.",
   "suitsAny": "Aucune condition : elle convient à tous les emails de la même façon, et à aucun en particulier.",
   "suitsAnyShort": "Tout email",
   "suitsColumn": "Convient à",
