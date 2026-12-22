@@ -59,6 +59,13 @@ const call = (async (method: string, path: string, body?: unknown) => {
   return answer.body;
 }) as Call;
 
+test('its newsletter and what machines sent say so, so that the rules of a furnishing put them aside', async () => {
+  await call('POST', '/organization/furnishing', { workflow: 'inbox', attributes: ['type'], rules: ['aside'] });
+  await call('POST', '/rules/sorting/apply');
+  const aside = (await me('GET', '/threads?box=all')).body.threads.filter((thread: { status: string }) => thread.status === 'closed').map((thread: { subject: string }) => thread.subject);
+  assert.deepEqual(aside.sort(), ['Les actus de la semaine', 'Reçu de votre paiement de décembre', 'Votre billet Bruxelles – Paris, 14 janvier']);
+});
+
 test('what was written from saras is there: a thread we began, which says whom it went to, a new email that waits, and a file on each and on the reply begun', async () => {
   const { emails } = (await me('GET', '/emails?box=all')).body;
   const replyTo = emails.find((email: { subject: string }) => email.subject === begun.subject).id;

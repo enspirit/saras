@@ -55,7 +55,7 @@ async function delivered(conversation: Conversation, place: number, { now, as }:
     from: named(turn.from), to: toOf(conversation, place).map(named), cc: turn.cc?.map(named), date,
     subject: place ? `Re: ${conversation.subject}` : conversation.subject,
     messageId: ids[place], inReplyTo: ids[place - 1], references: ids.slice(0, place),
-    text: textOf(conversation, place, now, as), html: turn.html,
+    text: textOf(conversation, place, now, as), html: turn.html, headers: turn.headers,
     attachments: turn.pdf ? [{ filename: turn.pdf, contentType: 'application/pdf', content: '%PDF-1.4\n%demo\n' }] : [],
   }).compile().build();
   return { raw, ours: turn.from === US, date };
