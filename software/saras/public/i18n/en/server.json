@@ -136,7 +136,8 @@
     "notFound": "Organisation not found.",
     "invalidWriting": "Unknown way of preparing replies.",
     "invalidPuttingBack": "Putting back in the inbox is chosen or not.",
-    "invalidWorkflow": "Unknown workflow."
+    "invalidWorkflow": "Unknown workflow.",
+    "invalidFurnishing": "Unknown attribute to start with."
   },
   "assist": {
     "nothingWritten": "Write something first: there is nothing to check or improve.",

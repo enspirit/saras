@@ -62,6 +62,7 @@ export const MESSAGES = {
   'mailboxes.renewAtHost': 'Access to this mailbox is renewed by signing in at its host.',
   'organization.invalidWriting': 'Unknown way of preparing replies.',
   'organization.invalidWorkflow': 'Unknown workflow.',
+  'organization.invalidFurnishing': 'Unknown attribute to start with.',
   'organization.invalidPuttingBack': 'Putting back in the inbox is chosen or not.',
   'organization.nameMismatch': 'This is not the name of the organisation.',
   'organization.notFound': 'Organisation not found.',
