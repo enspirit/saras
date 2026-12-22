@@ -2,7 +2,7 @@
 // workflow gives (workflow.ts): a step, or every step at once, the process. Which threads it shows, how it shows them, what a member
 // does from it and what its cards say are read from its definition, and from nowhere else (decision 0057).
 import { STATUS } from './attribute.ts';
-import type { Board, BoardFilter, BoardMode } from './board.ts';
+import type { Board, BoardFilter, BoardMode, LastWord } from './board.ts';
 import { STEPS, replies, replyableFrom } from './workflow.ts';
 import type { Step, StepKey } from './workflow.ts';
 
@@ -88,7 +88,22 @@ export const repliesAt = ({ behavior }: BoardDefinition, status: unknown): boole
 
 /**
  * The attributes whose values the cards of a board show, in the order the organisation has them: its own, every one of
- * them or those the board names; "Stands in" when the board names it, and not otherwise.
+ * them or those the board names; "Stands in" when the board names it, and not otherwise. Not one its filter keeps a single
+ * value of: every card would say that value alike.
  */
-export const attributesOnCards = <A extends { key: string; system: boolean }>({ cardAttributes }: BoardDisplay, attributes: A[]): A[] =>
-  attributes.filter((attribute) => (cardAttributes === 'all' ? !attribute.system : cardAttributes.includes(attribute.key)));
+export const attributesOnCards = <A extends { key: string; system: boolean }>({ display: { cardAttributes }, filter }: Pick<BoardDefinition, 'display' | 'filter'>, attributes: A[]): A[] =>
+  attributes.filter((attribute) => (cardAttributes === 'all' ? !attribute.system : cardAttributes.includes(attribute.key)) && filter.attributes?.[attribute.key]?.length !== 1);
+
+/** Whether a value of an attribute, by their keys, is one that only what nobody wrote by hand is given. */
+export type ToMachinesOnly = (key: string, value: string) => boolean;
+
+/**
+ * Who wrote last, when every card of a board would say it alike, which none then says: its filter keeps who did; or it keeps
+ * only what nobody wrote by hand, newsletters and what a machine sent, whose cards would all say they wrote last, but where
+ * we answered. That is a condition on an attribute of the organisation each of whose values only such emails are given.
+ */
+export function lastWordOnEveryCard({ filter }: Pick<BoardDefinition, 'filter'>, toMachinesOnly: ToMachinesOnly): LastWord | undefined {
+  if (filter.lastWord) return filter.lastWord;
+  const conditions = Object.entries(filter.attributes ?? {}).filter(([key]) => key !== STATUS);
+  return conditions.some(([key, values]) => values.every((value) => toMachinesOnly(key, value))) ? 'theirs' : undefined;
+}

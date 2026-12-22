@@ -172,3 +172,12 @@ export interface SortingLineTakenBack {
   was: Gives | null;
   emails: number[];
 }
+
+/**
+ * Whether the lines give a value of an attribute, by their keys, only to what nobody wrote by hand: one of them gives it at least,
+ * and each that does speaks of newsletters or of what a machine sent (decisions 0090, 0134). A member may still give it by hand.
+ */
+export const givenToMachinesOnly = (lines: Pick<SortingLine, 'gives' | 'newsletter' | 'machine'>[], key: string, value: string): boolean => {
+  const giving = lines.filter(({ gives }) => gives[key] === value);
+  return giving.length > 0 && giving.every(({ newsletter, machine }) => newsletter || machine);
+};

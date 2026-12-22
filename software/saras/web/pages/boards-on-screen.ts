@@ -1,7 +1,7 @@
 // A board as a screen meets it: its definition (shared/board-definition.ts), which says what the screen does, and what
 // the menu and the screen say of it. One the workflow gives is named after its step; one a member kept, by that member.
 
-import { attributesOnCards, definitionOfBoard, definitionOfEveryStep, definitionOfPart, definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
+import { attributesOnCards, lastWordOnEveryCard, definitionOfBoard, definitionOfEveryStep, definitionOfPart, definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
 import type { BoardDefinition } from '../../shared/board-definition.ts';
 import type { Attribute } from '../../shared/attribute.ts';
 import type { Board, BoardFilter, BoardMode, BoardPart, WhoseTurn } from '../../shared/board.ts';
@@ -9,6 +9,7 @@ import type { View } from '../../shared/email.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { STEPS, stepOf } from '../../shared/workflow.ts';
 import { STATUS } from '../../shared/attribute.ts';
+import { givenToMachinesOnly } from '../../shared/rule.ts';
 import type { Step, StepKey } from '../../shared/workflow.ts';
 import { t } from '../i18n.ts';
 import { session } from '../session.ts';
@@ -20,6 +21,7 @@ import { filterSaidBy } from './process-filter.ts';
 import type { ReadFrom } from './thread-shown.ts';
 import type { Forwarding } from './forwarding.ts';
 import { begunWith } from './new-email-context.ts';
+import type { Among } from './thread-entry.ts';
 
 /** A board on screen: what it is, and what is said of it. */
 export interface BoardOnScreen {
@@ -137,7 +139,14 @@ export const newEmailHref = ({ definition, kept }: BoardOnScreen, step: string |
 export const viewOf = ({ definition: { origin } }: BoardOnScreen, search: string): View => ('board' in origin ? { board: origin.board, search } : { box: origin.step, search });
 
 /** The attributes whose values the cards of a board show, among the organisation's. */
-export const attributesShownBy = ({ definition }: BoardOnScreen): Attribute[] => attributesOnCards(definition.display, session.attributes);
+export const attributesShownBy = ({ definition }: BoardOnScreen): Attribute[] => attributesOnCards(definition, session.attributes);
+
+/** What the cards of a board are said among: the mailboxes the member sees, the attributes it shows, and who wrote last where every card would say it alike. */
+export const amongOn = (board: BoardOnScreen, mailboxes: Mailbox[]): Among => ({
+  mailboxes,
+  attributes: attributesShownBy(board),
+  lastWord: lastWordOnEveryCard(board.definition, (key, value) => givenToMachinesOnly(session.lines, key, value)),
+});
 
 /** Where an email read on a board is forwarded: a new email written on that board, as New email writes one, from the mailboxes the member may use. */
 const forwardsFrom = (board: BoardOnScreen, mailboxes: Mailbox[]): Forwarding | undefined =>

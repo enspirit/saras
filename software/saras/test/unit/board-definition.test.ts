@@ -2,8 +2,10 @@
 // what the workflow gives for its steps, what a board a member kept says, and the address each is at.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { attributesOnCards, definitionOfBoard, definitionOfEveryStep, definitionOfStep, keepsStep, repliesAt, sameOrigin } from '../../shared/board-definition.ts';
+import { attributesOnCards, lastWordOnEveryCard, definitionOfBoard, definitionOfEveryStep, definitionOfStep, keepsStep, repliesAt, sameOrigin } from '../../shared/board-definition.ts';
 import { STEPS, replies, stepOf } from '../../shared/workflow.ts';
+import type { BoardFilter } from '../../shared/board.ts';
+import { givenToMachinesOnly } from '../../shared/rule.ts';
 import { conditionsOf } from '../../src/domain/boards/computations/boards.ts';
 import { received } from '../../src/domain/emails/computations/sides.ts';
 import { boxConditions } from '../../src/domain/emails/computations/search.ts';
@@ -63,12 +65,53 @@ test('a reply is written where the board lets one be and the step does too', () 
 
 test('a card shows the values of the attributes its board says: the organisation\'s own, those named, or none', () => {
   const attributes = [{ key: 'status', system: true }, { key: '4', system: false }, { key: '9', system: false }];
-  const keys = (cardAttributes: 'all' | string[]): string[] => attributesOnCards({ cardAttributes }, attributes).map((a) => a.key);
+  const keys = (cardAttributes: 'all' | string[]): string[] => attributesOnCards({ display: { cardAttributes }, filter: {} }, attributes).map((a) => a.key);
   assert.deepEqual(keys('all'), ['4', '9']);
   assert.deepEqual(keys(['9']), ['9']);
   assert.deepEqual(keys(['9', '4']), ['4', '9'], 'in the order of the organisation');
   assert.deepEqual(keys(['status', '12']), ['status'], 'where it stands, when the board names it; an attribute that is gone, never');
   assert.deepEqual(keys([]), []);
+});
+
+test('a card leaves out the values of an attribute its board keeps one value of: every card would say it alike', () => {
+  const attributes = [{ key: 'status', system: true }, { key: '4', system: false }, { key: '9', system: false }];
+  const cases: [said: string, filter: BoardFilter, shown: string[]][] = [
+    ['no filter', {}, ['4', '9']],
+    ['one value of an attribute', { attributes: { 4: ['urgent'] } }, ['9']],
+    ['two values of it: a card tells them apart', { attributes: { 4: ['urgent', 'later'] } }, ['4', '9']],
+    ['one value of each', { attributes: { 4: ['urgent'], 9: ['7'] } }, []],
+    ['a step, whose attribute no card shows anyway', { attributes: { status: ['ours'] } }, ['4', '9']],
+  ];
+  for (const [said, filter, shown] of cases) assert.deepEqual(attributesOnCards({ display: { cardAttributes: 'all' }, filter }, attributes).map((a) => a.key), shown, said);
+  assert.deepEqual(attributesOnCards({ display: { cardAttributes: ['status'] }, filter: { attributes: { status: ['ours'] } } }, attributes), [], 'named, and kept one value of');
+});
+
+test('a value is given only to what nobody wrote by hand when every line that gives it speaks of newsletters or of machines', () => {
+  const line = (gives: Record<string, string>, newsletter = false, machine = false) => ({ gives, newsletter, machine });
+  const cases: [said: string, lines: ReturnType<typeof line>[], only: boolean][] = [
+    ['no line gives it', [line({ 4: 'other' }, true)], false],
+    ['a line of newsletters', [line({ 4: 'news' }, true)], true],
+    ['a line of what a machine sent', [line({ 4: 'news' }, false, true)], true],
+    ['one of newsletters, one of a sender', [line({ 4: 'news' }, true), line({ 4: 'news' })], false],
+    ['a line of newsletters that gives another attribute that value', [line({ 9: 'news' }, true)], false],
+  ];
+  for (const [said, lines, only] of cases) assert.equal(givenToMachinesOnly(lines, '4', 'news'), only, said);
+});
+
+test('no card says who wrote last where every card of its board would say it alike', () => {
+  const machines = (key: string, value: string): boolean => key === '4' && ['news', 'alerts'].includes(value);
+  const cases: [said: string, filter: BoardFilter, unsaid: string | undefined][] = [
+    ['no filter', {}, undefined],
+    ['who wrote last, them', { lastWord: 'theirs' }, 'theirs'],
+    ['who wrote last, us', { lastWord: 'ours' }, 'ours'],
+    ['a value only newsletters and machines are given', { attributes: { 4: ['news'] } }, 'theirs'],
+    ['two such values', { attributes: { 4: ['news', 'alerts'] } }, 'theirs'],
+    ['one such, one a person may be given', { attributes: { 4: ['news', 'person'] } }, undefined],
+    ['such a value, and a step', { attributes: { status: ['sort'], 4: ['alerts'] } }, 'theirs'],
+    ['such a value, but kept where we wrote last', { attributes: { 4: ['news'] }, lastWord: 'ours' }, 'ours'],
+    ['a value of another attribute', { attributes: { 9: ['news'] } }, undefined],
+  ];
+  for (const [said, filter, unsaid] of cases) assert.equal(lastWordOnEveryCard({ filter }, machines), unsaid, said);
 });
 
 test('two definitions come from the same place when they name the same board, or the same step', () => {

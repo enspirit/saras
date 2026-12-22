@@ -1,5 +1,5 @@
 // What the browser keeps of the settings of the organisation, so that a page does not ask the
-// server again for what the last one read: its attributes, its prompts, its mailboxes. Decision 0064.
+// server again for what the last one read: its attributes, its prompts, its mailboxes, its sorting lines. Decision 0064.
 //
 // A reading is kept until an operation the member runs says it changes it (./operation.ts), and for
 // a few minutes at most: what a colleague changed, or what the server did by itself, is seen after
@@ -8,7 +8,7 @@
 import { forgetAhead } from './ahead.ts';
 
 /** What is kept: each is a list the server gives of the organisation the browser acts in. */
-export type Kept = 'attributes' | 'prompts' | 'mailboxes';
+export type Kept = 'attributes' | 'prompts' | 'mailboxes' | 'rules';
 
 /** What an operation makes the browser forget: some of what is kept, or all of it. */
 export type Forgotten = Kept[] | 'everything';

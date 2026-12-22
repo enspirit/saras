@@ -3,6 +3,7 @@
 // starts; where it stands between them and us, its values, and the shared mailbox it is in where there are several.
 
 import type { Attribute } from '../../shared/attribute.ts';
+import type { LastWord } from '../../shared/board.ts';
 import type { ThreadSummary } from '../../shared/email.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { t } from '../i18n.ts';
@@ -15,10 +16,14 @@ import type { ThreadStateIs } from '../ui/atoms/thread-state.ts';
 import type { Child } from '../ui/dom.ts';
 import type { ThreadCardEntry } from '../ui/molecules/thread-card.ts';
 
-/** What a card is said among: the mailboxes the member sees, and the attributes its values are of, the organisation's own unless others are given. */
+/**
+ * What a card is said among: the mailboxes the member sees, and the attributes its values are of, the organisation's own unless others
+ * are given; and who wrote last, when every card of its board says it alike, which a card then leaves unsaid.
+ */
 export interface Among {
   mailboxes: Mailbox[];
   attributes?: Attribute[];
+  lastWord?: LastWord;
 }
 
 /** The values a thread has for the organisation's own attributes, each as a small chip. */
@@ -79,11 +84,11 @@ const unreadOf = ({ unread, messages }: ThreadSummary): ThreadCardEntry['fresh']
   unread ? { label: messages < 2 ? t('since.unreadOne') : t('since.unreadOf', { count: unread, total: messages }), ours: false, unread: true } : undefined;
 
 /** What the card of a thread says, wherever it is shown. */
-export const entryOfThread = (e: ThreadSummary, { mailboxes, attributes }: Among): ThreadCardEntry => ({
+export const entryOfThread = (e: ThreadSummary, { mailboxes, attributes, lastWord }: Among): ThreadCardEntry => ({
   title: e.title || e.subject || t('mailbox.noSubject'),
   with: withWhom(e),
   party: partyOf(e),
-  state: { is: lookOf(standing(e)), label: t(STATES[standing(e)]) },
+  state: standing(e) === lastWord ? undefined : { is: lookOf(standing(e)), label: t(STATES[standing(e)]) },
   snippet: withoutGreeting(e.snippet),
   tags: [valuesOf(e, attributes)],
   dates: datesOf(e),

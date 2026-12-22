@@ -16,7 +16,7 @@ import { isFiltered, sameFilter, withoutStep } from './process-filter.ts';
 import { onlyChanged, sinceControl } from './since.ts';
 import { onComingBack } from './coming-back.ts';
 import type { BoardRead } from './board-threads.ts';
-import { attributesShownBy, hrefOf, readingFrom, viewOf } from './boards-on-screen.ts';
+import { amongOn, hrefOf, readingFrom, viewOf } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
 import { anyTicked, selectionActions, selectedLabel, selectionBar, selectAllOffer, ticksOf, toggle } from './email-selection.ts';
 import type { Listed } from './email-selection.ts';
@@ -58,7 +58,7 @@ const searchOf = (shown: ListShown): string => shown.view.search ?? '';
 
 /** One thread of the list, as its card says it: the one open beside it marked, and the words searched. */
 const entryOf = (e: ThreadSummary, shown: ListShown, mailboxes: Mailbox[]): ThreadCardEntry => ({
-  ...entryOfThread(e, { mailboxes, attributes: attributesShownBy(shown.board) }),
+  ...entryOfThread(e, amongOn(shown.board, mailboxes)),
   current: e.id === shown.selectedId,
   onClick: () => openFrom(shown, hrefOf(shown.board, searchOf(shown), e.id), searchOf(shown)),
   // The thread open is read already: nothing is asked ahead for the card the pointer is left on.

@@ -114,7 +114,7 @@ test('an operation of the browser bears the name of an operation of the specific
 test('an operation of a module whose list the browser keeps forgets that list', () => {
   const keeping = declared.filter(({ operation: { name, forgets = [] } }) => {
     const module = moduleOf.get(name) as Kept;
-    return ['attributes', 'prompts', 'mailboxes'].includes(module) && forgets !== 'everything' && !forgets.includes(module);
+    return ['attributes', 'prompts', 'mailboxes', 'rules'].includes(module) && forgets !== 'everything' && !forgets.includes(module);
   });
   assert.deepEqual(keeping.map(({ file, operation }) => `${file}: ${operation.name}`), []);
 });

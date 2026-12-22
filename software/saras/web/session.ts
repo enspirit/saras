@@ -1,23 +1,26 @@
 // What the application remembers between pages: who is signed in, how many emails each box
-// holds, the boards of the menu, and the brand of the installation.
+// holds, the boards of the menu, the attributes and the sorting lines of the organisation, and the brand of the installation.
 
 import type { Attribute } from '../shared/attribute.ts';
 import type { Board, BoardsAsked } from '../shared/board.ts';
 import type { Box } from '../shared/email.ts';
 import type { Profile } from '../shared/member.ts';
+import type { SortingLine } from '../shared/rule.ts';
 import { WORKFLOW_KEYS } from '../shared/workflow.ts';
 import type { WorkflowKey } from '../shared/workflow.ts';
 import { readAttributes } from './api/attributes.ts';
 import { readBoards } from './api/boards.ts';
+import { readSortingLines } from './api/rules.ts';
 import { readMe } from './api/settings.ts';
 import { speak } from './i18n.ts';
 import type { Brand } from './ui/brand.ts';
 
-export const session: { me: Profile | null; counts: Partial<Record<Box, number>>; changed?: Partial<Record<Box, number>>; boards: Board[]; attributes: Attribute[]; brand: Brand } = {
+export const session: { me: Profile | null; counts: Partial<Record<Box, number>>; changed?: Partial<Record<Box, number>>; boards: Board[]; attributes: Attribute[]; lines: SortingLine[]; brand: Brand } = {
   me: null,
   counts: {},
   boards: [],
   attributes: [],
+  lines: [],
   brand: { name: '', tagline: '', logo: null, logoDark: null, byline: '', credit: '', creditLinks: {}, euHosting: false },
 };
 
@@ -70,4 +73,10 @@ export const boardsAreOld = (): boolean => Date.now() - boardsRead.at > BOARDS_H
 export async function refreshAttributes(): Promise<Attribute[]> {
   session.attributes = await readAttributes().catch(() => session.attributes);
   return session.attributes;
+}
+
+/** Asks the server again for the sorting lines of the organisation, which say what a value is given to, and remembers them. A failure leaves them as they were. */
+export async function refreshLines(): Promise<SortingLine[]> {
+  session.lines = await readSortingLines().catch(() => session.lines);
+  return session.lines;
 }

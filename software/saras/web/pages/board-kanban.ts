@@ -20,7 +20,7 @@ import { changedSince, onlyChanged, sinceControl } from './since.ts';
 import { onComingBack } from './coming-back.ts';
 import { boardAfterMove, openFrom, readBoardOnScreen } from './board-threads.ts';
 import type { BoardRead } from './board-threads.ts';
-import { attributesShownBy, boardOfStep, hrefOf, newEmailHref, readingFrom } from './boards-on-screen.ts';
+import { amongOn, boardOfStep, hrefOf, newEmailHref, readingFrom } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
 import { foldOf } from './columns-folded.ts';
 import { newEmailOn } from './new-email.ts';
@@ -66,7 +66,7 @@ let refresh: ReturnType<typeof setTimeout> | undefined;
 /** One thread as a card, as a list shows it: opening it shows it in a panel over the kanban. */
 function cardOf(e: ThreadSummary, from: Box, screen: OnScreen): HTMLButtonElement {
   const card = ThreadCard({
-    ...entryOfThread(e, { mailboxes: screen.mailboxes, attributes: attributesShownBy(screen.board) }),
+    ...entryOfThread(e, amongOn(screen.board, screen.mailboxes)),
     raised: true,
     onClick: () => openFrom(screen.read, hrefOf(screen.board, '', e.id)),
     onComing: () => threadComing(e.id, e.emailId),

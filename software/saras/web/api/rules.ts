@@ -2,14 +2,15 @@
 import type { RuleApplied, RuleKind, SortingLineGiven, SortingLine, SortingLineWritten, SortingLineTakenBack } from '../../shared/rule.ts';
 import { api } from '../api.ts';
 import { operation } from '../operation.ts';
+import { kept } from '../kept.ts';
 
-/** The sorting lines the member sees. */
-export const readSortingLines = (): Promise<SortingLine[]> => api<SortingLine[]>('GET', '/sorting-lines');
+/** The sorting lines the member sees, kept by the browser between pages, until the member changes one (../kept.ts). */
+export const readSortingLines: () => Promise<SortingLine[]> = kept('rules', () => api<SortingLine[]>('GET', '/sorting-lines'));
 /** WriteSortingLine: what the threads a line speaks of are given, from now on and now, the rule applied. */
-export const writeSortingLine = operation({ name: 'WriteSortingLine', call: (given: SortingLineGiven) => api<SortingLineWritten>('POST', '/sorting-lines', given) });
+export const writeSortingLine = operation({ name: 'WriteSortingLine', forgets: ['rules'], call: (given: SortingLineGiven) => api<SortingLineWritten>('POST', '/sorting-lines', given) });
 /** TakeBackSortingLine: what WriteSortingLine did, taken back where nobody changed it since. */
-export const takeBackSortingLine = operation({ name: 'TakeBackSortingLine', call: (id: number, taken: SortingLineTakenBack) => api<RuleApplied>('POST', `/sorting-lines/${id}/take-back`, taken) });
+export const takeBackSortingLine = operation({ name: 'TakeBackSortingLine', forgets: ['rules'], call: (id: number, taken: SortingLineTakenBack) => api<RuleApplied>('POST', `/sorting-lines/${id}/take-back`, taken) });
 /** ForgetSortingLine: a line taken away. */
-export const forgetSortingLine = operation({ name: 'ForgetSortingLine', call: (id: number) => api('DELETE', `/sorting-lines/${id}`) });
+export const forgetSortingLine = operation({ name: 'ForgetSortingLine', forgets: ['rules'], call: (id: number) => api('DELETE', `/sorting-lines/${id}`) });
 /** ApplyRule: the rule gives now what it gives, to the threads it speaks of; how many it moved. */
-export const applyRule = operation({ name: 'ApplyRule', call: (kind: RuleKind) => api<RuleApplied>('POST', `/rules/${kind}/apply`) });
+export const applyRule = operation({ name: 'ApplyRule', forgets: ['rules'], call: (kind: RuleKind) => api<RuleApplied>('POST', `/rules/${kind}/apply`) });

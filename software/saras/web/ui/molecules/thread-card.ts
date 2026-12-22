@@ -16,8 +16,8 @@ export interface ThreadCardEntry {
   title: string;
   with: string;
   party: string;
-  /** Where it stands: who wrote last, or what is being written, by a member or by the AI; and that in words. */
-  state: { is: ThreadStateIs; label: string };
+  /** Where it stands: who wrote last, or what is being written, by a member or by the AI; and that in words. None, where every card around says it alike. */
+  state?: { is: ThreadStateIs; label: string };
   /** How its last email starts. */
   snippet: string;
   /** Chips: the values of the conversation. */
@@ -97,7 +97,7 @@ const TopOf = ({ party, emails, dates, marks }: ThreadCardEntry): HTMLElement =>
 function FootOf({ state, tags = [], shared, fresh, count }: ThreadCardEntry): HTMLElement {
   const chips = tags.flat(Infinity as 1).filter(Boolean);
   return h('span', { class: 'thread-card__foot' },
-    ThreadState(state.label, state.is), chips,
+    state && ThreadState(state.label, state.is), chips,
     h('span', { class: 'thread-card__aside' },
       shared && h('span', { class: 'thread-card__shared', title: shared.title }, Icon('users', { size: 'small' }), shared.label),
       fresh ? FreshOf(fresh) : count && h('span', { class: 'thread-card__count' }, count),
