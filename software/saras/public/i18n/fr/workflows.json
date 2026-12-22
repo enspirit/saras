@@ -34,9 +34,7 @@
       "writingFetchHint": "Le contenu du dernier email de chaque conversation ouverte est envoyé à l’IA, dix au plus par relevé et par boîte."
     },
     "welcome": {
-      "sortIt": "Voici votre premier email ici, un nouveau. Répondez-y ci-dessous, ou dites où il en est avec les boutons ci-dessus.",
-      "writingIntro": "Pour une conversation ouverte, quand l’IA rédige-t-elle une proposition de réponse ?",
-      "writingFetchHint": "Une proposition m’attend dans chaque conversation que j’ouvre. Leur contenu est envoyé à l’IA sans que personne ne le demande."
+      "sortIt": "Voici votre premier email ici, un nouveau. Répondez-y ci-dessous, ou dites où il en est avec les boutons ci-dessus."
     }
   },
   "tasks": {
@@ -74,9 +72,7 @@
       "writingFetchHint": "Le contenu du dernier email de chaque conversation à faire est envoyé à l’IA, dix au plus par relevé et par boîte."
     },
     "welcome": {
-      "sortIt": "Voici votre premier email ici, à clarifier. Répondez-y ci-dessous, ou dites où il en est avec les boutons ci-dessus.",
-      "writingIntro": "Pour une conversation à faire, quand l’IA rédige-t-elle une proposition de réponse ?",
-      "writingFetchHint": "Une proposition m’attend dans chaque conversation que je marque « À faire ». Leur contenu est envoyé à l’IA sans que personne ne le demande."
+      "sortIt": "Voici votre premier email ici, à clarifier. Répondez-y ci-dessous, ou dites où il en est avec les boutons ci-dessus."
     }
   },
   "inbox": {
@@ -114,9 +110,7 @@
       "writingFetchHint": "Le contenu du dernier email de chaque conversation à répondre est envoyé à l’IA, dix au plus par relevé et par boîte."
     },
     "welcome": {
-      "sortIt": "Voici votre premier email ici, à traiter. Répondez-y ci-dessous, ou dites où il en est avec les boutons ci-dessus.",
-      "writingIntro": "Pour une conversation à répondre, quand l’IA rédige-t-elle une proposition de réponse ?",
-      "writingFetchHint": "Une proposition m’attend dans chaque conversation que je mets « À répondre ». Leur contenu est envoyé à l’IA sans que personne ne le demande."
+      "sortIt": "Voici votre premier email ici, à traiter. Répondez-y ci-dessous, ou dites où il en est avec les boutons ci-dessus."
     }
   }
 }

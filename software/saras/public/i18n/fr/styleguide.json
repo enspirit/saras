@@ -83,6 +83,8 @@
   "readingHeader": "En-tête de lecture",
   "mailbox": "Boîte : liste et volet de lecture",
   "authPanel": "Panneau de connexion",
+  "boardSketch": "Esquisse de tableau",
+  "plainPage": "Page nue, avant l’application",
   "authFoot": "Pied du panneau.",
   "shellNote": "Le cadre de l’application (navigation latérale) est l’organisme AppShell : il se voit dans l’application elle-même.",
   "sample": {

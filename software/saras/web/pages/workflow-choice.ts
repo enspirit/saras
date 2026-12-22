@@ -12,7 +12,7 @@ import { Choices } from '../ui/molecules/choices.ts';
 import { messageOf, notify } from './actions.ts';
 
 /** The steps of a workflow, as it names them: those the path of a thread shows, then, in parentheses, those that put a thread away. */
-function stepsIn(workflow: WorkflowKey): string {
+export function stepsIn(workflow: WorkflowKey): string {
   const named = (steps: Step[]): string => steps.map((step) => tIn(dialectOf(workflow), `box.${step.key}.label`)).join(' · ');
   return t('workflow.stepsAndAway', { path: named(STEPS.filter(onPath)), away: named(SINKS) });
 }

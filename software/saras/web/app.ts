@@ -21,10 +21,9 @@ import { cameBack, leftTheBoard } from './pages/coming-back.ts';
 import { draftSettled } from './pages/keeping-a-draft.ts';
 import { messageOf, notify } from './pages/actions.ts';
 import { composingAt, openAt, originAt } from './pages/board-addresses.ts';
-import { firstPromptPage } from './pages/getting-started/first-prompt.ts';
-import { organisationKeyPage } from './pages/getting-started/organisation-key.ts';
 import { openFirstEmail } from './pages/getting-started/path.ts';
-import { wayOfWorkingPage } from './pages/getting-started/way-of-working.ts';
+import { proposalPage } from './pages/getting-started/proposal.ts';
+import { whatBothersPage } from './pages/getting-started/what-bothers.ts';
 import { mailboxesPage } from './pages/mailboxes.ts';
 import { membersPage } from './pages/members.ts';
 import { promptsPage } from './pages/prompts.ts';
@@ -35,7 +34,7 @@ import { morePage } from './pages/shell.ts';
 import { noConnectionPage } from './pages/no-connection.ts';
 import { signingInPage } from './pages/signing-in.ts';
 import { administrationPage } from './pages/administration.ts';
-import { isAdmin, isOperator, needsKey, refreshAttributes, refreshBoards, refreshMe, session } from './session.ts';
+import { isAdmin, isOperator, refreshAttributes, refreshBoards, refreshMe, session } from './session.ts';
 import { followTheColourOfThePage } from './ui/appearance.ts';
 import { loadBrand } from './ui/brand.ts';
 import { Loading } from './ui/molecules/loading.ts';
@@ -73,9 +72,8 @@ async function startApplication(): Promise<void> {
 
 /** The steps of getting started that have a page of their own; any other address under it leads to a first email. */
 function showGettingStarted(part: string): void {
-  if (part === 'key' && needsKey()) organisationKeyPage();
-  else if (part === 'prompt' && isAdmin()) void firstPromptPage();
-  else if (part === 'work' && isAdmin()) void wayOfWorkingPage();
+  if (part === 'bother' && isAdmin()) whatBothersPage();
+  else if (part === 'proposal' && isAdmin()) void proposalPage();
   else void openFirstEmail();
 }
 

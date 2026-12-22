@@ -1,5 +1,6 @@
 // Settings: who is signed in, their own settings, and those of their organisation. PUT /settings
 // and PUT /organization each carry several operations of tests/operations, one per field sent.
+import type { Furnishing } from '../../shared/furnishing.ts';
 import type { Profile } from '../../shared/member.ts';
 import type { WorkflowKey } from '../../shared/workflow.ts';
 import { api } from '../api.ts';
@@ -18,3 +19,5 @@ export const setOrganizationKey = operation({ name: 'SetOrganizationKey', call: 
 export const removeOrganizationKey = operation({ name: 'RemoveOrganizationKey', call: () => api('PUT', '/organization', { openrouterKey: '' }) });
 /** What a mailbox is asked changes with it, and is said by the cases, which are read again. */
 export const choosePuttingBack = operation({ name: 'ChoosePuttingBack', call: (putsBack: boolean) => api('PUT', '/organization', { putsBack }) });
+/** The words of the steps change with the workflow, as ChooseWorkflow does, the attributes with those it adds, and the prompts with its replies. */
+export const applyFurnishing = operation({ name: 'ApplyFurnishing', forgets: ['attributes', 'prompts'], call: (furnishing: Pick<Furnishing, 'workflow' | 'attributes' | 'rules' | 'split' | 'replies'>) => api('POST', '/organization/furnishing', furnishing) });

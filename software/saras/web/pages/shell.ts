@@ -137,7 +137,7 @@ const configurationEntries = (current: string): HTMLElement[] =>
 /** On a page of the configuration, in the place of New email: the way back to the boards, as a button. */
 const backToBoards = (): NavAction & { quiet: boolean } => ({ label: t('nav.backToBoards'), icon: 'chevron-left', quiet: true, onClick: () => void (location.hash = `#/${home()}`) });
 
-const signOutButton = (options: ButtonOptions): HTMLButtonElement => ActionButton(t('nav.signOut'), '…', signingOut, options);
+export const signOutButton = (options: ButtonOptions): HTMLButtonElement => ActionButton(t('nav.signOut'), '…', signingOut, options);
 
 /**
  * New email: a button, not a screen. It opens the new email over the board the member is looking at, which says what it begins with

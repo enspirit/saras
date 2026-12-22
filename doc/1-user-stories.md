@@ -38,14 +38,14 @@ How the screens are designed and built is in [the design document](4-design.md).
 - I may give my name, which the other members then see in place of my address.
 - An empty installation always accepts its first sign-up, and says so on the sign-in page; afterwards sign-up is open only if the operator allows it (`ALLOW_SIGNUP`).
 - The password has at least 10 characters. An address has one account, whatever the number of organisations it is a member of: somebody who has one starts another organisation from their settings (US-0D).
-- One default prompt is created in my language (US-51), and I am taken through getting started (US-08), which begins with connecting a mailbox.
+- One default prompt is created in my language (US-51), and I am taken through getting started (US-08), which begins with what bothers me about email.
 
 ### US-08 — Be taken through getting started
 **As** someone who just created an organisation, **I want** to be led from sign-up to a first email, **so that** I am ready in a few minutes without looking for the right pages.
 
-- The path is shown at the top of each of its screens: connect a mailbox, choose the folder, give the AI its key (only when none is available), read the prompt, choose how it works, try it on a first email.
-- It ends on the first email to sort, open, with a line saying what to do with it: reply to it, or say where it stands.
-- An invited member only connects a mailbox and chooses its folder: the rest is the administrators' business.
+- The path is shown at the top of each of its screens: say what bothers me about email (an administrator, alone or in a team, ticking all that apply; then see the workflow, the attributes, the rules and the ready replies proposed for it, change them and have them applied: [decision 0137](decisions/0137-an-organisation-is-furnished-from-what-bothers-its-founder.md)), connect a mailbox, choose the folder.
+- It ends on the board of every step, my conversations on it once the first fetch is done, those a rule spoke of already where it put them. It asks for no key of the AI, shows no prompt and asks nothing about writing: each is in **Settings** and **Prompts**, for when I want it.
+- An invited member only connects a mailbox and chooses its folder, and arrives on the first email to sort, open, with a line saying what to do with it: reply to it, or say where it stands.
 - Every step can be left; what it sets stays reachable in **Mailboxes**, **Prompts** and **Settings**.
 
 ### US-02 — Sign in and sign out
@@ -443,7 +443,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** an administrator of a new organisation, **I want** one ready-made prompt in my language and others I can add in one click, **so that** the tool is useful before I write anything, without prompts I never read.
 
 - One prompt is created with the organisation: the standard professional reply, in English or French.
-- Four more are offered as templates in **Prompts** and when getting started: appointment scheduling, polite refusal, customer support, acknowledgement of receipt. A template can be added once.
+- Four more are offered as templates in **Prompts**: appointment scheduling, polite refusal, customer support, acknowledgement of receipt. A template can be added once.
 - They are ordinary prompts afterwards: I edit or delete them freely.
 
 ### US-52 — Learn from how prompts are used
@@ -497,7 +497,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 ### US-66 — Choose when the AI writes
 **As** an administrator, **I want** to choose when the AI writes a proposal of reply, **so that** it does as much, or as little, before a member opens an email as suits us.
 
-- The last step of getting started asks one choice: when the AI writes a proposal for a conversation a member put in our camp. When a member asks; or at fetch, to review in saras; or never. Neither sends anything, nor files anything in the mailbox.
+- **Prompts** asks one choice: when the AI writes a proposal for a conversation a member put in our camp. When a member asks; or at fetch, to review in saras; or never. Neither sends anything, nor files anything in the mailbox.
 - **Never** is never: nothing of the organisation is sent to the AI, not even to check typos or improve style. The help that asks the AI is gone from the composer, and the server refuses it. Ready replies with a text are still offered, and filled in by hand (US-54) ([decision 0087](decisions/0087-a-prompt-is-a-ready-reply-and-never-is-never.md)).
 - Each choice says what the AI is sent. Those that write at fetch cannot be made without a key.
 - Afterwards, it is changed in **Configuration → Writing** (the page of the prompts), under the list. Settings says so and leads there.
@@ -666,7 +666,7 @@ These are behaviours of the system rather than screens, but they are what the pr
 ### US-93 — Give conversations our own attributes
 **As** an administrator, **I want** to define the attributes we organise ourselves by (a topic, an assignee, urgent or not), **so that** boards can show our mail the way we work.
 
-- **Configuration → Properties** lists the organisation's attributes (the page was first called Attributes, then Sorting; the interface calls them properties, the specification and the code attributes). One is pre-configured, with a name and values that are fixed, because the application relies on them: **Stands in** (to sort, in our camp, in their camp, solved, archived). The others are the organisation's own. It starts with one, **Priority** (high, normal, low), named in the language of who created the organisation: like any attribute I make, I rename it, change its values, or delete it.
+- **Configuration → Properties** lists the organisation's attributes (the page was first called Attributes, then Sorting; the interface calls them properties, the specification and the code attributes). One is pre-configured, with a name and values that are fixed, because the application relies on them: **Stands in** (to sort, in our camp, in their camp, solved, archived). The others are the organisation's own. It starts with none: those it is furnished with when its administrator says what bothers them about email (US-08), such as **Priority** (high, normal, low), are named in their language, and like any attribute I make, I rename them, change their values, or delete them.
 - A new attribute is a choice among values I type, or a member of the organisation, each said as the other members see them: by the name they gave, or by their address when they gave none (US-60). Each value of a choice has a colour, chosen from its dot. The values of **Stands in** start with theirs, and I change them the same way: it is all I change of it. Its page is also where an administrator chooses the workflow, the words its values are said in (US-24). Where a value is shown (the list of attributes, an email, the lists of emails) it is a chip in its colour.
 - A member gives a conversation its value for an attribute (US-95). Nothing else does: neither the AI, nor a rule.
 - A “member” attribute has no values to type.

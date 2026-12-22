@@ -34,9 +34,7 @@
       "writingFetchHint": "The content of the latest email of each open conversation is sent to the AI, at most ten per fetch and mailbox."
     },
     "welcome": {
-      "sortIt": "This is your first email here, a new one. Reply to it below, or say where it stands with the buttons above.",
-      "writingIntro": "For an open conversation, when does the AI write a proposal of reply?",
-      "writingFetchHint": "A proposal waits for me in each conversation I open. Their content is sent to the AI without anyone asking."
+      "sortIt": "This is your first email here, a new one. Reply to it below, or say where it stands with the buttons above."
     }
   },
   "tasks": {
@@ -74,9 +72,7 @@
       "writingFetchHint": "The content of the latest email of each conversation to do is sent to the AI, at most ten per fetch and mailbox."
     },
     "welcome": {
-      "sortIt": "This is your first email here, to clarify. Reply to it below, or say where it stands with the buttons above.",
-      "writingIntro": "For a conversation to do, when does the AI write a proposal of reply?",
-      "writingFetchHint": "A proposal waits for me in each conversation I mark as to do. Their content is sent to the AI without anyone asking."
+      "sortIt": "This is your first email here, to clarify. Reply to it below, or say where it stands with the buttons above."
     }
   },
   "inbox": {
@@ -114,9 +110,7 @@
       "writingFetchHint": "The content of the latest email of each conversation to answer is sent to the AI, at most ten per fetch and mailbox."
     },
     "welcome": {
-      "sortIt": "This is your first email here, to process. Reply to it below, or say where it stands with the buttons above.",
-      "writingIntro": "For a conversation to answer, when does the AI write a proposal of reply?",
-      "writingFetchHint": "A proposal waits for me in each conversation I put to answer. Their content is sent to the AI without anyone asking."
+      "sortIt": "This is your first email here, to process. Reply to it below, or say where it stands with the buttons above."
     }
   }
 }

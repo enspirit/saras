@@ -17,11 +17,13 @@ import { EmptyState } from '../ui/molecules/empty-state.ts';
 import { Block, Field } from '../ui/molecules/field.ts';
 import { Form } from '../ui/molecules/form.ts';
 import { Message } from '../ui/molecules/message.ts';
+import { BoardSketch } from '../ui/molecules/board-sketch.ts';
 import { Panel } from '../ui/molecules/panel.ts';
 import { AuthPanel } from '../ui/organisms/auth-panel.ts';
 import { KanbanColumn, KanbanView } from '../ui/organisms/kanban.ts';
 import { MailboxView } from '../ui/organisms/mailbox.ts';
 import { Columns } from '../ui/organisms/page.ts';
+import { PlainPage } from '../ui/organisms/plain-page.ts';
 import { Reading } from '../ui/organisms/reading.ts';
 
 const mailboxCard = (): HTMLDivElement =>
@@ -66,5 +68,7 @@ export const organismsSection = (brand: Brand): Child[] => [
   kanbanCard(),
   Card({ title: t('styleguide.columns') }, Columns(Card({}, Text({}, t('styleguide.cardText'))), Card({}, Text({ muted: true, small: true }, t('styleguide.cardText'))))),
   authPanelCard(brand),
+  Card({ title: t('styleguide.plainPage') }, PlainPage({ brand, title: t('welcome.botherTitle'), intro: t('welcome.botherIntro'), tools: Button(t('nav.signOut'), { variant: 'ghost', icon: 'log-out' }) }, Text({}, t('styleguide.cardText')))),
+  Card({ title: t('styleguide.boardSketch') }, BoardSketch({ label: t('welcome.sketch.label'), columns: [{ label: t('box.ours.label'), color: 'purple' }, { label: t('box.waiting.label'), color: 'green' }], lanes: [{ label: t('welcome.sketch.member1'), cells: [[[{ label: t('welcome.sketch.high'), color: 'red' }], []], [[]]] }] })),
   Block(Text({ muted: true, small: true }, t('styleguide.shellNote'))),
 ];

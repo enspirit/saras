@@ -10,6 +10,8 @@ import { fmtWhen } from '../i18n/dates.ts';
 import { ActionButton, confirmAction, guard, notify } from './actions.ts';
 import { sayFetched } from './what-was-fetched.ts';
 import { connectMailboxPage } from './connect-mailbox.ts';
+import { isAdmin } from '../session.ts';
+import { answers, applied } from './getting-started/answers.ts';
 import { editMailboxPage } from './edit-mailbox.ts';
 import { shell, toConfiguration } from './shell.ts';
 import { watchedFolderPage } from './watched-folder.ts';
@@ -61,13 +63,16 @@ const mailboxesTable = (mailboxes: Mailbox[]): HTMLDivElement =>
 const fetchFailures = (mailboxes: Mailbox[]): HTMLDivElement[] =>
   mailboxes.filter((a) => a.lastError && a.folder).map((a) => Callout('warn', `${a.email}: ${problemText(a.lastError as NonNullable<Mailbox['lastError']>)}`));
 
+/** Whether what bothers them is asked first, and a board proposed: of an administrator with no mailbox yet, once in this tab. */
+const asksFirst = (mailboxes: Mailbox[], part: unknown): boolean => mailboxes.length === 0 && part !== 'connect' && isAdmin() && !(answers() && applied());
+
 /** The list of mailboxes, or the page of the `part` asked for: connect, edit/<id>, folder/<id>. */
 export const mailboxesPage = guard(async (part = '', id: number | null = null, oauthError?: string | null, oauthDetail?: string) => {
   const mailboxes = await readMailboxes();
   const failure = oauthError && Callout('warn', problemText({ code: oauthError, params: { detail: oauthDetail ?? '' }, message: oauthDetail || oauthError }));
 
-  // With no mailbox yet, the page is the first step of the path.
-  if (part === 'connect' || mailboxes.length === 0) return connectMailboxPage(mailboxes.length === 0, failure);
+  // With no mailbox yet, the page is the first step of the path, after the question an administrator is asked.
+  if (part === 'connect' || mailboxes.length === 0) return asksFirst(mailboxes, part) ? void (location.hash = '#/welcome/bother') : connectMailboxPage(mailboxes.length === 0, failure);
   // A mailbox just connected has no folder yet: the page is the second step.
   const pending = mailboxes.find((a) => a.canManage && (a.folder === null || (part === 'folder' && a.id === id)));
   if (pending) return watchedFolderPage(pending);

@@ -9,8 +9,8 @@ import { t } from '../i18n.ts';
 import { goTo } from '../navigation.ts';
 import { ActionButton, messageOf, notify } from './actions.ts';
 import { sayFetched } from './what-was-fetched.ts';
-import { leaveStep, PathSteps } from './getting-started/path.ts';
-import { shell } from './shell.ts';
+import { leavePath } from './getting-started/path.ts';
+import { pathPage } from './getting-started/plain.ts';
 import { ButtonLink } from '../ui/atoms/button.ts';
 import { Checkbox, Select } from '../ui/atoms/input.ts';
 import { Callout } from '../ui/molecules/callout.ts';
@@ -19,8 +19,6 @@ import { Choices } from '../ui/molecules/choices.ts';
 import type { ChoicesHandle } from '../ui/molecules/choices.ts';
 import { CheckField, Field } from '../ui/molecules/field.ts';
 import { Actions } from '../ui/molecules/form.ts';
-import { PageHeader } from '../ui/molecules/page-header.ts';
-import { Page } from '../ui/organisms/page.ts';
 import { run } from '../operation.ts';
 
 /** ChooseWatchedFolder. A change goes back to the mailboxes; the first choice goes on with the path. */
@@ -35,7 +33,7 @@ async function watchFolder(account: Mailbox, folder: string, what: WhatIsFetched
   const fetched = await run(fetchMailbox, account.id);
   if (fetched.error) notify(problemText(fetched.error), true);
   else sayFetched(fetched);
-  leaveStep('folder');
+  leavePath();
 }
 
 /** Asks the mailbox for its folders, and offers them with the watched one (or the first, the inbox) chosen. */
@@ -64,13 +62,12 @@ export function watchedFolderPage(account: Mailbox): void {
   const confirm = ActionButton(t('mailboxes.useFolder'), t('mailbox.refreshing'), () => watchFolder(account, folders.value(), { days: Number(days.value), unreadOnly: unreadOnly.checked }), { variant: 'primary' });
   confirm.disabled = true;
   offerFolders(account, folders, confirm);
-  shell(Page(
-    fresh && PathSteps('folder'),
-    PageHeader({ title: t('mailboxes.chooseFolderTitle'), crumbs: fresh ? [] : [{ label: t('mailboxes.title'), href: '#/mailboxes' }, { label: account.email, href: `#/mailboxes/edit/${account.id}` }] }),
+  pathPage(fresh && 'folder',
+    { title: t('mailboxes.chooseFolderTitle'), crumbs: fresh ? [] : [{ label: t('mailboxes.title'), href: '#/mailboxes' }, { label: account.email, href: `#/mailboxes/edit/${account.id}` }] },
     fresh && Callout('ok', t('mailboxes.connectedShort', { email: account.email })),
     Card({ form: true }, folders.element,
       Field(t('mailboxes.fetchBack'), days, { hint: t('mailboxes.fetchBackHint'), size: 'narrow' }),
       CheckField(t('mailboxes.unreadOnly'), unreadOnly),
       Actions(confirm, !fresh && ButtonLink(t('common.cancel'), { href: `#/mailboxes/edit/${account.id}` }))),
-  ));
+  );
 }
