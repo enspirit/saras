@@ -6,7 +6,7 @@ import type { Sql } from '../../tooling/db.ts';
 import { managesBoard } from './computations/boards.ts';
 import { menuCountsOf } from './computations/counted.ts';
 import type { Counted } from './computations/counted.ts';
-import { partValues } from './computations/split.ts';
+import { partValues, partsTold } from './computations/split.ts';
 import type { SplitAmong } from './computations/split.ts';
 import type { BoardRow } from './state/boards.ts';
 import { attributesOf } from '../attributes/state/attributes.ts';
@@ -37,7 +37,7 @@ function boardShowing(actor: Actor, { row, own, parts }: Place, at: At): Board {
   const shown: BoardPart[] = parts.map(({ value, counted }) => ({ value, ...told(at(counted.count), at(counted.changed)) }));
   return {
     id: row.id, name: row.name, shared: row.shared, canManage: managesBoard(actor, row), mode: row.mode, filter: filterOf(row),
-    ...told(at(own.count), at(own.changed)), ...(split ? { split, parts: shown } : {}),
+    ...told(at(own.count), at(own.changed)), ...(split ? { split, parts: partsTold(shown) } : {}),
   };
 }
 

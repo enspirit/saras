@@ -1,4 +1,5 @@
 {
+  "noValue": "À définir",
   "newTitle": "Nouveau tableau",
   "editTitle": "Tableau : {name}",
   "intro": "Un tableau est une vue : il montre les conversations que ses filtres gardent, où qu'elles en soient.",

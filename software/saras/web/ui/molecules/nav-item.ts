@@ -17,6 +17,8 @@ export interface NavEntry {
   /** While what changed is highlighted, how many did: a badge in the place of the count, when not zero; nothing otherwise. */
   changed?: number;
   current?: boolean;
+  /** Stands for what has no value, not for one: its name is in italics. */
+  absent?: boolean;
 }
 
 /** What the menu offers that leads to no page: what it does when pressed. */
@@ -34,9 +36,9 @@ const endOf = ({ count, changed }: NavEntry): Child => {
 
 /** An entry of the menu, on one line: a name too long for it is cut, and read in full on hover; in a closed menu, its icon alone, named on hover. */
 export function NavItem(entry: NavEntry): HTMLAnchorElement {
-  const { href, label, icon, tone, current } = entry;
+  const { href, label, icon, tone, current, absent } = entry;
   const sign = tone ? h('span', { class: cx('nav-item__dot', toneClass(tone)) }) : icon && Icon(icon);
-  return h('a', { class: 'nav-item', href, title: label, 'aria-current': current ? 'page' : null }, sign, h('span', { class: 'nav-item__label' }, label), endOf(entry));
+  return h('a', { class: cx('nav-item', absent && 'nav-item--absent'), href, title: label, 'aria-current': current ? 'page' : null }, sign, h('span', { class: 'nav-item__label' }, label), endOf(entry));
 }
 
 export interface NavFolderOptions {

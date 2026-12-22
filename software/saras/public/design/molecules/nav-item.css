@@ -15,6 +15,7 @@
   font-weight: var(--weight-strong);
 }
 .nav-item__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-item--absent > .nav-item__label { font-style: italic; }
 .nav-item > .icon { color: var(--color-text-muted); }
 .nav-item[aria-current="page"] > .icon { color: inherit; }
 .nav-item__count { font-size: var(--text-xs); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }

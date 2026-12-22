@@ -29,14 +29,20 @@ test('only administrators share a board; its owner manages it, administrators wh
   assert.equal(managesBoard(actorWith(7, 'user'), { shared: true, user_id: 7 }), false);
 });
 
+/** The condition on the value of one of the organisation's attributes, its values the third parameter: one of them, or none when `none` is among them. */
+const valueIs = (key: string): string => {
+  const value = `(t.attributes_json::jsonb -> '${key}' ->> 'value')`;
+  return `(${value} = ANY($3) OR (${value} IS NULL AND 'none' = ANY($3)))`;
+};
+
 test('each condition of a filter is one condition on the thread of an email, with its own parameter', () => {
   const { sql, params } = conditionsOf({ attributes: { status: ['ours', 'waiting'], 12: ['2'] }, mailbox: [3] }, 3);
   assert.deepEqual(params, [['2'], ['ours', 'waiting'], [3]]);
-  assert.deepEqual(sql, [RECEIVED, `(t.attributes_json::jsonb -> '12' ->> 'value') = ANY($3)`, 't.status = ANY($4)', 't.account_id = ANY($5)'], 'before any other, and with no parameter: a board shows what was received');
+  assert.deepEqual(sql, [RECEIVED, valueIs('12'), 't.status = ANY($4)', 't.account_id = ANY($5)'], 'before any other, and with no parameter: a board shows what was received');
   assert.deepEqual(conditionsOf({}, 3), { sql: [RECEIVED], params: [] }, 'an empty filter shows every email received');
   // Whatever a filter holds, its values travel as parameters; of the key of an attribute only a number is written.
   const hostile = conditionsOf({ attributes: { "1' OR '1'='1": ["x' OR '1'='1"] } }, 3);
-  assert.deepEqual(hostile.sql, [RECEIVED, `(t.attributes_json::jsonb -> 'NaN' ->> 'value') = ANY($3)`]);
+  assert.deepEqual(hostile.sql, [RECEIVED, valueIs('NaN')]);
   assert.deepEqual(hostile.params, [["x' OR '1'='1"]]);
 });
 
