@@ -53,7 +53,7 @@ SortingLines = [SortingLine]
 SortingLineNamed = { id: Id }
 
 # A rule, named by its kind. The sorting lines are the one there is: a kind added is added to this list.
-RuleNamed = { kind: String(k | 'rules.noSuchRule': k == 'sorting') }
+RuleNamed = { kind: String(k | 'rules.noSuchRule': k == 'sorting' || k == 'welcome') }
 
 # What applying a rule now did: how many threads it moved, and the first email of each, by which
 # a member may move them back.

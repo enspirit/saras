@@ -3,7 +3,7 @@
 import type { Sql } from '../../../tooling/db.ts';
 import type { Held } from '../../rules/computations/given.ts';
 import type { Actor } from '../../world.ts';
-import { firstFirst, us } from '../computations/sides.ts';
+import { SIDES, firstFirst, us } from '../computations/sides.ts';
 import { mayUse } from '../../mailboxes/state/mailboxes.ts';
 import { isMachine } from '../../../../shared/machine.ts';
 import { isNewsletter } from '../../../../shared/rule.ts';
@@ -25,6 +25,10 @@ export interface Standing extends Held {
   us: boolean;
   answers: boolean;
   written: boolean;
+  /** Whether an email of it is not read yet. */
+  unread: boolean;
+  /** Whether its newest email is ours: who wrote last (sides.ts). */
+  oursLast: boolean;
 }
 
 /** Whether a reply was written in thread `t`, whatever became of it, since it started: when it was fetched, or again when its organisation was reset (decision 0141). */
@@ -34,7 +38,8 @@ const WRITTEN = 'EXISTS (SELECT 1 FROM replies r JOIN emails e ON e.id = r.email
 const domainOf = (address: string): string => `lower(btrim(substring(${address} from '@([^@]*)$')))`;
 
 const STANDING = `t.id, f.id AS "emailId", t.account_id AS mailbox, f.from_addr AS "fromAddr", f.subject, f.headers_json AS headers, f.us, f.in_reply_to <> '' AS answers, ${WRITTEN} AS written,
-  t.status, t.status_rule AS "statusRule", t.attributes_json AS values`;
+  t.status, t.status_rule AS "statusRule", t.attributes_json AS values, EXISTS (SELECT 1 FROM emails x WHERE x.thread_ref = t.id AND NOT x.read) AS unread,
+  COALESCE((SELECT ${SIDES.ours('n')} FROM emails n WHERE n.thread_ref = t.id ORDER BY n.date DESC, n.id DESC LIMIT 1), false) AS "oursLast"`;
 export const FIRST = `JOIN LATERAL (SELECT y.id, y.from_addr, y.subject, y.headers_json, y.in_reply_to, ${us('y')} AS us FROM emails y WHERE y.thread_ref = t.id ORDER BY ${firstFirst('y')} LIMIT 1) f ON true`;
 /** Since when a thread `t` rests: the later of the moment it came to its step and the moment its last email came, what a rest and a delay count from (decision 0126). */
 export const QUIET = 'GREATEST(t.stood_since, t.came_at)';

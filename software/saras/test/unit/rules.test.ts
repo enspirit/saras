@@ -2,7 +2,7 @@
 // and what it gives. Asked of one thread or applied now to many, the sorting lines say the same.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SORTING, givenNow, saidBy } from '../../src/domain/rules/computations/rules.ts';
+import { SORTING, WELCOME, givenNow, saidBy } from '../../src/domain/rules/computations/rules.ts';
 import type { Asked } from '../../src/domain/rules/computations/rules.ts';
 import type { Held } from '../../src/domain/rules/computations/given.ts';
 import { byDomain } from '../../src/domain/rules/computations/sorting-lines.ts';
@@ -46,4 +46,19 @@ test('applied now, a rule that gives a value and no step changes the threads tha
     [1, { status: 'sort', statusRule: null, values: { 12: { value: '1', rule: 'sorting' } } }],
     [4, { status: 'sort', statusRule: null, values: { 12: { value: '1', rule: 'sorting' } } }],
   ]);
+});
+
+const welcomed: [string, Partial<Asked & Held>, string | undefined][] = [
+  ['to sort, read, in which they wrote last', {}, 'ours'],
+  ['to sort, read, in which we wrote last', { oursLast: true }, 'waiting'],
+  ['to sort, that we began and nobody answered', { us: true, oursLast: true }, 'waiting'],
+  ['to sort, that holds an email nobody read', { unread: true }, undefined],
+  ['to sort, in which a member writes a reply', { written: true }, undefined],
+  ['solved, where a sorting line put it', { status: 'closed', statusRule: 'sorting' }, undefined],
+];
+for (const [what, said, given] of welcomed) test(`of a thread ${what}, the welcome says ${given ?? 'nothing'}`, () => assert.equal(saidBy(WELCOME, 'requested', thread(said), null)?.status, given));
+
+test('the welcome is asked only when it is applied now: of a thread that starts, it says nothing', () => {
+  assert.deepEqual([WELCOME.kind, WELCOME.events, WELCOME.from], ['welcome', ['requested'], 'sort']);
+  assert.equal(saidBy(WELCOME, 'started', thread({}), null), undefined);
 });

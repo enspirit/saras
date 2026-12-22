@@ -26,6 +26,7 @@ async function apply(furnishing: Applied): Promise<void> {
   keepApplied();
   if (!(await readMailboxes()).some((mailbox) => mailbox.folder)) return void (location.hash = '#/mailboxes');
   await run(applyRule, 'sorting');
+  await run(applyRule, 'welcome');
   leavePath();
 }
 

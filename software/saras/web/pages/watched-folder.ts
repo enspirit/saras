@@ -5,10 +5,13 @@ import { FETCH_DAYS } from '../../shared/mailbox.ts';
 import type { Mailbox, WhatIsFetched } from '../../shared/mailbox.ts';
 import { problemText } from '../api.ts';
 import { chooseWatchedFolder, fetchMailbox, readFolders } from '../api/mailboxes.ts';
+import { applyRule } from '../api/rules.ts';
 import { t } from '../i18n.ts';
+import { isAdmin } from '../session.ts';
 import { goTo } from '../navigation.ts';
 import { ActionButton, messageOf, notify } from './actions.ts';
 import { sayFetched } from './what-was-fetched.ts';
+import { applied } from './getting-started/answers.ts';
 import { leavePath } from './getting-started/path.ts';
 import { pathPage } from './getting-started/plain.ts';
 import { ButtonLink } from '../ui/atoms/button.ts';
@@ -33,6 +36,8 @@ async function watchFolder(account: Mailbox, folder: string, what: WhatIsFetched
   const fetched = await run(fetchMailbox, account.id);
   if (fetched.error) notify(problemText(fetched.error), true);
   else sayFetched(fetched);
+  // An administrator who just had a furnishing applied gets started: what was fetched is placed by who wrote last (decision 0142).
+  if (isAdmin() && applied()) await run(applyRule, 'welcome');
   leavePath();
 }
 
