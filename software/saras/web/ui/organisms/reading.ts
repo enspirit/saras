@@ -45,7 +45,7 @@ export function readingArriving(reading: Child): Child {
   return reading;
 }
 
-/** The top of a thread's reading pane: its title, which may be renamed in place when `rename` says how, and what is done with it, on one line; that wraps as one. */
+/** The top of a thread's reading pane: its title, which may be renamed in place when `rename` says how, and what is done with it, on one line while the title holds on one line there; a longer title takes the line, what is done with it goes under it. */
 export function ThreadTitle({ subject, actions, rename }: { subject: string; actions?: Child; rename?: Omit<TitleEditorOptions, 'title'> }): HTMLElement {
   const title = rename ? TitleEditor({ ...rename, title: subject }) : Heading(1, subject);
   return h('header', { class: 'reading-head reading-head--thread' }, h('div', { class: 'reading-head__top' }, title, actions && h('span', { class: 'reading-head__actions' }, actions)));

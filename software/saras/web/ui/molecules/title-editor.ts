@@ -42,7 +42,9 @@ export function TitleEditor(options: TitleEditorOptions): HTMLElement {
     const heading = Heading(1, options.title);
     heading.addEventListener('click', () => open());
     holder.classList.remove('title-editor--open');
-    holder.replaceChildren(heading, WideOnly(Button(options.labels.rename, { variant: 'ghost', icon: 'pencil', iconOnly: true, onClick: () => open() })));
+    const pencil = Button(options.labels.rename, { variant: 'ghost', icon: 'pencil', iconOnly: true, onClick: () => open() });
+    pencil.classList.add('title-editor__pencil');
+    holder.replaceChildren(heading, WideOnly(pencil));
   };
   const open = (): void => (holder.classList.add('title-editor--open'), holder.replaceChildren(editing(options, shown)));
   shown();
