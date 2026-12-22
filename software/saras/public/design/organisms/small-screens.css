@@ -111,22 +111,21 @@
   .reading__body .thread-foot :is(.btn, .thread-foot__aside > span) { flex: 1 1 0; min-width: 0; }
   .reading__body .thread-foot .btn { flex-direction: column; justify-content: center; gap: 2px; height: auto; min-height: var(--control-lg); padding: var(--space-1) 2px; --btn-bg: transparent; --btn-border: transparent; box-shadow: none; font-size: var(--text-xs); }
   .reading__body .thread-foot .btn .label { white-space: nowrap; }
-  /* A new email is the only row of its sheet: the row that says who begins it says nothing the title does not, and its text takes the height left, down to Send. */
+  /* A new email is the only row of its sheet: the row that says who begins it says nothing the title does not. */
   .thread-message:has(.reply-area--alone) > .thread-message__head { display: none; }
-  :is(.reading__body, .thread-messages, .thread-message, .thread-message__body):has(.reply-area--alone), .reply-area--alone, .reply-area--alone :is(.reply-area__write, .editor) { flex: 1 0 auto; display: flex; flex-direction: column; }
-  .reply-area--alone .editor__surface { flex: 1 0 auto; min-height: 96px; }
+  .reply-area--alone .editor__surface { min-height: 96px; }
   /* The tools that shape the text show while it is written, and stay at the top as it scrolls: until then, the text has their line. */
   .reply-area .editor:not(:focus-within) .editor__toolbar { display: none; }
   .reply-area .editor__toolbar { position: sticky; top: 0; z-index: 1; background: var(--color-surface); }
-  /* The AI with a new email is one line: its spark says what it is, its note says it in one line. A reply's keeps its lines, for the prompt to write with. */
+  /* The AI with a new email is one line: its spark says what it is. A reply's keeps its lines, for the prompt to write with. */
   .reply-area--alone .reply-area__help { padding-top: 0; border-top: 0; }
   .reply-area--alone .ai-help { gap: var(--space-1); padding: var(--space-1) var(--space-2); }
   .reply-area--alone .ai-help__row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .reply-area--alone .ai-help__row > * { flex: none; }
+  /* What it sends stays at the end of the line, in view, over the help that scrolls under it. */
+  .reply-area--alone .ai-help__info { position: sticky; right: 0; padding-left: var(--space-1); background: var(--color-ai); }
   .reply-area--alone .ai-help__label { margin: 0; font-size: 0; }
   .reply-area--alone .ai-help__label::before { margin: 0; font-size: var(--text-md); }
-  .reply-area--alone .ai-help__note { align-items: center; white-space: nowrap; }
-  .reply-area--alone .ai-help__note > span { overflow: hidden; text-overflow: ellipsis; }
   /* Send, then attaching, the AI and dropping the draft as their icons at the far end, their names said to who cannot see; what is still to do, and how the draft stands, on lines under them. */
   .reply-area__actions { row-gap: var(--space-1); padding-block: var(--space-2); }
   .reply-area__actions > .btn--primary + .btn--ghost { margin-left: auto; }

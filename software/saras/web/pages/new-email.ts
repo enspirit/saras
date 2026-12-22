@@ -118,7 +118,7 @@ function writing(draft: NewEmail | null, waiting: FileToSend[], mailboxes: Mailb
   const area = ReplyArea({ label: t('newEmail.title'), notice: notices(draft), recipients: headOf(w), write: w.editor.element, files: files.element, help: newEmailHelp(w.editor, () => w.changed()), helpLabel: t('composer.help'), actions: [sendButton, files.button, keeper.status], aside: keeper.discard, alone: true });
   focusIn(w);
   const row = { who: called(me().name, me().email), snippet: '', when: '', sent: true, glyph: 'pencil' as const, way: t('reading.beingWritten') };
-  return sheet(path, ThreadMessage(row, { address: t('newEmail.beginsThread'), when: '', body: area, flush: true }), valuesOf(w));
+  return sheet(path, ThreadMessage(row, { address: t('newEmail.beginsThread'), when: '', body: area, flush: true, fills: true }), valuesOf(w));
 }
 
 /** What follows what becomes of a new email that is leaving: its draft again, or the thread it began, open where it stands. */

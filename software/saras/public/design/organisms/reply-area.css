@@ -7,6 +7,9 @@
 .reply-area .editor { border: 0; border-radius: 0; }
 .reply-area .editor:focus-within { outline: none; }
 .reply-area .editor__surface { min-height: 132px; max-height: none; }
+/* A new email is the only row of its sheet, which fills the place it is read in (thread-message.css): its text takes the height left, down to Send. */
+.reply-area--alone, .reply-area--alone :is(.reply-area__write, .editor) { flex: 1 0 auto; display: flex; flex-direction: column; }
+.reply-area--alone .editor__surface { flex: 1 0 auto; }
 /* The files attached, under what is written: the line is theirs, and there is none while nothing waits. */
 .reply-area__files:has(> [hidden]) { display: none; }
 .reply-area__help { padding: var(--space-2) var(--space-3); border-top: var(--border-width) solid var(--color-line); }

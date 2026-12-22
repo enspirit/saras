@@ -1,12 +1,21 @@
-import { Icon } from '../atoms/icon.ts';
+import { Button } from '../atoms/button.ts';
 import { h } from '../dom.ts';
 import type { Child } from '../dom.ts';
+import { popover } from '../popover.ts';
 
-/** The optional kinds of AI help, as equals, with a note on what they send. */
-export function AiHelp({ label, note }: { label: string; note?: Child }, ...actions: Child[]): HTMLDivElement {
+/** What the help sends, behind the lock at the end of its line: its words are its name and tooltip, and a press shows them under it. */
+function NoteIcon(note: string): HTMLSpanElement {
+  const anchor = h('span', { class: 'ai-help__info' });
+  const button = Button(note, { variant: 'ghost', size: 'small', icon: 'lock', iconOnly: true, opens: 'dialog' });
+  button.addEventListener('click', popover(anchor, button, () => h('div', { class: 'ai-help__note', role: 'dialog', 'aria-label': note }, note), 'end'));
+  anchor.append(button);
+  return anchor;
+}
+
+/** The optional kinds of AI help, as equals, on one line; what they send behind the lock at its end. */
+export function AiHelp({ label, note }: { label: string; note?: string }, ...actions: Child[]): HTMLDivElement {
   return h('div', { class: 'ai-help' },
-    h('div', { class: 'ai-help__row' }, h('span', { class: 'ai-help__label' }, label), actions),
-    note && h('div', { class: 'ai-help__note' }, Icon('lock', { size: 'small' }), h('span', {}, note)),
+    h('div', { class: 'ai-help__row' }, h('span', { class: 'ai-help__label' }, label), actions, note && NoteIcon(note)),
   );
 }
 
