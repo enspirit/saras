@@ -1,5 +1,6 @@
 import { Badge } from '../atoms/badge.ts';
 import { Button } from '../atoms/button.ts';
+import { Icon } from '../atoms/icon.ts';
 import { Heading } from '../atoms/text.ts';
 import { h } from '../dom.ts';
 import type { Child } from '../dom.ts';
@@ -27,6 +28,17 @@ export interface KanbanColumnOptions {
   drop?: KanbanDrop;
   /** At the end of its head: the menu of what is done in this step, where a new email begins. */
   action?: Child;
+  /** Of a column the filters of the board leave out: folded at first, it still takes a card dropped on it, and says why it is folded. */
+  fold?: KanbanFold;
+}
+
+/** How a column left out by the filters folds: whether it is folded, why, the names of the ways to unfold and fold it, and what a member chose. */
+export interface KanbanFold {
+  folded: boolean;
+  why: string;
+  unfold: string;
+  fold: string;
+  onFold?: (folded: boolean) => void;
 }
 
 /** Makes a column a place to drop cards: it shows that it would take the card dragged over it. */
@@ -49,13 +61,33 @@ function droppable(column: HTMLElement, drop: KanbanDrop): HTMLElement {
   return column;
 }
 
-/** One step of handling a mail: its name, how many emails stand there, and their cards. */
-export function KanbanColumn({ title, count, changed, cards, empty, more, drop, action }: KanbanColumnOptions): HTMLElement {
+/**
+ * A column folded, or unfolded, by a member: folded, it is a narrow strip that names its step and says why, the glyph of the filters at its top,
+ * and a click on it unfolds it; unfolded, the end of its head folds it again.
+ */
+function foldable(column: HTMLElement, title: string, { folded, why, unfold, fold, onFold }: KanbanFold): HTMLElement {
+  const set = (on: boolean): void => {
+    column.classList.toggle('kanban-column--folded', on);
+    strip.setAttribute('aria-expanded', String(!on));
+    onFold?.(on);
+  };
+  const strip = h('button', { class: 'kanban-column__unfold', type: 'button', title: `${unfold} · ${why}`, 'aria-label': `${title}: ${unfold}`, onclick: () => set(false) },
+    Icon('funnel', { size: 'small' }), h('span', { class: 'kanban-column__name' }, title), h('span', { class: 'kanban-column__why' }, why));
+  column.querySelector('.kanban-column__head')?.append(h('span', { class: 'kanban-column__fold' }, Button(fold, { variant: 'ghost', size: 'small', icon: 'chevron-left', iconOnly: true, onClick: () => set(true) })));
+  column.prepend(strip);
+  column.classList.toggle('kanban-column--folded', folded);
+  strip.setAttribute('aria-expanded', String(!folded));
+  return column;
+}
+
+/** One step of handling a mail: its name, how many emails stand there, and their cards; folded at first, when the filters leave it out. */
+export function KanbanColumn({ title, count, changed, cards, empty, more, drop, action, fold }: KanbanColumnOptions): HTMLElement {
   const end = changed === undefined ? h('span', { class: 'kanban-column__count' }, `(${count})`) : changed > 0 && Badge(String(changed));
   const column = h('section', { class: 'kanban-column', 'aria-label': title },
     h('div', { class: 'kanban-column__head' }, Heading(3, title), end, action && h('span', { class: 'kanban-column__action' }, action)),
-    h('div', { class: 'kanban-column__cards' }, cards.length ? cards : h('p', { class: 'kanban-column__empty' }, empty), more),
+    h('div', { class: 'kanban-column__cards' }, cards.length ? cards : h('p', { class: 'kanban-column__empty' }, fold ? fold.why : empty), more),
   );
+  if (fold) foldable(column, title, fold);
   return drop ? droppable(column, drop) : column;
 }
 

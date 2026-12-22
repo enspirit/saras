@@ -2,7 +2,7 @@
 // what the workflow gives for its steps, what a board a member kept says, and the address each is at.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { attributesOnCards, definitionOfBoard, definitionOfEveryStep, definitionOfStep, repliesAt, sameOrigin } from '../../shared/board-definition.ts';
+import { attributesOnCards, definitionOfBoard, definitionOfEveryStep, definitionOfStep, keepsStep, repliesAt, sameOrigin } from '../../shared/board-definition.ts';
 import { STEPS, replies, stepOf } from '../../shared/workflow.ts';
 import { conditionsOf } from '../../src/domain/boards/computations/boards.ts';
 import { received } from '../../src/domain/emails/computations/sides.ts';
@@ -134,4 +134,12 @@ test('an address that names no board names none, and only a board a member kept 
   for (const href of ['#/settings', '#/boards', '#/boards/new', '#/mailboxes/3']) assert.equal(originAt(placeOf(href)), null, href);
   assert.equal(editHref({ board: 3 }), '#/boards/edit/3');
   assert.equal(editHref({ step: 'ours' }), null);
+});
+
+test('a board keeps every step, unless its filter names those it keeps: a kanban folds the columns of the others', () => {
+  const kept = (filter: Parameters<typeof definitionOfEveryStep>[1]) => STEPS.filter((step) => keepsStep(definitionOfEveryStep(false, filter), step.key)).map((step) => step.key);
+  assert.deepEqual(kept({}), ['sort', 'ours', 'waiting', 'closed', 'dropped']);
+  assert.deepEqual(kept({ attributes: { '7': ['red'] } }), ['sort', 'ours', 'waiting', 'closed', 'dropped']);
+  assert.deepEqual(kept({ attributes: { status: ['ours', 'waiting'] } }), ['ours', 'waiting']);
+  assert.deepEqual(kept({ attributes: { status: ['sort'], '7': ['red'] } }), ['sort']);
 });

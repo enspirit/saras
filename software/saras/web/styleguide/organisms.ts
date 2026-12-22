@@ -37,7 +37,7 @@ const mailboxCard = (): HTMLDivElement =>
     }),
   );
 
-/** A board seen as a kanban: a few cards in its columns, in each state a conversation may stand in, one column empty, one with more to show. */
+/** A board seen as a kanban: a few cards in its columns, in each state a conversation may stand in, one column empty, one with more to show, one folded, left out by the filters. */
 const kanbanCard = (): HTMLDivElement => {
   const card = (party: string, title: string, is: ThreadStateIs, over: Partial<ThreadCardEntry> = {}) => sampleThread(is, { with: party, party, title, raised: true, ...over });
   return Card({ title: t('styleguide.kanban') },
@@ -47,7 +47,7 @@ const kanbanCard = (): HTMLDivElement => {
         KanbanColumn({ title: t('box.ours.label'), count: 23, empty: t('boards.columnEmpty'), cards: [card('Claire Martin', t('styleguide.sample.subject'), 'theirs', { tags: [ValueChip(t('attributes.color.red'), { color: 'red', small: true })] }), card('Sophie Leroy', t('styleguide.sample.subject2'), 'ai', { shared: { label: 'contact', title: 'contact@client.example' } }), card('Paul Lambert', t('styleguide.sample.subject2'), 'draft')], more: Button(t('boards.showMore', { count: 20 }), { variant: 'ghost', size: 'small', block: true }) }),
         KanbanColumn({ title: t('box.waiting.label'), count: 1, empty: t('boards.columnEmpty'), cards: [card('Marc Dubois', t('styleguide.sample.subject3'), 'ours')] }),
         KanbanColumn({ title: t('box.closed.label'), count: 0, empty: t('boards.columnEmpty'), cards: [] }),
-        KanbanColumn({ title: t('box.dropped.label'), count: 0, empty: t('boards.columnEmpty'), cards: [] }),
+        KanbanColumn({ title: t('box.dropped.label'), count: 0, empty: t('boards.columnEmpty'), cards: [], fold: { folded: true, why: t('boards.columnLeftOut'), unfold: t('boards.columnUnfold'), fold: t('boards.columnFold') } }),
       ],
     }),
   );

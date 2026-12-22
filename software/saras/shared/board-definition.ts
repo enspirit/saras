@@ -79,6 +79,10 @@ export const definitionOfEveryStep = (list = false, filter: BoardFilter = {}, st
 export const sameOrigin = (one: BoardOrigin | null, other: BoardOrigin | null): boolean =>
   Boolean(one && other) && JSON.stringify(one) === JSON.stringify(other);
 
+/** Whether the filter of a board keeps the threads that stand in a step: every step, unless it names those it keeps. */
+export const keepsStep = ({ filter }: Pick<BoardDefinition, 'filter'>, step: StepKey): boolean =>
+  !filter.attributes?.[STATUS] || filter.attributes[STATUS].includes(step);
+
 /** Whether a reply is written, from this board, to a thread that stands in this step: the board must let one be, and so must the step. */
 export const repliesAt = ({ behavior }: BoardDefinition, status: unknown): boolean => behavior.reply && replyableFrom(status);
 

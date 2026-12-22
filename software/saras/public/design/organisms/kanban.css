@@ -41,13 +41,18 @@
 }
 /* Where a phone stands among the columns, one per screen: shown there only (small-screens.css). */
 .kanban__dots { display: none; }
+/* A column takes from 240px to 320px, as the room allows; one folded takes only what its strip needs. A phone shows them one at a time (small-screens.css). */
 .kanban__columns {
   flex: 1; min-height: 0;
-  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 320px); gap: var(--space-3);
-  align-items: start;
+  display: flex; gap: var(--space-3);
+  align-items: flex-start;
   padding: var(--space-4);
   overflow: auto;
 }
+.kanban__columns > .kanban-column { flex: 1 0 240px; max-width: 320px; }
+.kanban__columns > .kanban-column--folded { flex: none; }
+/* With columns folded, those kept share the room they leave, up to a width a card still reads well at. */
+.kanban__columns:has(> .kanban-column--folded) > .kanban-column { max-width: 560px; }
 
 /* ---- Kanban column: one step, its name and count, then its cards ---- */
 .kanban-column {
@@ -67,8 +72,24 @@
   padding: var(--space-2) var(--space-2) var(--space-1) var(--space-3);
 }
 .kanban-column__count { font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
-/* The menu of the step, at the end of its head. */
-.kanban-column__action { margin-inline-start: auto; }
+/* The menu of the step, at the end of its head; after it, the way to fold a column the filters leave out. */
+.kanban-column__action, .kanban-column__fold { margin-inline-start: auto; }
+.kanban-column__action + .kanban-column__fold { margin-inline-start: 0; }
+/* A column the filters leave out, folded: a strip that names its step and why it is folded, under the glyph of the filters; a click unfolds it.
+   It still takes a card dropped on it. */
+.kanban-column__unfold { display: none; }
+.kanban-column--folded > :not(.kanban-column__unfold) { display: none; }
+.kanban-column--folded > .kanban-column__unfold {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+  padding: var(--space-3) var(--space-2);
+  border: 0; border-radius: inherit; background: none;
+  font: inherit; color: var(--color-text-muted); cursor: pointer;
+}
+.kanban-column__unfold:hover { color: var(--color-text); }
+.kanban-column__unfold:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: -2px; }
+.kanban-column__name, .kanban-column__why { writing-mode: vertical-rl; }
+.kanban-column__name { font-weight: var(--weight-strong); color: var(--color-text); }
+.kanban-column__why { font-size: var(--text-sm); }
 .kanban-column__cards {
   display: grid; gap: var(--space-2); align-content: start;
   min-height: 0; overflow-y: auto;

@@ -53,7 +53,7 @@
   .kanban__highlight:has(.joined) { margin-left: var(--space-2); }
   .kanban__highlight:not(:has(.joined)) > .menu-anchor > .btn { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
   /* Its columns take the whole screen, one at a time: a swipe goes to the next one, or back, and stops there; each scrolls its cards. */
-  .kanban__columns { grid-auto-columns: 100%; gap: var(--space-3); padding: var(--space-2) var(--space-3) var(--space-3); scroll-padding-inline: var(--space-3); align-items: stretch; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .kanban__columns { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: var(--space-3); padding: var(--space-2) var(--space-3) var(--space-3); scroll-padding-inline: var(--space-3); align-items: stretch; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
   .kanban__columns::-webkit-scrollbar { display: none; }
   /* A dot per column, the one in view filled, under the head: there is more to the side. */
   .kanban__dots { display: flex; justify-content: center; gap: var(--space-1); padding-top: var(--space-3); }
@@ -61,6 +61,10 @@
   .kanban__dot[aria-current="true"] { border-color: var(--color-accent); background: var(--color-accent); }
   /* Each still looks like a column of a kanban, on its own ground, its name and its count heading it. */
   .kanban-column { scroll-snap-align: start; scroll-snap-stop: always; }
+  .kanban__columns > .kanban-column { max-width: none; }
+  /* A column the filters leave out takes the screen as the others do: its strip says its name and why it is folded, across, in the middle of it. */
+  .kanban-column--folded > .kanban-column__unfold { flex: 1; justify-content: center; padding: var(--space-6) var(--space-4); }
+  .kanban-column__name, .kanban-column__why { writing-mode: horizontal-tb; text-align: center; }
   .kanban-column__head { padding: var(--space-3) var(--space-2) var(--space-2) var(--space-3); }
   .kanban-column__head > h3 { font-size: var(--text-lg); }
   /* The count sits on the line of the larger name, not in the middle of its height; the menu stays in the middle of the head. */

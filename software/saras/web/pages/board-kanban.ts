@@ -3,7 +3,8 @@
 // member makes on the path of the reading pane. A card opened shows its thread over the kanban, which a reply leaves open; a new
 // email is written there too, from the menu of a column, for a thread that begins in it (decision 0075).
 // The new emails the member is writing have a card each, in the column their thread begins in (new-emails-on-board.ts).
-// What its cards show, and whether a reply is written from it, are its definition's to say, as in a list.
+// What its cards show, and whether a reply is written from it, are its definition's to say, as in a list. A column its filters leave out
+// is folded at first, and still takes a card dropped on it (columns-folded.ts).
 
 import type { Box, ThreadSummary } from '../../shared/email.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
@@ -21,6 +22,7 @@ import { boardAfterMove, openFrom, readBoardOnScreen } from './board-threads.ts'
 import type { BoardRead } from './board-threads.ts';
 import { attributesShownBy, boardOfStep, hrefOf, newEmailHref, readingFrom } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
+import { foldOf } from './columns-folded.ts';
 import { newEmailOn } from './new-email.ts';
 import { newEmailsOn } from './new-emails-on-board.ts';
 import type { NewEmailCard } from './new-emails-on-board.ts';
@@ -121,10 +123,10 @@ function columnOf(box: Box, label: string, emails: ThreadSummary[], screen: OnSc
   const column = (shown: number): HTMLElement => {
     const rest = emails.length - shown;
     const more = rest > 0 && Button(t('boards.showMore', { count: Math.min(rest, SHOWN_AT_FIRST) }), { variant: 'ghost', size: 'small', block: true, onClick: () => { const next = column(shown + SHOWN_AT_FIRST); built.replaceWith(next); built = next; } });
+    const cards = [...screen.writing.filter(({ step }) => step === box).map(({ card }) => card), ...emails.slice(0, shown).map((e) => cardOf(e, box, screen))];
     return KanbanColumn({
-      title: label, count, changed, empty: t('boards.columnEmpty'), more,
-      cards: [...screen.writing.filter(({ step }) => step === box).map(({ card }) => card), ...emails.slice(0, shown).map((e) => cardOf(e, box, screen))],
-      drop: dropOn(box, screen),
+      title: label, count, changed, empty: t('boards.columnEmpty'), more, cards,
+      drop: dropOn(box, screen), fold: foldOf(screen.board, box, cards.length > 0),
       action: ActionsMenu(t('boards.columnMenu', { step: label }), [{ label: t('nav.newEmail'), icon: 'pen-line', onPick: () => void (location.hash = newEmailHref(screen.board, box)) }]),
     });
   };
