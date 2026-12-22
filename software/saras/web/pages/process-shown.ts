@@ -1,12 +1,11 @@
 // How the process is shown, as the member chose in this browser: a kanban, a column per step, or one list of every step
-// (decision 0110). A button in its head turns one into the other; searched, it is a list either way, and so it is on a small screen,
-// whose head has no such button.
+// (decision 0110). A choice of the menu ⋯ of its head turns one into the other; searched, it is a list either way, and so it is on a
+// small screen, whose menu has no such choice.
 
 import type { BoardOrigin } from '../../shared/board-definition.ts';
 import { t } from '../i18n.ts';
 import { showPage, smallScreen } from '../navigation.ts';
-import { Button } from '../ui/atoms/button.ts';
-import { WideOnly } from '../ui/atoms/wide-only.ts';
+import type { MenuChoice } from '../ui/molecules/menu.ts';
 
 const STORAGE_KEY = 'saras.process';
 
@@ -31,9 +30,8 @@ function showProcessAs(list: boolean, href: string): void {
   else location.hash = href;
 }
 
-/** The button that shows the process the other way, at the end of its head, on a wide screen only; nothing on another board. */
-export function processToggle(origin: BoardOrigin, list: boolean, href: string): HTMLSpanElement | null {
-  if (!('step' in origin) || origin.step !== 'all') return null;
-  const label = t(list ? 'boards.showAsKanban' : 'boards.showAsList');
-  return WideOnly(Button(label, { variant: 'ghost', icon: list ? 'kanban' : 'list', iconOnly: true, onClick: () => showProcessAs(!list, href) }));
+/** The choice of the menu ⋯ that shows the process the other way, on a wide screen only; none on another board. */
+export function processToggle(origin: BoardOrigin, list: boolean, href: string): MenuChoice[] {
+  if (!('step' in origin) || origin.step !== 'all' || smallScreen()) return [];
+  return [{ label: t(list ? 'boards.showAsKanban' : 'boards.showAsList'), icon: list ? 'kanban' : 'list', onPick: () => showProcessAs(!list, href) }];
 }

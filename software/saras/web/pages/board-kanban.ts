@@ -12,10 +12,10 @@ import type { Prompt } from '../../shared/prompt.ts';
 import { STEPS } from '../../shared/workflow.ts';
 import { markEmail } from '../api/sorting.ts';
 import { t } from '../i18n.ts';
-import { showPage, showPageAsRead, smallScreen } from '../navigation.ts';
+import { showPage, showPageAsRead } from '../navigation.ts';
 import { messageOf, notice, notify } from './actions.ts';
 import type { Open } from './board-addresses.ts';
-import { boardMenu, fetchButton, fetchedSaid, kanbanSearch } from './board-parts.ts';
+import { boardMenu, fetchButton, kanbanSearch } from './board-parts.ts';
 import { changedSince, onlyChanged, sinceControl } from './since.ts';
 import { onComingBack } from './coming-back.ts';
 import { boardAfterMove, openFrom, readBoardOnScreen } from './board-threads.ts';
@@ -26,7 +26,7 @@ import { foldOf } from './columns-folded.ts';
 import { newEmailOn } from './new-email.ts';
 import { newEmailsOn } from './new-emails-on-board.ts';
 import type { NewEmailCard } from './new-emails-on-board.ts';
-import { filterButton, processFilters } from './process-filters.ts';
+import { filterButton } from './process-filters.ts';
 import { processToggle } from './process-shown.ts';
 import { withWriting } from './last-word.ts';
 import { entryOfThread } from './thread-entry.ts';
@@ -140,17 +140,13 @@ const columnsOf = ({ threads, counts, changed }: BoardRead, screen: OnScreen): H
   threads.filter((e) => e.status === step.key && (!onlyChanged() || e.changes)), screen, { count: counts?.[step.key], changed: changedSince() && changed?.[step.key] }));
 
 /**
- * What the head of a kanban holds besides its title and its search. On a phone, the head of a list: since when, offered in the menu of the board
- * until a moment is chosen, and the filters as the glyph of their button, before the loop; on a wider screen, since when and the filters by name, after a hairline.
+ * What the head of a kanban holds besides its title and its search: the head of a list. Since when, which a small screen shows once a moment
+ * is chosen, offering it in the menu of the board until then; the filters as the glyph of their button; the fetch button; the menu ⋯.
  */
 function headOf({ board, mailboxes, writing }: OnScreen, changed: number): Pick<KanbanViewOptions, 'action' | 'highlight' | 'filters'> {
   const highlight = sinceControl({ changed });
-  const small = smallScreen();
-  const filtered = withWriting(board, writing.length);
-  return {
-    action: [processToggle(board.definition.origin, false, hrefOf(board)), fetchButton(mailboxes, true), boardMenu(board, mailboxes, small ? [highlight] : [])],
-    highlight, filters: small ? filterButton(filtered, mailboxes, { list: true }) : processFilters(filtered, mailboxes),
-  };
+  const filters = filterButton(withWriting(board, writing.length), mailboxes, { list: true });
+  return { highlight, filters, action: [fetchButton(mailboxes, true), boardMenu(board, mailboxes, [highlight], processToggle(board.definition.origin, false, hrefOf(board)))] };
 }
 
 export async function showBoardKanban({ board, threads, counts, changed, readAt }: BoardRead, { threadId, opened, composing }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
@@ -162,7 +158,6 @@ export async function showBoardKanban({ board, threads, counts, changed, readAt 
   const columns = columnsOf({ board, threads, counts, changed, readAt }, screen);
   kanban = KanbanView({
     title: board.title,
-    meta: fetchedSaid(mailboxes),
     search: kanbanSearch((text) => hrefOf(board, text)),
     ...headOf(screen, Object.values(changed ?? {}).reduce((sum, n) => sum + (n ?? 0), 0)),
     columns, detail: open,

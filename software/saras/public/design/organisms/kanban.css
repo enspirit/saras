@@ -10,7 +10,7 @@
 }
 .kanban__head {
   display: flex; align-items: center; gap: var(--space-2);
-  /* Its line below adds to its height, as the line under the head of a list does: the title stays level with the name of the product. */
+  /* As tall as the head of a list: the title stays level with the name of the product. */
   box-sizing: content-box; min-height: var(--head-height);
   padding: 0 var(--space-3) 0 var(--space-4);
   border-bottom: var(--border-width) solid var(--color-line);
@@ -19,26 +19,10 @@
 .kanban__search { padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--color-line); background: var(--color-surface); }
 .kanban__search:has(> .search-field[hidden]) { display: none; }
 .kanban__count { font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
-.kanban__meta { margin-left: auto; font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; }
-.kanban__action { display: flex; align-items: center; gap: var(--space-1); }
-/* What the boards highlight, beside the title on a small screen (small-screens.css): before the filters, and staying on the line of the title when they go under it. A wider one shows it beside the name of the product. */
+.kanban__action { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; }
+.kanban__filters { display: flex; }
+/* What the boards highlight, beside the title on a small screen (small-screens.css). A wider one shows it beside the name of the product. */
 .kanban__highlight { display: none; flex: none; }
-/* The filters, or the conditions said, on the line of the title, after a hairline: they take the room there is. When it cannot hold them
-   (kanban.ts measures it), they go whole under the title, on a line of their own; and where even that line is too short, it is scrolled. */
-.kanban__head:has(> .kanban__filters) { flex-wrap: wrap; row-gap: 0; }
-.kanban__filters { flex: 1; min-width: 0; margin-left: var(--space-2); padding-left: var(--space-3); border-left: var(--border-width) solid var(--color-line); overflow-x: auto; scrollbar-width: none; }
-.kanban__filters + .kanban__meta { margin-left: 0; }
-.kanban__head--stacked > .kanban__filters { order: 1; flex-basis: 100%; margin-left: 0; padding: 0 0 var(--space-2); border-left: 0; }
-.kanban__head--stacked > .kanban__meta { margin-left: auto; }
-/* On a phone, with the filters under the title, it goes with them, first on their line; and when mail was fetched is the
-   tooltip of Fetch alone. */
-@media (max-width: 600px) {
-  .kanban__meta { display: none; }
-  .kanban__head--stacked::before { content: ""; order: 1; flex-basis: 100%; }
-  .kanban__head--stacked > .kanban__action { margin-left: auto; }
-  .kanban__head--stacked > .kanban__highlight { order: 2; padding-bottom: var(--space-2); }
-  .kanban__head--stacked > .kanban__filters { order: 2; flex: 1 1 0; padding-left: 0; }
-}
 /* Where a phone stands among the columns, one per screen: shown there only (small-screens.css). */
 .kanban__dots { display: none; }
 /* A column takes from 240px to 320px, as the room allows; one folded takes only what its strip needs. A phone shows them one at a time (small-screens.css). */

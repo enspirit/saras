@@ -24,7 +24,7 @@ import { TURNS, nothingIn } from './last-word.ts';
 import { ValueChip } from '../ui/atoms/value-chip.ts';
 import type { Tone } from '../ui/atoms/value-chip.ts';
 import type { Child } from '../ui/dom.ts';
-import { FilterBar, FilterButton } from '../ui/molecules/filter-bar.ts';
+import { FilterButton } from '../ui/molecules/filter-bar.ts';
 import type { FilterKept, FilterSection } from '../ui/molecules/filter-bar.ts';
 
 /** A change of the filter: what it becomes. */
@@ -133,7 +133,7 @@ const clearing = (board: BoardOnScreen, search: string) => (): void => {
   else location.hash = href;
 };
 
-/** Where the button is: beside the title of a kanban, or among the icons at the end of the head of a list, whose address says the step, and which is searched. */
+/** Where the button is: among the icons at the end of the head of a board, as a glyph (`list`), whose address says the step, and which is searched. */
 export interface FiltersWhere {
   list?: boolean;
   search?: string;
@@ -160,6 +160,3 @@ export function filterButton(board: BoardOnScreen, all: Mailbox[], { list = fals
     searchLabel: t('boards.filterSearch'), searchClearLabel: t('mailbox.searchClear'), sections, kept: keptFor(board), keeping: keepingOf(board),
   });
 }
-
-/** The filters of a kanban, beside its title and what it highlights: the button of the filters. */
-export const processFilters = (board: BoardOnScreen, all: Mailbox[]): HTMLElement => FilterBar({ label: t('boards.filters'), filters: filterButton(board, all) });

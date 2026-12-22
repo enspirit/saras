@@ -95,15 +95,13 @@ export interface KanbanViewOptions {
   title: string;
   /** How many emails the board holds. */
   count?: Child;
-  /** A short fact about the board, e.g. when mail was last fetched. */
-  meta?: string;
-  /** Controls beside the title, before the filters: search, list or kanban, fetching, the board's menu. */
+  /** At the end of the head, after the search and the filters: fetching, the board's menu. */
   action?: Child;
-  /** A search behind a button: the button beside the title, before the actions; the field on a line of its own under the head. */
+  /** A search behind a button: the button at the end of the head, before the filters; the field on a line of its own under the head. */
   search?: { button: Child; field: Child };
-  /** Beside the title, before the filters, and on its line whatever room there is, on a small screen only: what the boards highlight, since when, which a wider one shows beside the name of the product. */
+  /** Beside the title, on its line, on a small screen only: what the boards highlight, since when, which a wider one shows beside the name of the product. */
   highlight?: Child;
-  /** Beside the title, on its line: what filters the cards (a FilterBar). */
+  /** At the end of the head, right of the loop of the search: the button of the filters, as a glyph. */
   filters?: Child;
   /** KanbanColumn nodes. */
   columns: Node[];
@@ -135,27 +133,13 @@ export async function panelClosed(kanban: HTMLElement): Promise<void> {
   panel?.remove();
 }
 
-/** The head of a kanban: its title, then what is done to it, then after a hairline what narrows it; whose filters go under the title when its line cannot hold them, and come back beside it when it can: they are never cut in two. */
-function Head({ title, count, meta, action, search, highlight, filters }: KanbanViewOptions): HTMLDivElement {
-  const beside = filters ? h('div', { class: 'kanban__filters' }, filters) : null;
-  const head = h('div', { class: 'kanban__head' },
-    Heading(2, title),
-    count != null && count !== '' && h('span', { class: 'kanban__count' }, count),
-    highlight && h('span', { class: 'kanban__highlight' }, highlight),
-    h('div', { class: 'kanban__action' }, search?.button, action),
-    beside,
-    meta && h('span', { class: 'kanban__meta' }, meta),
-  );
-  let width = -1;
-  const fitted = (): void => {
-    if (!beside || head.clientWidth === width) return;
-    width = head.clientWidth;
-    head.classList.remove('kanban__head--stacked');
-    head.classList.toggle('kanban__head--stacked', beside.scrollWidth > beside.clientWidth);
-  };
-  if (beside) new ResizeObserver(fitted).observe(head);
-  return head;
-}
+/** The head of a kanban, as the head of a list: its title, then at its end the loop of the search, the filters, and what is done to the board. */
+const Head = ({ title, count, action, search, highlight, filters }: KanbanViewOptions): HTMLDivElement => h('div', { class: 'kanban__head' },
+  Heading(2, title),
+  count != null && count !== '' && h('span', { class: 'kanban__count' }, count),
+  highlight && h('span', { class: 'kanban__highlight' }, highlight),
+  h('div', { class: 'kanban__action' }, search?.button, filters && h('span', { class: 'kanban__filters' }, filters), action),
+);
 
 /**
  * Where a phone, which shows one column at a time, stands among them: a dot per column, the one in view filled. A wider screen shows none.

@@ -169,13 +169,13 @@ const afterIn = (shown: ListShown, kept: () => void, detail: () => Child): After
 
 /**
  * What the head of a list holds besides its title and its search: since when, which a small screen shows once a moment is chosen, offering
- * it in the menu of the board until then; the filters, always shown; the button that shows the process as a kanban; the fetch button; that menu.
+ * it in the menu of the board until then; the filters, always shown; the fetch button; that menu, which shows the process as a kanban.
  */
 function headOf(shown: ListShown, threads: ThreadSummary[], mailboxes: Mailbox[], search: string): { highlight: HTMLElement; filters: HTMLElement; action: Child } {
   const { board } = shown;
   const highlight = sinceControl({ changed: threads.filter((e) => e.changes).length });
   const filters = filterButton(withWriting(board, shown.writing.length), mailboxes, { list: true, search });
-  return { highlight, filters, action: [processToggle(board.definition.origin, true, hrefOf(board)), fetchButton(mailboxes, true), boardMenu(board, mailboxes, [highlight])] };
+  return { highlight, filters, action: [fetchButton(mailboxes, true), boardMenu(board, mailboxes, [highlight], processToggle(board.definition.origin, true, hrefOf(board)))] };
 }
 
 /** Shows a board as a list, with the thread the address names open beside it, or the new email written there. Searching and ticking change the list only: a thread open, a reply being written, stay as they are. */

@@ -1,5 +1,7 @@
 # 0087 — A board's head says the board above, and what narrows it below
 
+> The head of a kanban, its filters by name after a hairline and when mail was fetched at its end, are superseded by [0140](0140-every-board-head-ends-with-the-same-icons.md): every head ends with Search, Filters, Fetch, ⋯.
+
 > The second line of a list is superseded by [0114](0114-the-filters-of-a-list-are-beside-its-search.md): its filters are beside its search, on the first.
 
 > Who wrote last as a switch is superseded by [0113](0113-who-wrote-last-is-a-filter-of-the-menu.md): it is a section of the menu of the filters.

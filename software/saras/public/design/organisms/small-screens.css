@@ -19,8 +19,6 @@
   .kanban__highlight, .mailbox__highlight { display: flex; }
   /* Once a moment is chosen, its pressed control keeps the room from the title that its glyph alone has around it. */
   .mailbox__highlight:has(.joined) { margin-left: var(--space-2); }
-  /* The filters come before the loop of the search: they widen once something is filtered, and the loop keeps its place, beside the menu. */
-  .mailbox__filters { order: -1; }
   /* At rest, since when is a choice of the menu ⋯ of a list: its button stays, out of sight and taking no room, to open its menu; once a moment
      is chosen, it is on the line, pressed, with what it says. The filters are always on the line: what the member filters on follows them from board to board. */
   .mailbox__highlight:not(:has(.joined)) > .menu-anchor > .btn { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
@@ -45,11 +43,9 @@
   .kanban__panel { width: 100%; border-left: 0; }
   .kanban__close { top: var(--space-2); right: var(--space-1); }
   /* A board kept as a kanban has the head of a list (decision 0121): its title on two lines at most, since when once a moment is chosen, then the
-     glyph of the filters, the loop of the search and its menu; the rest is in the menu, as on a list. */
+     loop of the search, the glyph of the filters and its menu; the rest is in the menu, as on a list. */
   .kanban__head { gap: var(--space-1); padding-left: var(--space-4); }
   .kanban__head > h2 { flex: 1 1 auto; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: var(--leading-tight); }
-  .kanban__head > .kanban__filters { order: 1; flex: none; margin-left: 0; padding-left: 0; border-left: 0; overflow: visible; }
-  .kanban__head > .kanban__action { order: 2; }
   .kanban__highlight:has(.joined) { margin-left: var(--space-2); }
   .kanban__highlight:not(:has(.joined)) > .menu-anchor > .btn { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
   /* Its columns take the whole screen, one at a time: a swipe goes to the next one, or back, and stops there; each scrolls its cards. */
