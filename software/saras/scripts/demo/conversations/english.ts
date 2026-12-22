@@ -3,12 +3,14 @@
 // writing last, and three are there to be moved while somebody watches: answered with a question and
 // still in our camp, answered by them and still in theirs, and what arrived this morning, to sort.
 // ./french.ts tells the same conversations in French, one for one and in the same order.
-import { US, lines, said } from '../conversation.ts';
+import { GENERATED, NEWSLETTER, US, lines, said } from '../conversation.ts';
 import type { Conversation, Party } from '../conversation.ts';
 
 const TOM: Party = { name: 'Tom Avery', address: 'tom@averybuild.example' };
 const ACCOUNTS: Party = { name: 'Northwind Accounts', address: 'accounts@northwind.example' };
 const BRIEF: Party = { name: 'The Weekly Brief', address: 'newsletter@news.example' };
+const RAIL: Party = { name: 'Railway Tickets', address: 'no-reply@rail.example' };
+const HOSTING: Party = { name: 'Cloud Hosting', address: 'billing@hosting.example' };
 const PETER: Party = { name: 'Peter Lang', address: 'peter@langhaus.example' };
 const WALTER: Party = { name: 'Walter Niemi', address: 'walter@niemi-group.example' };
 const CLAIRE: Party = { name: 'Claire Fontaine', address: 'claire@fontaine-partners.example' };
@@ -28,7 +30,13 @@ const ALEX = 'Kind regards,\nAlex Morgan\nBrightwater Consulting';
 /** Just arrived, or never sorted: nobody said whose turn it is. */
 const TO_SORT: Conversation[] = [
   { subject: 'Ten things to read this week', emails: [
-    said(BRIEF, 2, lines('This week: remote teams, landing pages that work, and a long read on procurement.', 'Unsubscribe at any time.')),
+    said(BRIEF, 2, lines('This week: remote teams, landing pages that work, and a long read on procurement.', 'Unsubscribe at any time.'), { headers: NEWSLETTER }),
+  ] },
+  { subject: 'Your ticket Brussels – Paris, 14 January', emails: [
+    said(RAIL, 8, lines('Your booking is confirmed. Your ticket is attached to your account.', 'This is an automatic message, please do not reply.')),
+  ] },
+  { subject: 'Receipt for your payment of December', emails: [
+    said(HOSTING, 20, lines('We received your payment of 48.00 EUR for the month of December.', 'Thank you.'), { headers: GENERATED }),
   ] },
   { subject: 'Quote for a two-day training in January', emails: [
     said(TOM, 3, lines('Hello,', 'We would like to organise a two-day training for eight site managers in January, at our offices in Leeds. Could you send us a quote, and tell us which dates would suit you?', 'Kind regards,\nTom Avery\nAvery Build')),

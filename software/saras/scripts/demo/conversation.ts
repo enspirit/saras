@@ -28,7 +28,14 @@ export interface Turn {
   html?: string;
   /** The name of a PDF it carries. */
   pdf?: string;
+  /** Headers besides the usual ones: those by which a newsletter or a machine says what it is. */
+  headers?: Record<string, string>;
 }
+
+/** What a newsletter carries: how to unsubscribe, and the list it is sent to. */
+export const NEWSLETTER = { 'List-Unsubscribe': '<mailto:unsubscribe@news.example>', 'List-Id': '<weekly.news.example>' };
+/** What a machine says of an email it generated. */
+export const GENERATED = { 'Auto-Submitted': 'auto-generated' };
 
 /** A conversation: its emails in the order they were written, and where a member put its thread. */
 export interface Conversation {

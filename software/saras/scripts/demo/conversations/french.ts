@@ -1,11 +1,13 @@
 // The conversations of the demo in French: those of ./english.ts, one for one and in the same order,
 // as a small consultancy of Namur would have them. What each is there to show is said there.
-import { US, lines, said } from '../conversation.ts';
+import { GENERATED, NEWSLETTER, US, lines, said } from '../conversation.ts';
 import type { Conversation, Party } from '../conversation.ts';
 
 const THOMAS: Party = { name: 'Thomas Vidal', address: 'thomas@atelier-vidal.example' };
 const COMPTA: Party = { name: 'Comptabilité Nordvent', address: 'comptabilite@nordvent.example' };
 const LETTRE: Party = { name: 'La Lettre du Conseil', address: 'lettre@conseil-hebdo.example' };
+const RAIL: Party = { name: 'Billets de train', address: 'no-reply@rail.example' };
+const HEBERGEUR: Party = { name: 'Hébergement Nuage', address: 'facturation@hebergeur.example' };
 const PIERRE: Party = { name: 'Pierre Lenoir', address: 'pierre@lenoir-formation.example' };
 const GAUTHIER: Party = { name: 'Gauthier Collin', address: 'gauthier@groupe-collin.example' };
 const CLAIRE: Party = { name: 'Claire Fontaine', address: 'claire@fontaine-associes.example' };
@@ -25,7 +27,13 @@ const CAMILLE = 'Bien cordialement,\nCamille Martin\nEauvive Conseil';
 /** Just arrived, or never sorted: nobody said whose turn it is. */
 const TO_SORT: Conversation[] = [
   { subject: 'Les actus de la semaine', emails: [
-    said(LETTRE, 2, lines('Au sommaire : la facturation électronique, trois retours d’expérience, et l’agenda du mois.', 'Se désabonner.')),
+    said(LETTRE, 2, lines('Au sommaire : la facturation électronique, trois retours d’expérience, et l’agenda du mois.', 'Se désabonner.'), { headers: NEWSLETTER }),
+  ] },
+  { subject: 'Votre billet Bruxelles – Paris, 14 janvier', emails: [
+    said(RAIL, 8, lines('Votre réservation est confirmée. Votre billet est disponible dans votre compte.', 'Ceci est un message automatique, merci de ne pas y répondre.')),
+  ] },
+  { subject: 'Reçu de votre paiement de décembre', emails: [
+    said(HEBERGEUR, 20, lines('Nous avons bien reçu votre paiement de 48,00 EUR pour le mois de décembre.', 'Merci.'), { headers: GENERATED }),
   ] },
   { subject: 'Devis pour une formation de deux jours en janvier', emails: [
     said(THOMAS, 3, lines('Bonjour,', 'Nous aimerions organiser une formation de deux jours pour huit chefs de chantier en janvier, dans nos locaux à Liège. Pouvez-vous nous envoyer un devis, et nous dire quelles dates vous conviendraient ?', 'Bien à vous,\nThomas Vidal\nAtelier Vidal')),
