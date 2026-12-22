@@ -1,5 +1,7 @@
 # 0137 — An organisation is furnished from what bothers its founder
 
+> Amended by [0144](0144-a-furnishing-gives-the-work-and-what-is-set-aside.md): with the type of an email, a furnishing gives two boards, the work and what is set aside.
+
 ## Context
 
 Getting started asked a newcomer to connect a mailbox, give a key, read a prompt and choose a way of working, and left them on a board made for nobody in particular: the two camps, a priority, no rule. What makes saras theirs (the words of the workflow of [0066](0066-an-organisation-chooses-the-words-of-its-workflow.md), the attributes of [0014](0014-the-priority-is-an-attribute-of-the-organisation.md), a board that splits, rules, prompts) was all there, each on its own page under Configuration, to be found later by who already understood the tool.

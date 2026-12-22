@@ -9,7 +9,7 @@ import { t } from '../i18n.ts';
 import type { Open } from './board-addresses.ts';
 import { boardMenu, emptyList, fetchButton, searchField, searchScope } from './board-parts.ts';
 import { filterButton } from './process-filters.ts';
-import { shownAs, shownToggle } from './process-shown.ts';
+import { PROCESS_STARTS, shownAs, shownToggle } from './process-shown.ts';
 import { boardAfterMove, openFrom, readBoardOnScreen } from './board-threads.ts';
 import { withWriting } from './last-word.ts';
 import { isFiltered, sameFilter, withoutStep } from './process-filter.ts';
@@ -120,7 +120,7 @@ async function reread(shown: ListShown, search: string, mayFail = false, reader:
 
 /** Whether a board is a kanban once nothing is searched in it: as the member chose to see it, else one kept as such, or the process. */
 const kanbanUnsearched = ({ definition: { origin }, kept }: BoardOnScreen): boolean =>
-  shownAs(origin, 'board' in origin ? (kept?.mode ?? 'list') : origin.step === 'all' ? 'kanban' : 'list') === 'kanban';
+  shownAs(origin, 'board' in origin ? (kept?.mode ?? 'list') : origin.step === 'all' ? PROCESS_STARTS : 'list') === 'kanban';
 
 /** The list as searched now: its address changes without the page being shown again, and its threads are read again. A kanban searched no more is a kanban again. */
 async function searched(shown: ListShown, text: string, redrawn: () => void): Promise<void> {
