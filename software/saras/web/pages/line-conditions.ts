@@ -9,7 +9,7 @@ import type { PatternKind } from '../../shared/rule.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { t } from '../i18n.ts';
 import { isAdmin } from '../session.ts';
-import { Input, Select } from '../ui/atoms/input.ts';
+import { Input, Select, TextLine } from '../ui/atoms/input.ts';
 import { Muted } from '../ui/atoms/text.ts';
 import { ConditionList } from '../ui/molecules/condition-list.ts';
 import type { Condition, ConditionListHandle } from '../ui/molecules/condition-list.ts';
@@ -23,7 +23,7 @@ const KIND_PLACEHOLDER: Record<PatternKind, string> = { address: 'ann@client.exa
 export interface LineConditions {
   kind: HTMLSelectElement;
   who: HTMLInputElement;
-  subject: HTMLInputElement;
+  subject: HTMLTextAreaElement;
   mailbox: HTMLSelectElement;
   list: ConditionListHandle;
 }
@@ -55,7 +55,7 @@ function conditionsOf(c: Omit<LineConditions, 'list'>): Condition[] {
 export function lineConditions(start: LineStart, mailboxes: Mailbox[], more: { conditions: Condition[]; present: string[]; emptyText?: string }): LineConditions {
   const kind = Select(KINDS.map((k) => ({ value: k, label: t(KIND_LABEL[k]), selected: kindOf(start.pattern) === k })), { 'aria-label': t('rules.from') });
   const who = Input({ maxLength: 200, value: typed(start.pattern), 'aria-label': t('rules.from') });
-  const subject = Input({ maxLength: 200, value: start.subject ?? '', placeholder: t('rules.subjectPlaceholder'), 'aria-label': t('rules.subject') });
+  const subject = TextLine({ maxLength: 200, value: start.subject ?? '', placeholder: t('rules.subjectPlaceholder'), 'aria-label': t('rules.subject') });
   const mailbox = Select(mailboxChoices(mailboxes, start), { 'aria-label': t('rules.mailbox') });
   const shown = (): void => void (who.placeholder = KIND_PLACEHOLDER[kind.value as PatternKind]);
   kind.addEventListener('change', shown);

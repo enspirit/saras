@@ -32,6 +32,18 @@ export function Textarea({ value = '', tall = false, ...attrs }: Attrs & { value
   return el;
 }
 
+/**
+ * A line of text that wraps where it is long, so that it is read whole: a subject on a phone. It grows with what it holds, Enter
+ * submits its form as a line does, and what is pasted on several lines is kept on one.
+ */
+export function TextLine({ value = '', ...attrs }: Attrs & { value?: string } = {}): HTMLTextAreaElement {
+  const el = h('textarea', { ...NOT_A_CREDENTIAL, rows: 1, ...attrs, class: 'input input--line' });
+  el.value = value;
+  el.addEventListener('keydown', (event) => event.key === 'Enter' && (event.preventDefault(), el.form?.requestSubmit()));
+  el.addEventListener('input', () => el.value.includes('\n') && (el.value = el.value.replace(/\s*\n\s*/g, ' ')));
+  return el;
+}
+
 export function Checkbox(attrs: Attrs = {}): HTMLInputElement {
   return h('input', { ...attrs, type: 'checkbox', class: 'checkbox' });
 }

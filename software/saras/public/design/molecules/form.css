@@ -28,4 +28,9 @@
 .form-line__control > .input[type="number"] { flex: 0 0 96px; }
 /* A unit chosen beside it is as wide as its words. */
 .form-line__control > .input[type="number"] + select.input { flex: 0 0 auto; width: auto; }
-@media (max-width: 480px) { .form-line { --form-line-name: 84px; column-gap: var(--space-2); } }
+/* On a phone, the name goes above its control, which takes the whole line: a long subject or address is read, not cut. */
+@media (max-width: 480px) {
+  .form-line { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-1); column-gap: var(--space-2); }
+  .form-line--ended { grid-template-columns: minmax(0, 1fr) var(--control-md); }
+  .form-line__label { grid-column: 1 / -1; }
+}

@@ -31,6 +31,8 @@ select.input, .input--select {
 button.input--select { display: flex; align-items: center; min-width: 0; padding-block: 0; text-align: left; cursor: pointer; }
 textarea.input { resize: vertical; min-height: 90px; padding-block: var(--space-2); }
 textarea.input--tall { min-height: 240px; }
+/* A line of text that wraps: one line high when it is short, as high as what it holds when it is long. */
+textarea.input--line { field-sizing: content; min-height: var(--control-md); max-height: 8lh; resize: none; overflow-wrap: anywhere; }
 .checkbox {
   appearance: none;
   flex: none;
