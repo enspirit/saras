@@ -8,6 +8,8 @@
 /* Under the title, the search its loop opens, on a line of its own. */
 .mailbox__search { margin: 0 var(--space-3) var(--space-3) var(--space-4); }
 .mailbox__search:has(> .search-field[hidden]) { display: none; }
+/* As tall as the controls of the head above it, as on the line of the title of a kanban: one search field, one height, wherever a board opens it. */
+.mailbox__search > .search-field { height: var(--control-md); }
 /* The conditions of a board a member kept, said between its title and its search. */
 .mailbox__list-top > .filter-bar { margin: 0 var(--space-3) var(--space-2) var(--space-4); }
 .mailbox__list-head {
