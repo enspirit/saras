@@ -37,9 +37,6 @@ export const isAdmin = (): boolean => session.me?.role === 'admin';
 /** Whether the person operates the installation: the administration page is theirs. The server decides again on every call. */
 export const isOperator = (): boolean => session.me?.operator === true;
 
-/** Whether the path still has to ask for the AI's key: no key is available, and this person may give the organisation's. */
-export const needsKey = (): boolean => isAdmin() && !me().hasKey;
-
 /** The dialect a workflow is said in (i18n.ts): its words for the steps and the moves, under `workflows`. The first workflow is said as the interface says it. */
 export const dialectOf = (workflow: WorkflowKey): string => (workflow === WORKFLOW_KEYS[0] ? '' : `workflows.${workflow}`);
 

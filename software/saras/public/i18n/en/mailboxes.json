@@ -53,12 +53,6 @@
   "mailbox": "Mailbox",
   "folderColumn": "Folder watched",
   "lastSyncColumn": "Last fetched",
-  "stepKey": "Give the AI its key",
-  "keyTitle": "Give the AI its key",
-  "keyIntro": "Writing proposals of reply goes through OpenRouter, with your organisation’s own key. Without one you can still read and answer by hand.",
-  "keyHint": "Create one in your <link>OpenRouter account</link>. It is encrypted in the database and used for every member of the organisation.",
-  "keySave": "Save and read my emails",
-  "keyLater": "Later",
   "hostedSignIn": "{address} is hosted at {provider}: connect it by signing in there, no password is typed here.",
   "hostedPassword": "{address} is hosted at {provider}, which usually refuses the mailbox’s own password. Use an application password, or ask whoever hosts this server to set up sign-in with {provider}.",
   "servers": {

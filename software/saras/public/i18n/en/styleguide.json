@@ -83,6 +83,8 @@
   "readingHeader": "Reading header",
   "mailbox": "Mailbox: list and reading pane",
   "authPanel": "Sign-in panel",
+  "boardSketch": "Board sketch",
+  "plainPage": "Plain page, before the application",
   "authFoot": "Foot of the panel.",
   "shellNote": "The frame of the application (side navigation) is the AppShell organism: it is seen in the application itself.",
   "sample": {
