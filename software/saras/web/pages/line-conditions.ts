@@ -37,7 +37,7 @@ const mailboxChoices = (mailboxes: Mailbox[], start: LineStart) => mailboxes.map
 
 /** The conditions a line starts with: those it has; a member who is not an administrator always says the mailbox. */
 const presentOf = (start: LineStart): string[] => [
-  start.pattern !== null && 'who', start.subject && 'subject', start.newsletter && 'newsletter', start.machine && 'machine', (typeof start.mailbox === 'number' || !isAdmin()) && 'mailbox',
+  start.pattern !== null && 'who', start.subject && 'subject', start.newsletter && 'newsletter', start.machine && 'machine', start.person && 'person', (typeof start.mailbox === 'number' || !isAdmin()) && 'mailbox',
 ].filter((key): key is string => typeof key === 'string');
 
 /** Each condition: its name, the word that links it to its value, and the control that holds it. */
@@ -48,6 +48,7 @@ function conditionsOf(c: Omit<LineConditions, 'list'>): Condition[] {
     { key: 'subject', name: t('rules.subject'), verb: '', control: c.subject, group },
     { key: 'newsletter', name: t('rules.newsletter'), verb: '', control: Muted(t('rules.newsletterHow')), group },
     { key: 'machine', name: t('rules.machine'), verb: '', control: Muted(t('rules.machineHow')), group },
+    { key: 'person', name: t('rules.person'), verb: '', control: Muted(t('rules.personHow')), group, without: ['newsletter', 'machine'] },
     { key: 'mailbox', name: t('rules.mailbox'), verb: '', control: c.mailbox, group },
   ];
 }
@@ -70,12 +71,12 @@ export function lineConditions(start: LineStart, mailboxes: Mailbox[], more: { c
 }
 
 /** What the conditions there say: who, as a pattern (a domain gets its `@`), words of the subject, newsletters, what a machine sent, the mailbox; nothing of a condition taken away. */
-export function conditionsWritten(c: LineConditions): { pattern?: string; subject?: string; newsletter?: true; machine?: true; mailbox?: number } {
+export function conditionsWritten(c: LineConditions): { pattern?: string; subject?: string; newsletter?: true; machine?: true; person?: true; mailbox?: number } {
   const there = new Set(c.list.present());
   const [who, subject] = [c.who.value.trim(), c.subject.value.trim()];
   const pattern = c.kind.value === 'domain' ? `@${who.replace(/^.*@/, '')}` : who;
   return {
     ...(there.has('who') ? { pattern } : {}), ...(there.has('subject') && subject ? { subject } : {}),
-    ...(there.has('newsletter') ? { newsletter: true as const } : {}), ...(there.has('machine') ? { machine: true as const } : {}), ...(there.has('mailbox') && c.mailbox.value ? { mailbox: Number(c.mailbox.value) } : {}),
+    ...(there.has('newsletter') ? { newsletter: true as const } : {}), ...(there.has('machine') ? { machine: true as const } : {}), ...(there.has('person') ? { person: true as const } : {}), ...(there.has('mailbox') && c.mailbox.value ? { mailbox: Number(c.mailbox.value) } : {}),
   };
 }

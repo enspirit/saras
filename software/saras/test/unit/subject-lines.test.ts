@@ -37,14 +37,14 @@ const meets: [string, string, string, boolean][] = [
 ];
 for (const [what, words, subject, expected] of meets) test(`a subject meets the words of a line: ${what}`, () => assert.equal(subjectMeets(words, subject), expected));
 
-const conditions: [string, { pattern?: unknown; subject?: unknown }, string | { pattern: string | null; subject: string | null; newsletter: boolean; machine: boolean; on: 'start'; standingIn: null; afterDays: null; afterHours: null; effect: null }][] = [
-  ['who began it alone', { pattern: 'Ann@Client.Example' }, { pattern: 'ann@client.example', subject: null, newsletter: false, machine: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null }],
-  ['words of the subject alone, kept without Re: and in lower case', { subject: ' Re: Your  Invoice ' }, { pattern: null, subject: 'your invoice', newsletter: false, machine: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null }],
-  ['both', { pattern: '@client.example', subject: 'invoice' }, { pattern: '@client.example', subject: 'invoice', newsletter: false, machine: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null }],
+const conditions: [string, { pattern?: unknown; subject?: unknown }, string | { pattern: string | null; subject: string | null; newsletter: boolean; machine: boolean; person: boolean; on: 'start'; standingIn: null; afterDays: null; afterHours: null; effect: null }][] = [
+  ['who began it alone', { pattern: 'Ann@Client.Example' }, { pattern: 'ann@client.example', subject: null, newsletter: false, machine: false, person: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null }],
+  ['words of the subject alone, kept without Re: and in lower case', { subject: ' Re: Your  Invoice ' }, { pattern: null, subject: 'your invoice', newsletter: false, machine: false, person: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null }],
+  ['both', { pattern: '@client.example', subject: 'invoice' }, { pattern: '@client.example', subject: 'invoice', newsletter: false, machine: false, person: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null }],
   ['nothing', {}, 'rules.speaksOfNothing'],
   ['a pattern that says nobody', { pattern: 'client.example', subject: 'invoice' }, 'rules.invalidPattern'],
   ['a blank pattern', { pattern: '  ' }, 'rules.invalidPattern'],
-  ['several words, each kept so', { subject: ' Invoice |  Re: Your  Receipt | "A|B"' }, { pattern: null, subject: 'invoice | your receipt | "a|b"', newsletter: false, machine: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null }],
+  ['several words, each kept so', { subject: ' Invoice |  Re: Your  Receipt | "A|B"' }, { pattern: null, subject: 'invoice | your receipt | "a|b"', newsletter: false, machine: false, person: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null }],
   ['nothing between bars', { subject: ' | "" |' }, 'rules.invalidSubject'],
   ['blank words', { subject: '  ' }, 'rules.invalidSubject'],
   ['nothing but Re:', { subject: 'Re: ' }, 'rules.invalidSubject'],
@@ -57,7 +57,7 @@ for (const [what, given, expected] of conditions) {
   });
 }
 
-const line = (id: number, pattern: string | null, subject: string | null, mailbox: number | null = null): Line => ({ id, pattern, subject, newsletter: false, machine: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox, gives: { status: 'dropped' } });
+const line = (id: number, pattern: string | null, subject: string | null, mailbox: number | null = null): Line => ({ id, pattern, subject, newsletter: false, machine: false, person: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox, gives: { status: 'dropped' } });
 
 const speaking: [string, Line[], string, string, number | undefined][] = [
   ['a line of the subject speaks of anyone', [line(1, null, 'invoice')], 'ann@client.example', 'Your invoice', 1],

@@ -30,7 +30,7 @@ test('a line on a stay says days, and a case may; one on a thread that starts sa
   assert.deepEqual(mayGive({ status: 'sort' }, [], 'stay'), { ok: true, value: { status: 'sort' } });
 });
 
-const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, machine: false, on: 'stay', standingIn: ['closed'], effect: null, afterDays: 7, afterHours: null, having: null, mailbox: null, gives: {}, ...said });
+const line = (id: number, said: Partial<Line>): Line => ({ id, pattern: null, subject: null, newsletter: false, machine: false, person: false, on: 'stay', standingIn: ['closed'], effect: null, afterDays: 7, afterHours: null, having: null, mailbox: null, gives: {}, ...said });
 const THREAD: Staying = { fromAddr: 'news@shop.example', subject: 'Our sales', newsletter: true, status: 'closed', values: { 12: '2' } };
 const ARCHIVED = line(1, { gives: { status: 'dropped' } });
 

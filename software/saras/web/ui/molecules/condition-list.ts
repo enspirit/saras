@@ -69,6 +69,8 @@ export interface Condition {
   group: string;
   /** Whether it is always there, and cannot be taken away: what the thing it is a condition of is named after. */
   fixed?: boolean;
+  /** The conditions it cannot be there with, by their keys: while one of them is there it is not offered, nor they while it is. */
+  without?: string[];
 }
 
 export interface ConditionListHandle {
@@ -98,6 +100,10 @@ function AddMenu(absent: Condition[], add: (key: string) => void): HTMLDivElemen
   return Menu(groups.map((group) => [MenuGroup(group), absent.filter((c) => c.group === group).map((c) => MenuItem({ label: c.name, onPick: () => add(c.key) }))]));
 }
 
+/** Whether a condition cannot be added: one that is there excludes it, or it excludes one that is there. */
+const clashes = (one: Condition, all: Condition[], there: Set<string>): boolean =>
+  all.some((other) => there.has(other.key) && (other.without?.includes(one.key) || one.without?.includes(other.key)));
+
 /** Conditions that must all hold, as lines one adds to: only those given are there, the others are offered. Nothing is written between two, since all of them hold. */
 export function ConditionList({ conditions, present, addLabel, removeLabel, emptyText, onChange }: ConditionListOptions): ConditionListHandle {
   const there = new Set([...present, ...conditions.filter((c) => c.fixed).map((c) => c.key)]);
@@ -105,7 +111,7 @@ export function ConditionList({ conditions, present, addLabel, removeLabel, empt
   const change = (make: () => void): void => (make(), render(), onChange?.());
   function render(): void {
     const rows = conditions.filter((c) => there.has(c.key)).map((c) => Row(c, removeLabel(c.name), () => change(() => there.delete(c.key))));
-    const absent = conditions.filter((c) => !there.has(c.key));
+    const absent = conditions.filter((c) => !there.has(c.key) && !clashes(c, conditions, there));
     const add = Button(addLabel, { icon: 'plus' });
     const anchor = h('span', { class: 'condition-list__add' }, add);
     add.setAttribute('aria-haspopup', 'menu');
