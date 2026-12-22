@@ -16,7 +16,8 @@ description: >-
   address, a domain or a glob of one domain, kept without regard to case;
   words of a subject are kept without the Re: or Fwd: before them, in lower
   case, and looked for where a word of a subject starts, whatever its case
-  and accents. With a mailbox,
+  and accents; a bar parts words one of which is enough, and quotes hold a
+  bar that is of the words (decision 0135). With a mailbox,
   the line holds for that one; without, for every mailbox of the organisation,
   which is an administrator's to say. Then the rule is applied now, as
   ApplyRule applies it: the member asked it (decision 0077). It tells what the
@@ -206,6 +207,14 @@ examples:
     then: 200
     and:
       - the subject that holds them with its accents is met: email(1010).status == 'ours'
+
+  - when: a member has what says an invoice or a reminder in its subject come to our camp, in one line
+    given: test/base, as member
+    input: { subject: ' Rappel |  Re: Impayee | "a|b" ', mailbox: 1001, gives: { status: ours } }
+    then: 200
+    and:
+      - the line keeps each of the words, a bar between two: output.line.subject == 'rappel | impayee | "a|b"'
+      - the subject that holds one of them is met: email(1010).status == 'ours'
 
   - when: a member speaks of a sender and of words of the subject at once
     given: test/base, as member

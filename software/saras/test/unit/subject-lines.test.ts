@@ -2,7 +2,7 @@
 // is kept and compared, and which line speaks when several meet a thread. Tables of cases, no mock.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { subjectMeets, subjectWithoutPrefixes } from '../../shared/rule.ts';
+import { subjectMeets, subjectWithoutPrefixes } from '../../shared/subject.ts';
 import { byDomain, lineSpeaking, mayBeConditions } from '../../src/domain/rules/computations/sorting-lines.ts';
 import type { Line } from '../../src/domain/rules/computations/sorting-lines.ts';
 
@@ -28,6 +28,12 @@ const meets: [string, string, string, boolean][] = [
   ['where a word starts, though it goes on', 'factur', 'Vos factures de mars', true],
   ['where a later word starts, once an earlier one held them inside', 'art', 'Party art show', true],
   ['words that start with a sign, wherever they are', '#118', 'Invoice#118', true],
+  ['one of several words, parted by a bar', 'receipt | invoice | facture', 'Votre facture de mars', true],
+  ['none of several', 'receipt | invoice', 'Your quote', false],
+  ['several words between quotes as they are', '"order confirmation" | receipt', 'Your order confirmation', true],
+  ['a bar between quotes is a sign', '"a|b"', 'Plan a|b today', true],
+  ['quotes in a subject are not read', 'say hi', 'They say "hi" to you', true],
+  ['which does not part the words', '"a|b"', 'Plan b today', false],
 ];
 for (const [what, words, subject, expected] of meets) test(`a subject meets the words of a line: ${what}`, () => assert.equal(subjectMeets(words, subject), expected));
 
@@ -38,6 +44,8 @@ const conditions: [string, { pattern?: unknown; subject?: unknown }, string | { 
   ['nothing', {}, 'rules.speaksOfNothing'],
   ['a pattern that says nobody', { pattern: 'client.example', subject: 'invoice' }, 'rules.invalidPattern'],
   ['a blank pattern', { pattern: '  ' }, 'rules.invalidPattern'],
+  ['several words, each kept so', { subject: ' Invoice |  Re: Your  Receipt | "A|B"' }, { pattern: null, subject: 'invoice | your receipt | "a|b"', newsletter: false, machine: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null }],
+  ['nothing between bars', { subject: ' | "" |' }, 'rules.invalidSubject'],
   ['blank words', { subject: '  ' }, 'rules.invalidSubject'],
   ['nothing but Re:', { subject: 'Re: ' }, 'rules.invalidSubject'],
   ['more than 200 characters of words', { subject: 'a'.repeat(201) }, 'rules.invalidSubject'],
