@@ -2,6 +2,8 @@
 
 > The button that shows the process the other way is superseded by [0140](0140-every-board-head-has-the-same-icons.md): it is a choice of the menu ⋯.
 
+> Amended by [0144](0144-a-furnishing-gives-the-work-and-what-is-set-aside.md): the process is a list until a member chooses the kanban.
+
 > **Amends [0063](0063-the-process-is-a-kanban-and-the-first-thing-seen.md)**: the process is still a kanban until a member says otherwise.
 
 ## Context

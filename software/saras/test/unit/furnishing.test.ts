@@ -5,7 +5,7 @@ import { BOTHERS, FURNISHED_ATTRIBUTES, furnishingFor, repliesOf, rulesOf, split
 import type { Bother, Who } from '../../shared/furnishing.ts';
 import { furnishedAttribute } from '../../src/domain/attributes/first-attributes.ts';
 import type { Verdict } from '../../src/domain/refusal.ts';
-import { firstBoard } from '../../src/domain/boards/first-board.ts';
+import { firstBoard, firstBoards } from '../../src/domain/boards/first-board.ts';
 import { firstPrompt } from '../../src/domain/prompts/first-prompts.ts';
 import { RECEIPT_WORDS, firstLines } from '../../src/domain/rules/first-lines.ts';
 import { furnishingGiven } from '../../src/domain/settings/computations/settings.ts';
@@ -132,6 +132,20 @@ test('the board furnished splits by an attribute, a kanban per value, shared and
   const who = { key: '7', name: 'Qui' };
   assert.deepEqual(firstBoard(who, 'fr-BE'), { name: 'Par qui', shared: true, mode: 'kanban', filter: {}, split: { attribute: '7', mode: 'kanban' } });
   assert.equal(firstBoard({ key: '7', name: 'Who' }, 'nl').name, 'By who');
+});
+
+test('with the type, the boards furnished are the work, what a person wrote, and what is set aside, a list per other type', () => {
+  const type = { key: '9', values: ['1', '2', '3', '4'].map((key) => ({ key })) };
+  const [work, aside, ...more] = firstBoards(type, { key: '7', name: 'Who' }, 'en');
+  assert.deepEqual(work, { name: 'Work', shared: true, mode: 'kanban', filter: { attributes: { '9': ['1'] } }, split: { attribute: '7', mode: 'kanban' } });
+  assert.deepEqual(aside, { name: 'Set aside', shared: true, mode: 'list', filter: { attributes: { '9': ['2', '3', '4'] } }, split: { attribute: '9', mode: 'list' } });
+  assert.deepEqual(more, []);
+  assert.deepEqual(firstBoards(type, undefined, 'fr-BE').map(({ name, split }) => [name, split?.attribute]), [['À traiter', undefined], ['Mis de côté', '9']]);
+});
+
+test('without the type, one board, split by the attribute asked, and none when none is', () => {
+  assert.deepEqual(firstBoards(undefined, { key: '7', name: 'Who' }, 'en').map(({ name }) => name), ['By who']);
+  assert.deepEqual(firstBoards(undefined, undefined, 'en'), []);
 });
 
 test('the reply of a category is in the language of who asks, and suits the emails of its category where the organisation has it', () => {

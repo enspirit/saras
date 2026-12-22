@@ -1,6 +1,6 @@
 // ApplyFurnishing — an administrator furnishes the organisation as was proposed to them: the workflow its threads are
 // shown in, the attributes it lacks of those asked, named in their language, and the rules asked, as sorting lines for every
-// mailbox, a shared board split by one of them when asked, and a ready reply per category asked (decision 0137). One transaction: an organisation is never left half furnished.
+// mailbox, the shared boards that follow from them (decision 0144), and a ready reply per category asked (decision 0137). One transaction: an organisation is never left half furnished.
 import type { AttributeGiven } from '../../../shared/attribute.ts';
 import type { FurnishedAttribute, FurnishedReply, FurnishedRule } from '../../../shared/furnishing.ts';
 import type { Sql } from '../../tooling/db.ts';
@@ -11,7 +11,7 @@ import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
 import { keepOfOrganization, noteFurnished } from '../access/state/settings.ts';
 import { addAttribute, attributesOf } from '../attributes/state/attributes.ts';
-import { firstBoard } from '../boards/first-board.ts';
+import { firstBoards } from '../boards/first-board.ts';
 import { addBoard, boardsSeenBy } from '../boards/state/boards.ts';
 import { promptContent } from '../prompts/computations/prompts.ts';
 import { firstPrompt } from '../prompts/first-prompts.ts';
@@ -37,12 +37,17 @@ async function keepRules(db: Sql, actor: Actor, rules: FurnishedRule[]): Promise
   }
 }
 
-/** Makes the board split by the attribute asked, unless the organisation shares one of that name already. */
-async function addSplitBoard(db: Sql, actor: Actor, split: FurnishedAttribute): Promise<void> {
-  const attribute = (await attributesOf(db, actor.organization)).find(({ name }) => name === furnishedAttribute(split, actor.member.language).name);
-  if (!attribute) return;
-  const board = firstBoard(attribute, actor.member.language);
-  if (!(await boardsSeenBy(db, actor)).some((kept) => kept.shared && kept.name === board.name)) await addBoard(db, actor, board);
+/**
+ * Makes the boards of the furnishing (first-board.ts), but those whose name a board the organisation shares bears already. A board
+ * splits by what has two values at least: who takes an email says nothing in an organisation of one member, and the category, when
+ * asked, is then what it splits by.
+ */
+async function addBoards(db: Sql, actor: Actor, asked: FurnishedAttribute[], split: FurnishedAttribute | null): Promise<void> {
+  const attributes = await attributesOf(db, actor.organization);
+  const named = (one: FurnishedAttribute) => attributes.find(({ name }) => name === furnishedAttribute(one, actor.member.language).name);
+  const splits = (split ? [split, 'category' as const] : []).filter((one) => asked.includes(one)).map(named).find((one) => one && one.values.length > 1);
+  const shared = new Set((await boardsSeenBy(db, actor)).filter((kept) => kept.shared).map((kept) => kept.name));
+  for (const board of firstBoards(asked.includes('type') ? named('type') : undefined, splits, actor.member.language)) if (!shared.has(board.name)) await addBoard(db, actor, board);
 }
 
 /** Adds the ready reply of each category asked, unless the organisation has a prompt of that name; the general one it has already. */
@@ -63,7 +68,7 @@ export const applyFurnishing = operation({
     await keepOfOrganization(db, actor.organization.id, 'workflow', workflow);
     await addLacking(db, actor, attributes.map((one) => furnishedAttribute(one, actor.member.language)));
     await keepRules(db, actor, rules);
-    if (split) await addSplitBoard(db, actor, split);
+    await addBoards(db, actor, attributes, split);
     await addReplies(db, actor, replies);
     await noteFurnished(db, actor.organization.id, true);
   },

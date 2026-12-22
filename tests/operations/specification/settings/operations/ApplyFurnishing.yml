@@ -16,11 +16,17 @@ description: >-
   in French: decision 0135); a
   notification, anything else a machine sent (decision 0134). With the type,
   whatever the rules asked, what a person wrote says so by its first value
-  and stays to sort (decision 0136). With an
-  attribute to split by, one of those asked, the organisation is given a
-  shared board named after it, every conversation on it, split into a
-  sub-board per value of that attribute, each a kanban; not when it shares a
-  board of that name already. With replies, each a category of an email and
+  and stays to sort (decision 0136). The organisation is given the shared
+  boards that follow (decision 0144). With the type, two: the work, what a
+  person wrote, a kanban, split into a kanban per value of the attribute to
+  split by when one is asked; and what is set aside, everything else, a
+  list, split into a list per other value of the type. Without the type and
+  with an attribute to split by, one of those asked, one board named after
+  it, every conversation on it, split into a kanban per value of that
+  attribute. None otherwise, and none whose name a board it shares bears
+  already. A board splits by an attribute of two values at least: who takes
+  an email says nothing in an organisation of one member, whose board then
+  splits by the category when it is asked, and by nothing otherwise. With replies, each a category of an email and
   asked with the category, the organisation is given a prompt per category,
   named and written in the administrator's language, which says it suits the
   emails of that category; not one whose name a prompt of the organisation
@@ -52,8 +58,8 @@ DomPost:
       !contains(input.rules | [], 'aside')
       || (machineLineOf('receipt | invoice | payment | order | reçu | facture | paiement | commande').gives.status == 'closed'
         && machineLineOf(null).gives.status == 'closed')
-  - (x) the organisation shares a board split by the attribute asked, a kanban per value, when one was asked: >-
-      input.split == null || any(boards, b ~> b.shared && b.mode == 'kanban' && b.split != null && b.split.mode == 'kanban'
+  - (x) the organisation shares a board split by the attribute asked, a kanban per value, when one of several values was asked: >-
+      input.split == null || count(members) < 2 || any(boards, b ~> b.shared && b.mode == 'kanban' && b.split != null && b.split.mode == 'kanban'
         && any(attributes, a ~> a.key == b.split.attribute))
 ReqPre:
   - (x) the requester is signed in
@@ -68,8 +74,8 @@ ReqPost:
   - (x) it has the lines of each rule asked that it lacked, three for what is put aside, one for each other and one for what a person wrote, and those it had are as they were: >-
       count(sortingLines) <= count(old.sortingLines) + count(unique(input.rules | [])) + (if contains(input.rules | [], 'aside') then 2 else 0) + 1
       && all(old.sortingLines, was ~> any(sortingLines, l ~> l == was))
-  - (x) it has one board more at most, and only when a split was asked; those it had are as they were: >-
-      count(boards) <= count(old.boards) + (if input.split == null then 0 else 1)
+  - (x) it has two boards more at most with the type, one when only a split was asked, none otherwise; those it had are as they were: >-
+      count(boards) <= count(old.boards) + (if contains(input.attributes, 'type') then 2 else if input.split == null then 0 else 1)
       && all(old.boards, was ~> board(was.id).name == was.name && board(was.id).filter == was.filter && board(was.id).split == was.split)
   - (x) it has a prompt more at most for each reply asked, and those it had are as they were: >-
       count(prompts) <= count(old.prompts) + count(unique(input.replies | []))
@@ -123,11 +129,32 @@ examples:
     input: { workflow: desk, attributes: [type, who], split: who }
     then: 200
     and:
+      - the organisation has two boards more, the work and what is set aside: >-
+          count(boards) == count(old.boards) + 2 && board(5001).name == 'Work' && board(5002).name == 'Set aside'
+      - the work is what a person wrote, a kanban split by the attribute it had: >-
+          board(5001).mode == 'kanban' && fetch(board(5001).filter.attributes, '5001') == ['1'] && board(5001).split == { attribute: '1003', mode: 'kanban' }
+      - what is set aside is everything else, a list per other value of the type: >-
+          board(5002).mode == 'list' && fetch(board(5002).filter.attributes, '5001') == ['2', '3', '4'] && board(5002).split == { attribute: '5001', mode: 'list' }
+      - a member sees both: seenBy.member.seesBoard(5001) && seenBy.member.seesBoard(5002)
+      - nobody of Bureau Sud does: "!seenBy.outsider.seesBoard(5001) && !seenBy.outsider.seesBoard(5002)"
+
+  - when: an administrator asks for the type and nothing to split by
+    given: test/base, as admin
+    input: { workflow: inbox, attributes: [type] }
+    then: 200
+    and:
+      - the work is not split, and what is set aside is: >-
+          count(boards) == count(old.boards) + 2 && board(5001).split == null && board(5002).split == { attribute: '5001', mode: 'list' }
+
+  - when: an administrator asks for a board split by who takes an email, without the type
+    given: test/base, as admin
+    input: { workflow: desk, attributes: [who], split: who }
+    then: 200
+    and:
       - the organisation has one board more, named after the attribute it had: >-
           count(boards) == count(old.boards) + 1 && board(5001).name == 'By who' && board(5001).split == { attribute: '1003', mode: 'kanban' }
       - it shows every conversation, and a member sees it: >-
           board(5001).filter == {} && seenBy.member.seesBoard(5001)
-      - nobody of Bureau Sud does: "!seenBy.outsider.seesBoard(5001)"
 
   - when: an administrator asks for the category and the replies of two of them
     given: test/base, as admin

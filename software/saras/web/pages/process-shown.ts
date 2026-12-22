@@ -1,5 +1,5 @@
-// How a board is shown, as the member chose in this browser: a kanban, a column per step, or one list. The process starts as a kanban,
-// a step as a list, a board kept or one of its sub-boards as its definition says; a choice of the menu ⋯ of every head turns one into the
+// How a board is shown, as the member chose in this browser: a kanban, a column per step, or one list. The process starts as a list
+// (decision 0144), a step as a list, a board kept or one of its sub-boards as its definition says; a choice of the menu ⋯ of every head turns one into the
 // other, and this browser keeps it for that board (decisions 0110, 0140). Searched, a board is a list either way. On a small screen, whose
 // menu has no such choice, the process and a step are lists, and a board kept is shown as its definition says.
 
@@ -39,8 +39,11 @@ export function shownAs(origin: BoardOrigin, own: BoardMode): BoardMode {
   return chosen(origin) ?? own;
 }
 
-/** Whether the process is a list: on a small screen always; otherwise when the member chose it, a kanban until they do. */
-export const processAsList = (): boolean => shownAs({ step: 'all' }, 'kanban') === 'list';
+/** How the process is shown until a member chooses: the boards an organisation is furnished with are where one works by column (decision 0144). */
+export const PROCESS_STARTS: BoardMode = 'list';
+
+/** Whether the process is a list: on a small screen always; otherwise until the member chooses the kanban. */
+export const processAsList = (): boolean => shownAs({ step: 'all' }, PROCESS_STARTS) === 'list';
 
 /** Keeps the choice, and leads to the board, shown so: unsearched, with no thread open, as filtered. */
 function showAs(origin: BoardOrigin, mode: BoardMode, href: string): void {
