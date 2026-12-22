@@ -1,5 +1,7 @@
 # 0014 — The priority is an attribute of the organisation; only where an email stands is pre-configured
 
+> **Partly superseded by [0137](0137-an-organisation-is-furnished-from-what-bothers-its-founder.md)**: a new organisation no longer starts with a priority; it is one of the attributes it may be furnished with. The rest stands.
+>
 > **Partly superseded by [0043](0043-nothing-sorts-an-email-but-a-member.md)**: no attribute is decided by a rule any more; a member gives an email its values. The rest stands.
 
 ## Context

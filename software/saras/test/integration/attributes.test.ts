@@ -2,7 +2,7 @@
 // members, by hand: nothing decides one on its own.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { firstAttributes } from '../../src/domain/attributes/first-attributes.ts';
+import { furnishedAttribute } from '../../src/domain/attributes/first-attributes.ts';
 import { STATUS_VALUES, attributeGiven, inColorsKept, recolored } from '../../src/domain/attributes/computations/attributes.ts';
 import type { Verdict } from '../../src/domain/refusal.ts';
 import { createClient, join } from '../support/client.ts';
@@ -52,15 +52,17 @@ interface Listed { id: number; subject: string; attributes: Record<string, { val
 const toSort = async (as = alice): Promise<Listed[]> => (await as('GET', '/emails?box=sort')).body.emails;
 const about = async (subject: RegExp, as = alice): Promise<Listed> => (await toSort(as)).find((e) => subject.test(e.subject))!;
 
-test('an organisation starts with "Stands in", which is where a thread stands, and with a priority of its own, in its creator\'s language', async () => {
+test('an organisation starts with "Stands in" alone, which is where a thread stands; the priority it is furnished with is its own, in its administrator\'s language', async () => {
   assert.equal((await alice('POST', '/auth/signup', { email: 'alice@acme.example', password: 'un-bon-mot-de-passe', organization: 'Acme', language: 'fr-BE' })).status, 201);
+  assert.deepEqual((await alice('GET', '/attributes')).body.map((a: { key: string }) => a.key), ['status'], 'nothing of its own until it is asked for');
+  assert.equal((await alice('POST', '/organization/furnishing', { workflow: 'camps', attributes: ['priority'] })).status, 200);
   const [stands, own, ...others] = (await alice('GET', '/attributes')).body;
   assert.deepEqual([stands.key, stands.system, stands.values.map((v: { key: string }) => v.key)], ['status', true, ['sort', 'ours', 'waiting', 'closed', 'dropped']]);
   assert.deepEqual(Object.keys(stands).sort(), ['key', 'kind', 'name', 'system', 'values'], 'an attribute is what it is called and its values: nothing decides it');
   assert.deepEqual([own.name, own.system, own.kind, others.length], ['Priorité', false, 'choice', 0]);
   assert.deepEqual(own.values, [{ key: '1', label: 'Haute', color: 'red' }, { key: '2', label: 'Normale', color: 'grey' }, { key: '3', label: 'Basse', color: 'blue' }]);
   assert.match(own.key, /^[0-9]+$/, 'named by its number, like any attribute the organisation makes');
-  assert.deepEqual(['en', 'en-GB', 'de', 'fr'].map((language) => firstAttributes(language)[0]!.name), ['Priority', 'Priority', 'Priority', 'Priorité'], 'in English where we do not have the language');
+  assert.deepEqual(['en', 'en-GB', 'de', 'fr'].map((language) => furnishedAttribute('priority', language).name), ['Priority', 'Priority', 'Priority', 'Priorité'], 'in English where we do not have the language');
   priority = own.key;
 });
 
@@ -133,7 +135,7 @@ test('an attribute whose values are the members names each by the name they gave
   assert.equal((await alice('DELETE', `/attributes/${who.key}`)).status, 200);
 });
 
-test('the priority an organisation starts with is its own: it is renamed, given other values, given to an email, and deleted', async () => {
+test('the priority an organisation was furnished with is its own: it is renamed, given other values, given to an email, and deleted', async () => {
   const edited = await alice('PUT', `/attributes/${priority}`, { name: 'Urgence', values: [{ label: 'Aujourd’hui', color: 'red' }, 'Plus tard'] });
   assert.deepEqual([edited.status, edited.body.name, edited.body.system, edited.body.values], [200, 'Urgence', false, [{ key: '1', label: 'Aujourd’hui', color: 'red' }, { key: '2', label: 'Plus tard', color: 'grey' }]]);
   const [quote] = (await alice('GET', '/emails?box=sort&search=devis')).body.emails;

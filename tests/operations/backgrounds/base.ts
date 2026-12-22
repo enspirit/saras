@@ -108,6 +108,7 @@ async function handled(ada: Call, milo: Call, emails: Fetched[]): Promise<void> 
 async function atelierNord(): Promise<void> {
   const ada = person();
   await ada('POST', '/auth/signup', { email: 'ada@atelier.example', password: PASSWORD, organization: 'Atelier Nord' });
+  await ada('POST', '/organization/furnishing', { workflow: 'camps', attributes: ['priority'] });
   await ada('PUT', '/settings', { name: 'Ada Admin', signature: 'Kind regards,\nAda' });
   await joins(ada, 'ines@atelier.example', 'admin', 'Ines Admin');
   const milo = await joins(ada, 'milo@atelier.example', 'user', 'Milo Member');
@@ -128,6 +129,7 @@ async function atelierNord(): Promise<void> {
 async function bureauSud(): Promise<void> {
   const otto = person();
   await otto('POST', '/auth/signup', { email: 'otto@bureau.example', password: PASSWORD, organization: 'Bureau Sud' });
+  await otto('POST', '/organization/furnishing', { workflow: 'camps', attributes: ['priority'] });
   await otto('PUT', '/settings', { name: 'Otto Outsider' });
   await otto('POST', '/boards', { name: 'Everything', shared: true, mode: 'list', filter: {} });
 }

@@ -68,7 +68,7 @@ test('a person who has an account starts another organisation, which starts as a
   assert.equal((await bruno('POST', '/organizations', { name: '  Chez Bruno ' })).status, 201);
   assert.equal(await actsIn(bruno), 'Chez Bruno as admin');
   assert.deepEqual(await isOf(bruno), ['Acme as user', 'Other as admin', 'Chez Bruno as admin']);
-  assert.deepEqual([(await bruno('GET', '/prompts')).body.length, (await bruno('GET', '/attributes')).body.length, (await bruno('GET', '/boards')).body.length], [1, 2, 0]);
+  assert.deepEqual([(await bruno('GET', '/prompts')).body.length, (await bruno('GET', '/attributes')).body.length, (await bruno('GET', '/boards')).body.length], [1, 1, 0]);
   assert.deepEqual((await bruno('GET', '/members')).body.map((m: { email: string }) => m.email), ['bruno@acme.example']);
   assert.equal((await alice('GET', '/members')).body.length, 2, 'nobody of another organisation is told');
   assert.equal((await bruno('POST', '/organizations', {})).status, 201);

@@ -31,6 +31,3 @@ const FURNISHED: Record<string, Record<FurnishedAttribute, AttributeGiven>> = {
 /** An attribute an organisation is furnished with, in this language; in English when we do not have it. */
 export const furnishedAttribute = (attribute: FurnishedAttribute, language: string): AttributeGiven =>
   (FURNISHED[language] ?? FURNISHED[language.split('-')[0] ?? ''] ?? FURNISHED.en!)[attribute];
-
-/** The attributes of its own an organisation starts with, in this language: a priority. */
-export const firstAttributes = (language: string): AttributeGiven[] => [furnishedAttribute('priority', language)];

@@ -6,7 +6,7 @@ description: >-
   it, and stay a member of those they were.
 input: OrganizationStarted
 output: Done
-# An organisation is made, with what every organisation starts with: a prompt, an attribute.
+# An organisation is made, with what every organisation starts with: a prompt.
 # Who starts it is its first member, and their browser acts in it from then on.
 
 DomPre:
@@ -26,8 +26,8 @@ ReqPost:
       && last(myOrganizations) == { id: me.organization.id, name: me.organization.name, role: 'admin' }
   - (+) there is one organisation more, and no account more: >-
       count(db.organizations) == count(old.db.organizations) + 1 && db.members == old.db.members
-  - (x) it starts with one prompt, and with one attribute of its own beside where an email stands: >-
-      count(promptsTold) == 1 && count(attributesTold) == 2
+  - (x) it starts with one prompt, and with no attribute but where an email stands: >-
+      count(promptsTold) == 1 && count(attributesTold) == 1
   - (x) it has no mailbox, no email and no board: count(mailboxesTold) == 0 && count(boardsTold) == 0
   - (x) the members of the organisations there were are as they were: >-
       seenBy.coadmin.members == old.seenBy.coadmin.members
