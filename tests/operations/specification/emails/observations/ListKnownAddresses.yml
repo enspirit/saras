@@ -1,0 +1,76 @@
+name: ListKnownAddresses
+agent: Member
+entry: GET /api/addresses
+description: >-
+  Tells a member the addresses they have met in the emails they may see that
+  hold what they typed in a line of recipients, To, Cc or Bcc, in the address
+  or in a name it was met under, in any case: who wrote those emails, and to
+  whom they were written or copied, blind too of one the mailbox sent. Each is
+  told once, under the name it was last met with: first those where what
+  was typed begins a word, then those the mailbox wrote to, so that a
+  stranger who writes under the name of a colleague does not come before
+  them, then the most often met, then the most recent.
+  It is what that line offers to complete what
+  is typed, and says nothing of an organisation to another.
+input: AddressesAsked
+output: KnownAddresses
+
+ReqPre:
+  - (x) the requester is signed in
+ReqPost:
+  - (x) nothing typed, nothing is told: "!isBlank(input.search | '') || output.addresses == []"
+  - (x) at most eight addresses are told: count(output.addresses) <= 8
+  - (x) each address is told once: >-
+      count(output.addresses) == count(unique(map(output.addresses, a ~> lower(a.address))))
+  - ( ) each address told holds what was typed, in itself or in a name it was met under, in any case
+  - ( ) only the addresses met in the emails of mailboxes the requester may use are told
+  - ( ) the address of a mailbox is not told of its own emails
+  - ( ) those where what was typed begins a word of the name or the address come first, then those the mailbox wrote to, then the most often met, then the most recently
+
+examples:
+  - when: a member types the start of a company's name
+    given: test/base, as member
+    input: { search: north }
+    then: 200
+    and:
+      - both who wrote from there are told, who wrote twice first: >-
+          map(output.addresses, a ~> a.address) == ['accounts@northwind.example', 'claire@northwind.example']
+      - each under the name they wrote with: >-
+          map(output.addresses, a ~> a.name) == ['Northwind Accounts', 'Claire Fontaine']
+
+  - when: a member types a first name, in capitals
+    given: test/base, as member
+    input: { search: IDRIS }
+    then: 200
+    and:
+      - who wrote and was written to is told once, under the name he wrote with: >-
+          output.addresses == [{name: 'Idris Okafor', address: 'idris@lakeside.example'}]
+
+  - when: a member types what every address ends with
+    given: test/base, as member
+    input: { search: .example }
+    then: 200
+    and:
+      - who the mailbox wrote to comes first, then who wrote twice: >-
+          map(slice(output.addresses, 0, 2), a ~> a.address) == ['idris@lakeside.example', 'accounts@northwind.example']
+
+  - when: a member types the address of the mailbox itself
+    given: test/base, as member
+    input: { search: me@corp }
+    then: 200
+    and:
+      - it is not offered to write to itself: output.addresses == []
+
+  - when: a member types nothing
+    given: test/base, as member
+    input: { search: '  ' }
+    then: 200
+    and:
+      - nothing is told: output.addresses == []
+
+  - when: the administrator of another organisation types the same
+    given: test/base, as outsider
+    input: { search: north }
+    then: 200
+    and:
+      - nothing of Atelier Nord is told: output.addresses == []

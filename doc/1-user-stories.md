@@ -361,6 +361,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** a member, **I want** To prefilled with the sender, everyone else one click away, and a blind copy when I need one, **so that** the right people get my answer ([decision 0056](decisions/0056-a-reply-has-blind-copies-and-says-to-whom-in-its-head.md)).
 
 - To is prefilled (the Reply-To address when there is one). Cc and Bcc are two words at the end of the To line: a click opens the line.
+- As I type in To, Cc or Bcc, the addresses I met in the emails I may see that hold what I typed, in the address or in a name, are offered under the line: those where it begins a word first, then those my mailbox wrote to, then the most often met. The arrows move through them, Enter or Tab takes one, a click too, Escape puts them away; the mailbox's own address is never offered, nor anything of another organisation. A new email offers them the same way.
 - When the email had other recipients, the head of my reply holds a switch, **Reply · Reply all**. Reply all puts them in copy; Reply takes them out. What I typed myself stays, and so do my blind copies; when my reply goes to some of them only, neither word is pressed.
 - Who I put in blind copy gets the reply, and nobody else can tell: no header names them. I see them on the reply in its thread, and so do the other members of the mailbox.
 - A reply goes to somebody first: one that only has people in copy, blind or not, is not sent.

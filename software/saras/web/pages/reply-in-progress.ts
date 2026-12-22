@@ -4,6 +4,7 @@
 
 import type { EmailWithItsReply } from '../../shared/email.ts';
 import type { Proposal, Reply } from '../../shared/reply.ts';
+import { knownAddresses } from '../api/emails.ts';
 import type { ReplyToHandOver } from '../api/replying.ts';
 import { t } from '../i18n.ts';
 import { Button } from '../ui/atoms/button.ts';
@@ -87,9 +88,9 @@ export function startReply(email: EmailWithItsReply): ReplyInProgress {
   const reply: ReplyInProgress = {
     email,
     editor: replyEditor(),
-    to: RecipientField({ label: t('composer.to'), values: email.recipients.to, removeLabel }),
-    cc: RecipientField({ label: t('composer.cc'), removeLabel }),
-    bcc: RecipientField({ label: t('composer.bcc'), removeLabel }),
+    to: RecipientField({ label: t('composer.to'), values: email.recipients.to, removeLabel, suggest: knownAddresses }),
+    cc: RecipientField({ label: t('composer.cc'), removeLabel, suggest: knownAddresses }),
+    bcc: RecipientField({ label: t('composer.bcc'), removeLabel, suggest: knownAddresses }),
     caution: quietCaution(),
     undo: Button(t('composer.undo'), { variant: 'ghost', size: 'small', icon: 'undo', onClick: () => putMyTextBack(reply) }),
     proposal: null,

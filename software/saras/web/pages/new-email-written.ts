@@ -5,6 +5,7 @@ import type { Mailbox } from '../../shared/mailbox.ts';
 import type { ValueOfEmail } from '../../shared/attribute.ts';
 import type { NewEmail } from '../../shared/new-email.ts';
 import type { NewEmailWritten } from '../api/composing.ts';
+import { knownAddresses } from '../api/emails.ts';
 import { t } from '../i18n.ts';
 import type { BegunWith } from './new-email-context.ts';
 import { numberFrom } from './new-email-number.ts';
@@ -56,7 +57,7 @@ export const writtenIn = (w: NewEmailWriting): NewEmailWritten => ({
 export const isBlank = ({ subject, html, to, cc, bcc }: Omit<NewEmailWritten, 'id'>): boolean => !subject && !html && ![...to, ...cc, ...bcc].length;
 
 const recipients = (label: string, values: string[] = []): RecipientFieldHandle =>
-  RecipientField({ label, values, removeLabel: (address) => t('composer.removeRecipient', { address }) });
+  RecipientField({ label, values, removeLabel: (address) => t('composer.removeRecipient', { address }), suggest: knownAddresses });
 
 /** A new email as it opens: on the draft the member kept, else empty, with what the board it is written on says of it (new-email-context.ts). `numbered` is told the number it gets. */
 export function startWriting(draft: NewEmail | null, mailboxes: Mailbox[], { step, mailboxId, attributes }: BegunWith, numbered: (id: number | undefined) => void): NewEmailWriting {

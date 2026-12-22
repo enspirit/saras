@@ -17,3 +17,7 @@
 .recipients:focus-within { outline: var(--focus-width) solid var(--color-focus); outline-offset: -2px; border-radius: var(--radius-sm); }
 /* An address longer than the line is cut, and its cross stays. */
 .recipients > .chip { max-width: 100%; }
+/* What a line offers under it, as it is typed: the rows of a menu, the one ready tinted as a row under the pointer. */
+.address-suggestions { min-width: min(320px, calc(100vw - 2 * var(--space-4))); }
+.address-suggestions__item--ready { background: var(--color-hover); }
+.address-suggestions__name { overflow: hidden; text-overflow: ellipsis; }

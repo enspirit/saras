@@ -91,9 +91,17 @@ const featuresCard = (): HTMLDivElement =>
     Features([{ icon: 'lock', title: t('settings.guarantee.zdr'), text: t('settings.privacyZdr') }, { icon: 'key', title: t('settings.guarantee.encryption'), text: t('settings.privacyEncryption') }, { icon: 'check', title: t('settings.guarantee.validation'), text: t('settings.privacyValidation') }]),
   );
 
+/** The addresses the style guide knows, which its line of recipients offers as they are typed: type "o" or "lind". */
+const KNOWN = [
+  { name: 'Olivia Lindqvist', address: 'olivia@lindqvist-design.example' },
+  { name: 'Oskar Nyberg', address: 'oskar.nyberg@ostrava-logistics.example' },
+  { name: '', address: 'orders@ostrava-logistics.example' },
+];
+const findKnown = async (typed: string): Promise<typeof KNOWN> => KNOWN.filter((a) => `${a.name} ${a.address}`.toLowerCase().includes(typed.toLowerCase()));
+
 const recipientsCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.recipients') },
-    RecipientField({ label: t('styleguide.to'), values: ['claire.martin@ostrava-logistics.example', 'paul.novak@ostrava-logistics.example'], removeLabel: (address) => t('styleguide.removeRecipient', { address }) }).element,
+    RecipientField({ label: t('styleguide.to'), values: ['claire.martin@ostrava-logistics.example', 'paul.novak@ostrava-logistics.example'], removeLabel: (address) => t('styleguide.removeRecipient', { address }), suggest: findKnown }).element,
     CardSection(t('styleguide.recipientLines'), sampleRecipients()),
   );
 

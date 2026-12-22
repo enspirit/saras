@@ -56,6 +56,12 @@ EmailsOfBox = { emails: [EmailSummary], counts: BoxCounts }
 # Who wrote an email, or received it: a name and an address.
 Correspondent = { name: String, address: String }
 
+# What was typed in a line of recipients, searched among the addresses met.
+AddressesAsked = { search :? String(s | length(s) <= 200) }
+
+# The addresses met that hold what was typed, each under the name last met with: those a line of recipients offers.
+KnownAddresses = { addresses: [Correspondent] }
+
 # What changed in a thread since a moment: how many of its emails written after it are theirs, how many
 # ours, and the member who sent the newest of ours from saras, when one did.
 ThreadChanges = { theirs: Int, ours: Int, by: String|Null }

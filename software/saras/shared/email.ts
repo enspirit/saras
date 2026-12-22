@@ -73,6 +73,11 @@ export interface SelectionDone {
   changed: number;
 }
 
+/** The addresses a member has met in the emails they may see that hold what they typed: those a line of recipients offers. */
+export interface KnownAddresses {
+  addresses: Address[];
+}
+
 /** The most recent emails of a box, with how many each box holds. */
 export interface EmailsOfBox {
   emails: EmailSummary[];

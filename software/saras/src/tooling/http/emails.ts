@@ -1,7 +1,8 @@
-// Routes: the emails of the boxes, one email as it was written and its files, and the
+// Routes: the emails of the boxes, the addresses met in them, one email as it was written and its files, and the
 // corrections of how they were sorted, and the title a member gives a thread. The operations are in domain/sorting; that emails
 // are read, in domain/emails.
 import { listEmails } from '../../domain/emails/list-emails.ts';
+import { listKnownAddresses } from '../../domain/emails/list-known-addresses.ts';
 import { readAttachedFile } from '../../domain/emails/read-attached-file.ts';
 import { readEmailAsWritten } from '../../domain/emails/read-email-as-written.ts';
 import { readEmail } from '../../domain/emails/read-email.ts';
@@ -17,6 +18,9 @@ import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
 
 const box: Handle = async ({ world }, req, res) => void res.json(await run(world, listEmails, actorOf(req), req.query.box, req.query.search));
+
+/** What was typed in a line of recipients, which travels in the address as a search does. */
+const known: Handle<{ search?: string }> = async ({ world }, req, res, { search }) => void res.json(await run(world, listKnownAddresses, actorOf(req), search));
 
 const read: Handle = async ({ world }, req, res) => void res.json(await run(world, readEmail, actorOf(req), req.params.id));
 
@@ -74,6 +78,7 @@ const markRead: Handle<{ ids: number[]; read: boolean }> = async ({ world }, req
 
 export const EMAILS: Route[] = [
   { method: 'get', path: '/emails', handle: box },
+  { operation: 'ListKnownAddresses', handle: known },
   // Before the routes of one email, whose number would otherwise be read as "selection".
   { method: 'post', path: '/emails/selection/status', handle: correctSelection },
   { method: 'get', path: '/emails/:id', handle: read },

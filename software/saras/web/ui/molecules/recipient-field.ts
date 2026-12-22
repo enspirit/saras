@@ -1,5 +1,7 @@
 import { NOT_A_CREDENTIAL } from '../atoms/input.ts';
 import { Chip } from '../atoms/chip.ts';
+import { wireSuggestions } from './address-suggestions.ts';
+import type { FindAddresses } from './address-suggestions.ts';
 import { h } from '../dom.ts';
 import type { Child } from '../dom.ts';
 
@@ -9,6 +11,8 @@ export interface RecipientFieldOptions {
   values?: string[];
   /** Accessible name of the button that removes an address. */
   removeLabel: (address: string) => string;
+  /** Finds the known addresses that hold what is typed, which the line offers under it; without it, nothing is offered. */
+  suggest?: FindAddresses;
 }
 
 export interface RecipientFieldHandle {
@@ -44,11 +48,20 @@ function wireTyping(input: HTMLInputElement, current: () => string[], change: (n
   input.addEventListener('blur', commit);
 }
 
+/** Adds an address taken among those offered, in place of the word being typed: what was typed before it is kept as typed. */
+const taking = (input: HTMLInputElement, current: () => string[], change: (next: string[]) => void) => (address: string): void => {
+  const before = typedIn(input).slice(0, -1);
+  input.value = '';
+  change([...current(), ...before, address]);
+  input.focus();
+};
+
 /**
  * Addresses shown one by one, each removable, with a place to type another: Enter, a comma
- * or leaving the field adds it; Backspace in the empty field removes the last one.
+ * or leaving the field adds it; Backspace in the empty field removes the last one. Given how
+ * to find them, the known addresses that hold what is typed are offered under the line.
  */
-export function RecipientField({ label, values = [], removeLabel }: RecipientFieldOptions): RecipientFieldHandle {
+export function RecipientField({ label, values = [], removeLabel, suggest }: RecipientFieldOptions): RecipientFieldHandle {
   let addresses: string[] = [];
   const listeners: (() => void)[] = [];
   const input = h('input', { ...NOT_A_CREDENTIAL, class: 'recipients__input', type: 'email', 'aria-label': label });
@@ -59,10 +72,9 @@ export function RecipientField({ label, values = [], removeLabel }: RecipientFie
     addresses = [...new Set(next)];
     element.replaceChildren(h('span', { class: 'recipients__label' }, label), ...addresses.map(chip), input);
   };
-  const change = (next: string[]): void => {
-    show(next);
-    for (const listener of listeners) listener();
-  };
+  const change = (next: string[]): void => (show(next), listeners.forEach((listener) => listener()));
+  // What is offered answers its keys first: Enter takes the address ready rather than what is typed.
+  if (suggest) wireSuggestions(element, input, suggest, () => addresses, taking(input, () => addresses, change));
   wireTyping(input, () => addresses, change);
   show(values);
   return { element, getValues: () => [...addresses], setValues: show, onChange: (listener) => void listeners.push(listener), focus: () => input.focus() };

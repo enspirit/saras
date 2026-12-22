@@ -1,5 +1,5 @@
 // Emails as the server keeps them: one email in full, and what is done to several at once.
-import type { EmailWithItsReply, EmailStatus, Selection, SelectionDone } from '../../shared/email.ts';
+import type { Address, EmailWithItsReply, EmailStatus, KnownAddresses, Selection, SelectionDone } from '../../shared/email.ts';
 import { readAhead } from '../ahead.ts';
 import { api, apiBytes } from '../api.ts';
 import { operation } from '../operation.ts';
@@ -28,3 +28,7 @@ export async function readAttachedFile(emailId: number, place: number): Promise<
 
 /** MarkEmailsRead: emails read, those unfolded on the screen, or one to be read again (decision 0112). */
 export const markEmailsRead = operation({ name: 'MarkEmailsRead', call: (ids: number[], read: boolean) => api('PUT', '/emails/read', { ids, read }) });
+
+/** ListKnownAddresses: the addresses met in the emails the member may see that hold what was typed in a line of recipients. */
+export const knownAddresses = async (typed: string): Promise<Address[]> =>
+  (await api<KnownAddresses>('GET', `/addresses?search=${encodeURIComponent(typed.slice(0, 200))}`)).addresses;
