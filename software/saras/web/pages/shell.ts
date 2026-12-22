@@ -32,12 +32,14 @@ import { run } from '../operation.ts';
 
 /** `label` is a translation key. */
 const CONFIGURATION: { path: string; label: string; icon: IconName; admin?: boolean; operator?: boolean }[] = [
-  { path: 'mailboxes', label: 'nav.mailboxes', icon: 'plug' },
-  // Attributes first: sorting comes before writing, and which prompt is suggested depends on it.
+  // Sorting first, and where the configuration opens: sorting comes before writing, and which
+  // prompt is suggested depends on it.
   { path: 'attributes', label: 'nav.attributes', icon: 'list', admin: true },
   // What sorts without us, which every member reads: a line is theirs to write from a conversation to sort.
   { path: 'rules', label: 'nav.rules', icon: 'play' },
   { path: 'prompts', label: 'nav.prompts', icon: 'file-text', admin: true },
+  // Connected once, then seldom visited: after what is changed day to day.
+  { path: 'mailboxes', label: 'nav.mailboxes', icon: 'plug' },
   { path: 'members', label: 'nav.members', icon: 'users', admin: true },
   { path: 'settings', label: 'nav.settings', icon: 'settings' },
   { path: 'admin', label: 'nav.administration', icon: 'shield-check', operator: true },
@@ -122,7 +124,7 @@ function accountChoices(): MenuChoice[] {
   ];
 }
 
-/** Where the configuration opens: on its first page. */
+/** Where the configuration opens: on its first page, Sorting (Rules for a member who is not an administrator). */
 const configurationHref = (): string => `#/${pagesOfUser()[0]!.path}`;
 
 /** On a page of the configuration, what the bar holds instead of the boards: its pages. */
