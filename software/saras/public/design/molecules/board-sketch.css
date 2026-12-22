@@ -1,0 +1,14 @@
+/* ---- Board sketch: a board drawn small, its columns, the rows it splits into, cards that bear values ---- */
+.board-sketch { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--color-surface-sunken); border-radius: var(--radius-lg); }
+.board-sketch__row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); align-items: start; }
+.board-sketch__head { min-width: 0; overflow: hidden; }
+.board-sketch__value { display: flex; max-width: 100%; overflow: hidden; white-space: nowrap; }
+.board-sketch__lane { display: grid; gap: var(--space-2); }
+.board-sketch__name { padding-top: var(--space-2); border-top: var(--border-width) solid var(--color-border); font-size: var(--text-xs); font-weight: var(--weight-strong); }
+.board-sketch__cell { display: grid; gap: var(--space-2); min-width: 0; min-height: var(--space-6); }
+.board-sketch__card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; padding: var(--space-2); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); }
+.board-sketch__line { width: 70%; height: 6px; border-radius: var(--radius-pill); background: var(--color-border-strong); }
+.board-sketch__line--soft { width: 90%; height: 5px; background: var(--color-border); }
+.board-sketch__card:nth-child(even) .board-sketch__line { width: 50%; }
+.board-sketch__card:nth-child(even) .board-sketch__line--soft { width: 75%; }
+@media (max-width: 600px) { .board-sketch { padding: var(--space-2); } .board-sketch__row { gap: var(--space-1); } .board-sketch__card { padding: var(--space-1); } }

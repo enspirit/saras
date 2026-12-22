@@ -156,6 +156,9 @@ The style guide shows them side by side at each height, and what is built from t
 | Component | What it is |
 | --- | --- |
 | `AuthPanel` | The brand's ground with what it guarantees, and a form beside it. |
+| `PlainPage` | A page before the application: the brand and the way out on a line above, and on the ground one centred card that asks one thing: the path above it, then the title, what answers it and the way on, the primary button as wide as what is left of its line. `wide`, for what is shown rather than asked: a setting is then a line, its name before what it is set to. No menu. The steps of getting started. |
+| `Disclosure` | What one may leave as it is, folded under a line that says what it holds. |
+| `BoardSketch` | A board drawn small, to show what one is about to get: its columns under their names, a row per value it splits by, and cards that bear nothing but values. A picture, with a label for who cannot see it. |
 | `AppShell` | Navigation and main area. The process is the first entry, the steps of the workflow its children, set in along a line. Below 860 px the steps become a bar at the bottom, without the process. |
 | `Page`, `Columns` | A scrolling column from the left edge every page starts at, up to `--page-width`; main content with a narrow aside (260 to 340px), which stays in view as the page scrolls and scrolls on its own when taller than the window; with nothing shown in it, the main content has the row. |
 | `Mailbox` | List on one side, reading pane on the other; they alternate on a small screen. |
