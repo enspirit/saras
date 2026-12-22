@@ -3,3 +3,9 @@
 .feature { display: grid; align-content: start; gap: var(--space-2); padding: var(--space-4) var(--space-5); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
 .feature__icon { display: grid; place-items: center; width: var(--control-md); height: var(--control-md); border-radius: var(--radius-md); background: var(--color-ok-soft); color: var(--color-ok); }
 .feature__text { font-size: var(--text-sm); color: var(--color-text-soft); }
+/* On a phone, each sign beside its title and its text rather than above them: the points are read down the screen, not side by side. */
+@media (max-width: 480px) {
+  .features { gap: var(--space-3); }
+  .feature { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); row-gap: var(--space-1); }
+  .feature__icon { grid-row: span 2; }
+}

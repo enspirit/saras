@@ -72,7 +72,7 @@ export function InviteCard(onInvited: (invitation: NewInvitation) => unknown): I
 
 /** The invitations not yet accepted, each with RevokeInvitation. `onRevoked` is called after one was. */
 export const PendingInvitations = (invitations: Invitation[], onRevoked: () => unknown): HTMLDivElement =>
-  Table({ title: t('members.pending'), columns: [t('members.email'), t('members.role'), t('members.expiry')], actions: t('common.actions') }, invitations.map((i) => [
+  Table({ title: t('members.pending'), columns: [t('members.email'), t('members.role'), t('members.expiry')], actions: t('common.actions'), stacked: 'titled' }, invitations.map((i) => [
     i.email,
     Badge(roleLabel(i.role), i.role === 'admin' ? 'accent' : 'neutral'),
     i.expired ? Badge(t('members.expired'), 'warn') : fmtDay(i.expiresAt),

@@ -17,3 +17,16 @@
 /* With nothing shown beside it, what one works on has the row to itself. */
 .columns:not(:has(> aside > :not([hidden]))) { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 1100px) { .columns { grid-template-columns: minmax(0, 1fr); } .columns > aside { position: static; max-height: none; } }
+
+/* ---- On a phone, a page's framed blocks (a card, a table, a panel in two parts, a point among features, the line of the tabs) reach the edges of the screen,
+   their words on the edge of the page's own: a phone has no width to give to a margin around a frame. One inside another keeps its frame;
+   a tablet keeps them all. ---- */
+@media (max-width: 480px) {
+  .page__inner :is(.card, .table-wrap, .split-panel, .feature):not(:is(.card, .table-wrap, .split-panel, .panel) *) {
+    --card-padding: var(--space-4);
+    margin-inline: calc(var(--space-4) * -1); border-inline: 0; border-radius: 0;
+  }
+  .page__inner :is(.split-panel__main, .split-panel__aside, .feature) { padding-inline: var(--space-4); border-radius: 0; }
+  /* Tabs that scroll sideways do so from one edge of the screen to the other, their first name on the page's edge. */
+  .page__inner > .tabs:not(.tabs--picker) { margin-inline: calc(var(--space-4) * -1); padding-inline: var(--space-4); }
+}

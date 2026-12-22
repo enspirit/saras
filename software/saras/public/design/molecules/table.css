@@ -37,5 +37,16 @@
     letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text-muted);
   }
 }
+/* Titled, on a small screen: the first cell, which names the row, heads its block with no column's name; icon controls end its line,
+   and controls that say their names take a line of their own, at the foot of the block. */
+@media (max-width: 860px) {
+  .table--titled tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: start; }
+  .table--titled td { grid-column: 1 / -1; }
+  .table--titled td:first-child { grid-column: 1; display: block; padding: 0 0 var(--space-1); }
+  .table--titled .table__controls { grid-column: 2; grid-row: 1; padding: 0; }
+  .table--titled .table__controls--named { grid-column: 1 / -1; grid-row: auto; padding-top: var(--space-2); }
+  .table--titled .table__controls--named > .table__actions { justify-content: flex-start; flex-wrap: wrap; }
+  .table--titled .table__controls:not(:has(*:not(.table__actions))) { display: none; }
+}
 /* Stacked, a cell that holds nothing is no line: its column's name alone would say nothing. */
 @media (max-width: 860px) { .table--stacked td[data-label]:has(> div:empty) { display: none; } }

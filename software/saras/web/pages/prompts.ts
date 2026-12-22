@@ -11,7 +11,7 @@ import { editPromptPage } from './edit-prompt.ts';
 import { promptUse } from './prompt-use.ts';
 import { ReadyMadePrompts } from './ready-made-prompts.ts';
 import { chipFor } from './attribute-values.ts';
-import { shell } from './shell.ts';
+import { shell, toConfiguration } from './shell.ts';
 import { me, refreshMe } from '../session.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { ButtonLink } from '../ui/atoms/button.ts';
@@ -46,7 +46,7 @@ const has = (prompt: Prompt): Child => {
 
 /** Each prompt, what it has, the emails it suits, how often it was used and how often its proposals were changed. */
 const promptsTable = (prompts: Prompt[], attributes: Attribute[]): HTMLDivElement =>
-  Table({ columns: [t('prompts.column'), t('prompts.hasColumn'), t('prompts.suitsColumn'), t('prompts.usageColumn')], actions: t('common.actions') }, prompts.map((p) => [
+  Table({ columns: [t('prompts.column'), t('prompts.hasColumn'), t('prompts.suitsColumn'), t('prompts.usageColumn')], actions: t('common.actions'), stacked: 'titled' }, prompts.map((p) => [
     [Strong(p.name), ' ', p === prompts[0] && prompts.length > 1 && Badge(t('prompts.usedByDefault'), 'neutral'), p.description && Text({ muted: true, small: true }, p.description)],
     has(p),
     suits(p, attributes),
@@ -62,7 +62,7 @@ export const promptsPage = guard(async (open: number | 'new' | null = null) => {
 
   shell(
     Page(
-      PageHeader({ title: t('prompts.title'), intro: t('prompts.intro') }, ButtonLink(t('prompts.new'), { href: '#/prompts/new', variant: 'primary' })),
+      PageHeader({ title: t('prompts.title'), intro: t('prompts.intro'), back: toConfiguration() }, ButtonLink(t('prompts.new'), { href: '#/prompts/new', variant: 'primary' })),
       promptsTable(prompts, attributes),
       promptUse(who.organization),
       templates.length > 0 && [Block(Text({ muted: true }, t('prompts.templatesHint'))), ReadyMadePrompts(templates, () => void promptsPage())],

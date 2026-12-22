@@ -1,3 +1,4 @@
+import { ButtonLink } from '../atoms/button.ts';
 import { Icon } from '../atoms/icon.ts';
 import type { IconName } from '../atoms/icon.ts';
 import { Heading } from '../atoms/text.ts';
@@ -10,15 +11,21 @@ export interface PageHeaderOptions {
   intro?: Child;
   /** The way back: the pages above this one, as label and address. */
   crumbs?: { label: string; href: string }[];
+  /** On a small screen, which has no room for the crumbs nor a menu beside the page: the arrow in front of the title, and where it leads. The last crumb, by default. */
+  back?: { label: string; href: string };
 }
+
+/** The title, with the arrow back in front of it, which a small screen alone shows. */
+const titled = (title: string, back?: { label: string; href: string }): Child =>
+  (back ? h('div', { class: 'page-head__title' }, h('span', { class: 'page-head__back' }, ButtonLink(back.label, { href: back.href, variant: 'ghost', icon: 'chevron-left', iconOnly: true })), Heading(1, title)) : Heading(1, title));
 
 /** Top of a page: where one is, what it is for, and what can be done there. */
 export function PageHeader(head: string | PageHeaderOptions, ...actions: Child[]): HTMLDivElement {
-  const { title, intro, crumbs = [] } = typeof head === 'string' ? { title: head } : head;
+  const { title, intro, crumbs = [], back = crumbs.at(-1) } = typeof head === 'string' ? { title: head } : head;
   return h('div', { class: 'page-head' },
     h('div', { class: 'page-head__text' },
       crumbs.length > 0 && h('nav', { class: 'crumbs' }, crumbs.map((c) => [h('a', { href: c.href }, c.label), Icon('chevron-right', { size: 'small' })]), h('span', {}, title)),
-      Heading(1, title),
+      titled(title, back),
       intro && h('p', { class: 'page-head__intro' }, intro),
     ),
     h('div', { class: 'page-head__actions' }, actions),

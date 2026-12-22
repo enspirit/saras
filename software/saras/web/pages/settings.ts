@@ -5,7 +5,7 @@ import { t } from '../i18n.ts';
 import { guard } from './actions.ts';
 import { organisationSettings } from './organisation-settings.ts';
 import { aiAndPrivacy } from './ai-and-privacy.ts';
-import { shell } from './shell.ts';
+import { shell, toConfiguration } from './shell.ts';
 import { publicInfo } from './visitor-screen.ts';
 import { yourOrganisations } from './your-organisations.ts';
 import { yourSettings } from './your-settings.ts';
@@ -28,5 +28,5 @@ export const settingsPage = guard(async (part = '') => {
   const who = await refreshMe();
   const tab: SettingsTab = part === 'ai' || part === 'privacy' ? 'ai' : part === 'organisation' && isAdmin() ? 'organisation' : part === 'organisations' ? 'organisations' : 'you';
   const content = tab === 'organisation' ? organisationSettings(who) : tab === 'ai' ? aiAndPrivacy(who) : tab === 'organisations' ? yourOrganisations(who, await publicInfo()) : yourSettings(who);
-  shell(Page(PageHeader(t('settings.title')), settingsTabs(tab), content));
+  shell(Page(PageHeader({ title: t('settings.title'), back: toConfiguration() }), settingsTabs(tab), content));
 });

@@ -6,7 +6,7 @@ import { t } from '../i18n.ts';
 import { guard } from './actions.ts';
 import { attributeName } from './attribute-names.ts';
 import { chipOf } from './attribute-values.ts';
-import { shell } from './shell.ts';
+import { shell, toConfiguration } from './shell.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Button, ButtonLink } from '../ui/atoms/button.ts';
 import { Muted, Strong } from '../ui/atoms/text.ts';
@@ -28,7 +28,7 @@ const attributeRow = (attribute: Attribute): Child[] => [
 export const attributesPage = guard(async () => {
   const attributes = await readAttributes();
   shell(Page(
-    PageHeader({ title: t('attributes.title'), intro: t('attributes.intro') }, ButtonLink(t('attributes.new'), { href: '#/attributes/new', variant: 'primary' })),
-    Table({ columns: [t('attributes.name'), t('attributes.values')], actions: t('common.actions') }, attributes.map(attributeRow)),
+    PageHeader({ title: t('attributes.title'), intro: t('attributes.intro'), back: toConfiguration() }, ButtonLink(t('attributes.new'), { href: '#/attributes/new', variant: 'primary' })),
+    Table({ columns: [t('attributes.name'), t('attributes.values')], actions: t('common.actions'), stacked: 'titled' }, attributes.map(attributeRow)),
   ));
 });

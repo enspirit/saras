@@ -11,7 +11,7 @@ import { ActionButton, confirmAction, guard, notify } from './actions.ts';
 import { sayFetched } from './what-was-fetched.ts';
 import { connectMailboxPage } from './connect-mailbox.ts';
 import { editMailboxPage } from './edit-mailbox.ts';
-import { shell } from './shell.ts';
+import { shell, toConfiguration } from './shell.ts';
 import { watchedFolderPage } from './watched-folder.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Button, ButtonLink } from '../ui/atoms/button.ts';
@@ -50,7 +50,7 @@ const mailboxActions = (a: Mailbox): Child[] => [
 ];
 
 const mailboxesTable = (mailboxes: Mailbox[]): HTMLDivElement =>
-  Table({ columns: [t('mailboxes.mailbox'), t('mailboxes.folderColumn'), t('mailboxes.lastSyncColumn')], actions: t('common.actions') }, mailboxes.map((a) => [
+  Table({ columns: [t('mailboxes.mailbox'), t('mailboxes.folderColumn'), t('mailboxes.lastSyncColumn')], actions: t('common.actions'), stacked: 'titled' }, mailboxes.map((a) => [
     Person({ name: a.email, detail: KIND[a.kind], tags: [a.shared && Badge(t('mailboxes.shared'))], icon: a.shared ? 'users' : 'mail' }),
     a.folder ? [a.folderName, ' ', Muted(t(a.unreadOnly ? 'mailboxes.fetchedUnread' : 'mailboxes.fetchedAll', { days: a.fetchDays }))] : Muted(t('mailboxes.folderPending')),
     a.lastSyncAt ? fmtWhen(a.lastSyncAt) : Muted(t('mailboxes.neverSynced')),
@@ -76,7 +76,7 @@ export const mailboxesPage = guard(async (part = '', id: number | null = null, o
   if (editing) return editMailboxPage(editing);
 
   shell(Page(
-    PageHeader({ title: t('mailboxes.title'), intro: t('mailboxes.intro') }, ButtonLink(t('mailboxes.connectTitle'), { href: '#/mailboxes/connect', variant: 'primary' })),
+    PageHeader({ title: t('mailboxes.title'), intro: t('mailboxes.intro'), back: toConfiguration() }, ButtonLink(t('mailboxes.connectTitle'), { href: '#/mailboxes/connect', variant: 'primary' })),
     failure,
     fetchFailures(mailboxes),
     mailboxesTable(mailboxes),

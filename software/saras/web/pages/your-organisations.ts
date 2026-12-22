@@ -60,7 +60,7 @@ const leaveForm = (who: Profile): Child => LeavingForm({
 /** One's organisations. Another is started where the installation lets one be, and one is left by who is a member of several. */
 export const yourOrganisations = (who: Profile, info: WhatVisitorsAreTold): Child => [
   Card({ title: t('organization.yours'), form: true }, Block(Text({ muted: true }, t('organization.yoursText'))),
-    Table({ columns: [t('organization.title'), t('members.role')], actions: t('common.actions') }, who.organizations.map((one) => organisationRow(who, one)))),
+    Table({ columns: [t('organization.title'), t('members.role')], actions: t('common.actions'), stacked: 'titled' }, who.organizations.map((one) => organisationRow(who, one)))),
   info.allowSignup && Card({ title: t('organization.startTitle'), form: true }, startForm()),
   who.organizations.length > 1 && Card({ title: t('organization.leaveTitle', { organization: who.organization.name }), form: true, danger: true }, leaveForm(who)),
 ];

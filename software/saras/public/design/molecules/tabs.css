@@ -11,10 +11,12 @@
 }
 .tabs__tab:hover { color: var(--color-text); }
 .tabs__tab[aria-current="page"] { border-bottom-color: var(--color-accent); color: var(--color-accent); font-weight: var(--weight-strong); }
-/* On a small screen, without a picker, the tabs share the line, each its own room, and a long name takes two lines rather than be cut, from the left, its last line on the rule. */
+/* On a small screen, without a picker, the tabs keep one line, each name whole: where they do not all hold, the line scrolls sideways, with no bar,
+   the tab shown brought into view (tabs.ts). */
 @media (max-width: 860px) {
-  .tabs { gap: var(--space-3); }
-  .tabs__tab { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; font-size: var(--text-sm); white-space: normal; }
+  .tabs { gap: var(--space-4); scrollbar-width: none; overscroll-behavior-x: contain; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs__tab { flex: none; font-size: var(--text-sm); }
 }
 /* With a picker: on a wide screen the tabs; on a small one, the list in their place, as wide as the page, each name whole. */
 .tabs__picker { display: none; }

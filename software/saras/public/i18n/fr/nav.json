@@ -19,5 +19,6 @@
   "account": "Votre compte et la configuration",
   "chooseOrganization": "Choisir une autre organisation",
   "configuration": "Configuration",
-  "backToBoards": "Retour aux tableaux"
+  "backToBoards": "Retour aux tableaux",
+  "backToConfiguration": "Retour à la configuration"
 }

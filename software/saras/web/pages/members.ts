@@ -8,7 +8,7 @@ import { start } from '../navigation.ts';
 import { ActionButton, confirmAction, guard } from './actions.ts';
 import { InvitationLink, InviteCard, LinkToHandOver, PendingInvitations } from './invitations.ts';
 import { called, roleLabel } from './people.ts';
-import { shell } from './shell.ts';
+import { shell, toConfiguration } from './shell.ts';
 import { me } from '../session.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Button } from '../ui/atoms/button.ts';
@@ -64,7 +64,7 @@ function memberRow(u: Member): Child[] {
 }
 
 const membersTable = (users: Member[]): HTMLDivElement =>
-  Table({ columns: [t('members.member'), t('members.role'), t('members.joined'), t('members.mailboxes')], actions: t('common.actions') }, users.map(memberRow));
+  Table({ columns: [t('members.member'), t('members.role'), t('members.joined'), t('members.mailboxes')], actions: t('common.actions'), stacked: 'titled' }, users.map(memberRow));
 
 /** The members and the pending invitations. `notice` is what was just made and is shown once: an invitation's link, a link to a new password. */
 export const membersPage = guard(async (notice?: Child) => {
@@ -72,7 +72,7 @@ export const membersPage = guard(async (notice?: Child) => {
   const invite = InviteCard((invitation) => membersPage(InvitationLink(invitation)));
   shell(
     Page(
-      PageHeader({ title: t('members.title') },
+      PageHeader({ title: t('members.title'), back: toConfiguration() },
         Button(t('members.invite'), { variant: 'primary', icon: 'user-plus', onClick: invite.open })),
       notice,
       invite.element,

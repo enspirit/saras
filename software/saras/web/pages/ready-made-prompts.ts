@@ -12,7 +12,7 @@ import { run } from '../operation.ts';
 
 /** Ready-made prompts not yet added, each with its button. `onAdded` is called after one was. */
 export function ReadyMadePrompts(templates: ReadyMadePrompt[], onAdded?: () => void): Child {
-  return Table({ columns: [t('prompts.templates')], actions: t('common.actions') }, templates.map((template) => {
+  return Table({ columns: [t('prompts.templates')], actions: t('common.actions'), stacked: 'titled' }, templates.map((template) => {
     const add: HTMLButtonElement = ActionButton(t('prompts.addTemplate'), '…', async () => {
       await run(addReadyMadePrompt, template);
       if (onAdded) return onAdded();

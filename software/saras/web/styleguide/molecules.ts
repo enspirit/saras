@@ -75,7 +75,7 @@ const choicesCard = (): HTMLDivElement =>
 
 const tablesCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.tables') },
-    Table({ columns: [t('members.member'), t('members.role'), t('members.joined')], actions: t('common.actions') }, [
+    Table({ columns: [t('members.member'), t('members.role'), t('members.joined')], actions: t('common.actions'), stacked: 'titled' }, [
       [Person({ name: 'Claire Martin', detail: 'claire@client.example', tags: [Badge(t('members.you'), 'neutral')] }), Badge(t('role.admin')), '22 Nov 2026', [Button(t('members.demote'), { variant: 'ghost', size: 'small' })]],
       [Person({ name: 'contact@client.example', detail: 'IMAP / SMTP', icon: 'users' }), Badge(t('role.user'), 'neutral'), '22 Nov 2026', [Button(t('members.promote'), { variant: 'ghost', size: 'small' }), Button(t('members.delete'), { variant: 'danger', size: 'small', icon: 'trash', iconOnly: true })]],
     ]),

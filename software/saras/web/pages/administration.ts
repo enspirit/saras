@@ -5,7 +5,7 @@ import { readAdministration } from '../api/administration.ts';
 import { t } from '../i18n.ts';
 import { fmtDay, fmtWhen } from '../i18n/dates.ts';
 import { guard } from './actions.ts';
-import { shell } from './shell.ts';
+import { shell, toConfiguration } from './shell.ts';
 import { Badge } from '../ui/atoms/badge.ts';
 import { Muted } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
@@ -48,16 +48,16 @@ const tiles = (kpis: Kpis) => [
 
 const organizationsCard = (organizations: OrganizationFigures[]): Child =>
   Card({ title: t('administration.organizations') },
-    Table({ columns: [t('administration.organization'), t('administration.created'), t('administration.lastSeen'), t('administration.writing'), t('administration.hasKey'), t('administration.memberCount'), t('administration.administratorCount'), t('administration.mailboxCount'), t('administration.promptCount'), t('administration.replies')], foot: Muted(t('administration.organizationsLegend')) },
+    Table({ columns: [t('administration.organization'), t('administration.created'), t('administration.lastSeen'), t('administration.writing'), t('administration.hasKey'), t('administration.memberCount'), t('administration.administratorCount'), t('administration.mailboxCount'), t('administration.promptCount'), t('administration.replies')], foot: Muted(t('administration.organizationsLegend')), stacked: 'titled' },
       organizations.map(organizationRow)));
 
 const administratorsCard = (administrators: AdministratorFigures[]): Child =>
   Card({ title: t('administration.administrators') },
-    Table({ columns: [t('administration.organization'), t('administration.name'), t('administration.email'), t('administration.joined'), t('administration.lastSeen')] },
+    Table({ columns: [t('administration.organization'), t('administration.name'), t('administration.email'), t('administration.joined'), t('administration.lastSeen')], stacked: 'titled' },
       administrators.map(administratorRow)));
 
 const header = (figures: Administration): Child =>
-  PageHeader({ title: t('administration.title'), intro: [t('administration.intro'), ' ', Muted(t('administration.asOf', { when: fmtWhen(figures.generatedAt) }))] });
+  PageHeader({ title: t('administration.title'), back: toConfiguration(), intro: [t('administration.intro'), ' ', Muted(t('administration.asOf', { when: fmtWhen(figures.generatedAt) }))] });
 
 /** The figures of the installation, then its organisations, then the administrators of each. */
 export const administrationPage = guard(async () => {

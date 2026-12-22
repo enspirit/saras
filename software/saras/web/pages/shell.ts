@@ -127,6 +127,9 @@ function accountChoices(): MenuChoice[] {
 /** Where the configuration opens: on its first page, Properties (Sorting rules for a member who is not an administrator). */
 const configurationHref = (): string => `#/${pagesOfUser()[0]!.path}`;
 
+/** On a phone, the way back from a page of the configuration: the page of More that lists them all. */
+export const toConfiguration = (): { label: string; href: string } => ({ label: t('nav.backToConfiguration'), href: '#/more/configuration' });
+
 /** On a page of the configuration, what the bar holds instead of the boards: its pages. */
 const configurationEntries = (current: string): HTMLElement[] =>
   pagesOfUser().map((p) => NavItem({ href: `#/${p.path}`, label: t(p.label), icon: p.icon, current: current === p.path }));
