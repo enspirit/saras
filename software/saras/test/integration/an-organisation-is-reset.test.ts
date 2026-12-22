@@ -70,3 +70,19 @@ test('the welcome places what is still to sort by who wrote last, and leaves wha
     await stack.stop();
   }
 });
+
+test('an organisation just furnished is reset with nothing asked; one that was not is asked the password and the name', async () => {
+  const stack = await startStack();
+  const me = createClient(() => stack.url);
+  try {
+    assert.equal((await signUp(me, 'bob@corp.example', 'Corp')).status, 201);
+    assert.equal((await me('POST', '/organization/reset', {})).status, 401, 'never furnished, it asks');
+    await me('POST', '/organization/furnishing', { workflow: 'desk', attributes: ['priority'] });
+    assert.equal((await me('POST', '/organization/reset', { name: 'Corp' })).status, 401, 'a name given is the ceremony, which wants the password');
+    assert.equal((await me('POST', '/organization/reset', {})).status, 200);
+    assert.deepEqual(await counts(me), [1, 0, 0, 1]);
+    assert.equal((await me('POST', '/organization/reset', {})).status, 401, 'once reset, it was furnished never');
+  } finally {
+    await stack.stop();
+  }
+});

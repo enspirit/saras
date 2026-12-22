@@ -55,7 +55,7 @@
   .shell--closed { grid-template-columns: var(--nav-rail-width) 1fr; }
   .shell--closed .shell__nav { overflow-x: hidden; }
   .shell--closed .shell__brand { justify-content: center; }
-  .shell--closed :is(.shell__brand > .brandmark, .shell__since, .nav-item__label, .nav-item__count, .nav-folder__toggle, .shell__who, .shell__user > .icon, .shell__compose .label) { display: none; }
+  .shell--closed :is(.nav-tip, .shell__brand > .brandmark, .shell__since, .nav-item__label, .nav-item__count, .nav-folder__toggle, .shell__who, .shell__user > .icon, .shell__compose .label) { display: none; }
   .shell--closed :is(.nav-item, .shell__user) { position: relative; justify-content: center; padding-inline: 0; }
   .shell--closed .shell__compose .btn { padding: 0; }
   /* Every entry shows its icon, a board that splits too; its sub-boards follow it, in a column as straight as the others. */

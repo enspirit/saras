@@ -9,6 +9,9 @@ import { me } from '../../session.ts';
 /** Kept for the organisation one is in: who signs out and into another, in the same tab, is asked for it. */
 const storageKey = (): string => `saras.bothers.${me().organization.id}`;
 const appliedKey = (): string => `saras.furnished.${me().organization.id}`;
+const startedKey = (): string => `saras.started.${me().organization.id}`;
+/** For how long who got started is shown the tip of the menu, in milliseconds: as long as the server resets without asking (decision 0143). */
+const JUST_STARTED = 7 * 24 * 3_600_000;
 
 /** The answers kept in this tab; none when the question was not answered here. */
 export function answers(): Answers | null {
@@ -56,5 +59,24 @@ export function forgetAnswers(): void {
     sessionStorage.removeItem(appliedKey());
   } catch {
     // Without storage nothing was kept.
+  }
+}
+
+/** Whether the organisation got started on this browser a few days ago at most, and its tip was not closed. */
+export function justStarted(): boolean {
+  try {
+    return Date.now() - Number(localStorage.getItem(startedKey()) ?? 0) < JUST_STARTED;
+  } catch {
+    return false;
+  }
+}
+
+/** Remembers that it got started now, or forgets it: the tip is closed, or the organisation starts again. */
+export function keepStarted(started: boolean): void {
+  try {
+    if (started) localStorage.setItem(startedKey(), String(Date.now()));
+    else localStorage.removeItem(startedKey());
+  } catch {
+    // Without storage the tip is not shown.
   }
 }

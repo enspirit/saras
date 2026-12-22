@@ -73,5 +73,10 @@
     "request": "Request",
     "billing": "Billing"
   },
-  "startOver": "Start over"
+  "startOver": "Start over",
+  "tipTitle": "Your board is ready",
+  "tipText": "Properties, rules and mailboxes are in Configuration. Not what you expected? Start over.",
+  "tipConfiguration": "Configuration",
+  "tipConfirm": "Start over? The properties, rules, boards and prompts of {organization} are erased, and every conversation is sorted again.",
+  "tipClosed": "Configuration stays within reach: click your name, at the bottom of the menu."
 }

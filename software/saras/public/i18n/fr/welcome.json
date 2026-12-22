@@ -73,5 +73,10 @@
     "request": "Demande",
     "billing": "Facturation"
   },
-  "startOver": "Recommencer"
+  "startOver": "Recommencer",
+  "tipTitle": "Votre tableau est prêt",
+  "tipText": "Les propriétés, les règles et les boîtes sont dans Configuration. Ce n’est pas ce que vous attendiez ? Recommencez.",
+  "tipConfiguration": "Configuration",
+  "tipConfirm": "Recommencer ? Les propriétés, les règles, les tableaux et les prompts de {organization} sont effacés, et chaque conversation est triée à nouveau.",
+  "tipClosed": "La configuration reste à portée de main : cliquez sur votre nom, en bas du menu."
 }

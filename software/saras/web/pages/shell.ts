@@ -11,6 +11,7 @@ import { home, route, showPage, start } from '../navigation.ts';
 import { ActionButton, messageOf, notice, notify } from './actions.ts';
 import { composingAt, originAt } from './board-addresses.ts';
 import { boardKept, boardOfEveryStep, boardPart, boardsOfWorkflow, hrefOf } from './boards-on-screen.ts';
+import { justStartedTip } from './just-started.ts';
 import { closeMenu, isUnfolded, menuClosed, unfold } from './menu-folded.ts';
 import type { MenuChoice } from '../ui/molecules/menu.ts';
 import type { Board } from '../../shared/board.ts';
@@ -161,7 +162,7 @@ export function shell(content: Child): void {
       more: { href: '#/more', label: t('nav.more'), icon: 'ellipsis', current: current === 'more' || configuring || stepEntries(true).some((entry) => entry.current) },
       fold: { closed: menuClosed(), labels: { close: t('nav.closeMenu'), open: t('nav.openMenu') }, onToggle: closeMenu },
       user: { name: called(me().name, me().email), organization: me().organization.name, label: t('nav.account'), choices: accountChoices(), current: configuring },
-      notice: notice.element,
+      tip: justStartedTip(configurationHref()), notice: notice.element,
     }, content),
   );
 }

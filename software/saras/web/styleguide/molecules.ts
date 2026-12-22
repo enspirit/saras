@@ -6,7 +6,7 @@ import { controlsCard } from './controls.ts';
 import { editorLabels, proposedEditor, sampleRecipients, showNotice } from './samples.ts';
 import { threadsCard } from './threads.ts';
 import { Badge } from '../ui/atoms/badge.ts';
-import { Button } from '../ui/atoms/button.ts';
+import { Button, ButtonLink } from '../ui/atoms/button.ts';
 import { Checkbox, Input, Toggle } from '../ui/atoms/input.ts';
 import { Spacer } from '../ui/atoms/spacer.ts';
 import { Heading, Prose, RichText, Strong, Text } from '../ui/atoms/text.ts';
@@ -31,6 +31,7 @@ import { Stats } from '../ui/molecules/stat.ts';
 import { Steps } from '../ui/molecules/steps.ts';
 import { Table } from '../ui/molecules/table.ts';
 import { Tabs } from '../ui/molecules/tabs.ts';
+import { NavTip } from '../ui/molecules/nav-tip.ts';
 import { createNoticeCard } from '../ui/molecules/notice-card.ts';
 
 const formsCard = (): HTMLDivElement =>
@@ -111,6 +112,7 @@ const navigationCard = (): HTMLDivElement =>
     NavItem({ href: '#', label: t('styleguide.navEntry'), icon: 'archive', count: 12 }),
     Block(NavItem({ href: '#', label: t('styleguide.navNoCount') })),
     Block(Sortable([t('styleguide.navCurrent'), t('styleguide.navEntry'), t('styleguide.navNoCount')].map((label) => ({ key: label, node: NavItem({ href: '#', label, icon: 'list' }) })), () => {})),
+    Block(NavTip({ title: t('welcome.tipTitle'), text: t('welcome.tipText'), closeLabel: t('common.close'), onClose: () => {} }, ButtonLink(t('welcome.tipConfiguration'), { href: '#', size: 'small', icon: 'settings' }), Button(t('welcome.startOver'), { size: 'small', icon: 'undo' }))),
   );
 
 /** The notice of a page, as it shows once a thread to sort is put away: its frame puts it at the foot of the page. */

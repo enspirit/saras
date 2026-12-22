@@ -8,9 +8,8 @@ import { changeOrganizationSettings, resetOrganization } from '../api/settings.t
 import { t } from '../i18n.ts';
 import { showPage } from '../navigation.ts';
 import { SubmitForm, notify } from './actions.ts';
-import { forgetAnswers } from './getting-started/answers.ts';
+import { askAgain } from './just-started.ts';
 import { LeavingForm } from './leaving.ts';
-import { boardsChanged, refreshAttributes, refreshMe } from '../session.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Input } from '../ui/atoms/input.ts';
 import type { Child } from '../ui/dom.ts';
@@ -39,14 +38,6 @@ const deleteOrganisationForm = (org: Organization): Child => LeavingForm({
   leave: (password, name) => run(deleteOrganization, password, name),
   nameLabel: t('organization.deleteName'),
 });
-
-/** Getting started again: what was answered is forgotten with what the menu held of the organisation, and the question is asked. */
-const askAgain = async (): Promise<void> => {
-  forgetAnswers();
-  boardsChanged();
-  await Promise.all([refreshMe(), refreshAttributes()]);
-  location.hash = '#/welcome/bother';
-};
 
 /** ResetOrganization, behind what its deletion asks, then getting started again (decision 0141). */
 const resetOrganisationForm = (org: Organization): Child => LeavingForm({

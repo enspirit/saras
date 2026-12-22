@@ -77,6 +77,7 @@
 @import url("molecules/filter-bar.css") layer(molecules);
 @import url("molecules/selection-bar.css") layer(molecules);
 @import url("molecules/message.css") layer(molecules);
+@import url("molecules/nav-tip.css") layer(molecules);
 @import url("molecules/notice-card.css") layer(molecules);
 @import url("molecules/dialog.css") layer(molecules);
 @import url("molecules/recipient-field.css") layer(molecules);
