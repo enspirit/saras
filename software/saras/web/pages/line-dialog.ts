@@ -6,7 +6,8 @@
 
 import { isUs } from '../../shared/email.ts';
 import type { EmailWithItsReply } from '../../shared/email.ts';
-import { domainPattern, inTheMailbox, subjectCompared, subjectWithoutPrefixes } from '../../shared/rule.ts';
+import { domainPattern, inTheMailbox } from '../../shared/rule.ts';
+import { subjectCompared, subjectWithoutPrefixes, wordsWritten } from '../../shared/subject.ts';
 import type { SortingLine, SortingLineWritten } from '../../shared/rule.ts';
 import { readMailboxes } from '../api/mailboxes.ts';
 import { readSortingLines, writeSortingLine, takeBackSortingLine } from '../api/rules.ts';
@@ -75,8 +76,8 @@ export async function ruleDialog(email: Pick<From, 'mailbox'>, speaking: Speakin
 
 /** The words a line of the subject of an email starts from, without its Re: or Fwd:, and how a menu names them: their first words. */
 const wordsOf = (email: From): { words: string; label: string } => {
-  const words = subjectWithoutPrefixes(email.subject);
-  return { words, label: t('rules.quoted', { subject: words.length > 48 ? `${words.slice(0, 47)}…` : words }) };
+  const words = wordsWritten(subjectWithoutPrefixes(email.subject));
+  return { words, label: words.length > 48 ? `${words.slice(0, 47)}…` : words };
 };
 
 /**

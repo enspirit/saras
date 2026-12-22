@@ -2,7 +2,8 @@
 // meets a line, by who began it, the words of its subject (decision 0089) and whether it is a newsletter (decision 0090); which of the
 // lines it meets speaks; who may write one. A line answers a conversation that starts or one that rests in a step it names (decisions
 // 0099, 0126); or it is a case of an effect in the mailbox (decision 0100).
-import { domainOf, kindOfPattern, subjectMeets, subjectWithoutPrefixes } from '../../../../shared/rule.ts';
+import { domainOf, kindOfPattern } from '../../../../shared/rule.ts';
+import { subjectMeets, wordsKept } from '../../../../shared/subject.ts';
 import { STATUS } from '../../../../shared/attribute.ts';
 import type { Attribute } from '../../../../shared/attribute.ts';
 import type { Gives, Having, LineEvent, MailboxEffect, PatternKind, StepNamed } from '../../../../shared/rule.ts';
@@ -49,12 +50,11 @@ export const mayBePattern = (pattern: string): Verdict<string> => {
   return /^[^\s@]*@[^\s@*]+$/.test(kept) && kept.length <= 200 ? accept(kept) : refuse('invalid', 'rules.invalidPattern');
 };
 
-/** A subject as it is kept: its prefixes dropped, its spaces as one, in lower case. Something, of 200 characters at most. */
+/** A subject as it is kept: its words, one of several, each with its prefixes dropped (decision 0135). Something, of 200 characters at most. */
 export const mayBeSubject = (subject: string): Verdict<string> => {
-  const kept = subjectWithoutPrefixes(subject).toLowerCase();
+  const kept = wordsKept(subject);
   return kept !== '' && kept.length <= 200 ? accept(kept) : refuse('invalid', 'rules.invalidSubject');
 };
-
 /** Whether a name is one of a step, by its key, or of a kind of step. */
 export const namesSteps = (name: unknown): name is StepNamed => isStep(name) || STEP_KINDS.includes(name as never);
 

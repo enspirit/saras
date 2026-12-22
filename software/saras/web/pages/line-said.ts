@@ -17,7 +17,7 @@ export const heldFor = (line: SortingLine, mailboxes: Mailbox[]): Child => (line
 
 /** Who a line speaks of, and what of the email: anyone, and any email, where it names none; newsletters only, or only what a machine sent, where it says so. */
 export const who = (line: SortingLine): Child => (line.pattern === null ? Muted(t('rules.anyone')) : Code(line.pattern));
-const subjectOf = (line: SortingLine): Child => (line.subject === null ? !line.newsletter && !line.machine && Muted(t('rules.anySubject')) : t('rules.quoted', { subject: line.subject }));
+const subjectOf = (line: SortingLine): Child => (line.subject === null ? !line.newsletter && !line.machine && Muted(t('rules.anySubject')) : line.subject);
 export const words = (line: SortingLine): Child => [line.newsletter && ValueChip(t('rules.newsletters'), { small: true }), line.machine && ValueChip(t('rules.machines'), { small: true }), subjectOf(line)];
 
 /** The steps a line names, in the order of the workflow, then the kinds. */
