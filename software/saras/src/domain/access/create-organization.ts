@@ -3,10 +3,9 @@ import { addressGiven, clipped, languageGiven } from '../given.ts';
 import { isAnAddress, maySignUp, organizationNameFor, signUpIsOpen } from './computations/access.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { addOrganization, installationIsEmpty } from './state/members.ts';
+import { addFirstPrompt, addOrganization, installationIsEmpty } from './state/members.ts';
 import { admit } from './admit.ts';
 import type { Admission } from './admit.ts';
-import { furnishOrganization } from './furnish-organization.ts';
 import { withGuessingBrake } from './guessing-brake.ts';
 import { openAccount } from './open-account.ts';
 
@@ -29,7 +28,7 @@ export const createOrganization = operation({
       accepted(isAnAddress(address));
       const organizationId = await addOrganization(db, { name: organizationNameFor(clipped(given.organization, 120), address) });
       const memberId = await openAccount(db, { organizationId, address, password: given.password, role: 'admin', language, name: clipped(given.name, 120) });
-      await furnishOrganization(db, organizationId, memberId, language);
+      await addFirstPrompt(db, organizationId, memberId, language);
       return admit(world, memberId);
     }),
 });

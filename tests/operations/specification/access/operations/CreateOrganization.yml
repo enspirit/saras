@@ -6,7 +6,7 @@ description: >-
 input: SignUp
 output: Admitted
 # An organisation is made with its first member, signed in, and with what every organisation
-# starts with: a prompt, an attribute.
+# starts with: a prompt.
 
 DomPre:
   - ( ) the organisation does not exist yet
@@ -27,8 +27,8 @@ ReqPost:
   - (+) there is one organisation more: count(db.organizations) == count(old.db.organizations) + 1
   - (x) a session is opened: old.me == null && me != null
   - (x) it is named as asked: me.organization.name == input.organization
-  - (x) it starts with one prompt, and with one attribute of its own beside where an email stands: >-
-      count(promptsTold) == 1 && count(attributesTold) == 2
+  - (x) it starts with one prompt, and with no attribute but where an email stands: >-
+      count(promptsTold) == 1 && count(attributesTold) == 1
 
 examples:
   - when: a visitor signs up, giving a name to their organisation

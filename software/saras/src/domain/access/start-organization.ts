@@ -4,10 +4,9 @@ import { maySignUp, organizationNameFor, signUpIsOpen } from './computations/acc
 import { clipped } from '../given.ts';
 import { operation } from '../operation.ts';
 import { accepted } from '../refusal.ts';
-import { addMembership, addOrganization } from './state/members.ts';
+import { addFirstPrompt, addMembership, addOrganization } from './state/members.ts';
 import { actIn } from './state/sessions.ts';
 import type { Actor } from '../world.ts';
-import { furnishOrganization } from './furnish-organization.ts';
 
 export const startOrganization = operation({
   name: 'StartOrganization',
@@ -16,7 +15,7 @@ export const startOrganization = operation({
     accepted(maySignUp(signUpIsOpen(config.allowSignup, false)));
     const organizationId = await addOrganization(db, { name: organizationNameFor(clipped(name, 120), member.email) });
     await addMembership(db, member.id, organizationId, 'admin');
-    await furnishOrganization(db, organizationId, member.id, member.language);
+    await addFirstPrompt(db, organizationId, member.id, member.language);
     await actIn(db, sessionId, member.id, organizationId);
   },
 });

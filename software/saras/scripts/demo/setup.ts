@@ -5,7 +5,7 @@ import { DEMO_ACCOUNT, caller } from './api.ts';
 import type { Call } from './api.ts';
 import type { Organisation } from './demo.ts';
 
-/** The attributes, by their keys: a topic and who takes care of it, beside the priority the organisation started with. */
+/** The attributes, by their keys: a topic and who takes care of it, beside the priority the organisation was furnished with. */
 async function attributes(call: Call, { topic, who, priority }: Organisation): Promise<{ topic: string; priority: string }> {
   const made = await call('POST', '/attributes', topic);
   await call('POST', '/attributes', { name: who, kind: 'member' });
@@ -23,6 +23,7 @@ async function boards(call: Call, { urgent, firstTopic }: Organisation['boards']
 export async function setUpDemo(url: string, organisation: Organisation): Promise<void> {
   const call = caller(url);
   await call('POST', '/auth/signup', { ...DEMO_ACCOUNT, organization: organisation.name, language: organisation.language });
+  await call('POST', '/organization/furnishing', { workflow: 'camps', attributes: ['priority'] });
   await call('PUT', '/settings', organisation.member);
   await boards(call, organisation.boards, await attributes(call, organisation));
 }
