@@ -40,6 +40,8 @@ export interface LineStart {
   newsletter?: boolean;
   /** Whether it speaks only of what a machine sent. */
   machine?: boolean;
+  /** Whether it speaks only of what a person wrote. */
+  person?: boolean;
   /** What it answers; not said: a conversation that starts. */
   on?: LineEvent;
   /** Of a line on a rest, and of a case, the steps its conversation stands in. */
@@ -78,8 +80,8 @@ export interface LineFields {
 type Written = Omit<LineFields, 'when'>;
 
 /** How a line is named: who it speaks of, then the words of its subject, as the line says them. */
-export const lineName = ({ pattern, subject, newsletter, machine }: { pattern: string | null; subject?: string | null; newsletter?: boolean; machine?: boolean }): string =>
-  [pattern, subject || null, newsletter ? t('rules.newsletters') : null, machine ? t('rules.machines') : null].filter(Boolean).join(' · ');
+export const lineName = ({ pattern, subject, newsletter, machine, person }: { pattern: string | null; subject?: string | null; newsletter?: boolean; machine?: boolean; person?: boolean }): string =>
+  [pattern, subject || null, newsletter ? t('rules.newsletters') : null, machine ? t('rules.machine') : null, person ? t('rules.person') : null].filter(Boolean).join(' · ');
 
 /** The steps a line may give: of a conversation that starts, any but the one where it starts, or none, and it stays to sort; of a rest, any, or none, and it stays where it is. */
 function stepsGiven(goes: HTMLSelectElement, on: LineEvent, chosen: string): void {

@@ -28,9 +28,9 @@ examples:
     and:
       - they are the domain for every mailbox, and the two addresses of the shared mailbox: >-
           output == [
-            {id: 1002, pattern: '@northwind.example', subject: null, newsletter: false, machine: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: {status: 'closed'}, by: 'Ada Admin', canManage: false},
-            {id: 1003, pattern: 'claire@northwind.example', subject: null, newsletter: false, machine: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true},
-            {id: 1001, pattern: 'newsletter@news.example', subject: null, newsletter: false, machine: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true}
+            {id: 1002, pattern: '@northwind.example', subject: null, newsletter: false, machine: false, person: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: {status: 'closed'}, by: 'Ada Admin', canManage: false},
+            {id: 1003, pattern: 'claire@northwind.example', subject: null, newsletter: false, machine: false, person: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true},
+            {id: 1001, pattern: 'newsletter@news.example', subject: null, newsletter: false, machine: false, person: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true}
           ]
 
   - when: an administrator of Atelier Nord asks
@@ -45,7 +45,7 @@ examples:
     then: 200
     and:
       - it is its one line: >-
-          output == [{id: 1004, pattern: '@northwind.example', subject: null, newsletter: false, machine: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: {status: 'dropped'}, by: 'Otto Outsider', canManage: true}]
+          output == [{id: 1004, pattern: '@northwind.example', subject: null, newsletter: false, machine: false, person: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: {status: 'dropped'}, by: 'Otto Outsider', canManage: true}]
 
   - when: an organisation that said nothing of any sender asks
     given: test/base, as member

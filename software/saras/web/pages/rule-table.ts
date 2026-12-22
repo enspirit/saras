@@ -42,9 +42,9 @@ const when = (line: SortingLine): Child => ValueChips([
 
 /** Only if: what it asks of who wrote, the subject and the values; every conversation, where it asks nothing. The mailbox has its own column. */
 function onlyIf(line: SortingLine): Child {
-  const asked = [line.pattern !== null && who(line), line.newsletter && ValueChip(t('rules.newsletters'), { small: true }), line.machine && ValueChip(t('rules.machines'), { small: true }), line.subject !== null && line.subject,
+  const asked = [line.pattern !== null && who(line), line.newsletter && ValueChip(t('rules.newsletters'), { small: true }), line.machine && ValueChip(t('rules.machine'), { small: true }), line.person && ValueChip(t('rules.person'), { small: true }), line.subject !== null && line.subject,
     having(line)].filter((said) => said !== false);
-  return line.pattern === null && !line.newsletter && !line.machine && line.subject === null && !line.having ? Muted(t('rules.everyConversation')) : ValueChips(asked);
+  return line.pattern === null && !line.newsletter && !line.machine && !line.person && line.subject === null && !line.having ? Muted(t('rules.everyConversation')) : ValueChips(asked);
 }
 
 /** Then: what becomes of the emails, of a case; else the step it gives, or that it stays where it is (said but of a rule on a conversation that starts, where it stays to sort), and the values it gives. */

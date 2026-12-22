@@ -41,3 +41,11 @@
   formaldef: >-
     find(sortingLines, l ~> l.machine && l.pattern == null && l.subject == keptAs(subject) && !l.newsletter
       && l.on == 'start' && l.mailbox == null)
+
+- name: personLine
+  description: >-
+    The line on a thread that starts, for every mailbox, that speaks only of
+    what a person wrote (decision 0136), of anyone and of any subject.
+  formaldef: >-
+    find(sortingLines, l ~> l.person && l.pattern == null && l.subject == null && !l.newsletter && !l.machine
+      && l.on == 'start' && l.mailbox == null)
