@@ -1,5 +1,7 @@
 # 0048 — A list is ordered by when somebody else last wrote
 
+> **Superseded by [0133](0133-a-list-is-ordered-by-the-newest-email.md)**: a list is ordered by the newest email of each thread, ours included; an answer takes its thread to the top. The mark of who wrote last stays.
+>
 > **Amended by [0080](0080-an-email-has-a-side-and-a-way-tells-ours-from-theirs.md)**: an email is ours by the way an organisation is told by, and by the one in use an email written from another connected mailbox is theirs.
 
 ## Context

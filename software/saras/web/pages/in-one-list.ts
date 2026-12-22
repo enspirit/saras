@@ -1,5 +1,5 @@
 // Pure: the threads of every step, as the process tells them a step at a time (the most recent of each),
-// in one list ordered as a list is: by when somebody else last wrote, the most recent first. A step told
+// in one list ordered as a list is: by when each was last written in, the most recent first. A step told
 // in part leaves out threads older than its last one told: the list stops there, so that it shows no gap.
 
 import type { ThreadSummary } from '../../shared/email.ts';

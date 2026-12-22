@@ -1,7 +1,7 @@
 // State: the threads a member may see, as a box lists them and counts them. A thread stands where
 // its status says, with the values of its attributes; it is titled by its first email, which says
-// when it began, whether we began it and then to whom; it tells the text of its newest, who wrote it and when, and the one before it; and it is dated by the
-// newest that is theirs, which is what orders a list: an answer of ours leaves its thread where it was. The reply said of it is that
+// when it began, whether we began it and then to whom; it tells the text of its newest, who wrote it and when, and the one before it; and it is dated by its
+// newest, ours or theirs, which is what orders a list: an answer of ours takes its thread to the top (decision 0133). The reply said of it is that
 // of the email a reply answers, and so is the proposal the AI wrote. Whose an email is, is the central module's to say (computations/sides.ts).
 import type { EmailStatus, ThreadSummary } from '../../../../shared/email.ts';
 import type { Sql } from '../../../tooling/db.ts';
@@ -15,8 +15,8 @@ import { mayUse } from '../../mailboxes/state/mailboxes.ts';
 /** The threads holding an email the member may see and that meets these conditions, whose parameters are numbered from $3. */
 const threadsMeeting = ({ sql }: Conditions): string => `SELECT e.thread_ref ${[SEEN_BY_MEMBER, ...sql].join(' AND ')}`;
 
-/** When a thread was last written in by somebody else; by us, when nobody else wrote in it. A list is ordered by it. */
-export const LAST_HEARD = 'COALESCE(r.date, n.date)';
+/** When a thread was last written in, by us or by somebody else: the date of its newest email (n). A list is ordered by it. */
+export const LAST_WRITTEN = 'n.date';
 
 /**
  * Whether what waits to be sent for the newest email a thread received (l) is as the AI wrote it with a prompt: its draft, when it has one
@@ -31,8 +31,8 @@ const AS_THE_AI_WROTE = `COALESCE(
 const PREVIOUS = `CASE WHEN p.id IS NULL THEN NULL ELSE json_build_object(
   'fromName', p.from_name, 'fromAddr', p.from_addr, 'isOurs', ${SIDES.ours('p')}, 'snippet', substr(${textTold('p')}, 1, 160)) END`;
 
-/** Each thread as a line of a box: its title, who began it, when, whether that is us and to whom it then went, from its first email; its text from its newest, with who wrote that one, when, and whether it is ours, and the one before it; its date, when somebody else last wrote; its reply from the newest it received, and whether what waits for that one is as the AI wrote it; its standing, its attributes and its count; and how many of its emails are unread. */
-export const THREAD_LINE = `SELECT t.id, l.id AS "emailId", f.from_name AS "fromName", f.from_addr AS "fromAddr", f.subject, t.title, f.date AS started, ${beginsOurs('f')} AS "firstIsOurs", f.to_json AS "toJson", ${LAST_HEARD} AS date, t.status,
+/** Each thread as a line of a box: its title, who began it, when, whether that is us and to whom it then went, from its first email; its text from its newest, with who wrote that one, when, and whether it is ours, and the one before it; its date, when it was last written in; its reply from the newest it received, and whether what waits for that one is as the AI wrote it; its standing, its attributes and its count; and how many of its emails are unread. */
+export const THREAD_LINE = `SELECT t.id, l.id AS "emailId", f.from_name AS "fromName", f.from_addr AS "fromAddr", f.subject, t.title, f.date AS started, ${beginsOurs('f')} AS "firstIsOurs", f.to_json AS "toJson", ${LAST_WRITTEN} AS date, t.status,
   substr(${textTold('n')}, 1, 160) AS snippet, n.from_name AS "lastFromName", n.from_addr AS "lastFromAddr", n.date AS "lastDate", ${SIDES.ours('n')} AS "lastIsOurs", a.email AS mailbox, a.shared,
   t.attributes_json AS "attributesJson",
   ${replyModeOf('l.id')} AS "replyMode",
@@ -45,16 +45,15 @@ export const THREAD_LINE = `SELECT t.id, l.id AS "emailId", f.from_name AS "from
   JOIN LATERAL (SELECT y.* FROM emails y WHERE y.thread_ref = t.id ORDER BY y.date DESC, y.id DESC LIMIT 1) n ON TRUE
   JOIN LATERAL (SELECT y.* FROM emails y WHERE y.thread_ref = t.id ORDER BY ${answeredFirst('y')} LIMIT 1) l ON TRUE
   JOIN LATERAL (SELECT y.* FROM emails y WHERE y.thread_ref = t.id ORDER BY ${firstFirst('y')} LIMIT 1) f ON TRUE
-  JOIN LATERAL (SELECT max(y.date) AS date FROM emails y WHERE y.thread_ref = t.id AND NOT ${SIDES.ours('y')}) r ON TRUE
   LEFT JOIN LATERAL (SELECT y.* FROM emails y WHERE y.thread_ref = t.id ORDER BY y.date DESC, y.id DESC OFFSET 1 LIMIT 1) p ON TRUE`;
 
-/** What a thread line dates: when it began, when somebody else last wrote in it, when its newest email was written. */
+/** What a thread line dates: when it began, when it was last written in, when its newest email was written (the same moment). */
 type Dated = 'started' | 'date' | 'lastDate';
 
-/** The threads a member may see that somebody else wrote in most recently, 200 unless `shown` says fewer, among those holding an email meeting these conditions, parameters numbered from $3. */
+/** The threads a member may see that were written in most recently, 200 unless `shown` says fewer, among those holding an email meeting these conditions, parameters numbered from $3. */
 export async function threadSummaries(db: Sql, { member, organization }: Actor, conditions: Conditions, shown = 200): Promise<ThreadSummary[]> {
   const rows = await db.query<ThreadLine>(
-    `${THREAD_LINE} WHERE t.id IN (${threadsMeeting(conditions)}) ORDER BY ${LAST_HEARD} DESC, t.id DESC LIMIT ${Math.min(Math.trunc(shown), 200)}`,
+    `${THREAD_LINE} WHERE t.id IN (${threadsMeeting(conditions)}) ORDER BY ${LAST_WRITTEN} DESC, t.id DESC LIMIT ${Math.min(Math.trunc(shown), 200)}`,
     [organization.id, member.id, ...conditions.params],
   );
   return rows.map(threadOfLine);

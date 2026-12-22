@@ -71,7 +71,7 @@ PreviousEmail = { fromName: String, fromAddr: String, isOurs: Bool, snippet: Str
 
 # A thread as a line of a box: its title, who began it and when, whether its mailbox sent that email and whom
 # it then went to, the text of its newest email,
-# who wrote that one, when, and whether it is ours, the email before it, none in a thread of one email, the date somebody else last wrote in it, its
+# who wrote that one, when, and whether it is ours, the email before it, none in a thread of one email, the date it was last written in, its
 # number as a thread, the number of the newest email received in it, whose attributes it tells
 # and for which it says whether the AI wrote a proposal, how many emails it holds, and how many of them are unread.
 ThreadSummary = {

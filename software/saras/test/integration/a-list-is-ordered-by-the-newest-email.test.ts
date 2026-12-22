@@ -1,6 +1,6 @@
-// A list of threads is ordered by when somebody else last wrote in each, and a thread says whether
-// its newest email is ours: sent by the mailbox, or the copy it received of what it sent (doc/7-us-and-them.md).
-// An answer of ours leaves its thread where it was in the list (decision 0048), and the thread says who
+// A list of threads is ordered by the newest email of each, ours or theirs, and a thread says whether
+// that email is ours: sent by the mailbox, or the copy it received of what it sent (doc/7-us-and-them.md).
+// An answer of ours takes its thread to the top of the list (decision 0133), and the thread says who
 // wrote that answer and when, as it says when it began (decision 0049).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -35,16 +35,16 @@ async function begun(): Promise<{ stack: Stack; me: ApiClient; arrives: (folder:
   return { stack, me, arrives };
 }
 
-test('an answer of ours leaves its thread where it was in the list, and is told as ours', async () => {
+test('an answer of ours takes its thread to the top of the list, and is told as ours', async () => {
   const { stack, me, arrives } = await begun();
   try {
     const [before, thread] = [await order(me), await quote(me)];
     assert.ok(!thread.lastIsOurs && before[0] !== thread.id, 'a thread somebody else wrote last, and not the most recent');
     await arrives('Sent', written('"Moi Test" <me@corp.example>', 'reponse@corp.example', 2, 'Voici notre offre.'));
     const answered = await quote(me);
-    assert.deepEqual([answered.lastIsOurs, answered.date, answered.snippet], [true, thread.date, 'Voici notre offre.'], 'it tells our answer, and is dated from the email answered');
-    assert.deepEqual(await order(me), before, 'answering moved it neither up nor down');
-    assert.deepEqual([answered.started, answered.lastFromName, answered.lastFromAddr, answered.lastDate > answered.date], [thread.started, 'Moi Test', 'me@corp.example', true], 'it began when it did, and says who wrote last, and when');
+    assert.deepEqual([answered.lastIsOurs, answered.date, answered.snippet], [true, answered.lastDate, 'Voici notre offre.'], 'it tells our answer, and is dated from it');
+    assert.equal((await order(me))[0], thread.id, 'answering took it to the top');
+    assert.deepEqual([answered.started, answered.lastFromName, answered.lastFromAddr, answered.lastDate > thread.date], [thread.started, 'Moi Test', 'me@corp.example', true], 'it began when it did, and says who wrote last, and when');
   } finally {
     await stack.stop();
   }
@@ -53,10 +53,10 @@ test('an answer of ours leaves its thread where it was in the list, and is told 
 test('the copy the mailbox received of what it sent is ours too; an email from its address that it did not send is theirs, as when somebody else writes again', async () => {
   const { stack, me, arrives } = await begun();
   try {
-    const [before, thread] = [await order(me), await quote(me)];
+    const thread = await quote(me);
     await arrives('Sent', written('"Moi Test" <me@corp.example>', 'reponse@corp.example', 2, 'Voici notre offre.'));
     await arrives('INBOX', written('"Moi Test" <ME@corp.example>', 'reponse@corp.example', 3, 'Voici notre offre, en copie.'));
-    assert.deepEqual([(await quote(me)).lastIsOurs, (await quote(me)).snippet, await order(me)], [true, 'Voici notre offre, en copie.', before], 'ours by the Message-ID of what was sent, and the thread where it was');
+    assert.deepEqual([(await quote(me)).lastIsOurs, (await quote(me)).snippet, (await order(me))[0]], [true, 'Voici notre offre, en copie.', thread.id], 'ours by the Message-ID of what was sent, and the thread the most recent');
     await arrives('INBOX', written('"Le scanner" <me@corp.example>', 'scan@corp.example', 4, 'Un document numérisé.'));
     assert.deepEqual([(await quote(me)).lastIsOurs, (await order(me))[0]], [false, thread.id], 'the mailbox did not send it: theirs, whatever its address, and the thread is the most recent');
     await arrives('INBOX', written('"Claire Martin" <claire@client.example>', 'devis-2@client.example', 5, 'Merci, pouvez-vous ajouter 5 licences ?'));

@@ -19,9 +19,9 @@ What derives from the sides:
 - **An email is ours** when its side is us, or when it is internal and the way counts it as ours. Otherwise it is **theirs**.
 - **A thread is begun by us** when it holds an email its mailbox sent that answers none ([decision 0072](decisions/0072-a-member-writes-an-email-that-answers-none.md)). That email is its first, whatever the dates say.
 - **The other party** of a thread is who wrote its first email; in a thread we began, whom that email went to.
-- **We wrote last** in a thread when its newest email is ours; a thread is dated from the newest of its emails that is theirs, and from its newest when all are ours ([decision 0048](decisions/0048-a-list-is-ordered-by-when-somebody-else-last-wrote.md)).
+- **We wrote last** in a thread when its newest email is ours. A thread is dated from its newest email, ours or theirs ([decision 0133](decisions/0133-a-list-is-ordered-by-the-newest-email.md)).
 
-Us is a fact, the same in every way. So are *begun by us*, the other party, the email a reply answers and the emails a list holds: they read us alone. **A way changes only who wrote last**: what a card says, the date a list is ordered by, and the filter on the last word.
+Us is a fact, the same in every way. So are *begun by us*, the other party, the email a reply answers and the emails a list holds: they read us alone. **A way changes only who wrote last**: what a card says, and the filter on the last word.
 
 ## The ways
 
@@ -71,7 +71,7 @@ The mailbox way knows nobody as internal: what is internal by another way is *th
 
 ### What a thread says
 
-A thread holds the emails named, in that order: the first answers none, each of the others answers the one before. *Card names* is the other party, and no way changes it. Under a way, *They* reads: the card says *They wrote last* and the thread is dated from its newest email. *We* reads: the card says *We wrote last* and the thread stays where it was.
+A thread holds the emails named, in that order: the first answers none, each of the others answers the one before. *Card names* is the other party, and no way changes it. Under a way, *They* reads: the card says *They wrote last*. *We* reads: the card says *We wrote last*. Either way the thread is dated from its newest email.
 
 Where every way agrees, the thread holds no internal email:
 
@@ -102,7 +102,7 @@ The ways split on two questions. Does a request among us call for the mailbox's 
 | What a member sees, or what saras does | Reads |
 | --- | --- |
 | A card: *They wrote last* or *We wrote last*, the mark and the date of its last email, *AI proposed* shown only when they wrote last | Ours, of the newest email |
-| The order of a list, of a board and of a column of a kanban | The newest email that is theirs |
+| The order of a list, of a board and of a column of a kanban | The newest email, whoever wrote it |
 | A board's filter on the last word | Ours, of the newest email |
 | The name on a card, the subject and the date a thread began | Begun by us, and the other party |
 | What a box, a search and a board's filters match and count | The emails that are not us, and the first of a thread we began that nobody answered |
