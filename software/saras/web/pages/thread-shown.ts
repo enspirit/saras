@@ -1,5 +1,6 @@
 // A thread as its address shows it. After its `?`, the address names the emails unfolded (the latest
-// by default), the reply being written (none: the reply area is closed), and whether the middle of
+// by default), the reply being written (none: the reply area is closed, unless a draft of the reader
+// waits, which it opens on, its email unfolded), and whether the middle of
 // a long thread shows. The reply being written is the one that goes on with the thread, at its end
 // (`reply=end`: it answers the latest email received), or the reply to one email, under it (`reply=12`);
 // `to=all` opens it addressed to everyone the email went to. Everything the reader does to the view is a change of address:
@@ -11,6 +12,7 @@ import { emailAhead, readEmail } from '../api/emails.ts';
 import { readThread, threadAhead } from '../api/threads.ts';
 import { heldForNext } from '../ahead.ts';
 import { route, showPage } from '../navigation.ts';
+import { me } from '../session.ts';
 import { changedSince } from './since.ts';
 import type { Forwarding } from './forwarding.ts';
 
@@ -151,12 +153,29 @@ async function wholeOf(id: number, emails: EmailSummary[]): Promise<EmailWithIts
   return email;
 }
 
-/** A thread as the address shows it: its emails, and those the address has read whole. */
+/** Whether the draft kept for an email is the reader's to finish, where a reply is written: a colleague's waits on its row, for them to take up. */
+const mineToFinish = ({ reply, status }: EmailWithItsReply, replies: ReadFrom['replies']): boolean =>
+  reply?.mode === 'draft' && (!reply.by || reply.by === me().email) && replies(status);
+
+/** The email a thread opens answering when its address names none: the last a draft of the reader waits for, so that it is written on at once. */
+function resumedIn(emails: EmailSummary[], full: Map<number, EmailWithItsReply>, latest: number, replies: ReadFrom['replies']): number | null {
+  if (route().query.has(ANSWERED)) return null;
+  const waits = (e: EmailSummary): boolean => e.replyMode === 'draft' && (!isUs(e) || e.id === latest) && mineToFinish(full.get(e.id)!, replies);
+  return emails.findLast(waits)?.id ?? null;
+}
+
+/**
+ * A thread as the address shows it: its emails, and those the address has read whole. Where it names no reply, the reply area opens on the draft
+ * of the reader, under the email it answers, unfolded beside the others; at the end of the thread for the latest received.
+ */
 export async function shownOf(emails: EmailSummary[], opened: number[] | null, { hrefOf, replies }: ReadFrom): Promise<Shown> {
   const { query } = route();
-  const { open, latest, atEnd, answered, whole } = namedIn(emails, opened, query);
+  const { open, latest, atEnd: named, answered: asked, whole } = namedIn(emails, opened, query);
   const loaded = await Promise.all(whole.map((id) => wholeOf(id, emails)));
   const full = new Map(loaded.map((e) => [e.id, e] as const));
+  const resumed = resumedIn(emails, full, latest, replies);
+  if (resumed && !opened) open.add(resumed);
+  const [answered, atEnd] = [asked ?? resumed, named || resumed === latest];
   const now = { open: [...open], answered: atEnd ? AT_END : answered, toAll: query.get(TO) === ALL, whole: query.has(WHOLE) };
   return { emails, open, full, latest: full.get(latest)!, answered: answered ? full.get(answered)! : null, atEnd, toAll: now.toAll, whole: now.whole, replies, at: (otherwise) => hrefTo(hrefOf, { ...now, ...otherwise }) };
 }

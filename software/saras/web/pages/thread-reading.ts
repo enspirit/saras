@@ -1,9 +1,9 @@
 // A thread open in the reading pane, after the design of the thread. Its header names the thread
 // and carries the buttons that move it; under it, its attributes. Its emails are the rows of one
 // sheet (thread-rows.ts), each unfolding in place into the email, the middle of a long thread behind
-// its number. The reply area is closed until asked: Reply, at the end of the sheet or on the row of
-// an email received, opens it as a row of the thread, which scrolls as one; sending the reply or
-// discarding it closes it.
+// its number. The reply area is closed until asked, or a draft of the reader waits (thread-shown.ts):
+// Reply, at the end of the sheet or on the row of an email received, opens it as a row of the thread,
+// which scrolls as one; sending the reply or discarding it closes it.
 // Sent, the reply is leaving for a moment, a row of the thread still (reply-leaving.ts): taken back,
 // the reply area opens on it again. Once it left, the reply is the last email of the thread, and the
 // one unfolded.
