@@ -9,7 +9,7 @@ import { connectInbox } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
 import type { Stack } from '../support/stack.ts';
 
-interface Line { emailId: number; subject: string; status: string }
+interface Line { emailId: number; subject: string; status: string; unread: number }
 
 const PASSWORD = 'un-bon-mot-de-passe';
 const threads = async (me: ApiClient): Promise<Line[]> => (await me('GET', '/threads?box=all')).body.threads;
@@ -47,6 +47,25 @@ test('a reset takes away what the organisation set up, keeps its mailbox and its
     await me('POST', '/organization/furnishing', { workflow: 'inbox', attributes: ['type'], rules: ['aside'] });
     const sorted = (await me('POST', '/rules/sorting/apply')).body.emails as number[];
     assert.ok(sorted.includes((await named(me, /^Report de/)).emailId), 'the rules of the new furnishing speak of what was answered before the reset');
+  } finally {
+    await stack.stop();
+  }
+});
+
+test('the welcome places what is still to sort by who wrote last, and leaves what nobody read', async () => {
+  const stack = await startStack();
+  const me = createClient(() => stack.url);
+  try {
+    await setUp(me, stack);
+    const [quote, meeting] = [await named(me, /^Demande de devis/), await named(me, /^Report de/)];
+    assert.equal((await me('POST', '/organization/reset', { password: PASSWORD, name: 'corp' })).status, 200);
+    const unread = (await threads(me)).filter((thread) => thread.unread > 0 && ![quote.emailId, meeting.emailId].includes(thread.emailId)).length;
+    assert.equal((await me('PUT', '/emails/read', { ids: [quote.emailId, meeting.emailId], read: true })).status, 200);
+    const placed = await me('POST', '/rules/welcome/apply');
+    assert.equal(placed.status, 200);
+    assert.deepEqual([(await named(me, /^Demande de devis/)).status, (await named(me, /^Report de/)).status], ['ours', 'waiting'], 'they wrote last: our camp; we did: theirs');
+    assert.equal((await threads(me)).filter((thread) => thread.status === 'sort').length, unread, 'what nobody read stays to sort');
+    assert.ok(unread > 0 && placed.body.changed >= 2);
   } finally {
     await stack.stop();
   }

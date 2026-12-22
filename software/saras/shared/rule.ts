@@ -50,8 +50,11 @@ export type DelayUnit = (typeof DELAY_UNITS)[number];
 /** A step a line names, by its key, or every step of a kind: `none` is Solved, `done` every step of that kind. */
 export type StepNamed = StepKey | StepKind;
 
-/** The rules there are, by their kind. A thread says which one put it where it stands. */
-export const RULE_KINDS = ['sorting'] as const;
+/**
+ * The rules there are, by their kind. A thread says which one put it where it stands. `welcome` is no rule an organisation keeps: it
+ * places the conversations found when it gets started, once, by who wrote last (decision 0142).
+ */
+export const RULE_KINDS = ['sorting', 'welcome'] as const;
 export type RuleKind = (typeof RULE_KINDS)[number];
 
 /**

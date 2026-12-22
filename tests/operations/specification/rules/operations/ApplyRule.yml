@@ -12,6 +12,11 @@ description: >-
   precise line a sender meets says where its threads go, and what values they
   are given where they have none, or one a rule gave. A thread that stands
   anywhere else is where somebody put it, and does not move (decision 0077).
+  The welcome is the rule of an organisation that gets started, or starts
+  again, applied once the sorting lines spoke: it keeps nothing, and speaks of
+  the threads still to sort in which every email was read and no reply was
+  written, whoever began them; one in which we wrote last is in their camp,
+  one in which they did is in ours (decision 0142).
 input: RuleNamed
 output: RuleApplied
 
@@ -28,8 +33,10 @@ ReqPost:
       && all(emails, e ~> e.status == old.email(e.id).status || old.email(e.id).status == 'sort')
   - (x) it names the first email of each thread it changed: >-
       count(output.emails) == output.changed && all(output.emails, id ~> email(id) != old.email(id))
-  - (x) a thread it moved stands where a line gives: >-
-      all(emails, e ~> e.status == old.email(e.id).status || contains(stepsGiven, e.status))
+  - (x) a thread the sorting lines moved stands where a line gives: >-
+      input.kind != 'sorting' || all(emails, e ~> e.status == old.email(e.id).status || contains(stepsGiven, e.status))
+  - (x) a thread the welcome moved is in a camp, ours or theirs: >-
+      input.kind != 'welcome' || all(emails, e ~> e.status == old.email(e.id).status || e.status == 'ours' || e.status == 'waiting')
   - (x) no line changes, and no email does but in where it stands and its values: >-
       sortingLines == old.sortingLines && count(emails) == count(old.emails)
   - (x) a value changes only where the thread had none, or one a rule gave, and then says the sorting lines gave it: >-
@@ -75,6 +82,14 @@ examples:
     then: 200
     and:
       - nothing of Atelier Nord moves: output.changed == 0 && seenBy.member.threadBoxes == old.seenBy.member.threadBoxes
+
+  - when: a member has the welcome applied
+    given: test/base, as member
+    input: { kind: welcome }
+    then: 200
+    and:
+      - what it moved left the threads to sort: output.changed == old.threadBoxes.sort - threadBoxes.sort
+      - no thread ends, and none is put away: threadBoxes.closed == old.threadBoxes.closed && threadBoxes.dropped == old.threadBoxes.dropped
 
 counterexamples:
   - when: no rule is of this kind

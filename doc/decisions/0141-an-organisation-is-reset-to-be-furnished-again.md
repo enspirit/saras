@@ -14,7 +14,7 @@ The product owner did not want that experience, nor its place: an administrator 
 - **What it holds of the world stays**: its members and their roles, its mailboxes, the folder each watches and what was fetched, the emails, what was written and sent, the drafts, the key and the model of its AI and when the AI writes. Nothing is fetched again: a mailbox is asked nothing, and no quota of a mail host is spent.
 - **Its conversations start again**, every one of them, as the product owner asked. None holds a value, nor says a rule put it where it stands: each is to sort, wherever a member or a rule had put it. A reply written in one is a member's word that a rule does not undo ([0071](0071-a-rule-gives-a-thread-its-values-when-something-happens-to-it.md)); a reset takes that word back, so a thread keeps the moment it started again, and only what is written after it holds a rule off. A conversation we began is to sort too, and no line speaks of it, as before.
 - **It is asked as the deletion of the organisation is**: in Settings → Organisation, with the password and the name typed, then a confirmation. It cannot be undone.
-- **The browser then asks what bothers again**, and the path ends as it does with a mailbox that watches a folder: ApplyFurnishing, then ApplyRule, then the board. The page of the attributes leads to the question no more.
+- **The browser then asks what bothers again**, and the path ends as it does with a mailbox that watches a folder: ApplyFurnishing, then ApplyRule for the sorting lines and for the welcome ([0142](0142-getting-started-places-conversations-by-who-wrote-last.md)), then the board. The page of the attributes leads to the question no more.
 
 ## Alternatives
 
@@ -29,7 +29,7 @@ The product owner did not want that experience, nor its place: an administrator 
 
 - One operation more in `settings`: its specification is `settings/operations/ResetOrganization.yml`. No table; one column, `threads.started_again`, by migration 0054, null for every thread there is: a server of the version before neither reads nor writes it. It reads `OrganizationLeft`, what DeleteOrganization is given.
 - What sweeps what it takes away: a board, a line and a prompt go by their own statement for a whole organisation; a prompt that goes leaves what was written with it, which names it no more, as DeletePrompt does. The order a member gave their boards names boards that are gone, as after DeleteBoard.
-- Every conversation a member had sorted is to sort again, and the rules installed next say where it goes. That is what was asked, and what is lost of a member's sorting. One we began, or one we answered that no line speaks of, waits to sort: no rule of a furnishing says yet that what we wrote last is in their camp.
+- Every conversation a member had sorted is to sort again, and the rules installed next say where it goes. That is what was asked, and what is lost of a member's sorting. One we began or answered is then placed by who wrote last ([0142](0142-getting-started-places-conversations-by-who-wrote-last.md)).
 - An administrator who resets and leaves the question unanswered has an organisation with nothing set up, as one that starts. *Start over* and *Configuration* are on the path.
 - [0136](0136-a-sorting-line-may-speak-of-what-a-person-wrote.md) says an organisation furnished before asks for a board to be proposed again to have its line on what a person wrote: it writes the line, or resets.
 

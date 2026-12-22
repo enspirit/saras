@@ -33,6 +33,9 @@ const SORTING: Running<LinesByDomain> = {
   startedAt: (lines) => (lines.has(ANYONE) ? null : [...lines.keys()]),
 };
 
+/** The welcome keeps nothing, and speaks of the threads anyone began. */
+const WELCOME: Running<null> = { rule: RULES.welcome, seenBy: async () => null, holdingFor: async () => null, startedAt: () => null };
+
 /** Applies a rule now, as a member asked: what it gives, given to the threads it speaks of that it changes. Those, by their first email. */
 const applying = <Kept>({ rule, seenBy, startedAt }: Running<Kept>) => async (db: Sql, actor: Actor): Promise<RuleApplied> => {
   const kept = await seenBy(db, actor);
@@ -48,7 +51,7 @@ const askedAtStart = <Kept>({ rule, holdingFor }: Running<Kept>) => async (db: S
   return (thread) => ((gives) => gives && { gives, rule: rule.kind })(saidBy(rule, 'started', thread, kept));
 };
 
-const APPLYING: Record<RuleKind, (db: Sql, actor: Actor) => Promise<RuleApplied>> = { sorting: applying(SORTING) };
+const APPLYING: Record<RuleKind, (db: Sql, actor: Actor) => Promise<RuleApplied>> = { sorting: applying(SORTING), welcome: applying(WELCOME) };
 const AT_START = [askedAtStart(SORTING)];
 
 export const applyNow = (db: Sql, actor: Actor, kind: RuleKind): Promise<RuleApplied> => APPLYING[kind](db, actor);
@@ -72,7 +75,7 @@ const takingBack = <Kept>({ rule, seenBy }: Running<Kept>) => async (db: Sql, ac
   return { changed: moved.length, emails: moved };
 };
 
-const TAKING_BACK: Record<RuleKind, ReturnType<typeof takingBack>> = { sorting: takingBack(SORTING) };
+const TAKING_BACK: Record<RuleKind, ReturnType<typeof takingBack>> = { sorting: takingBack(SORTING), welcome: takingBack(WELCOME) };
 
 export const takeBack = (db: Sql, actor: Actor, kind: RuleKind, emails: number[], restore: () => Promise<void>): Promise<RuleApplied> => TAKING_BACK[kind](db, actor, emails, restore);
 

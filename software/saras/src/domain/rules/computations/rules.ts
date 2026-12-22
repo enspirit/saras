@@ -31,6 +31,10 @@ export interface Asked {
   us: boolean;
   answers: boolean;
   written: boolean;
+  /** Whether an email of it is not read yet; not said, none is. */
+  unread?: boolean;
+  /** Whether its newest email is ours; not said, it is theirs. */
+  oursLast?: boolean;
 }
 
 /** A rule, of which `Kept` is what the organisation keeps for it: the sorting lines. */
@@ -60,8 +64,22 @@ export const SORTING: Rule<LinesByDomain> = {
   gives: (thread, lines) => lineSpeaking(lines, thread.mailbox, thread)?.gives,
 };
 
+/**
+ * The welcome (decision 0142): of a conversation still to sort once the sorting lines spoke, when an organisation gets started or
+ * starts again, who wrote last says whose turn it is: ours, and it is in their camp; theirs, and it is in ours. One that holds an
+ * email nobody read stays to sort, and so does one a member wrote a reply in. It keeps nothing, is asked of no thread that starts,
+ * and only when it is applied now: what arrives afterwards is the sorting lines' alone.
+ */
+export const WELCOME: Rule<null> = {
+  kind: 'welcome',
+  events: ['requested'],
+  from: FIRST_STEP,
+  when: (thread) => !thread.written && !thread.unread,
+  gives: (thread) => ({ status: thread.oursLast ? 'waiting' : 'ours' }),
+};
+
 /** The rules, in the order they are asked: the first that gives an attribute a value gives it. */
-export const RULES = { sorting: SORTING } as const satisfies Record<RuleKind, Rule<never>>;
+export const RULES = { sorting: SORTING, welcome: WELCOME } as const satisfies Record<RuleKind, Rule<never>>;
 
 /**
  * What a rule gives a thread when something happens: nothing on an event it does not name, of a thread that stands elsewhere than where
