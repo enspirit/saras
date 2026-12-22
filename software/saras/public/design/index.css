@@ -57,6 +57,8 @@
 @import url("molecules/tabs.css") layer(molecules);
 @import url("molecules/segmented.css") layer(molecules);
 @import url("molecules/steps.css") layer(molecules);
+@import url("molecules/board-sketch.css") layer(molecules);
+@import url("molecules/disclosure.css") layer(molecules);
 @import url("molecules/workflow-path.css") layer(molecules);
 @import url("molecules/choices.css") layer(molecules);
 @import url("molecules/table.css") layer(molecules);
@@ -100,6 +102,7 @@
 @import url("organisms/app-shell.css") layer(organisms);
 @import url("organisms/nav-page.css") layer(organisms);
 @import url("organisms/page.css") layer(organisms);
+@import url("organisms/plain-page.css") layer(organisms);
 @import url("organisms/mailbox.css") layer(organisms);
 @import url("organisms/kanban.css") layer(organisms);
 @import url("organisms/reading.css") layer(organisms);

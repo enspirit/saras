@@ -26,11 +26,12 @@ const Choice = (o: ChoiceOption, name: string, chosen?: string, onChange?: (valu
 
 /**
  * One among a few, each explained. `rows` lays them out as a list, for names without explanation;
- * `inline`, side by side on one line, for a few short names.
+ * `inline`, side by side on one line, for a few short names; `pills`, side by side in one tray, the one chosen filled: a setting
+ * one flips, where what it changes is shown beside it.
  */
-export function Choices({ legend, name, options, value, rows = false, inline = false, onChange }: { legend: string; name: string; options: ChoiceOption[]; value?: string; rows?: boolean; inline?: boolean; onChange?: (value: string) => void }): ChoicesHandle {
+export function Choices({ legend, name, options, value, rows = false, inline = false, pills = false, onChange }: { legend: string; name: string; options: ChoiceOption[]; value?: string; rows?: boolean; inline?: boolean; pills?: boolean; onChange?: (value: string) => void }): ChoicesHandle {
   const list = h('div', { class: 'choices__list' });
-  const element = h('fieldset', { class: cx('choices', (rows || inline) && 'choices--rows', inline && 'choices--inline') }, h('legend', { class: 'choices__legend' }, legend), list);
+  const element = h('fieldset', { class: cx('choices', (rows || inline) && 'choices--rows', inline && 'choices--inline', pills && 'choices--pills') }, h('legend', { class: 'choices__legend' }, legend), list);
   const fill = (items: ChoiceOption[], chosen?: string): void => list.replaceChildren(...items.map((o) => Choice(o, name, chosen, onChange)));
   fill(options, value);
   return {

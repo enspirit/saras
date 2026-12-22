@@ -26,3 +26,11 @@
 .choice__title { font-weight: var(--weight-medium); }
 .choice:has(:checked) .choice__title { font-weight: var(--weight-strong); }
 .choice__hint { font-size: var(--text-sm); color: var(--color-text-muted); }
+/* Pills: the options in one tray, the one chosen filled. The radio is there for the keyboard, and not drawn. */
+.choices--pills .choices__list { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: var(--control-inset); background: var(--color-surface-sunken); border-radius: var(--radius-md); }
+.choices--pills .choice { position: relative; align-items: center; min-height: calc(var(--control-md) - 2 * var(--control-inset)); padding: 0 var(--space-3); background: transparent; border: 0; border-radius: var(--radius-sm); font-size: var(--text-sm); }
+.choices--pills .choice:hover { background: var(--color-hover); }
+.choices--pills .choice:has(:checked) { background: var(--color-accent); color: var(--color-on-accent); }
+.choices--pills .choice:has(:focus-visible) { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+.choices--pills .choice__radio { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.choices--pills .choice__title { font-weight: var(--weight-strong); }

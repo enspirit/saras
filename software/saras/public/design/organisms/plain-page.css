@@ -1,0 +1,34 @@
+/* ---- Plain page: before the application, the brand on a line above and one card on the ground, centred ---- */
+.plain { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--color-bg); }
+.plain__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-5); background: var(--color-surface-sunken); border-bottom: var(--border-width) solid var(--color-border); }
+.plain__head .brandmark { font-size: var(--text-lg); }
+.plain__tools { display: flex; align-items: center; gap: var(--space-2); }
+.plain__main { flex: 1; min-width: 0; padding: var(--space-7) var(--space-5) var(--space-8); }
+.plain__inner { width: 100%; max-width: 560px; margin-inline: auto; }
+.plain--wide .plain__inner { max-width: 860px; }
+.plain__inner > .steps { --steps-width: min(860px, 100vw - 2 * var(--space-5)); width: var(--steps-width); margin: 0 calc((100% - var(--steps-width)) / 2) var(--space-5); }
+.plain__card { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+.plain__asked { display: grid; gap: var(--space-1); }
+.plain__intro { margin: 0; color: var(--color-text-soft); }
+/* What the card holds is set apart by the card alone: no block of it brings a margin, a card or a rule of its own. */
+.plain__card > *, .plain__card > .slot > *, .plain__card .choices, .plain__card .check-group { margin: 0; }
+.plain__card > .slot { display: flex; flex-direction: column; gap: var(--space-4); }
+.plain__card > .segmented { display: flex; }
+.plain__card > .segmented > .segmented__option { flex: 1; }
+.plain__card > .actions { flex-wrap: nowrap; }
+.plain__card > .actions > .btn--primary { flex: 1; }
+/* Wide, a setting is a line: its name, then what it is set to. */
+@media (min-width: 601px) {
+  .plain--wide .choices, .plain--wide .check-group { display: grid; grid-template-columns: calc(var(--space-6) * 4) minmax(0, 1fr); column-gap: var(--space-2); align-items: start; }
+  .plain--wide .choices__legend, .plain--wide .check-group__legend { float: left; width: calc(var(--space-6) * 4); margin: 0; padding-top: var(--space-1); font-family: inherit; font-size: var(--text-sm); font-weight: var(--weight-regular); color: var(--color-text-soft); }
+  .plain--wide .choices__list, .plain--wide .check-group__list { grid-column: 2; justify-self: start; }
+}
+@media (max-width: 600px) {
+  .plain__main { padding: var(--space-4) var(--space-3) var(--space-7); }
+  .plain__card { padding: var(--space-4); }
+  .plain__inner > .steps { --steps-width: 100%; }
+}
+/* A card inside the card is a part of it: the card of the page is the only box. */
+.plain__card .card { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+.plain__card .disclosure__content > .slot + .slot > .check-group { margin-top: var(--space-4); }
+.plain__card .disclosure { margin-bottom: var(--space-3); }

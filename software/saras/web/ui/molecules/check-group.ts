@@ -1,8 +1,10 @@
-import { h } from '../dom.ts';
+import { cx, h } from '../dom.ts';
+import type { Child } from '../dom.ts';
 
 export interface CheckOption {
   value: string;
-  label: string;
+  /** What it says: words, or words with parts of them told apart. */
+  label: Child;
   checked?: boolean;
 }
 
@@ -12,12 +14,15 @@ export interface CheckGroupHandle {
   values(): string[];
 }
 
-/** Several among a few: none ticked means "any". */
-export function CheckGroup({ legend, name, options, hint }: { legend: string; name: string; options: CheckOption[]; hint?: string }): CheckGroupHandle {
+/**
+ * Several among a few: none ticked means "any". Stacked, the options are one below the other: sentences, rather than words.
+ * As tiles, each option is a box to press, tinted once ticked: an answer, rather than a field. Untitled, the legend is read aloud only.
+ */
+export function CheckGroup({ legend, name, options, hint, stacked, tiles, untitled }: { legend: string; name: string; options: CheckOption[]; hint?: string; stacked?: boolean; tiles?: boolean; untitled?: boolean }): CheckGroupHandle {
   const boxes = options.map((o) => h('input', { class: 'checkbox', type: 'checkbox', name, value: o.value, checked: o.checked }));
-  const element = h('fieldset', { class: 'check-group' },
+  const element = h('fieldset', { class: cx('check-group', stacked && 'check-group--stacked', tiles && 'check-group--tiles', untitled && 'check-group--untitled') },
     h('legend', { class: 'check-group__legend' }, legend),
-    h('div', { class: 'check-group__list' }, options.map((o, i) => h('label', { class: 'check-group__option' }, boxes[i], o.label))),
+    h('div', { class: 'check-group__list' }, options.map((o, i) => h('label', { class: 'check-group__option' }, boxes[i], h('span', {}, o.label)))),
     hint && h('p', { class: 'check-group__hint' }, hint),
   );
   return { element, values: () => boxes.filter((box) => box.checked).map((box) => box.value) };
