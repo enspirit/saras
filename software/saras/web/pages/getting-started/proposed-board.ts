@@ -37,7 +37,7 @@ export interface ProposedBoardHandle {
 
 /** The proposal, set as `proposed` says, and theirs to change. */
 export function ProposedBoard(proposed: Furnishing): ProposedBoardHandle {
-  const stands = Choices({ legend: t('attributes.status'), name: 'workflow', pills: true, value: proposed.workflow, options: ORDER.map((key) => ({ value: key, title: t(WORKFLOWS.find((workflow) => workflow.key === key)!.label) })) });
+  const stands = Choices({ legend: t('welcome.proposalStands'), name: 'workflow', pills: true, value: proposed.workflow, options: ORDER.map((key) => ({ value: key, title: t(WORKFLOWS.find((workflow) => workflow.key === key)!.label) })) });
   const attributes = CheckGroup({ legend: t('welcome.proposalAttributes'), name: 'attributes', options: FURNISHED_ATTRIBUTES.map((value) => ({ value, label: t(NAME[value]), checked: proposed.attributes.includes(value) })) });
   const sketch = Slot();
   const rules = ProposedRules();

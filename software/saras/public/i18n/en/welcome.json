@@ -34,7 +34,8 @@
   "stepProposal": "See what we propose",
   "proposalTitle": "Here is the organisation we propose",
   "proposalIntro": "Change what you like. You can fine-tune it later.",
-  "proposalAttributes": "Properties",
+  "proposalStands": "The steps of your workflow",
+  "proposalAttributes": "What each email carries",
   "proposalBack": "Go back",
   "proposalApplying": "Setting up…",
   "furnished": {
@@ -44,13 +45,13 @@
     "relationship": "Relationship",
     "category": "Category"
   },
-  "proposalRules": "Rules",
+  "proposalRules": "Sorting rules",
   "rule": {
-    "back": "When someone replies to a conversation in <step>{waiting}</step> or <step>{closed}</step>, it comes back to <step>{ours}</step>.",
+    "back": "A reply to a conversation in <step>{waiting}</step> or <step>{closed}</step> brings it back to <step>{ours}</step>.",
     "rest": "After {days} days in <step>{waiting}</step> with no answer, a conversation comes back to <step>{ours}</step>.",
     "aside": "Newsletters, receipts and notifications go straight to <step>{closed}</step> when they arrive."
   },
-  "proposalReplies": "Templates",
+  "proposalReplies": "Email templates",
   "replyAcknowledge": "An acknowledgement: we received your email and will come back to you.",
   "replyPerCategory": "An email template for each category: a question, a problem, a request, billing.",
   "sketch": {

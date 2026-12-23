@@ -19,12 +19,6 @@
 .plain__card > .actions > .btn--primary { flex: 1; }
 .plain--wide .plain__card > .actions { justify-content: space-between; }
 .plain--wide .plain__card > .actions > .btn--primary { flex: none; }
-/* Wide, a setting is a line: its name, then what it is set to. */
-@media (min-width: 601px) {
-  .plain--wide .choices, .plain--wide .check-group { display: grid; grid-template-columns: calc(var(--space-6) * 4) minmax(0, 1fr); column-gap: var(--space-2); align-items: start; }
-  .plain--wide .choices__legend, .plain--wide .check-group__legend { float: left; width: calc(var(--space-6) * 4); margin: 0; padding-top: var(--space-1); font-family: inherit; font-size: var(--text-sm); font-weight: var(--weight-regular); color: var(--color-text-soft); }
-  .plain--wide .choices__list, .plain--wide .check-group__list { grid-column: 2; justify-self: start; }
-}
 @media (max-width: 600px) {
   .plain__main { padding: var(--space-4) var(--space-3) var(--space-7); }
   .plain__card { padding: var(--space-4); }

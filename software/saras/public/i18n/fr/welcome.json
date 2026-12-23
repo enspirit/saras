@@ -34,7 +34,8 @@
   "stepProposal": "Voir notre proposition",
   "proposalTitle": "Voici l’organisation que nous proposons",
   "proposalIntro": "Changez ce que vous voulez. Vous pourrez l’affiner plus tard.",
-  "proposalAttributes": "Propriétés",
+  "proposalStands": "Les étapes de votre flux de travail",
+  "proposalAttributes": "Ce que porte chaque email",
   "proposalBack": "Retour",
   "proposalApplying": "Mise en place…",
   "furnished": {
@@ -44,13 +45,13 @@
     "relationship": "Relation",
     "category": "Catégorie"
   },
-  "proposalRules": "Règles",
+  "proposalRules": "Règles de tri",
   "rule": {
-    "back": "Quand quelqu’un répond à une conversation dans <step>{waiting}</step> ou <step>{closed}</step>, elle revient dans <step>{ours}</step>.",
+    "back": "Une réponse à une conversation dans <step>{waiting}</step> ou <step>{closed}</step> la ramène dans <step>{ours}</step>.",
     "rest": "Après {days} jours dans <step>{waiting}</step> sans réponse, une conversation revient dans <step>{ours}</step>.",
     "aside": "Les newsletters, les reçus et les notifications vont directement dans <step>{closed}</step> à leur arrivée."
   },
-  "proposalReplies": "Modèles",
+  "proposalReplies": "Modèles d’email",
   "replyAcknowledge": "Un accusé de réception : nous avons bien reçu votre email et reviendrons vers vous.",
   "replyPerCategory": "Un modèle d’email pour chaque catégorie : une question, un problème, une demande, la facturation.",
   "sketch": {
