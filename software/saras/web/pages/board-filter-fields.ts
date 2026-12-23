@@ -12,7 +12,6 @@ import { filterSections, tidied } from './process-filters.ts';
 import type { Change } from './process-filters.ts';
 import { turnSaid } from './process-filter.ts';
 import { ValueChip, ValueChips } from '../ui/atoms/value-chip.ts';
-import { Muted, Text } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
 import { Facts } from '../ui/molecules/facts.ts';
 import { Block, Field } from '../ui/molecules/field.ts';
@@ -48,9 +47,8 @@ const linesOf = (filter: BoardFilter, attributes: Attribute[], mailboxes: Mailbo
   ...attributes.filter((a) => !a.system).flatMap((a) => valuesOf(a, filter)),
 ];
 
-/** What a filter keeps, a line per thing it is on, or that it keeps every conversation. */
-const said = (lines: Line[]): HTMLElement =>
-  (lines.length ? Field(null, Facts(lines.map(([name, chips]) => [name, ValueChips(chips)]))) : Block(Text({}, Muted(t('boards.filterNone')))));
+/** What a filter keeps, a line per thing it is on; nothing when it keeps every conversation, which the button of the filters says. */
+const said = (lines: Line[]): HTMLElement | null => (lines.length ? Field(null, Facts(lines.map(([name, chips]) => [name, ValueChips(chips)]))) : null);
 
 /** The button of the filters, as on a board, with its menu over a filter the form keeps. */
 const button = (filter: BoardFilter, mailboxes: Mailbox[], count: number, kept: FilterKept, change: Change): HTMLElement => FilterButton({
