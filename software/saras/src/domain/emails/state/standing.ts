@@ -113,10 +113,13 @@ export const takeBackFromRule = (db: Sql, threads: Rewritten[]): Promise<number[
 /**
  * Has every thread of an organisation start again (decision 0141): it is to sort, as when it was fetched, holds no value, and does
  * not say a rule put it where it stands; and what was written in it until now is no longer what a rule leaves it alone for.
+ * What saras archived in its mailbox is no longer known as archived by it: the cases that wanted it so are gone, and it would be
+ * put back at the next turn of the clock. A reset asks a mailbox nothing: the email stays where it is.
  */
 export const startAgain = async (db: Sql, organizationId: number): Promise<void> =>
   void (await db.run(
     `UPDATE threads t SET attributes_json = '{}', status_rule = NULL, stay_seen = NULL, started_again = now(), status = $2,
+            told_place = CASE WHEN t.told_place = 'archive' THEN NULL ELSE t.told_place END,
             stood_since = CASE WHEN t.status = $2 THEN t.stood_since ELSE now() END
       WHERE t.account_id IN (SELECT a.id FROM accounts a WHERE a.org_id = $1)`,
     [organizationId, FIRST_STEP],

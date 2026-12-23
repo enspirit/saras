@@ -150,3 +150,16 @@ test('an email a fetch keeps while its thread is told is still told what its thr
   await software();
   assert.deepEqual(stack.folderHolds('Archive').filter((m) => m.raw.includes(QUOTE)).length, 2, 'the reply is archived all the same');
 }));
+
+test('a reset asks the mailbox nothing: what saras archived there stays archived, and is no longer known as archived by it', onAStack(async ({ stack, me, mailbox, emailId, software, due }) => {
+  assert.equal((await me('POST', '/organization/furnishing', { workflow: 'camps', attributes: [] })).status, 200, 'just furnished: reset with no ceremony');
+  await saying(me, mailbox, ARCHIVE);
+  await move(me, emailId, 'closed');
+  await due();
+  await software();
+  assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'Archive', flags: [] }], 'archived by a case');
+  assert.equal((await me('POST', '/organization/reset', {})).status, 200);
+  await due();
+  await software();
+  assert.deepEqual([whereIsTheQuote(stack), await toldOfTheQuote(stack), await toTell(stack)], [[{ folder: 'Archive', flags: [] }], { place: null }, 0], 'left where it is, with nothing left to tell');
+}));
