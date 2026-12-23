@@ -21,8 +21,8 @@ import { PlainPage } from '../../ui/organisms/plain-page.ts';
 /** Where the configuration opens for who leaves the path: on a page that is no step of it. */
 const CONFIGURATION = { admin: '#/attributes', member: '#/settings' };
 
-/** Asks the question again, as of who arrives: what was answered in this tab is forgotten; what was applied stays, and is added to. */
-const startOver = (): void => (forgetAnswers(), void (location.hash = '#/welcome/bother'));
+/** Asks the question again, as of who arrives: what was answered in this tab is forgotten, not that it was applied; what was applied stays until the proposal is applied again, which replaces it (./proposal.ts). */
+const startOver = (): void => (forgetAnswers('applied'), void (location.hash = '#/welcome/bother'));
 
 /** What the line of the brand holds: starting over, past the question; the configuration; the way out. */
 const tools = (step: PathStep): Child[] => [

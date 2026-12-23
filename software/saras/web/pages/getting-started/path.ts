@@ -8,7 +8,7 @@ import { guard } from '../actions.ts';
 import { boardHref } from '../board-addresses.ts';
 import { FIRST_STEP } from '../../../shared/workflow.ts';
 import { isAdmin } from '../../session.ts';
-import { applied, keepStarted } from './answers.ts';
+import { applied, forgetAnswers, keepStarted } from './answers.ts';
 import { Steps } from '../../ui/molecules/steps.ts';
 
 export type PathStep = 'bother' | 'proposal' | 'connect' | 'folder' | 'read';
@@ -28,9 +28,10 @@ export const openFirstEmail = guard(async () => {
   location.hash = threads[0] ? `${boardHref(first, '', threads[0].id)}?welcome` : boardHref(first);
 });
 
-/** Where the path ends, once the folder is chosen and fetched: the board of every step, for an administrator; a first email, for an invited member. */
+/** Where the path ends, once the folder is chosen and fetched, and with it what this tab kept of the answers: who comes back to the proposal later is asked again, and what they then apply takes nothing away of what they set up since. Then: the board of every step, for an administrator; a first email, for an invited member. */
 export function leavePath(): void {
   if (isAdmin() && applied()) keepStarted(true);
+  forgetAnswers();
   if (isAdmin()) location.hash = boardHref({ step: 'all' });
   else void openFirstEmail();
 }
