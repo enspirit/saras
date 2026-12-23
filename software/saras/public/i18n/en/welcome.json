@@ -50,7 +50,8 @@
     "rest": "After {days} days in <step>{waiting}</step> with no answer, a conversation comes back to <step>{ours}</step>.",
     "aside": "Newsletters, receipts and notifications go straight to <step>{closed}</step> when they arrive."
   },
-  "proposalReplies": "Email templates",
+  "proposalReplies": "Templates",
+  "replyAcknowledge": "An acknowledgement: we received your email and will come back to you.",
   "replyPerCategory": "An email template for each category: a question, a problem, a request, billing.",
   "sketch": {
     "label": "A sketch of the board proposed",

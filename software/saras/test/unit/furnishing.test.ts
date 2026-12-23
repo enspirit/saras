@@ -18,7 +18,7 @@ const said = (who: Who, ...bothers: Bother[]): string => {
   return [workflow, attributes.join(' '), split ?? '-', rules.join(' '), replies.join(' ')].join(' | ');
 };
 
-const EVERY_REPLY = 'general question problem request billing';
+const EVERY_REPLY = 'general acknowledge question problem request billing';
 
 test('each problem, ticked alone, has its furnishing', () => {
   const cases: [Who, Bother, string][] = [
@@ -28,7 +28,7 @@ test('each problem, ticked alone, has its furnishing', () => {
     ['alone', 'chase', 'camps | type relationship | - | back rest aside | general'],
     ['alone', 'turn', 'camps | type priority relationship | - | back rest aside | general'],
     ['alone', 'todos', 'tasks | type priority | - | back rest aside | general'],
-    ['team', 'person', 'desk | type who category | who | back rest aside | general'],
+    ['team', 'person', 'desk | type who category | who | back rest aside | general acknowledge'],
     ['team', 'repeat', `desk | type category | category | back rest aside | ${EVERY_REPLY}`],
     ['team', 'noise', 'inbox | type | - | back rest aside | general'],
     ['team', 'turn', 'camps | type priority relationship | - | back rest aside | general'],
@@ -68,8 +68,8 @@ test('what a set of attributes allows: rules, replies, and what the board splits
   assert.deepEqual(rulesOf([]), ['back', 'rest']);
   assert.deepEqual(rulesOf(['who']), ['back', 'rest']);
   assert.deepEqual(rulesOf(['type', 'category']), ['back', 'rest', 'aside']);
-  assert.deepEqual(repliesOf(['type']), ['general']);
-  assert.deepEqual(repliesOf(['category']).length, 5);
+  assert.deepEqual(repliesOf(['type']), ['general', 'acknowledge']);
+  assert.deepEqual(repliesOf(['category']).length, 6);
   assert.deepEqual([splitFor(['type', 'category', 'who']), splitFor(['type', 'category']), splitFor(['type', 'priority', 'relationship']), splitFor([])], ['who', 'category', null, null]);
 });
 
@@ -162,6 +162,7 @@ test('a furnishing given holds the replies asked: a reply of a category with the
   const cases: [Record<string, unknown>, string][] = [
     [{ workflow: 'desk', attributes: ['category'], replies: ['billing', 'general', 'billing'] }, 'desk | category |  | - | general | billing'],
     [{ workflow: 'desk', attributes: ['type'], replies: ['general'] }, 'desk | type |  | - | general'],
+    [{ workflow: 'camps', attributes: [], replies: ['acknowledge'] }, 'camps |  |  | - | acknowledge'],
     [{ workflow: 'desk', attributes: ['type'], replies: ['question'] }, 'invalid: organization.invalidFurnishing'],
     [{ workflow: 'desk', attributes: ['category'], replies: ['thanks'] }, 'invalid: organization.invalidFurnishing'],
   ];

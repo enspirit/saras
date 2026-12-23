@@ -50,7 +50,8 @@
     "rest": "Après {days} jours dans <step>{waiting}</step> sans réponse, une conversation revient dans <step>{ours}</step>.",
     "aside": "Les newsletters, les reçus et les notifications vont directement dans <step>{closed}</step> à leur arrivée."
   },
-  "proposalReplies": "Modèles d’email",
+  "proposalReplies": "Modèles",
+  "replyAcknowledge": "Un accusé de réception : nous avons bien reçu votre email et reviendrons vers vous.",
   "replyPerCategory": "Un modèle d’email pour chaque catégorie : une question, un problème, une demande, la facturation.",
   "sketch": {
     "label": "Une esquisse du tableau proposé",

@@ -31,7 +31,8 @@ description: >-
   named and written in the administrator's language, which says it suits the
   emails of that category; not one whose name a prompt of the organisation
   bears already, and none for the general reply, which every organisation
-  starts with. An attribute the
+  starts with. The acknowledgement, a prompt that says an email was received
+  and will be answered, is asked with any attributes and suits no category. An attribute the
   organisation already has under that name is left as it is, and a line of the
   same conditions is written once, so that furnishing twice gives nothing
   twice.
@@ -155,6 +156,15 @@ examples:
           count(boards) == count(old.boards) + 1 && board(5001).name == 'By who' && board(5001).split == { attribute: '1003', mode: 'kanban' }
       - it shows every conversation, and a member sees it: >-
           board(5001).filter == {} && seenBy.member.seesBoard(5001)
+
+  - when: an administrator asks for the acknowledgement
+    given: test/base, as admin
+    input: { workflow: desk, attributes: [type], replies: [acknowledge] }
+    then: 200
+    and:
+      - the organisation has one prompt more, named so, which suits no email more than another: >-
+          count(prompts) == count(old.prompts) + 1 && count(promptsNamed('Acknowledgement')) == 1
+          && all(promptsNamed('Acknowledgement'), p ~> p.affinity == {})
 
   - when: an administrator asks for the category and the replies of two of them
     given: test/base, as admin

@@ -42,7 +42,7 @@ export function ProposedRules(): ProposedRulesHandle {
   const values = (): FurnishedRule[] => (shown?.group.values() ?? []) as FurnishedRule[];
   element.addEventListener('change', () => shown?.offered.forEach((rule) => (values().includes(rule) ? unticked.delete(rule) : unticked.add(rule))));
   const show = (workflow: WorkflowKey, offered: FurnishedRule[]): void => {
-    const group = CheckGroup({ legend: t('welcome.proposalRules'), name: 'rules', stacked: true, options: SHOWN.map((rule) => ({ value: rule, label: sentence(rule, workflow), checked: offered.includes(rule) && !unticked.has(rule), disabled: !offered.includes(rule) })) });
+    const group = CheckGroup({ legend: t('welcome.proposalRules'), name: 'rules', stacked: true, toggles: true, options: SHOWN.map((rule) => ({ value: rule, label: sentence(rule, workflow), checked: offered.includes(rule) && !unticked.has(rule), disabled: !offered.includes(rule) })) });
     shown = { offered, group };
     slot.show(group.element);
   };

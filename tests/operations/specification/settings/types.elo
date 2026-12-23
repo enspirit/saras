@@ -40,9 +40,9 @@ FurnishedAttribute = String(a | 'organization.invalidFurnishing': contains(['typ
 # of rest, what nobody wrote by hand is put aside when it arrives.
 FurnishedRule = String(r | 'organization.invalidFurnishing': contains(['back', 'rest', 'aside'], r))
 
-# A ready reply saras furnishes an organisation with: the general one, which it has already, and
-# one per category of an email.
-FurnishedReply = String(r | 'organization.invalidFurnishing': contains(['general', 'question', 'problem', 'request', 'billing'], r))
+# A ready reply saras furnishes an organisation with: the general one, which it has already, an
+# acknowledgement, and one per category of an email.
+FurnishedReply = String(r | 'organization.invalidFurnishing': contains(['general', 'acknowledge', 'question', 'problem', 'request', 'billing'], r))
 
 # What an administrator has their organisation furnished with: the workflow its threads are shown
 # in, the attributes asked for, the rules, the attribute a board of its own splits by, and the
