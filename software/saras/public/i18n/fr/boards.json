@@ -46,14 +46,11 @@
   "showAsList": "Afficher en liste",
   "showAsKanban": "Afficher en kanban",
   "split": "Diviser en sous-tableaux",
-  "splitHint": "Un par valeur d’une propriété, ou par boîte mail.",
   "splitBy": "Diviser selon",
   "splitByMailbox": "Boîte mail",
   "splitMode": "Sous-tableaux affichés comme",
-  "splitModeHint": "Divisé selon où en est une conversation, un sous-tableau est une liste.",
   "sectionBoard": "Le tableau",
   "sectionFilter": "Ce qu’il montre",
   "sectionSplit": "Sous-tableaux",
-  "filterNone": "Toutes les conversations",
   "filterClear": "Retirer les filtres"
 }

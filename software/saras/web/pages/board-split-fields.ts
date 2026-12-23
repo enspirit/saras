@@ -27,7 +27,7 @@ export function splitFields(board: Board | null, attributes: Attribute[]): { fie
   const by = Select(splitting(attributes).map((one) => ({ value: one.key, label: one.name, selected: one.key === split?.attribute })));
   const mode = Select(BOARD_MODES.map((one) => ({ value: one, label: t(MODE_LABEL[one]), selected: (split?.mode ?? 'list') === one })));
   const byField = Field(t('boards.splitBy'), by);
-  const modeField = Field(t('boards.splitMode'), mode, { hint: t('boards.splitModeHint') });
+  const modeField = Field(t('boards.splitMode'), mode);
   const kanban = mode.querySelector<HTMLOptionElement>('option[value="kanban"]')!;
   const shown = (): void => {
     [byField.hidden, modeField.hidden] = [!on.checked, !on.checked];
@@ -37,6 +37,6 @@ export function splitFields(board: Board | null, attributes: Attribute[]): { fie
   on.addEventListener('change', shown);
   by.addEventListener('change', shown);
   shown();
-  const fields = [CheckField(t('boards.split'), on, { hint: t('boards.splitHint') }), byField, modeField];
+  const fields = [CheckField(t('boards.split'), on), byField, modeField];
   return { fields, given: () => (on.checked ? { attribute: by.value, mode: mode.value as BoardMode } : undefined) };
 }

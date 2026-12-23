@@ -46,14 +46,11 @@
   "showAsList": "Show as a list",
   "showAsKanban": "Show as a kanban",
   "split": "Split into sub-boards",
-  "splitHint": "One per value of a property, or per mailbox.",
   "splitBy": "Split by",
   "splitByMailbox": "Mailbox",
   "splitMode": "Sub-boards shown as",
-  "splitModeHint": "Split by where a conversation stands, a sub-board is a list.",
   "sectionBoard": "The board",
   "sectionFilter": "What it shows",
   "sectionSplit": "Sub-boards",
-  "filterNone": "Every conversation",
   "filterClear": "Remove the filters"
 }
