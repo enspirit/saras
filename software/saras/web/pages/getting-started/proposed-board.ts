@@ -45,7 +45,7 @@ export function ProposedBoard(proposed: Furnishing): ProposedBoardHandle {
   const ticked = (): FurnishedAttribute[] => attributes.values() as FurnishedAttribute[];
   const follow = (): void => {
     rules.show(stands.value() as WorkflowKey, rulesOf(ticked()));
-    replies.show(ticked());
+    replies.show(stands.value() as WorkflowKey, ticked());
     sketch.show(sketchOf(stands.value() as WorkflowKey, ticked(), splitFor(ticked())));
   };
   const { element } = Slot(stands.element, attributes.element, sketch.element, rules.element, replies.element);
