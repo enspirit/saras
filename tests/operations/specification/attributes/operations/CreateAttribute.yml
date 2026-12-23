@@ -51,9 +51,9 @@ examples:
     input: { name: Reviewer, kind: member }
     then: 201
     and:
-      - its values are ada, ines and milo, by their numbers, with no colour: >-
+      - its values are ada, ines and milo, by their numbers and their names, with no colour: >-
           output.values == [
-            {key: '1001', label: 'ada@atelier.example'}, {key: '1002', label: 'ines@atelier.example'}, {key: '1003', label: 'milo@atelier.example'}
+            {key: '1001', label: 'Ada Admin'}, {key: '1002', label: 'Ines Admin'}, {key: '1003', label: 'Milo Member'}
           ]
 
   - when: values are given to an attribute whose values are the members

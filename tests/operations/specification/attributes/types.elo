@@ -8,7 +8,9 @@ AttributeKind = String(k | k == 'choice' || k == 'member')
 # The colour of a value of a choice: one of the seven we know.
 ValueColor = String(c | contains(['grey', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'sky', 'teal', 'brown'], c))
 
-# A value of an attribute, by its key. Of a choice, with its colour; a member has none.
+# A value of an attribute, by its key. Of a choice, with its colour; a member has none,
+# and is labelled as the other members see them: by their name, or by their address
+# when they gave none.
 AttributeValue = { key: String, label: String, color :? ValueColor }
 
 # An attribute of the organisation, as a member is told it. `system` is the one

@@ -122,6 +122,17 @@ test('members read the attributes; only administrators change them', async () =>
   assert.equal((await alice('GET', '/attributes')).body.length, 2);
 });
 
+test('an attribute whose values are the members names each by the name they gave, or by their address when they gave none', async () => {
+  const who = (await alice('POST', '/attributes', { name: 'Who', kind: 'member' })).body;
+  assert.deepEqual(who.values.map((v: { label: string }) => v.label), ['alice@acme.example', 'bruno@acme.example']);
+  assert.equal((await bruno('PUT', '/settings', { name: '  Bruno Petit ' })).status, 200);
+  const labels = async (): Promise<string[]> => (await alice('GET', '/attributes')).body.find((a: { key: string }) => a.key === who.key).values.map((v: { label: string }) => v.label);
+  assert.deepEqual(await labels(), ['alice@acme.example', 'Bruno Petit'], 'as the other members see them');
+  assert.equal((await bruno('PUT', '/settings', { name: '' })).status, 200);
+  assert.deepEqual(await labels(), ['alice@acme.example', 'bruno@acme.example'], 'a name taken back');
+  assert.equal((await alice('DELETE', `/attributes/${who.key}`)).status, 200);
+});
+
 test('the priority an organisation starts with is its own: it is renamed, given other values, given to an email, and deleted', async () => {
   const edited = await alice('PUT', `/attributes/${priority}`, { name: 'Urgence', values: [{ label: 'Aujourd’hui', color: 'red' }, 'Plus tard'] });
   assert.deepEqual([edited.status, edited.body.name, edited.body.system, edited.body.values], [200, 'Urgence', false, [{ key: '1', label: 'Aujourd’hui', color: 'red' }, { key: '2', label: 'Plus tard', color: 'grey' }]]);

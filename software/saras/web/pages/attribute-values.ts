@@ -3,12 +3,16 @@
 import type { Attribute, AttributeValue } from '../../shared/attribute.ts';
 import { t } from '../i18n.ts';
 import { valueLabel } from './attribute-names.ts';
+import { shortAmong } from './short-name.ts';
 import { ValueChip } from '../ui/atoms/value-chip.ts';
 
-/** A value as a chip, in its colour. A member is named by the part of their address before the @, the whole of it as a tooltip. */
+/**
+ * A value as a chip, in its colour. A member is said short, the whole as a tooltip: by the first word of the name they gave, or by the
+ * part of their address before the @ when they gave none; by the whole of it when another member would be said alike.
+ */
 export const chipOf = (attribute: Attribute, value: AttributeValue, small = false): HTMLSpanElement =>
   attribute.kind === 'member'
-    ? ValueChip(value.label.split('@')[0] ?? value.label, { small, plain: true, title: value.label })
+    ? ValueChip(shortAmong(value.label, attribute.values.map((v) => v.label)), { small, plain: true, title: value.label })
     : ValueChip(valueLabel(attribute, value), { color: value.color, small });
 
 /** The chip of the value with this key; nothing when the attribute no longer has it. */

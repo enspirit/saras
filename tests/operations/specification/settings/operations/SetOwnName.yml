@@ -15,6 +15,7 @@ ReqPre:
 ReqPost:
   - (x) every other member is told of themselves what they were
   - (+) nothing of another member changes
+  - ( ) an attribute whose values are the members names the member by it, or by their address when they have none
 
 examples:
   - when: a member gives their name
@@ -24,6 +25,8 @@ examples:
     and:
       - it is the one given, without the spaces around: myName == 'Milo M.'
       - the administrators see it: seenBy.admin.memberWith(old.myAddress).name == 'Milo M.'
+      - the attribute Who names them by it: >-
+          map(seenBy.admin.attribute('1003').values, v ~> v.label) == ['Ada Admin', 'Ines Admin', 'Milo M.']
 
   - when: a member gives a name of 130 characters
     given: test/base, as member
@@ -38,3 +41,5 @@ examples:
     then: 200
     and:
       - they have none: myName == ''
+      - the attribute Who names them by their address: >-
+          map(seenBy.admin.attribute('1003').values, v ~> v.label) == ['Ada Admin', 'Ines Admin', 'milo@atelier.example']
