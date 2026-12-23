@@ -52,11 +52,20 @@ export function keepApplied(): void {
   }
 }
 
-/** Forgets the answers and that they were applied: the question is asked again, as of who arrives. */
-export function forgetAnswers(): void {
+/** Forgets that the answers were applied: what is applied next adds to what the organisation has, and takes nothing away. */
+export function forgetApplied(): void {
+  try {
+    sessionStorage.removeItem(appliedKey());
+  } catch {
+    // Without storage nothing was kept.
+  }
+}
+
+/** Forgets the answers, and that they were applied unless `applied` is kept: the question is asked again, as of who arrives. */
+export function forgetAnswers(keeping?: 'applied'): void {
   try {
     sessionStorage.removeItem(storageKey());
-    sessionStorage.removeItem(appliedKey());
+    if (!keeping) sessionStorage.removeItem(appliedKey());
   } catch {
     // Without storage nothing was kept.
   }
