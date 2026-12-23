@@ -100,14 +100,15 @@ export async function messagesOf(db: Sql, { thread, seen }: Pick<ToTell, 'thread
  * The mailbox was told: what it now knows of the thread, as of when it was read. Whether it was told the emails are read is no more
  * kept (`told_read`, decision 0112): a member reading them tells it. If the thread changed meanwhile, it is still to
  * tell, and as of when it was told before: an email a fetch kept while it was told, which it did not see, is then still one that
- * joined since, and is told what its thread is.
+ * joined since, and is told what its thread is. Where it knows what it knew when the thread was read, nothing is written of it: a
+ * thread that started again meanwhile (decision 0141) is not said archived by saras again.
  */
-export const told = async (db: Sql, { thread, since, seen }: Pick<ToTell, 'thread' | 'since' | 'seen'>, now: { place: string | null }): Promise<void> =>
+export const told = async (db: Sql, { thread, since, seen, toldPlace }: Pick<ToTell, 'thread' | 'since' | 'seen'> & Partial<Pick<ToTell, 'toldPlace'>>, now: { place: string | null }): Promise<void> =>
   void (await db.run(
-    `UPDATE threads SET told_place = $4, told_at = CASE WHEN tell_since = $2::timestamptz THEN $3::timestamptz ELSE told_at END, tell_after = NULL,
+    `UPDATE threads SET told_place = CASE WHEN $5::boolean THEN told_place ELSE $4 END, told_at = CASE WHEN tell_since = $2::timestamptz THEN $3::timestamptz ELSE told_at END, tell_after = NULL,
        tell_since = CASE WHEN tell_since = $2::timestamptz THEN NULL ELSE tell_since END
      WHERE id = $1`,
-    [thread, since, seen, now.place],
+    [thread, since, seen, now.place, toldPlace !== undefined && toldPlace === now.place],
   ));
 
 /**
