@@ -34,7 +34,7 @@ interface AttributeFields {
 
 /** The values of a choice, to type and colour; those of the pre-configured attribute only change colour. */
 const valuesField = (attribute: Attribute | null): ValueEditorHandle => ValueEditor({
-  values: attribute?.kind === 'choice' ? attribute.values.map((value) => ({ label: valueLabel(attribute, value), color: value.color ?? 'grey' })) : [],
+  values: attribute?.kind === 'choice' ? attribute.values.map((value) => ({ key: value.key, label: valueLabel(attribute, value), color: value.color ?? 'grey' })) : [],
   colors: VALUE_COLORS,
   fixed: attribute?.system,
   placeholder: t('attributes.addValue'),

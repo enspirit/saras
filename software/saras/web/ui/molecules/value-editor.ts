@@ -7,6 +7,8 @@ import { cx, h } from '../dom.ts';
 import { popover } from '../popover.ts';
 
 export interface EditedValue {
+  /** What the value is known by, for one that was there already: it keeps it, whatever else changes. */
+  key?: string;
   label: string;
   color: Tone;
 }

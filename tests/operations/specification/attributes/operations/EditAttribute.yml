@@ -28,6 +28,9 @@ ReqPost:
         && output.kind == (if input.kind == 'member' then 'member' else 'choice')
         && (output.kind == 'member' || labels(output.values) == labelsKept(input.values))
       )
+  - (x) a value of one of the organisation's own that is still given keeps its key: >-
+      output.system || output.kind == 'member' || old.attribute(input.key).kind == 'member'
+      || all(output.values, v ~> let was = find(old.attribute(input.key).values, o ~> o.label == v.label) in was == null || was.key == v.key)
   - (x) the pre-configured one has its values in the colours given, each at its place: >-
       !output.system || all([0, 1, 2, 3, 4], place ~>
         colourGiven(input.values, place) == null || at(output.values, place).color == colourGiven(input.values, place))
@@ -63,6 +66,15 @@ examples:
     then: 200
     and:
       - the value is told by its new name: labels(output.values) == ['Invoices', 'Sales']
+      - the seven emails whose thread had a topic keep it, by its key: count(valued(emailsTold, '1002')) == 7
+
+  - when: an administrator removes a value of the topic and adds another
+    given: test/base, as admin
+    input: { key: "1002", name: Topic, kind: choice, values: [{ key: "2", label: Sales, color: blue }, { label: Support, color: green }] }
+    then: 200
+    and:
+      - Sales keeps its key, and Support takes one never given, not that of Billing: >-
+          output.values == [{key: '2', label: 'Sales', color: 'blue'}, {key: '3', label: 'Support', color: 'green'}]
       - the seven emails whose thread had a topic keep it, by its key: count(valued(emailsTold, '1002')) == 7
 
   - when: an administrator makes Who a choice

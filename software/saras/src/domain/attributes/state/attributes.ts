@@ -1,8 +1,9 @@
 // State: the attributes an organisation gives its emails.
 import { STATUS } from '../../../../shared/attribute.ts';
-import type { Attribute, AttributeGiven, AttributeValue, ValueGiven } from '../../../../shared/attribute.ts';
+import type { Attribute, AttributeGiven, AttributeValue } from '../../../../shared/attribute.ts';
 import type { Sql } from '../../../tooling/db.ts';
-import { STATUS_VALUES, attributeTold, inColorsKept } from '../computations/attributes.ts';
+import { STATUS_VALUES, attributeTold, inColorsKept, valuesKeyed } from '../computations/attributes.ts';
+import type { ValueKept } from '../computations/attributes.ts';
 import type { OrganizationRow } from '../../model/organization.ts';
 import { Refusal } from '../../refusal.ts';
 
@@ -45,15 +46,22 @@ export async function attributeOf(db: Sql, organization: OrganizationRow, key: u
   return attribute;
 }
 
-const valuesKept = (values: ValueGiven[]): string => JSON.stringify(values.map(({ label, color }, index) => ({ key: String(index + 1), label, color })));
-
 export async function addAttribute(db: Sql, organizationId: number, { name, kind, values }: AttributeGiven): Promise<string> {
-  const added = await db.one<{ id: number }>('INSERT INTO attributes (org_id, name, kind, values_json) VALUES ($1, $2, $3, $4) RETURNING id', [organizationId, name, kind, valuesKept(values)]);
+  const added = await db.one<{ id: number }>('INSERT INTO attributes (org_id, name, kind, values_json) VALUES ($1, $2, $3, $4) RETURNING id', [organizationId, name, kind, JSON.stringify(valuesKeyed([], values))]);
   return String(added!.id);
 }
 
-export const changeAttribute = async (db: Sql, organizationId: number, key: string, { name, kind, values }: AttributeGiven): Promise<void> =>
-  void (await db.run('UPDATE attributes SET name = $1, kind = $2, values_json = $3 WHERE org_id = $4 AND id = $5 AND key IS NULL', [name, kind, valuesKept(values), organizationId, Number(key) || 0]));
+/** The values one of the organisation's own keeps, those gone among them; none for a key it does not have. */
+export async function valuesKeptOf(db: Sql, organizationId: number, key: string): Promise<ValueKept[]> {
+  const row = await db.one<{ values_json: string }>('SELECT values_json FROM attributes WHERE org_id = $1 AND id = $2 AND key IS NULL', [organizationId, Number(key) || 0]);
+  return JSON.parse(row?.values_json || '[]') as ValueKept[];
+}
+
+/** One of the organisation's own, with this name and these values: each keeps its key (decision 0152). */
+export async function changeAttribute(db: Sql, organizationId: number, key: string, { name, kind, values }: AttributeGiven): Promise<void> {
+  const kept = valuesKeyed(await valuesKeptOf(db, organizationId, key), values);
+  await db.run('UPDATE attributes SET name = $1, kind = $2, values_json = $3 WHERE org_id = $4 AND id = $5 AND key IS NULL', [name, kind, JSON.stringify(kept), organizationId, Number(key) || 0]);
+}
 
 /** What is kept of the pre-configured attribute: the colour of each of its values. */
 export async function keepSystemAttribute(db: Sql, organizationId: number, { key, values }: Pick<Attribute, 'key' | 'values'>): Promise<void> {

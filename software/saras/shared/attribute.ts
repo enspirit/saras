@@ -19,8 +19,9 @@ export interface AttributeValue {
   color?: ValueColor;
 }
 
-/** A value of a choice as an administrator gives it. */
+/** A value of a choice as an administrator gives it: with its key when it is one the attribute has already, which it keeps. */
 export interface ValueGiven {
+  key?: string;
   label: string;
   color: ValueColor;
 }
