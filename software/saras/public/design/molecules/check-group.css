@@ -4,6 +4,7 @@
 .check-group__list { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
 .check-group--stacked .check-group__list { flex-direction: column; gap: var(--space-3); }
 .check-group__option { display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+.check-group__option > :is(.checkbox, .toggle) { flex: none; }
 .check-group__option:has(:disabled) { color: var(--color-text-muted); cursor: not-allowed; }
 .check-group__hint { margin: var(--space-2) 0 0; font-size: var(--text-sm); color: var(--color-text-muted); }
 .check-group--untitled .check-group__legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
