@@ -23,6 +23,10 @@ const JUST_FURNISHED_DAYS = 7;
 export const noteFurnished = async (db: Sql, organizationId: number, furnished: boolean): Promise<void> =>
   void (await db.run('UPDATE organizations SET furnished_at = CASE WHEN $2 THEN now() END WHERE id = $1', [organizationId, furnished]));
 
+/** Whether an organisation starts: it was furnished never, and has no mailbox, whoever's. */
+export const startsNow = async (db: Sql, organizationId: number): Promise<boolean> =>
+  Boolean(await db.one('SELECT 1 FROM organizations o WHERE o.id = $1 AND o.furnished_at IS NULL AND NOT EXISTS (SELECT 1 FROM accounts a WHERE a.org_id = o.id)', [organizationId]));
+
 /** Whether an organisation was furnished a few days ago at most. */
 export const justFurnished = async (db: Sql, organizationId: number): Promise<boolean> =>
   Boolean(await db.one('SELECT 1 FROM organizations WHERE id = $1 AND furnished_at > now() - make_interval(days => $2)', [organizationId, JUST_FURNISHED_DAYS]));

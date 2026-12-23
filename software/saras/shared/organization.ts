@@ -22,6 +22,8 @@ export interface Organization {
   workflow: WorkflowKey;
   /** Whether the emails saras archived in a mailbox are put back when nothing wants them archived any more (decision 0100): they are, until an administrator says otherwise. */
   putsBack: boolean;
+  /** Whether it starts: it was furnished never and has no mailbox, whoever's. Then, and only then, its administrator is asked what bothers them (decision 0137). */
+  starting: boolean;
   model?: string;
   hasKey?: boolean;
 }

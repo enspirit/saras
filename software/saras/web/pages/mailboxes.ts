@@ -10,7 +10,7 @@ import { fmtWhen } from '../i18n/dates.ts';
 import { ActionButton, confirmAction, guard, notify } from './actions.ts';
 import { sayFetched } from './what-was-fetched.ts';
 import { connectMailboxPage } from './connect-mailbox.ts';
-import { isAdmin } from '../session.ts';
+import { isAdmin, me } from '../session.ts';
 import { answers, applied } from './getting-started/answers.ts';
 import { editMailboxPage } from './edit-mailbox.ts';
 import { shell, toConfiguration } from './shell.ts';
@@ -63,8 +63,8 @@ const mailboxesTable = (mailboxes: Mailbox[]): HTMLDivElement =>
 const fetchFailures = (mailboxes: Mailbox[]): HTMLDivElement[] =>
   mailboxes.filter((a) => a.lastError && a.folder).map((a) => Callout('warn', `${a.email}: ${problemText(a.lastError as NonNullable<Mailbox['lastError']>)}`));
 
-/** Whether what bothers them is asked first, and a board proposed: of an administrator with no mailbox yet, once in this tab. */
-const asksFirst = (mailboxes: Mailbox[], part: unknown): boolean => mailboxes.length === 0 && part !== 'connect' && isAdmin() && !(answers() && applied());
+/** Whether what bothers them is asked first, and a board proposed: of an administrator of an organisation that starts, as the server says it, once. One that was furnished or has a mailbox, be it one this member does not see, is not asked. */
+const asksFirst = (mailboxes: Mailbox[], part: unknown): boolean => mailboxes.length === 0 && part !== 'connect' && isAdmin() && me().organization.starting && !(answers() && applied());
 
 /** The list of mailboxes, or the page of the `part` asked for: connect, edit/<id>, folder/<id>. */
 export const mailboxesPage = guard(async (part = '', id: number | null = null, oauthError?: string | null, oauthDetail?: string) => {

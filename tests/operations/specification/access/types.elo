@@ -128,8 +128,9 @@ Writing = String(w | w == 'never' || w == 'none' || w == 'fetch')
 Workflow = String(w | w == 'camps' || w == 'inbox' || w == 'desk' || w == 'tasks')
 
 # The organisation as one of its members sees it: its model and whether it has
-# a key are told to its administrators only.
-Organization = { id: Int, name: String, writing: Writing, workflow: Workflow, putsBack: Bool, model :? String, hasKey :? Bool }
+# a key are told to its administrators only. It starts while it was furnished never and
+# has no mailbox, whoever's: then its administrator is asked what bothers them.
+Organization = { id: Int, name: String, writing: Writing, workflow: Workflow, putsBack: Bool, starting: Bool, model :? String, hasKey :? Bool }
 
 # One of the organisations a person is a member of, as they are told it: its number, its name,
 # and what they are there.
