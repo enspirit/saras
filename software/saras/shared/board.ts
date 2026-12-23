@@ -39,12 +39,20 @@ export type BoardMode = (typeof BOARD_MODES)[number];
 
 /**
  * How a board splits into sub-boards (decision 0117): one per value of an attribute, by its key (`status` for where a thread stands,
- * or the number of one of the organisation's own), each shown as `mode` says. Split by where a thread stands, a sub-board is a list.
+ * or the number of one of the organisation's own), or one per mailbox (`mailbox`, decision 0151), each shown as `mode` says. Split
+ * by where a thread stands, a sub-board is a list.
  */
 export interface BoardSplit {
   attribute: string;
   mode: BoardMode;
 }
+
+/** What a board splits by to have a sub-board per mailbox, where it names an attribute otherwise: no key of an attribute is a word (decision 0151). */
+export const BY_MAILBOX = 'mailbox';
+
+/** The filter of a sub-board: its board's, with its value: the mailbox of its number, or its value for the attribute the board splits by. */
+export const partFilter = (filter: BoardFilter, { attribute }: Pick<BoardSplit, 'attribute'>, value: string): BoardFilter =>
+  attribute === BY_MAILBOX ? { ...filter, mailbox: [Number(value)] } : { ...filter, attributes: { ...filter.attributes, [attribute]: [value] } };
 
 /** A sub-board as a member sees it: the value it keeps, by its key; and, as its board says them, how many threads it shows and how many changed. */
 export interface BoardPart {
@@ -77,7 +85,7 @@ export interface Board {
   changed?: number;
   /** How it splits into sub-boards, when it does. */
   split?: BoardSplit;
-  /** Its sub-boards, when it splits: one per value of the attribute that its filter keeps, in the order of the attribute. */
+  /** Its sub-boards, when it splits: one per value of the attribute that its filter keeps, in the order of the attribute; or one per mailbox it keeps that this member may use, by its number. */
   parts?: BoardPart[];
 }
 

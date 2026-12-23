@@ -1,24 +1,29 @@
 // What the application remembers between pages: who is signed in, how many emails each box
-// holds, the boards of the menu, the attributes and the sorting lines of the organisation, and the brand of the installation.
+// holds, the boards of the menu and the mailboxes their sub-boards are named after, the attributes and the sorting lines of the
+// organisation, and the brand of the installation.
 
 import type { Attribute } from '../shared/attribute.ts';
+import { BY_MAILBOX } from '../shared/board.ts';
 import type { Board, BoardsAsked } from '../shared/board.ts';
 import type { Box } from '../shared/email.ts';
+import type { Mailbox } from '../shared/mailbox.ts';
 import type { Profile } from '../shared/member.ts';
 import type { SortingLine } from '../shared/rule.ts';
 import { WORKFLOW_KEYS } from '../shared/workflow.ts';
 import type { WorkflowKey } from '../shared/workflow.ts';
 import { readAttributes } from './api/attributes.ts';
 import { readBoards } from './api/boards.ts';
+import { readMailboxes } from './api/mailboxes.ts';
 import { readSortingLines } from './api/rules.ts';
 import { readMe } from './api/settings.ts';
 import { speak } from './i18n.ts';
 import type { Brand } from './ui/brand.ts';
 
-export const session: { me: Profile | null; counts: Partial<Record<Box, number>>; changed?: Partial<Record<Box, number>>; boards: Board[]; attributes: Attribute[]; lines: SortingLine[]; brand: Brand } = {
+export const session: { me: Profile | null; counts: Partial<Record<Box, number>>; changed?: Partial<Record<Box, number>>; boards: Board[]; mailboxes: Mailbox[]; attributes: Attribute[]; lines: SortingLine[]; brand: Brand } = {
   me: null,
   counts: {},
   boards: [],
+  mailboxes: [],
   attributes: [],
   lines: [],
   brand: { name: '', tagline: '', logo: null, logoDark: null, shortName: null, icon: '/brand/favicon.svg', byline: '', credit: '', creditLinks: {}, euHosting: false },
@@ -55,11 +60,12 @@ let boardsRead = { at: 0, moment: '' };
 /** How long what the menu says of the boards answers for a page that is not one of them, in milliseconds. */
 const BOARDS_HELD_FOR = 60_000;
 
-/** Asks the server again for the boards of the menu, with what changed in each since the moment chosen, and remembers them. A failure leaves the menu as it was. */
+/** Asks the server again for the boards of the menu, with what changed in each since the moment chosen, and remembers them, with the mailboxes when a board splits by them. A failure leaves the menu as it was. */
 export async function refreshBoards(): Promise<Board[]> {
   const { moment, since } = counted();
   boardsRead = { at: Date.now(), moment };
   session.boards = await readBoards(since).catch(() => session.boards);
+  if (session.boards.some(({ split }) => split?.attribute === BY_MAILBOX)) session.mailboxes = await readMailboxes().catch(() => session.mailboxes);
   return session.boards;
 }
 

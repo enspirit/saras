@@ -19,7 +19,7 @@ ReqPre:
   - (x) the requester is signed in
   - (x) the member manages it, as its owner or, for a shared one, as an administrator
   - (x) only an administrator makes it shared
-  - (x) a board splits by an attribute of the organisation
+  - (x) a board splits by an attribute of the organisation, or by mailbox
   - (x) a board split by where a thread stands shows its sub-boards as lists
 ReqPost:
   - (x) the member is listed the board as they are answered it, when they still see it: >-
@@ -159,7 +159,7 @@ counterexamples:
     then: 403 boards.sharedByAdministrators
 
   - when: a member splits their board by an attribute the organisation does not have
-    for: a board splits by an attribute of the organisation
+    for: a board splits by an attribute of the organisation, or by mailbox
     given: test/base, as member
     input: { id: 1003, name: To follow, shared: false, mode: list, filter: {}, split: { attribute: "9999", mode: list } }
     then: 400 boards.splitUnknown

@@ -1,5 +1,7 @@
 # 0150 — A card names its mailbox where the member sees several
 
+> **Superseded in part by [0151](0151-a-board-may-split-per-mailbox.md)**: a board may split per mailbox, the alternative set aside here, so that the mailbox of an email is said by the sub-board it is on.
+
 > **Partly supersedes [0049](0049-a-thread-is-one-card-in-a-list-and-on-a-kanban.md)**, which named a shared mailbox alone, when the member saw several shared ones. **Adds to [0139](0139-a-card-leaves-out-what-its-board-says-of-every-card.md)** one more thing a card leaves out.
 
 ## Context

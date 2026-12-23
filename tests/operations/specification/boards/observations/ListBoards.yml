@@ -40,7 +40,7 @@ ReqPost:
       all(output, b ~> b.split == null || all(b.parts, p ~> b.count == null || (p.count != null && p.count <= b.count)))
   - (x) the sub-boards of a board show each thread once at most, so that their counts make no more than the board's: >-
       all(output, b ~> b.split == null || b.count == null || sum(map(b.parts, p ~> p.count)) <= b.count)
-  - ( ) a sub-board shows the threads of its board that have its value, and is named by it
+  - ( ) a sub-board shows the threads of its board that have its value, or are in its mailbox, and is named by it
   - ( ) no moment goes further back than thirty days
 
 examples:
