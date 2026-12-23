@@ -2,7 +2,7 @@
 // what the workflow gives for its steps, what a board a member kept says, and the address each is at.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { attributesOnCards, lastWordOnEveryCard, definitionOfBoard, definitionOfEveryStep, definitionOfStep, keepsStep, repliesAt, sameOrigin } from '../../shared/board-definition.ts';
+import { attributesOnCards, lastWordOnEveryCard, mailboxesOnCards, definitionOfBoard, definitionOfEveryStep, definitionOfStep, keepsStep, repliesAt, sameOrigin } from '../../shared/board-definition.ts';
 import { STEPS, replies, stepOf } from '../../shared/workflow.ts';
 import type { BoardFilter } from '../../shared/board.ts';
 import { givenToMachinesOnly } from '../../shared/rule.ts';
@@ -96,6 +96,18 @@ test('a value is given only to what nobody wrote by hand when every line that gi
     ['a line of newsletters that gives another attribute that value', [line({ 9: 'news' }, true)], false],
   ];
   for (const [said, lines, only] of cases) assert.equal(givenToMachinesOnly(lines, '4', 'news'), only, said);
+});
+
+test('a card names its mailbox among those its board may show: those its filter keeps, or every one the member sees', () => {
+  const mailboxes = [{ id: 3 }, { id: 5 }, { id: 8 }];
+  const cases: [said: string, filter: BoardFilter, among: number[]][] = [
+    ['no filter', {}, [3, 5, 8]],
+    ['a filter on something else', { lastWord: 'theirs' }, [3, 5, 8]],
+    ['two mailboxes kept', { mailbox: [8, 3] }, [3, 8]],
+    ['one kept, which every card would say alike', { mailbox: [5] }, [5]],
+    ['one the member does not see', { mailbox: [4] }, []],
+  ];
+  for (const [said, filter, among] of cases) assert.deepEqual(mailboxesOnCards({ filter }, mailboxes).map((m) => m.id), among, said);
 });
 
 test('no card says who wrote last where every card of its board would say it alike', () => {

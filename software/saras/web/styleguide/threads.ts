@@ -44,11 +44,11 @@ const alone = (): Partial<ThreadCardEntry> => ({
 /** What differs of a conversation whose last email is fresh, written two hours ago: its time. */
 const freshly = (is: ThreadStateIs): Partial<ThreadCardEntry> => ({ dates: { ...sampleEntry(is).dates, last: fmtDate(new Date(Date.now() - 7_200_000).toISOString()) } });
 
-/** A conversation as a line of a list: of one email, unread, with its values; each of the four states, one of them fresh; in a shared mailbox among several; open; searched; ticked. */
+/** A conversation as a line of a list: of one email, unread, with its values; each of the four states, one of them fresh; in a mailbox among several; open; searched; ticked. */
 export const threadsCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.threads') },
     sampleThread('theirs', { ...alone(), fresh: { label: t('since.unreadOne'), ours: false, unread: true }, tags: [ValueChip(t('attributes.color.red'), { color: 'red', small: true }), ValueChip(t('attributes.color.green'), { color: 'green', small: true })] }),
-    sampleThread('theirs', { with: 'Sophie Leroy', party: 'Sophie Leroy', fresh: { label: t('since.newOf', { count: 2, total: 3 }), ours: false }, title: t('styleguide.sample.subject2'), shared: { label: 'contact', title: 'contact@client.example' } }),
+    sampleThread('theirs', { with: 'Sophie Leroy', party: 'Sophie Leroy', fresh: { label: t('since.newOf', { count: 2, total: 3 }), ours: false }, title: t('styleguide.sample.subject2'), mailbox: { label: 'contact', title: 'contact@client.example', shared: true } }),
     sampleThread('ours', { with: 'Marc Dubois', party: 'Marc Dubois, Alex Morgan', title: t('styleguide.sample.subject3'), ...freshly('ours'), fresh: { label: t('since.sentBy', { name: 'Marc' }), ours: true } }),
     sampleThread('draft', { with: 'Paul Lambert', party: 'Paul Lambert', title: t('styleguide.sample.subject2') }),
     sampleThread('ai', { faded: true }),

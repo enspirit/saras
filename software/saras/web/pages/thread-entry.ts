@@ -1,6 +1,6 @@
 // A thread as its card says it, in a list and on a kanban alike, as a mail app says one (decision 0119): whom it is with, who wrote in it,
 // how many emails it holds and when its last one was written; its title (the one a member gave it, else its subject); how that last email
-// starts; where it stands between them and us, its values, and the shared mailbox it is in where there are several.
+// starts; where it stands between them and us, its values, and the mailbox it is in where the member sees several.
 
 import type { Attribute } from '../../shared/attribute.ts';
 import type { LastWord } from '../../shared/board.ts';
@@ -9,6 +9,7 @@ import type { Mailbox } from '../../shared/mailbox.ts';
 import { t } from '../i18n.ts';
 import { fmtDate, fmtFull } from '../i18n/dates.ts';
 import { chipFor } from './attribute-values.ts';
+import { mailboxOnCard } from './mailbox-on-card.ts';
 import { session } from '../session.ts';
 import { changedSince } from './since.ts';
 import { withoutGreeting } from './greeting.ts';
@@ -17,7 +18,7 @@ import type { Child } from '../ui/dom.ts';
 import type { ThreadCardEntry } from '../ui/molecules/thread-card.ts';
 
 /**
- * What a card is said among: the mailboxes the member sees, and the attributes its values are of, the organisation's own unless others
+ * What a card is said among: the mailboxes it may be in, of those the member sees, and the attributes its values are of, the organisation's own unless others
  * are given; and who wrote last, when every card of its board says it alike, which a card then leaves unsaid.
  */
 export interface Among {
@@ -51,10 +52,6 @@ function datesOf(e: ThreadSummary): ThreadCardEntry['dates'] {
   if (e.messages < 2) return { last: fmtDate(e.lastDate), title: t(sent ? 'mailbox.thread.oneSent' : 'mailbox.thread.oneReceived', { when: fmtFull(e.lastDate) }) };
   return { last: fmtDate(e.lastDate), title: t(sent ? 'mailbox.thread.lastSent' : 'mailbox.thread.lastReceived', { started: fmtFull(e.started), last: fmtFull(e.lastDate) }) };
 }
-
-/** The shared mailbox a thread is in, by the name before its domain: said when the member sees several, where it tells them apart. */
-const sharedOf = (e: ThreadSummary, mailboxes: Mailbox[]): ThreadCardEntry['shared'] =>
-  e.shared && mailboxes.filter((m) => m.shared).length > 1 ? { label: e.mailbox.split('@')[0] ?? e.mailbox, title: e.mailbox } : undefined;
 
 /** Whom a thread is with, by name: who began it, or the first it went to when we did. */
 function withWhom({ fromName, fromAddr, firstIsOurs, firstTo: [first] }: ThreadSummary): string {
@@ -93,7 +90,7 @@ export const entryOfThread = (e: ThreadSummary, { mailboxes, attributes, lastWor
   tags: [valuesOf(e, attributes)],
   dates: datesOf(e),
   emails: { count: e.messages, label: t('mailbox.thread.count', { count: e.messages }) },
-  shared: sharedOf(e, mailboxes),
+  mailbox: mailboxOnCard(e, mailboxes),
   fresh: changedSince() ? freshOf(e) : unreadOf(e),
   faded: changedSince() !== undefined && !e.changes,
 });

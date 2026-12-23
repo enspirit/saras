@@ -31,13 +31,13 @@
 .thread-card--unread .thread-card__names, .thread-card--unread .thread-card__title { font-weight: var(--weight-strong); }
 .thread-card--unread .thread-card__date { color: var(--color-accent); font-weight: var(--weight-strong); }
 
-/* Where it stands and its values; at the end the shared mailbox, then what stands out of it, or what it holds. */
+/* Where it stands and its values; at the end the mailbox, then what stands out of it, or what it holds. */
 .thread-card__foot {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1);
   margin-top: var(--space-1);
   font-size: var(--text-xs); color: var(--color-text-muted);
 }
-.thread-card__shared { display: inline-flex; align-items: center; gap: var(--space-1); }
+.thread-card__mailbox { display: inline-flex; align-items: center; gap: var(--space-1); }
 .thread-card__aside { display: inline-flex; align-items: center; gap: var(--space-3); margin-left: auto; }
 .thread-card__aside:empty { display: none; }
 /* What is highlighted: a disc of the accent for emails of theirs that came in, or for those unread (decision 0112); a ring for ours that left. */
