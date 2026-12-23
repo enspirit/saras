@@ -43,13 +43,14 @@ export function ProposedBoard(proposed: Furnishing): ProposedBoardHandle {
   const rules = ProposedRules();
   const replies = ProposedReplies(proposed.replies);
   const ticked = (): FurnishedAttribute[] => attributes.values() as FurnishedAttribute[];
+  const draw = (): void => sketch.show(sketchOf(stands.value() as WorkflowKey, ticked(), splitFor(ticked()), rules.values().includes('aside')));
   const follow = (): void => {
     rules.show(stands.value() as WorkflowKey, rulesOf(ticked()));
     replies.show(stands.value() as WorkflowKey, ticked());
-    sketch.show(sketchOf(stands.value() as WorkflowKey, ticked(), splitFor(ticked())));
+    draw();
   };
   const { element } = Slot(stands.element, attributes.element, sketch.element, rules.element, replies.element);
-  element.addEventListener('change', (event) => void (rules.element.contains(event.target as Node) || replies.element.contains(event.target as Node) || follow()));
+  element.addEventListener('change', (event) => void (replies.element.contains(event.target as Node) || (rules.element.contains(event.target as Node) ? draw() : follow())));
   follow();
   return { element, chosen: () => ({ workflow: stands.value() as WorkflowKey, attributes: ticked(), split: splitFor(ticked()), rules: rules.values(), replies: replies.values() }) };
 }
