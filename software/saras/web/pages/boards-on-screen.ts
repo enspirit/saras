@@ -4,6 +4,7 @@
 import { attributesOnCards, lastWordOnEveryCard, mailboxesOnCards, definitionOfBoard, definitionOfEveryStep, definitionOfPart, definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
 import type { BoardDefinition } from '../../shared/board-definition.ts';
 import type { Attribute } from '../../shared/attribute.ts';
+import { BY_MAILBOX } from '../../shared/board.ts';
 import type { Board, BoardFilter, BoardMode, BoardPart, WhoseTurn } from '../../shared/board.ts';
 import type { View } from '../../shared/email.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
@@ -16,6 +17,7 @@ import { session } from '../session.ts';
 import type { IconName } from '../ui/atoms/icon.ts';
 import type { Tone } from '../ui/atoms/value-chip.ts';
 import { valueLabel } from './attribute-names.ts';
+import { shortAmong } from './short-name.ts';
 import { NEW, boardHref } from './board-addresses.ts';
 import { filterSaidBy } from './process-filter.ts';
 import type { ReadFrom } from './thread-shown.ts';
@@ -99,8 +101,16 @@ export const boardKept = (board: Board, filter = board.filter): BoardOnScreen =>
   canManage: board.canManage,
 });
 
-/** What a sub-board is called and shown with: the name of its value; the icon of its step, split by where a thread stands, else the colour of its value. */
+/** What the sub-board of a mailbox is called and shown with, as a card names its mailbox (decision 0150): by the name before its domain, and the glyph that says whose it is. */
+function mailboxSign(value: string): { title: string; icon: IconName } {
+  const mailbox = session.mailboxes.find(({ id }) => String(id) === value);
+  if (!mailbox) return { title: value, icon: 'mail' };
+  return { title: shortAmong(mailbox.email, session.mailboxes.map(({ email }) => email)), icon: mailbox.shared ? 'users' : 'mail' };
+}
+
+/** What a sub-board is called and shown with: the name of its value; the icon of its step, split by where a thread stands, else the colour of its value; split by mailbox, its mailbox. */
 function partSign(attribute: string, value: string): { title: string; icon: IconName; tone?: Tone } {
+  if (attribute === BY_MAILBOX) return mailboxSign(value);
   if (attribute === STATUS && value in WORDS) return { title: t(WORDS[value as StepKey].label), icon: stepOf(value as StepKey).icon as IconName };
   const known = session.attributes.find(({ key }) => key === attribute);
   const named = known?.values.find(({ key }) => key === value);

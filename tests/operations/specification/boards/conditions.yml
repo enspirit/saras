@@ -12,9 +12,9 @@
 - description: only an administrator makes it shared
   formaldef: "!input.shared || administrator"
 
-# The attributes of the organisation, as who asks sees them: "Stands in" among them.
-- description: a board splits by an attribute of the organisation
-  formaldef: input.split == null || any(attributes, a ~> a.key == input.split.attribute)
+# The attributes of the organisation, as who asks sees them: "Stands in" among them. `mailbox` is the key of none.
+- description: a board splits by an attribute of the organisation, or by mailbox
+  formaldef: input.split == null || input.split.attribute == 'mailbox' || any(attributes, a ~> a.key == input.split.attribute)
 
 - description: a board split by where a thread stands shows its sub-boards as lists
   formaldef: input.split == null || input.split.attribute != 'status' || input.split.mode == 'list'

@@ -2,6 +2,7 @@
 // workflow gives (workflow.ts): a step, or every step at once, the process. Which threads it shows, how it shows them, what a member
 // does from it and what its cards say are read from its definition, and from nowhere else (decision 0057).
 import { STATUS } from './attribute.ts';
+import { partFilter } from './board.ts';
 import type { Board, BoardFilter, BoardMode, LastWord } from './board.ts';
 import { STEPS, replies, replyableFrom } from './workflow.ts';
 import type { Step, StepKey } from './workflow.ts';
@@ -47,7 +48,7 @@ export const definitionOfBoard = ({ id, filter, mode }: Pick<Board, 'id' | 'filt
 /** The definition of a sub-board of a board a member kept: the board's filter with the value it keeps, shown as the board says of its sub-boards (decision 0117). */
 export const definitionOfPart = ({ id, filter, split }: Pick<Board, 'id' | 'filter' | 'split'>, value: string): BoardDefinition => ({
   origin: { board: id, part: value },
-  filter: split ? { ...filter, attributes: { ...filter.attributes, [split.attribute]: [value] } } : filter,
+  filter: split ? partFilter(filter, split, value) : filter,
   mode: split?.mode ?? 'list',
   behavior: { reply: true, bulk: true },
   display: EVERY_ATTRIBUTE,

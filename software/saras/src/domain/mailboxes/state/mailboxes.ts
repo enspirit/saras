@@ -122,3 +122,7 @@ export const mailboxesListed = (db: Sql, { member, organization }: Actor, { sync
 /** Keeps the tokens a host renewed, sealed, with the mailbox. */
 export const keepRenewedTokens = async (db: Sql, mailboxId: number, sealedTokens: string): Promise<void> =>
   void (await db.run('UPDATE accounts SET config_enc = $1 WHERE id = $2', [sealedTokens, mailboxId]));
+
+/** The numbers of the mailboxes a member may use, in the order they are listed: shared ones first. */
+export const mailboxesUsable = async (db: Sql, { member, organization }: Actor): Promise<number[]> =>
+  (await db.query<{ id: number }>(`SELECT a.id FROM accounts a WHERE ${mayUse('$1', '$2')} ORDER BY a.shared DESC, a.id`, [organization.id, member.id])).map(({ id }) => id);

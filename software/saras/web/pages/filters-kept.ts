@@ -4,6 +4,7 @@
 
 import { definitionOfPart, definitionOfStep } from '../../shared/board-definition.ts';
 import type { BoardOrigin } from '../../shared/board-definition.ts';
+import { BY_MAILBOX } from '../../shared/board.ts';
 import type { Board, BoardFilter } from '../../shared/board.ts';
 import { STATUS } from '../../shared/attribute.ts';
 import { keyNow, stepOf } from '../../shared/workflow.ts';
@@ -54,10 +55,11 @@ function ownOf(origin: BoardOrigin, board?: Board): BoardFilter {
   return origin.part === undefined ? board.filter : definitionOfPart(board, origin.part).filter;
 }
 
-/** What makes a board what it is, which the member's filters leave as it is: the step of a step, the attribute a sub-board is a value of. */
+/** What makes a board what it is, which the member's filters leave as it is: the step of a step, the attribute a sub-board is a value of, or its mailbox. */
 function fixedOf(origin: BoardOrigin, board?: Board): string[] {
   if ('step' in origin) return origin.step === 'all' ? [] : [attributeThing(STATUS)];
-  return origin.part !== undefined && board?.split ? [attributeThing(board.split.attribute)] : [];
+  if (origin.part === undefined || !board?.split) return [];
+  return [board.split.attribute === BY_MAILBOX ? 'mailbox' : attributeThing(board.split.attribute)];
 }
 
 /** A board on screen: its own filter, and what makes it. */

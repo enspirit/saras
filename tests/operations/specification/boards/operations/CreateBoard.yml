@@ -5,7 +5,7 @@ description: >-
   A member makes a board: a named view of threads, those its filter keeps,
   by where they stand, their values, their mailbox and whose turn it is, as
   the menu of the filters says it, shown as a list or as a kanban; and, if
-  asked, split into a sub-board per value of an attribute.
+  asked, split into a sub-board per value of an attribute, or per mailbox.
 input: BoardGiven
 output: Board
 
@@ -16,7 +16,7 @@ DomPost:
 ReqPre:
   - (x) the requester is signed in
   - (x) only an administrator makes it shared
-  - (x) a board splits by an attribute of the organisation
+  - (x) a board splits by an attribute of the organisation, or by mailbox
   - (x) a board split by where a thread stands shows its sub-boards as lists
 ReqPost:
   - (x) it is one board more, with this name and this filter, shown the way given: >-
@@ -24,10 +24,11 @@ ReqPost:
       && board(output.id).name == input.name && board(output.id).filter == input.filter
       && board(output.id).mode == input.mode
   - (x) it splits as asked, or not at all: board(output.id).split == input.split
-  - (x) with no condition on the attributes, it has a sub-board per value of the attribute it splits by, in its order: >-
-      input.split == null || input.filter.attributes != null
+  - (x) split by an attribute with no condition on the attributes, it has a sub-board per value of that attribute, in its order: >-
+      input.split == null || input.split.attribute == 'mailbox' || input.filter.attributes != null
         || map(output.parts, p ~> p.value) == map(first(filter(attributes, a ~> a.key == input.split.attribute)).values, v ~> v.key)
   - ( ) with a condition on the attribute it splits by, it has a sub-board for each value that condition keeps, in the order of the attribute
+  - ( ) split by mailbox, it has a sub-board for each mailbox its filter keeps that the member may use, by its number, shared ones first
   - ( ) the filter is kept reduced to the attributes we know
   - ( ) a board shows each member only the threads of mailboxes they may use
 
@@ -72,6 +73,15 @@ examples:
       - a sub-board per step it keeps, whose counts make its own: >-
           map(output.parts, p ~> p.value) == ['sort', 'ours'] && sum(map(output.parts, p ~> p.count)) == output.count
 
+  - when: a member makes a board split by mailbox, as kanbans
+    given: test/base, as member
+    input: { name: By mailbox, shared: false, mode: list, filter: {}, split: { attribute: mailbox, mode: kanban } }
+    then: 201
+    and:
+      - it splits as asked: output.split.attribute == 'mailbox' && output.split.mode == 'kanban'
+      - a sub-board for the one mailbox the member may use, which shows every thread of the board: >-
+          map(output.parts, p ~> p.value) == ['1001'] && first(output.parts).count == output.count
+
 counterexamples:
   - when: the name is blank
     for: BoardGiven
@@ -92,7 +102,7 @@ counterexamples:
     then: 400 request.invalid
 
   - when: a board splits by an attribute the organisation does not have
-    for: a board splits by an attribute of the organisation
+    for: a board splits by an attribute of the organisation, or by mailbox
     given: test/base, as member
     input: { name: By colour, shared: false, mode: list, filter: {}, split: { attribute: "1004", mode: list } }
     then: 400 boards.splitUnknown

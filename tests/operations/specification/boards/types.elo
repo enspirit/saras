@@ -33,10 +33,11 @@ BoardName = String(n | 'boards.nameRequired': !isBlank(n), trim(n) == n && lengt
 BoardMode = String(m | m == 'list' || m == 'kanban')
 
 # How a board splits into sub-boards (decision 0117): one per value of an attribute, by its key (`status`, or the number of
-# one of the organisation's own), each shown the way said here. Split by where a thread stands, a sub-board is a list.
+# one of the organisation's own), or one per mailbox (`mailbox`, decision 0151), each shown the way said here. Split by where a
+# thread stands, a sub-board is a list.
 BoardSplit = { attribute: String(k | !isBlank(k) && length(k) <= 20), mode: BoardMode }
 
-# A sub-board as a member sees it: the value it keeps, by its key, and as a board says them, how many threads it shows and
+# A sub-board as a member sees it: the value it keeps, by its key, or the number of its mailbox, and as a board says them, how many threads it shows and
 # how many changed.
 BoardPart = { value: String, count :? Int(c | c >= 0), changed :? Int(c | c >= 0) }
 

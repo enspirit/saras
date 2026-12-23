@@ -1,5 +1,7 @@
 # 0117 — A board may split into sub-boards, one per value of an attribute
 
+> **Added to by [0151](0151-a-board-may-split-per-mailbox.md)**: a board may also split per mailbox.
+>
 > Third of the changes of [the proposal of the board folders](https://claude.ai/artifact/7wiG7v84kyc4uhULpxMgQw), after [0115](0115-a-board-filters-as-its-filters-menu-does.md) and [0116](0116-the-menu-counts-with-the-threads-alone.md).
 
 ## Context
