@@ -8,10 +8,11 @@ import { isConfigured } from '../../tooling/mail/oauth.ts';
 import { llmSettings } from './computations/key-in-force.ts';
 import { operation } from '../operation.ts';
 import { organizationsOf } from '../access/state/members.ts';
+import { startsNow } from '../access/state/settings.ts';
 import type { Actor, Transacted } from '../world.ts';
 
 /** The organisation as a member sees it; its model and whether it has a key are the administrators' business. */
-function organizationSeenBy({ membership, organization }: Actor): Organization {
+function organizationSeenBy({ membership, organization }: Actor, starting: boolean): Organization {
   const admin = membership.role === 'admin';
   return {
     id: organization.id,
@@ -19,6 +20,7 @@ function organizationSeenBy({ membership, organization }: Actor): Organization {
     writing: organization.automation,
     workflow: organization.workflow,
     putsBack: !organization.archive_one_way,
+    starting,
     model: admin ? organization.model || '' : undefined,
     hasKey: admin ? Boolean(organization.openrouter_key_enc) : undefined,
   };
@@ -40,7 +42,7 @@ export const readProfile = operation({
   call: async ({ db, config, vault }, actor: Actor): Promise<Profile> => ({
     email: actor.member.email,
     name: actor.member.name,
-    organization: organizationSeenBy(actor),
+    organization: organizationSeenBy(actor, await startsNow(db, actor.organization.id)),
     role: actor.membership.role,
     operator: actor.member.operator,
     organizations: await organizationsOf(db, actor.member.id),
