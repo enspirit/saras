@@ -12,3 +12,8 @@
 .board-sketch__card:nth-child(even) .board-sketch__line { width: 50%; }
 .board-sketch__card:nth-child(even) .board-sketch__line--soft { width: 75%; }
 @media (max-width: 600px) { .board-sketch { padding: var(--space-2); } .board-sketch__row { gap: var(--space-1); } .board-sketch__card { padding: var(--space-1); } }
+/* Narrow, the sketch keeps the width its columns need and is scrolled sideways: a column cut says nothing. */
+@media (max-width: 600px) {
+  .board-sketch { overflow-x: auto; }
+  .board-sketch > * { min-width: calc(var(--space-8) * 13); }
+}
