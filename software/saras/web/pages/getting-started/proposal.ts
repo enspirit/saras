@@ -37,6 +37,6 @@ export const proposalPage = guard(async () => {
   const board = ProposedBoard(furnishingFor(given));
   plain('proposal', { title: t('welcome.proposalTitle'), intro: t('welcome.proposalIntro'), wide: true },
     board.element,
-    Actions(ButtonLink(t('welcome.proposalBack'), { href: '#/welcome/bother', size: 'large' }), ActionButton(t('welcome.botherNext'), t('welcome.proposalApplying'), () => apply(board.chosen()), { variant: 'primary', size: 'large' })),
+    Actions(ButtonLink(t('welcome.proposalBack'), { href: '#/welcome/bother' }), ActionButton(t('welcome.botherNext'), t('welcome.proposalApplying'), () => apply(board.chosen()), { variant: 'primary' })),
   );
 });

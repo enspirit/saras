@@ -32,8 +32,8 @@
   },
   "stepBother": "Dire ce qui vous gêne",
   "stepProposal": "Voir notre proposition",
-  "proposalTitle": "Voici le tableau que nous proposons",
-  "proposalIntro": "Changez ce que vous voulez. Tout se change aussi plus tard.",
+  "proposalTitle": "Voici l’organisation que nous proposons",
+  "proposalIntro": "Changez ce que vous voulez. Vous pourrez l’affiner plus tard.",
   "proposalAttributes": "Propriétés",
   "proposalBack": "Retour",
   "proposalApplying": "Mise en place…",
@@ -45,14 +45,13 @@
     "category": "Catégorie"
   },
   "proposalRules": "Règles",
-  "proposalMore": "Règles et réponses prêtes",
   "rule": {
     "back": "Quand quelqu’un répond à une conversation dans <step>{waiting}</step> ou <step>{closed}</step>, elle revient dans <step>{ours}</step>.",
     "rest": "Après {days} jours dans <step>{waiting}</step> sans réponse, une conversation revient dans <step>{ours}</step>.",
     "aside": "Les newsletters, les reçus et les notifications vont directement dans <step>{closed}</step> à leur arrivée."
   },
-  "proposalReplies": "Réponses",
-  "replyPerCategory": "Une réponse prête pour chaque catégorie : une question, un problème, une demande, la facturation.",
+  "proposalReplies": "Modèles d’email",
+  "replyPerCategory": "Un modèle d’email pour chaque catégorie : une question, un problème, une demande, la facturation.",
   "sketch": {
     "label": "Une esquisse du tableau proposé",
     "person": "D’une personne",

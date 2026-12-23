@@ -13,7 +13,6 @@ import { sketchOf } from './proposed-sketch.ts';
 import { Slot } from '../../ui/atoms/slot.ts';
 import { CheckGroup } from '../../ui/molecules/check-group.ts';
 import { Choices } from '../../ui/molecules/choices.ts';
-import { Disclosure } from '../../ui/molecules/disclosure.ts';
 
 /** What of a furnishing is applied today. */
 export type Applied = Pick<Furnishing, 'workflow' | 'attributes' | 'rules' | 'split' | 'replies'>;
@@ -49,7 +48,7 @@ export function ProposedBoard(proposed: Furnishing): ProposedBoardHandle {
     replies.show(ticked());
     sketch.show(sketchOf(stands.value() as WorkflowKey, ticked(), splitFor(ticked())));
   };
-  const { element } = Slot(stands.element, attributes.element, sketch.element, Disclosure(t('welcome.proposalMore'), rules.element, replies.element));
+  const { element } = Slot(stands.element, attributes.element, sketch.element, rules.element, replies.element);
   element.addEventListener('change', (event) => void (rules.element.contains(event.target as Node) || replies.element.contains(event.target as Node) || follow()));
   follow();
   return { element, chosen: () => ({ workflow: stands.value() as WorkflowKey, attributes: ticked(), split: splitFor(ticked()), rules: rules.values(), replies: replies.values() }) };
