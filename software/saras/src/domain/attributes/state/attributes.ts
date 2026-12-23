@@ -17,9 +17,15 @@ interface AttributeRow {
 
 const rowsOf = (db: Sql, organizationId: number): Promise<AttributeRow[]> => db.query<AttributeRow>('SELECT * FROM attributes WHERE org_id = $1 ORDER BY id', [organizationId]);
 
-/** The members of an organisation as the values of a "member" attribute: their number, and their address to name them by. */
+/**
+ * The members of an organisation as the values of a "member" attribute: their number, and what the other members see them by, which is
+ * the name they gave, or their address when they gave none.
+ */
 const membersAsValues = (db: Sql, organizationId: number): Promise<AttributeValue[]> =>
-  db.query<AttributeValue>(`SELECT u.id::text AS key, u.email AS label FROM users u JOIN memberships m ON m.user_id = u.id WHERE m.org_id = $1 ORDER BY u.id`, [organizationId]);
+  db.query<AttributeValue>(
+    `SELECT u.id::text AS key, COALESCE(NULLIF(btrim(u.name), ''), u.email) AS label FROM users u JOIN memberships m ON m.user_id = u.id WHERE m.org_id = $1 ORDER BY u.id`,
+    [organizationId],
+  );
 
 /** "Stands in": the steps of the workflow, in the colours the organisation gave them. */
 const status = (kept: AttributeRow | undefined): Attribute => ({ key: STATUS, name: 'Stands in', kind: 'choice', values: inColorsKept(STATUS_VALUES, kept?.values_json), system: true });

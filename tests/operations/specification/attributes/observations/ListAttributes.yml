@@ -16,9 +16,9 @@ ReqPost:
   - '(x) "Stands in" has its fixed name and its five values': >-
       first(output).name == 'Stands in' && first(output).kind == 'choice'
       && keys(first(output).values) == ['sort', 'ours', 'waiting', 'closed', 'dropped']
-  - "(x) the values of a member attribute are the members of the organisation: their number, and their address": >-
+  - "(x) the values of a member attribute are the members of the organisation: their number, and the name they gave, or their address when they gave none": >-
       let people = old.membersTold | old.seenBy.admin.membersTold
-      in all(filter(output, a ~> a.kind == 'member'), a ~> a.values == map(people, m ~> {key: String(m.id), label: m.email}))
+      in all(filter(output, a ~> a.kind == 'member'), a ~> a.values == map(people, m ~> {key: String(m.id), label: if m.name == '' then m.email else m.name}))
   - (x) nothing of another organisation is told: >-
       let theirs = if world.requester.name == 'outsider' then old.seenBy.admin.attributes else old.seenBy.outsider.attributes
       in noneAmong(keys(filter(output, a ~> !a.system)), keys(theirs))
@@ -38,9 +38,9 @@ examples:
           let topic = withKey(output, '1002')
           in topic.name == 'Topic' && topic.kind == 'choice'
             && topic.values == [{key: '1', label: 'Billing', color: 'orange'}, {key: '2', label: 'Sales', color: 'blue'}]
-      - the values of Who are ada, ines and milo, with no colour: >-
+      - the values of Who are ada, ines and milo, by their names, with no colour: >-
           withKey(output, '1003').values == [
-            {key: '1001', label: 'ada@atelier.example'}, {key: '1002', label: 'ines@atelier.example'}, {key: '1003', label: 'milo@atelier.example'}
+            {key: '1001', label: 'Ada Admin'}, {key: '1002', label: 'Ines Admin'}, {key: '1003', label: 'Milo Member'}
           ]
       - the values of "Stands in" are in the colours they start with, the step to sort first: >-
           map(first(output).values, v ~> v.color) == ['blue', 'purple', 'green', 'grey', 'grey']
