@@ -3,7 +3,7 @@
 // and refuses is said by the operations suite.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createClient, installTemplates, sendAndLeave, signUp } from '../support/client.ts';
+import { createClient, installTemplates, join, sendAndLeave, signUp } from '../support/client.ts';
 import type { ApiClient } from '../support/client.ts';
 import { connectInbox } from '../support/connected-mailbox.ts';
 import { startStack } from '../support/stack.ts';
@@ -82,6 +82,25 @@ test('an organisation just furnished is reset with nothing asked; one that was n
     assert.equal((await me('POST', '/organization/reset', {})).status, 200);
     assert.deepEqual(await counts(me), [1, 0, 0, 1]);
     assert.equal((await me('POST', '/organization/reset', {})).status, 401, 'once reset, it was furnished never');
+  } finally {
+    await stack.stop();
+  }
+});
+
+test('just furnished, what an administrator has applied sorts the mailboxes they do not see too, and tells them nothing of those', async () => {
+  const stack = await startStack();
+  const [alice, bruno] = [createClient(() => stack.url), createClient(() => stack.url)];
+  try {
+    assert.equal((await signUp(alice, 'alice@corp.example', 'Corp')).status, 201);
+    await join(alice, bruno, 'bruno@corp.example');
+    await connectInbox(bruno, stack.imapAccount);
+    assert.deepEqual((await alice('GET', '/mailboxes')).body, [], 'the mailbox is Bruno\'s alone');
+    const told = async (): Promise<string> => JSON.stringify((await threads(bruno)).map(({ emailId, status, ...thread }) => [emailId, status, (thread as { attributes?: unknown }).attributes]));
+    const before = await told();
+    assert.deepEqual((await bruno('POST', '/rules/sorting/apply')).body, { changed: 0, emails: [] }, 'no rule yet');
+    assert.equal((await alice('POST', '/organization/furnishing', { workflow: 'inbox', attributes: ['type'], rules: ['aside'] })).status, 200);
+    assert.deepEqual((await alice('POST', '/rules/sorting/apply')).body, { changed: 0, emails: [] }, 'nothing of a mailbox she may not use is told');
+    assert.notEqual(await told(), before, 'and Bruno\'s conversations are sorted by the rules she had applied');
   } finally {
     await stack.stop();
   }

@@ -36,6 +36,10 @@ const lineOf = ({ gives_json, having_json, ...line }: LineRow): LineKept => ({ .
 export const linesSeenBy = async (db: Sql, { member, organization }: Actor): Promise<LineKept[]> =>
   (await db.query<LineRow>(`SELECT ${LINE} FROM sorting_lines l WHERE ${SEEN} ORDER BY l.on_event DESC, l.pattern COLLATE "C" NULLS LAST, l.subject COLLATE "C" NULLS FIRST, l.account_id NULLS FIRST`, [organization.id, member.id])).map(lineOf);
 
+/** The lines of an organisation, whichever mailbox each holds for, in the same order: what its rules say of every mailbox, for the software. */
+export const linesOfOrganization = async (db: Sql, organizationId: number): Promise<LineKept[]> =>
+  (await db.query<LineRow>(`SELECT ${LINE} FROM sorting_lines l WHERE l.org_id = $1 ORDER BY l.on_event DESC, l.pattern COLLATE "C" NULLS LAST, l.subject COLLATE "C" NULLS FIRST, l.account_id NULLS FIRST`, [organizationId])).map(lineOf);
+
 /** The line with this number, if the member sees it. Refused as not found otherwise: what one may not see does not exist. */
 export async function lineFor(db: Sql, { member, organization }: Actor, id: number): Promise<LineKept> {
   const line = await db.one<LineRow>(`SELECT ${LINE} FROM sorting_lines l WHERE ${SEEN} AND l.id = $3`, [organization.id, member.id, id]);

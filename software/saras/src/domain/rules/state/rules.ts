@@ -16,19 +16,20 @@ import type { LinesByDomain } from '../computations/sorting-lines.ts';
 import { givenOnWrite } from '../computations/written-again.ts';
 import { startingBy } from '../computations/started.ts';
 import type { AskedAtStart } from '../computations/started.ts';
-import { linesHoldingFor, linesSeenBy } from './sorting-lines.ts';
+import { mailboxesUsable } from '../../mailboxes/state/mailboxes.ts';
+import { linesHoldingFor, linesOfOrganization, linesSeenBy } from './sorting-lines.ts';
 
 /** How the software runs a rule: what it keeps, read two ways, and the domains of who began the threads it may speak of (none named: any, as when a line speaks of anyone). */
 interface Running<Kept> {
   rule: Rule<Kept>;
-  seenBy: (db: Sql, actor: Actor) => Promise<Kept>;
+  seenBy: (db: Sql, actor: Actor, everywhere?: boolean) => Promise<Kept>;
   holdingFor: (db: Sql, mailbox: number, senders: string[]) => Promise<Kept>;
   startedAt: (kept: Kept) => string[] | null;
 }
 
 const SORTING: Running<LinesByDomain> = {
   rule: RULES.sorting,
-  seenBy: async (db, actor) => byDomain(await linesSeenBy(db, actor)),
+  seenBy: async (db, actor, everywhere) => byDomain(everywhere ? await linesOfOrganization(db, actor.organization.id) : await linesSeenBy(db, actor)),
   holdingFor: async (db, mailbox, senders) => byDomain(await linesHoldingFor(db, mailbox, [...new Set(senders.flatMap((sender) => domainOf(sender) ?? []))])),
   startedAt: (lines) => (lines.has(ANYONE) ? null : [...lines.keys()]),
 };
@@ -36,12 +37,17 @@ const SORTING: Running<LinesByDomain> = {
 /** The welcome keeps nothing, and speaks of the threads anyone began. */
 const WELCOME: Running<null> = { rule: RULES.welcome, seenBy: async () => null, holdingFor: async () => null, startedAt: () => null };
 
-/** Applies a rule now, as a member asked: what it gives, given to the threads it speaks of that it changes. Those, by their first email. */
-const applying = <Kept>({ rule, seenBy, startedAt }: Running<Kept>) => async (db: Sql, actor: Actor): Promise<RuleApplied> => {
-  const kept = await seenBy(db, actor);
-  const given = givenNow(rule, await threadsStandingIn(db, actor, rule.from, startedAt(kept)), kept);
+/**
+ * Applies a rule now, as a member asked: what it gives, given to the threads it speaks of that it changes. Those, by their first email.
+ * `everywhere`, the threads of every mailbox of the organisation are given it, by the lines of each; the member is still told those
+ * of the mailboxes they may use, and nothing of the others.
+ */
+const applying = <Kept>({ rule, seenBy, startedAt }: Running<Kept>) => async (db: Sql, actor: Actor, everywhere: boolean): Promise<RuleApplied> => {
+  const kept = await seenBy(db, actor, everywhere);
+  const given = givenNow(rule, await threadsStandingIn(db, actor, rule.from, startedAt(kept), everywhere), kept);
   const changed = new Set(await giveByRule(db, given.map(({ thread, held }) => ({ id: thread.id, was: thread, next: held }))));
-  const emails = given.filter(({ thread }) => changed.has(thread.id)).map(({ thread }) => thread.emailId);
+  const usable = new Set(everywhere ? await mailboxesUsable(db, actor) : given.map(({ thread }) => thread.mailbox));
+  const emails = given.filter(({ thread }) => changed.has(thread.id) && usable.has(thread.mailbox)).map(({ thread }) => thread.emailId);
   return { changed: emails.length, emails };
 };
 
@@ -51,10 +57,10 @@ const askedAtStart = <Kept>({ rule, holdingFor }: Running<Kept>) => async (db: S
   return (thread) => ((gives) => gives && { gives, rule: rule.kind })(saidBy(rule, 'started', thread, kept));
 };
 
-const APPLYING: Record<RuleKind, (db: Sql, actor: Actor) => Promise<RuleApplied>> = { sorting: applying(SORTING), welcome: applying(WELCOME) };
+const APPLYING: Record<RuleKind, (db: Sql, actor: Actor, everywhere: boolean) => Promise<RuleApplied>> = { sorting: applying(SORTING), welcome: applying(WELCOME) };
 const AT_START = [askedAtStart(SORTING)];
 
-export const applyNow = (db: Sql, actor: Actor, kind: RuleKind): Promise<RuleApplied> => APPLYING[kind](db, actor);
+export const applyNow = (db: Sql, actor: Actor, kind: RuleKind, everywhere = false): Promise<RuleApplied> => APPLYING[kind](db, actor, everywhere);
 
 /**
  * Takes back what a rule gave the threads of these emails, in the mailboxes a member may use, where they still hold it: whichever of

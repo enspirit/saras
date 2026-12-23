@@ -16,7 +16,11 @@ description: >-
   again, applied once the sorting lines spoke: it keeps nothing, and speaks of
   the threads still to sort in which every email was read and no reply was
   written, whoever began them; one in which we wrote last is in their camp,
-  one in which they did is in ours (decision 0142).
+  one in which they did is in ours (decision 0142). Asked by an administrator
+  of an organisation that was just furnished, a rule is applied in every
+  mailbox of the organisation, and they are told of theirs only: a reset put
+  every conversation back to sort, in the mailboxes they do not see too
+  (decision 0141).
 input: RuleNamed
 output: RuleApplied
 
@@ -27,6 +31,7 @@ DomPost:
 ReqPre:
   - (x) the requester is signed in
 ReqPost:
+  - ( ) in a mailbox the requester may not use, a thread moves only for an administrator of an organisation just furnished, and nothing is told of it
   - ( ) of the lines a sender meets, the most precise speaks, as at a fetch - an address before a domain, a domain before a glob, the line of the mailbox before the one for every mailbox
   - (x) it tells how many threads it changed, and each that moved was to sort: >-
       output.changed >= old.threadBoxes.sort - threadBoxes.sort

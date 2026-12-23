@@ -50,12 +50,13 @@ const standingOf = ({ headers, ...row }: StandingRow): Standing => ({ ...row, ne
 /**
  * The threads of the mailboxes a member may use that stand in a step, with what a rule reads of them; of those, when `startedAt` names
  * domains, only the threads somebody at one of them began: those a rule that reads the sender may speak of, however many stand there.
+ * `everywhere`, those of every mailbox of the member's organisation, as a fetch reads them: for the software, which shows none of them.
  */
-export const threadsStandingIn = async (db: Sql, { member, organization }: Actor, status: string, startedAt: string[] | null): Promise<Standing[]> =>
+export const threadsStandingIn = async (db: Sql, { member, organization }: Actor, status: string, startedAt: string[] | null, everywhere = false): Promise<Standing[]> =>
   (await db.query<StandingRow>(
     `SELECT ${STANDING} FROM threads t JOIN accounts a ON a.id = t.account_id ${FIRST}
-      WHERE ${mayUse('$1', '$2')} AND t.status = $3 AND ($4::text[] IS NULL OR ${domainOf('f.from_addr')} = ANY($4::text[])) ORDER BY t.id`,
-    [organization.id, member.id, status, startedAt],
+      WHERE (${mayUse('$1', '$2')} OR ($5 AND a.org_id = $1)) AND t.status = $3 AND ($4::text[] IS NULL OR ${domainOf('f.from_addr')} = ANY($4::text[])) ORDER BY t.id`,
+    [organization.id, member.id, status, startedAt, everywhere],
   )).map(standingOf);
 
 /**
