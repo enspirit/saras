@@ -53,7 +53,7 @@ export async function invitationPage(token: string): Promise<void> {
   }
   if (invitation.known) return joiningPage(info, { token, invitation, again: () => void invitationPage(token) });
   const name = Input({ autocomplete: 'name' });
-  const intro = t('invitation.invited', { organization: invitation.organization, product: session.brand.name });
+  const intro = t('invitation.invited', { organization: invitation.organization });
   showVisitorScreen(info, { title: t('invitation.title'), intro }, acceptForm(token, invitation.email, name));
   name.focus();
 }

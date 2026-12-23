@@ -63,5 +63,5 @@ export async function joiningPage(info: WhatVisitorsAreTold, joining: Joining): 
   const { organization, email } = joining.invitation;
   const who = await readMe().catch(() => null);
   const asked = !who ? signInForm(joining) : who.email === email ? joinButton(joining) : forAnother(joining, who.email);
-  showVisitorScreen(info, { title: t('invitation.title'), intro: t('invitation.invitedWithAccount', { organization, product: session.brand.name, email }) }, asked);
+  showVisitorScreen(info, { title: t('invitation.title'), intro: t('invitation.invitedWithAccount', { organization, email }) }, asked);
 }

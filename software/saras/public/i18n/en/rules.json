@@ -41,7 +41,7 @@
   "noCondition": "No condition yet: say who wrote, words of the subject, newsletters, what a machine sent, or what a person wrote.",
   "onlyIf": "Only if",
   "savedMailbox": "Saved: your mailbox follows in a few seconds.",
-  "thenInSaras": "Then, in saras",
+  "thenInProduct": "Then, in {product}",
   "groupSteps": "A step",
   "groupKinds": "A kind of step",
   "forDays": "Quiet for",

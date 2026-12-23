@@ -30,6 +30,8 @@ let messages: Record<string, string> = {};
 let fallback: Record<string, string> = {};
 // The prefix of the dialect spoken, with its dot; empty when none is.
 let dialect = '';
+// What every message may name without a call giving it.
+let known: Params = {};
 
 async function loadJson<T>(path: string): Promise<T | null> {
   try {
@@ -74,6 +76,14 @@ export function speak(prefix = ''): void {
   dialect = prefix && `${prefix}.`;
 }
 
+/**
+ * Makes parameters known to every message, whoever asks for it: the name of the product, `{product}`, which a message says
+ * rather than a name written in its text. What a call gives comes first.
+ */
+export function knowing(params: Params): void {
+  known = { ...known, ...params };
+}
+
 /** The message of a key as a dialect says it, when it does. */
 const inDialect = (prefix: string, key: string): string | undefined => (prefix ? (messages[prefix + key] ?? fallback[prefix + key]) : undefined);
 
@@ -85,18 +95,18 @@ export const hasMessage = (key: string): boolean => key in messages || key in fa
 
 /** Translates a key. */
 export function t(key: string, params?: Params): string {
-  return format(template(key), params, current);
+  return format(template(key), { ...known, ...params }, current);
 }
 
 /** Translates a key as a dialect says it, whichever is spoken. */
-export const tIn = (prefix: string, key: string, params?: Params): string => format(template(key, prefix && `${prefix}.`), params, current);
+export const tIn = (prefix: string, key: string, params?: Params): string => format(template(key, prefix && `${prefix}.`), { ...known, ...params }, current);
 
 /**
  * Translates a key whose message holds `<tag>…</tag>` parts, each rendered by the function
  * given under its name: tRich('k', {}, { link: (text) => Link(text, '#/settings') }).
  */
 export function tRich(key: string, params: Params, tags: Record<string, (text: string) => Child>): Child[] {
-  return formatRich(template(key), params, current).map((part) => (typeof part === 'string' ? part : (tags[part.tag]?.(part.text) ?? part.text)));
+  return formatRich(template(key), { ...known, ...params }, current).map((part) => (typeof part === 'string' ? part : (tags[part.tag]?.(part.text) ?? part.text)));
 }
 
 /** The message of a key in the current language and in the default one, without its parameters: the words a reader may use. */

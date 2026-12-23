@@ -139,7 +139,7 @@ export function lineFields(start: LineStart, mailboxes: Mailbox[]): LineFields {
 export const lineFieldsShown = (f: LineFields): Child[] => [
   f.when,
   FormSection(t('rules.onlyIf'), f.conditions.list.element),
-  !f.effect && FormSection(t('rules.thenInSaras'), FormLines(FormLine(t('rules.given'), f.goes, { end: null }), f.also.element)),
+  !f.effect && FormSection(t('rules.thenInProduct'), FormLines(FormLine(t('rules.given'), f.goes, { end: null }), f.also.element)),
 ];
 
 /** What it answers, as written: nothing of a conversation that starts; the steps of the others; the days of a rest, and of a case that says some. */

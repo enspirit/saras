@@ -89,6 +89,14 @@ test('a translation keeps the parameters and the tags of its source', () => {
   }
 });
 
+test('no message names the product: it says {product}, which the brand of the installation gives', () => {
+  // The one that does speaks of what an authenticator app shows, which the server names (src/domain/access/admit.ts).
+  const named = new Set(['secondFactor.intro']);
+  for (const { tag } of catalogue.languages) {
+    for (const [key, message] of Object.entries(messages[tag] ?? {})) assert.ok(named.has(key) || !/\bsaras\b/i.test(message), `${tag}: ${key} names the product`);
+  }
+});
+
 test('every key the interface asks for exists, and every key is used', () => {
   const namespaces = new Set(Object.keys(source).map((key) => key.split('.')[0]));
   const literals = new Set<string>();
