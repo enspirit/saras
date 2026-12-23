@@ -1,7 +1,7 @@
 // A board as a screen meets it: its definition (shared/board-definition.ts), which says what the screen does, and what
 // the menu and the screen say of it. One the workflow gives is named after its step; one a member kept, by that member.
 
-import { attributesOnCards, lastWordOnEveryCard, definitionOfBoard, definitionOfEveryStep, definitionOfPart, definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
+import { attributesOnCards, lastWordOnEveryCard, mailboxesOnCards, definitionOfBoard, definitionOfEveryStep, definitionOfPart, definitionOfStep, repliesAt } from '../../shared/board-definition.ts';
 import type { BoardDefinition } from '../../shared/board-definition.ts';
 import type { Attribute } from '../../shared/attribute.ts';
 import type { Board, BoardFilter, BoardMode, BoardPart, WhoseTurn } from '../../shared/board.ts';
@@ -141,9 +141,9 @@ export const viewOf = ({ definition: { origin } }: BoardOnScreen, search: string
 /** The attributes whose values the cards of a board show, among the organisation's. */
 export const attributesShownBy = ({ definition }: BoardOnScreen): Attribute[] => attributesOnCards(definition, session.attributes);
 
-/** What the cards of a board are said among: the mailboxes the member sees, the attributes it shows, and who wrote last where every card would say it alike. */
+/** What the cards of a board are said among: the mailboxes it may show, of those the member sees, the attributes it shows, and who wrote last where every card would say it alike. */
 export const amongOn = (board: BoardOnScreen, mailboxes: Mailbox[]): Among => ({
-  mailboxes,
+  mailboxes: mailboxesOnCards(board.definition, mailboxes),
   attributes: attributesShownBy(board),
   lastWord: lastWordOnEveryCard(board.definition, (key, value) => givenToMachinesOnly(session.lines, key, value)),
 });

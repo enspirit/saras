@@ -1,6 +1,6 @@
 # 0049 — A thread is one card, in a list and on a kanban
 
-> **Superseded in part by [0119](0119-a-thread-card-reads-as-a-mail-app-s-line.md)**: a card is laid out as the line of a mail app, with an avatar of whom it is with, who wrote, how many emails and when on its first line, its title, the first words of its last email, then where it stands and its values; a fine line stands between two in a list. One component in a list and on a kanban, and the pill of where it stands, stand.
+> **Superseded in part by [0119](0119-a-thread-card-reads-as-a-mail-app-s-line.md)**: a card is laid out as the line of a mail app, with an avatar of whom it is with, who wrote, how many emails and when on its first line, its title, the first words of its last email, then where it stands and its values; a fine line stands between two in a list. One component in a list and on a kanban, and the pill of where it stands, stand. **And by [0150](0150-a-card-names-its-mailbox-where-the-member-sees-several.md)**: a card names its mailbox, shared or the member's own, wherever its board may show several.
 
 ## Context
 

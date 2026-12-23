@@ -1,6 +1,6 @@
 // One conversation, said the same way as a line of a list and as a card of a kanban, as a mail app says one: whom it is with, as an
 // avatar; on its first line who wrote in it, how many emails it holds and when its last one was written; its title; how that last email
-// starts; then where it stands between them and us, in words, its values, the shared mailbox it is in where that tells it apart, and
+// starts; then where it stands between them and us, in words, its values, the mailbox it is in where that tells it apart, and
 // what stands out of it. Unread, its names and its title are strong (decision 0119).
 import { Avatar } from '../atoms/avatar.ts';
 import { Icon } from '../atoms/icon.ts';
@@ -37,8 +37,8 @@ export interface ThreadCardEntry {
   fresh?: { label: string; ours: boolean; unread?: boolean };
   /** While something is highlighted, a card where it is not: quieter. */
   faded?: boolean;
-  /** Short name of the shared mailbox it arrived in, with its full address as a tooltip: said only where there are several to tell apart. */
-  shared?: { label: string; title: string };
+  /** Short name of the mailbox it arrived in, with its full address as a tooltip: said only where there are several to tell apart. One every member uses has the glyph of several people. */
+  mailbox?: { label: string; title: string; shared: boolean };
   current?: boolean;
   /** As a card of a kanban, raised on its column, its avatar on its first line; a line of a list otherwise, its avatar before it. */
   raised?: boolean;
@@ -93,13 +93,13 @@ const TopOf = ({ party, emails, dates, marks }: ThreadCardEntry): HTMLElement =>
     DateOf(dates),
   );
 
-/** Its last line: where it stands and its values; at its end the shared mailbox, where it is said, then what stands out of it, or what it holds. */
-function FootOf({ state, tags = [], shared, fresh, count }: ThreadCardEntry): HTMLElement {
+/** Its last line: where it stands and its values; at its end the mailbox, where it is said, then what stands out of it, or what it holds. */
+function FootOf({ state, tags = [], mailbox, fresh, count }: ThreadCardEntry): HTMLElement {
   const chips = tags.flat(Infinity as 1).filter(Boolean);
   return h('span', { class: 'thread-card__foot' },
     state && ThreadState(state.label, state.is), chips,
     h('span', { class: 'thread-card__aside' },
-      shared && h('span', { class: 'thread-card__shared', title: shared.title }, Icon('users', { size: 'small' }), shared.label),
+      mailbox && h('span', { class: 'thread-card__mailbox', title: mailbox.title }, Icon(mailbox.shared ? 'users' : 'mail', { size: 'small' }), mailbox.label),
       fresh ? FreshOf(fresh) : count && h('span', { class: 'thread-card__count' }, count),
     ),
   );

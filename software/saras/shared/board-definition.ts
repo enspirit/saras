@@ -94,6 +94,13 @@ export const repliesAt = ({ behavior }: BoardDefinition, status: unknown): boole
 export const attributesOnCards = <A extends { key: string; system: boolean }>({ display: { cardAttributes }, filter }: Pick<BoardDefinition, 'display' | 'filter'>, attributes: A[]): A[] =>
   attributes.filter((attribute) => (cardAttributes === 'all' ? !attribute.system : cardAttributes.includes(attribute.key)) && filter.attributes?.[attribute.key]?.length !== 1);
 
+/**
+ * The mailboxes the cards of a board may be in, among those a member sees: those its filter keeps, or every one. A card names
+ * its mailbox among them, and none does when there is one: every card would say it alike.
+ */
+export const mailboxesOnCards = <M extends { id: number }>({ filter }: Pick<BoardDefinition, 'filter'>, mailboxes: M[]): M[] =>
+  filter.mailbox ? mailboxes.filter((mailbox) => filter.mailbox?.includes(mailbox.id)) : mailboxes;
+
 /** Whether a value of an attribute, by their keys, is one that only what nobody wrote by hand is given. */
 export type ToMachinesOnly = (key: string, value: string) => boolean;
 
