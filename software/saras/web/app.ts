@@ -5,7 +5,7 @@
 
 import { isOffline, isSignedOut } from './api.ts';
 import { chooseLanguage, readMe } from './api/settings.ts';
-import { initI18n, language, t } from './i18n.ts';
+import { initI18n, knowing, language, t } from './i18n.ts';
 import type { Profile } from '../shared/member.ts';
 import { forgetAhead } from './ahead.ts';
 import { keepInterface } from './installed.ts';
@@ -140,6 +140,7 @@ initI18n()
   .then(() => loadBrand(language()))
   .then((loaded) => {
     session.brand = loaded;
+    knowing({ product: loaded.name });
     followTheColourOfThePage();
     // Once the first screen is there, the device keeps the interface as this page loaded it.
     void startApplication().then(keepInterface);

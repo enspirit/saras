@@ -10,8 +10,8 @@
   "actions": "Actions",
   "loading": "Loading…",
   "offlineTitle": "No connection",
-  "offline": "No connection: saras cannot reach its server.",
-  "offlineAbout": "saras cannot reach its server. Your emails are not kept on this device: they are back as soon as the connection is.",
+  "offline": "No connection: {product} cannot reach its server.",
+  "offlineAbout": "{product} cannot reach its server. Your emails are not kept on this device: they are back as soon as the connection is.",
   "retry": "Try again",
   "ago": {
     "now": "just now",

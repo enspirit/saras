@@ -41,7 +41,7 @@
   "noCondition": "Aucune condition encore : dites qui a écrit, des mots de l’objet, les newsletters, ce qu’une machine a envoyé, ou ce qu’une personne a écrit.",
   "onlyIf": "Seulement si",
   "savedMailbox": "Enregistré : votre boîte suit dans quelques secondes.",
-  "thenInSaras": "Alors, dans saras",
+  "thenInProduct": "Alors, dans {product}",
   "groupSteps": "Une étape",
   "groupKinds": "Un type d’étape",
   "forDays": "Calme depuis",
