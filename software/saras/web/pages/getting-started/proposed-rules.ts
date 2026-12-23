@@ -1,9 +1,10 @@
-// The rules of the board proposed, each a sentence to tick, said with the steps as the workflow chosen names them. Those offered
-// follow the attributes ticked (shared/furnishing.ts); one the administrator unticked stays so when the sentences are said again.
+// The rules proposed, each a sentence to tick, said with the steps as the workflow chosen names them. All three are always shown,
+// what is put aside first; one the attributes ticked do not allow (shared/furnishing.ts) is unticked and cannot be ticked. One the
+// administrator unticked stays so when the sentences are said again.
 
 import { t, tIn, tRich } from '../../i18n.ts';
 import { dialectOf } from '../../session.ts';
-import { DAYS_OF_REST } from '../../../shared/furnishing.ts';
+import { DAYS_OF_REST, FURNISHED_RULES } from '../../../shared/furnishing.ts';
 import type { FurnishedRule } from '../../../shared/furnishing.ts';
 import type { StepKey, WorkflowKey } from '../../../shared/workflow.ts';
 import type { Child } from '../../ui/dom.ts';
@@ -11,6 +12,9 @@ import { Slot } from '../../ui/atoms/slot.ts';
 import { Strong } from '../../ui/atoms/text.ts';
 import { CheckGroup } from '../../ui/molecules/check-group.ts';
 import type { CheckGroupHandle } from '../../ui/molecules/check-group.ts';
+
+/** The rules in the order they are shown: what arrives and is put aside, then what brings a conversation back. */
+const SHOWN: FurnishedRule[] = ['aside', ...FURNISHED_RULES.filter((rule) => rule !== 'aside')];
 
 /** What each rule says. */
 const SENTENCE: Record<FurnishedRule, string> = { back: 'welcome.rule.back', rest: 'welcome.rule.rest', aside: 'welcome.rule.aside' };
@@ -38,7 +42,7 @@ export function ProposedRules(): ProposedRulesHandle {
   const values = (): FurnishedRule[] => (shown?.group.values() ?? []) as FurnishedRule[];
   element.addEventListener('change', () => shown?.offered.forEach((rule) => (values().includes(rule) ? unticked.delete(rule) : unticked.add(rule))));
   const show = (workflow: WorkflowKey, offered: FurnishedRule[]): void => {
-    const group = CheckGroup({ legend: t('welcome.proposalRules'), name: 'rules', stacked: true, options: offered.map((rule) => ({ value: rule, label: sentence(rule, workflow), checked: !unticked.has(rule) })) });
+    const group = CheckGroup({ legend: t('welcome.proposalRules'), name: 'rules', stacked: true, options: SHOWN.map((rule) => ({ value: rule, label: sentence(rule, workflow), checked: offered.includes(rule) && !unticked.has(rule), disabled: !offered.includes(rule) })) });
     shown = { offered, group };
     slot.show(group.element);
   };

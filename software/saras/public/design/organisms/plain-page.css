@@ -6,7 +6,7 @@
 .plain__main { flex: 1; min-width: 0; padding: var(--space-7) var(--space-5) var(--space-8); }
 .plain__inner { width: 100%; max-width: 560px; margin-inline: auto; }
 .plain--wide .plain__inner { max-width: 860px; }
-.plain__inner > .steps { --steps-width: min(860px, 100vw - 2 * var(--space-5)); width: var(--steps-width); margin: 0 calc((100% - var(--steps-width)) / 2) var(--space-5); }
+.plain__inner > .steps { --steps-width: min(860px, 100vw - 2 * var(--space-5)); width: var(--steps-width); margin: 0 calc((100% - var(--steps-width)) / 2) var(--space-7); }
 .plain__card { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
 .plain__asked { display: grid; gap: var(--space-1); }
 .plain__intro { margin: 0; color: var(--color-text-soft); }
@@ -17,6 +17,8 @@
 .plain__card > .segmented > .segmented__option { flex: 1; }
 .plain__card > .actions { flex-wrap: nowrap; }
 .plain__card > .actions > .btn--primary { flex: 1; }
+.plain--wide .plain__card > .actions { justify-content: space-between; }
+.plain--wide .plain__card > .actions > .btn--primary { flex: none; }
 /* Wide, a setting is a line: its name, then what it is set to. */
 @media (min-width: 601px) {
   .plain--wide .choices, .plain--wide .check-group { display: grid; grid-template-columns: calc(var(--space-6) * 4) minmax(0, 1fr); column-gap: var(--space-2); align-items: start; }

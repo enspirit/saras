@@ -6,6 +6,8 @@ export interface CheckOption {
   /** What it says: words, or words with parts of them told apart. */
   label: Child;
   checked?: boolean;
+  /** Cannot be ticked here: shown, so that what is offered elsewhere is known, and greyed. */
+  disabled?: boolean;
 }
 
 export interface CheckGroupHandle {
@@ -19,7 +21,7 @@ export interface CheckGroupHandle {
  * As tiles, each option is a box to press, tinted once ticked: an answer, rather than a field. Untitled, the legend is read aloud only.
  */
 export function CheckGroup({ legend, name, options, hint, stacked, tiles, untitled }: { legend: string; name: string; options: CheckOption[]; hint?: string; stacked?: boolean; tiles?: boolean; untitled?: boolean }): CheckGroupHandle {
-  const boxes = options.map((o) => h('input', { class: 'checkbox', type: 'checkbox', name, value: o.value, checked: o.checked }));
+  const boxes = options.map((o) => h('input', { class: 'checkbox', type: 'checkbox', name, value: o.value, checked: o.checked, disabled: o.disabled }));
   const element = h('fieldset', { class: cx('check-group', stacked && 'check-group--stacked', tiles && 'check-group--tiles', untitled && 'check-group--untitled') },
     h('legend', { class: 'check-group__legend' }, legend),
     h('div', { class: 'check-group__list' }, options.map((o, i) => h('label', { class: 'check-group__option' }, boxes[i], h('span', {}, o.label)))),

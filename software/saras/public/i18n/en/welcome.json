@@ -32,8 +32,8 @@
   },
   "stepBother": "Say what bothers you",
   "stepProposal": "See what we propose",
-  "proposalTitle": "Here is the board we propose",
-  "proposalIntro": "Change what you like. Everything can be changed later too.",
+  "proposalTitle": "Here is the organisation we propose",
+  "proposalIntro": "Change what you like. You can fine-tune it later.",
   "proposalAttributes": "Properties",
   "proposalBack": "Go back",
   "proposalApplying": "Setting up…",
@@ -45,14 +45,13 @@
     "category": "Category"
   },
   "proposalRules": "Rules",
-  "proposalMore": "Rules and ready replies",
   "rule": {
     "back": "When someone replies to a conversation in <step>{waiting}</step> or <step>{closed}</step>, it comes back to <step>{ours}</step>.",
     "rest": "After {days} days in <step>{waiting}</step> with no answer, a conversation comes back to <step>{ours}</step>.",
     "aside": "Newsletters, receipts and notifications go straight to <step>{closed}</step> when they arrive."
   },
-  "proposalReplies": "Replies",
-  "replyPerCategory": "A ready reply for each category: a question, a problem, a request, billing.",
+  "proposalReplies": "Email templates",
+  "replyPerCategory": "An email template for each category: a question, a problem, a request, billing.",
   "sketch": {
     "label": "A sketch of the board proposed",
     "person": "From a person",

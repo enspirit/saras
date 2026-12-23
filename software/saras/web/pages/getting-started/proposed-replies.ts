@@ -1,5 +1,5 @@
-// The ready replies of the board proposed: one sentence to tick, offered when emails have a category, which gives a reply per
-// category (shared/furnishing.ts). What the administrator chose stays so when the category is unticked and ticked again.
+// The email templates proposed: one sentence to tick, which gives a reply prepared per category (shared/furnishing.ts). It is
+// always shown, and cannot be ticked while emails have no category. What the administrator chose stays so when the category is unticked and ticked again.
 
 import { t } from '../../i18n.ts';
 import { repliesOf } from '../../../shared/furnishing.ts';
@@ -10,7 +10,7 @@ import type { CheckGroupHandle } from '../../ui/molecules/check-group.ts';
 
 export interface ProposedRepliesHandle {
   element: HTMLElement;
-  /** Offers the replies these attributes allow, or nothing. */
+  /** Offers the replies these attributes allow; none, and the sentence cannot be ticked. */
   show(attributes: FurnishedAttribute[]): void;
   /** The replies asked for: those of the categories when ticked, of those offered. */
   values(): FurnishedReply[];
@@ -25,8 +25,9 @@ export function ProposedReplies(proposed: FurnishedReply[]): ProposedRepliesHand
   slot.element.addEventListener('change', () => (wanted = (group?.values().length ?? 0) > 0));
   const show = (attributes: FurnishedAttribute[]): void => {
     offered = repliesOf(attributes).filter((reply) => reply !== 'general');
-    group = offered.length ? CheckGroup({ legend: t('welcome.proposalReplies'), name: 'replies', stacked: true, options: [{ value: 'categories', label: t('welcome.replyPerCategory'), checked: wanted }] }) : undefined;
-    slot.show(group?.element ?? null);
+    const can = offered.length > 0;
+    group = CheckGroup({ legend: t('welcome.proposalReplies'), name: 'replies', stacked: true, options: [{ value: 'categories', label: t('welcome.replyPerCategory'), checked: can && wanted, disabled: !can }] });
+    slot.show(group.element);
   };
   return { element: slot.element, show, values: () => (wanted ? offered : []) };
 }
