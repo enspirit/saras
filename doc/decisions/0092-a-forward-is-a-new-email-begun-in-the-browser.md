@@ -1,5 +1,7 @@
 # 0092 — A forward is a new email, begun in the browser
 
+> **Amended by [0153](0153-a-forward-takes-its-files-from-the-mailbox.md)**: the files of a forward are read from the mailbox by the server, not by the browser, and a file that does not come says why.
+
 ## Context
 
 The product owner wants to forward an email from saras: to a colleague who is not a member, to an accountant, to a supplier. A member could write a new email ([0072](0072-a-member-writes-an-email-that-answers-none.md)) and attach files to it ([0073](0073-a-file-waits-in-saras-until-what-it-goes-with-left.md)), but had to copy the text of the email by hand and download its files to give them again. saras keeps the text of an email and the description of its files, never their content: a file is read again from the mailbox when it is opened (ReadAttachedFile).

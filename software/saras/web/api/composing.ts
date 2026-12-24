@@ -1,6 +1,6 @@
 // Composing: an email that answers none, kept as a draft as it is written, sent, taken back or hurried, and dropped; a member writes
 // several, each named by its number. One function per operation of tests/operations.
-import type { FileInBase64 } from '../../shared/file-to-send.ts';
+import type { FileInBase64, FileOfEmail } from '../../shared/file-to-send.ts';
 import type { ValueOfEmail } from '../../shared/attribute.ts';
 import type { FileAttachedToNewEmail, NewEmailKept, NewEmailLeaving, NewEmailLeft, NewEmailTold, NewEmailWaiting } from '../../shared/new-email.ts';
 import { api } from '../api.ts';
@@ -32,5 +32,5 @@ export const sendNewEmail = operation({ name: 'SendNewEmail', call: (written: Ne
 export const undoSendNewEmail = operation({ name: 'UndoSendNewEmail', call: (id: number) => api('POST', '/new-email/undo-send', { id }) });
 export const sendNewEmailNow = operation({ name: 'SendNewEmailNow', call: (id: number) => api<NewEmailLeft>('POST', '/new-email/send-now', { id }) });
 export const discardNewEmail = operation({ name: 'DiscardNewEmail', call: (id: number) => api('POST', '/new-email/discard', { id }) });
-export const attachFileToNewEmail = operation({ name: 'AttachFileToNewEmail', call: (file: FileInBase64, id: number | undefined, where: Pick<NewEmailWritten, 'mailboxId' | 'step' | 'attributes'>) => api<FileAttachedToNewEmail>('POST', '/new-email/attach-file', { ...file, id, ...where }) });
+export const attachFileToNewEmail = operation({ name: 'AttachFileToNewEmail', call: (file: FileInBase64 | FileOfEmail, id: number | undefined, where: Pick<NewEmailWritten, 'mailboxId' | 'step' | 'attributes'>) => api<FileAttachedToNewEmail>('POST', '/new-email/attach-file', { ...file, id, ...where }) });
 export const removeFileFromNewEmail = operation({ name: 'RemoveFileFromNewEmail', call: (id: number, fileId: number) => api('POST', '/new-email/remove-file', { id, fileId }) });

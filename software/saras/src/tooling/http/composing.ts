@@ -63,8 +63,8 @@ const discard: Handle = async ({ world }, req, res) => {
 };
 
 const attachFile: Handle = async ({ world }, req, res) => {
-  const { id, name, type, content, mailboxId, step, attributes } = req.body;
-  res.status(201).json({ ok: true, ...(await run(world, attachFileToNewEmail, actorOf(req), id, { name, type, content }, { mailboxId, step, attributes })) });
+  const { id, name, type, content, email, place, mailboxId, step, attributes } = req.body;
+  res.status(201).json({ ok: true, ...(await run(world, attachFileToNewEmail, actorOf(req), id, { name, type, content, email, place }, { mailboxId, step, attributes })) });
 };
 
 const removeFile: Handle = async ({ world }, req, res) => {

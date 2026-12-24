@@ -18,6 +18,7 @@ ReqPre:
   - (x) the new email named is one the requester writes
   - (x) it is not leaving
   - ( ) the requester may use a mailbox, when nothing is written yet
+  - ( ) of a file of an email, the requester may see that email, its content is not past the retention, and its mailbox gives its files and the one at that place
   - ( ) the file has a name
   - ( ) its content is base64, and holds something
   - ( ) no more than twenty files wait, and with it they are no more than 25 MB, which is what a message carries
@@ -32,7 +33,8 @@ ReqPost:
       && any(db.files_to_send, f ~> f.id == output.file.id)
   - (x) nobody else is told of it
   - ( ) the draft named holds it; when none is named, a draft is begun for it, with nothing written, where the requester says they write it - the mailbox, the step and the values of the board they look at - and in the first step, from the first mailbox the requester may use, when they say none
-  - ( ) nothing is sent, and nothing reaches the mailbox
+  - ( ) of a file of an email, it is the one at that place, under the name and the type its mailbox gives
+  - ( ) nothing is sent, and nothing reaches the mailbox but what reads a file of an email
 
 examples:
   - when: a member attaches a file to the new email he is writing
