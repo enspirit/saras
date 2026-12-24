@@ -11,8 +11,10 @@ output: SortingLines
 ReqPre:
   - (x) the requester is signed in
 ReqPost:
-  - (x) they are in the order of their patterns, those of anyone last, then of their words, a line for every mailbox before the one of a mailbox: >-
-      patterns(output) == sort(patterns(output))
+  - ( ) of two lines a thread may meet, the one that speaks is told first; the senders as precise as each other are by their domain
+  - (x) those that name who began a thread are told before those of anyone, of the lines on a thread that starts: >-
+      let starts = filter(output, l ~> l.on == 'start')
+      in map(starts, l ~> l.pattern != null) == map(filter(starts, l ~> l.pattern != null), l ~> true) + map(filter(starts, l ~> l.pattern == null), l ~> false)
   - (x) an administrator manages each, a member those of a mailbox: >-
       all(output, l ~> l.canManage == (administrator || l.mailbox != null))
   - (x) each is of a mailbox the member may use, or of every one: >-
@@ -26,11 +28,11 @@ examples:
     given: test/senders, as member
     then: 200
     and:
-      - they are the domain for every mailbox, and the two addresses of the shared mailbox: >-
+      - they are the two addresses of the shared mailbox, by their domain, then the domain for every mailbox: >-
           output == [
-            {id: 1002, pattern: '@northwind.example', subject: null, newsletter: false, machine: false, person: false, files: false, forwardTo: null, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: {status: 'closed'}, by: 'Ada Admin', canManage: false},
+            {id: 1001, pattern: 'newsletter@news.example', subject: null, newsletter: false, machine: false, person: false, files: false, forwardTo: null, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true},
             {id: 1003, pattern: 'claire@northwind.example', subject: null, newsletter: false, machine: false, person: false, files: false, forwardTo: null, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true},
-            {id: 1001, pattern: 'newsletter@news.example', subject: null, newsletter: false, machine: false, person: false, files: false, forwardTo: null, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true}
+            {id: 1002, pattern: '@northwind.example', subject: null, newsletter: false, machine: false, person: false, files: false, forwardTo: null, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: null, gives: {status: 'closed'}, by: 'Ada Admin', canManage: false}
           ]
 
   - when: an administrator of Atelier Nord asks
@@ -38,7 +40,7 @@ examples:
     then: 200
     and:
       - they are the same three, and each is theirs to manage: >-
-          ids(output) == [1002, 1003, 1001] && all(output, l ~> l.canManage)
+          ids(output) == [1001, 1003, 1002] && all(output, l ~> l.canManage)
 
   - when: the administrator of Bureau Sud asks
     given: test/senders, as outsider

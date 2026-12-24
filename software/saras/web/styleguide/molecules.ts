@@ -18,6 +18,8 @@ import { Choices } from '../ui/molecules/choices.ts';
 import { confirmDialog, promptDialog } from '../ui/molecules/dialog.ts';
 import { EmptyState } from '../ui/molecules/empty-state.ts';
 import { Features } from '../ui/molecules/features.ts';
+import { HelpButton } from '../ui/molecules/help-button.ts';
+import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Block, CheckField, Field } from '../ui/molecules/field.ts';
 import { Actions, Form, FormRow, FormSection } from '../ui/molecules/form.ts';
 import { Message, MessageViews } from '../ui/molecules/message.ts';
@@ -52,6 +54,7 @@ const cardCard = (): HTMLDivElement =>
 
 const dialogsCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.dialogs') },
+    PageHeader({ title: t('styleguide.dialogHelp'), help: HelpButton({ title: t('rules.whichApplies'), text: t('rules.mostPrecise'), closeLabel: t('common.close') }) }),
     Actions(
       Button(t('styleguide.dialogConfirm'), { onClick: async () => showNotice(t('styleguide.dialogAnswer', { answer: String(await confirmDialog({ title: t('styleguide.dialogTitle'), text: t('styleguide.dialogText'), confirmLabel: t('composer.send'), cancelLabel: t('common.cancel') })) })) }),
       Button(t('styleguide.dialogDanger'), { variant: 'danger', onClick: async () => showNotice(t('styleguide.dialogAnswer', { answer: String(await confirmDialog({ title: t('styleguide.dialogDangerTitle'), text: t('styleguide.dialogDangerText'), confirmLabel: t('common.delete'), cancelLabel: t('common.cancel'), danger: true })) })) }),

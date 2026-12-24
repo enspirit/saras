@@ -5,7 +5,7 @@ import { domainOf, kindOfPattern } from '../../../../shared/rule.ts';
 import { subjectMeets, wordsKept } from '../../../../shared/subject.ts';
 import { STATUS } from '../../../../shared/attribute.ts';
 import type { Attribute } from '../../../../shared/attribute.ts';
-import type { Gives, Having, LineEvent, MailboxEffect, PatternKind, StepNamed } from '../../../../shared/rule.ts';
+import type { Gives, Having, LineEvent, MailboxEffect, StepNamed } from '../../../../shared/rule.ts';
 import { STEP_KINDS, givenByRule, isStep, stepOf } from '../../../../shared/workflow.ts';
 import type { StepKey } from '../../../../shared/workflow.ts';
 import { accept, refuse } from '../../refusal.ts';
@@ -13,6 +13,7 @@ import { globSays } from './glob.ts';
 import type { Verdict } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
 import { mayStand } from './mailbox-lines.ts';
+import { bySpeaking } from './precedence.ts';
 import { mayStay } from './stay-lines.ts';
 import { mayWrite } from './written-again.ts';
 
@@ -150,24 +151,6 @@ export function byDomain(lines: Line[]): LinesByDomain {
   return found;
 }
 
-const PRECISION: Record<PatternKind, number> = { address: 3, domain: 2, glob: 1 };
-
-/**
- * How a line ranks among those a thread meets: by who it speaks of (an address, a domain, a glob, anyone), then with words of the
- * subject before without, then of newsletters before of any email, then of what a machine sent before of any, then of what a person wrote, then for the mailbox before for all, then the longer glob, then
- * the longer words, then the older line.
- */
-const rank = (line: Line): number[] => [
-  line.pattern === null ? 0 : PRECISION[kindOfPattern(line.pattern)], line.subject === null ? 0 : 1, line.newsletter ? 1 : 0, line.machine ? 1 : 0, line.person ? 1 : 0, line.files ? 1 : 0, line.mailbox === null ? 0 : 1,
-  line.pattern?.length ?? 0, line.subject?.length ?? 0, -line.id,
-];
-
-/** Which of two ranks comes first: the higher at the first place they differ. */
-const before = (a: number[], b: number[]): number => {
-  const place = a.findIndex((n, i) => n !== b[i]);
-  return place === -1 ? 0 : b[place]! - a[place]!;
-};
-
 /** Whether a step is one a line names: by its key, or by its kind. */
 export const standsIn = (named: StepNamed[], status: StepKey): boolean => named.some((name) => name === status || name === stepOf(status).kind);
 
@@ -183,7 +166,7 @@ export const metBy = (mailbox: number, { fromAddr, subject, newsletter, machine 
 export function lineSpeaking(lines: LinesByDomain, mailbox: number, facts: Facts, on: readonly LineEvent[] = ['start']): Line | undefined {
   const domain = domainOf(facts.fromAddr) ?? ANYONE;
   const candidates = [...(lines.get(domain) ?? []), ...(domain === ANYONE ? [] : (lines.get(ANYONE) ?? []))];
-  return candidates.filter(metBy(mailbox, facts, on)).sort((a, b) => before(rank(a), rank(b)))[0];
+  return candidates.filter(metBy(mailbox, facts, on)).sort(bySpeaking)[0];
 }
 
 /** Derived notion "manages a line": an administrator, any they see; a member, those of a mailbox, which they see when they may use it. */

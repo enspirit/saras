@@ -10,14 +10,15 @@
 .crumbs { display: flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); color: var(--color-text-muted); }
 .crumbs a { font-weight: var(--weight-medium); text-decoration: none; }
 .crumbs a:hover { text-decoration: underline; }
+/* The title, on one line with the arrow back before it and its help after it. */
+.page-head__title { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.page-head__title > h1 { min-width: 0; overflow-wrap: anywhere; }
 /* The way back, an arrow in front of the title: on a small screen only, where it takes the place of the crumbs and of the menu beside the page.
    Its glyph starts where the page does, the title after it on the same line. */
 .page-head__back { display: none; }
 @media (max-width: 860px) {
   .page-head:has(.page-head__back) { gap: var(--space-2); }
   .page-head:has(.page-head__back) .crumbs { display: none; }
-  .page-head__title { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
-  .page-head__title > h1 { min-width: 0; overflow-wrap: anywhere; }
   .page-head__back { display: block; flex: none; margin-left: calc((var(--control-md) - var(--icon-md)) / -2); }
 }
 /* Tabs under the header draw the line themselves. */
