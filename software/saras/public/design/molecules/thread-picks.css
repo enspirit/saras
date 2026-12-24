@@ -1,0 +1,10 @@
+/* ---- Thread picks: conversations one of which is chosen, in a dialog: the cards of a list, in a frame. It keeps its height, whatever is found,
+   so that the dialog does not move as one searches; on a phone, where a dialog is the screen, it is as tall as its cards ---- */
+.thread-picks { height: min(26rem, 45vh); overflow-y: auto; border: var(--border-width) solid var(--color-line); border-radius: var(--radius-md); }
+.thread-picks > .thread-card:last-child { border-bottom-color: transparent; }
+.thread-picks > .thread-card:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(-1 * var(--focus-width)); }
+.thread-picks__more { padding: var(--space-3) var(--space-4); text-align: center; }
+/* The one chosen, as the conversation open in a list. */
+.thread-picks > .thread-card[aria-pressed="true"] { background: var(--color-accent-soft); box-shadow: inset 3px 0 0 var(--color-accent); }
+.thread-picks > .thread-card[aria-pressed="true"] .thread-card__title { color: var(--color-accent); }
+@media (max-width: 480px) { .thread-picks { height: auto; } }

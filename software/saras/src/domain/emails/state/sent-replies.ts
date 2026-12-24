@@ -24,7 +24,7 @@ export interface Sent {
 /** Addresses as an email keeps them, with no name: those what we sent went to. */
 export const addresses = (list: string[]): string => JSON.stringify(list.map((address) => ({ name: '', address })));
 
-/** Keeps a sent reply as an email of the thread of the one it answers, unless the mailbox's own copy of it is kept already. */
+/** Keeps a sent reply as an email of the thread of the one it answers, the one it came with when that was merged into another (the database puts it there, decision 0157), unless the mailbox's own copy of it is kept already. */
 export async function keepSent(tx: Sql, { mailbox, row, to, cc, bcc, subject, text, html, sentAs, sentAt, attachments }: Sent): Promise<void> {
   await tx.run(
     `INSERT INTO emails
@@ -33,6 +33,6 @@ export async function keepSent(tx: Sql, { mailbox, row, to, cc, bcc, subject, te
      SELECT $1, 'sent', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, true, $16, $17
      WHERE NOT EXISTS (SELECT 1 FROM emails k WHERE k.account_id = $1 AND k.message_id = $3 AND k.sent)`,
     [mailbox.id, sentAs.providerId ?? sentAs.messageId, sentAs.messageId, row.thread_id ?? '', [row.refs, row.message_id].filter(Boolean).join(' '), row.message_id ?? '', mailbox.display_name ?? '', mailbox.email,
-      addresses(to), addresses(cc), subject, sentAt.toISOString(), text, html, row.thread_ref, addresses(bcc), attachments],
+      addresses(to), addresses(cc), subject, sentAt.toISOString(), text, html, row.merged_from ?? row.thread_ref, addresses(bcc), attachments],
   );
 }

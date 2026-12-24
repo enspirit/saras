@@ -36,6 +36,8 @@ export const soughtBy = (email: ThreadHeaders): Sought => ({ parent: email.refs.
 export interface ThreadsFound {
   byMessage: Map<string, number>;
   byKey: Map<string, number>;
+  /** Of those found that were merged into another, the thread that took each: it is the one an email that joins them is in (decision 0157). */
+  taker?: Map<number, number>;
 }
 
 /** The thread of an email of a batch: one that is kept, by its number; or one to start, by its key. */
@@ -84,6 +86,9 @@ export function placedIn(emails: ThreadHeaders[], found: ThreadsFound): Placed[]
     return placed;
   });
 }
+
+/** The same emails, each in the thread that holds it: the one that took its thread, when one did. What joins it, the rules and the mailbox are asked of that one. */
+export const heldIn = ({ taker }: ThreadsFound, placed: Placed[]): Placed[] => placed.map((one) => (one.id === undefined ? one : { id: taker?.get(one.id) ?? one.id }));
 
 /** The Message-IDs an email names as what it answers: its References, and the one of In-Reply-To. */
 const namedBy = (email: ThreadHeaders): string[] => `${email.refs} ${email.inReplyTo || ''}`.split(/\s+/).filter(Boolean);

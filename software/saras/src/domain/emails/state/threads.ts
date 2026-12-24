@@ -79,11 +79,11 @@ export async function countThreadsMeeting(db: Sql, { member, organization }: Act
   return each.map((_, index) => counted?.[index] ?? 0);
 }
 
-/** How many threads a member may see meet each of these sets of conditions on the thread alone, parameters numbered one set after the other from $3: no email is read. */
+/** How many threads a member may see meet each of these sets of conditions on the thread alone, parameters numbered one set after the other from $3: no email is read. One merged into another is not a thread of its own. */
 export async function countThreads(db: Sql, { member, organization }: Actor, each: Conditions[]): Promise<number[]> {
   if (!each.length) return [];
   const counts = each.map(({ sql }, index) => `(count(*) FILTER (WHERE ${sql.join(' AND ') || 'TRUE'}))::int AS "${index}"`);
-  const counted = await db.one<Record<string, number>>(`SELECT ${counts.join(', ')} FROM threads t JOIN accounts a ON a.id = t.account_id WHERE ${mayUse('$1', '$2')}`, [organization.id, member.id, ...each.flatMap(({ params }) => params)]);
+  const counted = await db.one<Record<string, number>>(`SELECT ${counts.join(', ')} FROM threads t JOIN accounts a ON a.id = t.account_id WHERE t.merged_into IS NULL AND ${mayUse('$1', '$2')}`, [organization.id, member.id, ...each.flatMap(({ params }) => params)]);
   return each.map((_, index) => counted?.[index] ?? 0);
 }
 

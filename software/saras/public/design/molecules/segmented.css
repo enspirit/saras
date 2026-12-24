@@ -14,6 +14,8 @@
   background: transparent; color: var(--color-text-muted);
   font: inherit; font-weight: var(--weight-medium); line-height: var(--leading-tight);
   cursor: pointer; white-space: nowrap;
+  /* A name longer than the line is cut, and never out of the screen. */
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis;
 }
 .segmented--small .segmented__option { min-height: calc(var(--control-sm) - 2 * var(--control-inset)); }
 .segmented__option:hover:enabled { color: var(--color-text); }

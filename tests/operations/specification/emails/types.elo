@@ -11,7 +11,7 @@ ReplyMode = String(m | m == 'sent' || m == 'draft' || m == 'leaving')
 Side = String(s | s == 'us' || s == 'internal' || s == 'them')
 
 # An email as a line of a box, received or sent from the mailbox, whose it is, whether it is read, and the title a member
-# gave its thread, when one did. Its values for the
+# gave its thread, when one did; and whether it came with a conversation a member merged into that thread. Its values for the
 # attributes are by the attribute's key: a record of ValueOfEmail.
 EmailSummary = {
   id: Int,
@@ -28,9 +28,9 @@ EmailSummary = {
   shared: Bool,
   replyMode: ReplyMode|Null,
   attributes: .,
-  read: Bool
+  read: Bool,
+  merged: Bool
 }
-
 
 # How many emails each box holds.
 BoxCounts = { sort: Int, ours: Int, closed: Int, waiting: Int, dropped: Int }

@@ -56,6 +56,8 @@ export interface EmailSummary {
   attributes: Record<string, ValueOfEmail>;
   /** Whether it is read, for everyone who may use its mailbox, as the mailbox has it (decision 0112). */
   read: boolean;
+  /** Whether it came with a conversation a member merged into this one (decision 0157). */
+  merged: boolean;
 }
 
 /** Where a list of emails is looked at: a box (or every box), or a board; and what is searched in it. */
@@ -73,11 +75,6 @@ export interface SelectionDone {
   changed: number;
 }
 
-/** The addresses a member has met in the emails they may see that hold what they typed: those a line of recipients offers. */
-export interface KnownAddresses {
-  addresses: Address[];
-}
-
 /** The most recent emails of a box, with how many each box holds. */
 export interface EmailsOfBox {
   emails: EmailSummary[];
@@ -89,7 +86,7 @@ export interface EmailsOfBox {
  * the attributes, how many emails it holds, and where it stands. `id` is the thread's, `emailId` that newest email received: the one a reply answers.
  * Its `date` is when somebody else last wrote in it, and a list is ordered by it: an answer of ours leaves the thread where it was.
  */
-export interface ThreadSummary extends Omit<EmailSummary, 'id' | 'sent' | 'side' | 'read'> {
+export interface ThreadSummary extends Omit<EmailSummary, 'id' | 'sent' | 'side' | 'read' | 'merged'> {
   id: number;
   /** How many of its emails are unread: none once every one is read (decision 0112). */
   unread: number;

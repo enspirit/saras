@@ -1,12 +1,13 @@
 // State: what a fetch asks of the emails kept and adds to them, a batch at a time: no statement
 // per email, whatever the number of emails (decision 0061).
 import type { Sql } from '../../../tooling/db.ts';
+import { mergingIn } from './merged.ts';
 import { tellJoined } from './told.ts';
 import { FIRST_STEP } from '../../../../shared/workflow.ts';
 import { log } from '../../../tooling/log.ts';
 import type { IncomingEmail, ThreadHeaders } from '../../model/email.ts';
 import { htmlToKeep, textToKeep } from '../computations/emails.ts';
-import { NOTHING_ANSWERED, answeredBy, placedIn, soughtBy } from '../computations/threads.ts';
+import { NOTHING_ANSWERED, answeredBy, heldIn, placedIn, soughtBy } from '../computations/threads.ts';
 import type { Answered, Forward, Joining, Placed, Starting, ThreadsFound } from '../computations/threads.ts';
 
 /**
@@ -38,16 +39,17 @@ export async function wantedAmong(db: Sql, mailboxId: number, sent: ThreadHeader
   return new Set(wanted.map((row) => row.id));
 }
 
-/** The threads kept that a batch looks for, in one statement: by the emails it answers, and by its keys. */
+/** The threads kept that a batch looks for, in one statement: by the emails it answers, the thread each came with, and by its keys; and which thread took each, when one did. */
 async function threadsSought(db: Sql, mailboxId: number, emails: ThreadHeaders[]): Promise<ThreadsFound> {
   const sought = emails.map(soughtBy);
-  const rows = await db.query<{ by: string; what: string; thread: number }>(
-    `SELECT 'message' AS by, e.message_id AS what, e.thread_ref AS thread FROM emails e WHERE e.account_id = $1 AND e.message_id = ANY($2::text[])
-     UNION ALL SELECT 'key', t.key, t.id FROM threads t WHERE t.account_id = $1 AND t.key = ANY($3::text[])`,
+  const rows = await db.query<{ by: string; what: string; thread: number; taker: number | null }>(
+    `SELECT 'message' AS by, e.message_id AS what, COALESCE(e.merged_from, e.thread_ref) AS thread, CASE WHEN e.merged_from IS NOT NULL THEN e.thread_ref END AS taker FROM emails e WHERE e.account_id = $1 AND e.message_id = ANY($2::text[])
+     UNION ALL SELECT 'key', t.key, t.id, t.merged_into FROM threads t WHERE t.account_id = $1 AND t.key = ANY($3::text[])`,
     [mailboxId, sought.map((s) => s.parent).filter(Boolean), sought.map((s) => s.key)],
   );
   const by = (kind: string): Map<string, number> => new Map(rows.filter((row) => row.by === kind).map((row) => [row.what, Number(row.thread)]));
-  return { byMessage: by('message'), byKey: by('key') };
+  const taker = new Map(rows.flatMap((row) => (row.taker === null ? [] : [[Number(row.thread), Number(row.taker)] as const])));
+  return { byMessage: by('message'), byKey: by('key'), taker };
 }
 
 /** The threads a batch started, by their keys; and the forwards the rules asked of those it started itself, by thread. */
@@ -149,27 +151,32 @@ async function repliesOf(db: Sql, mailboxId: number, emails: IncomingEmail[], pl
 /** The oldest first: an answer of a batch then finds what it answers in it. */
 const oldestFirst = (emails: IncomingEmail[]): IncomingEmail[] => [...emails].sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
 
+/** A batch, once no thread of its mailbox is being merged, nor is until it is kept (decision 0157): each would hold threads the other waits for. */
+const aloneIn = async (db: Sql, mailboxId: number, emails: IncomingEmail[]): Promise<IncomingEmail[]> => (await mergingIn(db, mailboxId), emails);
+
 /**
  * Keeps a batch of emails a mailbox handed over, each in its thread: the one it joins, else one it starts, to sort. A sent one starts
  * none, and is not kept when it joins none. A thread that starts is given what the rules of the organisation say of the email that
- * starts it (decision 0071). Says what those that started a thread answer, which saras does not hold. Five statements, whatever the
+ * starts it (decision 0071). Says what those that started a thread answer, which saras does not hold. Six statements, whatever the
  * number of emails, and three more where emails join threads kept, to bring them back to sort (decision 0126).
  */
 export async function keepArrived(db: Sql, mailboxId: number, folder: string, arrived: IncomingEmail[], sent = false, rules = NO_RULES): Promise<Answered> {
   if (!arrived.length) return NOTHING_ANSWERED;
-  const emails = oldestFirst(arrived);
-  const placed: Placed[] = placedIn(emails, await threadsSought(db, mailboxId, emails));
+  const emails = await aloneIn(db, mailboxId, oldestFirst(arrived));
+  const found = await threadsSought(db, mailboxId, emails);
+  const placed: Placed[] = placedIn(emails, found);
   // The rules are asked where a thread starts, and not for a batch that starts none.
   const starts = !sent && placed.some((p) => p.key !== undefined);
   const started = starts ? await threadsStarted(db, mailboxId, await rules.starting(db, mailboxId, emails, placed)) : NONE_STARTED;
   const threadOf = (p: Placed): number | undefined => p.id ?? started.ids.get(p.key);
   const rows = emails.flatMap((email, i) => (threadOf(placed[i]!) === undefined ? [] : [rowOf(email, threadOf(placed[i]!)!)]));
   // Read before they are kept: of a batch of what was sent, what saras sent is kept already, and what another mail client sent is not yet.
-  const joined = await repliesOf(db, mailboxId, emails, placed);
+  const joining = heldIn(found, placed);
+  const joined = await repliesOf(db, mailboxId, emails, joining);
   await keepAll(db, mailboxId, folder, rows, sent);
   if (started.forwards.length) await rules.forwarded?.(db, mailboxId, started.forwards);
   await rules.replied(db, mailboxId, joined);
   // An email that joins a thread is told what its thread is, in its mailbox (decision 0100), once it came back to sort if it does.
-  if (!sent) await tellJoined(db, [...new Set(placed.flatMap((p) => p.id ?? []))]);
+  if (!sent) await tellJoined(db, [...new Set(joining.flatMap((p) => p.id ?? []))]);
   return sent ? NOTHING_ANSWERED : answeredBy(emails, placed);
 }

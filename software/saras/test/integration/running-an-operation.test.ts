@@ -90,3 +90,19 @@ test('what the database keeps once and was kept by another first is a refusal, n
   await assert.rejects(second, (e) => e instanceof Refusal && e.kind === 'conflict' && e.problem.code === 'request.sameMoment');
   assert.deepEqual([await founded('first there'), await founded('second there')], [1, 0]);
 });
+
+/** Writes, then is taken back by the database, as one of two who wait for each other is, as many times as told. */
+const foundOnceFree = operation({
+  name: 'FoundOnceFree',
+  call: async ({ db }, name: string, left: { times: number }): Promise<void> => {
+    await addOrganization(db, { name });
+    if (left.times-- > 0) await db.run(`DO $$ BEGIN RAISE EXCEPTION 'deadlock detected' USING ERRCODE = '40P01'; END $$`);
+  },
+});
+
+test('an operation the database took back, for it and another waited for each other, is run again, once', async () => {
+  await run(world, foundOnceFree, 'after a wait', { times: 1 });
+  assert.equal(await founded('after a wait'), 1);
+  await assert.rejects(run(world, foundOnceFree, 'never free', { times: 2 }), { code: '40P01' });
+  assert.equal(await founded('never free'), 0);
+});

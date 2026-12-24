@@ -5,9 +5,11 @@ import { STATUS } from '../../shared/attribute.ts';
 import type { EmailStatus, Selection, SelectionDone, View } from '../../shared/email.ts';
 import { correctSelection, setOnSelection } from '../api/emails.ts';
 import { t } from '../i18n.ts';
+import { mergeThreads } from '../api/sorting.ts';
 import { showPage } from '../navigation.ts';
 import { session } from '../session.ts';
-import { notify } from './actions.ts';
+import { messageOf, notify, undoing } from './actions.ts';
+import { mergeSaid } from './merging.ts';
 import { iconOf, nameOf, steps } from './marks.ts';
 import { attributeName } from './attribute-names.ts';
 import { chipOf, noValueChip } from './attribute-values.ts';
@@ -88,12 +90,30 @@ const setMenu = (listed: Listed): HTMLElement =>
     ],
   })));
 
-/** What can be done to the emails ticked: every step, in a menu (decision 0130); and the values of the other attributes. */
+/** The conversations ticked, in the order of the list: the first takes the others. None while every one of the view is, however many. */
+const tickedInOrder = (listed: Listed): number[] => (ticksOf(listed.view).all ? [] : listed.ids.filter((id) => ticksOf(listed.view).ids.has(id)));
+
+/** Merges the conversations ticked into the first of them (decision 0157), and says it, with the way to take it back. */
+async function mergeTicked(listed: Listed): Promise<void> {
+  const [into, ...others] = tickedInOrder(listed);
+  const failed = (e: unknown): void => notify(messageOf(e), true);
+  try {
+    const { said, undo } = mergeSaid(await run(mergeThreads, into!, others), others.length + 1, into!);
+    clear(listed);
+    notify(said, false, undo && undoing(() => void undo().then(showPage, failed)));
+    showPage();
+  } catch (e) {
+    failed(e);
+  }
+}
+
+/** What can be done to the emails ticked: once two are, to merge their conversations; every step, in a menu (decision 0130); and the values of the other attributes. */
 export const selectionActions = (listed: Listed): Child[] => {
   const moveTo = (to: string) => apply(listed, (s) => run(correctSelection, s, to as EmailStatus));
   return [
     GroupedMenu('…', [{ title: t('workflow.everyStep'), choices: steps().map((value) => ({ label: nameOf(value), icon: iconOf(value.key), onPick: () => void moveTo(value.key) })) }]),
     setMenu(listed),
+    tickedInOrder(listed).length > 1 && Button(t('reading.merge.selected'), { size: 'small', icon: 'merge', onClick: () => void mergeTicked(listed) }),
   ];
 };
 

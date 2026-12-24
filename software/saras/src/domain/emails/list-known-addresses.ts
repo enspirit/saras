@@ -1,6 +1,6 @@
 // ListKnownAddresses — observation: the addresses a member has met in the emails they may see that hold what they typed, as a
 // line of recipients offers them.
-import type { KnownAddresses } from '../../../shared/email.ts';
+import type { KnownAddresses } from '../../../shared/known-addresses.ts';
 import { operation } from '../operation.ts';
 import { addressesMet } from './state/known-addresses.ts';
 import type { Actor } from '../world.ts';

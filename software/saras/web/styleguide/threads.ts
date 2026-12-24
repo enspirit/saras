@@ -1,5 +1,5 @@
 // The conversation of the style guide, as its card says it: in each of its states, of one email
-// or of several, in a shared mailbox among several, open, searched, ticked.
+// or of several, in a shared mailbox among several, open, searched, ticked, chosen.
 import { t } from '../i18n.ts';
 import { fmtDate, fmtFull } from '../i18n/dates.ts';
 import { ThreadState } from '../ui/atoms/thread-state.ts';
@@ -9,6 +9,7 @@ import { WayMark } from '../ui/atoms/way-mark.ts';
 import { Card } from '../ui/molecules/card.ts';
 import { ThreadCard, TickableThreadCard } from '../ui/molecules/thread-card.ts';
 import type { ThreadCardEntry } from '../ui/molecules/thread-card.ts';
+import { ThreadPicks } from '../ui/molecules/thread-picks.ts';
 
 const STATES = { theirs: 'mailbox.thread.theirs', ours: 'mailbox.thread.ours', draft: 'mailbox.thread.drafting', ai: 'mailbox.thread.proposed' } as const;
 /** When the sample conversation began, and when its last email was written. */
@@ -44,7 +45,7 @@ const alone = (): Partial<ThreadCardEntry> => ({
 /** What differs of a conversation whose last email is fresh, written two hours ago: its time. */
 const freshly = (is: ThreadStateIs): Partial<ThreadCardEntry> => ({ dates: { ...sampleEntry(is).dates, last: fmtDate(new Date(Date.now() - 7_200_000).toISOString()) } });
 
-/** A conversation as a line of a list: of one email, unread, with its values; each of the four states, one of them fresh; in a mailbox among several; open; searched; ticked. */
+/** A conversation as a line of a list: of one email, unread, with its values; each of the four states, one of them fresh; in a mailbox among several; open; searched; ticked; and two to choose from. */
 export const threadsCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.threads') },
     sampleThread('theirs', { ...alone(), fresh: { label: t('since.unreadOne'), ours: false, unread: true }, tags: [ValueChip(t('attributes.color.red'), { color: 'red', small: true }), ValueChip(t('attributes.color.green'), { color: 'green', small: true })] }),
@@ -55,4 +56,5 @@ export const threadsCard = (): HTMLDivElement =>
     sampleThread('theirs', { current: true }),
     sampleThread('theirs', { marks: ['Claire'] }),
     TickableThreadCard(sampleEntry('ai'), { checked: true, label: t('mailbox.selection.tick'), shown: true, onToggle: () => {} }),
+    ThreadPicks({ label: t('reading.merge.choose'), chosen: 1, onPick: () => {}, empty: null, picks: [{ value: 1, entry: sampleEntry('theirs') }, { value: 2, entry: sampleEntry('ours') }] }),
   );

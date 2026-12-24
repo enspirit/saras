@@ -53,8 +53,8 @@ export const received = (conditions: Conditions): Conditions => ({ sql: [RECEIVE
 /** The emails of a thread, the one a reply answers first: the newest that is not us; the newest of all, when all are. */
 export const answeredFirst = (email: string): string => `${us(email)} ASC, ${email}.date DESC, ${email}.id DESC`;
 
-/** The emails of a thread, its first one first: the one that began ours, when we began it; the oldest otherwise. */
-export const firstFirst = (email: string): string => `${beginsOurs(email)} DESC, ${email}.date ASC, ${email}.id ASC`;
+/** The emails of a thread, its first one first: the one that began ours, when we began it; the oldest otherwise. One that came with a thread merged into this one begins it for none (decision 0157). */
+export const firstFirst = (email: string): string => `(${email}.merged_from IS NOT NULL) ASC, ${beginsOurs(email)} DESC, ${email}.date ASC, ${email}.id ASC`;
 
 /** What a way says of an email: its side, whether it is ours, and whether the newest email of its thread is. */
 export interface Sides {

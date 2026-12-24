@@ -40,6 +40,9 @@ export interface Db extends Sql {
 /** Whether the database refused a statement because what it writes must be kept once, and already is: a unique index met. */
 export const isAlreadyKept = (thrown: unknown): boolean => (thrown as { code?: unknown } | null)?.code === '23505';
 
+/** Whether the database took a transaction back because it and another each waited for what the other held: run again, it goes through. */
+export const isDeadlock = (thrown: unknown): boolean => (thrown as { code?: unknown } | null)?.code === '40P01';
+
 /** Gives up a key that was held. */
 export type Release = () => Promise<void>;
 

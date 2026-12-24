@@ -88,6 +88,9 @@
     "attachmentFailed": "Impossible de lire le fichier dans la boîte : {detail}",
     "contentErased": "Le contenu de cet email a été effacé (durée de conservation dépassée).",
     "titleTooLong": "Un titre tient en 200 caractères au plus.",
+    "mergeInvalid": "Choisissez au moins deux conversations à fusionner.",
+    "mergeOneMailbox": "Seules des conversations de la même boîte mail peuvent être fusionnées.",
+    "mergeLeaving": "Une réponse est en cours d’envoi dans l’une de ces conversations : annulez l’envoi d’abord, ou attendez qu’elle soit partie.",
     "readInvalid": "Dites si les emails sont lus ou non lus."
   },
   "reply": {

@@ -27,3 +27,9 @@ ThreadTitle = String(s | 'emails.titleTooLong': length(trim(s)) <= 200)
 
 # The title given to the thread of an email: none, or a blank one, takes it away.
 TitleGiven = { id: Int, title :? ThreadTitle }
+
+# The conversations merged into the one of an email, each named by an email of it: two hundred at most, that one among them.
+ThreadsToMerge = { id: Int, ids: [Int] }
+
+# How many conversations the thread holds once they are merged, its own among them.
+ThreadsMerged = { conversations: Int }

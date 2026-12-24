@@ -21,6 +21,8 @@ import { readEmail } from '../api/emails.ts';
 import { route, smallScreen } from '../navigation.ts';
 import { messageOf, notice, notify, undoing } from './actions.ts';
 import { attributesOfEmail } from './email-attributes.ts';
+import { firstOf } from './merge-offered.ts';
+import { mergeChoices } from './merging.ts';
 import { decisions } from './reading.ts';
 import type { Done } from './reading.ts';
 import { leavingOf } from './reply-leaving.ts';
@@ -99,12 +101,12 @@ const droppedIn = (shown: Shown): Follows['dropped'] => (undo) => {
 };
 
 /**
- * What an email unfolded offers beside Reply: Forward, once it was read whole, then its menu: Mark as unread for the newest received, its Details once read whole; a rule for its sender.
+ * What an email unfolded offers beside Reply: Forward, once it was read whole, then its menu: Mark as unread for the newest received, with what merges the conversation with another, its Details once read whole; a rule for its sender.
  * On a phone, Reply and Forward are the first choices of that menu, which stands alone after the date (decision 0120).
  */
-const offeredOf = (shown: Shown, from: ReadFrom, moved: Done): OfEmail => (e, reply) => {
+const offeredOf = (threadId: number, shown: Shown, from: ReadFrom, moved: Done): OfEmail => (e, reply) => {
   const unread = e.id === shown.latest.id ? unreadChoices(shown, from) : [];
-  const details = 'bodyText' in e ? [detailsChoice(e)] : [];
+  const details = ['bodyText' in e && detailsChoice(e), e.id === shown.latest.id && mergeChoices(threadId, shown, moved)].flat().filter((choice) => choice !== false);
   if (!smallScreen()) return ['bodyText' in e && forwardButton(e, from.forwards), emailMenu(e, moved, unread, details)];
   const replying = reply ? [{ label: reply.label, icon: reply.icon, onPick: reply.onClick }] : [];
   return emailMenu(e, moved, [...replying, ...('bodyText' in e ? forwardChoice(e, from.forwards) : []), ...unread], details);
@@ -160,9 +162,9 @@ export async function threadDetail(threadId: number, opened: number[] | null, pr
   const then = (what: () => void): Done => (message, undo, noticed) => (notice.show(noticed ?? { said: message, action: undo && takingBack(what, undo) }), what());
   const moved = then(route().query.has('welcome') ? () => void showThreadNow(threadId, shown.latest.id) : after.moved);
   const writing = writingOf(shown, prompts, after.replied, after.kept);
-  const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied), besideReply(emails[0]!, shown, from, moved), offeredOf(shown, from, moved));
+  const { sheet, last } = sheetOf(shown, writing, leavesIn(threadId, shown, after.replied), besideReply(firstOf(emails), shown, from, moved), offeredOf(threadId, shown, from, moved));
   const reveal = writing ?? (repliedIn === threadId ? last : null);
   repliedIn = null;
   readInAMoment(shown, after.kept);
-  return Reading({ ...threadTop(emails[0]!, shown.latest, moved, unreadButton(shown, from)), place: String(threadId), reveal }, firstWords(shown), sheet);
+  return Reading({ ...threadTop(firstOf(emails), shown.latest, moved, unreadButton(shown, from)), place: String(threadId), reveal }, firstWords(shown), sheet);
 }
