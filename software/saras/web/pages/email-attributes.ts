@@ -1,14 +1,14 @@
 // The attributes of an email being read, or of a new email being written (decision 0075): the value each has, and a way to set it by hand.
 
-import { STATUS, VALUE_COLORS } from '../../shared/attribute.ts';
-import type { Attribute, ValueColor, ValueOfEmail } from '../../shared/attribute.ts';
+import { STATUS } from '../../shared/attribute.ts';
+import type { Attribute, ValueOfEmail } from '../../shared/attribute.ts';
 import type { EmailWithItsReply } from '../../shared/email.ts';
-import { editAttribute, setEmailAttribute } from '../api/attributes.ts';
+import { setEmailAttribute } from '../api/attributes.ts';
 import { t } from '../i18n.ts';
-import { isAdmin } from '../session.ts';
 import { messageOf, notify } from './actions.ts';
 import { attributeName } from './attribute-names.ts';
 import { chipFor, chipOf } from './attribute-values.ts';
+import { canAddTo, valueTyped } from './new-value.ts';
 import type { Child } from '../ui/dom.ts';
 import { AttributeBar } from '../ui/molecules/attribute-bar.ts';
 import type { AttributeEntry } from '../ui/molecules/attribute-bar.ts';
@@ -40,27 +40,14 @@ async function setByHand(email: Valued, attribute: Attribute, value: string, sho
   }
 }
 
-/** The colour a new value takes: the first no value has yet, grey once all are taken. */
-const nextColor = ({ values }: Attribute): ValueColor => VALUE_COLORS.find((c) => c !== 'grey' && !values.some((v) => v.color === c)) ?? 'grey';
-
-/** EditAttribute, then SetEmailAttribute: a value typed in the menu joins the end of the attribute's values, and this email has it. One it has already is just chosen. */
+/** A value typed in the menu joins the attribute's (./new-value.ts), then SetEmailAttribute: this email has it. */
 async function addValue(email: Valued, attribute: Attribute, label: string, shown: () => void): Promise<void> {
-  const known = attribute.values.find((v) => v.label.toLowerCase() === label.toLowerCase());
-  if (known) return setByHand(email, attribute, known.key, shown);
   try {
-    const values = [...attribute.values.map((v) => ({ label: v.label, color: v.color ?? 'grey' })), { label, color: nextColor(attribute) }];
-    Object.assign(attribute, await run(editAttribute, attribute.key, { name: attribute.name, kind: attribute.kind, values }));
-    // The server keeps so many values and no more: the one typed may not be among those it answers.
-    const added = attribute.values.find((v) => v.label === label);
-    if (!added) return notify(t('attributes.valueNotAdded', { name: attributeName(attribute) }), true);
-    await setByHand(email, attribute, added.key, shown);
+    await setByHand(email, attribute, (await valueTyped(attribute, label)).key, shown);
   } catch (e) {
     notify(messageOf(e), true);
   }
 }
-
-/** Only an administrator adds a value, and only to a choice of the organisation's own. */
-const canAddTo = (attribute: Attribute): boolean => isAdmin() && attribute.kind === 'choice' && !attribute.system;
 
 /** One attribute: its value, and its values to choose from. Clearing it is a cross in the menu, which then opens again. */
 function entryOf(email: Valued, attribute: Attribute, shown: (open?: string) => void, open?: string): AttributeEntry {

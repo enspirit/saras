@@ -63,11 +63,12 @@ export function MenuItem(choice: MenuChoice): HTMLElement {
   return h('div', { class: cx('menu__row', toneClass(tone)) }, item, ClearButton(clearLabel, onClear, { tiny: true }));
 }
 
-/** A field at the foot of a menu, to add one more choice: what is typed is added on Enter. */
+/** A field at the foot of a menu, to add one more choice: what is typed is added on Enter, which submits no form the menu opened in. */
 export function MenuAdd(label: string, add: (typed: string) => void): HTMLFormElement {
   const input = h('input', { class: 'menu__input', type: 'text', placeholder: label, 'aria-label': label, maxlength: '60' });
   const submit = (event: Event): void => {
     event.preventDefault();
+    event.stopPropagation();
     const typed = input.value.trim();
     if (typed) add(typed);
   };

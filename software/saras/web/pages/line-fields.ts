@@ -6,7 +6,7 @@
 // dialog is named after: where the conversation stands, and for how long at least, in days or hours, or any time. Every line of the parts is a FormLine.
 
 import { STATUS } from '../../shared/attribute.ts';
-import type { Attribute } from '../../shared/attribute.ts';
+import type { Attribute, AttributeValue } from '../../shared/attribute.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
 import type { Gives, Having, LineEvent, MailboxEffect, SortingLineGiven, StepNamed } from '../../shared/rule.ts';
 import { STEPS, givenByRule } from '../../shared/workflow.ts';
@@ -14,6 +14,7 @@ import { t } from '../i18n.ts';
 import { session } from '../session.ts';
 import { attributeName } from './attribute-names.ts';
 import { chipOf } from './attribute-values.ts';
+import { canAddTo, valueTyped } from './new-value.ts';
 import { daysOf, delayWritten, unitOf } from './case-delay.ts';
 import { conditionsWritten, filesCondition, lineConditions } from './line-conditions.ts';
 import type { LineConditions } from './line-conditions.ts';
@@ -28,7 +29,7 @@ import type { ValuePickerHandle } from '../ui/molecules/condition-list.ts';
 import { Actions, FormLine, FormLines, FormSection } from '../ui/molecules/form.ts';
 import { SegmentedChoice } from '../ui/molecules/segmented.ts';
 import { ValuePairs } from '../ui/molecules/value-pairs.ts';
-import type { ValuePairsHandle } from '../ui/molecules/value-pairs.ts';
+import type { PairAttribute, ValuePairsHandle } from '../ui/molecules/value-pairs.ts';
 
 /** What the fields start from: a line kept, or what an email says of its sender; what it gives, and none of it for a new one. */
 export interface LineStart {
@@ -118,11 +119,17 @@ function whenPart(f: Pick<LineFields, 'on' | 'standing' | 'days' | 'unit'>): Whe
 /** The attributes a line may give a value of, or ask one of: the organisation's own. */
 const ownAttributes = (): Attribute[] => session.attributes.filter((attribute) => attribute.key !== STATUS);
 
+/** An attribute a line may give a value of; an administrator types there a value it has not yet, which is the attribute's at once, whether the line is saved or not. */
+function pairOf(attribute: Attribute): PairAttribute {
+  const shown = (value: AttributeValue) => ({ key: value.key, chip: () => chipOf(attribute, value) });
+  return { key: attribute.key, name: attributeName(attribute), values: attribute.values.map(shown), add: canAddTo(attribute) ? async (typed) => shown(await valueTyped(attribute, typed)) : undefined };
+}
+
 /** The values a line also gives: those it gives already are there, the other attributes wait behind Add a value. */
 const alsoGiven = (start: LineStart): ValuePairsHandle => ValuePairs({
-  attributes: ownAttributes().map((attribute) => ({ key: attribute.key, name: attributeName(attribute), values: attribute.values.map((value) => ({ key: value.key, chip: () => chipOf(attribute, value) })) })),
+  attributes: ownAttributes().map(pairOf),
   given: start.gives, layout: 'vertical',
-  words: { add: t('attributes.addPair'), find: t('attributes.findAttribute'), back: t('attributes.backToAttributes'), remove: (name) => t('attributes.removePair', { name }) },
+  words: { add: t('attributes.addPair'), find: t('attributes.findAttribute'), back: t('attributes.backToAttributes'), addValue: t('attributes.addValue'), remove: (name) => t('attributes.removePair', { name }) },
 });
 
 /** The conditions of a rule on this event, from what it starts with: those of every rule, and those only a rest or a case has; a conversation that starts needs one. */

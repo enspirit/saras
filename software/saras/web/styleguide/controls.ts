@@ -69,9 +69,9 @@ const sampleAttributes = (): HTMLElement => AttributeBar([
 
 /** Values given one at a time: a pair given, and Add a value for the other attribute; side by side, then one under another. */
 const samplePairs = (layout: 'horizontal' | 'vertical'): HTMLElement => ValuePairs({
-  attributes: [t('styleguide.control.priority'), t('styleguide.control.who')].map((name, place) => ({ key: String(place), name, values: values().map((value) => ({ key: value.key, chip: () => chip(value) })) })),
+  attributes: [t('styleguide.control.priority'), t('styleguide.control.who')].map((name, place) => ({ key: String(place), name, values: values().map((value) => ({ key: value.key, chip: () => chip(value) })), add: () => Promise.resolve({ key: 'high', chip: () => chip(values()[0]!) }) })),
   given: { 0: 'high' }, layout,
-  words: { add: t('styleguide.control.add'), find: t('styleguide.control.search'), back: t('styleguide.control.back'), remove: () => t('styleguide.control.clear') },
+  words: { add: t('styleguide.control.add'), find: t('styleguide.control.search'), back: t('styleguide.control.back'), addValue: t('styleguide.control.add'), remove: () => t('styleguide.control.clear') },
 }).element;
 
 /** A menu as it stands once open: the name of a group, a choice in force that can be taken back, one that is ticked, one that says more, a move. */
