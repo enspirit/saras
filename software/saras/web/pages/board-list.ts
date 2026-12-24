@@ -19,8 +19,9 @@ import { onComingBack } from './coming-back.ts';
 import type { BoardRead } from './board-threads.ts';
 import { amongOn, hrefOf, readingFrom, viewOf } from './boards-on-screen.ts';
 import type { BoardOnScreen } from './boards-on-screen.ts';
-import { anyTicked, selectionActions, selectedLabel, selectionBar, selectAllOffer, ticksOf, toggle } from './email-selection.ts';
-import type { Listed } from './email-selection.ts';
+import { selectionActions, selectedLabel, selectionBar, selectAllOffer } from './email-selection.ts';
+import { anyTicked, ticksShown, toggle } from './ticks.ts';
+import type { Listed } from './ticks.ts';
 import { newEmailOn } from './new-email.ts';
 import { newEmailsOn } from './new-emails-on-board.ts';
 import { entryOfThread } from './thread-entry.ts';
@@ -73,7 +74,7 @@ const entryOf = (e: ThreadSummary, shown: ListShown, mailboxes: Mailbox[]): Thre
  */
 function totalOf({ board, view, threads }: ListShown): number | null {
   const { origin, filter } = board.definition;
-  const filtered = 'board' in origin ? !sameFilter(board.kept?.filter, filter) : isFiltered(withoutStep(filter));
+  const filtered = 'board' in origin ? !sameFilter(board.kept?.filter, filter) : isFiltered(origin.step === 'all' ? filter : withoutStep(filter));
   return filtered || onlyChanged() ? threads.length : view.search ? null : board.count;
 }
 
@@ -82,10 +83,9 @@ const slots = () => ({ scope: Slot(), bar: Slot(), items: Slot(), idle: Slot() }
 
 /** Shows the threads, what is ticked, and the reading pane while none is open, as they now are. A thread is ticked by the latest email it received: a selection names emails. */
 function redraw(shown: ListShown, places: ReturnType<typeof slots>, mailboxes: Mailbox[]): void {
-  const { board, view, threads } = shown;
-  const { bulk } = board.definition.behavior;
+  const { board, board: { definition: { behavior: { bulk } } }, view, threads } = shown;
   const listed: Listed = { view, ids: threads.map((e) => e.emailId), total: totalOf(shown), redraw: () => redraw(shown, places, mailboxes) };
-  const own = ticksOf(view);
+  const own = ticksShown(listed);
   const tick = (e: ThreadSummary, index: number) => ({ checked: own.all || own.ids.has(e.emailId), label: t('mailbox.selection.tick'), shown: anyTicked(view), onToggle: (range: boolean) => toggle(listed, index, range) });
   const card = (e: ThreadSummary, index: number) => (bulk ? TickableThreadCard(entryOf(e, shown, mailboxes), tick(e, index)) : ThreadCard(entryOf(e, shown, mailboxes)));
   const line = (e: ThreadSummary, index: number) => shown.cards.set(e.id, card(e, index)).get(e.id)!;

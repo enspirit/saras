@@ -54,25 +54,25 @@ export const definitionOfPart = ({ id, filter, split }: Pick<Board, 'id' | 'filt
   display: EVERY_ATTRIBUTE,
 });
 
-/** The definition the workflow gives for one of its steps: the threads that stand in it, as a list unless a member sees it as a kanban, of those a member filters it on, when they do; a reply is written from it when the step says so. */
+/** The definition the workflow gives for one of its steps: the threads that stand in it, as a list unless a member sees it as a kanban, of those a member filters it on, when they do; a reply is written from it when the step says so, and its threads are ticked. */
 export const definitionOfStep = (step: Step, filter: BoardFilter = {}, mode: BoardMode = 'list'): BoardDefinition => ({
   origin: { step: step.key },
   filter: { ...filter, attributes: { ...filter.attributes, [STATUS]: [step.key] } },
   mode,
-  behavior: { reply: replies(step), bulk: false },
+  behavior: { reply: replies(step), bulk: true },
   display: EVERY_ATTRIBUTE,
 });
 
 /**
  * The definition the workflow gives for every step at once, the process: a kanban, a column per step, of the threads the filter
  * a member says there keeps, every one until they say one. As a list where the member chose to see it so (decision 0110), and
- * searched, as a kanban is not searched: where a search goes beyond the step it was made in.
+ * searched, as a kanban is not searched: where a search goes beyond the step it was made in. As a list, its threads are ticked.
  */
 export const definitionOfEveryStep = (list = false, filter: BoardFilter = {}, steps: Step[] = STEPS): BoardDefinition => ({
   origin: { step: 'all' },
   filter,
   mode: list ? 'list' : 'kanban',
-  behavior: { reply: steps.some(replies), bulk: false },
+  behavior: { reply: steps.some(replies), bulk: true },
   display: EVERY_ATTRIBUTE,
 });
 

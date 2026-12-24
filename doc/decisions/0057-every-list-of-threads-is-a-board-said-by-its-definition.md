@@ -30,7 +30,7 @@ A box is a board: the threads standing in one step are those a filter on "Stands
 
 - Nothing a member sees changes: the definitions derived say what the screens did.
 - `behavior` and `display` of a board a member kept are the same for all of them until a member can say them: `boards` keeps a name, a filter and a mode. Saying them is a change of CreateBoard and EditBoard, of their types, a migration and the form.
-- The board of a step could be a kanban, be ticked, or show no attribute, by what `definitionOfStep` returns: no screen stands in the way.
+- The board of a step is ticked since conversations are merged from a list ([0157](0157-conversations-are-merged-into-one-card.md)); it could be a kanban, or show no attribute, by what `definitionOfStep` returns: no screen stands in the way.
 - The words of a step's board (its name, what it says when empty, what it is for) stay translation keys in the browser, by the key of the step (`web/pages/boards-on-screen.ts`): a step the organisation makes will bring its own name.
 - `web/pages/boxes.ts`, `board.ts` and `emails.ts` are gone: `boards-on-screen.ts`, `board-threads.ts`, `board-list.ts`, `board-kanban.ts`.
 

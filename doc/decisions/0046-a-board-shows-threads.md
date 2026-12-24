@@ -25,7 +25,7 @@ A box lists threads: one line for a conversation, read beside the list with its 
 - A board counts less than it did wherever a conversation holds several emails.
 - A line of a board shows the first words of the newest email of its thread, as a line of a box does, and no longer the text around the word searched.
 - What a selection changed is still counted in emails: those named, or those of the view.
-- A box of threads is not ticked yet; a board is. Nothing stands in the way any more: a thread is ticked by the email it names.
+- A box of threads is ticked as a board is: a thread is ticked by the email it names. It was not until [0157](0157-conversations-are-merged-into-one-card.md) gave a second reason to.
 - The list of emails (ListEmails) is read by no screen; the suite reads the state of the emails through it.
 
 ## What would reverse it

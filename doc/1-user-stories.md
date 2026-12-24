@@ -266,7 +266,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 
 - The steps are the same for every organisation ([decision 0041](decisions/0041-a-thread-stands-in-a-step-and-only-a-member-moves-it.md)): **To sort**, **In our camp**, **In their camp**, **Solved**, **Set aside**. Every step is one click away on the path of an open thread, and none is put forward over another ([decision 0130](decisions/0130-no-move-is-put-forward.md)). The steps say whose turn it is, not what was written ([decision 0050](decisions/0050-the-steps-of-a-thread-say-whose-turn-it-is.md)).
 - As an administrator, I choose the words the steps are said in, on the attribute **Stands in** (Configuration → Properties, [decision 0129](decisions/0129-the-workflow-is-chosen-on-stands-in.md)): *Two camps*, as above; *Inbox zero* (To process, To answer, Waiting, Archived, Trash: [decision 0131](decisions/0131-the-steps-are-named-by-what-they-are.md)); *Support desk* (New, Open, Pending, Solved, Discarded); *Tasks* (To clarify, To do, Waiting for, Done, Dropped). The steps are the same under each, for every member of the organisation, and no conversation moves ([decision 0066](decisions/0066-an-organisation-chooses-the-words-of-its-workflow.md)).
-- The threads ticked in a list are moved by its "…" menu, which lists every step. Nothing is forbidden.
+- The threads ticked in a list are moved by its **Move to** menu, which lists every step. Nothing is forbidden.
 - A reply is written from **To sort**, **In our camp** and **In their camp**: a thread is answered where it stands, and the reply moves nothing ([decision 0068](decisions/0068-a-reply-is-written-from-to-sort-too.md)). None is written from **Solved** nor **Set aside**: the reply area is not offered there, and the path puts the thread back where it is answered.
 - A move is of the whole thread, for everyone who may use its mailbox. Conversations merged into one card move together (US-2A).
 
@@ -303,10 +303,10 @@ How the screens are designed and built is in [the design document](4-design.md).
 **As** a member, **I want** to tick several emails and say at once that they are solved, or give them a value, **so that** a morning's newsletters or a client's thread take one gesture.
 
 - A box before each email, shown on hover and on every email once one is ticked; Shift ticks every email from the last one ticked.
-- Above the list, while any is ticked: how many, a box that ticks every email shown or none, the natural next steps of the box shown as buttons, every other step in a "…" menu, and **Set**, which gives every attribute's values, or none, to all of them. The reading pane says the same while no email is open.
+- Above the list, while any is ticked: how many, a box that ticks every email shown or none, **Move to**, which lists every step, and **Label**, which gives every attribute's values, or none, to all of them. The reading pane says the same while no email is open.
 - When every email shown is ticked and the list holds more, I can select all of them: the server is then told the list (its box or board, and what is searched), never each email.
 - Each email ticked moves with its thread, a replied one as any other. Only emails I may see are touched.
-- On a board, a line is a conversation ([decision 0046](decisions/0046-a-board-shows-threads.md)): ticked, it is named by the latest email it received, and these actions change its thread. A box is not ticked yet.
+- On every list, that of a step, of all conversations or of a board, a line is a conversation ([decision 0046](decisions/0046-a-board-shows-threads.md)): ticked, it is named by the latest email it received, and these actions change its thread. One the list no longer shows is ticked no more. The cards of a kanban are not ticked.
 
 ### US-28 — Have a conversation come back when someone writes again
 **As** a member, **I want** a new email in a conversation I put away to bring it back to **To sort**, **so that** a customer's new question is not filed where nobody looks ([decision 0126](decisions/0126-a-rule-answers-three-moments-of-a-conversation.md)).
