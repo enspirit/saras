@@ -85,5 +85,12 @@
   "forwardTo": "Forward to",
   "forwardToPlaceholder": "nobody, or an address",
   "forwardHow": "The email that starts the conversation, with its files, from its mailbox, as it arrives after this rule is saved",
-  "forwardsTo": "Forwarded to {address}"
+  "forwardsTo": "Forwarded to {address}",
+  "seeWhich": "See which rule.",
+  "whichTitle": "{count, plural, one {The rule that sorted this conversation} other {The rules that sorted this conversation}}",
+  "onWrite": "Someone writes in a conversation",
+  "changedSince": "This rule was changed since: it now gives something else.",
+  "notKnown": "{others, select, yes {Another rule had a part in it, which} other {The rule that did it}} cannot be named: it was replaced or taken away since, or did it before {product} kept track of it.",
+  "headersOf": "Headers of the email that started the conversation",
+  "headerThere": "present"
 }

@@ -34,21 +34,21 @@ function standsIn(named: StepNamed[]): Child {
 }
 
 /** When it answers: where the conversation stands, and for how long, of a rule on a rest or a case. */
-const when = (line: SortingLine): Child => ValueChips([
+export const when = (line: SortingLine): Child => ValueChips([
   standsIn(line.standingIn ?? []),
   line.afterDays !== null && t(line.on === 'in' ? 'rules.forAtLeastCount' : 'rules.forDaysCount', { days: line.afterDays }),
   line.afterHours !== null && t('rules.forAtLeastHours', { hours: line.afterHours }),
 ]);
 
 /** Only if: what it asks of who wrote, the subject and the values; every conversation, where it asks nothing. The mailbox has its own column. */
-function onlyIf(line: SortingLine): Child {
+export function onlyIf(line: SortingLine): Child {
   const asked = [line.pattern !== null && who(line), line.newsletter && ValueChip(t('rules.newsletters'), { small: true }), line.machine && ValueChip(t('rules.machine'), { small: true }), line.person && ValueChip(t('rules.person'), { small: true }), line.files && ValueChip(t('rules.files'), { small: true }), line.subject !== null && line.subject,
     having(line)].filter((said) => said !== false);
   return line.pattern === null && !line.newsletter && !line.machine && !line.person && !line.files && line.subject === null && !line.having ? Muted(t('rules.everyConversation')) : ValueChips(asked);
 }
 
 /** Then: what becomes of the emails, of a case; else the step it gives, or that it stays where it is (said but of a rule on a conversation that starts, where it stays to sort), the values it gives, and where it forwards. */
-const then = (line: SortingLine): Child => (line.effect ? ValueChip(t('rules.inTheMailbox', { effect: line.effect }), { plain: true }) : ValueChips([
+export const then = (line: SortingLine): Child => (line.effect ? ValueChip(t('rules.inTheMailbox', { effect: line.effect }), { plain: true }) : ValueChips([
   line.gives.status ? stepChip(line.gives.status) : line.on !== 'start' && Muted(t('rules.staysWhereItIs')), valuesGiven(line.gives), forwards(line),
 ]));
 
@@ -60,7 +60,7 @@ const stepChip = (status: string): Child => ValueChip(nameOfStep(status), { colo
 const valuesGiven = (gives: SortingLine['gives']): Child[] =>
   session.attributes.filter((attribute) => attribute.key !== STATUS && gives[attribute.key] !== undefined).map((attribute) => chipFor(attribute, gives[attribute.key]));
 
-const titleOf = (line: SortingLine): string =>
+export const titleOf = (line: SortingLine): string =>
   line.effect ? t('rules.caseTitle', { effect: line.effect }) : lineName(line) ? t('rules.editTitle', { line: lineName(line) }) : t('rules.editRule');
 
 const editButton = (line: SortingLine, { done }: Listed): Child => line.canManage && Button(t('common.edit'), { size: 'small', onClick: guard(() => lineDialog(line, line, titleOf(line), done)) });

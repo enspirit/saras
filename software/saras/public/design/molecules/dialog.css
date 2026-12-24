@@ -13,7 +13,7 @@
 /* Nothing it holds makes a dialog wider than the screen: a long address in its title breaks where it must. */
 .dialog__body > h2 { overflow-wrap: anywhere; }
 .dialog__text { color: var(--color-text-soft); overflow-wrap: anywhere; }
-.dialog__text > * + * { margin-top: var(--space-3); }
+.dialog__text > * + *, .dialog__text > * + .facts { margin-top: var(--space-3); }
 .dialog__field { margin-top: var(--space-2); }
 .dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); padding: 0 var(--space-6) var(--space-5); }
 /* A dialog that holds a form: as wide as a form may be, its fields one under the other, and it scrolls when they are many. */

@@ -4,15 +4,15 @@
 import type { RuleApplied, RuleKind } from '../../../../shared/rule.ts';
 import { domainOf } from '../../../../shared/rule.ts';
 import type { Sql } from '../../../tooling/db.ts';
-import type { Forward, Joining, Placed, Starting } from '../../emails/computations/threads.ts';
+import type { Joining, Placed, Starting } from '../../emails/computations/threads.ts';
 import { bringBack, giveByRule, heldOf, takeBackFromRule, threadsBegunBy, threadsStandingIn } from '../../emails/state/standing.ts';
-import { heldOnceTakenBack } from '../computations/given.ts';
+import { givenByLine, heldOnceTakenBack } from '../computations/given.ts';
 import type { Actor } from '../../world.ts';
 import { RULES, givenNow, saidBy } from '../computations/rules.ts';
 import type { Asked, Rule } from '../computations/rules.ts';
 import { forwardedBy } from '../computations/forwarding.ts';
 import { ANYONE, byDomain, lineSpeaking } from '../computations/sorting-lines.ts';
-import type { LinesByDomain } from '../computations/sorting-lines.ts';
+import type { Line, LinesByDomain } from '../computations/sorting-lines.ts';
 import { givenOnWrite } from '../computations/written-again.ts';
 import { startingBy } from '../computations/started.ts';
 import type { AskedAtStart, StartingEmail } from '../computations/started.ts';
@@ -27,8 +27,8 @@ interface Running<Kept> {
   seenBy: (db: Sql, actor: Actor, everywhere?: boolean) => Promise<Kept>;
   holdingFor: (db: Sql, mailbox: number, senders: string[]) => Promise<Kept>;
   startedAt: (kept: Kept) => string[] | null;
-  /** The forward it asks of the first email of a thread that starts, when it gives that thread something (decision 0154). */
-  forwards?: (thread: Asked, kept: Kept) => Forward | undefined;
+  /** The line that speaks of a thread, of a rule that keeps lines: the thread says which one it was (decision 0156), and it forwards the first email of one that starts (decision 0154). */
+  speaking?: (thread: Asked, kept: Kept) => Line | undefined;
 }
 
 const SORTING: Running<LinesByDomain> = {
@@ -36,7 +36,7 @@ const SORTING: Running<LinesByDomain> = {
   seenBy: async (db, actor, everywhere) => byDomain(everywhere ? await linesOfOrganization(db, actor.organization.id) : await linesSeenBy(db, actor)),
   holdingFor: async (db, mailbox, senders) => byDomain(await linesHoldingFor(db, mailbox, [...new Set(senders.flatMap((sender) => domainOf(sender) ?? []))])),
   startedAt: (lines) => (lines.has(ANYONE) ? null : [...lines.keys()]),
-  forwards: (thread, lines) => forwardedBy(lineSpeaking(lines, thread.mailbox, thread), thread.arrived),
+  speaking: (thread, lines) => lineSpeaking(lines, thread.mailbox, thread),
 };
 
 /** The welcome keeps nothing, and speaks of the threads anyone began. */
@@ -47,19 +47,22 @@ const WELCOME: Running<null> = { rule: RULES.welcome, seenBy: async () => null, 
  * `everywhere`, the threads of every mailbox of the organisation are given it, by the lines of each; the member is still told those
  * of the mailboxes they may use, and nothing of the others.
  */
-const applying = <Kept>({ rule, seenBy, startedAt }: Running<Kept>) => async (db: Sql, actor: Actor, everywhere: boolean): Promise<RuleApplied> => {
+const applying = <Kept>({ rule, seenBy, startedAt, speaking }: Running<Kept>) => async (db: Sql, actor: Actor, everywhere: boolean): Promise<RuleApplied> => {
   const kept = await seenBy(db, actor, everywhere);
   const given = givenNow(rule, await threadsStandingIn(db, actor, rule.from, startedAt(kept), everywhere), kept);
-  const changed = new Set(await giveByRule(db, given.map(({ thread, held }) => ({ id: thread.id, was: thread, next: held }))));
+  const changed = new Set(await giveByRule(db, given.map(({ thread, held }) => ({ id: thread.id, was: thread, next: held, lines: givenByLine(thread, held, speaking?.(thread, kept)?.id) }))));
   const usable = new Set(everywhere ? await mailboxesUsable(db, actor) : given.map(({ thread }) => thread.mailbox));
   const emails = given.filter(({ thread }) => changed.has(thread.id) && usable.has(thread.mailbox)).map(({ thread }) => thread.emailId);
   return { changed: emails.length, emails };
 };
 
 /** What one rule says of a thread that starts in this mailbox, from what it keeps for who began the threads of a batch. */
-const askedAtStart = <Kept>({ rule, holdingFor, forwards }: Running<Kept>) => async (db: Sql, mailbox: number, senders: string[]): Promise<AskedAtStart> => {
+const askedAtStart = <Kept>({ rule, holdingFor, speaking }: Running<Kept>) => async (db: Sql, mailbox: number, senders: string[]): Promise<AskedAtStart> => {
   const kept = await holdingFor(db, mailbox, senders);
-  return (thread) => ((gives) => gives && { gives, rule: rule.kind, forward: forwards?.(thread, kept) })(saidBy(rule, 'started', thread, kept));
+  return (thread) => {
+    const [gives, line] = [saidBy(rule, 'started', thread, kept), speaking?.(thread, kept)];
+    return gives && { gives, rule: rule.kind, line: line?.id, forward: forwardedBy(line, thread.arrived) };
+  };
 };
 
 const APPLYING: Record<RuleKind, (db: Sql, actor: Actor, everywhere: boolean) => Promise<RuleApplied>> = { sorting: applying(SORTING), welcome: applying(WELCOME) };

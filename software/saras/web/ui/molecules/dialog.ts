@@ -93,10 +93,20 @@ export function formDialog({ title, confirmLabel, cancelLabel, fields, wide = fa
   return answer;
 }
 
-/** Opens a modal dialog that only tells: what it says, and one button that closes it, as Escape does. */
-export function infoDialog({ title, text, closeLabel }: { title: string; text: Child; closeLabel: string }): Promise<void> {
+/** What a dialog that only tells is given: what it says, what closes it, and, before that, what else it leads to: each closes it first. `wide`, for what is long to read. */
+export interface InfoDialogOptions {
+  title: string;
+  text: Child;
+  closeLabel: string;
+  leadsTo?: { label: string; onClick: () => void }[];
+  wide?: boolean;
+}
+
+/** Opens a modal dialog that only tells: what it says, and a button that closes it, as Escape does. */
+export function infoDialog({ title, text, closeLabel, leadsTo = [], wide = false }: InfoDialogOptions): Promise<void> {
+  const others = leadsTo.map(({ label, onClick }) => Button(label, { onClick: () => (dialog.close(), onClick()) }));
   const close = Button(closeLabel, { variant: 'primary', type: 'submit' });
-  const dialog = h('dialog', { class: 'dialog' }, h('form', { method: 'dialog' }, h('div', { class: 'dialog__body' }, Heading(2, title), h('div', { class: 'dialog__text' }, text)), h('div', { class: 'dialog__actions' }, close)));
+  const dialog = h('dialog', { class: cx('dialog', wide && 'dialog--form') }, h('form', { method: 'dialog' }, h('div', { class: 'dialog__body' }, Heading(2, title), h('div', { class: 'dialog__text' }, text)), h('div', { class: 'dialog__actions' }, others, close)));
   const closed = new Promise<void>((resolve) => dialog.addEventListener('close', () => (dialog.remove(), resolve())));
   document.body.append(dialog);
   dialog.showModal();

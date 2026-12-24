@@ -1,0 +1,58 @@
+name: ReadRulesOfEmail
+agent: Member
+entry: GET /api/emails/:id/rules
+description: >-
+  Tells a member which sorting lines gave the conversation of an email what it
+  holds, its step and its values, and the headers saras keeps of the email that
+  started it, which a line reads. Which line it was is kept as the line speaks;
+  of a conversation sorted before it was, none is named, and that is said
+  (decision 0156), as it is of a line taken away or replaced since. Nothing a
+  member gave is a rule's.
+input: EmailNamed
+output: RulesOfEmail
+
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester may use its mailbox
+ReqPost:
+  - (x) each is a sorting line the member sees, told as the list of them tells it: >-
+      all(output.rules, r ~> r.line == old.sortingLine(r.line.id))
+  - (x) none is a case of an effect in the mailbox: "all(output.rules, r ~> r.line.on != 'in')"
+  - (+) a conversation no rule gave anything names none: >-
+      let kept = withId(old.db.emails, input.id)
+      in kept.sortedBy == 'sorting' || any(keys(old.attributesTold), k ~> old.valueOf(input.id, k) != null && old.valueOf(input.id, k).rule == 'sorting')
+         || (output.rules == [] && !output.unknown)
+  - ( ) one kept that gives something else since says so
+  - (x) who wrote the email that started the conversation is told first: "first(output.headers).name == 'From'"
+  - ( ) nobody in blind copy is told
+
+examples:
+  - when: a member asks of a conversation an administrator solved
+    given: test/base, as member
+    input: { id: 1001 }
+    then: 200
+    and:
+      - an administrator put it where it stands, and no rule is named: output.rules == [] && !output.unknown
+      - what it says of who wrote and to whom is told: >-
+          any(output.headers, h ~> h.name == 'To' && h.value == 'me@corp.example')
+
+  - when: a member asks of a newsletter
+    given: test/base, as member
+    input: { id: 1009 }
+    then: 200
+    and:
+      - its headers say how to unsubscribe, or name its list: >-
+          any(output.headers, h ~> h.name == 'List-Unsubscribe' || h.name == 'List-Id')
+
+counterexamples:
+  - when: no email has this number
+    for: the requester may use its mailbox
+    given: test/base, as member
+    input: { id: 9999 }
+    then: 404 emails.notFound
+
+  - when: somebody of another organisation names an email of this one
+    for: the requester may use its mailbox
+    given: test/base, as outsider
+    input: { id: 1001 }
+    then: 404 emails.notFound

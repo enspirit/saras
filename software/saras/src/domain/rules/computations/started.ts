@@ -7,19 +7,20 @@ import type { MachineHeaders } from '../../../../shared/machine.ts';
 import type { Gives, ListHeaders, RuleKind } from '../../../../shared/rule.ts';
 import type { Forward, Placed, Starting } from '../../emails/computations/threads.ts';
 import { FIRST_STEP } from '../../../../shared/workflow.ts';
-import { STARTING, heldOnceGiven } from './given.ts';
+import { STARTING, givenByLine, heldOnceGiven } from './given.ts';
 import type { Asked } from './rules.ts';
 
-/** What one rule says of a thread that starts: what it gives, its kind, and the forward it asks of its first email; nothing, when it says nothing. */
+/** What one rule says of a thread that starts: what it gives, its kind, the line that spoke when it keeps some, and the forward it asks of its first email; nothing, when it says nothing. */
 export type AskedAtStart = (thread: Asked) => Said | undefined;
-type Said = { gives: Gives; rule: RuleKind; forward?: Forward };
+type Said = { gives: Gives; rule: RuleKind; line?: number; forward?: Forward };
 
 /** How a thread starts that a rule gave something: where it stands, which rule put it there when one did, its values, and the forward asked (decision 0154). */
 function startingWith(key: string, said: Said | undefined): Starting {
   const held = said && heldOnceGiven(STARTING, said.gives, said.rule);
   const forward = said?.forward ? { forward: said.forward } : {};
   if (!held) return { key, ...forward };
-  return { key, ...(held.statusRule ? { status: held.status, rule: held.statusRule } : {}), ...(Object.keys(held.values).length ? { values: held.values } : {}), ...forward };
+  const lines = said.line === undefined ? {} : { lines: givenByLine(STARTING, held, said.line) };
+  return { key, ...(held.statusRule ? { status: held.status, rule: held.statusRule } : {}), ...(Object.keys(held.values).length ? { values: held.values } : {}), ...lines, ...forward };
 }
 
 /** An email of a batch as the rules read it when it starts a thread: who wrote it, about what, its headers, its date and its files. */

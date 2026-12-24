@@ -4,6 +4,7 @@ import type { SortingLineGiven, SortingLineTakenBack } from '../../../shared/rul
 import { applyRule } from '../../domain/rules/apply-rule.ts';
 import { forgetSortingLine } from '../../domain/rules/forget-sorting-line.ts';
 import { listSortingLines } from '../../domain/rules/list-sorting-lines.ts';
+import { readRulesOfEmail } from '../../domain/rules/read-rules-of-email.ts';
 import { writeSortingLine } from '../../domain/rules/write-sorting-line.ts';
 import { takeBackSortingLine } from '../../domain/rules/take-back-sorting-line.ts';
 import { run } from '../../domain/operation.ts';
@@ -11,6 +12,8 @@ import { actorOf, done } from './route.ts';
 import type { Handle, Route } from './route.ts';
 
 const list: Handle = async ({ world }, req, res) => void res.json(await run(world, listSortingLines, actorOf(req)));
+
+const ofEmail: Handle<{ id: number }> = async ({ world }, req, res, { id }) => void res.json(await run(world, readRulesOfEmail, actorOf(req), id));
 
 const sort: Handle<SortingLineGiven> = async ({ world }, req, res, given) => void res.json(await run(world, writeSortingLine, actorOf(req), given));
 
@@ -25,6 +28,7 @@ const apply: Handle<{ kind: string }> = async ({ world }, req, res, { kind }) =>
 
 export const RULES: Route[] = [
   { operation: 'ListSortingLines', handle: list },
+  { operation: 'ReadRulesOfEmail', handle: ofEmail },
   { operation: 'WriteSortingLine', handle: sort },
   { operation: 'ForgetSortingLine', handle: forget },
   { operation: 'TakeBackSortingLine', handle: takeBack },
