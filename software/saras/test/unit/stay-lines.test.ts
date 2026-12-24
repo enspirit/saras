@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { mayBeConditions, mayGive } from '../../src/domain/rules/computations/sorting-lines.ts';
 import type { Line } from '../../src/domain/rules/computations/sorting-lines.ts';
-import { givenOnStay, mayStay } from '../../src/domain/rules/computations/stay-lines.ts';
+import { lineOnStay, mayStay } from '../../src/domain/rules/computations/stay-lines.ts';
 import type { Staying } from '../../src/domain/rules/computations/stay-lines.ts';
 
 const said: [string, Parameters<typeof mayStay>[0], unknown][] = [
@@ -43,7 +43,7 @@ const stays: [string, Line[], Partial<Staying>, unknown][] = [
   ['a line that asks a value says nothing of a thread that has another', [line(1, { having: { 12: ['1'] }, gives: { status: 'dropped' } })], {}, undefined],
   ['a line of another mailbox says nothing', [line(1, { mailbox: 9, gives: { status: 'dropped' } })], {}, undefined],
 ];
-for (const [what, lines, thread, expected] of stays) test(`of a thread that stays: ${what}`, () => assert.deepEqual(givenOnStay(lines, 1, { ...THREAD, ...thread }), expected));
+for (const [what, lines, thread, expected] of stays) test(`of a thread that stays: ${what}`, () => assert.deepEqual(lineOnStay(lines, 1, { ...THREAD, ...thread })?.gives, expected));
 
 test('a line on a stay says days, never hours, which only a case says', () => {
   assert.equal(mayBeConditions({ on: 'stay', standingIn: ['closed'], afterHours: 4 }).ok, false);

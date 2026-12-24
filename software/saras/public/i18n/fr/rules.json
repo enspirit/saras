@@ -85,5 +85,12 @@
   "forwardTo": "Transférer à",
   "forwardToPlaceholder": "personne, ou une adresse",
   "forwardHow": "L’e-mail qui commence la conversation, avec ses fichiers, depuis sa boîte, s’il arrive après l’enregistrement de cette règle",
-  "forwardsTo": "Transféré à {address}"
+  "forwardsTo": "Transféré à {address}",
+  "seeWhich": "Voir laquelle.",
+  "whichTitle": "{count, plural, one {La règle qui a trié cette conversation} other {Les règles qui ont trié cette conversation}}",
+  "onWrite": "Quelqu’un écrit dans une conversation",
+  "changedSince": "Cette règle a changé depuis : elle donne maintenant autre chose.",
+  "notKnown": "{others, select, yes {Une autre règle y a eu sa part, qui} other {La règle qui l’a fait}} ne peut pas être nommée : elle a été remplacée ou retirée depuis, ou l’a fait avant que {product} n’en garde la trace.",
+  "headersOf": "En-têtes de l’email qui a commencé la conversation",
+  "headerThere": "présent"
 }

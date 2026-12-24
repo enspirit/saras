@@ -1,7 +1,6 @@
 // Pure: the lines on a stay (decision 0099): a line answers a thread that has stood in a step it names for the days it says, and
 // gives it what it says, the most precise of those it meets speaking, as when a thread starts. The clock says which lines are due;
 // here, which of them a thread meets, by its first email and the values it has.
-import type { Gives } from '../../../../shared/rule.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
 import { has, mayBeDays, stepsNamed } from './mailbox-lines.ts';
@@ -18,6 +17,6 @@ export function mayStay(given: { standingIn?: unknown; afterDays?: unknown; afte
 /** A thread that stays, as a line reads it: its first email, the step it stands in, and its values, by attribute. */
 export type Staying = Facts & { values: Record<string, string> };
 
-/** What the lines due give a thread that stays: what the most precise of those it meets says; nothing, when it meets none. */
-export const givenOnStay = (due: Line[], mailbox: number, { values, ...facts }: Staying): Gives | undefined =>
-  lineSpeaking(byDomain(due.filter((line) => has(line.having, values))), mailbox, facts, ['stay'])?.gives;
+/** Of the lines due, the one that speaks of a thread that stays: the most precise of those it meets; none, when it meets none. */
+export const lineOnStay = (due: Line[], mailbox: number, { values, ...facts }: Staying): Line | undefined =>
+  lineSpeaking(byDomain(due.filter((line) => has(line.having, values))), mailbox, facts, ['stay']);

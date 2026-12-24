@@ -13,11 +13,12 @@ import { guard, messageOf, notify, undoing } from './actions.ts';
 import { showPage } from '../navigation.ts';
 import { iconOf, nameOfStep } from './marks.ts';
 import type { Done } from './reading.ts';
-import { ButtonLink } from '../ui/atoms/button.ts';
+import { Button } from '../ui/atoms/button.ts';
 import type { Child } from '../ui/dom.ts';
 import type { Noticed } from '../ui/molecules/notice-card.ts';
 import { ThreadFootAside } from '../ui/molecules/thread-message.ts';
 import { ruleDialog, rulesMenu } from './line-dialog.ts';
+import { rulesDialog } from './rules-of-email.ts';
 
 /** What follows a rule written from the notice, wherever the reader is by then: it is told, with the way to take it back, and the page is shown again. */
 const toldWherever: Done = (message, undo) => {
@@ -67,13 +68,13 @@ const saidByRule = (email: EmailWithItsReply): string | null =>
   email.sortedBy === 'sorting' ? t('rules.sortedByLines') : Object.values(email.attributes).some((value) => value.rule === 'sorting') ? t('rules.valuedByLines') : null;
 
 /**
- * What a conversation says when a rule put it where it stands, or gave it values: a quiet link to the rules, at the end of its
- * attributes, which says it in full as its tooltip and to a screen reader.
+ * What a conversation says when a rule put it where it stands, or gave it values: a quiet button at the end of its
+ * attributes, which opens which rule it was (decision 0156), and says it in full as its tooltip and to a screen reader.
  */
-export function sortedByRule(email: EmailWithItsReply): Child {
+export function sortedByRule(email: EmailWithItsReply, done: Done): Child {
   const said = saidByRule(email);
   if (!said) return null;
-  const mark = ButtonLink(t('rules.byRule'), { href: '#/rules', variant: 'ghost', size: 'small', icon: 'play', title: `${said} ${t('rules.seeRules')}` });
-  mark.setAttribute('aria-label', `${said} ${t('rules.seeRules')}`);
+  const mark = Button(t('rules.byRule'), { variant: 'ghost', size: 'small', icon: 'play', opens: 'dialog', title: `${said} ${t('rules.seeWhich')}`, onClick: guard(() => rulesDialog(email.id, done)) });
+  mark.setAttribute('aria-label', `${t('rules.byRule')}. ${said} ${t('rules.seeWhich')}`);
   return mark;
 }

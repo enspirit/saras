@@ -7,8 +7,8 @@ import { isNewsletter } from '../../../../shared/rule.ts';
 import type { Joining } from '../../emails/computations/threads.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
-import { heldOnceGiven } from './given.ts';
-import type { Held } from './given.ts';
+import { givenByLine, heldOnceGiven } from './given.ts';
+import type { Held, LinesByKey } from './given.ts';
 import { stepsNamed } from './mailbox-lines.ts';
 import { SORTING } from './rules.ts';
 import { lineSpeaking } from './sorting-lines.ts';
@@ -28,12 +28,12 @@ export type Joined = Held & { id: number };
 export const newestByThread = (emails: Joining[]): Joining[] => [...new Map(emails.map((email) => [email.thread, email])).values()];
 
 /** What each thread holds once the lines on someone writing again gave it what they say: those they change, with what they held. */
-export function givenOnWrite(mailbox: number, emails: Joining[], threads: Joined[], lines: LinesByDomain): { id: number; was: Held; next: Held }[] {
+export function givenOnWrite(mailbox: number, emails: Joining[], threads: Joined[], lines: LinesByDomain): { id: number; was: Held; next: Held; lines: LinesByKey }[] {
   const held = new Map(threads.map((thread) => [thread.id, thread]));
   return newestByThread(emails).flatMap(({ thread, fromAddr, subject, headers }) => {
     const was = held.get(thread);
     const line = was && lineSpeaking(lines, mailbox, { fromAddr, subject, newsletter: isNewsletter(headers ?? {}), machine: isMachine(headers ?? {}, fromAddr), status: was.status }, ['write']);
     const next = was && line && heldOnceGiven(was, line.gives, SORTING.kind);
-    return was && next ? [{ id: thread, was, next }] : [];
+    return was && next ? [{ id: thread, was, next, lines: givenByLine(was, next, line?.id) }] : [];
   });
 }

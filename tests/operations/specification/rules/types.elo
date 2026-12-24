@@ -67,3 +67,14 @@ SortingLineWritten = { line: SortingLine, was: Gives|Null, changed: Int, emails:
 # What a member gives to take back what they said of a sender: the line, what it gives now, what it
 # gave before, and the threads the rule then moved, by their first email.
 SortingLineTakenBack = { id: Id, gives: Gives, was: Gives|Null, emails: [Id] }
+
+# A line that sorted a conversation, and how that is known: kept as it did, or kept but the line gives something else since
+# (decision 0156).
+RuleOfEmail = { line: SortingLine, known: String }
+
+# A header of an email, by its name; no value, of one saras only kept that it was there.
+HeaderKept = { name: String, value: String|Null }
+
+# The rules that gave the conversation of an email what it holds, whether one of them can be named no more, and the headers saras
+# keeps of the email that started it.
+RulesOfEmail = { rules: [RuleOfEmail], unknown: Bool, headers: [HeaderKept] }

@@ -61,7 +61,7 @@ const renaming = ({ id, subject, title }: EmailSummary, done: Done): Omit<TitleE
 function threadTop(first: EmailSummary, answering: EmailWithItsReply, done: Done, unread: Child): { header: Child; toolbar: Child } {
   const subject = first.title || first.subject || t('mailbox.noSubject');
   const actions = [decisions(answering, done, (to) => alwaysAfter(starterOf(first), answering.status, to)), unread];
-  return { header: ThreadTitle({ subject, actions, rename: renaming(first, done) }), toolbar: attributesOfEmail(answering, session.attributes, sortedByRule(answering)) };
+  return { header: ThreadTitle({ subject, actions, rename: renaming(first, done) }), toolbar: attributesOfEmail(answering, session.attributes, sortedByRule(answering, done)) };
 }
 
 /**

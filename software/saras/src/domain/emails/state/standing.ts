@@ -1,7 +1,7 @@
 // State: the threads that stand in a step, as a rule reads them; what a rule gives them, written here and nowhere else; and what a
 // member takes back of it (decisions 0071, 0077).
 import type { Sql } from '../../../tooling/db.ts';
-import type { Held } from '../../rules/computations/given.ts';
+import type { Held, LinesByKey } from '../../rules/computations/given.ts';
 import type { Actor } from '../../world.ts';
 import { SIDES, firstFirst, us } from '../computations/sides.ts';
 import { mayUse } from '../../mailboxes/state/mailboxes.ts';
@@ -77,16 +77,18 @@ export interface Rewritten {
   id: number;
   was: Held;
   next: Held;
+  /** What of it a sorting line gave, and which: kept beside what the thread holds, for who asks which rule did it (decision 0156). */
+  lines?: LinesByKey;
 }
 
 /** Writes what threads hold from now on, where they still hold what was read of them, and `guard` is true: those it changed. */
 async function rewrite(db: Sql, threads: Rewritten[], guard: string): Promise<number[]> {
   if (!threads.length) return [];
   const rows = await db.query<{ id: number }>(
-    `UPDATE threads t SET status = g.status, status_rule = g.rule, attributes_json = g.next::text
-       FROM jsonb_to_recordset($1::jsonb) AS g(id int, status text, rule text, next jsonb, was_status text, was_rule text, was jsonb)
+    `UPDATE threads t SET status = g.status, status_rule = g.rule, attributes_json = g.next::text, lines_json = (t.lines_json::jsonb || g.lines)::text
+       FROM jsonb_to_recordset($1::jsonb) AS g(id int, status text, rule text, next jsonb, was_status text, was_rule text, was jsonb, lines jsonb)
       WHERE t.id = g.id AND t.status = g.was_status AND t.status_rule IS NOT DISTINCT FROM g.was_rule AND t.attributes_json::jsonb = g.was AND ${guard} RETURNING t.id`,
-    [JSON.stringify(threads.map(({ id, was, next }) => ({ id, status: next.status, rule: next.statusRule, next: next.values, was_status: was.status, was_rule: was.statusRule, was: was.values })))],
+    [JSON.stringify(threads.map(({ id, was, next, lines = {} }) => ({ id, lines, status: next.status, rule: next.statusRule, next: next.values, was_status: was.status, was_rule: was.statusRule, was: was.values })))],
   );
   return rows.map(({ id }) => Number(id));
 }
@@ -121,7 +123,7 @@ export const takeBackFromRule = (db: Sql, threads: Rewritten[]): Promise<number[
  */
 export const startAgain = async (db: Sql, organizationId: number): Promise<void> =>
   void (await db.run(
-    `UPDATE threads t SET attributes_json = '{}', status_rule = NULL, stay_seen = NULL, started_again = now(), status = $2,
+    `UPDATE threads t SET attributes_json = '{}', lines_json = '{}', status_rule = NULL, stay_seen = NULL, started_again = now(), status = $2,
             told_place = CASE WHEN t.told_place = 'archive' THEN NULL ELSE t.told_place END,
             stood_since = CASE WHEN t.status = $2 THEN t.stood_since ELSE now() END
       WHERE t.account_id IN (SELECT a.id FROM accounts a WHERE a.org_id = $1)`,

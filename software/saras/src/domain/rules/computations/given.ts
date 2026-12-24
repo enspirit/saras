@@ -1,6 +1,7 @@
 // Pure: what a thread holds once a rule gave it what it gives, and once that is taken back (decisions 0071, 0077). A rule gives
 // where the thread stands, and values of the other attributes; it never undoes a member's word: a value is given where the thread
 // has none, or has one a rule gave, and says which rule gave it. Asked when a thread starts or applied now, it is the same.
+import { STATUS } from '../../../../shared/attribute.ts';
 import type { ValueOfEmail } from '../../../../shared/attribute.ts';
 import type { Gives, RuleKind } from '../../../../shared/rule.ts';
 import { valuesGiven } from '../../../../shared/rule.ts';
@@ -31,6 +32,16 @@ const sameValue = (a: ValueOfEmail | undefined, b: ValueOfEmail | undefined): bo
 /** Whether two holdings say the same. */
 export const sameHeld = (a: Held, b: Held): boolean =>
   a.status === b.status && a.statusRule === b.statusRule && [...new Set([...Object.keys(a.values), ...Object.keys(b.values)])].every((key) => sameValue(a.values[key], b.values[key]));
+
+/** Which line gave a thread what it holds: by the key of an attribute, the step among them (decision 0156). */
+export type LinesByKey = Record<string, number>;
+
+/** What a line changed of a thread, each said to be its own: the step it moved it to, and the values it gave. Nothing, of a rule that keeps no line. */
+export function givenByLine(was: Held, next: Held, line: number | undefined): LinesByKey {
+  if (line === undefined) return {};
+  const keys = Object.keys(next.values).filter((key) => !sameValue(was.values[key], next.values[key]));
+  return Object.fromEntries([...(next.status === was.status ? [] : [STATUS]), ...keys].map((key) => [key, line]));
+}
 
 /** What a thread holds once a rule gave it what it gives: its step, and each value it may take. Nothing, when it changes nothing. */
 export function heldOnceGiven(held: Held, gives: Gives, rule: RuleKind): Held | undefined {

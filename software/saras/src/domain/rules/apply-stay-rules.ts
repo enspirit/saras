@@ -9,10 +9,10 @@ import { giveOnStay } from '../emails/state/standing.ts';
 import { staySeen, staying } from '../emails/state/staying.ts';
 import type { Stayed } from '../emails/state/staying.ts';
 import { operation } from '../operation.ts';
-import { heldOnceGiven, plainValues } from './computations/given.ts';
+import { givenByLine, heldOnceGiven, plainValues } from './computations/given.ts';
 import { SORTING } from './computations/rules.ts';
 import type { Line } from './computations/sorting-lines.ts';
-import { givenOnStay } from './computations/stay-lines.ts';
+import { lineOnStay } from './computations/stay-lines.ts';
 import { linesOn } from './state/sorting-lines.ts';
 
 /** How many threads are answered in one look of the clock: the next look takes the rest. */
@@ -20,9 +20,9 @@ const AT_ONCE = 200;
 
 /** What a thread holds once the lines due gave it what they say; nothing, when they change nothing of it. */
 function givenTo(lines: Line[], stayed: Stayed) {
-  const gives = givenOnStay(lines.filter((line) => stayed.due.includes(line.id)), stayed.mailbox, { ...stayed, values: plainValues(stayed.values) });
-  const next = gives && heldOnceGiven(stayed, gives, SORTING.kind);
-  return next ? [{ id: stayed.thread, was: stayed, next }] : [];
+  const line = lineOnStay(lines.filter((line) => stayed.due.includes(line.id)), stayed.mailbox, { ...stayed, values: plainValues(stayed.values) });
+  const next = line && heldOnceGiven(stayed, line.gives, SORTING.kind);
+  return next ? [{ id: stayed.thread, was: stayed, next, lines: givenByLine(stayed, next, line.id) }] : [];
 }
 
 /** The threads that stayed: noted as read, then given what the lines of their mailbox say. Those given. */

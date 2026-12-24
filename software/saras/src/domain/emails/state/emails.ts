@@ -5,7 +5,7 @@ import type { EmailRow } from '../../model/email.ts';
 import { Refusal } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
 import { mayUse } from '../../mailboxes/state/mailboxes.ts';
-import { SIDES, us } from '../computations/sides.ts';
+import { SIDES, firstFirst, us } from '../computations/sides.ts';
 
 /** Where an email stands and the values of its attributes are its thread's: its queries join the thread as `t`, and select what it holds. */
 export const THREAD_OF_EMAIL = 'JOIN threads t ON t.id = e.thread_ref';
@@ -24,6 +24,10 @@ export async function emailFor<Also = unknown>(db: Sql, { member, organization }
   if (!row) throw new Refusal('notFound', 'emails.notFound');
   return row;
 }
+
+/** The email that starts a thread, its first one (sides.ts), whole. */
+export const firstEmailOf = async (db: Sql, thread: number): Promise<EmailRow> =>
+  (await db.one<EmailRow>(`SELECT y.* FROM emails y WHERE y.thread_ref = $1 ORDER BY ${firstFirst('y')} LIMIT 1`, [thread]))!;
 
 /**
  * The emails a proposal is to be written for: the newest of each thread that stands in our camp, when it was received (a reply sent

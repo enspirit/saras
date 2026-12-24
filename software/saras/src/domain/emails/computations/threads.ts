@@ -50,6 +50,8 @@ export interface Starting {
   status?: StepKey;
   rule?: RuleKind;
   values?: Record<string, ValueOfEmail>;
+  /** Which sorting line gave each of these, by the key of the attribute, the step among them (decision 0156). */
+  lines?: Record<string, number>;
   /** The address the rule that spoke forwards its first email to, and the member it forwards as: who wrote the line (decision 0154). */
   forward?: Forward;
 }

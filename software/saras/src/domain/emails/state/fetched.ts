@@ -64,11 +64,11 @@ interface Started {
 async function threadsStarted(db: Sql, mailboxId: number, starting: Starting[]): Promise<Started> {
   if (!starting.length) return { ids: new Map(), forwards: [] };
   const rows = await db.query<{ id: number; key: string; fresh: boolean }>(
-    `INSERT INTO threads (account_id, key, status, status_rule, attributes_json)
-     SELECT $1, x.key, COALESCE(x.status, $6), x.rule, x.attributes
-     FROM unnest($2::text[], $3::text[], $4::text[], $5::text[]) AS x(key, status, rule, attributes)
+    `INSERT INTO threads (account_id, key, status, status_rule, attributes_json, lines_json)
+     SELECT $1, x.key, COALESCE(x.status, $6), x.rule, x.attributes, x.lines
+     FROM unnest($2::text[], $3::text[], $4::text[], $5::text[], $7::text[]) AS x(key, status, rule, attributes, lines)
      ON CONFLICT (account_id, key) DO UPDATE SET key = EXCLUDED.key RETURNING id, key, (xmax = 0) AS fresh`,
-    [mailboxId, starting.map((s) => s.key), starting.map((s) => s.status ?? null), starting.map((s) => s.rule ?? null), starting.map((s) => JSON.stringify(s.values ?? {})), FIRST_STEP],
+    [mailboxId, starting.map((s) => s.key), starting.map((s) => s.status ?? null), starting.map((s) => s.rule ?? null), starting.map((s) => JSON.stringify(s.values ?? {})), FIRST_STEP, starting.map((s) => JSON.stringify(s.lines ?? {}))],
   );
   const fresh = new Map(rows.filter((row) => row.fresh).map((row) => [row.key, Number(row.id)]));
   const forwards = starting.flatMap(({ key, forward }) => (forward && fresh.has(key) ? [{ ...forward, thread: fresh.get(key)! }] : []));
