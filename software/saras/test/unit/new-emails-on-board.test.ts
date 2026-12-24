@@ -23,6 +23,8 @@ test('a board shows a new email when the thread it begins would stand there: by 
     ['its mailbox', { mailbox: [1, 2] }, true],
     ['another mailbox', { mailbox: [2] }, false],
     ['whose turn it is is not asked of it', { lastWord: 'theirs', drafting: true }, true],
+    ['what is unread: nothing of it is', { unread: true }, false],
+    ['what is read', { unread: false }, true],
   ];
   for (const [name, filter, expected] of cases) assert.equal(standsOn(filter, written), expected, name);
 });

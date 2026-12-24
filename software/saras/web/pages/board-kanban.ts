@@ -82,7 +82,7 @@ function cardOf(e: ThreadSummary, from: Box, screen: OnScreen): HTMLButtonElemen
  */
 async function movedOn(screen: OnScreen, threadId: number, kanban?: HTMLElement): Promise<void> {
   threadComing(threadId);
-  const read = await boardAfterMove(screen.board.definition.origin, '', screen.board.definition.filter).catch(() => null);
+  const read = await boardAfterMove(screen.board.definition.origin, '', screen.board.definition.filter, threadId).catch(() => null);
   if (!read) return showPage();
   if (read.threads.some((e) => e.id === threadId)) return showPageAsRead();
   if (kanban) await panelClosed(kanban);

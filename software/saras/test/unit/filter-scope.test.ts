@@ -19,6 +19,8 @@ const OVERRIDDEN: [string, BoardFilter, BoardFilter, string[], Scope][] = [
   ['a value of the board taken away', ACME, {}, [], { 'attribute:7': [] }],
   ['a value changed', ACME, { attributes: { '7': ['globex'] } }, [], { 'attribute:7': ['globex'] }],
   ['the mailboxes and whose turn', {}, { mailbox: [2, 1], drafting: true }, [], { mailbox: ['1', '2'], turn: ['drafting'] }],
+  ['only what is unread', ACME, { ...ACME, unread: true }, [], { reading: ['unread'] }],
+  ['only what is read', ACME, { ...ACME, unread: false }, [], { reading: ['read'] }],
   ['the step of a step is the board', { attributes: { status: ['ours'] } }, { attributes: { status: ['ours'], '7': ['acme'] } }, STEP, { 'attribute:7': ['acme'] }],
 ];
 
@@ -32,6 +34,9 @@ const SCOPED: [string, BoardFilter, Scope, string[], BoardFilter][] = [
   ['a value of theirs in the place of the board\'s', ACME, { 'attribute:7': ['globex'] }, [], { attributes: { '7': ['globex'] } }],
   ['what they took away, taken away', { ...ACME, lastWord: 'ours' }, { 'attribute:7': [] }, [], { lastWord: 'ours' }],
   ['whose turn and the mailboxes', {}, { turn: ['theirs'], mailbox: ['3'] }, [], { mailbox: [3], lastWord: 'theirs' }],
+  ['only what is unread, carried to a board', ACME, { reading: ['unread'] }, [], { ...ACME, unread: true }],
+  ['what is read, in the place of what is unread', { unread: true }, { reading: ['read'] }, [], { unread: false }],
+  ['unread taken away from a board of what is', { unread: true }, { reading: [] }, [], {}],
   ['a step stays itself', { attributes: { status: ['ours'] } }, { 'attribute:status': ['waiting'], 'attribute:7': ['acme'] }, STEP, { attributes: { status: ['ours'], '7': ['acme'] } }],
 ];
 

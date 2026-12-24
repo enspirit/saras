@@ -59,6 +59,12 @@ test('who wrote last is a condition on the newest email of the thread, ours or n
   assert.deepEqual(conditionsOf({ mailbox: [4], drafting: true }, 3).params, conditionsOf({ mailbox: [4], lastWord: 'theirs' }, 3).params);
 });
 
+test('what is unread is a condition on every email of the thread, and takes no parameter', () => {
+  const { sql, params } = conditionsOf({ mailbox: [4], unread: true }, 3);
+  assert.equal(conditionsOf({ unread: false }, 3).sql[1], `NOT ${sql[2]}`, 'read: none of its emails is unread');
+  assert.deepEqual([sql.slice(1), params], [['t.account_id = ANY($3)', 'EXISTS (SELECT 1 FROM emails u WHERE u.thread_ref = e.thread_ref AND NOT u.read)'], [[4]]]);
+});
+
 test('boards come in the order given; those not named after, as they were; what one does not see has no place', () => {
   assert.deepEqual(boardsArranged([1, 2, 3], [3, 1, 2]), [3, 1, 2]);
   assert.deepEqual(boardsArranged([1, 2, 3], [3]), [3, 1, 2]);

@@ -3,7 +3,7 @@ agent: Member
 entry: POST /api/boards
 description: >-
   A member makes a board: a named view of threads, those its filter keeps,
-  by where they stand, their values, their mailbox and whose turn it is, as
+  by where they stand, their values, their mailbox, whose turn it is and whether they are read, as
   the menu of the filters says it, shown as a list or as a kanban; and, if
   asked, split into a sub-board per value of an attribute, after one for
   the threads that have no value of it, while it keeps some (decision

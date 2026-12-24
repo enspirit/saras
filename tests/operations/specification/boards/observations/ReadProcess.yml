@@ -30,6 +30,8 @@ ReqPost:
       && count(filter(output.threads, t ~> t.status == 'dropped')) == min(output.counts.dropped, 100)
   - (x) each thread is told by the newest email received in it, one the member sees, and stands where that email does: >-
       all(output.threads, t ~> old.email(t.emailId).status == t.status)
+  - (x) when what is unread is asked for, each thread told has an email unread; when what is read is, none: >-
+      input.filter.unread == null || all(output.threads, t ~> (t.unread > 0) == input.filter.unread)
   - (x) since a moment, no step counts more threads changed than it counts: >-
       input.changedSince == null || (output.changed.sort <= output.counts.sort && output.changed.ours <= output.counts.ours
       && output.changed.waiting <= output.counts.waiting && output.changed.closed <= output.counts.closed && output.changed.dropped <= output.counts.dropped)
@@ -91,6 +93,21 @@ examples:
       - the thread of the draft milo kept, in our camp: >-
           ids(output.threads) == [1014] && output.counts == { sort: 0, ours: 1, waiting: 0, closed: 0, dropped: 0 } && output.drafts == 1
 
+  - when: the unread threads are asked for, and every email was read
+    given: test/base, as admin
+    input: { filter: { unread: true } }
+    then: 200
+    and:
+      - no thread, in any step: >-
+          output.threads == [] && output.counts == { sort: 0, ours: 0, waiting: 0, closed: 0, dropped: 0 }
+
+  - when: the threads read are asked for, and every email was read
+    given: test/base, as admin
+    input: { filter: { unread: false } }
+    then: 200
+    and:
+      - every thread, in its step: output.counts == old.threadBoxes && count(output.threads) == old.threadsCounted
+
   - when: what changed since long ago is asked for
     given: test/base, as admin
     input: { filter: {}, changedSince: '2000-01-01T00:00:00Z' }
@@ -138,4 +155,10 @@ counterexamples:
     for: ProcessAsked
     given: test/base, as admin
     input: { filter: { lastWord: nobody } }
+    then: 400 request.invalid
+
+  - when: whether it is read is neither
+    for: ProcessAsked
+    given: test/base, as admin
+    input: { filter: { unread: maybe } }
     then: 400 request.invalid

@@ -42,12 +42,12 @@ export type Begins = BegunWith;
 
 const valueOf = (n: Begins, key: string): string | undefined => (key === STATUS ? n.step : n.attributes[key]?.value);
 
-/** Whether it is what a filter says, of what a new email can be asked: its values, and its mailbox. */
-const holds = ({ attributes = {}, mailbox }: BoardFilter, n: Begins): boolean =>
-  Object.entries(attributes).every(([key, accepted]) => (accepted as string[]).includes(valueOf(n, key) ?? '')) && (!mailbox || mailbox.includes(n.mailboxId));
+/** Whether it is what a filter says, of what a new email can be asked: its values, its mailbox, and that nothing of it is unread. */
+const holds = ({ attributes = {}, mailbox, unread }: BoardFilter, n: Begins): boolean =>
+  Object.entries(attributes).every(([key, accepted]) => (accepted as string[]).includes(valueOf(n, key) ?? '')) && (!mailbox || mailbox.includes(n.mailboxId)) && unread !== true;
 
 /** What a filter may say that is decided here, or said of a conversation that exists and not asked. */
-const KNOWN = ['attributes', 'mailbox', 'lastWord', 'drafting'];
+const KNOWN = ['attributes', 'mailbox', 'lastWord', 'drafting', 'unread'];
 
 /** Whether a filter says nothing this page does not know: a kind of condition added since would show a new email where its thread will not be. */
 const known = (filter: BoardFilter): boolean => Object.keys(filter).every((kind) => KNOWN.includes(kind));
@@ -55,6 +55,6 @@ const known = (filter: BoardFilter): boolean => Object.keys(filter).every((kind)
 /**
  * Whether a board shows a new email among its conversations: the thread it begins would stand there, by its step, its values and its
  * mailbox. Whose turn it is (who wrote last, whether a reply is being written) is not asked of one that is not sent yet.
- * A filter that says something else, which this function was not taught, shows none.
+ * A board of what is unread shows none: nothing of what a member writes is unread. A filter that says something else, which this function was not taught, shows none.
  */
 export const standsOn = (filter: BoardFilter, n: Begins): boolean => known(filter) && holds(filter, n);

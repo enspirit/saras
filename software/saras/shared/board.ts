@@ -25,12 +25,14 @@ export type LastWord = (typeof LAST_WORDS)[number];
  *   mailbox     the mailboxes it is in, each named once
  *   lastWord    who wrote last in it, its newest email: somebody else (`theirs`), or us (`ours`)
  *   drafting    whether a reply waits to be sent in it, written by a member or by the AI: as its card says it
+ *   unread      whether one of its emails is unread, for everyone who may use its mailbox; every one is read otherwise (decision 0155)
  */
 export interface BoardFilter {
   attributes?: Record<string, SomeOf<string>>;
   mailbox?: SomeOf<number>;
   lastWord?: LastWord;
   drafting?: boolean;
+  unread?: boolean;
 }
 
 /** Whose turn it is in a thread, as a list of a step is narrowed to it: who wrote last, or that we are writing. */
@@ -82,7 +84,7 @@ export interface Board {
   /** How it shows its threads, to everyone who sees it. */
   mode: BoardMode;
   filter: BoardFilter;
-  /** How many threads it shows this member now, counted with the threads alone: not told of a board that filters on whose turn it is (decision 0116). */
+  /** How many threads it shows this member now, counted with the threads alone: not told of a board that filters on whose turn it is, or on what is read (decision 0116). */
   count?: number;
   /** How many of them changed since the moment asked, or since the member's last visit to it: told only when one was asked, and ended. */
   changed?: number;

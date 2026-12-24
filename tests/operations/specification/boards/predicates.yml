@@ -8,4 +8,4 @@
 - name: sameFilter(a, b)
   description: Two filters that say the same, for the conditions we know.
   formaldef: >-
-    a.attributes == b.attributes && a.mailbox == b.mailbox && a.lastWord == b.lastWord && a.drafting == b.drafting
+    a.attributes == b.attributes && a.mailbox == b.mailbox && a.lastWord == b.lastWord && a.drafting == b.drafting && a.unread == b.unread

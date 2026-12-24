@@ -23,7 +23,7 @@ const SHOWN_PER_STEP = 100;
 
 /**
  * What is asked of the process: the conditions of the filter and of the search, from $3; and the same of the threads where a reply waits.
- * Whose turn it is takes no parameter, so the two share theirs.
+ * Whose turn it is, and what is read, take no parameter, so the two share theirs.
  */
 function asked(filter: BoardFilter, search: unknown, since?: Date, ofMenu?: Date): ProcessAsked {
   const own = conditionsOf(filter, 3);

@@ -1,12 +1,12 @@
 // Pure: what the menu counts of each board, with the threads alone and no email read (decision 0116): how many threads it shows,
-// and since a moment how many of them something came into. A board that filters on whose turn it is is not counted: who wrote
-// last and a reply being drafted are facts of the emails, and the menu says no number for it rather than read them.
+// and since a moment how many of them something came into. A board that filters on whose turn it is, or on what is read, is not counted: who wrote
+// last, a reply being drafted and an email unread are facts of the emails, and the menu says no number for it rather than read them.
 import type { BoardFilter } from '../../../../shared/board.ts';
 import type { Conditions } from '../../emails/computations/conditions.ts';
 import { threadConditionsOf } from './boards.ts';
 
 /** Whether the menu counts the threads of a board: when its filter says only what a thread is. */
-export const countable = ({ lastWord, drafting }: BoardFilter): boolean => lastWord === undefined && drafting === undefined;
+export const countable = ({ lastWord, drafting, unread }: BoardFilter): boolean => lastWord === undefined && drafting === undefined && unread === undefined;
 
 /** Where the counts of one board are among those asked: its threads, and those that changed; neither, for a board not counted. */
 export interface Counted {

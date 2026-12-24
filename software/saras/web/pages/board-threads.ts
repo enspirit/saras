@@ -3,7 +3,6 @@
 
 import type { BoardOrigin } from '../../shared/board-definition.ts';
 import type { ThreadSummary } from '../../shared/email.ts';
-import { STATUS } from '../../shared/attribute.ts';
 import { stepOf } from '../../shared/workflow.ts';
 import type { StepKey } from '../../shared/workflow.ts';
 import type { Board, BoardFilter } from '../../shared/board.ts';
@@ -14,7 +13,8 @@ import { heldForNext } from '../ahead.ts';
 import { refreshBoards, session } from '../session.ts';
 import { boardKept, boardOfEveryStep, boardOfStep, boardPart } from './boards-on-screen.ts';
 import type { BoardOnScreen, Counts } from './boards-on-screen.ts';
-import { filterSaidBy, isFiltered, sameFilter, saysMore, turnOf } from './process-filter.ts';
+import { withOpen } from './open-kept.ts';
+import { filterSaidBy, isFiltered, sameFilter, saysMore, turnOf, withReading, withStep } from './process-filter.ts';
 import { changedSince } from './since.ts';
 import { processAsList, shownAs } from './process-shown.ts';
 import { inOneList } from './in-one-list.ts';
@@ -60,12 +60,22 @@ export function boardOnScreen(origin: BoardOrigin, search: string, filter: Board
   return threadId && held && held.key === keyOf(origin, search, JSON.stringify(filter)) && Date.now() - held.read.readAt < HELD_FOR ? held.read : null;
 }
 
+/** The thread open, as a board of what is unread would hold it whether it is read or not; none when something else took it out of the board. */
+async function openWhetherRead(origin: BoardOrigin, search: string, filter: BoardFilter, open: number | null): Promise<ThreadSummary | undefined> {
+  const either = withReading(filter, '');
+  const { threads } = await readProcess('step' in origin && origin.step !== 'all' ? withStep(either, origin.step) : either, changedSince(), search);
+  return threads.find(({ id }) => id === open);
+}
+
 /**
  * The board read again once the thread open was moved, held for the page shown next, which is the same board: it does not ask the server
- * a second time for what was just read. The boards of the menu are read with one a member kept, as when it is shown: its count changed.
+ * a second time for what was just read. A board of what is unread holds the thread open still, read since, unless it would not hold it unread
+ * either (decision 0155). The boards of the menu are read with one a member kept, as when it is shown: its count changed.
  */
-export async function boardAfterMove(origin: BoardOrigin, search: string, filter: BoardFilter): Promise<BoardRead> {
+export async function boardAfterMove(origin: BoardOrigin, search: string, filter: BoardFilter, open: number | null): Promise<BoardRead> {
   const [read] = await Promise.all([readBoardOnScreen(origin, search, filter), 'board' in origin && refreshBoards()]);
+  const kept = filter.unread && !read.threads.some(({ id }) => id === open) ? await openWhetherRead(origin, search, filter, open) : undefined;
+  if (kept) read.threads = withOpen(read.threads, kept);
   boardShown(read, search);
   return read;
 }
@@ -79,7 +89,7 @@ async function readProcessOnScreen(filter: BoardFilter): Promise<BoardRead> {
 
 /** A step a member sees as a kanban: the process, filtered on that step too, whose other columns fold. */
 async function readStepAsKanban(step: StepKey, filter: BoardFilter): Promise<BoardRead> {
-  const { threads, counts, changed, drafts, steps } = await readProcess({ ...filter, attributes: { ...filter.attributes, [STATUS]: [step] } } as BoardFilter, changedSince());
+  const { threads, counts, changed, drafts, steps } = await readProcess(withStep(filter, step), changedSince());
   if (steps) [session.counts, session.changed] = [steps.counts, steps.changed];
   return { board: { ...boardOfStep(stepOf(step), counts[step], filter, 'kanban'), drafts }, threads, counts, changed, readAt: Date.now() };
 }
@@ -110,7 +120,7 @@ async function readKeptOnScreen({ board: id, part }: { board: number; part?: str
 
 /** A list filtered on more than whose turn it is: a step, or every step searched, as the process tells it, with what the menu says of each step. */
 async function readFilteredOnScreen(step: StepKey | 'all', search: string, filter: BoardFilter): Promise<BoardRead> {
-  const asked = step === 'all' ? filter : ({ ...filter, attributes: { ...filter.attributes, [STATUS]: [step] } } as BoardFilter);
+  const asked = step === 'all' ? filter : withStep(filter, step);
   const { threads, counts, drafts, steps } = await readProcess(asked, changedSince(), search);
   if (steps) [session.counts, session.changed] = [steps.counts, steps.changed];
   const board = step === 'all' ? boardOfEveryStep(counts, search ? 'searched' : 'list', filter) : boardOfStep(stepOf(step), counts[step], filter);

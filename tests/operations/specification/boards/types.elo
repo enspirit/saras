@@ -17,13 +17,14 @@ MailboxNumbers = [Id]
 MailboxesNamed = MailboxNumbers(l | count(l) > 0 && count(unique(l)) == count(l))
 
 # A filter, as the menu of the filters says it (decision 0115): where a thread stands and its values for
-# the attributes, the mailboxes, and whose turn it is. Every condition it says must hold. A condition that
+# the attributes, the mailboxes, whose turn it is, and whether an email of it is unread (decision 0155). Every condition it says must hold. A condition that
 # says nothing is not said.
 BoardFilter = {
   attributes :? AttributeValues,
   mailbox :? MailboxesNamed,
   lastWord :? LastWord,
-  drafting :? Bool
+  drafting :? Bool,
+  unread :? Bool
 }
 
 # The name of a board: something, as it is meant, as short as a menu holds.
@@ -43,7 +44,7 @@ BoardSplit = { attribute: String(k | !isBlank(k) && length(k) <= 20), mode: Boar
 BoardPart = { value: String, count :? Int(c | c >= 0), changed :? Int(c | c >= 0) }
 
 # A board as a member sees it: whether they manage it, how it is shown, how many threads it shows them, counted
-# with the threads alone: none of a board that filters on whose turn it is (decision 0116); how it splits, and its sub-boards.
+# with the threads alone: none of a board that filters on whose turn it is or on what is read (decision 0116); how it splits, and its sub-boards.
 Board = { id: Id, name: BoardName, shared: Bool, canManage: Bool, mode: BoardMode, filter: BoardFilter, count :? Int(c | c >= 0), changed :? Int(c | c >= 0), split :? BoardSplit, parts :? [BoardPart] }
 
 # Since when the boards are asked what changed: a moment, or the member's last visit to each; neither, and nothing is counted.
