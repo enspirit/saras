@@ -8,6 +8,7 @@
   letter-spacing: -0.02em;
 }
 .brandmark__logo { height: var(--logo-height); width: auto; display: block; }
+.brandmark picture, .brandmark--fitting > .brandmark__full { display: block; }
 .brandmark--large { font-size: var(--text-xl); }
 /* Fitting a line it shares: one form at a time, the widest that fits; the whole one is still read by a screen reader. */
 .brandmark--fitting { position: relative; min-width: 0; overflow: hidden; white-space: nowrap; }

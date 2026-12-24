@@ -1,0 +1,19 @@
+{
+  "name": "Klaro Inbox",
+  "shortName": "Klaro",
+  "tagline": {
+    "fr": "Votre entreprise avance par email ?\nOk. Rendons ça {plus agréable|plus fluide|plus intelligent}",
+    "en": "Your company runs on email?\nFine. Let's make it {nicer|smoother|smarter}"
+  },
+  "logo": "logo.svg",
+  "logoDark": "logo-dark.svg",
+  "credit": {
+    "en": "Klaro Inbox by Klaro Cards · Engineered by Enspirit",
+    "fr": "Klaro Inbox par Klaro Cards · Conçu par Enspirit"
+  },
+  "creditLinks": {
+    "Klaro Cards": "https://klaro.cards",
+    "Enspirit": "https://enspirit.be"
+  },
+  "euHosting": true
+}

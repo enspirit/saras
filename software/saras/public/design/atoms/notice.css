@@ -1,6 +1,6 @@
 /* ---- Notice ---- */
 .notice {
-  --notice-bg: var(--color-accent-soft);
+  --notice-bg: var(--color-info-soft);
   --notice-text: var(--color-text);
   padding: var(--space-3);
   border-radius: var(--radius-sm);

@@ -56,6 +56,7 @@ public/brand/                       web/
 brands/
   example/       a fictitious firm: green accent, serif headings, 2 px radius
   klaro/         the Klaro Cards brand: purple, Poppins (self-hosted), sign-in extras
+  klaro-inbox/   the look of the website of Klaro Inbox: ink, yellow, red and pale sky on paper, Bricolage Grotesque (self-hosted)
 ```
 
 CSS cascade layers (`@layer tokens, base, atoms, molecules, organisms`) make the hierarchy effective: a later layer wins whatever the selectors. `theme.css` is loaded outside any layer and wins without `!important`. The default brand's is also loaded with the tokens, in their layer: it is where the brand inputs are declared, so a brand that leaves one out keeps the default's ([decision 0015](decisions/0015-the-default-brand-declares-the-brand-inputs.md)).
@@ -69,6 +70,8 @@ Three tiers: **brand inputs**, declared by the default brand in `public/brand/th
 | Brand inputs | `--brand-accent`, `--brand-on-accent`, `--brand-canvas`, `--brand-ink` (and `-dark` of each), `--brand-font-body`, `--brand-font-heading`, `--brand-radius`, `--brand-color-scheme`, `--logo-height` | Their values are a brand's, and the default brand's are written in `public/brand/theme.css` only: a blue accent, a warm off-white canvas, the system font stack, a radius of 8 px. |
 | Surfaces and text | `--color-bg`, `--color-surface`, `--color-surface-sunken`, `--color-text`, `--color-text-soft`, `--color-text-muted`, `--color-border`, `--color-border-strong`, `--color-line`, `--color-hover`, `--color-scrim` | All mixes of ink into canvas. `line` is a hairline inside a surface; `sunken` is the navigation; `scrim` veils the page behind a dialog. |
 | Accent | `--color-accent`, `--color-on-accent`, `--color-accent-soft`, `--color-focus` | Soft is 12 % accent on surface. |
+| Main action, current page | `--color-action`, `--color-on-action`, `--color-action-edge`; `--color-nav-current` | The primary button, its words and its outline: the accent, unless a brand sets them, as one does whose colour is too light to be read as text. The ground of the entry of the side bar one is on: the surface, unless a brand sets it. |
+| Step of a conversation | `--color-step`, `--color-on-step` | Unset: the current step of a `WorkflowPath` is in its own colour. A brand that sets them gives every step one colour. |
 | AI | `--color-ai-ink`, `--color-on-ai`, `--color-ai`, `--color-ai-border` | The one AI hue, fixed for every brand (principle 7). `ai-ink` for text, icons and filled AI actions; `on-ai` on it; `ai` is the surface under AI content and AI help; `ai-border` its edge. Steps of the Klaro Rose ramp. |
 | Sign-in ground | `--color-brand-panel`, `--color-on-brand-panel`, `--color-on-brand-panel-soft`, `--color-brand-panel-line`, `--color-brand-panel-ok` | The accent taken down to a deep tone; the same in both schemes. |
 | Status | `--color-ok`, `--color-warn`, `--color-danger`, `--color-on-danger`, a `-soft` of each, `--color-warn-border` | Steps of the Klaro Success, Warning and Danger ramps, the same for every brand: a dark step for text, a light one for the ground. |
@@ -267,6 +270,7 @@ A brand is a folder, named by `BRAND_DIR`: the look is changed without touching 
 | Default | `public/brand/` | Neutral: blue accent, warm off-white canvas, system fonts. |
 | Example | `brands/example/` | A fictitious firm: green accent, serif headings, 2 px radius, a logo. |
 | Klaro Cards | `brands/klaro/` | Purple accent, violet ink, Poppins self-hosted; byline, credit and European-hosting statement on sign-in. |
+| Klaro Inbox | `brands/klaro-inbox/` | The look of the product's website: ink on warm paper, a pale sky side bar, yellow for the main action and for what is chosen, a red sign-in page, Bricolage Grotesque self-hosted, the envelope as a logo. |
 
 ```bash
 BRAND_DIR=./brands/klaro npm start

@@ -1,0 +1,63 @@
+/*
+ * Klaro Inbox brand: saras as the website of Klaro Inbox shows it (its src/styles/tokens.css).
+ * Ink on warm paper, and three colours that each have one place: yellow is what to press and
+ * what is chosen, as a marker pen would; red is the brand's own ground, the sign-in page and the
+ * icon, and never a control, where it would read as a danger; blue is what informs and,
+ * very pale, the ground the yellow stands on.
+ * Try it with:  BRAND_DIR=./brands/klaro-inbox npm start
+ *
+ * Bricolage Grotesque is self-hosted here (SIL Open Font Licence, see bricolage-LICENSE.txt):
+ * the Content-Security-Policy allows no font from another site. Two cuts of the variable font:
+ * its text, and the narrower one of the website's titles (width 88 %).
+ */
+
+@font-face { font-family: "Bricolage"; src: url("bricolage-text-latin-ext.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Bricolage"; src: url("bricolage-text-latin.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Bricolage Narrow"; src: url("bricolage-narrow-latin-ext.woff2") format("woff2"); font-weight: 500 800; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Bricolage Narrow"; src: url("bricolage-narrow-latin.woff2") format("woff2"); font-weight: 500 800; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  --brand-accent: #17131f;
+  --brand-on-accent: #fffaf0;
+  --brand-canvas: #fffaf0;
+  --brand-ink: #17131f;
+
+  --brand-accent-dark: #ffd12e;
+  --brand-on-accent-dark: #17131f;
+  --brand-canvas-dark: #17131f;
+  --brand-ink-dark: #fffaf0;
+
+  --brand-font-body: "Bricolage", "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --brand-font-heading: "Bricolage Narrow", var(--brand-font-body);
+  --brand-radius: 12px;
+  --weight-heading: 800;
+  --logo-height: 23px;
+
+  /* Yellow: the main action, outlined in ink, and what is chosen. */
+  --color-action: #ffd12e;
+  --color-on-action: #17131f;
+  --color-action-edge: #17131f;
+  --color-accent-soft: light-dark(#ffefa6, color-mix(in srgb, #ffd12e 18%, var(--color-surface)));
+  --color-nav-current: var(--color-accent-soft);
+
+  /* Pale sky: the side bar and the columns, so that yellow stands on a ground that is not yellow too. */
+  --color-surface-sunken: light-dark(#eef3ff, color-mix(in srgb, var(--color-text) 4%, var(--color-bg)));
+
+  /* Ink: the step a conversation stands in, as the switch of the website; its own colour would be one more. */
+  --color-step: var(--color-text);
+  --color-on-step: var(--color-bg);
+
+  /* Red: the sign-in page. */
+  --color-brand-panel: #de3021;
+  --color-on-brand-panel-soft: #ffffff;
+  --color-brand-panel-line: color-mix(in srgb, #ffffff 40%, var(--color-brand-panel));
+  --color-brand-panel-ok: #ffd12e;
+
+  /* Blue: what informs. */
+  --color-info: light-dark(#2546f0, #a9c3ff);
+  --color-info-soft: light-dark(#eef3ff, color-mix(in srgb, #a9c3ff 13%, var(--color-surface)));
+
+  /* Outlines rather than shadows. */
+  --color-border: color-mix(in srgb, var(--color-text) 24%, var(--color-bg));
+  --shadow-1: none;
+}
