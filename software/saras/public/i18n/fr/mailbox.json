@@ -19,10 +19,11 @@
     "tickAll": "Cocher toutes les conversations affichées",
     "count": "{count, plural, one {# sélectionnée} other {# sélectionnées}}",
     "all": "Les {count} sont sélectionnées",
-    "allMatching": "Toutes les conversations qui correspondent sont sélectionnées",
+    "allMatching": "Toutes celles qui correspondent",
     "selectAll": "Sélectionner les {count}",
     "selectAllMatching": "Sélectionner toutes celles qui correspondent",
     "clear": "Désélectionner",
+    "move": "Déplacer vers",
     "set": "Étiqueter",
     "pane": "Choisissez quoi en faire, ou ouvrez-en une pour la lire.",
     "done": "{count, plural, =0 {Rien n’a changé : un email répondu reste tel quel.} one {# email modifié.} other {# emails modifiés.}}"

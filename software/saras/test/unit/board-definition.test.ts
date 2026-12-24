@@ -12,14 +12,14 @@ import { boxConditions } from '../../src/domain/emails/computations/search.ts';
 import { boardHref, composingAt, editHref, openAt, originAt } from '../../web/pages/board-addresses.ts';
 import { filterAt } from '../../web/pages/process-filter.ts';
 
-test('the workflow gives a board for each step: its threads, as a list, and a reply where the step lets one be', () => {
+test('the workflow gives a board for each step: its threads, as a list, ticked, and a reply where the step lets one be', () => {
   const said = STEPS.map((step) => ({ ...definitionOfStep(step), display: undefined }));
   assert.deepEqual(said, [
-    { origin: { step: 'sort' }, filter: { attributes: { status: ['sort'] } }, mode: 'list', behavior: { reply: true, bulk: false }, display: undefined },
-    { origin: { step: 'ours' }, filter: { attributes: { status: ['ours'] } }, mode: 'list', behavior: { reply: true, bulk: false }, display: undefined },
-    { origin: { step: 'waiting' }, filter: { attributes: { status: ['waiting'] } }, mode: 'list', behavior: { reply: true, bulk: false }, display: undefined },
-    { origin: { step: 'closed' }, filter: { attributes: { status: ['closed'] } }, mode: 'list', behavior: { reply: false, bulk: false }, display: undefined },
-    { origin: { step: 'dropped' }, filter: { attributes: { status: ['dropped'] } }, mode: 'list', behavior: { reply: false, bulk: false }, display: undefined },
+    { origin: { step: 'sort' }, filter: { attributes: { status: ['sort'] } }, mode: 'list', behavior: { reply: true, bulk: true }, display: undefined },
+    { origin: { step: 'ours' }, filter: { attributes: { status: ['ours'] } }, mode: 'list', behavior: { reply: true, bulk: true }, display: undefined },
+    { origin: { step: 'waiting' }, filter: { attributes: { status: ['waiting'] } }, mode: 'list', behavior: { reply: true, bulk: true }, display: undefined },
+    { origin: { step: 'closed' }, filter: { attributes: { status: ['closed'] } }, mode: 'list', behavior: { reply: false, bulk: true }, display: undefined },
+    { origin: { step: 'dropped' }, filter: { attributes: { status: ['dropped'] } }, mode: 'list', behavior: { reply: false, bulk: true }, display: undefined },
   ]);
 });
 
@@ -35,7 +35,7 @@ test('the filter of the board of a step keeps the very emails the server lists f
 
 test('the process is a kanban, and the list of what is searched in every step: a kanban is not searched', () => {
   assert.equal(definitionOfEveryStep().mode, 'kanban');
-  assert.equal(definitionOfEveryStep(true).mode, 'list');
+  assert.deepEqual([definitionOfEveryStep(true).mode, definitionOfEveryStep(true).behavior.bulk], ['list', true], 'its threads are ticked, as those of any list');
   assert.deepEqual(definitionOfEveryStep(true).filter, definitionOfEveryStep().filter);
 });
 

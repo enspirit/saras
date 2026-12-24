@@ -38,9 +38,9 @@ export function Button(label: string, { variant = 'default', size = 'medium', ic
     icon && Icon(icon, { size: size === 'small' ? 'small' : 'medium' }), named, trailing);
 }
 
-/** The cross that takes something away or clears it: the one there is. Tiny, it is what a chip holds, in the chip's colour; flush, a part of a joined control. */
-export function ClearButton(label: string, onClick: () => void, { tiny = false, flush = false }: { tiny?: boolean; flush?: boolean } = {}): HTMLButtonElement {
-  const button = Button(label, { variant: 'ghost', size: 'small', icon: 'x', iconOnly: true, flush, onClick });
+/** The cross that takes something away or clears it: the one there is. Small unless said; tiny, it is what a chip holds, in the chip's colour; flush, a part of a joined control. */
+export function ClearButton(label: string, onClick: () => void, { tiny = false, flush = false, size = 'small' }: { tiny?: boolean; flush?: boolean; size?: Size } = {}): HTMLButtonElement {
+  const button = Button(label, { variant: 'ghost', size, icon: 'x', iconOnly: true, flush, onClick });
   if (tiny) button.className += ' btn--tiny';
   return button;
 }

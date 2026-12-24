@@ -19,10 +19,11 @@
     "tickAll": "Tick every conversation shown",
     "count": "{count, plural, one {# selected} other {# selected}}",
     "all": "All {count} selected",
-    "allMatching": "Every conversation that matches is selected",
+    "allMatching": "Every one that matches",
     "selectAll": "Select all {count}",
     "selectAllMatching": "Select every conversation that matches",
     "clear": "Clear the selection",
+    "move": "Move to",
     "set": "Label",
     "pane": "Choose what to do with them, or open one to read it.",
     "done": "{count, plural, =0 {Nothing changed: an answered email stays as it is.} one {# email changed.} other {# emails changed.}}"

@@ -2,8 +2,10 @@
 .mailbox { display: grid; grid-template-columns: minmax(280px, var(--list-width)) 1fr; flex: 1; min-height: 0; }
 .mailbox__list { overflow-y: auto; background: var(--color-surface); border-right: var(--border-width) solid var(--color-line); }
 .mailbox__list-top { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--color-surface); border-bottom: var(--border-width) solid var(--color-line); }
-/* While emails are ticked, their bar lies over the head of the list, title and search: the list does not move. */
-.mailbox__list-top > .slot > .selection-bar { position: absolute; inset: 0; align-content: center; }
+/* While emails are ticked, their bar is the head of the list, in the place of its title and glyphs; a search stays under it: the list does not move. */
+.mailbox__list-top:has(.selection-bar) { display: flex; flex-direction: column; }
+.mailbox__list-top:has(.selection-bar) > .mailbox__list-head { display: none; }
+.mailbox__list-top .selection-bar { order: -1; }
 .mailbox__list-top > .search-field { margin: 0 var(--space-3) var(--space-3) var(--space-4); }
 /* Under the title, the search its loop opens, on a line of its own. */
 .mailbox__search { margin: 0 var(--space-3) var(--space-3) var(--space-4); }

@@ -1,8 +1,15 @@
-/* ---- Selection bar: how many are ticked, and what can be done to them ---- */
-.selection-bar {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  background: var(--color-accent-soft);
+/* ---- Selection bar: the head of a list while some of it is ticked: its height, its ground, the type of its title and its glyphs ---- */
+.selection-bar__line {
+  display: flex; align-items: center; gap: var(--space-2);
+  min-height: var(--head-height);
+  padding: 0 var(--space-3) 0 var(--space-4);
 }
-.selection-bar__label { flex: 1 1 auto; font-size: var(--text-sm); font-weight: var(--weight-strong); }
-.selection-bar__actions { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.selection-bar__line > .checkbox { flex: none; }
+/* How many, where the title was, in its type; a sentence its line cannot hold takes a second one before it is cut. */
+.selection-bar__label {
+  flex: 1 1 0; min-width: 0; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  font-family: var(--font-heading); font-size: var(--text-lg); font-weight: var(--weight-heading); line-height: var(--leading-tight);
+}
+.selection-bar__actions { display: flex; flex: none; align-items: center; gap: var(--space-1); }
+.selection-bar__offer { padding: 0 var(--space-3) var(--space-2) var(--space-2); }
