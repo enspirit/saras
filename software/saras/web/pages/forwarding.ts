@@ -14,7 +14,7 @@ import { fmtFull } from '../i18n/dates.ts';
 import { run } from '../operation.ts';
 import { ActionButton, messageOf, notify } from './actions.ts';
 import type { MenuChoice } from '../ui/molecules/menu.ts';
-import { forwardedHtml, forwardSubject } from './forwarded.ts';
+import { forwardedHtml, forwardSubject } from '../../shared/forwarded.ts';
 import type { BegunWith } from './new-email-context.ts';
 import { showAt } from './thread-shown.ts';
 import { smallScreen } from '../navigation.ts';

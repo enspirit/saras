@@ -9,7 +9,7 @@ import { HostSaysWait } from '../../tooling/mail/wait.ts';
 import { NOTHING_ANSWERED, answeredToo, nothingAnswered } from '../emails/computations/threads.ts';
 import type { Answered } from '../emails/computations/threads.ts';
 import { keepArrived, keptAmong, wantedAmong } from '../emails/state/fetched.ts';
-import { repliedTo, startingOf } from '../rules/state/rules.ts';
+import { atFetch } from '../rules/state/rules.ts';
 import type { AccountRow, Listing, Reader, Window } from '../model/mailbox.ts';
 import type { Units } from '../world.ts';
 import { PAGES, startsAgain, toRead } from './computations/reading.ts';
@@ -92,7 +92,7 @@ async function unknownOf({ db, reader, account }: Fetching, folder: string, sent
 async function stepOf(f: Fetching, folder: string, sent: boolean, listing: Listing): Promise<Step> {
   const { ids, left } = toRead(await unknownOf(f, folder, sent, listing.ids), new Set(), f.budget);
   const { emails, wait, missed = 0 } = ids.length ? await f.reader.read(folder, ids) : { emails: [], wait: null };
-  const answered = await f.db.transaction((tx) => keepArrived(tx, f.account.id, folder, emails, sent, { starting: startingOf, replied: repliedTo }));
+  const answered = await f.db.transaction((tx) => keepArrived(tx, f.account.id, folder, emails, sent, atFetch));
   f.budget -= emails.length;
   // What a host that said stop did not hand over is left to come, as what the fetch could not ask for; and what the list says is further.
   return { all: left === 0 && !wait, fetched: emails.length, left: left + (wait ? ids.length - emails.length : 0) + listing.more, missed, wait, answered };

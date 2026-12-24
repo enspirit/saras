@@ -38,7 +38,7 @@
   "from": "De",
   "newsletter": "Newsletter",
   "newsletterHow": "Reconnue à son lien de désabonnement",
-  "noCondition": "Aucune condition encore : dites qui a écrit, des mots de l’objet, les newsletters, ce qu’une machine a envoyé, ou ce qu’une personne a écrit.",
+  "noCondition": "Aucune condition encore : dites qui a écrit, des mots de l’objet, les newsletters, ce qu’une machine a envoyé, ce qu’une personne a écrit, ou qu’il porte un fichier.",
   "onlyIf": "Seulement si",
   "savedMailbox": "Enregistré : votre boîte suit dans quelques secondes.",
   "thenInProduct": "Alors, dans {product}",
@@ -78,5 +78,12 @@
   "machine": "Envoyé par une machine",
   "person": "Écrit par une personne",
   "personHow": "Ni une newsletter, ni envoyé par une machine",
-  "machineHow": "Reconnu à ses en-têtes, ou à une adresse que personne ne lit (no-reply@…)"
+  "machineHow": "Reconnu à ses en-têtes, ou à une adresse que personne ne lit (no-reply@…)",
+  "files": "Avec un fichier",
+  "filesHow": "L’e-mail porte au moins un fichier",
+  "thenForward": "Et transférer",
+  "forwardTo": "Transférer à",
+  "forwardToPlaceholder": "personne, ou une adresse",
+  "forwardHow": "L’e-mail qui commence la conversation, avec ses fichiers, depuis sa boîte, s’il arrive après l’enregistrement de cette règle",
+  "forwardsTo": "Transféré à {address}"
 }

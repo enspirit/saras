@@ -60,6 +60,7 @@ import { aSortingLineMaySpeakOfWhatAMachineSent } from './migrations/0052-a-sort
 import { aSortingLineMaySpeakOfWhatAPersonWrote } from './migrations/0053-a-sorting-line-may-speak-of-what-a-person-wrote.ts';
 import { aThreadMayStartAgain } from './migrations/0054-a-thread-may-start-again.ts';
 import { anOrganisationSaysWhenItWasFurnished } from './migrations/0055-an-organisation-says-when-it-was-furnished.ts';
+import { aSortingLineMayForward } from './migrations/0056-a-sorting-line-may-forward.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -130,4 +131,5 @@ export const MIGRATIONS: Migration[] = [
   aSortingLineMaySpeakOfWhatAPersonWrote,
   aThreadMayStartAgain,
   anOrganisationSaysWhenItWasFurnished,
+  aSortingLineMayForward,
 ];

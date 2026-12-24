@@ -88,6 +88,13 @@ export interface SortingLineGiven {
   machine?: boolean;
   /** Whether it speaks only of what a person wrote: neither a newsletter nor sent by a machine (decision 0136). None, or false: of any email. */
   person?: boolean;
+  /** Of a line on a conversation that starts, whether it speaks only of an email that carries a file (decision 0154). None, or false: of any email. */
+  files?: boolean;
+  /**
+   * Of a line on a conversation that starts, an address the email that starts it is forwarded to, with its files, from the mailbox it
+   * arrived in, when it arrived after the line was written (decision 0154). None: it forwards nothing.
+   */
+  forwardTo?: string;
   /** What it answers: a thread that starts, when none is said; a stay (decision 0099); or `in`, and it is a case of an effect in the mailbox (decision 0100). */
   on?: LineEvent;
   /** But of a line on a thread that starts, the steps the thread stands in, by key or by kind: one at least. */
@@ -115,6 +122,10 @@ export interface SortingLine {
   newsletter: boolean;
   machine: boolean;
   person: boolean;
+  /** Whether it speaks only of an email that carries a file (decision 0154). */
+  files: boolean;
+  /** The address it forwards the email that starts a conversation to; none, when it forwards nothing. */
+  forwardTo: string | null;
   on: LineEvent;
   /** The steps the thread stands in; none, for a line on a thread that starts. */
   standingIn: StepNamed[] | null;

@@ -7,7 +7,7 @@ import { log } from '../../../tooling/log.ts';
 import type { IncomingEmail, ThreadHeaders } from '../../model/email.ts';
 import { htmlToKeep, textToKeep } from '../computations/emails.ts';
 import { NOTHING_ANSWERED, answeredBy, placedIn, soughtBy } from '../computations/threads.ts';
-import type { Answered, Joining, Placed, Starting, ThreadsFound } from '../computations/threads.ts';
+import type { Answered, Forward, Joining, Placed, Starting, ThreadsFound } from '../computations/threads.ts';
 
 /**
  * Of the messages a mailbox listed in a folder, those saras keeps already, by the mailbox's own identifiers: of what it sent, in whatever
@@ -50,20 +50,29 @@ async function threadsSought(db: Sql, mailboxId: number, emails: ThreadHeaders[]
   return { byMessage: by('message'), byKey: by('key') };
 }
 
+/** The threads a batch started, by their keys; and the forwards the rules asked of those it started itself, by thread. */
+interface Started {
+  ids: Map<string, number>;
+  forwards: (Forward & { thread: number })[];
+}
+
 /**
  * The threads these keys start, in one statement: each stands where the rule that speaks of it says, with that rule's name, or in
- * the first step of the workflow, with the values a rule gives it. A thread another fetch started meanwhile stands where it stood.
+ * the first step of the workflow, with the values a rule gives it. A thread another fetch started meanwhile stands where it stood,
+ * and is forwarded by that fetch alone.
  */
-async function threadsStarted(db: Sql, mailboxId: number, starting: Starting[]): Promise<Map<string, number>> {
-  if (!starting.length) return new Map();
-  const rows = await db.query<{ id: number; key: string }>(
+async function threadsStarted(db: Sql, mailboxId: number, starting: Starting[]): Promise<Started> {
+  if (!starting.length) return { ids: new Map(), forwards: [] };
+  const rows = await db.query<{ id: number; key: string; fresh: boolean }>(
     `INSERT INTO threads (account_id, key, status, status_rule, attributes_json)
      SELECT $1, x.key, COALESCE(x.status, $6), x.rule, x.attributes
      FROM unnest($2::text[], $3::text[], $4::text[], $5::text[]) AS x(key, status, rule, attributes)
-     ON CONFLICT (account_id, key) DO UPDATE SET key = EXCLUDED.key RETURNING id, key`,
+     ON CONFLICT (account_id, key) DO UPDATE SET key = EXCLUDED.key RETURNING id, key, (xmax = 0) AS fresh`,
     [mailboxId, starting.map((s) => s.key), starting.map((s) => s.status ?? null), starting.map((s) => s.rule ?? null), starting.map((s) => JSON.stringify(s.values ?? {})), FIRST_STEP],
   );
-  return new Map(rows.map((row) => [row.key, Number(row.id)]));
+  const fresh = new Map(rows.filter((row) => row.fresh).map((row) => [row.key, Number(row.id)]));
+  const forwards = starting.flatMap(({ key, forward }) => (forward && fresh.has(key) ? [{ ...forward, thread: fresh.get(key)! }] : []));
+  return { ids: new Map(rows.map((row) => [row.key, Number(row.id)])), forwards };
 }
 
 /** An email as a row to keep, in its thread. */
@@ -105,17 +114,23 @@ export type StartingOf = (db: Sql, mailboxId: number, emails: IncomingEmail[], p
 /** What brings back to sort the threads emails joined (rules/state/rules.ts, `repliedTo`, decision 0126): the fetch asks it once they are kept. */
 export type RepliedTo = (db: Sql, mailboxId: number, replies: Joining[]) => Promise<unknown>;
 
-/** The rules a fetch asks: of the threads a batch starts, and of those its emails join. */
+/** What begins the forwards the rules asked of the threads a batch started (composing/forwarding.ts, decision 0154), once their emails are kept. */
+export type ForwardsBegun = (db: Sql, mailboxId: number, forwards: (Forward & { thread: number })[]) => Promise<unknown>;
+
+/** The rules a fetch asks: of the threads a batch starts, and of those its emails join; and what forwards what they ask. */
 export interface RulesAtFetch {
   starting: StartingOf;
   replied: RepliedTo;
+  forwarded?: ForwardsBegun;
 }
 
-/** Without rules, every thread a batch starts is to sort, and an email that joins one moves none. */
+/** Without rules, every thread a batch starts is to sort, an email that joins one moves none, and nothing is forwarded. */
 const NO_RULES: RulesAtFetch = {
   starting: async (_db, _mailbox, _emails, placed) => [...new Set(placed.flatMap(({ key }) => key ?? []))].map((key) => ({ key })),
   replied: async () => undefined,
 };
+
+const NONE_STARTED: Started = { ids: new Map(), forwards: [] };
 
 /** Of the Message-IDs of a batch, those of what the mailbox sent and saras keeps: copies of what saras sent, or of what it read sent, which are no new email. */
 async function copiesOfOurs(db: Sql, mailboxId: number, messageIds: string[]): Promise<Set<string>> {
@@ -146,12 +161,13 @@ export async function keepArrived(db: Sql, mailboxId: number, folder: string, ar
   const placed: Placed[] = placedIn(emails, await threadsSought(db, mailboxId, emails));
   // The rules are asked where a thread starts, and not for a batch that starts none.
   const starts = !sent && placed.some((p) => p.key !== undefined);
-  const started = starts ? await threadsStarted(db, mailboxId, await rules.starting(db, mailboxId, emails, placed)) : new Map<string, number>();
-  const threadOf = (p: Placed): number | undefined => p.id ?? started.get(p.key);
+  const started = starts ? await threadsStarted(db, mailboxId, await rules.starting(db, mailboxId, emails, placed)) : NONE_STARTED;
+  const threadOf = (p: Placed): number | undefined => p.id ?? started.ids.get(p.key);
   const rows = emails.flatMap((email, i) => (threadOf(placed[i]!) === undefined ? [] : [rowOf(email, threadOf(placed[i]!)!)]));
   // Read before they are kept: of a batch of what was sent, what saras sent is kept already, and what another mail client sent is not yet.
   const joined = await repliesOf(db, mailboxId, emails, placed);
   await keepAll(db, mailboxId, folder, rows, sent);
+  if (started.forwards.length) await rules.forwarded?.(db, mailboxId, started.forwards);
   await rules.replied(db, mailboxId, joined);
   // An email that joins a thread is told what its thread is, in its mailbox (decision 0100), once it came back to sort if it does.
   if (!sent) await tellJoined(db, [...new Set(placed.flatMap((p) => p.id ?? []))]);

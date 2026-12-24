@@ -22,6 +22,8 @@ export interface Standing extends Held {
   subject: string;
   newsletter: boolean;
   machine: boolean;
+  /** Whether its first email carries a file (decision 0154). */
+  files: boolean;
   us: boolean;
   answers: boolean;
   written: boolean;
@@ -37,10 +39,10 @@ const WRITTEN = 'EXISTS (SELECT 1 FROM replies r JOIN emails e ON e.id = r.email
 /** The domain of an address, as `domainOf` (shared/rule.ts) says it: what follows its last `@`, in lower case. */
 const domainOf = (address: string): string => `lower(btrim(substring(${address} from '@([^@]*)$')))`;
 
-const STANDING = `t.id, f.id AS "emailId", t.account_id AS mailbox, f.from_addr AS "fromAddr", f.subject, f.headers_json AS headers, f.us, f.in_reply_to <> '' AS answers, ${WRITTEN} AS written,
+const STANDING = `t.id, f.id AS "emailId", t.account_id AS mailbox, f.from_addr AS "fromAddr", f.subject, f.headers_json AS headers, f.us, f.attachments_json NOT IN ('', '[]') AS files, f.in_reply_to <> '' AS answers, ${WRITTEN} AS written,
   t.status, t.status_rule AS "statusRule", t.attributes_json AS values, EXISTS (SELECT 1 FROM emails x WHERE x.thread_ref = t.id AND NOT x.read) AS unread,
   COALESCE((SELECT ${SIDES.ours('n')} FROM emails n WHERE n.thread_ref = t.id ORDER BY n.date DESC, n.id DESC LIMIT 1), false) AS "oursLast"`;
-export const FIRST = `JOIN LATERAL (SELECT y.id, y.from_addr, y.subject, y.headers_json, y.in_reply_to, ${us('y')} AS us FROM emails y WHERE y.thread_ref = t.id ORDER BY ${firstFirst('y')} LIMIT 1) f ON true`;
+export const FIRST = `JOIN LATERAL (SELECT y.id, y.from_addr, y.subject, y.headers_json, y.attachments_json, y.in_reply_to, ${us('y')} AS us FROM emails y WHERE y.thread_ref = t.id ORDER BY ${firstFirst('y')} LIMIT 1) f ON true`;
 /** Since when a thread `t` rests: the later of the moment it came to its step and the moment its last email came, what a rest and a delay count from (decision 0126). */
 export const QUIET = 'GREATEST(t.stood_since, t.came_at)';
 /** A thread as it is read: its values and the headers of its first email are kept as text. */

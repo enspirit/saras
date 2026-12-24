@@ -2,7 +2,7 @@
 // write above, then the email forwarded, under the line that says so: who wrote it, when, about what and to whom, then its text,
 // quoted. Its text, and not its HTML: the editor of a reply keeps few elements, and what it keeps of a page is not the page.
 
-import type { Address } from '../../shared/email.ts';
+import type { Address } from './email.ts';
 
 /** What a subject says before it when it already forwards an email: `Fwd:`, `Fw:`, `TR:`, whatever their case. */
 const FORWARDS = /^\s*(fwd?|tr)\s*:/i;

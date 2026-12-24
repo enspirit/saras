@@ -2,7 +2,7 @@
 // (decision 0097). When: what the rule answers, which its dialog keeps (decision 0126): a conversation that starts; one somebody
 // writes in again, with the steps it stands in; or one that rests in a step for some days (decision 0099), with its steps and days. Only if: the conditions it has, and only those
 // (line-conditions.ts), with those only a rest has (line-having.ts). Then, in saras: the step its conversations go to, or none, and values of the organisation's own
-// attributes, one at a time (ValuePairs). A case of the mailbox (decision 0100) has the first two parts and no third, which its
+// attributes, one at a time (ValuePairs); and, of a conversation that starts, an address its first email is forwarded to (decision 0154). A case of the mailbox (decision 0100) has the first two parts and no third, which its
 // dialog is named after: where the conversation stands, and for how long at least, in days or hours, or any time. Every line of the parts is a FormLine.
 
 import { STATUS } from '../../shared/attribute.ts';
@@ -15,12 +15,12 @@ import { session } from '../session.ts';
 import { attributeName } from './attribute-names.ts';
 import { chipOf } from './attribute-values.ts';
 import { daysOf, delayWritten, unitOf } from './case-delay.ts';
-import { conditionsWritten, lineConditions } from './line-conditions.ts';
+import { conditionsWritten, filesCondition, lineConditions } from './line-conditions.ts';
 import type { LineConditions } from './line-conditions.ts';
 import { moreConditions, moreOf, morePresent, moreWritten, stepChoices } from './line-having.ts';
 import type { More } from './line-having.ts';
 import { nameOfStep } from './marks.ts';
-import { Select } from '../ui/atoms/input.ts';
+import { Input, Select } from '../ui/atoms/input.ts';
 import { Muted } from '../ui/atoms/text.ts';
 import type { Child } from '../ui/dom.ts';
 import { ValuePicker } from '../ui/molecules/condition-list.ts';
@@ -42,6 +42,9 @@ export interface LineStart {
   machine?: boolean;
   /** Whether it speaks only of what a person wrote. */
   person?: boolean;
+  /** Of a conversation that starts, whether it speaks only of an email with a file, and the address it forwards that email to. */
+  files?: boolean;
+  forwardTo?: string | null;
   /** What it answers; not said: a conversation that starts. */
   on?: LineEvent;
   /** Of a line on a rest, and of a case, the steps its conversation stands in. */
@@ -72,6 +75,8 @@ export interface LineFields {
   goes: HTMLSelectElement;
   /** The values it also gives, of the organisation's own attributes, one per attribute. */
   also: ValuePairsHandle;
+  /** Of a conversation that starts, the address its first email is forwarded to: none, left blank. */
+  forward: HTMLInputElement;
   /** Of a case: what becomes of the emails. None, for a sorting rule. */
   effect: MailboxEffect | null;
 }
@@ -123,23 +128,28 @@ const alsoGiven = (start: LineStart): ValuePairsHandle => ValuePairs({
 /** The conditions of a rule on this event, from what it starts with: those of every rule, and those only a rest or a case has; a conversation that starts needs one. */
 function conditionsOn(on: LineEvent, start: LineStart, mailboxes: Mailbox[]): Pick<LineFields, 'conditions' | 'more'> {
   const more = moreOf(on, start, ownAttributes());
-  const shown = { conditions: more ? moreConditions(more) : [], present: more ? morePresent(more) : [], emptyText: t(on === 'start' ? 'rules.noCondition' : 'rules.noConditionAny') };
+  const files = on === 'start' ? { conditions: [filesCondition()], present: start.files ? ['files'] : [] } : { conditions: [], present: [] };
+  const shown = { conditions: [...files.conditions, ...(more ? moreConditions(more) : [])], present: [...files.present, ...(more ? morePresent(more) : [])], emptyText: t(on === 'start' ? 'rules.noCondition' : 'rules.noConditionAny') };
   return { more, conditions: lineConditions(start, mailboxes, shown) };
 }
 
 export function lineFields(start: LineStart, mailboxes: Mailbox[]): LineFields {
   const on = { value: start.on ?? 'start' };
   const days = daysOf(start);
-  const f: Written = { on, days, unit: unitOf(start, days), standing: standingPicker(start), goes: Select([], { 'aria-label': t('rules.given') }), also: alsoGiven(start), effect: start.effect ?? null, ...conditionsOn(on.value, start, mailboxes) };
+  const f: Written = { on, days, unit: unitOf(start, days), standing: standingPicker(start), goes: Select([], { 'aria-label': t('rules.given') }), also: alsoGiven(start), forward: forwardInput(start), effect: start.effect ?? null, ...conditionsOn(on.value, start, mailboxes) };
   stepsGiven(f.goes, on.value, start.gives.status ?? '');
   return Object.assign(f, { when: whenPart(f).element });
 }
 
-/** The parts, in the order they are read: when, only if, and, of a sorting rule, then. */
+/** The address a rule forwards to, as the member types it. */
+const forwardInput = (start: LineStart): HTMLInputElement => Input({ type: 'email', maxLength: 320, value: start.forwardTo ?? '', placeholder: t('rules.forwardToPlaceholder'), 'aria-label': t('rules.forwardTo') });
+
+/** The parts, in the order they are read: when, only if, and, of a sorting rule, then; and, of a conversation that starts, the forward. */
 export const lineFieldsShown = (f: LineFields): Child[] => [
   f.when,
   FormSection(t('rules.onlyIf'), f.conditions.list.element),
   !f.effect && FormSection(t('rules.thenInProduct'), FormLines(FormLine(t('rules.given'), f.goes, { end: null }), f.also.element)),
+  f.on.value === 'start' && FormSection(t('rules.thenForward'), FormLines(FormLine(t('rules.forwardTo'), f.forward, { end: null }), FormLine('', Muted(t('rules.forwardHow')), { end: null }))),
 ];
 
 /** What it answers, as written: nothing of a conversation that starts; the steps of the others; the days of a rest, and of a case that says some. */
@@ -159,5 +169,6 @@ export function written(f: Written): SortingLineGiven {
   const said = { ...conditionsWritten(f.conditions), ...answersWritten(f), ...(f.more ? moreWritten(f.more, f.conditions.list.present()) : {}) };
   if (f.effect) return { ...said, gives: {} };
   const chosen = [[STATUS, f.goes.value], ...Object.entries(f.also.values())].filter(([, value]) => value !== '');
-  return { ...said, gives: Object.fromEntries(chosen) as Gives };
+  const forwardTo = f.on.value === 'start' ? f.forward.value.trim() : '';
+  return { ...said, ...(forwardTo ? { forwardTo } : {}), gives: Object.fromEntries(chosen) as Gives };
 }

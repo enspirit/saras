@@ -15,7 +15,7 @@ import { ActionButton, confirmAction, guard } from './actions.ts';
 import type { Done } from './reading.ts';
 import { lineDialog } from './line-dialog.ts';
 import { lineName } from './line-fields.ts';
-import { having, heldFor, nameOf, stepChips, who } from './line-said.ts';
+import { forwards, having, heldFor, nameOf, stepChips, who } from './line-said.ts';
 import { nameOfStep, steps } from './marks.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Muted, Text } from '../ui/atoms/text.ts';
@@ -42,15 +42,18 @@ const when = (line: SortingLine): Child => ValueChips([
 
 /** Only if: what it asks of who wrote, the subject and the values; every conversation, where it asks nothing. The mailbox has its own column. */
 function onlyIf(line: SortingLine): Child {
-  const asked = [line.pattern !== null && who(line), line.newsletter && ValueChip(t('rules.newsletters'), { small: true }), line.machine && ValueChip(t('rules.machine'), { small: true }), line.person && ValueChip(t('rules.person'), { small: true }), line.subject !== null && line.subject,
+  const asked = [line.pattern !== null && who(line), line.newsletter && ValueChip(t('rules.newsletters'), { small: true }), line.machine && ValueChip(t('rules.machine'), { small: true }), line.person && ValueChip(t('rules.person'), { small: true }), line.files && ValueChip(t('rules.files'), { small: true }), line.subject !== null && line.subject,
     having(line)].filter((said) => said !== false);
-  return line.pattern === null && !line.newsletter && !line.machine && !line.person && line.subject === null && !line.having ? Muted(t('rules.everyConversation')) : ValueChips(asked);
+  return line.pattern === null && !line.newsletter && !line.machine && !line.person && !line.files && line.subject === null && !line.having ? Muted(t('rules.everyConversation')) : ValueChips(asked);
 }
 
-/** Then: what becomes of the emails, of a case; else the step it gives, or that it stays where it is (said but of a rule on a conversation that starts, where it stays to sort), and the values it gives. */
-const then = ({ gives, on, effect }: SortingLine): Child => (effect ? ValueChip(t('rules.inTheMailbox', { effect }), { plain: true }) : ValueChips([
-  gives.status ? stepChip(gives.status) : on !== 'start' && Muted(t('rules.staysWhereItIs')), valuesGiven(gives),
+/** Then: what becomes of the emails, of a case; else the step it gives, or that it stays where it is (said but of a rule on a conversation that starts, where it stays to sort), the values it gives, and where it forwards. */
+const then = (line: SortingLine): Child => (line.effect ? ValueChip(t('rules.inTheMailbox', { effect: line.effect }), { plain: true }) : ValueChips([
+  line.gives.status ? stepChip(line.gives.status) : line.on !== 'start' && Muted(t('rules.staysWhereItIs')), valuesGiven(line.gives), forwards(line),
 ]));
+
+/** Then, in a table of a step: the values a line gives but its step, and where it forwards; nothing, of a line that does neither. */
+const alsoDone = (line: SortingLine): Child => (valuesGiven(line.gives).length > 0 || line.forwardTo) && ValueChips([valuesGiven(line.gives), forwards(line)]);
 
 const stepChip = (status: string): Child => ValueChip(nameOfStep(status), { color: steps().find((step) => step.key === status)?.color });
 /** The values a line gives but its step. */
@@ -86,14 +89,14 @@ function columnsOf(lines: SortingLine[], { mailboxes }: Listed): { key: keyof ty
  * with To sort, where it stays; in each, by the domain of who wrote. Then says the values they give but the step, where any gives one, and the step is the title.
  */
 function byStep(lines: SortingLine[], listed: Listed): Child {
-  const after = columnsOf(lines, listed).filter(({ key }) => key !== 'then' || lines.some((line) => valuesGiven(line.gives).length));
+  const after = columnsOf(lines, listed).filter(({ key }) => key !== 'then' || lines.some((line) => valuesGiven(line.gives).length || line.forwardTo));
   const widths = after.slice(1).map(({ key }) => WIDTHS[key]);
   const order = STEPS.map(({ key }) => key as string);
   const sorted = [...lines].sort((a, b) => (a.pattern ?? '').replace(/^.*@/, '').localeCompare((b.pattern ?? '').replace(/^.*@/, '')) || (a.pattern ?? '').localeCompare(b.pattern ?? ''));
   return order.map((step) => sorted.filter((line) => (line.gives.status ?? FIRST_STEP) === step)).filter((group) => group.length).map((group) => {
     const title = [t('rules.landsIn'), ' ', stepChip(group[0].gives.status ?? FIRST_STEP)];
-    const rows = group.map((line): Child[] => [...after.map(({ key, cell }) => (key === 'then' ? valuesGiven(line.gives).length > 0 && ValueChips(valuesGiven(line.gives)) : cell(line))), [editButton(line, listed), forgetButton(line, listed)]]);
-    return Table({ title, columns: after.map(({ key, title: name }) => (key === 'then' ? t('attributes.values') : name)), widths, actions: t('common.actions'), stacked: true }, rows);
+    const rows = group.map((line): Child[] => [...after.map(({ key, cell }) => (key === 'then' ? alsoDone(line) : cell(line))), [editButton(line, listed), forgetButton(line, listed)]]);
+    return Table({ title, columns: after.map(({ key, title: name }) => (key === 'then' && !lines.some((line) => line.forwardTo) ? t('attributes.values') : name)), widths, actions: t('common.actions'), stacked: true }, rows);
   });
 }
 

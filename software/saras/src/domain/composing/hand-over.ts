@@ -18,6 +18,7 @@ import { decided, handedOnce, recipientsOf, sentThenKept } from '../replying/han
 import type { NotLeft } from '../replying/handing-over.ts';
 import type { Untransacted } from '../world.ts';
 import { fateOf, OF_A_NEW_EMAIL } from '../replying/computations/leaving.ts';
+import { forwardedFiles } from './forwarding.ts';
 import { newEmailKept, recordBegun } from '../emails/state/new-emails.ts';
 import type { Leaving } from '../replying/computations/leaving.ts';
 
@@ -46,13 +47,18 @@ async function take(tx: Sql, id: unknown, may: MayHand): Promise<Taken | NotLeft
   return not ?? { kept, mailbox: await mailboxById(tx, kept.account_id), files: await filesToHand(tx, kept.id) };
 }
 
-/** The mailbox sends it, and it is kept as the first email of the thread it begins (sentThenKept). */
+/** The mailbox sends it, with the files of the email it forwards when it forwards one, and it is kept as the first email of the thread it begins (sentThenKept). */
 function deliver(world: Untransacted, { kept, mailbox, files }: Taken): Promise<HandOver> {
   // Dated when it is handed over, not when the host answered: what answers it at once is not before it.
   const [to, { subject, html }, sentAt] = [recipientsOf(kept), kept, new Date()];
-  const email = { subject, ...to, html, messageId: kept.message_id ?? '', files: outgoing(files) };
-  return sentThenKept(world, kept.id, 'newEmail.notDelivered', () => world.mail.providerFor(mailbox).begin(email), async (tx, sentAs) => {
-    const begun = await keepBegun(tx, { mailbox, status: kept.status, values: kept.attributes_json, ...to, subject, text: htmlToText(html), html, sentAs, sentAt, attachments: attachmentsKept(files) });
+  let all = outgoing(files);
+  const send = async () => {
+    all = [...all, ...(await forwardedFiles(world, kept, mailbox))];
+    return world.mail.providerFor(mailbox).begin({ subject, ...to, html, messageId: kept.message_id ?? '', files: all });
+  };
+  return sentThenKept(world, kept.id, 'newEmail.notDelivered', send, async (tx, sentAs) => {
+    const attachments = attachmentsKept(all.map(({ name, type, content }) => ({ name, type, size: content.length })));
+    const begun = await keepBegun(tx, { mailbox, status: kept.status, values: kept.attributes_json, ...to, subject, text: htmlToText(html), html, sentAs, sentAt, attachments });
     // Nothing is kept of its files, nor of what it said: the row says the email it began, and who wrote it.
     await dropFiles(tx, kept.id);
     await recordBegun(tx, kept.id, begun.emailId);

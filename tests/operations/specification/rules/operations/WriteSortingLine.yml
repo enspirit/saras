@@ -34,6 +34,11 @@ description: >-
   it says if it says some (decision 0104), of the threads it speaks of and that have the values it asks. It
   gives the thread nothing. Once it is written, ApplyMailboxRules tells each
   mailbox what the cases now want of every thread, those already there too.
+  A line on a thread that starts may also speak only of an email that carries a
+  file, and forward that email to an address (decision 0154): writing it
+  forwards nothing; at the fetches to come, the first email of each thread it
+  starts, dated after it was written, leaves to that address, as the member who
+  wrote the line, with the files of that email read again from its mailbox.
 input: SortingLineGiven
 output: SortingLineWritten
 
@@ -59,6 +64,7 @@ ReqPre:
   - ( ) a line on a stay says for how many days, a whole number from 1 to 365; a case may; no other line says any
   - ( ) a case may say hours instead of days, a whole number from 1 to 168, and not both; no other line says hours
   - ( ) a line on a thread that starts gives no step to sort, where such a thread stands already
+  - ( ) only a line on a thread that starts speaks of an email with a file, or forwards; it forwards to an email address
   - ( ) each value it gives is one of its attribute's, an attribute of the organisation
 ReqPost:
   - (x) the line told is the one kept, and the member manages it: >-
@@ -77,6 +83,7 @@ ReqPost:
   - (x) a value changes only where the thread had none, or one a rule gave, and then says the sorting lines gave it: >-
       all(emails, e ~> all(keys(attributesTold), k ~> valueFor(e, k) == old.valueOf(e.id, k)
         || ((old.valueOf(e.id, k) == null || old.valueOf(e.id, k).rule == 'sorting') && valueFor(e, k) != null && valueFor(e, k).rule == 'sorting')))
+  - ( ) a line that forwards forwards nothing now, and nothing dated before it was written; a thread that starts by an email it speaks of has that email forwarded once, as the member who wrote the line, with its files
   - (+) no line of another organisation is touched: >-
       filter(db.sortingLines, l ~> l.org_id != 1001) == filter(old.db.sortingLines, l ~> l.org_id != 1001)
       || world.requester.name == 'outsider'
@@ -88,7 +95,7 @@ examples:
     then: 200
     and:
       - it is the first line of the organisation: >-
-          count(old.sortingLines) == 0 && output.line == {id: 5001, pattern: 'promo@supplies.example', subject: null, newsletter: false, machine: false, person: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true}
+          count(old.sortingLines) == 0 && output.line == {id: 5001, pattern: 'promo@supplies.example', subject: null, newsletter: false, machine: false, person: false, files: false, forwardTo: null, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true}
       - who else may use the mailbox sees it: seenBy.admin.seesSortingLine(output.line.id)
       - nobody of another organisation does: "!seenBy.outsider.seesSortingLine(output.line.id)"
       - the thread this sender started before stands where it stood: email(1004).status == 'closed'
@@ -101,6 +108,15 @@ examples:
       - the line speaks of that alone, of anyone and of any subject: >-
           machineLineOf(null).id == output.line.id && output.line.machine && !output.line.newsletter && output.line.pattern == null
       - nothing a machine sent was still to sort, so nothing moves: output.changed == 0
+
+  - when: an administrator has the invoices of a supplier, a file each, forwarded to the books and solved
+    given: test/base, as admin
+    input: { pattern: billing@supplies.example, subject: Invoice, files: true, forwardTo: Books@Accounting.example, gives: { status: closed } }
+    then: 200
+    and:
+      - the line speaks of an email with a file, and forwards to the address, in lower case: >-
+          output.line.files && output.line.forwardTo == 'books@accounting.example' && output.line.subject == 'invoice'
+      - (+) nothing is forwarded now: count(db.replies) == count(old.db.replies)
 
   - when: an administrator has the receipts a machine sends solved
     given: test/base, as admin
@@ -210,7 +226,7 @@ examples:
     then: 200
     and:
       - the line speaks of anyone, and of the words kept in lower case: >-
-          output.line == {id: 5001, pattern: null, subject: 'facture', newsletter: false, machine: false, person: false, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true}
+          output.line == {id: 5001, pattern: null, subject: 'facture', newsletter: false, machine: false, person: false, files: false, forwardTo: null, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true}
       - the thread hannah started, whose subject holds them, is archived, and no other: >-
           output.changed == 1 && output.emails == [1010] && email(1010).status == 'dropped'
 
@@ -336,6 +352,18 @@ examples:
       - writing it moves nothing: output.changed == 0 && emails == old.emails
 
 counterexamples:
+  - when: a line forwards to what is not an address
+    for: only a line on a thread that starts speaks of an email with a file, or forwards; it forwards to an email address
+    given: test/base, as admin
+    input: { pattern: billing@supplies.example, files: true, forwardTo: accounting, gives: { status: closed } }
+    then: 400 rules.invalidForward
+
+  - when: a line on someone writing again forwards
+    for: only a line on a thread that starts speaks of an email with a file, or forwards; it forwards to an email address
+    given: test/base, as admin
+    input: { on: write, standingIn: [closed], forwardTo: books@accounting.example, gives: { status: sort } }
+    then: 400 rules.forwardAtStartOnly
+
   - when: a line speaks of what a person wrote and of newsletters at once
     for: a line of what a person wrote speaks neither of newsletters nor of what a machine sent
     given: test/base, as admin
