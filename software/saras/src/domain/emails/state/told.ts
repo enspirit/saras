@@ -106,7 +106,7 @@ export async function messagesOf(db: Sql, { thread, seen }: Pick<ToTell, 'thread
 export const told = async (db: Sql, { thread, since, seen, toldPlace }: Pick<ToTell, 'thread' | 'since' | 'seen'> & Partial<Pick<ToTell, 'toldPlace'>>, now: { place: string | null }): Promise<void> =>
   void (await db.run(
     `UPDATE threads SET told_place = CASE WHEN $5::boolean THEN told_place ELSE $4 END, told_at = CASE WHEN tell_since = $2::timestamptz THEN $3::timestamptz ELSE told_at END, tell_after = NULL,
-       tell_since = CASE WHEN tell_since = $2::timestamptz THEN NULL ELSE tell_since END
+       told_alone = CASE WHEN tell_since = $2::timestamptz THEN NULL ELSE told_alone END, tell_since = CASE WHEN tell_since = $2::timestamptz THEN NULL ELSE tell_since END
      WHERE id = $1`,
     [thread, since, seen, now.place, toldPlace !== undefined && toldPlace === now.place],
   ));
@@ -114,13 +114,14 @@ export const told = async (db: Sql, { thread, since, seen, toldPlace }: Pick<ToT
 /**
  * Threads whose emails their mailbox put in the bin, as their cases want, are forgotten, with all they held: their emails, their
  * proposals, their drafts and their files (decision 0132). Not one that changed while its mailbox was told, which is still to tell;
- * one whose reply is leaving is to tell again, and is forgotten once it left. How many were forgotten.
+ * nor one a member merged into another meanwhile, whose emails are that one's (decision 0157); one whose reply is leaving is to tell
+ * again, and is forgotten once it left. How many were forgotten.
  */
 export async function forgetBinned(db: Sql, threads: number[]): Promise<number> {
   if (!threads.length) return 0;
   const leaving = `EXISTS (SELECT 1 FROM replies r JOIN emails e ON e.id = r.email_id WHERE e.thread_ref = threads.id AND r.mode = 'leaving')`;
   await db.run(`UPDATE threads SET tell_since = now() WHERE id = ANY($1::int[]) AND told_place = 'bin' AND tell_since IS NULL AND ${leaving}`, [threads]);
-  return db.run(`DELETE FROM threads WHERE id = ANY($1::int[]) AND told_place = 'bin' AND tell_since IS NULL`, [threads]);
+  return db.run(`DELETE FROM threads WHERE id = ANY($1::int[]) AND told_place = 'bin' AND tell_since IS NULL AND merged_into IS NULL`, [threads]);
 }
 
 /** Threads a mailbox failed to hear of wait before it is asked again. */

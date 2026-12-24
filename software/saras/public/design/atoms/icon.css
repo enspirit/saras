@@ -61,6 +61,8 @@
 .icon--trash::before { content: "\e18e"; }
 .icon--triangle-alert::before { content: "\e193"; }
 .icon--underline::before { content: "\e19a"; }
+.icon--merge::before { content: "\e43f"; }
+.icon--split::before { content: "\e440"; }
 .icon--undo::before { content: "\e2a1"; }
 .icon--users::before { content: "\e1a4"; }
 .icon--x::before { content: "\e1b2"; }

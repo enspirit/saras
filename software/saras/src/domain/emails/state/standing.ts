@@ -124,7 +124,7 @@ export const takeBackFromRule = (db: Sql, threads: Rewritten[]): Promise<number[
 export const startAgain = async (db: Sql, organizationId: number): Promise<void> =>
   void (await db.run(
     `UPDATE threads t SET attributes_json = '{}', lines_json = '{}', status_rule = NULL, stay_seen = NULL, started_again = now(), status = $2,
-            told_place = CASE WHEN t.told_place = 'archive' THEN NULL ELSE t.told_place END,
+            told_place = CASE WHEN t.told_place = 'archive' THEN NULL ELSE t.told_place END, told_alone = NULL,
             stood_since = CASE WHEN t.status = $2 THEN t.stood_since ELSE now() END
       WHERE t.account_id IN (SELECT a.id FROM accounts a WHERE a.org_id = $1)`,
     [organizationId, FIRST_STEP],

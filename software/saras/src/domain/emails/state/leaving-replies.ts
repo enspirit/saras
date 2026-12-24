@@ -55,6 +55,10 @@ export const waitingHeld = (tx: Sql, emailId: number): Promise<{ id: number; mod
 /** Whether a reply to this email is leaving. */
 export const isLeaving = async (db: Sql, emailId: number): Promise<boolean> => Boolean(await db.one(`SELECT 1 AS yes FROM replies WHERE email_id = $1 AND mode = 'leaving'`, [emailId]));
 
+/** Whether a reply to an email of one of these threads is leaving. */
+export const isLeavingIn = async (db: Sql, threads: number[]): Promise<boolean> =>
+  Boolean(await db.one(`SELECT 1 AS yes FROM replies r JOIN emails e ON e.id = r.email_id WHERE e.thread_ref = ANY($1::int[]) AND r.mode = 'leaving'`, [threads]));
+
 /** The reply, or the new email, is a draft again, as it was written: taken back by who sent it, or because it did not leave, and then why. */
 export const backToDraft = async (tx: Sql, replyId: number, notSent: string | null): Promise<void> =>
   void (await tx.run(`UPDATE replies SET mode = 'draft', leaves_at = NULL, message_id = NULL, handed_at = NULL, not_sent = $2, sent_at = now() WHERE id = $1 AND mode = 'leaving'`, [replyId, notSent]));

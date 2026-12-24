@@ -80,6 +80,8 @@ export interface EmailRow {
   sent: boolean;
   /** The thread the email belongs to. */
   thread_ref: number;
+  /** The thread it came with, when that one was merged into the thread it belongs to (decision 0157). */
+  merged_from: number | null;
   /** Where its thread stands: not a column of `emails`, but of `threads`, which the queries of an email join (state/emails.ts). */
   status: EmailStatus;
   /** The rule that put its thread where it stands, by its kind; none once a member moved it, or when nothing did (decision 0071). */

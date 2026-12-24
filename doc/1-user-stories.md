@@ -20,7 +20,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 | [A. Access and organisation](#a-access-and-organisation) | US-01 – US-09, US-0A – US-0E |
 | [J. Boards and attributes](#j-boards) | US-90 – US-97 |
 | [B. Mailboxes](#b-mailboxes) | US-10 – US-18 |
-| [C. Sorting and the five boxes](#c-sorting-and-the-five-boxes) | US-20 – US-28 |
+| [C. Sorting and the five boxes](#c-sorting-and-the-five-boxes) | US-20 – US-29, US-2A |
 | [D. Writing and sending a reply](#d-writing-and-sending-a-reply) | US-30 – US-41 |
 | [E. Prompts](#e-prompts) | US-50 – US-54 |
 | [F. Settings](#f-settings) | US-60 – US-69 |
@@ -268,7 +268,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 - As an administrator, I choose the words the steps are said in, on the attribute **Stands in** (Configuration → Properties, [decision 0129](decisions/0129-the-workflow-is-chosen-on-stands-in.md)): *Two camps*, as above; *Inbox zero* (To process, To answer, Waiting, Archived, Trash: [decision 0131](decisions/0131-the-steps-are-named-by-what-they-are.md)); *Support desk* (New, Open, Pending, Solved, Discarded); *Tasks* (To clarify, To do, Waiting for, Done, Dropped). The steps are the same under each, for every member of the organisation, and no conversation moves ([decision 0066](decisions/0066-an-organisation-chooses-the-words-of-its-workflow.md)).
 - The threads ticked in a list are moved by its "…" menu, which lists every step. Nothing is forbidden.
 - A reply is written from **To sort**, **In our camp** and **In their camp**: a thread is answered where it stands, and the reply moves nothing ([decision 0068](decisions/0068-a-reply-is-written-from-to-sort-too.md)). None is written from **Solved** nor **Set aside**: the reply area is not offered there, and the path puts the thread back where it is answered.
-- A move is of the whole thread, for everyone who may use its mailbox.
+- A move is of the whole thread, for everyone who may use its mailbox. Conversations merged into one card move together (US-2A).
 
 ### US-25 — Read an email
 **As** a member, **I want** to read the email with who sent it, to whom, when, and what came attached, **so that** I can answer without opening my mail client.
@@ -279,6 +279,15 @@ How the screens are designed and built is in [the design document](4-design.md).
 - An attachment opens from its name: it is read from the mailbox at that moment, in a tab of its own when it is an image, a PDF or plain text, and saved otherwise. Only its name, type and size are kept.
 - Known limitations: no HTML is kept of a mailbox connected by Microsoft sign-in, and attachments open only for a mailbox connected by its servers or at Google (see the deviations).
 - Past the retention period the content is erased and the email says so.
+
+### US-2A — Merge conversations into one card
+**As** a member, **I want** to merge conversations that are about one thing, **so that** they are one card to follow, to move and to answer ([decision 0157](decisions/0157-conversations-are-merged-into-one-card.md)).
+
+- From a conversation open, the menu of its newest email received offers *Merge with another conversation*: it opens on the other conversations with the same person, whoever began them, as the cards of a list; *All* shows those of the whole mailbox, those with their colleagues first, however busy my other mailboxes are; a search narrows either, and the dialog says when there are more than it shows. The one I choose joins the one I read. On a board shown as a list, I tick two or more (US-27) and press **Merge**: they join the first of them, the one written in last.
+- The card holds every email of theirs, in the order they were written. It keeps its title, its step and its values; for an attribute it has no value of, another gives its own.
+- What arrives later in any of them joins the card. A reply still answers one email, to the people of that email and in its own conversation for them: nobody outside is told of the merge.
+- A merge says how many conversations are on the card, with **Undo**. Later, the same menu offers *Separate the merged conversations*: each has its own card again, where it stood when it was merged, with what arrived in it since.
+- Conversations of two mailboxes are not merged: who may read one may not read the other.
 
 ---
 

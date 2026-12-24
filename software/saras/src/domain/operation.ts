@@ -4,7 +4,7 @@
 // do not call it. What several operations have in common stays a function, called by each
 // within its own run.
 import { randomUUID } from 'node:crypto';
-import { isAlreadyKept } from '../tooling/db.ts';
+import { isAlreadyKept, isDeadlock } from '../tooling/db.ts';
 import { span } from '../tooling/events.ts';
 import { current } from '../tooling/log.ts';
 import type { Db } from '../tooling/db.ts';
@@ -62,7 +62,9 @@ export function run<Given extends unknown[], Result>(world: Transactable | World
 function performed<Given extends unknown[], Result>(world: Transactable | World, operation: Runnable<Given, Result>, ...given: Given): Promise<Result> {
   if (operation.transactionPolicy === 'within_call') return operation.call(world as World, ...given);
   const { vault, config, attempts } = world;
-  return world.db.transaction((tx) => operation.call({ db: tx, vault, config, attempts }, ...given));
+  const once = (): Promise<Result> => world.db.transaction((tx) => operation.call({ db: tx, vault, config, attempts }, ...given));
+  // Taken back whole, and having reached nothing outside saras, it is run again: whoever asked has nothing to know of it.
+  return once().catch((e: unknown) => (isDeadlock(e) ? once() : Promise.reject(e)));
 }
 
 /**

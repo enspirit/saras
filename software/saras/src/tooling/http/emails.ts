@@ -11,6 +11,8 @@ import { Refusal } from '../../domain/refusal.ts';
 import { moveEmail } from '../../domain/sorting/move-email.ts';
 import { isStep } from '../../../shared/workflow.ts';
 import { bulkMoveEmail } from '../../domain/sorting/bulk-move-email.ts';
+import { mergeThreads } from '../../domain/sorting/merge-threads.ts';
+import { separateThread } from '../../domain/sorting/separate-thread.ts';
 import { nameThread } from '../../domain/sorting/name-thread.ts';
 import { emailFor } from '../../domain/emails/state/emails.ts';
 import { markEmailsRead } from '../../domain/emails/mark-emails-read.ts';
@@ -67,6 +69,14 @@ const name: Handle<{ id: number; title?: string }> = async ({ world }, req, res,
   done(res);
 };
 
+/** Conversations merged into the one of an email: each named by an email of it, in the body. */
+const merge: Handle<{ id: number; ids: number[] }> = async ({ world }, req, res, { id, ids }) => void res.json(await run(world, mergeThreads, actorOf(req), id, ids));
+
+const separate: Handle<{ id: number }> = async ({ world }, req, res, { id }) => {
+  await run(world, separateThread, actorOf(req), id);
+  done(res);
+};
+
 /** Several emails at once: which, in the body (ticked, or all of a view), never in the address. */
 const correctSelection: Handle = async ({ world }, req, res) => void res.json(await run(world, bulkMoveEmail, actorOf(req), req.body.selection, req.body.status));
 
@@ -86,5 +96,7 @@ export const EMAILS: Route[] = [
   { method: 'get', path: '/emails/:id/attachments/:index', handle: file },
   { method: 'post', path: '/emails/:id/status', handle: correctSorting },
   { operation: 'NameThread', handle: name },
+  { operation: 'MergeThreads', handle: merge },
+  { operation: 'SeparateThread', handle: separate },
   { operation: 'MarkEmailsRead', handle: markRead },
 ];

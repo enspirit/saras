@@ -1,5 +1,6 @@
 // Emails as the server keeps them: one email in full, and what is done to several at once.
-import type { Address, EmailWithItsReply, EmailStatus, KnownAddresses, Selection, SelectionDone } from '../../shared/email.ts';
+import type { Address, EmailWithItsReply, EmailStatus, Selection, SelectionDone } from '../../shared/email.ts';
+import type { KnownAddresses } from '../../shared/known-addresses.ts';
 import { readAhead } from '../ahead.ts';
 import { api } from '../api.ts';
 import { operation } from '../operation.ts';

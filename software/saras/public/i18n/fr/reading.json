@@ -46,5 +46,24 @@
     "date": "Date",
     "mailbox": "Boîte",
     "subject": "Objet"
+  },
+  "merge": {
+    "with": "Fusionner avec une autre conversation",
+    "title": "Fusionner avec une autre conversation",
+    "text": "Ses emails rejoignent celle-ci, sur une seule carte. Cette conversation garde son titre, son étape et ses étiquettes.",
+    "search": "Chercher une conversation",
+    "choose": "Conversation à fusionner",
+    "who": "Conversations proposées",
+    "withThem": "Avec {name}",
+    "withAnyone": "Toutes",
+    "noneWith": "Aucune autre conversation avec {name}. Choisissez Toutes pour voir les autres.",
+    "none": "Aucune autre conversation de cette boîte mail ne correspond.",
+    "others": "Il y en a d’autres : cherchez pour les trouver.",
+    "confirm": "Fusionner",
+    "chooseOne": "Choisissez une conversation à fusionner.",
+    "selected": "Fusionner",
+    "done": "{count, plural, other {# conversations sur une seule carte.}}",
+    "separate": "Séparer les conversations fusionnées",
+    "separated": "Chaque conversation a de nouveau sa carte."
   }
 }

@@ -24,7 +24,7 @@ const snippetOf = (n: number | null): string =>
 export async function emailSummaries(db: Sql, { member, organization }: Actor, { sql, params }: Conditions, around = '', oldestFirst = false): Promise<EmailSummary[]> {
   const emails = await db.query<Omit<EmailSummary, 'date' | 'attributes'> & { date: Date; attributesJson: string }>(
     `SELECT e.id, e.from_name AS "fromName", e.from_addr AS "fromAddr", e.subject, t.title, e.date, t.status,
-            e.sent, e.read, ${SIDES.side('e')} AS side, ${snippetOf(around ? 3 + params.length : null)} AS snippet, a.email AS mailbox, a.shared, t.attributes_json AS "attributesJson",
+            e.sent, e.read, e.merged_from IS NOT NULL AS merged, ${SIDES.side('e')} AS side, ${snippetOf(around ? 3 + params.length : null)} AS snippet, a.email AS mailbox, a.shared, t.attributes_json AS "attributesJson",
             (SELECT r.mode FROM replies r WHERE r.email_id = e.id ORDER BY r.id DESC LIMIT 1) AS "replyMode"
      ${[SEEN_BY_MEMBER, ...sql].join(' AND ')}
      ORDER BY e.date ${oldestFirst ? 'ASC' : 'DESC'} LIMIT 200`,

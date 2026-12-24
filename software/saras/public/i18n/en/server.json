@@ -88,6 +88,9 @@
     "attachmentFailed": "Could not read the file from the mailbox: {detail}",
     "contentErased": "The content of this email has been erased (retention period exceeded).",
     "titleTooLong": "A title holds 200 characters at most.",
+    "mergeInvalid": "Choose at least two conversations to merge.",
+    "mergeOneMailbox": "Only conversations of the same mailbox can be merged.",
+    "mergeLeaving": "A reply in one of these conversations is leaving: take it back first, or wait until it left.",
     "readInvalid": "Say whether the emails are read or unread."
   },
   "reply": {

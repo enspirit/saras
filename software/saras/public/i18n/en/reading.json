@@ -46,5 +46,24 @@
     "date": "Date",
     "mailbox": "Mailbox",
     "subject": "Subject"
+  },
+  "merge": {
+    "with": "Merge with another conversation",
+    "title": "Merge with another conversation",
+    "text": "Its emails join this one, on a single card. This conversation keeps its title, its step and its labels.",
+    "search": "Search a conversation",
+    "choose": "Conversation to merge",
+    "who": "Conversations offered",
+    "withThem": "With {name}",
+    "withAnyone": "All",
+    "noneWith": "No other conversation with {name}. Choose All to see the others.",
+    "none": "No other conversation of this mailbox matches.",
+    "others": "There are others: search to find them.",
+    "confirm": "Merge",
+    "chooseOne": "Choose a conversation to merge.",
+    "selected": "Merge",
+    "done": "{count, plural, other {# conversations on one card.}}",
+    "separate": "Separate the merged conversations",
+    "separated": "Each conversation has its own card again."
   }
 }

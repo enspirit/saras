@@ -4,7 +4,8 @@ entry: GET /api/threads/:id
 description: >-
   Tells a member the emails exchanged in one thread, the oldest first: those
   received and those the mailbox sent, each as a box would tell it. A thread
-  the member may not see is not found.
+  the member may not see is not found; one merged into another is told as that
+  other, so that its address still opens it.
 input: EmailNamed
 output: EmailsOfThread
 

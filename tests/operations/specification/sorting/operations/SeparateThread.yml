@@ -1,0 +1,56 @@
+name: SeparateThread
+agent: Member
+entry: POST /api/emails/:id/separate
+description: >-
+  A member separates the conversations merged into the thread of an email
+  ([MergeThreads](#op-MergeThreads)): each has its own card again, with its
+  emails, those that arrived in it since too, and stands where it stood when it
+  was merged, with the values it had. The values they gave the thread go with
+  them, but one a member changed since.
+input: EmailNamed
+output: Done
+
+DomPre:
+  - ( ) conversations were merged into the thread
+DomPost:
+  - (+) none of the emails of its thread came with another: >-
+      all(threadOf(input.id), e ~> !e.merged)
+ReqPre:
+  - (x) the requester is signed in
+  - (+) the member may use the email's mailbox: seesEmail(input.id)
+ReqPost:
+  - (+) no email comes or goes: ids(emails) == ids(old.emails)
+  - (+) an email of another thread is as it was: >-
+      among(except(old.emails, ids(old.threadOf(input.id))), emails)
+
+examples:
+  - when: a member separates two conversations, naming either of them
+    given: test/merged, as member
+    input: { id: 1003 }
+    then: 200
+    and:
+      - they were one card, to sort: old.stands(1003, 'sort') && old.email(1003).merged
+      - each stands where it stood: stands(1003, 'closed') && stands(1002, 'sort')
+      - (+) and has its own emails alone: ids(threadOf(1003)) == [1003] && ids(threadOf(1002)) == [1002]
+      - there is one card more: >-
+          threadBoxes == merge(old.threadBoxes, {closed: old.threadBoxes.closed + 1})
+
+  - when: a member separates a conversation into which none was merged
+    given: test/base, as member
+    input: { id: 1018 }
+    then: 200
+    and:
+      - nothing a member is told changes: emails == old.emails && threadBoxes == old.threadBoxes
+
+counterexamples:
+  - when: nobody has an email of this number
+    for: the member may use the email's mailbox
+    given: test/base, as member
+    input: { id: 9999 }
+    then: 404 emails.notFound
+
+  - when: somebody of another organisation names an email of this one
+    for: the member may use the email's mailbox
+    given: test/base, as outsider
+    input: { id: 1018 }
+    then: 404 emails.notFound

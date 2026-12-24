@@ -1,0 +1,109 @@
+name: MergeThreads
+agent: Member
+entry: POST /api/emails/:id/merge
+description: >-
+  A member merges conversations into the one of an email: their emails join
+  its thread, which is one card from then on. It keeps where it stands, its
+  title, its values and the email it began with; for an attribute it has no
+  value of, one of the others gives its own. What arrives later in any of them
+  joins it. Nothing changes in the mailbox, and
+  [SeparateThread](#op-SeparateThread) takes it back.
+input: ThreadsToMerge
+output: ThreadsMerged
+
+DomPre:
+  - (+) two conversations at least are named: >-
+      let named = flat([[input.id], input.ids]),
+          threads = map(filter(emailsKept, e ~> contains(named, e.id)), e ~> e.thread_ref)
+      in any(threads, t ~> t != first(threads)) || any(named, id ~> !seesEmail(id))
+  - (x) they are of one mailbox: >-
+      let named = flat([[input.id], input.ids])
+      in all(named, id ~> !seesEmail(id) || !seesEmail(input.id) || email(id).mailbox == email(input.id).mailbox)
+  - (+) no reply in them is leaving: >-
+      let named = flat([[input.id], input.ids]),
+          threads = map(filter(emailsKept, e ~> contains(named, e.id)), e ~> e.thread_ref),
+          theirs = ids(filter(emailsKept, e ~> contains(threads, e.thread_ref)))
+      in all(db.replies, r ~> r.mode != 'leaving' || !contains(theirs, r.email_id))
+DomPost:
+  - (+) every email of theirs is in the thread of the email named first: >-
+      let named = flat([[input.id], input.ids]),
+          threads = map(filter(old.db.emails, e ~> contains(named, e.id)), e ~> e.thread_ref),
+          into = withId(old.db.emails, input.id).thread_ref
+      in all(filter(old.db.emails, e ~> contains(threads, e.thread_ref)), e ~> withId(db.emails, e.id).thread_ref == into)
+  - (+) they stand where it stood: >-
+      all(threadOf(input.id), e ~> e.status == old.email(input.id).status)
+  - (+) they have its title: all(threadOf(input.id), e ~> e.title == old.email(input.id).title)
+ReqPre:
+  - (x) the requester is signed in
+  - (+) the member may use the mailbox of each: >-
+      all(flat([[input.id], input.ids]), id ~> seesEmail(id))
+ReqPost:
+  - (+) no email comes or goes: ids(emails) == ids(old.emails)
+  - (+) an email of another thread is as it was: >-
+      among(except(old.emails, ids(threadOf(input.id))), emails)
+  - ( ) the mailbox is asked nothing but what the thread is where it stands
+
+examples:
+  - when: a member merges a conversation to sort into another
+    given: test/base, as member
+    input: { id: 1002, ids: [1003] }
+    then: 200
+    and:
+      - (+) one thread holds the two: output.conversations == 2 && ids(threadOf(1002)) == ids(threadOf(1003))
+      - only the one that joined says so: email(1003).merged && !email(1002).merged
+      - there is one card less: >-
+          threadBoxes == merge(old.threadBoxes, {sort: old.threadBoxes.sort - 1})
+      - a colleague sees it so: seenBy.admin.emailsTold == emailsTold
+
+  - when: a member merges a conversation to sort into one that is solved
+    given: test/base, as member
+    input: { id: 1018, ids: [1002] }
+    then: 200
+    and:
+      - (+) it was to sort, and is solved with the two emails it joined: >-
+          old.stands(1002, 'sort') && stands(1002, 'closed') && count(threadOf(1002)) == 3
+
+  - when: a member merges a conversation that had taken another
+    given: test/merged, as member
+    input: { id: 1018, ids: [1002] }
+    then: 200
+    and:
+      - all of them are one card: output.conversations == 3
+      - (+) it holds the emails of the three: count(threadOf(1018)) == 4 && stands(1003, 'closed')
+
+counterexamples:
+  - when: the two emails are of the same conversation
+    for: two conversations at least are named
+    given: test/base, as member
+    input: { id: 1001, ids: [1018] }
+    then: 400 emails.mergeInvalid
+
+  - when: no other conversation is named
+    for: two conversations at least are named
+    given: test/base, as member
+    input: { id: 1002, ids: [] }
+    then: 400 emails.mergeInvalid
+
+  - when: the other conversation arrived in another mailbox
+    for: they are of one mailbox
+    given: test/merged, as member
+    input: { id: 1002, ids: [1005] }
+    then: 400 emails.mergeOneMailbox
+
+  - when: a reply to an email of one of them was sent, and is leaving
+    for: no reply in them is leaving
+    given: test/reply-leaving, as member
+    input: { id: 1002, ids: [1016] }
+    then: 409 emails.mergeLeaving
+
+  - when: nobody has an email of this number
+    for: the member may use the mailbox of each
+    given: test/base, as member
+    input: { id: 1002, ids: [9999] }
+    then: 404 emails.notFound
+
+  - when: somebody of another organisation names emails of this one
+    for: the member may use the mailbox of each
+    given: test/base, as outsider
+    input: { id: 1002, ids: [1003] }
+    then: 404 emails.notFound
