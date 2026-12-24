@@ -17,6 +17,14 @@ export interface FileInBase64 {
   content: string;
 }
 
+/** A file of an email, by its place among the email's attachments: saras reads it again from the mailbox, to forward it (decision 0153). */
+export interface FileOfEmail {
+  email: number;
+  place: number;
+  /** The name the email lists it under, kept when the mailbox gives it none. */
+  name: string;
+}
+
 /** What attaching a file tells back: the file, as it waits. */
 export interface FileAttached {
   ok: true;

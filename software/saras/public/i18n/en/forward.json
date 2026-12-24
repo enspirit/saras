@@ -6,5 +6,6 @@
   "to": "To:",
   "cc": "Cc:",
   "unnamedFile": "file",
+  "fileLeft": "{name} ({why})",
   "filesLeft": "{count, plural, one {This file could not be attached, and is not forwarded: {names}.} other {These # files could not be attached, and are not forwarded: {names}.}}"
 }

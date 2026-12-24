@@ -44,13 +44,6 @@ function refusal(res: Response, data: Refused): ApiError {
   return new ApiError(text || t('common.httpError', { status: res.status }), res.status, data.code ?? null);
 }
 
-/** What the server answers as bytes, a file, rather than JSON; refused as any request is. */
-export async function apiBytes(path: string): Promise<Blob> {
-  const res = await fetch(`/api${path}`);
-  if (!res.ok) throw refusal(res, (await res.json().catch(() => ({}))) as Refused);
-  return res.blob();
-}
-
 /** A server message in the user's language, or its English text when it has no translation. */
 export function problemText(problem: Problem): string {
   const key = `server.${problem.code}`;

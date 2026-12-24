@@ -1,14 +1,13 @@
 // Forwarding an email (decision 0092): Forward, on an email unfolded, begins a new email on the board it is read from, which
 // says what its subject, its text (forwarded.ts) and its files are, then opens it, to say whom it goes to and a word above.
-// Nothing is asked of the server that a new email does not ask: it is kept as a draft, and each file of the email is read
-// again from its mailbox and attached to it, one after the other, as a member attaches theirs. A file that does not come
-// is named, and the new email opens without it.
+// Nothing is asked of the server that a new email does not ask: it is kept as a draft, and each file of the email is attached
+// to it, one after the other, by its place in the email: the server reads it again from the mailbox (decision 0153). A file
+// that does not come is named, with why, and the new email opens without it.
 
 import type { Attachment, EmailWithItsReply } from '../../shared/email.ts';
 import type { Mailbox } from '../../shared/mailbox.ts';
 import { attachFileToNewEmail, saveNewEmailAsDraft } from '../api/composing.ts';
 import type { NewEmailWritten } from '../api/composing.ts';
-import { readAttachedFile } from '../api/emails.ts';
 import { isSignedOut } from '../api.ts';
 import { t } from '../i18n.ts';
 import { fmtFull } from '../i18n/dates.ts';
@@ -45,17 +44,16 @@ const writtenFor = (email: EmailWithItsReply, where: Forwarding): NewEmailWritte
 
 const nameOf = (file: Attachment): string => file.name || t('forward.unnamedFile');
 
-/** Attaches the files of the email to the new email, one after the other. Returns the names of those that did not come. */
+/** Attaches the files of the email to the new email, one after the other. Returns those that did not come, each with why the server said. */
 async function attachFiles(email: EmailWithItsReply, id: number, { mailboxId, step, attributes }: NewEmailWritten): Promise<string[]> {
   const where = { mailboxId, step, attributes };
-  if (!email.attachmentsOpen) return email.attachments.map(nameOf);
   const left: string[] = [];
   for (const [place, file] of email.attachments.entries()) {
     try {
-      await run(attachFileToNewEmail, { name: nameOf(file), type: file.type, content: await readAttachedFile(email.id, place) }, id, where);
+      await run(attachFileToNewEmail, { email: email.id, place, name: nameOf(file) }, id, where);
     } catch (e) {
       if (isSignedOut(e)) throw e;
-      left.push(nameOf(file));
+      left.push(t('forward.fileLeft', { name: nameOf(file), why: messageOf(e).replace(/\.$/, '') }));
     }
   }
   return left;
@@ -67,7 +65,7 @@ async function forward(email: EmailWithItsReply, where: Forwarding): Promise<voi
   const { id } = await run(saveNewEmailAsDraft, written);
   const left = await attachFiles(email, id, written);
   showAt(where.at(id));
-  if (left.length) notify(t('forward.filesLeft', { count: left.length, names: left.join(', ') }), true);
+  if (left.length) notify(t('forward.filesLeft', { count: left.length, names: left.join('; ') }), true);
 }
 
 /** Forward, on an email unfolded, its icon alone on a phone, where the row has room for one word beside its name: Reply's; none where the member has no mailbox to write from. */

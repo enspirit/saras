@@ -65,9 +65,10 @@ NewEmailLeft = { ok: Bool, emailId: Int, threadId: Int }
 NewEmailNamed = { id: Int }
 
 # A file as a member gives it for a new email they write, named by its number, or for one they begin with it: its name,
-# its media type, and its content in base64. What is missing or is no base64 is the operation's to refuse.
+# its media type, and its content in base64; or the email it is attached to, and its place among the files of that email,
+# from 0, which saras reads again from the mailbox, to forward it (decision 0153). What is missing or is no base64 is the operation's to refuse.
 # With no number, it may say where the new email it begins is written: its mailbox, its step and its values, as a new email given does.
-FileGiven = { id :? Int, name :? String, type :? String, content :? String, mailboxId :? Int, step :? String, attributes :? . }
+FileGiven = { id :? Int, name :? String, type :? String, content :? String, email :? Int, place :? Int, mailboxId :? Int, step :? String, attributes :? . }
 
 # What attaching a file to a new email tells back: the file, and the number of the new email that holds it.
 FileAttachedToNewEmail = { ok: Bool, id: Int, file: FileToSend }
