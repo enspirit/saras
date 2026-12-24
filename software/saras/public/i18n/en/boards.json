@@ -33,6 +33,11 @@
   "columnFold": "Fold this column",
   "columnMenu": "Actions for {step}",
   "filterWhoWrote": "Who wrote",
+  "filterReading": "Reading",
+  "reading": {
+    "unread": "Unread",
+    "read": "Read"
+  },
   "keep": "Create a board",
   "keepHint": "Makes a board of what is filtered here: it stays in the menu, under the name you give it.",
   "filter": "Filters",

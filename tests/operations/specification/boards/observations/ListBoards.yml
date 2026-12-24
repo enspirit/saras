@@ -7,7 +7,7 @@ description: >-
   it shows them. Asked since a moment, or since their last visit,
   each also says how many of those threads changed: thirty days back at most. All of
   it is counted with the threads alone, and no email is read: a board that filters on
-  whose turn it is says no number.
+  whose turn it is, or on what is read, says no number.
 input: BoardsAsked
 output: Boards
 
@@ -19,8 +19,8 @@ ReqPost:
       all(output, b ~> b.canManage == (!b.shared || old.administrator))
   - (x) each says how many threads it shows the member, of the mailboxes they may use: >-
       all(output, b ~> b.count == null || (b.count >= 0 && b.count <= old.threadsCounted))
-  - (x) a board says no number when it filters on whose turn it is, and only then: >-
-      all(output, b ~> (b.count == null) == (b.filter.lastWord != null || b.filter.drafting != null))
+  - (x) a board says no number when it filters on whose turn it is or on what is read, and only then: >-
+      all(output, b ~> (b.count == null) == (b.filter.lastWord != null || b.filter.drafting != null || b.filter.unread != null))
   - (x) a personal board is told to its owner alone, of the four people of the Background: >-
       all(filter(output, b ~> !b.shared), b ~>
         count(filter([old.seenBy.admin.seesBoard(b.id), old.seenBy.coadmin.seesBoard(b.id),

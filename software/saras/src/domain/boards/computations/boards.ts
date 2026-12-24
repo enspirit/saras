@@ -7,7 +7,7 @@ import type { Verdict } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
 import { isAttributeKey } from '../../attributes/computations/attributes.ts';
 import { RECEIVED } from '../../emails/computations/sides.ts';
-import { turnConditions } from '../../emails/computations/search.ts';
+import { readConditions, turnConditions } from '../../emails/computations/search.ts';
 import type { Conditions } from '../../emails/computations/conditions.ts';
 
 /** ReqPost of CreateBoard and EditBoard: the filter is kept reduced to the attributes we know. */
@@ -63,12 +63,12 @@ export function threadConditionsOf(filter: BoardFilter, first: number): Conditio
 }
 
 /**
- * The conditions a filter puts on emails, their parameters numbered from `first`: what their thread is, and whose turn it is in
- * it. A filter kept before decision 0115 may say more, which is not read. A board shows what was received: what the mailbox sent
+ * The conditions a filter puts on emails, their parameters numbered from `first`: what their thread is, whose turn it is in
+ * it, and whether it is read. A filter kept before decision 0115 may say more, which is not read. A board shows what was received: what the mailbox sent
  * is read in its thread.
  */
 export function conditionsOf(filter: BoardFilter, first: number): Conditions {
   const parts = partsOf(filter);
   const sql = [RECEIVED, ...parts.map(([write], index) => write(first + index))];
-  return { sql: [...sql, ...turnConditions({ lastWord: filter.lastWord, drafting: filter.drafting })], params: parts.map(([, param]) => param) };
+  return { sql: [...sql, ...turnConditions({ lastWord: filter.lastWord, drafting: filter.drafting }), ...readConditions(filter.unread)], params: parts.map(([, param]) => param) };
 }

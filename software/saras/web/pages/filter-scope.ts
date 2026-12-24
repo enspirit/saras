@@ -4,12 +4,12 @@
 // sub-board, the member's filters leave as it is. These are the decisions alone; what keeps them is filters-kept.ts.
 
 import type { BoardFilter } from '../../shared/board.ts';
-import { turnSaid, withTurn } from './process-filter.ts';
-import type { Turn } from './process-filter.ts';
+import { readingSaid, turnSaid, withReading, withTurn } from './process-filter.ts';
+import type { Reading, Turn } from './process-filter.ts';
 
 /**
  * A filter said thing by thing: an attribute by `attribute:` and its key, `mailbox`, `turn` (who wrote last, or that a reply is
- * drafted), each with its values in order. A thing with no value is not filtered on.
+ * drafted), `reading` (unread, or read), each with its values in order. A thing with no value is not filtered on.
  */
 export type Said = Record<string, string[]>;
 
@@ -24,8 +24,8 @@ export const attributeThing = (key: string): string => `${ATTRIBUTE}${key}`;
 /** A filter, thing by thing. */
 export function saidOf(filter: BoardFilter): Said {
   const values: [string, string[]][] = Object.entries(filter.attributes ?? {}).map(([key, chosen]) => [attributeThing(key), [...chosen]]);
-  const turn = turnSaid(filter);
-  values.push(['mailbox', (filter.mailbox ?? []).map(String)], ['turn', turn ? [turn] : []]);
+  const [turn, reading] = [turnSaid(filter), readingSaid(filter)];
+  values.push(['mailbox', (filter.mailbox ?? []).map(String)], ['turn', turn ? [turn] : []], ['reading', reading ? [reading] : []]);
   return Object.fromEntries(values.filter(([, chosen]) => chosen.length).map(([thing, chosen]) => [thing, chosen.sort()]));
 }
 
@@ -34,7 +34,7 @@ export function filterOf(said: Said): BoardFilter {
   const attributes = Object.entries(said).filter(([thing, values]) => thing.startsWith(ATTRIBUTE) && values.length).map(([thing, values]) => [thing.slice(ATTRIBUTE.length), values]);
   const mailbox = (said.mailbox ?? []).map(Number);
   const filter = { ...(attributes.length ? { attributes: Object.fromEntries(attributes) } : {}), ...(mailbox.length ? { mailbox } : {}) } as BoardFilter;
-  return withTurn(filter, (said.turn?.[0] ?? '') as Turn);
+  return withReading(withTurn(filter, (said.turn?.[0] ?? '') as Turn), (said.reading?.[0] ?? '') as Reading);
 }
 
 const same = (one: string[] = [], other: string[] = []): boolean => one.join('\n') === other.join('\n');

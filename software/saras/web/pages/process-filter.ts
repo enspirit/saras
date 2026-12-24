@@ -53,11 +53,25 @@ export function withTurn({ lastWord: _, drafting: __, ...others }: BoardFilter, 
   return turn === 'drafting' ? { ...others, drafting: true } : { ...others, lastWord: turn };
 }
 
+/** Whether what is kept was read, as the menu says it, one choice at a time: everything (blank), what is unread, or what is read. */
+export type Reading = '' | 'unread' | 'read';
+
+/** What each is called, a translation key. */
+export const READING_NAMES: Record<Exclude<Reading, ''>, string> = { unread: 'boards.reading.unread', read: 'boards.reading.read' };
+
+export const readingSaid = ({ unread }: BoardFilter): Reading => (unread === undefined ? '' : unread ? 'unread' : 'read');
+
+/** A filter whose reading is the one chosen, and nothing else of it. */
+export const withReading = ({ unread: _, ...others }: BoardFilter, reading: Reading): BoardFilter => (reading ? { ...others, unread: reading === 'unread' } : others);
+
 /** A filter without the step it is of: the list of a step says that by its address. */
 export function withoutStep({ attributes, ...others }: BoardFilter): BoardFilter {
   const { [STATUS]: _, ...rest } = attributes ?? {};
   return Object.keys(rest).length ? { ...others, attributes: rest as BoardFilter['attributes'] } : others;
 }
+
+/** The same filter, of one step only. */
+export const withStep = (filter: BoardFilter, step: string): BoardFilter => ({ ...filter, attributes: { ...filter.attributes, [STATUS]: [step] } }) as BoardFilter;
 
 /** What the address of a board says of its filter: that of the process, and of a step but the step, which the member says there; of a board kept, the filter on screen once it is no longer the one kept. */
 export function filterSaidBy({ origin, filter }: BoardDefinition, kept?: BoardFilter): Record<string, string> {

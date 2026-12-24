@@ -35,6 +35,12 @@ export function searchConditions(search: string, first: number): Conditions {
  */
 const DRAFTING = `((SELECT ${waitsFor('w.id', SIDES.lastIsOurs)} FROM emails w WHERE w.id = (SELECT y.id FROM emails y WHERE y.thread_ref = e.thread_ref ORDER BY ${answeredFirst('y')} LIMIT 1)) IS TRUE)`;
 
+/** That the thread of email `e` is unread, as its card counts it: one of its emails is (decision 0112). */
+const UNREAD = 'EXISTS (SELECT 1 FROM emails u WHERE u.thread_ref = e.thread_ref AND NOT u.read)';
+
+/** What is unread, or read, as conditions that take no parameter: a thread is read once every email of it is. */
+export const readConditions = (unread?: boolean): string[] => (unread === undefined ? [] : [unread ? UNREAD : `NOT ${UNREAD}`]);
+
 /** Whose turn it is in the thread of an email, as conditions that take no parameter: who wrote last, somebody else or us; whether we are writing. */
 export function turnConditions({ lastWord, drafting }: WhoseTurn): string[] {
   const said = lastWord ? [`${SIDES.lastIsOurs} IS ${lastWord === 'ours' ? '' : 'NOT '}TRUE`] : [];

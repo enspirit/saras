@@ -1,5 +1,5 @@
 // The filters of the process, beside its title: one button that says how many things are filtered on and opens them
-// all. Its process comes first: where a thread stands, who wrote last, the mailboxes; then the values of each attribute
+// all. Its process comes first: where a thread stands, who wrote last, what is read, the mailboxes; then the values of each attribute
 // of the organisation. Several values of one of them may be chosen, any of which will do. Each choice is kept in the
 // address, and the kanban is read again as filtered. What is filtered is a click from a board. What the member adds to a board's own
 // filter, or changes of it, is theirs: it follows them onto the other boards until they remove it (filters-kept.ts, decision 0118).
@@ -18,8 +18,8 @@ import type { BoardOnScreen } from './boards-on-screen.ts';
 import { attributeThing, overridden } from './filter-scope.ts';
 import { keepingOf } from './filter-keeping.ts';
 import { forgetScope, ownAndFixed, rescope } from './filters-kept.ts';
-import { filterSaidBy, turnSaid, withTurn } from './process-filter.ts';
-import type { Turn } from './process-filter.ts';
+import { READING_NAMES, filterSaidBy, readingSaid, turnSaid, withReading, withTurn } from './process-filter.ts';
+import type { Reading, Turn } from './process-filter.ts';
 import { TURNS, nothingIn } from './last-word.ts';
 import { ValueChip } from '../ui/atoms/value-chip.ts';
 import type { Tone } from '../ui/atoms/value-chip.ts';
@@ -75,6 +75,14 @@ const lastWords = (turns: Turn[], filter: BoardFilter): Filtered<Turn> => ({
   toggle: (turn) => (f) => withTurn(f, turnSaid(f) === turn ? '' : turn),
 });
 
+/** Whether a conversation was read, one at a time: unread while one of its emails is, read otherwise (decision 0155). */
+const readings = (filter: BoardFilter): Filtered<Exclude<Reading, ''>> => ({
+  thing: 'reading', name: t('boards.filterReading'), values: ['unread', 'read'], chosen: (['unread', 'read'] as const).filter((reading) => reading === readingSaid(filter)),
+  label: (reading) => t(READING_NAMES[reading]),
+  chip: (reading) => t(READING_NAMES[reading]),
+  toggle: (reading) => (f) => withReading(f, readingSaid(f) === reading ? '' : reading),
+});
+
 /** One thing filtered on as a section of the menu: its values, those chosen ticked, each changing the filter when it is pressed. */
 const sectionOf = <V>(one: Filtered<V>, change: Change, group: string): FilterSection => ({
   key: one.name, name: one.name, group,
@@ -100,13 +108,14 @@ export interface Offered {
 
 /**
  * Everything a filter can be on, its process first: where a thread stands, but on the list of a step, which says it; who wrote
- * last; the mailboxes when there are several. Then the attributes of the organisation that have values.
+ * last; what is read; the mailboxes when there are several. Then the attributes of the organisation that have values.
  */
 function everything(filter: BoardFilter, all: Mailbox[], change: Change, { turns, step = false }: Offered): Thing[] {
   const process = t('boards.groupProcess');
   return [
     ...attributes(true, filter, change, process, step),
     thing(lastWords(turns, filter), change, process),
+    thing(readings(filter), change, process),
     ...(all.length > 1 ? [thing(mailboxes(all, filter), change, process)] : []),
     ...attributes(false, filter, change, t('boards.groupAttributes')),
   ];

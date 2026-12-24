@@ -10,7 +10,7 @@ import { chipOf } from './attribute-values.ts';
 import { TURNS } from './last-word.ts';
 import { filterSections, tidied } from './process-filters.ts';
 import type { Change } from './process-filters.ts';
-import { turnSaid } from './process-filter.ts';
+import { READING_NAMES, readingSaid, turnSaid } from './process-filter.ts';
 import { ValueChip, ValueChips } from '../ui/atoms/value-chip.ts';
 import type { Child } from '../ui/dom.ts';
 import { Facts } from '../ui/molecules/facts.ts';
@@ -34,6 +34,11 @@ const turnOf = (filter: BoardFilter): Line[] => {
   return turn ? [[t('boards.filterWhoWrote'), [ValueChip(t(`mailbox.thread.${turn}`), { plain: true })]]] : [];
 };
 
+const readingOf = (filter: BoardFilter): Line[] => {
+  const reading = readingSaid(filter);
+  return reading ? [[t('boards.filterReading'), [ValueChip(t(READING_NAMES[reading]), { plain: true })]]] : [];
+};
+
 const mailboxesOf = (mailboxes: Mailbox[], filter: BoardFilter): Line[] => {
   const chips = mailboxes.filter((m) => filter.mailbox?.includes(m.id)).map((m) => ValueChip(m.email, { plain: true }));
   return chips.length ? [[t('boards.mailbox'), chips]] : [];
@@ -43,6 +48,7 @@ const mailboxesOf = (mailboxes: Mailbox[], filter: BoardFilter): Line[] => {
 const linesOf = (filter: BoardFilter, attributes: Attribute[], mailboxes: Mailbox[]): Line[] => [
   ...attributes.filter((a) => a.system).flatMap((a) => valuesOf(a, filter)),
   ...turnOf(filter),
+  ...readingOf(filter),
   ...mailboxesOf(mailboxes, filter),
   ...attributes.filter((a) => !a.system).flatMap((a) => valuesOf(a, filter)),
 ];

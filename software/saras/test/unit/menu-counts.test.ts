@@ -11,6 +11,8 @@ test('a board is counted when its filter says only what a thread is, and not whe
     ['a mailbox', { mailbox: [3] }, true],
     ['who wrote last', { lastWord: 'theirs' }, false],
     ['a reply being drafted', { attributes: { status: ['ours'] }, drafting: true }, false],
+    ['what is unread', { unread: true }, false],
+    ['what is read', { unread: false }, false],
     ['no reply being drafted', { drafting: false }, false],
   ];
   for (const [name, filter, expected] of cases) assert.equal(countable(filter), expected, name);

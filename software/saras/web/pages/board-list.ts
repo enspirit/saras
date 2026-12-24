@@ -12,6 +12,7 @@ import { filterButton } from './process-filters.ts';
 import { PROCESS_STARTS, shownAs, shownToggle } from './process-shown.ts';
 import { boardAfterMove, openFrom, readBoardOnScreen } from './board-threads.ts';
 import { withWriting } from './last-word.ts';
+import { keepsOpen } from './open-kept.ts';
 import { isFiltered, sameFilter, withoutStep } from './process-filter.ts';
 import { onlyChanged, sinceControl } from './since.ts';
 import { onComingBack } from './coming-back.ts';
@@ -113,7 +114,7 @@ let asked = 0;
 /** The threads of the board, as searched, read again by `reader`: unless a later reading was asked since, or this one failed and may. */
 async function reread(shown: ListShown, search: string, mayFail = false, reader: typeof boardAfterMove = readBoardOnScreen): Promise<ThreadSummary[] | null> {
   const mine = (asked += 1);
-  const reading = reader(shown.board.definition.origin, search, shown.board.definition.filter);
+  const reading = reader(shown.board.definition.origin, search, shown.board.definition.filter, shown.selectedId);
   const read = await (mayFail ? reading.catch(() => null) : reading);
   return read && mine === asked ? shownOf(read.threads) : null;
 }
@@ -142,7 +143,7 @@ function nextIn(shown: ListShown): string {
 async function relisted(shown: ListShown, redrawn: () => void): Promise<void> {
   const threads = await reread(shown, searchOf(shown), true);
   if (!threads) return;
-  Object.assign(shown, { threads, readAt: Date.now() });
+  Object.assign(shown, { threads: keepsOpen(shown.board.definition.filter, threads, shown.selectedId), readAt: Date.now() });
   redrawn();
 }
 
@@ -180,7 +181,7 @@ function headOf(shown: ListShown, threads: ThreadSummary[], mailboxes: Mailbox[]
 
 /** Shows a board as a list, with the thread the address names open beside it, or the new email written there. Searching and ticking change the list only: a thread open, a reply being written, stay as they are. */
 export async function showBoardList({ board, threads, readAt }: BoardRead, { threadId, search, opened, composing }: Open, prompts: Prompt[], mailboxes: Mailbox[]): Promise<void> {
-  const shown: ListShown = { board, view: viewOf(board, search), threads: shownOf(threads), readAt, selectedId: threadId, cards: new Map(), writing: (await newEmailsOn(board, composing)).map(({ card }) => card) };
+  const shown: ListShown = { board, view: viewOf(board, search), threads: keepsOpen(board.definition.filter, shownOf(threads), threadId), readAt, selectedId: threadId, cards: new Map(), writing: (await newEmailsOn(board, composing)).map(({ card }) => card) };
   const here = (): string => hrefOf(board, searchOf(shown));
   const places = slots();
   const again = (): void => redraw(shown, places, mailboxes);

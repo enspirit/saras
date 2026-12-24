@@ -18,6 +18,19 @@ test('a fetched email is unread unless its mailbox has it read, and a conversati
   assert.equal(((await me('GET', '/threads?box=all')).body.threads as Line[]).find((t) => t.id === quote.id)!.unread, 0, 'every email of it read');
 }));
 
+test('the process filtered on what is unread tells the conversations nobody read, and on what is read, those a member read', onAStack(async ({ me, emailId }) => {
+  const unread = async () => (await me('POST', '/boards/process', { filter: { unread: true } })).body as { threads: Line[]; counts: Record<string, number> };
+  const told = async (): Promise<boolean> => (await unread()).threads.some((t) => t.emailId === emailId);
+  const asRead = async (): Promise<boolean> => ((await me('POST', '/boards/process', { filter: { unread: false } })).body.threads as Line[]).some((t) => t.emailId === emailId && t.unread === 0);
+  const { threads, counts } = await unread();
+  assert.ok(threads.every((t) => t.unread > 0) && Object.values(counts).reduce((sum, n) => sum + n, 0) === threads.length);
+  assert.deepEqual([await told(), await asRead()], [true, false]);
+  await me('PUT', '/emails/read', { ids: [emailId], read: true });
+  assert.deepEqual([await told(), await asRead()], [false, true], 'read');
+  await me('PUT', '/emails/read', { ids: [emailId], read: false });
+  assert.deepEqual([await told(), await asRead()], [true, false], 'and marked unread again');
+}));
+
 test('a member reads an email: marked read in saras and in the mailbox at once; marked unread, both again', onAStack(async ({ stack, me, emailId }) => {
   assert.deepEqual(whereIsTheQuote(stack), [{ folder: 'INBOX', flags: [] }]);
   assert.equal((await me('PUT', '/emails/read', { ids: [emailId], read: true })).status, 200);
