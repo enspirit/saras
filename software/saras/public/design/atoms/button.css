@@ -24,12 +24,12 @@
 /* What it opens is open: it stays as under the pointer. */
 .btn[aria-expanded="true"] { --btn-bg: var(--color-hover); }
 .btn--primary {
-  --btn-bg: var(--color-accent);
-  --btn-text: var(--color-on-accent);
-  --btn-border: var(--color-accent);
+  --btn-bg: var(--color-action);
+  --btn-text: var(--color-on-action);
+  --btn-border: var(--color-action-edge);
   font-weight: var(--weight-strong);
 }
-.btn--primary:hover { --btn-bg: var(--color-accent); --btn-border: var(--color-accent); filter: brightness(0.92); }
+.btn--primary:hover { --btn-bg: var(--color-action); --btn-border: var(--color-action-edge); filter: brightness(0.92); }
 /* Danger: a destructive action at rest, among others. Destructive: the same, about to happen (in a dialog). */
 .btn--danger { --btn-text: var(--color-danger); }
 .btn--destructive {

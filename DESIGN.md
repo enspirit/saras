@@ -89,7 +89,7 @@ Paths are in `software/saras/`. The structure is drawn in [the design, section 3
 
 | To change | Edit |
 | --- | --- |
-| A brand: accent, canvas, ink, fonts, corner radius, name, tagline, logo | A brand folder: `theme.css` and `brand.json`. The default one is [`public/brand/`](software/saras/public/brand/), whose `theme.css` is the one place where the inputs of the default brand are written; [`brands/example/`](software/saras/brands/example/) and [`brands/klaro/`](software/saras/brands/klaro/) are two more. See [Brands](doc/4-design.md#7-brands). |
+| A brand: accent, canvas, ink, fonts, corner radius, name, tagline, logo | A brand folder: `theme.css` and `brand.json`. The default one is [`public/brand/`](software/saras/public/brand/), whose `theme.css` is the one place where the inputs of the default brand are written; [`brands/example/`](software/saras/brands/example/), [`brands/klaro/`](software/saras/brands/klaro/) and [`brands/klaro-inbox/`](software/saras/brands/klaro-inbox/) are three more. See [Brands](doc/4-design.md#7-brands). |
 | What everything derives from them: surfaces, borders, status colours, the type scale, spacing, sizes, shadows, motion | [`public/design/tokens.css`](software/saras/public/design/tokens.css), the only other file where a colour or a font is written. |
 | The look of one component | Its sheet, `public/design/<tier>/<component>.css`, where `<tier>` is `atoms`, `molecules` or `organisms`. |
 | What a component is made of, its variants | Its function, `web/ui/<tier>/<component>.ts`. |
@@ -109,7 +109,7 @@ An agent reads the sources; it does not see the page unless it is given a browse
 
 Requests that work well name the tier and where the result should show:
 
-- "List the semantic colour tokens whose contrast on `--color-surface` and on `--color-bg` is under WCAG AA, in light and in dark, for the three brands, and propose new mixes in `tokens.css`."
+- "List the semantic colour tokens whose contrast on `--color-surface` and on `--color-bg` is under WCAG AA, in light and in dark, for the four brands, and propose new mixes in `tokens.css`."
 - "Give `Badge` a quieter variant: the function, the sheet, an example in the style guide, and its line in `doc/4-design.md`."
 - "The cards of the list of conversations are too tall on a phone. Change `thread-card.css` only, with tokens that exist."
 - "Make a brand for a law firm in `brands/mine`: dark green, a serif for headings, square corners. Then tell me which components lose contrast with it."

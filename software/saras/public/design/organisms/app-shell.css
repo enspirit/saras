@@ -25,7 +25,7 @@
 .shell__group--boards { padding-top: 0; }
 .shell__group--boards .nav-item { min-height: 0; padding-block: var(--space-2); font-size: var(--text-md); }
 .shell__group--boards .nav-folder__parts .nav-item { padding-block: var(--space-1); font-size: var(--text-sm); }
-.shell__nav .nav-item[aria-current="page"] { background: var(--color-surface); box-shadow: var(--shadow-1); }
+.shell__nav .nav-item[aria-current="page"] { background: var(--color-nav-current); box-shadow: var(--shadow-1); }
 .shell__more { display: none; }
 .shell__foot { display: grid; gap: var(--space-3); margin-top: auto; }
 .shell__user {
@@ -35,7 +35,7 @@
 }
 .shell__user:hover, .shell__user[aria-expanded="true"] { background: var(--color-hover); }
 /* On a page of the configuration, which it leads to, it is marked as the entry of the page is. */
-.shell__user[aria-current="page"] { background: var(--color-surface); box-shadow: var(--shadow-1); }
+.shell__user[aria-current="page"] { background: var(--color-nav-current); box-shadow: var(--shadow-1); }
 .shell__user > .icon { color: var(--color-text-muted); }
 .shell__who { flex: 1; min-width: 0; display: grid; }
 .shell__foot > .menu-anchor { display: block; }

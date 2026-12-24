@@ -55,6 +55,9 @@
   --color-accent: light-dark(var(--brand-accent), var(--brand-accent-dark));
   --color-on-accent: light-dark(var(--brand-on-accent), var(--brand-on-accent-dark));
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+  /* The one main action of a place: the accent, unless a brand gives it a colour of its own. */
+  --color-action: var(--color-accent); --color-on-action: var(--color-on-accent); --color-action-edge: var(--color-action);
+  --color-nav-current: var(--color-surface); /* Where one is, in the side bar. */
   /* The brand's own ground, on the sign-in screen: the accent taken down to a deep tone, the same in both schemes. */
   --color-brand-panel: color-mix(in srgb, var(--brand-accent) 48%, #0b0d12);
   --color-on-brand-panel: #ffffff;
@@ -193,5 +196,5 @@
   --dialog-form-width: 560px; --dialog-wide-width: 680px;
   --z-sticky: 1;
   --z-overlay: 10;
-  --ink-pressed: initial; /* unset: a Joined pressed gives its ghost buttons the ink of a choice in force */
+  --ink-pressed: initial; /* unset: a Joined pressed gives its ghost buttons the ink of a choice in force */ --color-step: initial; --color-on-step: initial; /* unset: the step a thread stands in is in its own colour, unless a brand gives them all one */
 }

@@ -65,7 +65,7 @@ test('the default brand declares every brand input, and nothing is declared twic
 });
 
 test('a brand theme only sets tokens that exist', () => {
-  for (const brand of ['example', 'klaro']) {
+  for (const brand of ['example', 'klaro', 'klaro-inbox']) {
     const set = declaredIn(readFileSync(new URL(`../../brands/${brand}/theme.css`, import.meta.url), 'utf8'));
     assert.ok(set.length > 0, brand);
     for (const name of set) assert.ok(DECLARED.has(name), `${brand}: ${name} is not a token`);
