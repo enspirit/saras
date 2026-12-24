@@ -117,6 +117,7 @@
   "dialogConfirm": "Demander une confirmation",
   "dialogDanger": "Confirmer une suppression",
   "dialogPrompt": "Demander une valeur",
+  "dialogHelp": "De l’aide à côté d’un titre",
   "dialogTitle": "Envoyer cette réponse ?",
   "dialogText": "Elle partira immédiatement de votre boîte.",
   "dialogDangerTitle": "Supprimer ce prompt ?",

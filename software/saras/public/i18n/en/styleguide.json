@@ -117,6 +117,7 @@
   "dialogConfirm": "Ask for a confirmation",
   "dialogDanger": "Confirm a deletion",
   "dialogPrompt": "Ask for a value",
+  "dialogHelp": "Help beside a title",
   "dialogTitle": "Send this reply?",
   "dialogText": "It will leave from your mailbox right away.",
   "dialogDangerTitle": "Delete this prompt?",

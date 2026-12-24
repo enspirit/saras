@@ -19,6 +19,7 @@ import { newCase, puttingBack } from './mailbox-cases.ts';
 import { ruleTable } from './rule-table.ts';
 import type { Listed } from './rule-table.ts';
 import { shell, toConfiguration } from './shell.ts';
+import { whichRuleApplies } from './which-rule-applies.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Text } from '../ui/atoms/text.ts';
 import { Slot } from '../ui/atoms/slot.ts';
@@ -94,5 +95,5 @@ export const sortingRulesPage = guard(async (part?: string) => {
   const listed = { mailboxes, done, again: () => void sortingRulesPage() };
   const its = lines.filter((line) => EVENTS[shown].includes(line.on));
   const rules = Slot(table(its, listed));
-  shell(Page(PageHeader({ title: t('rules.title'), back: toConfiguration() }, newButton(shown)), rulesTabs(shown, finding(its, listed, rules)), rules.element));
+  shell(Page(PageHeader({ title: t('rules.title'), back: toConfiguration(), help: whichRuleApplies(shown) }, newButton(shown)), rulesTabs(shown, finding(its, listed, rules)), rules.element));
 });

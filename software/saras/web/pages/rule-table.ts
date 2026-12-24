@@ -86,14 +86,13 @@ function columnsOf(lines: SortingLine[], { mailboxes }: Listed): { key: keyof ty
 
 /**
  * The rules on a conversation that starts, a table for each step they give it, in the order of the workflow, those that give it none
- * with To sort, where it stays; in each, by the domain of who wrote. Then says the values they give but the step, where any gives one, and the step is the title.
+ * with To sort, where it stays; in each, in the order they speak, as the server lists them. Then says the values they give but the step, where any gives one, and the step is the title.
  */
 function byStep(lines: SortingLine[], listed: Listed): Child {
   const after = columnsOf(lines, listed).filter(({ key }) => key !== 'then' || lines.some((line) => valuesGiven(line.gives).length || line.forwardTo));
   const widths = after.slice(1).map(({ key }) => WIDTHS[key]);
   const order = STEPS.map(({ key }) => key as string);
-  const sorted = [...lines].sort((a, b) => (a.pattern ?? '').replace(/^.*@/, '').localeCompare((b.pattern ?? '').replace(/^.*@/, '')) || (a.pattern ?? '').localeCompare(b.pattern ?? ''));
-  return order.map((step) => sorted.filter((line) => (line.gives.status ?? FIRST_STEP) === step)).filter((group) => group.length).map((group) => {
+  return order.map((step) => lines.filter((line) => (line.gives.status ?? FIRST_STEP) === step)).filter((group) => group.length).map((group) => {
     const title = [t('rules.landsIn'), ' ', stepChip(group[0].gives.status ?? FIRST_STEP)];
     const rows = group.map((line): Child[] => [...after.map(({ key, cell }) => (key === 'then' ? alsoDone(line) : cell(line))), [editButton(line, listed), forgetButton(line, listed)]]);
     return Table({ title, columns: after.map(({ key, title: name }) => (key === 'then' && !lines.some((line) => line.forwardTo) ? t('attributes.values') : name)), widths, actions: t('common.actions'), stacked: true }, rows);

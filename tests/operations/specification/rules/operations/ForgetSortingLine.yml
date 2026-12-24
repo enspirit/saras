@@ -29,7 +29,7 @@ examples:
     input: { id: 1001 }
     then: 200
     and:
-      - the two others of the organisation are left: ids(sortingLines) == [1002, 1003]
+      - the two others of the organisation are left: ids(sortingLines) == [1003, 1002]
       - no member sees it any more: "!seenBy.admin.seesSortingLine(1001)"
       - Bureau Sud keeps its own: seenBy.outsider.sortingLines == old.seenBy.outsider.sortingLines
 
