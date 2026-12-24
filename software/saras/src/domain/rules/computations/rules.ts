@@ -35,6 +35,9 @@ export interface Asked {
   unread?: boolean;
   /** Whether its newest email is ours; not said, it is theirs. */
   oursLast?: boolean;
+  /** Whether its first email carries a file, and, of one that starts, when it is dated (decision 0154); not said, it carries none. */
+  files?: boolean;
+  arrived?: string;
 }
 
 /** A rule, of which `Kept` is what the organisation keeps for it: the sorting lines. */

@@ -53,6 +53,9 @@ function conditionsOf(c: Omit<LineConditions, 'list'>): Condition[] {
   ];
 }
 
+/** The condition only a rule on a conversation that starts has: the email carries a file (decision 0154). */
+export const filesCondition = (): Condition => ({ key: 'files', name: t('rules.files'), verb: '', control: Muted(t('rules.filesHow')), group: t('boards.groupEmail') });
+
 /** `more` are conditions only some lines have, offered first, with those of them the line starts with: the values a stay asks (line-having.ts). */
 export function lineConditions(start: LineStart, mailboxes: Mailbox[], more: { conditions: Condition[]; present: string[]; emptyText?: string }): LineConditions {
   const kind = Select(KINDS.map((k) => ({ value: k, label: t(KIND_LABEL[k]), selected: kindOf(start.pattern) === k })), { 'aria-label': t('rules.from') });
@@ -71,12 +74,12 @@ export function lineConditions(start: LineStart, mailboxes: Mailbox[], more: { c
 }
 
 /** What the conditions there say: who, as a pattern (a domain gets its `@`), words of the subject, newsletters, what a machine sent, the mailbox; nothing of a condition taken away. */
-export function conditionsWritten(c: LineConditions): { pattern?: string; subject?: string; newsletter?: true; machine?: true; person?: true; mailbox?: number } {
+export function conditionsWritten(c: LineConditions): { pattern?: string; subject?: string; newsletter?: true; machine?: true; person?: true; files?: true; mailbox?: number } {
   const there = new Set(c.list.present());
   const [who, subject] = [c.who.value.trim(), c.subject.value.trim()];
   const pattern = c.kind.value === 'domain' ? `@${who.replace(/^.*@/, '')}` : who;
   return {
     ...(there.has('who') ? { pattern } : {}), ...(there.has('subject') && subject ? { subject } : {}),
-    ...(there.has('newsletter') ? { newsletter: true as const } : {}), ...(there.has('machine') ? { machine: true as const } : {}), ...(there.has('person') ? { person: true as const } : {}), ...(there.has('mailbox') && c.mailbox.value ? { mailbox: Number(c.mailbox.value) } : {}),
+    ...(there.has('newsletter') ? { newsletter: true as const } : {}), ...(there.has('machine') ? { machine: true as const } : {}), ...(there.has('person') ? { person: true as const } : {}), ...(there.has('files') ? { files: true as const } : {}), ...(there.has('mailbox') && c.mailbox.value ? { mailbox: Number(c.mailbox.value) } : {}),
   };
 }

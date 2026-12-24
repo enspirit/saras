@@ -38,7 +38,7 @@
   "from": "From",
   "newsletter": "Newsletter",
   "newsletterHow": "Known by its unsubscribe link",
-  "noCondition": "No condition yet: say who wrote, words of the subject, newsletters, what a machine sent, or what a person wrote.",
+  "noCondition": "No condition yet: say who wrote, words of the subject, newsletters, what a machine sent, what a person wrote, or that it carries a file.",
   "onlyIf": "Only if",
   "savedMailbox": "Saved: your mailbox follows in a few seconds.",
   "thenInProduct": "Then, in {product}",
@@ -78,5 +78,12 @@
   "machine": "Sent by a machine",
   "person": "Written by a person",
   "personHow": "Neither a newsletter nor sent by a machine",
-  "machineHow": "Known by its headers, or by an address nobody reads (no-reply@…)"
+  "machineHow": "Known by its headers, or by an address nobody reads (no-reply@…)",
+  "files": "With a file",
+  "filesHow": "The email carries at least one file",
+  "thenForward": "And forward",
+  "forwardTo": "Forward to",
+  "forwardToPlaceholder": "nobody, or an address",
+  "forwardHow": "The email that starts the conversation, with its files, from its mailbox, as it arrives after this rule is saved",
+  "forwardsTo": "Forwarded to {address}"
 }

@@ -2,8 +2,8 @@
 // the line that says so, its head a line each, its text quoted, and nothing of it read as HTML.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { forwardedHtml, forwardSubject } from '../../web/pages/forwarded.ts';
-import type { Forwarded } from '../../web/pages/forwarded.ts';
+import { forwardedHtml, forwardSubject } from '../../shared/forwarded.ts';
+import type { Forwarded } from '../../shared/forwarded.ts';
 
 const SUBJECTS: [string, string, string][] = [
   ['a subject is said to forward', 'Invoice 2026-097', 'Fwd: Invoice 2026-097'],

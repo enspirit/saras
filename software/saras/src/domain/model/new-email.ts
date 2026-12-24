@@ -24,6 +24,8 @@ export interface NewEmailRow {
   not_sent: string | null;
   /** The values its thread begins with, as a thread keeps its own. */
   attributes_json: string;
+  /** The email it forwards, whose files leave with it, read from the mailbox as it is handed over (decision 0154); none, of most. */
+  forwards_email_id: number | null;
 }
 
 /** A new email as a member gives it, to send or to keep as a draft. */

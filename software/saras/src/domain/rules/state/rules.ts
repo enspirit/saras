@@ -3,20 +3,22 @@
 // so that applying it does not read every thread to sort. The rules are asked in their order; what they give is written in one place.
 import type { RuleApplied, RuleKind } from '../../../../shared/rule.ts';
 import { domainOf } from '../../../../shared/rule.ts';
-import type { ListHeaders } from '../../../../shared/rule.ts';
 import type { Sql } from '../../../tooling/db.ts';
-import type { Joining, Placed, Starting } from '../../emails/computations/threads.ts';
+import type { Forward, Joining, Placed, Starting } from '../../emails/computations/threads.ts';
 import { bringBack, giveByRule, heldOf, takeBackFromRule, threadsBegunBy, threadsStandingIn } from '../../emails/state/standing.ts';
 import { heldOnceTakenBack } from '../computations/given.ts';
 import type { Actor } from '../../world.ts';
 import { RULES, givenNow, saidBy } from '../computations/rules.ts';
-import type { Rule } from '../computations/rules.ts';
-import { ANYONE, byDomain } from '../computations/sorting-lines.ts';
+import type { Asked, Rule } from '../computations/rules.ts';
+import { forwardedBy } from '../computations/forwarding.ts';
+import { ANYONE, byDomain, lineSpeaking } from '../computations/sorting-lines.ts';
 import type { LinesByDomain } from '../computations/sorting-lines.ts';
 import { givenOnWrite } from '../computations/written-again.ts';
 import { startingBy } from '../computations/started.ts';
-import type { AskedAtStart } from '../computations/started.ts';
+import type { AskedAtStart, StartingEmail } from '../computations/started.ts';
 import { mailboxesUsable } from '../../mailboxes/state/mailboxes.ts';
+import { beginForwards } from '../../composing/forwarding.ts';
+import type { RulesAtFetch } from '../../emails/state/fetched.ts';
 import { linesHoldingFor, linesOfOrganization, linesSeenBy } from './sorting-lines.ts';
 
 /** How the software runs a rule: what it keeps, read two ways, and the domains of who began the threads it may speak of (none named: any, as when a line speaks of anyone). */
@@ -25,6 +27,8 @@ interface Running<Kept> {
   seenBy: (db: Sql, actor: Actor, everywhere?: boolean) => Promise<Kept>;
   holdingFor: (db: Sql, mailbox: number, senders: string[]) => Promise<Kept>;
   startedAt: (kept: Kept) => string[] | null;
+  /** The forward it asks of the first email of a thread that starts, when it gives that thread something (decision 0154). */
+  forwards?: (thread: Asked, kept: Kept) => Forward | undefined;
 }
 
 const SORTING: Running<LinesByDomain> = {
@@ -32,6 +36,7 @@ const SORTING: Running<LinesByDomain> = {
   seenBy: async (db, actor, everywhere) => byDomain(everywhere ? await linesOfOrganization(db, actor.organization.id) : await linesSeenBy(db, actor)),
   holdingFor: async (db, mailbox, senders) => byDomain(await linesHoldingFor(db, mailbox, [...new Set(senders.flatMap((sender) => domainOf(sender) ?? []))])),
   startedAt: (lines) => (lines.has(ANYONE) ? null : [...lines.keys()]),
+  forwards: (thread, lines) => forwardedBy(lineSpeaking(lines, thread.mailbox, thread), thread.arrived),
 };
 
 /** The welcome keeps nothing, and speaks of the threads anyone began. */
@@ -52,9 +57,9 @@ const applying = <Kept>({ rule, seenBy, startedAt }: Running<Kept>) => async (db
 };
 
 /** What one rule says of a thread that starts in this mailbox, from what it keeps for who began the threads of a batch. */
-const askedAtStart = <Kept>({ rule, holdingFor }: Running<Kept>) => async (db: Sql, mailbox: number, senders: string[]): Promise<AskedAtStart> => {
+const askedAtStart = <Kept>({ rule, holdingFor, forwards }: Running<Kept>) => async (db: Sql, mailbox: number, senders: string[]): Promise<AskedAtStart> => {
   const kept = await holdingFor(db, mailbox, senders);
-  return (thread) => ((gives) => gives && { gives, rule: rule.kind })(saidBy(rule, 'started', thread, kept));
+  return (thread) => ((gives) => gives && { gives, rule: rule.kind, forward: forwards?.(thread, kept) })(saidBy(rule, 'started', thread, kept));
 };
 
 const APPLYING: Record<RuleKind, (db: Sql, actor: Actor, everywhere: boolean) => Promise<RuleApplied>> = { sorting: applying(SORTING), welcome: applying(WELCOME) };
@@ -86,7 +91,7 @@ const TAKING_BACK: Record<RuleKind, ReturnType<typeof takingBack>> = { sorting: 
 export const takeBack = (db: Sql, actor: Actor, kind: RuleKind, emails: number[], restore: () => Promise<void>): Promise<RuleApplied> => TAKING_BACK[kind](db, actor, emails, restore);
 
 /** What the rules give the threads a batch of a mailbox starts, in their order. One statement per rule, for who began the threads of the batch. */
-export async function startingOf(db: Sql, mailbox: number, emails: { fromAddr: string; subject: string; inReplyTo: string; headers?: ListHeaders }[], placed: Placed[]): Promise<Starting[]> {
+export async function startingOf(db: Sql, mailbox: number, emails: StartingEmail[], placed: Placed[]): Promise<Starting[]> {
   const rules = await Promise.all(AT_START.map((asked) => asked(db, mailbox, emails.map((email) => email.fromAddr))));
   return startingBy(emails, placed, mailbox, rules);
 }
@@ -103,3 +108,6 @@ export async function repliedTo(db: Sql, mailbox: number, emails: Joining[]): Pr
   const moved = givenOnWrite(mailbox, emails, await heldOf(db, mailbox, [...new Set(emails.map((email) => email.thread))]), lines);
   return moved.length ? bringBack(db, moved) : [];
 }
+
+/** What a fetch asks of the rules: what the threads a batch starts are given, what brings back those it joins, and what begins the forwards they ask. */
+export const atFetch: RulesAtFetch = { starting: startingOf, replied: repliedTo, forwarded: beginForwards };

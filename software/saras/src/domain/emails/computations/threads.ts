@@ -50,6 +50,14 @@ export interface Starting {
   status?: StepKey;
   rule?: RuleKind;
   values?: Record<string, ValueOfEmail>;
+  /** The address the rule that spoke forwards its first email to, and the member it forwards as: who wrote the line (decision 0154). */
+  forward?: Forward;
+}
+
+/** A forward a rule asks of the email that starts a thread: to whom, as which member. */
+export interface Forward {
+  to: string;
+  by: number;
 }
 
 /** An email of theirs that joins a thread kept before its batch: its thread, who wrote it, its subject and its headers (decision 0096). */
