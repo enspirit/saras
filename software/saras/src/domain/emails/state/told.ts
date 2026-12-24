@@ -10,7 +10,7 @@ import { isNewsletter } from '../../../../shared/rule.ts';
 import { STEPS } from '../../../../shared/workflow.ts';
 import { us } from '../computations/sides.ts';
 import type { StepKey } from '../../../../shared/workflow.ts';
-import { FIRST, QUIET } from './standing.ts';
+import { FIRST, QUIET, RECIPIENTS } from './standing.ts';
 
 /** A thread to tell its mailbox of: where it stands and for how many whole hours, its first email and its values, as a case reads them; what the mailbox was told, and whether emails joined since. */
 export interface ToTell {
@@ -20,6 +20,7 @@ export interface ToTell {
   hours: number;
   fromAddr: string;
   subject: string;
+  recipients: string[];
   newsletter: boolean;
   machine: boolean;
   values: Record<string, string>;
@@ -78,7 +79,7 @@ export const toTellSince = async (db: Sql, seconds: number, limit: number): Prom
     `SELECT t.id AS thread, t.account_id AS mailbox, t.status, floor(extract(epoch FROM now() - ${QUIET}) / 3600)::int AS hours,
             t.told_place AS "toldPlace", t.tell_since::text AS since, now()::text AS seen,
             EXISTS (SELECT 1 FROM emails e WHERE e.thread_ref = t.id AND NOT ${us('e')} AND (t.told_at IS NULL OR e.created_at > t.told_at)) AS fresh,
-            f.from_addr AS "fromAddr", f.subject, f.headers_json AS headers, t.attributes_json AS held
+            f.from_addr AS "fromAddr", f.subject, ${RECIPIENTS}, f.headers_json AS headers, t.attributes_json AS held
      FROM threads t JOIN accounts a ON a.id = t.account_id ${FIRST}
      WHERE t.tell_since IS NOT NULL AND t.tell_since <= now() - make_interval(secs => $1)
        AND (t.tell_after IS NULL OR t.tell_after <= now()) AND a.last_error IS NULL

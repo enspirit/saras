@@ -82,6 +82,8 @@ export interface SortingLineGiven {
   pattern?: string;
   /** Words the subject of the thread holds, read without regard to case nor accents, after its Re: or Fwd:; 200 characters at most. None: any subject. */
   subject?: string;
+  /** Who the email was sent to, in To or Cc: one of them, as `pattern` says who wrote (decision 0159). None: whoever it was sent to. */
+  sentTo?: string;
   /** Whether it speaks of newsletters only (decision 0090). None, or false: of any email. */
   newsletter?: boolean;
   /** Whether it speaks only of what a machine sent (decision 0134). None, or false: of any email. */
@@ -119,6 +121,7 @@ export interface SortingLine {
   id: number;
   pattern: string | null;
   subject: string | null;
+  sentTo: string | null;
   newsletter: boolean;
   machine: boolean;
   person: boolean;

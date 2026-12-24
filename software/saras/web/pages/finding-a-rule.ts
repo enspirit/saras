@@ -1,4 +1,4 @@
-// Finding a rule on the page of the rules by the sender it speaks of: what is typed, an address or a part of one.
+// Finding a rule on the page of the rules by the sender it speaks of, or who it says the email was sent to: what is typed, an address or a part of one.
 import { domainOf, kindOfPattern } from '../../shared/rule.ts';
 
 /**

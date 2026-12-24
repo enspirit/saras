@@ -25,6 +25,8 @@ export interface Asked {
   status: StepKey;
   fromAddr: string;
   subject: string;
+  /** The addresses its first email was sent to, in To and in Cc; not said, none. */
+  recipients?: string[];
   newsletter: boolean;
   /** Whether a machine sent its first email; not said, it did not. */
   machine?: boolean;

@@ -24,7 +24,7 @@ const answers = (line: SortingLine): Child => (line.on === 'start' ? t('rules.on
 /** Only if: the words of the subject on a line of their own, named, and what else it asks above; every conversation, where it asks nothing. */
 const asks = (line: SortingLine): [string, Child][] => {
   const rest = { ...line, subject: null };
-  const more = [line.pattern, line.having].some((asked) => asked !== null) || line.newsletter || line.machine || line.person || line.files;
+  const more = [line.pattern, line.sentTo, line.having].some((asked) => asked !== null) || line.newsletter || line.machine || line.person || line.files;
   return [...(more || line.subject === null ? [[t('rules.onlyIf'), onlyIf(rest)] as [string, Child]] : []), ...(line.subject === null ? [] : [[t('rules.subject'), line.subject] as [string, Child]])];
 };
 

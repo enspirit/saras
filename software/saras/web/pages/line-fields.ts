@@ -37,6 +37,8 @@ export interface LineStart {
   pattern: string | null;
   /** Words of the subject; none: any subject. */
   subject?: string | null;
+  /** Who the email was sent to, in To or Cc; none: whoever it was sent to. */
+  sentTo?: string | null;
   /** Whether it speaks of newsletters only. */
   newsletter?: boolean;
   /** Whether it speaks only of what a machine sent. */
@@ -85,9 +87,9 @@ export interface LineFields {
 /** The fields a line is written from: all but how the When part is shown. */
 type Written = Omit<LineFields, 'when'>;
 
-/** How a line is named: who it speaks of, then the words of its subject, as the line says them. */
-export const lineName = ({ pattern, subject, newsletter, machine, person }: { pattern: string | null; subject?: string | null; newsletter?: boolean; machine?: boolean; person?: boolean }): string =>
-  [pattern, subject || null, newsletter ? t('rules.newsletters') : null, machine ? t('rules.machine') : null, person ? t('rules.person') : null].filter(Boolean).join(' · ');
+/** How a line is named: who it speaks of, who the email was sent to, then the words of its subject, as the line says them. */
+export const lineName = ({ pattern, subject, sentTo, newsletter, machine, person }: { pattern: string | null; subject?: string | null; sentTo?: string | null; newsletter?: boolean; machine?: boolean; person?: boolean }): string =>
+  [pattern, sentTo ? t('rules.emailsTo', { address: sentTo }) : null, subject || null, newsletter ? t('rules.newsletters') : null, machine ? t('rules.machine') : null, person ? t('rules.person') : null].filter(Boolean).join(' · ');
 
 /** The steps a line may give: of a conversation that starts, any but the one where it starts, or none, and it stays to sort; of a rest, any, or none, and it stays where it is. */
 function stepsGiven(goes: HTMLSelectElement, on: LineEvent, chosen: string): void {

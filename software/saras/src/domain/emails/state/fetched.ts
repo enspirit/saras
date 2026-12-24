@@ -7,6 +7,7 @@ import { FIRST_STEP } from '../../../../shared/workflow.ts';
 import { log } from '../../../tooling/log.ts';
 import type { IncomingEmail, ThreadHeaders } from '../../model/email.ts';
 import { htmlToKeep, textToKeep } from '../computations/emails.ts';
+import { sentToOf } from '../computations/recipients.ts';
 import { NOTHING_ANSWERED, answeredBy, heldIn, placedIn, soughtBy } from '../computations/threads.ts';
 import type { Answered, Forward, Joining, Placed, Starting, ThreadsFound } from '../computations/threads.ts';
 
@@ -145,7 +146,7 @@ async function repliesOf(db: Sql, mailboxId: number, emails: IncomingEmail[], pl
   const joined = emails.flatMap((email, i) => (placed[i]!.id === undefined ? [] : [{ email, thread: placed[i]!.id! }]));
   if (!joined.length) return [];
   const ours = await copiesOfOurs(db, mailboxId, joined.map(({ email }) => email.messageId ?? ''));
-  return joined.filter(({ email }) => !ours.has(email.messageId ?? '')).map(({ email, thread }) => ({ thread, fromAddr: email.fromAddr, subject: email.subject, headers: email.headers }));
+  return joined.filter(({ email }) => !ours.has(email.messageId ?? '')).map(({ email, thread }) => ({ thread, fromAddr: email.fromAddr, subject: email.subject, recipients: sentToOf(email), headers: email.headers }));
 }
 
 /** The oldest first: an answer of a batch then finds what it answers in it. */

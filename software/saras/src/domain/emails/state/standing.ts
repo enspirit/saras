@@ -20,6 +20,8 @@ export interface Standing extends Held {
   mailbox: number;
   fromAddr: string;
   subject: string;
+  /** The addresses its first email was sent to, in To and in Cc (decision 0159). */
+  recipients: string[];
   newsletter: boolean;
   machine: boolean;
   /** Whether its first email carries a file (decision 0154). */
@@ -39,10 +41,13 @@ const WRITTEN = 'EXISTS (SELECT 1 FROM replies r JOIN emails e ON e.id = r.email
 /** The domain of an address, as `domainOf` (shared/rule.ts) says it: what follows its last `@`, in lower case. */
 const domainOf = (address: string): string => `lower(btrim(substring(${address} from '@([^@]*)$')))`;
 
-const STANDING = `t.id, f.id AS "emailId", t.account_id AS mailbox, f.from_addr AS "fromAddr", f.subject, f.headers_json AS headers, f.us, f.attachments_json NOT IN ('', '[]') AS files, f.in_reply_to <> '' AS answers, ${WRITTEN} AS written,
+/** The addresses the first email `f` of a thread was sent to, in To and in Cc, as `sentToOf` says them (computations/recipients.ts). */
+export const RECIPIENTS = `ARRAY(SELECT r ->> 'address' FROM jsonb_array_elements(f.to_json::jsonb || f.cc_json::jsonb) r) AS recipients`;
+
+const STANDING = `t.id, f.id AS "emailId", t.account_id AS mailbox, f.from_addr AS "fromAddr", f.subject, ${RECIPIENTS}, f.headers_json AS headers, f.us, f.attachments_json NOT IN ('', '[]') AS files, f.in_reply_to <> '' AS answers, ${WRITTEN} AS written,
   t.status, t.status_rule AS "statusRule", t.attributes_json AS values, EXISTS (SELECT 1 FROM emails x WHERE x.thread_ref = t.id AND NOT x.read) AS unread,
   COALESCE((SELECT ${SIDES.ours('n')} FROM emails n WHERE n.thread_ref = t.id ORDER BY n.date DESC, n.id DESC LIMIT 1), false) AS "oursLast"`;
-export const FIRST = `JOIN LATERAL (SELECT y.id, y.from_addr, y.subject, y.headers_json, y.attachments_json, y.in_reply_to, ${us('y')} AS us FROM emails y WHERE y.thread_ref = t.id ORDER BY ${firstFirst('y')} LIMIT 1) f ON true`;
+export const FIRST = `JOIN LATERAL (SELECT y.id, y.from_addr, y.subject, y.to_json, y.cc_json, y.headers_json, y.attachments_json, y.in_reply_to, ${us('y')} AS us FROM emails y WHERE y.thread_ref = t.id ORDER BY ${firstFirst('y')} LIMIT 1) f ON true`;
 /** Since when a thread `t` rests: the later of the moment it came to its step and the moment its last email came, what a rest and a delay count from (decision 0126). */
 export const QUIET = 'GREATEST(t.stood_since, t.came_at)';
 /** A thread as it is read: its values and the headers of its first email are kept as text. */

@@ -5,16 +5,17 @@ import type { PatternKind } from '../../../../shared/rule.ts';
 import type { Line } from './sorting-lines.ts';
 
 const PRECISION: Record<PatternKind, number> = { address: 3, domain: 2, glob: 1 };
-const precision = ({ pattern }: Line): number => (pattern === null ? 0 : PRECISION[kindOfPattern(pattern)]);
+const precisionOf = (pattern: string | null | undefined): number => (pattern ? PRECISION[kindOfPattern(pattern)] : 0);
+const precision = ({ pattern }: Line): number => precisionOf(pattern);
 
 /**
- * How a line ranks among those a thread meets: by who it speaks of (an address, a domain, a glob, anyone), then with words of the
- * subject before without, then of newsletters before of any email, then of what a machine sent before of any, then of what a person wrote, then for the mailbox before for all, then the longer glob, then
+ * How a line ranks among those a thread meets: by who it speaks of (an address, a domain, a glob, anyone), then by who it was sent to, in the
+ * same way (decision 0159), then with words of the subject before without, then of newsletters before of any email, then of what a machine sent before of any, then of what a person wrote, then for the mailbox before for all, then the longer glob of either, then
  * the longer words, then the older line.
  */
 const rank = (line: Line): number[] => [
-  precision(line), line.subject === null ? 0 : 1, line.newsletter ? 1 : 0, line.machine ? 1 : 0, line.person ? 1 : 0, line.files ? 1 : 0, line.mailbox === null ? 0 : 1,
-  line.pattern?.length ?? 0, line.subject?.length ?? 0, -line.id,
+  precision(line), precisionOf(line.sentTo), line.subject === null ? 0 : 1, line.newsletter ? 1 : 0, line.machine ? 1 : 0, line.person ? 1 : 0, line.files ? 1 : 0, line.mailbox === null ? 0 : 1,
+  line.pattern?.length ?? 0, line.sentTo?.length ?? 0, line.subject?.length ?? 0, -line.id,
 ];
 
 /** Which of two ranks comes first: the higher at the first place they differ. */
