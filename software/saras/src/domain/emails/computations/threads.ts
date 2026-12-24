@@ -64,11 +64,12 @@ export interface Forward {
   by: number;
 }
 
-/** An email of theirs that joins a thread kept before its batch: its thread, who wrote it, its subject and its headers (decision 0096). */
+/** An email of theirs that joins a thread kept before its batch: its thread, who wrote it, its subject, who it was sent to and its headers (decision 0096). */
 export interface Joining {
   thread: number;
   fromAddr: string;
   subject: string;
+  recipients?: string[];
   headers?: ListHeaders & MachineHeaders;
 }
 

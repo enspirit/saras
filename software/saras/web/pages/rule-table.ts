@@ -1,5 +1,5 @@
 // The rules of one moment of a conversation, as one table, the same in every tab of the page of the rules (decision 0126): when it
-// answers (the steps, the days), only if (who wrote, the subject, newsletters, the mailbox, the values), then (a step and values in
+// answers (the steps, the days), only if (who wrote, who it was sent to, the subject, newsletters, the mailbox, the values), then (a step and values in
 // saras, or what becomes of the emails in the mailbox), and who wrote it. A case of the mailbox (decision 0100) is a row as any rule.
 
 import type { Mailbox } from '../../shared/mailbox.ts';
@@ -15,7 +15,7 @@ import { ActionButton, confirmAction, guard } from './actions.ts';
 import type { Done } from './reading.ts';
 import { lineDialog } from './line-dialog.ts';
 import { lineName } from './line-fields.ts';
-import { forwards, having, heldFor, nameOf, stepChips, who } from './line-said.ts';
+import { forwards, having, heldFor, nameOf, sentTo, stepChips, who } from './line-said.ts';
 import { nameOfStep, steps } from './marks.ts';
 import { Button } from '../ui/atoms/button.ts';
 import { Muted, Text } from '../ui/atoms/text.ts';
@@ -40,11 +40,11 @@ export const when = (line: SortingLine): Child => ValueChips([
   line.afterHours !== null && t('rules.forAtLeastHours', { hours: line.afterHours }),
 ]);
 
-/** Only if: what it asks of who wrote, the subject and the values; every conversation, where it asks nothing. The mailbox has its own column. */
+/** Only if: what it asks of who wrote, who it was sent to, the subject and the values; every conversation, where it asks nothing. The mailbox has its own column. */
 export function onlyIf(line: SortingLine): Child {
-  const asked = [line.pattern !== null && who(line), line.newsletter && ValueChip(t('rules.newsletters'), { small: true }), line.machine && ValueChip(t('rules.machine'), { small: true }), line.person && ValueChip(t('rules.person'), { small: true }), line.files && ValueChip(t('rules.files'), { small: true }), line.subject !== null && line.subject,
+  const asked = [line.pattern !== null && who(line), sentTo(line), line.newsletter && ValueChip(t('rules.newsletters'), { small: true }), line.machine && ValueChip(t('rules.machine'), { small: true }), line.person && ValueChip(t('rules.person'), { small: true }), line.files && ValueChip(t('rules.files'), { small: true }), line.subject !== null && line.subject,
     having(line)].filter((said) => said !== false);
-  return line.pattern === null && !line.newsletter && !line.machine && !line.person && !line.files && line.subject === null && !line.having ? Muted(t('rules.everyConversation')) : ValueChips(asked);
+  return line.pattern === null && line.sentTo === null && !line.newsletter && !line.machine && !line.person && !line.files && line.subject === null && !line.having ? Muted(t('rules.everyConversation')) : ValueChips(asked);
 }
 
 /** Then: what becomes of the emails, of a case; else the step it gives, or that it stays where it is (said but of a rule on a conversation that starts, where it stays to sort), the values it gives, and where it forwards. */

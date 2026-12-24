@@ -42,6 +42,14 @@
     find(sortingLines, l ~> l.machine && l.pattern == null && l.subject == keptAs(subject) && !l.newsletter
       && l.on == 'start' && l.mailbox == null)
 
+- name: sentToLineOf(sentTo)
+  description: >-
+    The line on a thread that starts, for every mailbox, that speaks only of
+    who an email was sent to (decision 0159), read without regard to case.
+  formaldef: >-
+    find(sortingLines, l ~> l.sentTo == keptAs(sentTo) && l.pattern == null && l.subject == null
+      && l.on == 'start' && l.mailbox == null)
+
 - name: personLine
   description: >-
     The line on a thread that starts, for every mailbox, that speaks only of

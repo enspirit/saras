@@ -8,7 +8,7 @@ import { isNewsletter } from '../../../../shared/rule.ts';
 import { STEPS } from '../../../../shared/workflow.ts';
 import type { Sql } from '../../../tooling/db.ts';
 import type { Held } from '../../rules/computations/given.ts';
-import { FIRST, QUIET } from './standing.ts';
+import { FIRST, QUIET, RECIPIENTS } from './standing.ts';
 
 /** A thread lines on a stay are due for: what it holds, its first email as a rule reads it, the lines due, and when it was read, as the database says it. */
 export interface Stayed extends Held {
@@ -16,6 +16,7 @@ export interface Stayed extends Held {
   mailbox: number;
   fromAddr: string;
   subject: string;
+  recipients: string[];
   newsletter: boolean;
   machine: boolean;
   due: number[];
@@ -37,7 +38,7 @@ type Row = Omit<Stayed, 'values' | 'newsletter' | 'machine'> & { values: string;
 export const staying = async (db: Sql, limit: number): Promise<Stayed[]> =>
   (await db.query<Row>(
     `SELECT t.id AS thread, t.account_id AS mailbox, t.status, t.status_rule AS "statusRule", t.attributes_json AS values, now()::text AS seen, d.due,
-            f.from_addr AS "fromAddr", f.subject, f.headers_json AS headers
+            f.from_addr AS "fromAddr", f.subject, ${RECIPIENTS}, f.headers_json AS headers
      FROM threads t JOIN accounts a ON a.id = t.account_id AND a.org_id IN (SELECT s.org_id FROM sorting_lines s WHERE s.on_event = 'stay')
      JOIN LATERAL (${LINES_DUE}) d ON d.due IS NOT NULL ${FIRST}
      ORDER BY ${QUIET}, t.id LIMIT $1`,

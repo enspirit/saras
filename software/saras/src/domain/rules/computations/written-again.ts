@@ -1,6 +1,6 @@
 // Pure: the lines on someone writing again (decision 0126). Of each thread the emails of a batch join, saras having sent none of
 // them, the newest is asked, whoever wrote it, we included from another mail client: the most precise line it meets, of who wrote
-// it, its subject, whether it is a newsletter and a step the thread stands in, gives the thread what it says, wherever a member had
+// it, its subject, who it was sent to, whether it is a newsletter and a step the thread stands in, gives the thread what it says, wherever a member had
 // put it, and the thread says a rule put it there.
 import { isMachine } from '../../../../shared/machine.ts';
 import { isNewsletter } from '../../../../shared/rule.ts';
@@ -30,9 +30,9 @@ export const newestByThread = (emails: Joining[]): Joining[] => [...new Map(emai
 /** What each thread holds once the lines on someone writing again gave it what they say: those they change, with what they held. */
 export function givenOnWrite(mailbox: number, emails: Joining[], threads: Joined[], lines: LinesByDomain): { id: number; was: Held; next: Held; lines: LinesByKey }[] {
   const held = new Map(threads.map((thread) => [thread.id, thread]));
-  return newestByThread(emails).flatMap(({ thread, fromAddr, subject, headers }) => {
+  return newestByThread(emails).flatMap(({ thread, fromAddr, subject, recipients, headers }) => {
     const was = held.get(thread);
-    const line = was && lineSpeaking(lines, mailbox, { fromAddr, subject, newsletter: isNewsletter(headers ?? {}), machine: isMachine(headers ?? {}, fromAddr), status: was.status }, ['write']);
+    const line = was && lineSpeaking(lines, mailbox, { fromAddr, subject, recipients, newsletter: isNewsletter(headers ?? {}), machine: isMachine(headers ?? {}, fromAddr), status: was.status }, ['write']);
     const next = was && line && heldOnceGiven(was, line.gives, SORTING.kind);
     return was && next ? [{ id: thread, was, next, lines: givenByLine(was, next, line?.id) }] : [];
   });

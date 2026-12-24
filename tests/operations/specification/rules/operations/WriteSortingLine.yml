@@ -10,7 +10,9 @@ description: >-
   thread, of words of its subject, of newsletters, of what a machine sent
   (its headers say it was generated or sent in bulk, or nobody reads its
   address), or of several of these (decisions 0089, 0090, 0134); or of what a person wrote, which is
-  neither a newsletter nor sent by a machine (decision 0136). It answers a thread that starts, whoever wrote its
+  neither a newsletter nor sent by a machine (decision 0136). It may speak of who the
+  email was sent to, in To or Cc, said as who began a thread is: a group whose
+  mail comes to the mailbox (decision 0159). It answers a thread that starts, whoever wrote its
   first email and whatever that email answers, a thread somebody writes in
   again while it stands in a step the line names, a stay, or it is a case of
   the mailbox (decision 0126). A pattern is an
@@ -51,11 +53,12 @@ ReqPre:
   - (x) the requester is signed in
   - (x) the mailbox named is one the member may use
   - (x) only an administrator speaks for every mailbox
-  - ( ) a line on a thread that starts speaks of something - who wrote, words of its subject, newsletters, what a machine sent, or several
+  - ( ) a line on a thread that starts speaks of something - who wrote, words of its subject, who it was sent to, newsletters, what a machine sent, or several
   - ( ) a line of what a person wrote speaks neither of newsletters nor of what a machine sent
   - ( ) a line on someone writing again or on a stay, and a case, name the steps their thread stands in, one at least, each a step or a kind of step; a line on a thread that starts names none
   - ( ) the pattern says who - it holds an @, with something after it, and no space
   - ( ) the pattern names one domain - no star after its @
+  - ( ) who the email was sent to is said as the pattern is - an address, a domain or a glob of one domain
   - ( ) the words of the subject are something once what answers or forwards an email is dropped
   - (x) a line it replaces is one the member manages
   - ( ) a case names the steps its thread stands in, one at least, and one effect - archived or deleted - which no other line names; no case marks read, which a member does (decision 0112)
@@ -95,7 +98,7 @@ examples:
     then: 200
     and:
       - it is the first line of the organisation: >-
-          count(old.sortingLines) == 0 && output.line == {id: 5001, pattern: 'promo@supplies.example', subject: null, newsletter: false, machine: false, person: false, files: false, forwardTo: null, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true}
+          count(old.sortingLines) == 0 && output.line == {id: 5001, pattern: 'promo@supplies.example', subject: null, sentTo: null, newsletter: false, machine: false, person: false, files: false, forwardTo: null, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true}
       - who else may use the mailbox sees it: seenBy.admin.seesSortingLine(output.line.id)
       - nobody of another organisation does: "!seenBy.outsider.seesSortingLine(output.line.id)"
       - the thread this sender started before stands where it stood: email(1004).status == 'closed'
@@ -117,6 +120,15 @@ examples:
       - the line speaks of an email with a file, and forwards to the address, in lower case: >-
           output.line.files && output.line.forwardTo == 'books@accounting.example' && output.line.subject == 'invoice'
       - (+) nothing is forwarded now: count(db.replies) == count(old.db.replies)
+
+  - when: an administrator has what is sent to a group come to our camp, whoever wrote it
+    given: test/base, as admin
+    input: { sentTo: Security@Atelier-Nord.example, gives: { status: ours } }
+    then: 200
+    and:
+      - the line speaks of that alone, of anyone, the address in lower case: >-
+          sentToLineOf('security@atelier-nord.example').id == output.line.id && output.line.pattern == null && output.line.subject == null
+      - nothing was sent to that group, so nothing moves: output.changed == 0 && emails == old.emails
 
   - when: an administrator has the receipts a machine sends solved
     given: test/base, as admin
@@ -226,7 +238,7 @@ examples:
     then: 200
     and:
       - the line speaks of anyone, and of the words kept in lower case: >-
-          output.line == {id: 5001, pattern: null, subject: 'facture', newsletter: false, machine: false, person: false, files: false, forwardTo: null, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true}
+          output.line == {id: 5001, pattern: null, subject: 'facture', sentTo: null, newsletter: false, machine: false, person: false, files: false, forwardTo: null, on: 'start', standingIn: null, afterDays: null, afterHours: null, effect: null, having: null, mailbox: 1001, gives: {status: 'dropped'}, by: 'Milo Member', canManage: true}
       - the thread hannah started, whose subject holds them, is archived, and no other: >-
           output.changed == 1 && output.emails == [1010] && email(1010).status == 'dropped'
 
@@ -376,8 +388,20 @@ counterexamples:
     input: { person: true, machine: true, gives: { status: closed } }
     then: 400 rules.personOrNot
 
+  - when: who an email was sent to names nobody
+    for: who the email was sent to is said as the pattern is - an address, a domain or a glob of one domain
+    given: test/base, as admin
+    input: { sentTo: security, gives: { status: ours } }
+    then: 400 rules.invalidSentTo
+
+  - when: who an email was sent to is of every domain
+    for: who the email was sent to is said as the pattern is - an address, a domain or a glob of one domain
+    given: test/base, as admin
+    input: { sentTo: "security@*", gives: { status: ours } }
+    then: 400 rules.invalidSentTo
+
   - when: a line speaks of nothing
-    for: a line on a thread that starts speaks of something - who wrote, words of its subject, newsletters, what a machine sent, or several
+    for: a line on a thread that starts speaks of something - who wrote, words of its subject, who it was sent to, newsletters, what a machine sent, or several
     given: test/base, as member
     input: { mailbox: 1001, gives: { status: dropped } }
     then: 400 rules.speaksOfNothing

@@ -6,6 +6,8 @@ import { isNewsletter } from '../../../../shared/rule.ts';
 import type { MachineHeaders } from '../../../../shared/machine.ts';
 import type { Gives, ListHeaders, RuleKind } from '../../../../shared/rule.ts';
 import type { Forward, Placed, Starting } from '../../emails/computations/threads.ts';
+import { sentToOf } from '../../emails/computations/recipients.ts';
+import type { SentTo } from '../../emails/computations/recipients.ts';
 import { FIRST_STEP } from '../../../../shared/workflow.ts';
 import { STARTING, givenByLine, heldOnceGiven } from './given.ts';
 import type { Asked } from './rules.ts';
@@ -23,8 +25,8 @@ function startingWith(key: string, said: Said | undefined): Starting {
   return { key, ...(held.statusRule ? { status: held.status, rule: held.statusRule } : {}), ...(Object.keys(held.values).length ? { values: held.values } : {}), ...lines, ...forward };
 }
 
-/** An email of a batch as the rules read it when it starts a thread: who wrote it, about what, its headers, its date and its files. */
-export interface StartingEmail {
+/** An email of a batch as the rules read it when it starts a thread: who wrote it, to whom, about what, its headers, its date and its files. */
+export interface StartingEmail extends SentTo {
   fromAddr: string;
   subject: string;
   inReplyTo: string;
@@ -43,9 +45,10 @@ export function startingBy(emails: StartingEmail[], placed: Placed[], mailbox: n
   const starting = new Map<string, Starting>();
   placed.forEach(({ key }, i) => {
     if (key === undefined || starting.has(key)) return;
-    const { fromAddr, subject, inReplyTo, headers, date, attachments } = emails[i]!;
+    const email = emails[i]!;
+    const { fromAddr, subject, inReplyTo, headers, date, attachments } = email;
     const [newsletter, machine, files] = [isNewsletter(headers ?? {}), isMachine(headers ?? {}, fromAddr), Boolean(attachments?.length)];
-    const thread: Asked = { mailbox, status: FIRST_STEP, fromAddr, subject, newsletter, machine, files, arrived: date, us: false, answers: inReplyTo !== '', written: false };
+    const thread: Asked = { mailbox, status: FIRST_STEP, fromAddr, subject, recipients: sentToOf(email), newsletter, machine, files, arrived: date, us: false, answers: inReplyTo !== '', written: false };
     starting.set(key, startingWith(key, rules.map((asked) => asked(thread)).find(Boolean)));
   });
   return [...starting.values()];

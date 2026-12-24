@@ -76,17 +76,17 @@ let shown: RuleMoment = 'starts';
 /** What is searched: kept from tab to tab, and once the page is drawn again after a change. */
 let searched = '';
 
-/** The rules of a tab, those whose sender is searched; of a rest, whether what saras archived goes back, under them, where a case archives. */
+/** The rules of a tab, those whose sender, or who the email was sent to, is searched; of a rest, whether what saras archived goes back, under them, where a case archives. */
 function table(its: SortingLine[], listed: Listed): Child {
-  const found = searched ? its.filter((line) => line.pattern !== null && sought(line.pattern, searched)) : its;
+  const found = searched ? its.filter((line) => [line.pattern, line.sentTo].some((pattern) => pattern !== null && sought(pattern, searched))) : its;
   if (searched && !found.length) return Card({}, Text({ muted: true }, t('rules.noneFound', { search: searched })));
   return ruleTable(found, listed, shown === 'rests' && its.some((line) => line.effect === 'archive') ? puttingBack(listed.again) : null);
 }
 
-/** A field to find a rule by the address or domain of its sender, where some rules of the tab speak of one: it draws the table again. */
+/** A field to find a rule by the address or domain of its sender or of who it says the email was sent to, where some rules of the tab speak of one: it draws the table again. */
 function finding(its: SortingLine[], listed: Listed, rules: SlotHandle): Child {
   const onSearch = (text: string): void => void ((searched = text), rules.show(table(its, listed)));
-  return its.some((line) => line.pattern !== null) && SearchField({ label: t('rules.searchLabel'), clearLabel: t('mailbox.searchClear'), value: searched, onSearch });
+  return its.some((line) => line.pattern !== null || line.sentTo !== null) && SearchField({ label: t('rules.searchLabel'), clearLabel: t('mailbox.searchClear'), value: searched, onSearch });
 }
 
 export const sortingRulesPage = guard(async (part?: string) => {
