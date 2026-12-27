@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadConfig } from '../../src/tooling/config.ts';
-import { atStandIn, reaching } from '../../src/tooling/mail/hosts.ts';
+import { atStandIn, isSignInPage, reaching } from '../../src/tooling/mail/hosts.ts';
 import { authorizationUrl } from '../../src/tooling/mail/oauth.ts';
 
 const SECRET = { APP_SECRET: 'a-secret-of-thirty-two-characters-or-more' };
@@ -52,4 +52,15 @@ test('a stand-in is an address of this machine, whatever its port, and nothing e
   for (const elsewhere of ['https://accounts.example.org', 'http://mailhost:1190', 'http://10.0.0.5:1190', 'http://127.0.0.1.example.org', 'http://127.0.0.1:1190/google', 'mailhost']) {
     assert.throws(() => loadConfig({ ...SECRET, MAIL_HOSTS_STAND_IN_URL: elsewhere }), /MAIL_HOSTS_STAND_IN_URL/, elsewhere);
   }
+});
+
+test('a member is sent to the sign-in page of a mail host, or of its stand-in, and nowhere else', () => {
+  const config = loadConfig({ ...SECRET, GOOGLE_CLIENT_ID: 'gid', MICROSOFT_CLIENT_ID: 'mid' });
+  for (const kind of ['google', 'microsoft'] as const) {
+    assert.ok(isSignInPage('', authorizationUrl(config, kind, 'st')), kind);
+    assert.ok(isSignInPage(STAND_IN, authorizationUrl({ ...config, mailHostsStandIn: STAND_IN }, kind, 'st')), `${kind}, at its stand-in`);
+  }
+  const elsewhere = ['https://evil.example/', '//evil.example/', '/#/mailboxes', '', 'http://accounts.google.com/', 'https://accounts.google.com.evil.example/', 'https://accounts.google.com@evil.example/', 'https://oauth2.googleapis.com/token', `${STAND_IN}/accounts.google.com/o/oauth2/v2/auth`];
+  for (const address of elsewhere) assert.equal(isSignInPage('', address), false, address);
+  assert.equal(isSignInPage(STAND_IN, 'https://accounts.google.com/o/oauth2/v2/auth'), false, 'with a stand-in, not to the host itself');
 });
