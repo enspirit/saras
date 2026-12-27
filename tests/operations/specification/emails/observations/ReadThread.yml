@@ -1,5 +1,5 @@
 name: ReadThread
-agent: Member
+agent: Assistant
 entry: GET /api/threads/:id
 description: >-
   Tells a member the emails exchanged in one thread, the oldest first: those
@@ -10,7 +10,7 @@ input: EmailNamed
 output: EmailsOfThread
 
 ReqPre:
-  - (x) the requester is signed in
+  - (x) the requester is signed in, or has a key
   - (+) a thread of a mailbox the requester may use: >-
       any(db.emails, e ~> e.thread_ref == input.id && seesEmail(e.id))
 ReqPost:
@@ -44,7 +44,20 @@ examples:
           first(output).replyMode == 'sent' && at(output, 1).fromAddr == 'me@corp.example'
       - both stand in their camp, where the administrator put the thread: all(output, e ~> e.status == 'waiting')
 
+  - when: an agent asks for a conversation of its board
+    given: test/board-keys, as assistant
+    input: { id: 1001 }
+    then: 200
+    and:
+      - it is told whole: ids(output) == [1001, 1018]
+
 counterexamples:
+  - when: the member who gave the key sees the thread, and its board does not hold it
+    for: a thread of a mailbox the requester may use
+    given: test/board-keys, as assistant
+    input: { id: 1016 }
+    then: 404 emails.notFound
+
   - when: no thread has this number
     for: a thread of a mailbox the requester may use
     given: test/base, as member

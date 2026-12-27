@@ -2,8 +2,11 @@
 import { mkdir, readFile as readLocal, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { text } from 'node:stream/consumers';
-import { Said, listConversations, proposeReply, readBoard, readConversation, readFile, setValue } from './asking.ts';
+import { Said, listAttributes, listThreads, proposeReply, readBoard, readEmail, readFile, readKey, readThread, setValue } from './asking.ts';
+import { answered, conversationOf, lineOf, valueNamed } from './shortening.ts';
+import type { Conversation } from './shortening.ts';
 import { HELP, boardTold, conversationTold, fileNamed, listTold } from './telling.ts';
+import type { BoardOpened } from './telling.ts';
 
 export interface Asked {
   words: string[];
@@ -20,11 +23,32 @@ function numbered(word: string | undefined): number {
   return Number(word);
 }
 
-const board = async ({ json }: Asked): Promise<string> => told(json, await readBoard(), boardTold);
+/** What the key opens, and what it may set. */
+async function opened(): Promise<BoardOpened> {
+  const [key, { name }, attributes] = await Promise.all([readKey(), readBoard(), listAttributes()]);
+  return { board: name, expiresAt: key.expiresAt, maySet: attributes.filter((attribute) => key.attributes.includes(attribute.key)) };
+}
 
-const list = async ({ words, json, most }: Asked): Promise<string> => told(json, await listConversations(words.join(' '), most), listTold);
+const board = async ({ json }: Asked): Promise<string> => told(json, await opened(), boardTold);
 
-const read = async ({ words: [id], full, json }: Asked): Promise<string> => told(json, await readConversation(numbered(id), full), conversationTold);
+/** How many conversations are told when it is not said. */
+const TOLD = 30;
+
+async function list({ words, json, most = String(TOLD) }: Asked): Promise<string> {
+  if (!/^[1-9]\d*$/.test(most)) throw new Said('--most takes a number.');
+  const [threads, attributes] = await Promise.all([listThreads(words.join(' ')), listAttributes()]);
+  return told(json, { conversations: threads.slice(0, Number(most)).map((thread) => lineOf(thread, attributes)), total: threads.length }, listTold);
+}
+
+/** A conversation with the text of its emails, asked for one after the other. */
+async function conversation(id: number, whole: boolean): Promise<Conversation> {
+  const [lines, attributes] = await Promise.all([readThread(id), listAttributes()]);
+  const emails = [];
+  for (const line of lines) emails.push(await readEmail(line.id));
+  return conversationOf(id, lines[0]!.title ?? lines[0]!.subject, emails, attributes, whole);
+}
+
+const read = async ({ words: [id], full, json }: Asked): Promise<string> => told(json, await conversation(numbered(id), full), conversationTold);
 
 /** Saves a file, readable by nobody else and never run; one saved before is left as it is. */
 async function save(path: string, content: () => Promise<Buffer>): Promise<string> {
@@ -36,7 +60,7 @@ async function save(path: string, content: () => Promise<Buffer>): Promise<strin
 }
 
 async function files({ words: [id, folder = `conversation-${id}`], json }: Asked): Promise<string> {
-  const { emails } = await readConversation(numbered(id), false);
+  const { emails } = await conversation(numbered(id), false);
   const attached = emails.flatMap((email) => email.files.map(({ name }, index) => ({ email: email.id, index, name })));
   if (attached.length) await mkdir(folder, { recursive: true });
   const saved: string[] = [];
@@ -45,19 +69,21 @@ async function files({ words: [id, folder = `conversation-${id}`], json }: Asked
 }
 
 async function draft({ words: [id, file = '-'], json }: Asked): Promise<string> {
-  const conversation = numbered(id);
-  await proposeReply(conversation, file === '-' ? await text(process.stdin) : await readLocal(file, 'utf8'));
+  const { id: email } = answered(await readThread(numbered(id)));
+  await proposeReply(email, file === '-' ? await text(process.stdin) : await readLocal(file, 'utf8'));
   return told(json, { ok: true }, () => 'Proposed. A person will read it, and send it or not.');
 }
 
-/** SetDelegatedValue, the attribute named as `board` tells it. */
+/** A value for the whole conversation, given through one of its emails; the property and the value named as `board` tells them. */
 async function set({ words: [id, named = '', ...value], json }: Asked): Promise<string> {
-  const conversation = numbered(id);
-  const { maySet } = await readBoard();
+  const thread = numbered(id);
+  const { maySet } = await opened();
   const attribute = maySet.find(({ key, name }) => key === named || name.toLowerCase() === named.toLowerCase());
-  if (!attribute || !value.length) throw new Said(maySet.length ? `Set what? This key may set: ${maySet.map(({ name }) => name).join(', ')}.` : 'This key may set nothing.');
+  if (!attribute) throw new Said(maySet.length ? `Set what? This key may set: ${maySet.map(({ name }) => name).join(', ')}.` : 'This key may set nothing.');
   const given = value.join(' ');
-  await setValue(conversation, attribute.key, given === 'none' ? null : given);
+  const wanted = given === 'none' ? null : valueNamed(attribute, given);
+  if (wanted === undefined) throw new Said(`${attribute.name} takes: ${attribute.values.map(({ label }) => label).join(', ')}, or none.`);
+  await setValue(answered(await readThread(thread)).id, attribute.key, wanted);
   return told(json, { ok: true }, () => 'Set.');
 }
 

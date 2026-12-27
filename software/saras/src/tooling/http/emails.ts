@@ -1,8 +1,6 @@
 // Routes: the emails of the boxes, the addresses met in them, one email as it was written and its files, and the
 // corrections of how they were sorted, and the title a member gives a thread. The operations are in domain/sorting; that emails
 // are read, in domain/emails.
-import type { Response } from 'express';
-import type { AttachedFile } from '../../domain/model/mailbox.ts';
 import { listEmails } from '../../domain/emails/list-emails.ts';
 import { listKnownAddresses } from '../../domain/emails/list-known-addresses.ts';
 import { readAttachedFile } from '../../domain/emails/read-attached-file.ts';
@@ -48,10 +46,6 @@ const SHOWN = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'ap
 /** A file name as a header carries it (RFC 5987). */
 const named = (name: string): string => `filename*=UTF-8''${encodeURIComponent(name || 'file').replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}`;
 
-/** Hands a file over as it is saved, never opened: what an AI agent asks for. */
-export const saved = (res: Response, { name, content }: Pick<AttachedFile, 'name' | 'content'>): void =>
-  void res.set('content-disposition', `attachment; ${named(name)}`).type('application/octet-stream').send(content);
-
 const file: Handle = async ({ world }, req, res) => {
   const { name, type, content } = await run(world, readAttachedFile, actorOf(req), req.params.id, req.params.index);
   const kind = type.split(';')[0]?.trim().toLowerCase() ?? '';
@@ -93,13 +87,13 @@ const markRead: Handle<{ ids: number[]; read: boolean }> = async ({ world }, req
 };
 
 export const EMAILS: Route[] = [
-  { method: 'get', path: '/emails', handle: box },
+  { method: 'get', path: '/emails', handle: box, needs: 'read' },
   { operation: 'ListKnownAddresses', handle: known },
   // Before the routes of one email, whose number would otherwise be read as "selection".
   { method: 'post', path: '/emails/selection/status', handle: correctSelection },
-  { method: 'get', path: '/emails/:id', handle: read },
-  { method: 'get', path: '/emails/:id/html', handle: asWritten },
-  { method: 'get', path: '/emails/:id/attachments/:index', handle: file },
+  { method: 'get', path: '/emails/:id', handle: read, needs: 'read' },
+  { method: 'get', path: '/emails/:id/html', handle: asWritten, needs: 'read' },
+  { method: 'get', path: '/emails/:id/attachments/:index', handle: file, needs: 'read' },
   { method: 'post', path: '/emails/:id/status', handle: correctSorting },
   { operation: 'NameThread', handle: name },
   { operation: 'MergeThreads', handle: merge },

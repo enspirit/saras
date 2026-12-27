@@ -1,5 +1,5 @@
 name: ListBoards
-agent: Member
+agent: Assistant
 entry: GET /api/boards
 description: >-
   Tells a member the boards they see: their own and the shared ones of their
@@ -12,7 +12,7 @@ input: BoardsAsked
 output: Boards
 
 ReqPre:
-  - (x) the requester is signed in
+  - (x) the requester is signed in, or has a key
 ReqPost:
   - (x) the boards the member sees are told, those of their organisation that are theirs or shared: asTold(output) == asTold(old.boards)
   - (x) a shared board is managed by the administrators, a personal one by its owner, who alone sees it: >-
@@ -44,6 +44,13 @@ ReqPost:
   - ( ) no moment goes further back than thirty days
 
 examples:
+  - when: an agent asks
+    given: test/board-keys, as assistant
+    input: {}
+    then: 200
+    and:
+      - it is told the board its key opens, and no other: ids(output) == [1001]
+
   - when: asked what changed since a moment still to come
     given: test/base, as admin
     input: { changedSince: '2100-01-01T00:00:00Z' }

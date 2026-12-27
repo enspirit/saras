@@ -1,8 +1,8 @@
-import type { Delegate } from '../../domain/delegating/state/board-keys.ts';
+import type { Key } from '../../domain/model/key.ts';
 import type { MembershipRow, UserRow } from '../../domain/model/member.ts';
 import type { OrganizationRow } from '../../domain/model/organization.ts';
 
-/** The signed-in user and their session, attached to the request by the `auth` middleware. */
+/** The signed-in user and their session, attached to the request by who asks it (requester.ts). */
 export interface SessionUser extends UserRow {
   sid: string;
   oauth_state: string | null;
@@ -16,8 +16,8 @@ declare global {
       membership: MembershipRow;
       /** The organisation the session acts in: nothing outside it is reachable. */
       org: OrganizationRow;
-      /** The AI agent who asks, by the key a member gave it: on the routes of agents only, which know no session. */
-      delegate: Delegate;
+      /** The key it is asked with, in place of a session: what is reachable is then its board alone. */
+      key?: Key;
     }
   }
 }

@@ -39,7 +39,7 @@ const JOBS: { operation: string; job: JobName }[] = [
 /** A job of the clock, run at once. */
 const job = ({ operation, job }: { operation: string; job: JobName }): Route => ({
   operation,
-  for: 'software',
+  needs: 'software',
   handle: async ({ world }, _req, res) => {
     await runNow(world.db, jobNamed(world, job));
     done(res);
@@ -49,17 +49,17 @@ const job = ({ operation, job }: { operation: string; job: JobName }): Route => 
 /** The proposals of a mailbox, written by the software as its owner: what a fetch does when the organisation writes at fetch, asked for. */
 const proposals: Route = {
   operation: 'PrepareProposals',
-  for: 'software',
+  needs: 'software',
   handle: async ({ world }, req, res) => void res.json({ error: await run(world, prepareProposals, req.params.id) }),
 };
 
 /** FetchMailbox: what the software does of one mailbox that is to be fetched, asked for here as it is of every mailbox on the clock. */
-const fetchOne: Route = { operation: 'FetchMailbox', for: 'software', handle: async ({ world }, req, res) => void res.json(await run(world, fetchMailbox, req.params.id)) };
+const fetchOne: Route = { operation: 'FetchMailbox', needs: 'software', handle: async ({ world }, req, res) => void res.json(await run(world, fetchMailbox, req.params.id)) };
 
 /** DeliverReply: what the software does of one reply whose time is up, asked for here whatever the time. */
-const deliverOne: Route = { operation: 'DeliverReply', for: 'software', handle: async ({ world }, req, res) => void res.json(await run(world, deliverReply, req.params.id)) };
+const deliverOne: Route = { operation: 'DeliverReply', needs: 'software', handle: async ({ world }, req, res) => void res.json(await run(world, deliverReply, req.params.id)) };
 
 /** DeliverNewEmail: the same of one new email that is leaving. */
-const deliverNew: Route = { operation: 'DeliverNewEmail', for: 'software', handle: async ({ world }, req, res) => void res.json(await run(world, deliverNewEmail, req.params.id)) };
+const deliverNew: Route = { operation: 'DeliverNewEmail', needs: 'software', handle: async ({ world }, req, res) => void res.json(await run(world, deliverNewEmail, req.params.id)) };
 
 export const SOFTWARE: Route[] = [...JOBS.map(job), fetchOne, proposals, deliverOne, deliverNew];

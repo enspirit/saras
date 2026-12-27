@@ -1,5 +1,8 @@
-// What the command-line tool asks the server, with the key to a board it was given. Plain Node.js: an agent runs it where it works.
-import type { DelegatedBoard, DelegatedConversationRead, DelegatedConversations } from '../shared/board-key.ts';
+// What the command-line tool asks the server: the API of the interface, which the key to a board it was given lets it call in part. Plain Node.js: an agent runs it where it works.
+import type { Attribute } from '../shared/attribute.ts';
+import type { BoardKey } from '../shared/board-key.ts';
+import type { Board } from '../shared/board.ts';
+import type { EmailSummary, EmailWithItsReply, ThreadSummary, ThreadsOfBox } from '../shared/email.ts';
 
 /** What is said to whoever runs the tool, in place of a stack. */
 export class Said extends Error {}
@@ -22,7 +25,7 @@ async function refusalOf(answer: Response): Promise<Said> {
 async function ask(method: string, path: string, body?: unknown): Promise<Response> {
   const { origin, key } = accessOf(process.env);
   const headers = { authorization: `Bearer ${key}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }) };
-  const answer = await fetch(`${origin}/api/agent${path}`, { method, headers, redirect: 'error', body: body === undefined ? undefined : JSON.stringify(body) }).catch(() => {
+  const answer = await fetch(`${origin}/api${path}`, { method, headers, redirect: 'error', body: body === undefined ? undefined : JSON.stringify(body) }).catch(() => {
     throw new Said(`${origin} cannot be reached.`);
   });
   if (!answer.ok) throw await refusalOf(answer);
@@ -31,10 +34,12 @@ async function ask(method: string, path: string, body?: unknown): Promise<Respon
 
 const told = async <T>(path: string): Promise<T> => (await ask('GET', path)).json() as Promise<T>;
 
-export const readBoard = (): Promise<DelegatedBoard> => told('/board');
-export const listConversations = (search: string, most?: string): Promise<DelegatedConversations> =>
-  told(`/conversations?${new URLSearchParams({ ...(search ? { search } : {}), ...(most ? { most } : {}) })}`);
-export const readConversation = (id: number, whole: boolean): Promise<DelegatedConversationRead> => told(`/conversations/${id}${whole ? '?whole=true' : ''}`);
-export const readFile = async (email: number, index: number): Promise<Buffer> => Buffer.from(await (await ask('GET', `/emails/${email}/files/${index}`)).arrayBuffer());
-export const proposeReply = async (id: number, text: string): Promise<void> => void (await ask('POST', `/conversations/${id}/reply`, { text }));
-export const setValue = async (id: number, key: string, value: string | null): Promise<void> => void (await ask('PUT', `/conversations/${id}/values/${encodeURIComponent(key)}`, { value }));
+export const readKey = async (): Promise<BoardKey> => (await told<BoardKey[]>('/board-keys'))[0]!;
+export const readBoard = async (): Promise<Board> => (await told<Board[]>('/boards'))[0]!;
+export const listAttributes = (): Promise<Attribute[]> => told('/attributes');
+export const listThreads = async (search: string): Promise<ThreadSummary[]> => (await told<ThreadsOfBox>(`/threads?${new URLSearchParams({ box: 'all', ...(search ? { search } : {}) })}`)).threads;
+export const readThread = (id: number): Promise<EmailSummary[]> => told(`/threads/${id}`);
+export const readEmail = (id: number): Promise<EmailWithItsReply> => told(`/emails/${id}`);
+export const readFile = async (email: number, index: number): Promise<Buffer> => Buffer.from(await (await ask('GET', `/emails/${email}/attachments/${index}`)).arrayBuffer());
+export const proposeReply = async (email: number, text: string): Promise<void> => void (await ask('POST', `/emails/${email}/proposals`, { text }));
+export const setValue = async (email: number, key: string, value: string | null): Promise<void> => void (await ask('PUT', `/emails/${email}/attributes/${encodeURIComponent(key)}`, { value }));

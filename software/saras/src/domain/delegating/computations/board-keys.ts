@@ -5,6 +5,7 @@ import type { BoardKeyState } from '../../../../shared/board-key.ts';
 import type { OrganizationRow } from '../../model/organization.ts';
 import { accept, refuse } from '../../refusal.ts';
 import type { Verdict } from '../../refusal.ts';
+import type { Actor } from '../../world.ts';
 
 /** ReqPre of making a key, and of every request made with one: the organisation allows them. */
 export const keysAllowed = ({ board_keys }: Pick<OrganizationRow, 'board_keys'>): Verdict<true> => (board_keys ? accept(true) : refuse('forbidden', 'boardKeys.notAllowed'));
@@ -19,9 +20,6 @@ export function opens(state: BoardKeyState | undefined): Verdict<true> {
   return state === 'paused' ? refuse('forbidden', 'boardKeys.paused') : refuse('unauthenticated', 'auth.keyOnly');
 }
 
-/** The key of the value an agent names: by its key, or by its label in any case; what it gave, when none is. */
-export function valueNamed({ values }: Pick<Attribute, 'values'>, given: string | null): string | null {
-  if (given === null) return null;
-  const said = given.trim().toLowerCase();
-  return (values.find(({ key }) => key === given) ?? values.find(({ label }) => label.toLowerCase() === said))?.key ?? given;
-}
+/** ReqPre of giving a value: who asks with a key gives those it names, and no other. */
+export const maySetValue = ({ key }: Pick<Actor, 'key'>, attribute: string): Verdict<true> =>
+  (!key || key.settable.includes(attribute) ? accept(true) : refuse('forbidden', 'boardKeys.notSettable'));

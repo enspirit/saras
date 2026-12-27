@@ -1,10 +1,7 @@
-// The session of a browser: the cookie that carries it, and the guards that read it.
-import type { CookieOptions, Request, RequestHandler, Response } from 'express';
-import { Refusal } from '../../domain/refusal.ts';
-import { signedInBy } from '../../domain/access/state/sessions.ts';
+// The session of a browser: the cookie that carries it, and how it is read.
+import type { CookieOptions, Request, Response } from 'express';
 import type { SignInInProgress } from '../../domain/access/state/second-factor.ts';
 import type { Session } from '../../domain/access/state/sessions.ts';
-import type { World } from '../../domain/world.ts';
 import type { Http } from './route.ts';
 
 const cookieOptions = ({ world }: Http): CookieOptions => ({ httpOnly: true, sameSite: 'lax', secure: world.config.secureCookies, path: '/' });
@@ -27,19 +24,3 @@ export const forgetSignIn = (http: Http, res: Response): void => void res.clearC
 
 /** Has the browser forget its session. */
 export const endSession = (http: Http, res: Response): void => void res.clearCookie('sid', cookieOptions(http));
-
-/** Lets signed-in members through, and says who they are, which organisation their session acts in and their membership of it. */
-export const membersOnly = ({ db }: World): RequestHandler => async (req, _res, next) => {
-  const sid = readCookie(req, 'sid');
-  const signedIn = sid ? await signedInBy(db, sid) : undefined;
-  if (!signedIn) return next(new Refusal('unauthenticated', 'auth.signedOut'));
-  req.user = signedIn.member;
-  req.membership = signedIn.membership;
-  req.org = signedIn.organization;
-  next();
-};
-
-export const administratorsOnly: RequestHandler = (req, _res, next) => next(req.membership.role === 'admin' ? undefined : new Refusal('forbidden', 'auth.adminOnly'));
-
-/** Lets through the operators of the installation only: a person marked so in the database, whatever their role in their organisation. */
-export const operatorsOnly: RequestHandler = (req, _res, next) => next(req.user.operator ? undefined : new Refusal('forbidden', 'auth.operatorOnly'));

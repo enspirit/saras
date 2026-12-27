@@ -1,5 +1,4 @@
 // State: the keys members gave AI agents, each to one board. What opens is told once and only its hash is kept.
-import type { BoardFilter } from '../../../../shared/board.ts';
 import type { BoardKey, BoardKeyGiven, BoardKeyState } from '../../../../shared/board-key.ts';
 import { tokenHash } from '../../../tooling/crypto.ts';
 import type { Sql } from '../../../tooling/db.ts';
@@ -7,23 +6,6 @@ import { memberOf, organizationById } from '../../access/state/members.ts';
 import type { BoardRow } from '../../boards/state/boards.ts';
 import { Refusal } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
-
-/** What the key an AI agent came with opens. */
-export interface KeyOpened {
-  id: number;
-  /** The agent, as its member calls it. */
-  name: string;
-  board: string;
-  filter: BoardFilter;
-  settable: string[];
-  expiresAt: Date;
-}
-
-/** Who an AI agent is to an operation: the member who gave it its key, through whom it sees no more than they do, and what that key opens. */
-export interface Delegate {
-  actor: Actor;
-  key: KeyOpened;
-}
 
 /**
  * Where a key `k` to the board `b` stands. Paused: the board keeps other conversations than when its member last confirmed the key, or is one
@@ -40,9 +22,9 @@ type ToldRow = Omit<BoardKey, 'attributes' | 'createdAt' | 'expiresAt' | 'usedAt
 const told = ({ settableJson, createdAt, expiresAt, usedAt, ...key }: ToldRow): BoardKey =>
   ({ ...key, attributes: JSON.parse(settableJson), createdAt: createdAt.toISOString(), expiresAt: expiresAt.toISOString(), usedAt: usedAt?.toISOString() ?? null });
 
-/** The keys a member made in the organisation they act in, the most recent first. */
-export const keysOf = async (db: Sql, { member, organization }: Actor): Promise<BoardKey[]> =>
-  (await db.query<ToldRow>(`${TOLD} WHERE k.org_id = $1 AND k.user_id = $2 ORDER BY k.id DESC`, [organization.id, member.id])).map(told);
+/** The keys a member made in the organisation they act in, the most recent first; the one they ask with alone, when they ask with one. */
+export const keysOf = async (db: Sql, { member, organization, key }: Actor): Promise<BoardKey[]> =>
+  (await db.query<ToldRow>(`${TOLD} WHERE k.org_id = $1 AND k.user_id = $2 AND ($3::int IS NULL OR k.id = $3) ORDER BY k.id DESC`, [organization.id, member.id, key?.id ?? null])).map(told);
 
 /** The key of this number, when the member made it; refused as not found otherwise. */
 export async function keyFor(db: Sql, { member, organization }: Actor, id: number): Promise<BoardKey> {
@@ -71,10 +53,9 @@ interface FoundRow {
   org_id: number;
   user_id: number;
   name: string;
-  board: string;
+  board_id: number;
   filter_json: string;
   settable_json: string;
-  expires_at: Date;
   state: BoardKeyState;
 }
 
@@ -85,12 +66,12 @@ const noteUsed = (db: Sql, id: number): Promise<number> =>
   db.run('UPDATE board_keys SET used_at = now() WHERE id = $1 AND (used_at IS NULL OR used_at < now() - make_interval(mins => $2))', [id, USED_EVERY_MINUTES]);
 
 /** Who comes with this secret, and what of the state says whether they are let in: where the key stands. Nobody, when no key has it. */
-export async function keyWith(db: Sql, secret: string): Promise<{ delegate: Delegate; state: BoardKeyState } | undefined> {
-  const found = await db.one<FoundRow>(`SELECT k.*, b.name AS board, ${STATE} AS state FROM board_keys k JOIN boards b ON b.id = k.board_id WHERE k.token_hash = $1`, [tokenHash(secret)]);
+export async function keyWith(db: Sql, secret: string): Promise<{ actor: Actor; state: BoardKeyState } | undefined> {
+  const found = await db.one<FoundRow>(`SELECT k.*, ${STATE} AS state FROM board_keys k JOIN boards b ON b.id = k.board_id WHERE k.token_hash = $1`, [tokenHash(secret)]);
   if (!found) return undefined;
   const { role, ...member } = await memberOf(db, found.org_id, found.user_id);
-  const actor: Actor = { member, membership: { user_id: member.id, org_id: found.org_id, role, created_at: member.created_at }, organization: await organizationById(db, found.org_id) };
   await noteUsed(db, found.id);
-  const { id, name, board, expires_at: expiresAt } = found;
-  return { state: found.state, delegate: { actor, key: { id, name, board, filter: JSON.parse(found.filter_json), settable: JSON.parse(found.settable_json), expiresAt } } };
+  const key = { id: found.id, name: found.name, board: found.board_id, filter: JSON.parse(found.filter_json), settable: JSON.parse(found.settable_json) };
+  const membership = { user_id: member.id, org_id: found.org_id, role, created_at: member.created_at };
+  return { state: found.state, actor: { member, membership, organization: await organizationById(db, found.org_id), key } };
 }

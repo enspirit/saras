@@ -28,3 +28,6 @@ FileGivenForReply = { id: Int, name :? String, type :? String, content :? String
 
 # A file that waits for the reply to an email, named by its number.
 FileOfReplyNamed = { id: Int, fileId: Int }
+
+# A reply to an email, written outside saras, as plain text: a blank line between two paragraphs.
+ReplyProposed = { id: Int, text: String(t | length(t) <= 100000) }

@@ -1,5 +1,5 @@
-// Routes: the keys a member gives AI agents, each to one board. The operations are in domain/delegating; what an agent
-// does with one is asked for on routes of its own (agents.ts).
+// Routes: the keys a member gives AI agents, each to one board. The operations are in domain/delegating; what is asked
+// with one is asked of the routes everybody has, each of which says what it needs (route.ts).
 import type { BoardKeyGiven } from '../../../shared/board-key.ts';
 import { confirmBoardKey } from '../../domain/delegating/confirm-board-key.ts';
 import { createBoardKey } from '../../domain/delegating/create-board-key.ts';
@@ -21,7 +21,7 @@ const revoke: Handle<{ id: number }> = async ({ world }, req, res, { id }) => {
 };
 
 export const BOARD_KEYS: Route[] = [
-  { operation: 'ListBoardKeys', handle: list },
+  { operation: 'ListBoardKeys', handle: list, needs: 'read' },
   { operation: 'CreateBoardKey', handle: create },
   { operation: 'ConfirmBoardKey', handle: confirm },
   { operation: 'RevokeBoardKey', handle: revoke },

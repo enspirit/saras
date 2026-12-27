@@ -5,6 +5,7 @@ import type { Db, Sql } from '../tooling/db.ts';
 import type { MailService } from '../tooling/mail/mail-service.ts';
 import type { Postman } from '../tooling/postman.ts';
 import type { Llm } from './model/llm.ts';
+import type { Key } from './model/key.ts';
 import type { MembershipRow, UserRow } from './model/member.ts';
 import type { OrganizationRow } from './model/organization.ts';
 import type { Attempts } from './access/computations/access.ts';
@@ -65,4 +66,6 @@ export interface Actor {
   member: UserRow;
   membership: MembershipRow;
   organization: OrganizationRow;
+  /** The key they ask with, when it is not a session: an AI agent of theirs asks, and reaches the board of the key alone. */
+  key?: Key;
 }

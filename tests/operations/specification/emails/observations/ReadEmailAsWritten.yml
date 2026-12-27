@@ -1,5 +1,5 @@
 name: ReadEmailAsWritten
-agent: Member
+agent: Assistant
 entry: GET /api/emails/:id/html
 description: >-
   Tells a member the HTML of an email, rebuilt as a document to show in a
@@ -13,7 +13,7 @@ output: EmailAsWritten
 # Refusal: so these are examples answered 404, where they would be
 # counterexamples, and the two preconditions they violate are told only.
 ReqPre:
-  - (x) the requester is signed in
+  - (x) the requester is signed in, or has a key
   - ( ) the requester may use the mailbox of the email
   - ( ) the email was kept with its HTML
 ReqPost:

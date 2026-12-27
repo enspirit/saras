@@ -164,7 +164,10 @@ board then goes to the agent's provider, without the zero-retention clause saras
 requests. And an email, or a file, may be written to have the agent do something: with its key it can
 only propose replies on that board and set the values the key names, but on its own machine it can do
 what it is let do there. Whoever holds the key reads the board until it expires or is revoked; a
-password changed does not end it.
+password changed does not end it. A key asks the same routes as a member, and what it may do is said in one place: a route is shut to
+it unless it is let through, and what is read for it is kept to its board
+([decision 0161](decisions/0161-one-api-and-permissions-say-who-may-do-what.md)). An email of the board is told
+it as to a member, with the draft being written and who got a blind copy of what the mailbox sent.
 
 *Manage it:* leave it off where it is not needed; make a board that holds only what the agent needs,
 and a key of a few days; run the agent in a container, without other credentials and with little

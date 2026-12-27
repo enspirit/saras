@@ -23,9 +23,9 @@ const SEEN = 'org_id = $1 AND (user_id = $2 OR shared)';
 /** Where a board stands in the order its member gave: null for one they never placed. */
 const PLACE = `array_position(ARRAY(SELECT jsonb_array_elements_text(u.board_order_json::jsonb)::int FROM users u WHERE u.id = $2), id)`;
 
-/** The boards a member sees, in the order they gave them; those they never placed after, the shared ones first, then their own, each in the order they were made. */
-export const boardsSeenBy = (db: Sql, { member, organization }: Actor): Promise<BoardRow[]> =>
-  db.query<BoardRow>(`SELECT * FROM boards WHERE ${SEEN} ORDER BY ${PLACE} NULLS LAST, shared DESC, id`, [organization.id, member.id]);
+/** The boards a member sees, the one of the key they ask with alone when they ask with one, in the order they gave them; those they never placed after, the shared ones first, then their own, each in the order they were made. */
+export const boardsSeenBy = (db: Sql, { member, organization, key }: Actor): Promise<BoardRow[]> =>
+  db.query<BoardRow>(`SELECT * FROM boards WHERE ${SEEN} AND ($3::int IS NULL OR id = $3) ORDER BY ${PLACE} NULLS LAST, shared DESC, id`, [organization.id, member.id, key?.board ?? null]);
 
 /** The order a member gives to their boards: theirs alone. */
 export const keepBoardOrder = async (db: Sql, memberId: number, boardIds: number[]): Promise<void> =>

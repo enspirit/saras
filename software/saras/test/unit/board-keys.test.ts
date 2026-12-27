@@ -1,11 +1,14 @@
-// The keys to a board: when one opens, what it lets an agent set, how a conversation is told to an agent, and what the
+// Who may do what, and the keys to a board: when one opens, what it lets do, what it keeps to; how a conversation is told to an agent, and what the
 // command-line tool lets reach a terminal and a folder.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { accessOf } from '../../cli/asking.ts';
 import { fileNamed, harmless } from '../../cli/telling.ts';
-import { keysAllowed, maySet, opens, valueNamed } from '../../src/domain/delegating/computations/board-keys.ts';
-import { labelled, textWithoutHistory } from '../../src/domain/delegating/computations/conversations.ts';
+import { answered, labelled, textWithoutHistory, valueNamed } from '../../cli/shortening.ts';
+import { mayDo, permissionsOf } from '../../src/domain/access/computations/permissions.ts';
+import type { Permission } from '../../src/domain/access/computations/permissions.ts';
+import { withinBoard } from '../../src/domain/boards/computations/within-board.ts';
+import { keysAllowed, maySet, maySetValue, opens } from '../../src/domain/delegating/computations/board-keys.ts';
 import type { Verdict } from '../../src/domain/refusal.ts';
 
 const outcome = (verdict: Verdict<unknown>): string => (verdict.ok ? 'ok' : `${verdict.refusal.kind}: ${verdict.refusal.problem.code}`);
@@ -22,13 +25,43 @@ test('an agent may be let set attributes of the organisation, each named once, a
   assert.deepEqual([['status'], ['14'], ['12', 'status']].map((keys) => outcome(maySet(keys, attributes))), Array(3).fill('invalid: boardKeys.invalidAttributes'));
 });
 
+test('who may do what: a member by their role, a key by what it names, whoever made it', () => {
+  const asking = (role: 'admin' | 'user', operator = false, settable?: string[]) => ({ member: { operator }, membership: { role }, ...(settable ? { key: { settable } } : {}) });
+  const every: Permission[] = ['read', 'propose', 'setValues', 'use'];
+  assert.deepEqual(permissionsOf(asking('user')), every);
+  assert.deepEqual(permissionsOf(asking('admin')), [...every, 'administer']);
+  assert.deepEqual(permissionsOf(asking('admin', true)), [...every, 'administer', 'operate']);
+  assert.deepEqual(permissionsOf(asking('admin', true, [])), ['read', 'propose'], 'an administrator lends none of what they are');
+  assert.deepEqual(permissionsOf(asking('user', false, ['12'])), ['read', 'propose', 'setValues']);
+  assert.deepEqual([mayDo(asking('user'), 'administer'), mayDo(asking('admin'), 'operate'), mayDo(asking('admin', true, ['12']), 'use'), mayDo(asking('user'), 'use')].map(outcome),
+    ['forbidden: auth.adminOnly', 'forbidden: auth.operatorOnly', 'forbidden: auth.notPermitted', 'ok']);
+});
+
+test('a key gives the values it names, and a member any', () => {
+  const key = { id: 1, name: 'Claude Code', board: 2, filter: {}, settable: ['12'] };
+  assert.deepEqual([maySetValue({ key }, '12'), maySetValue({ key }, 'status'), maySetValue({}, '13')].map(outcome), ['ok', 'forbidden: boardKeys.notSettable', 'ok']);
+});
+
+test('a key keeps to its board, whose conditions are numbered after those before them; a session keeps to nothing', () => {
+  const organization = { id: 7 };
+  assert.deepEqual(withinBoard({ organization }, 3), { sql: [], params: [] });
+  const { sql, params } = withinBoard({ organization, key: { id: 1, name: '', board: 2, filter: { attributes: { status: ['sort'] } }, settable: [] } }, 5);
+  assert.deepEqual(params, [7, ['sort']]);
+  assert.match(sql.join(' AND '), /^e\.thread_ref IN \(SELECT .+ o\.org_id = \$5\) AND .+t\.status = ANY\(\$6\)/s);
+});
+
+test('a reply answers the newest email that is not ours', () => {
+  const emails = ['them', 'them', 'us'].map((side, id) => ({ id, side: side as 'us' }));
+  assert.deepEqual([answered(emails).id, answered(emails.slice(2)).id], [1, 2]);
+});
+
 test('a value is named by its key, or by its label in any case', () => {
   const priority = { values: [{ key: '1', label: 'High' }, { key: '2', label: '1' }] } as Parameters<typeof valueNamed>[0];
-  assert.deepEqual([null, '1', ' hIGH ', 'enormous'].map((given) => valueNamed(priority, given)), [null, '1', '1', 'enormous']);
+  assert.deepEqual(['1', ' hIGH ', 'enormous'].map((given) => valueNamed(priority, given)), ['1', '1', undefined]);
 });
 
 test('values are told by their labels; what the organisation has no more is not told', () => {
-  const attributes = [{ key: '12', name: 'Priority', values: [{ key: '1', label: 'High' }] }] as Parameters<typeof labelled>[0];
+  const attributes = [{ key: '12', name: 'Priority', values: [{ key: '1', label: 'High' }], system: false }, { key: 'status', name: 'Stands in', values: [{ key: '1', label: 'To sort' }], system: true }] as Parameters<typeof labelled>[0];
   assert.deepEqual(labelled(attributes, { 12: { value: '1' }, 13: { value: '1' } }), { Priority: 'High' });
   assert.deepEqual(labelled(attributes, { 12: { value: '9' } }), {});
 });

@@ -24,6 +24,7 @@
     "signInExpired": "This sign-in took too long: start again with your password.",
     "resetInvalid": "This link is no longer valid: ask for a new one.",
     "resetNotByEmail": "This server sends no email: ask an administrator for a link to a new password.",
+    "notPermitted": "This key does not let its agent do this.",
     "keyOnly": "This key opens nothing: it was revoked, it expired, or it never was."
   },
   "invitation": {
@@ -95,6 +96,7 @@
     "readInvalid": "Say whether the emails are read or unread."
   },
   "reply": {
+    "draftWaiting": "A member is writing a reply to this email: it is left as it is.",
     "empty": "The reply is empty.",
     "noRecipient": "At least one recipient is required.",
     "invalidAddress": "Invalid address: {address}",
@@ -190,8 +192,6 @@
     "nameRequired": "A key needs a name: that of the agent it is for.",
     "invalidDays": "A key is good for 1 to 365 days.",
     "invalidAttributes": "An agent may set properties of the organisation, and not where a conversation stands.",
-    "notSettable": "This key does not let its agent set this property.",
-    "outside": "No such conversation on the board of this key.",
-    "draftWaiting": "A member is writing a reply to this conversation: it is left as it is."
+    "notSettable": "This key does not let its agent set this property."
   }
 }

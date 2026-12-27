@@ -1,5 +1,5 @@
 name: ReadAttachedFile
-agent: Member
+agent: Assistant
 entry: GET /api/emails/:id/attachments/:index
 description: >-
   Hands a member a file attached to an email, read again from the mailbox the
@@ -11,7 +11,7 @@ input: AttachedFileNamed
 # and how a browser is told to take it are in its bytes and its headers, which a case does
 # not see: software/saras/test/integration/an-email-as-it-was-written.test.ts holds them.
 ReqPre:
-  - (x) the requester is signed in
+  - (x) the requester is signed in, or has a key
   - (x) the requester may use its mailbox
   - ( ) the email is not past its retention - what is erased here is not read there either
   - ( ) the mailbox still has the message, and the message a file at that place
@@ -36,6 +36,12 @@ examples:
     then: 200
 
 counterexamples:
+  - when: an agent asks for the file of an email its board does not hold
+    for: the requester may use its mailbox
+    given: test/board-keys, as assistant
+    input: { id: 1003, index: 0 }
+    then: 404 emails.notFound
+
   - when: the email has one file, and a second is asked for
     for: the mailbox still has the message, and the message a file at that place
     given: test/base, as admin

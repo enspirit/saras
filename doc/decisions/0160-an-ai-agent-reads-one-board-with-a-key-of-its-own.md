@@ -1,5 +1,7 @@
 # 0160 — An AI agent reads one board, with a key of its own
 
+> **Superseded in part by [0161](0161-one-api-and-permissions-say-who-may-do-what.md)**: an agent has no routes nor operations of its own; it asks the one API there is, whose permissions say what a key may do. What a key is, who makes one, when it opens and what it lets do stand.
+
 ## Context
 
 A member who works with an AI agent, Claude Code say, wants it to help with their mail: read the security reports that arrive, open their files, say which come first, draft the replies. Nothing let it. The only way in was a member's session, which opens every mailbox they may use, sends, moves and deletes: too much for a program that reads what strangers write, and whose own provider reads it with it. The product owner asked for one way for any agent, with a board as the guardrail: a small context, and a scope that keeps the rest private.

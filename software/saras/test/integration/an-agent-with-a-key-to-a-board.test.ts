@@ -1,5 +1,5 @@
 // An AI agent, with the key to a board a member gave it: what it reads and writes there, what stays shut to it, and what
-// closes the door (decision 0160). By the API, then by the command-line tool.
+// closes the door (decisions 0160, 0161). By the API, then by the command-line tool.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join as path } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { MOUNTED } from '../../src/tooling/http/server.ts';
 import { startLogging } from '../../src/tooling/log.ts';
 import { createClient, join } from '../support/client.ts';
 import { connectInbox } from '../support/connected-mailbox.ts';
@@ -25,6 +26,7 @@ let secret = '';
 let key = 0;
 let priority = '';
 let report = 0;
+let email = 0;
 let elsewhere = { id: 0, thread: 0 };
 let board = { id: 0, name: 'Security', shared: false, mode: 'list', filter: {} as object };
 
@@ -32,7 +34,7 @@ let board = { id: 0, name: 'Security', shared: false, mode: 'list', filter: {} a
 async function agent(method: string, at: string, body?: unknown, bearer = secret) {
   const res = await fetch(`${stack.url}/api${at}`, { method, headers: { authorization: `Bearer ${bearer}`, ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const raw = await res.text();
-  return { status: res.status, raw, body: raw.startsWith('{') ? JSON.parse(raw) : null };
+  return { status: res.status, raw, body: /^[{[]/.test(raw) ? JSON.parse(raw) : null };
 }
 const refused = async (answer: ReturnType<typeof agent>): Promise<unknown[]> => { const { status, body } = await answer; return [status, body.code]; };
 const newKey = async (attributes: string[] = []) => alice('POST', '/board-keys', { name: 'Claude Code', board: board.id, days: 30, attributes });
@@ -73,42 +75,57 @@ test('no key is made until an administrator allows them', async () => {
 });
 
 test('the agent lists and reads its board, and nothing of the rest of the inbox', async () => {
-  const { conversations, total } = (await agent('GET', '/agent/conversations')).body;
-  assert.deepEqual([total, conversations[0].id, conversations[0].title, conversations[0].values], [1, report, 'Security report', { Topic: 'Security' }]);
-  const { emails } = (await agent('GET', `/agent/conversations/${report}`)).body;
-  assert.match(emails[0].text, /Three findings/);
-  assert.equal(emails[0].files[0].size > 0, true);
-  assert.equal((await agent('GET', `/agent/emails/${emails[0].id}/files/0`)).raw.trim(), '{"findings":3}');
+  const { threads, counts } = (await agent('GET', '/threads?box=all')).body;
+  assert.deepEqual([threads.length, threads[0].id, threads[0].subject, counts.sort], [1, report, 'Security report', 1]);
+  const { emails, counts: received } = (await agent('GET', '/emails?box=all')).body;
+  assert.deepEqual([emails.length, emails[0].subject, received.sort], [1, 'Security report', 1]);
+  email = (await agent('GET', `/threads/${report}`)).body[0].id;
+  assert.match((await agent('GET', `/emails/${email}`)).body.bodyText, /Three findings/);
+  assert.equal((await agent('GET', `/emails/${email}/attachments/0`)).raw.trim(), '{"findings":3}');
+  assert.deepEqual((await agent('GET', '/boards')).body.map((one: { id: number }) => one.id), [board.id]);
   assert.equal((await alice('GET', '/emails?box=sort')).body.emails.find((e: { subject: string }) => e.subject === 'Security report').read, false, 'it stays unread');
-  const outside = [404, 'boardKeys.outside'];
-  assert.deepEqual(await refused(agent('GET', `/agent/conversations/${elsewhere.thread}`)), outside);
-  assert.deepEqual(await refused(agent('POST', `/agent/conversations/${elsewhere.thread}/reply`, { text: 'Hello' })), outside);
-  assert.deepEqual(await refused(agent('PUT', `/agent/conversations/${elsewhere.thread}/values/${priority}`, { value: 'High' })), outside);
-  assert.deepEqual(await refused(agent('GET', `/agent/emails/${elsewhere.id}/files/0`)), outside);
+  const outside = [404, 'emails.notFound'];
+  assert.deepEqual(await refused(agent('GET', `/threads/${elsewhere.thread}`)), outside);
+  for (const at of ['', '/html', '/attachments/0']) assert.deepEqual(await refused(agent('GET', `/emails/${elsewhere.id}${at}`)), outside, at);
+  assert.deepEqual(await refused(agent('POST', `/emails/${elsewhere.id}/proposals`, { text: 'Hello' })), outside);
+  assert.deepEqual(await refused(agent('PUT', `/emails/${elsewhere.id}/attributes/${priority}`, { value: '1' })), outside);
 });
 
-test('a key opens no route of a member, and a session none of an agent', async () => {
-  for (const at of ['/me', '/emails?box=sort', '/boards', '/board-keys', '/mailboxes']) assert.deepEqual(await refused(agent('GET', at)), [401, 'auth.signedOut'], at);
-  assert.equal((await alice('GET', '/agent/board')).body.code, 'auth.keyOnly');
-  assert.deepEqual(await refused(agent('GET', '/agent/board', undefined, 'saras_key_nothing')), [401, 'auth.keyOnly']);
+/** Every route a key opens. One added here is held above to the board of the key. */
+const OPENED = ['delete', 'get', 'post', 'put'].flatMap((method) => ({
+  get: ['/attributes', '/board-keys', '/boards', '/emails', '/emails/:id', '/emails/:id/attachments/:index', '/emails/:id/html', '/threads', '/threads/:id'],
+  post: ['/emails/:id/proposals'], put: ['/emails/:id/attributes/:key'],
+}[method] ?? []).map((at) => `${method} ${at}`));
+
+test('every other route is shut to a key, though its member may do all of it', async () => {
+  const asked = MOUNTED.filter(({ needs }) => needs !== 'nothing' && needs !== 'software');
+  const opened: string[] = [];
+  for (const { method, path: at } of asked) {
+    const { status, body } = await agent(method.toUpperCase(), at.replace(/:\w+/g, '999999'), method === 'get' ? undefined : {});
+    if (status !== 403 || body.code !== 'auth.notPermitted') opened.push(`${method} ${at}`);
+  }
+  assert.ok(asked.length > 80);
+  assert.deepEqual(opened.sort(), OPENED);
+  assert.deepEqual(await refused(agent('GET', '/threads', undefined, 'saras_key_nothing')), [401, 'auth.keyOnly']);
+  assert.equal((await alice('PUT', '/settings', {}, { 'content-type': 'application/json', authorization: 'Bearer saras_key_nothing' })).status, 401, 'who asks with a key is not let in by a session beside it');
 });
 
 test('the agent proposes, and a member finds the proposal; it never takes the place of what a member writes', async () => {
-  const proposed = await agent('POST', `/agent/conversations/${report}/reply`, { text: 'Thank you.\n\n<img src=x onerror=alert(1)> We look at it.' });
-  assert.equal(proposed.status, 201);
-  const at = `/emails/${proposed.body.emailId}`;
+  const at = `/emails/${email}`;
+  const proposed = await agent('POST', `${at}/proposals`, { text: 'Thank you.\n\n<img src=x onerror=alert(1)> We look at it.' });
+  assert.deepEqual([proposed.status, proposed.body.model], [201, 'Claude Code']);
   const { proposal } = (await alice('GET', at)).body;
   assert.match(proposal.html, /Thank you\./);
   assert.doesNotMatch(proposal.html, /<img/, 'what it writes is text');
   assert.equal((await alice('POST', `${at}/save-as-draft`, { html: '<p>Mine.</p>', to: ['scan@security.example'] })).status, 200);
-  assert.deepEqual(await refused(agent('POST', `/agent/conversations/${report}/reply`, { text: 'Again' })), [409, 'boardKeys.draftWaiting']);
+  assert.deepEqual(await refused(agent('POST', `${at}/proposals`, { text: 'Again' })), [409, 'reply.draftWaiting']);
   assert.equal(stack.sentFolder().length + stack.outbox.length, 0, 'nothing left');
 });
 
 test('it sets what its key says, and nothing else', async () => {
-  assert.equal((await agent('PUT', `/agent/conversations/${report}/values/${priority}`, { value: 'high' })).status, 200);
-  assert.deepEqual((await agent('GET', '/agent/conversations')).body.conversations[0].values, { Topic: 'Security', Priority: 'High' });
-  assert.deepEqual(await refused(agent('PUT', `/agent/conversations/${report}/values/status`, { value: 'closed' })), [403, 'boardKeys.notSettable']);
+  assert.equal((await agent('PUT', `/emails/${email}/attributes/${priority}`, { value: '1' })).status, 200);
+  assert.equal((await alice('GET', `/emails/${email}`)).body.attributes[priority].value, '1');
+  assert.deepEqual(await refused(agent('PUT', `/emails/${email}/attributes/status`, { value: 'closed' })), [403, 'boardKeys.notSettable']);
 });
 
 test('the command-line tool reads, saves the files, and stops at the board', async () => {
@@ -122,8 +139,11 @@ test('the command-line tool reads, saves the files, and stops at the board', asy
     const [saved = ''] = await readdir(path(folder, 'saved'));
     assert.match(saved, /^\d+-1-[^/]*findings\.json$/);
     assert.equal((await readFile(path(folder, 'saved', saved), 'utf8')).trim(), '{"findings":3}');
-    assert.match(await run('set', String(report), 'priority', 'Low'), /^Set/);
-    assert.match(await run('read', String(elsewhere.thread)), /No such conversation on the board/);
+    assert.match(await run('set', String(report), 'priority', 'low'), /^Set/);
+    assert.match(await run('read', String(report)), /Priority: Low/);
+    assert.match(await run('set', String(report), 'priority', 'Enormous'), /takes: High, Low, or none/);
+    assert.match(await run('board'), /Board: Security[\s\S]+May set Priority: High, Low/);
+    assert.match(await run('read', String(elsewhere.thread)), /Email not found/);
   } finally {
     await rm(folder, { recursive: true });
   }
@@ -132,22 +152,22 @@ test('the command-line tool reads, saves the files, and stops at the board', asy
 test('a board that changes pauses its key until its member confirms it', async () => {
   const wider = { name: board.name, shared: false, mode: 'list', filter: {} };
   assert.equal((await alice('PUT', `/boards/${board.id}`, { ...wider, name: 'Renamed', filter: board.filter })).status, 200);
-  assert.equal((await agent('GET', '/agent/board')).body.board, 'Renamed', 'a new name changes nothing of what is read');
+  assert.equal((await agent('GET', '/boards')).body[0].name, 'Renamed', 'a new name changes nothing of what is read');
   await alice('PUT', `/boards/${board.id}`, wider);
-  assert.deepEqual(await refused(agent('GET', '/agent/conversations')), [403, 'boardKeys.paused']);
+  assert.deepEqual(await refused(agent('GET', '/threads')), [403, 'boardKeys.paused']);
   assert.equal((await bruno('POST', `/board-keys/${key}/confirmation`)).body.code, 'boardKeys.notFound', 'the key of another');
   assert.equal((await alice('POST', `/board-keys/${key}/confirmation`)).body.state, 'open');
-  assert.ok((await agent('GET', '/agent/conversations')).body.total > 1);
+  assert.ok((await agent('GET', '/threads?box=all')).body.threads.length > 1);
 });
 
 test('administrators close every door at once; a key revoked never opens again', async () => {
   await alice('PUT', '/organization', { boardKeys: false });
-  assert.deepEqual(await refused(agent('GET', '/agent/board')), [403, 'boardKeys.notAllowed']);
+  assert.deepEqual(await refused(agent('GET', '/boards')), [403, 'boardKeys.notAllowed']);
   await alice('PUT', '/organization', { boardKeys: true });
-  assert.equal((await agent('GET', '/agent/board')).status, 200);
+  assert.equal((await agent('GET', '/boards')).status, 200);
   assert.equal((await bruno('DELETE', `/board-keys/${key}`)).status, 404);
   assert.equal((await alice('DELETE', `/board-keys/${key}`)).status, 200);
-  assert.deepEqual(await refused(agent('GET', '/agent/board')), [401, 'auth.keyOnly']);
+  assert.deepEqual(await refused(agent('GET', '/boards')), [401, 'auth.keyOnly']);
 });
 
 test('no log holds the key, nor anything of what was read or written', () => {

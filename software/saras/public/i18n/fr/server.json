@@ -24,6 +24,7 @@
     "signInExpired": "Cette connexion a pris trop de temps : recommencez avec votre mot de passe.",
     "resetInvalid": "Ce lien n’est plus valable : demandez-en un nouveau.",
     "resetNotByEmail": "Ce serveur n’envoie pas d’email : demandez à un administrateur un lien vers un nouveau mot de passe.",
+    "notPermitted": "Cette clé ne permet pas à son agent de faire cela.",
     "keyOnly": "Cette clé n’ouvre rien : elle a été révoquée, a expiré, ou n’a jamais existé."
   },
   "invitation": {
@@ -95,6 +96,7 @@
     "readInvalid": "Dites si les emails sont lus ou non lus."
   },
   "reply": {
+    "draftWaiting": "Un membre écrit une réponse à cet email : elle est laissée telle quelle.",
     "empty": "La réponse est vide.",
     "noRecipient": "Au moins un destinataire est requis.",
     "invalidAddress": "Adresse invalide : {address}",
@@ -190,8 +192,6 @@
     "nameRequired": "Une clé porte un nom : celui de l’agent à qui elle est destinée.",
     "invalidDays": "Une clé est valable de 1 à 365 jours.",
     "invalidAttributes": "Un agent peut remplir des propriétés de l’organisation, pas l’étape d’une conversation.",
-    "notSettable": "Cette clé ne permet pas à son agent de remplir cette propriété.",
-    "outside": "Aucune conversation de ce numéro sur le tableau de cette clé.",
-    "draftWaiting": "Un membre écrit une réponse à cette conversation : elle est laissée telle quelle."
+    "notSettable": "Cette clé ne permet pas à son agent de remplir cette propriété."
   }
 }
