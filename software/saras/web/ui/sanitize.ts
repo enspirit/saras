@@ -17,10 +17,12 @@ DOMPurify.addHook('afterSanitizeAttributes', (node) => {
 });
 
 export function sanitizeToFragment(html: string): DocumentFragment {
-  return DOMPurify.sanitize(html, {
+  const kept = DOMPurify.sanitize(html, {
     ALLOWED_TAGS,
     ALLOWED_ATTR: ['href'],
     ALLOWED_URI_REGEXP: /^(?:https?:|mailto:)/i,
     RETURN_DOM_FRAGMENT: true,
   });
+  // Nothing is kept of what cannot be parsed.
+  return kept ?? document.createDocumentFragment();
 }
