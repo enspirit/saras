@@ -23,12 +23,12 @@ test('an agent may be let set attributes of the organisation, each named once, a
 
 test('who may do what: a member by their role, a key by what it names, whoever made it', () => {
   const asking = (role: 'admin' | 'user', operator = false, settable?: string[]) => ({ member: { operator }, membership: { role }, ...(settable ? { key: { settable } } : {}) });
-  const every: Permission[] = ['read', 'setValues', 'use'];
+  const every: Permission[] = ['read', 'propose', 'setValues', 'use'];
   assert.deepEqual(permissionsOf(asking('user')), every);
   assert.deepEqual(permissionsOf(asking('admin')), [...every, 'administer']);
   assert.deepEqual(permissionsOf(asking('admin', true)), [...every, 'administer', 'operate']);
-  assert.deepEqual(permissionsOf(asking('admin', true, [])), ['read'], 'an administrator lends none of what they are');
-  assert.deepEqual(permissionsOf(asking('user', false, ['12'])), ['read', 'setValues']);
+  assert.deepEqual(permissionsOf(asking('admin', true, [])), ['read', 'propose'], 'an administrator lends none of what they are');
+  assert.deepEqual(permissionsOf(asking('user', false, ['12'])), ['read', 'propose', 'setValues']);
   assert.deepEqual([mayDo(asking('user'), 'administer'), mayDo(asking('admin'), 'operate'), mayDo(asking('admin', true, ['12']), 'use'), mayDo(asking('user'), 'use')].map(outcome),
     ['forbidden: auth.adminOnly', 'forbidden: auth.operatorOnly', 'forbidden: auth.notPermitted', 'ok']);
 });

@@ -96,6 +96,7 @@
     "readInvalid": "Dites si les emails sont lus ou non lus."
   },
   "reply": {
+    "draftWaiting": "Un membre écrit une réponse à cet email : elle est laissée telle quelle.",
     "empty": "La réponse est vide.",
     "noRecipient": "Au moins un destinataire est requis.",
     "invalidAddress": "Adresse invalide : {address}",

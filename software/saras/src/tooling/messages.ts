@@ -135,6 +135,7 @@ export const MESSAGES = {
   'reply.invalidAddress': 'Invalid address: {address}',
   'reply.sendFailed': 'Could not send: {detail}',
   'reply.leaving': 'A reply to this email is leaving: take it back first, or wait until it left.',
+  'reply.draftWaiting': 'A member is writing a reply to this email: it is left as it is.',
   'reply.notLeaving': 'No reply to this email is leaving: it left already, or was taken back.',
   'reply.notYours': 'Only who sent this reply takes it back, or has it leave now.',
   'reply.left': 'Too late: this reply is being sent.',

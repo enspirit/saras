@@ -1,0 +1,70 @@
+name: ProposeReply
+agent: Assistant
+entry: POST /api/emails/:id/proposals
+description: >-
+  A reply to an email, written outside saras, by an AI agent say, is put
+  forward as a proposal, as those the AI of saras writes are: a member reads
+  it, changes it, sends it or discards it. Nothing leaves. It is given as
+  plain text, a blank line between two paragraphs.
+input: ReplyProposed
+output: Proposal
+
+DomPre:
+  - (x) the email does not stand where no reply is written, which the workflow says - solved or archived: >-
+      !stands(input.id, 'closed') && !stands(input.id, 'dropped')
+DomPost:
+  - (+) the proposal is kept for the email, and is the one put forward: >-
+      any(db.proposals, p ~> p.id == output.id && p.email_id == input.id && p.set_aside_at == null)
+ReqPre:
+  - (x) the requester is signed in, or has a key
+  - (x) the requester may use its mailbox
+  - (x) the proposal is not empty: "!isBlank(input.text)"
+  - (x) no reply to it is leaving
+  - (x) no member is writing a reply to it: email(input.id).replyMode != 'draft'
+  - ( ) the content of the email is still kept
+ReqPost:
+  - (x) the email stands where it stood, and no email is read or sent: emails == old.emails
+  - (+) no draft is made, nor changed: db.replies == old.db.replies
+  - ( ) who wrote it is told where the model is - the agent, by the name of its key, or the member
+  - (x) another organisation is told nothing of it
+
+examples:
+  - when: an agent proposes a reply to a conversation of its board
+    given: test/board-keys, as assistant
+    input: { id: 1010, text: "Hello,\n\nThank you, we received it." }
+    then: 201
+    and:
+      - it is told as two paragraphs: output.html == '<p>Hello,</p><p>Thank you, we received it.</p>'
+      - under the name of the agent: output.model == 'Claude Code'
+
+  - when: a member proposes one
+    given: test/base, as member
+    input: { id: 1010, text: "Thank you." }
+    then: 201
+    and:
+      - under their name: output.model == 'Milo Member'
+
+counterexamples:
+  - when: the conversation is closed
+    for: the email does not stand where no reply is written, which the workflow says - solved or archived
+    given: test/board-keys, as assistant
+    input: { id: 1001, text: Hello }
+    then: 409 emails.notReplyable
+
+  - when: the conversation is not on the board of the key
+    for: the requester may use its mailbox
+    given: test/board-keys, as assistant
+    input: { id: 1016, text: Hello }
+    then: 404 emails.notFound
+
+  - when: a member is writing a reply
+    for: no member is writing a reply to it
+    given: test/base, as member
+    input: { id: 1016, text: Hello }
+    then: 409 reply.draftWaiting
+
+  - when: nothing is written
+    for: the proposal is not empty
+    given: test/board-keys, as assistant
+    input: { id: 1010, text: " " }
+    then: 400 reply.empty

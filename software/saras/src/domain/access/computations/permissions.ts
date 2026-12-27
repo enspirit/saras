@@ -5,18 +5,18 @@ import type { Verdict } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
 
 /**
- * What is to be had to be let through: to read conversations, to set the value one has for an attribute;
+ * What is to be had to be let through: to read conversations, to propose a reply to one, to set the value one has for an attribute;
  * to use saras as oneself, which is all the rest a member does; to administer the organisation; to operate the installation.
  */
-export type Permission = 'read' | 'setValues' | 'use' | 'administer' | 'operate';
+export type Permission = 'read' | 'propose' | 'setValues' | 'use' | 'administer' | 'operate';
 
 /** Of who asks, what their permissions are read from. */
 export type Asking = { member: Pick<Actor['member'], 'operator'>; membership: Pick<Actor['membership'], 'role'>; key?: Pick<NonNullable<Actor['key']>, 'settable'> };
 
 /** What a key lets do, whatever its member may: setting values, when it names some. */
-const OF_KEY = ({ settable }: { settable: string[] }): Permission[] => ['read', ...(settable.length ? (['setValues'] as const) : [])];
+const OF_KEY = ({ settable }: { settable: string[] }): Permission[] => ['read', 'propose', ...(settable.length ? (['setValues'] as const) : [])];
 
-const OF_MEMBER: Permission[] = ['read', 'setValues', 'use'];
+const OF_MEMBER: Permission[] = ['read', 'propose', 'setValues', 'use'];
 
 /** The permissions of who asks. */
 export function permissionsOf({ member, membership, key }: Asking): Permission[] {

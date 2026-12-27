@@ -82,13 +82,14 @@ test('the agent lists and reads its board, and nothing of the rest of the inbox'
   const outside = [404, 'emails.notFound'];
   assert.deepEqual(await refused(agent('GET', `/threads/${elsewhere.thread}`)), outside);
   for (const at of ['', '/html', '/attachments/0']) assert.deepEqual(await refused(agent('GET', `/emails/${elsewhere.id}${at}`)), outside, at);
+  assert.deepEqual(await refused(agent('POST', `/emails/${elsewhere.id}/proposals`, { text: 'Hello' })), outside);
   assert.deepEqual(await refused(agent('PUT', `/emails/${elsewhere.id}/attributes/${priority}`, { value: '1' })), outside);
 });
 
 /** Every route a key opens. One added here is held above to the board of the key. */
 const OPENED = ['delete', 'get', 'post', 'put'].flatMap((method) => ({
   get: ['/attributes', '/board-keys', '/boards', '/emails', '/emails/:id', '/emails/:id/attachments/:index', '/emails/:id/html', '/threads', '/threads/:id'],
-  put: ['/emails/:id/attributes/:key'],
+  post: ['/emails/:id/proposals'], put: ['/emails/:id/attributes/:key'],
 }[method] ?? []).map((at) => `${method} ${at}`));
 
 test('every other route is shut to a key, though its member may do all of it', async () => {
@@ -102,6 +103,18 @@ test('every other route is shut to a key, though its member may do all of it', a
   assert.deepEqual(opened.sort(), OPENED);
   assert.deepEqual(await refused(agent('GET', '/threads', undefined, 'saras_key_nothing')), [401, 'auth.keyOnly']);
   assert.equal((await alice('PUT', '/settings', {}, { 'content-type': 'application/json', authorization: 'Bearer saras_key_nothing' })).status, 401, 'who asks with a key is not let in by a session beside it');
+});
+
+test('the agent proposes, and a member finds the proposal; it never takes the place of what a member writes', async () => {
+  const at = `/emails/${email}`;
+  const proposed = await agent('POST', `${at}/proposals`, { text: 'Thank you.\n\n<img src=x onerror=alert(1)> We look at it.' });
+  assert.deepEqual([proposed.status, proposed.body.model], [201, 'Claude Code']);
+  const { proposal } = (await alice('GET', at)).body;
+  assert.match(proposal.html, /Thank you\./);
+  assert.doesNotMatch(proposal.html, /<img/, 'what it writes is text');
+  assert.equal((await alice('POST', `${at}/save-as-draft`, { html: '<p>Mine.</p>', to: ['scan@security.example'] })).status, 200);
+  assert.deepEqual(await refused(agent('POST', `${at}/proposals`, { text: 'Again' })), [409, 'reply.draftWaiting']);
+  assert.equal(stack.sentFolder().length + stack.outbox.length, 0, 'nothing left');
 });
 
 test('it sets what its key says, and nothing else', async () => {
@@ -133,5 +146,5 @@ test('administrators close every door at once; a key revoked never opens again',
 
 test('no log holds the key, nor anything of what was read or written', () => {
   assert.ok(written.length > 0);
-  for (const said of [secret, 'Three findings', 'Security report', 'findings.json']) assert.ok(!written.some((line) => line.includes(said)), said);
+  for (const said of [secret, 'Three findings', 'Security report', 'We look at it', 'findings.json']) assert.ok(!written.some((line) => line.includes(said)), said);
 });

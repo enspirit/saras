@@ -96,6 +96,7 @@
     "readInvalid": "Say whether the emails are read or unread."
   },
   "reply": {
+    "draftWaiting": "A member is writing a reply to this email: it is left as it is.",
     "empty": "The reply is empty.",
     "noRecipient": "At least one recipient is required.",
     "invalidAddress": "Invalid address: {address}",
