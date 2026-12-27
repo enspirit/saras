@@ -14,6 +14,12 @@ export function atStandIn(standIn: string, address: string): string {
   return HOSTS.has(host) ? `${standIn}/${host}${pathname}${search}` : address;
 }
 
+/** Where a member's browser may be sent to sign in: these pages, and no other. The slash that ends them ends the name of the host. */
+const SIGN_IN_PAGES = ['https://accounts.google.com/', 'https://login.microsoftonline.com/'];
+
+/** Pure. Whether an address is one a member signs in at: a page of Google or Microsoft, or the same at the stand-in where one is set. */
+export const isSignInPage = (standIn: string, address: string): boolean => SIGN_IN_PAGES.some((page) => address.startsWith(atStandIn(standIn, page)));
+
 /**
  * What this server reaches other hosts with: fetch, or fetch that finds the mail hosts at their
  * stand-in. With a stand-in no request leaves for a mail host itself: one that is not an address,

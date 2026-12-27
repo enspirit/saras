@@ -18,6 +18,7 @@ import { readMailboxServers } from '../../domain/mailboxes/read-mailbox-servers.
 import { run } from '../../domain/operation.ts';
 import { Refusal } from '../../domain/refusal.ts';
 import { errorMessage } from '../errors.ts';
+import { isSignInPage } from '../mail/hosts.ts';
 import { lookupMailHost } from '../mail/lookup.ts';
 import type { MessageCode } from '../messages.ts';
 import { actorOf, done } from './route.ts';
@@ -69,8 +70,12 @@ const disconnect: Handle = async ({ world }, req, res) => {
 const fetchNow: Handle = async ({ world }, req, res) => void res.json(await run(world, fetchMailboxNow, actorOf(req), req.params.id));
 const fetchFromTheTop: Handle = async ({ world }, req, res) => void res.json(await run(world, fetchMailboxFromTheTop, actorOf(req), req.params.id));
 
-const signInAtHost: Handle = async ({ world }, req, res) =>
-  res.redirect(await run(world, beginHostSignIn, actorOf(req), req.user.sid, String(req.params.kind), req.query.shared === '1', req.query.renew));
+/** The browser leaves saras here: for the sign-in page of a mail host, whatever was asked, and for nowhere else. */
+const signInAtHost: Handle = async ({ world }, req, res) => {
+  const address = await run(world, beginHostSignIn, actorOf(req), req.user.sid, String(req.params.kind), req.query.shared === '1', req.query.renew);
+  if (!isSignInPage(world.config.mailHostsStandIn, address)) throw new Error('a member is sent to the sign-in page of a mail host, and nowhere else');
+  res.redirect(address);
+};
 
 /** Where the member lands after the host: the outcome travels in the URL, as a message code and its technical detail when there is one. */
 const backToMailboxes = (code?: MessageCode, detail = ''): string => `/#/mailboxes${code ? `?error=${encodeURIComponent(code)}&detail=${encodeURIComponent(detail)}` : ''}`;
