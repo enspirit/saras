@@ -23,6 +23,7 @@ import { PROMPTS } from './prompts.ts';
 import { checkOf } from './inputs.ts';
 import type { Check } from './inputs.ts';
 import { HttpError, tellRefusal, unknownRoute } from './refusals.ts';
+import { BOARD_KEYS } from './board-keys.ts';
 import { COMPOSING } from './composing.ts';
 import { REPLYING } from './replying.ts';
 import { whoMay } from './requester.ts';
@@ -34,7 +35,7 @@ import { readSpecification } from '../specification.ts';
 import type { Specification, Specified } from '../specification.ts';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../../../public', import.meta.url));
-export const ROUTES: Route[] = [...ACCESS, ...SETTINGS, ...MAILBOXES, ...PROMPTS, ...MEMBERS, ...EMAILS, ...THREADS, ...REPLYING, ...COMPOSING, ...BOARDS, ...RULES, ...ATTRIBUTES, ...ADMINISTRATION, ...SOFTWARE];
+export const ROUTES: Route[] = [...ACCESS, ...SETTINGS, ...MAILBOXES, ...PROMPTS, ...MEMBERS, ...EMAILS, ...THREADS, ...REPLYING, ...COMPOSING, ...BOARDS, ...RULES, ...ATTRIBUTES, ...ADMINISTRATION, ...BOARD_KEYS, ...SOFTWARE];
 
 /** A route where it is mounted: its method and path, and the check of what it is given, for an operation of the specification. */
 type Mounted = Route & Pick<Specified, 'method' | 'path'> & { check?: Check };

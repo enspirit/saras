@@ -1,0 +1,44 @@
+name: ConfirmBoardKey
+agent: Member
+entry: POST /api/board-keys/:id/confirmation
+description: >-
+  A member has a key of theirs open its board as it filters now. A key whose
+  board filters otherwise than when it was made, or last confirmed, opens
+  nothing until then: who changes a board, an administrator say, does not
+  change without its member knowing what an agent reads.
+input: BoardKeyNamed
+output: BoardKey
+
+DomPre:
+  - ( ) the board of the key changed since it was last confirmed
+DomPost:
+  - (x) the key is paused no more: boardKey(input.id).state != 'paused'
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester made the key: any(boardKeys, k ~> k.id == input.id)
+  - ( ) the requester still sees its board
+ReqPost:
+  - (x) the key is told as it is now: output == boardKey(input.id)
+  - (x) the others are as they were: without(boardKeys, input.id) == without(old.boardKeys, input.id)
+
+examples:
+  - when: a member confirms a key whose board changed
+    given: test/board-keys, as member
+    input: { id: 1003 }
+    then: 200
+    and:
+      - it was paused, and opens its board: old.boardKey(1003).state == 'paused' && output.state == 'open'
+
+  - when: a member confirms a key that expired
+    given: test/board-keys, as member
+    input: { id: 1002 }
+    then: 200
+    and:
+      - it is expired still: output.state == 'expired'
+
+counterexamples:
+  - when: an administrator names the key of a member
+    for: the requester made the key
+    given: test/board-keys, as admin
+    input: { id: 1003 }
+    then: 404 boardKeys.notFound

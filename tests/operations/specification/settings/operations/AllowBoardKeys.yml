@@ -22,6 +22,7 @@ ReqPost:
       me == merge(old.me, {
         organization: merge(old.me.organization, { boardKeys: me.organization.boardKeys })
       })
+  - (x) no key is made, nor taken back: seenBy.member.boardKeys == old.seenBy.member.boardKeys
 
 examples:
   - when: an administrator allows them
@@ -31,6 +32,11 @@ examples:
     and:
       - they were not, as in every organisation that said nothing: "!old.myOrganization.boardKeys"
       - another organisation says for itself: "!seenBy.outsider.myOrganization.boardKeys"
+
+  - when: an administrator allows them no more
+    given: test/board-keys, as admin
+    input: { boardKeys: false }
+    then: 200
 
 counterexamples:
   - when: what is given says neither yes nor no

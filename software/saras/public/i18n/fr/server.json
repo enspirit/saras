@@ -181,5 +181,12 @@
     "valuesRequired": "Un choix a besoin d’au moins deux valeurs.",
     "systemFixed": "Le nom et les valeurs d’une propriété préconfigurée sont fixes.",
     "valueUnknown": "Ce n’est pas une valeur de cette propriété."
+  },
+  "boardKeys": {
+    "notAllowed": "Les administrateurs de cette organisation n’autorisent pas les agents IA.",
+    "notFound": "Clé introuvable.",
+    "nameRequired": "Une clé porte un nom : celui de l’agent à qui elle est destinée.",
+    "invalidDays": "Une clé est valable de 1 à 365 jours.",
+    "invalidAttributes": "Un agent peut remplir des propriétés de l’organisation, pas l’étape d’une conversation."
   }
 }

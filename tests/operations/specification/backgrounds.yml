@@ -193,5 +193,17 @@ backgrounds:
       does within the hour, and her session remembers a sign-in begun to
       give access to it again.
 
+  - name: test/board-keys
+    description: >-
+      The same as `test/base`, where Atelier Nord allows AI agents, and milo
+      gave three of them a key: `assistant` (key 1001) to the shared board
+      Billing, which lets it set the priority; `assistantLate` (1002) to the
+      same, expired yesterday; `assistantPaused` (1003) to his own board To
+      follow, whose filter changed since.
+
+  - name: test/board-keys-forbidden
+    description: >-
+      The same as `test/board-keys`, once Atelier Nord allows AI agents no more.
+
   - name: empty
     description: Nobody. No case starts from it yet.

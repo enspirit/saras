@@ -1,0 +1,76 @@
+name: CreateBoardKey
+agent: Member
+entry: POST /api/board-keys
+description: >-
+  A member makes a key to a board they see, for an AI agent of theirs. Until
+  its last day the agent reads the conversations of that board, as many as the
+  member sees there, and proposes replies; it sets the value of the attributes
+  named, if any.
+input: BoardKeyGiven
+output: NewBoardKey
+
+DomPre:
+  - ( ) the key is not made yet
+DomPost:
+  - (x) the key is made, and opens its board: boardKey(output.key.id).state == 'open'
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the organisation allows keys: myOrganization.boardKeys
+  - (x) the requester sees the board: seesBoard(input.board)
+  - (x) the attributes are of the organisation, and not where a conversation stands: >-
+      all(input.attributes, key ~> key != 'status' && hasAttribute(key))
+ReqPost:
+  - (x) it is one key more, as asked: >-
+      count(boardKeys) == count(old.boardKeys) + 1
+      && output.key.name == input.name && output.key.board == input.board && output.key.attributes == input.attributes
+  - (x) what opens is told once, here: "!isBlank(output.secret)"
+  - (+) only its hash is kept: all(db.boardKeys, k ~> !contains(output.secret, k.token_hash))
+  - (x) it is the member's alone: seenBy.admin.boardKeys == old.seenBy.admin.boardKeys || world.requester.name == 'admin'
+
+examples:
+  - when: a member gives an agent a key to a shared board
+    given: test/board-keys, as member
+    input: { name: Claude Code, board: 1001, days: 30, attributes: [] }
+    then: 201
+
+  - when: a member lets it set two attributes, on a board of their own
+    given: test/board-keys, as member
+    input: { name: Claude Code, board: 1003, days: 365, attributes: ["1001", "1002"] }
+    then: 201
+
+counterexamples:
+  - when: the organisation does not allow it
+    for: the organisation allows keys
+    given: test/base, as member
+    input: { name: Claude Code, board: 1001, days: 30, attributes: [] }
+    then: 403 boardKeys.notAllowed
+
+  - when: the board is a colleague's own
+    for: the requester sees the board
+    given: test/board-keys, as member
+    input: { name: Claude Code, board: 1002, days: 30, attributes: [] }
+    then: 404 boards.notFound
+
+  - when: the agent would say where a conversation stands
+    for: the attributes are of the organisation, and not where a conversation stands
+    given: test/board-keys, as member
+    input: { name: Claude Code, board: 1001, days: 30, attributes: [status] }
+    then: 400 boardKeys.invalidAttributes
+
+  - when: the attribute is another organisation's
+    for: the attributes are of the organisation, and not where a conversation stands
+    given: test/board-keys, as member
+    input: { name: Claude Code, board: 1001, days: 30, attributes: ["1004"] }
+    then: 400 boardKeys.invalidAttributes
+
+  - when: the name is blank
+    for: BoardKeyGiven
+    given: test/board-keys, as member
+    input: { name: " ", board: 1001, days: 30, attributes: [] }
+    then: 400 boardKeys.nameRequired
+
+  - when: it would be good for ever
+    for: BoardKeyGiven
+    given: test/board-keys, as member
+    input: { name: Claude Code, board: 1001, days: 4000, attributes: [] }
+    then: 400 boardKeys.invalidDays

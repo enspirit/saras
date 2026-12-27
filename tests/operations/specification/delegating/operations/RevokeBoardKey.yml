@@ -1,0 +1,36 @@
+name: RevokeBoardKey
+agent: Member
+entry: DELETE /api/board-keys/:id
+description: >-
+  A member takes back a key they gave an AI agent: it opens nothing any more.
+  What the agent proposed stays, for a member to send or to discard.
+input: BoardKeyNamed
+output: Done
+
+DomPre:
+  - (x) the key is there: any(boardKeys, k ~> k.id == input.id)
+DomPost:
+  - (x) it is gone: "!any(boardKeys, k ~> k.id == input.id)"
+ReqPre:
+  - (x) the requester is signed in
+ReqPost:
+  - (+) nothing is kept of it: withId(db.boardKeys, input.id) == null
+  - (x) the others are as they were: boardKeys == without(old.boardKeys, input.id)
+
+examples:
+  - when: a member takes back a key
+    given: test/board-keys, as member
+    input: { id: 1001 }
+    then: 200
+
+  - when: a member takes one back where the organisation allows none any more
+    given: test/board-keys-forbidden, as member
+    input: { id: 1001 }
+    then: 200
+
+counterexamples:
+  - when: an administrator names the key of a member
+    for: the key is there
+    given: test/board-keys, as admin
+    input: { id: 1001 }
+    then: 404 boardKeys.notFound

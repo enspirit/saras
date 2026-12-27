@@ -179,6 +179,11 @@ modules:
       its writer's draft, sent and taken back as a reply is, which begins a
       thread once it left; and the files attached to it, which wait with it.
 
+  - name: delegating
+    description: >-
+      What a member lets an AI agent of theirs do: a key opens one board, whose
+      conversations the agent reads and proposes replies to, and nothing else.
+
   - name: settings
     description: >-
       A member's own settings and their organisation's, as each is chosen.
