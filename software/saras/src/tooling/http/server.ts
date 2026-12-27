@@ -25,8 +25,8 @@ import type { Check } from './inputs.ts';
 import { HttpError, tellRefusal, unknownRoute } from './refusals.ts';
 import { COMPOSING } from './composing.ts';
 import { REPLYING } from './replying.ts';
+import { whoMay } from './requester.ts';
 import type { Http, Route } from './route.ts';
-import { administratorsOnly, membersOnly, operatorsOnly } from './session.ts';
 import { SETTINGS } from './settings.ts';
 import { SOFTWARE, softwareOnly } from './software.ts';
 import { THREADS } from './threads.ts';
@@ -71,21 +71,19 @@ function serveInterface(app: Express, config: Config): void {
 
 /** Who a route lets through, before it is handled. */
 function guardsOf(route: Route, http: Http): RequestHandler[] {
-  if (route.for === 'visitors') return [];
-  if (route.for === 'software') return [softwareOnly(http.world.config.softwareToken)];
-  const members = membersOnly(http.world);
-  if (route.for === 'administrators') return [members, administratorsOnly];
-  return route.for === 'operators' ? [members, operatorsOnly] : [members];
+  const { needs = 'use' } = route;
+  if (needs === 'nothing') return [];
+  return [needs === 'software' ? softwareOnly(http.world.config.softwareToken) : whoMay(http.world, needs)];
 }
 
 function serveApi(app: Express, http: Http): void {
   app.use('/api', jsonOnly);
   // A file is given in base64, in JSON as everything is: the two routes that take one read a body as large as the files of a message, encoded.
   // Who asks is checked first: a body of that size is read for a member only.
-  app.use(/^\/api\/(emails\/\d+|new-email)\/attach-file$/, membersOnly(http.world), express.json({ limit: FILE_BODY_AT_MOST }));
+  app.use(/^\/api\/(emails\/\d+|new-email)\/attach-file$/, whoMay(http.world, 'use'), express.json({ limit: FILE_BODY_AT_MOST }));
   app.use(express.json({ limit: '1mb' }));
   // The software's calls are answered only where its token is set: elsewhere they are unknown routes.
-  const answered = MOUNTED.filter((route) => route.for !== 'software' || http.world.config.softwareToken);
+  const answered = MOUNTED.filter((route) => route.needs !== 'software' || http.world.config.softwareToken);
   for (const route of answered) app[route.method](`/api${route.path}`, ...guardsOf(route, http), async (req, res) => route.handle(http, req, res, route.check?.(req) as never));
   app.use('/api', unknownRoute);
 }

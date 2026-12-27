@@ -46,7 +46,7 @@ const reset: Handle = async ({ world }, req, res) => (await run(world, resetOrga
 export const SETTINGS: Route[] = [
   { method: 'get', path: '/me', handle: profile },
   { method: 'put', path: '/settings', handle: ownSettings },
-  { method: 'put', path: '/organization', handle: organizationSettings, for: 'administrators' },
-  { operation: 'ApplyFurnishing', handle: furnish, for: 'administrators' },
+  { method: 'put', path: '/organization', handle: organizationSettings, needs: 'administer' },
+  { operation: 'ApplyFurnishing', handle: furnish, needs: 'administer' },
   { operation: 'ResetOrganization', handle: reset },
 ];

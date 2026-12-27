@@ -162,6 +162,7 @@ The decisions and transformations, pure, in the `computations/` of an area of `s
 | File | What it decides or transforms |
 | --- | --- |
 | `access/computations/access.ts` | Is sign-up open; may this account be opened (address, password length); is the address free; the name of a new organisation; the role an invitation gives; may the last administrator be demoted; may one delete oneself; is this origin locked out. |
+| `access/computations/permissions.ts` | Who may do what: the permissions of a member, by their role. |
 | `mailboxes/computations/mailboxes.ts` | Who manages a mailbox; shared or personal; who shares one later; is the address already connected; what is given to connect by servers; the same servers with a new password; is it the very mailbox to renew; is the folder one of the mailbox's; what a session remembers of a sign-in at a host, and whether an answer is to it. |
 | `settings/computations/settings.ts` | Is this a model identifier; a way of writing; a workflow saras offers. |
 | `sorting/computations/sorting.ts` | May an email be sorted again by a member. |

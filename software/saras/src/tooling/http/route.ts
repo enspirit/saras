@@ -1,6 +1,7 @@
 // What a route is: an operation of the specification, or a method and a path under /api; who
 // may call it, and what it does with what it is given.
 import type { Request, Response } from 'express';
+import type { Permission } from '../../domain/access/computations/permissions.ts';
 import type { Actor, World } from '../../domain/world.ts';
 import type { Fetch } from '../fetch.ts';
 
@@ -15,8 +16,8 @@ export type Handle<Input = never> = (http: Http, req: Request, res: Response, in
 
 interface Guarded {
   handle: Handle;
-  /** Who may call it: anyone, a signed-in member (the default), an administrator of their organisation, an operator of the installation, or the software, by its token. */
-  for?: 'visitors' | 'members' | 'administrators' | 'operators' | 'software';
+  /** What who calls it must be allowed: a permission, `use` unless said, which every member has. Nothing, for a visitor; or to be the software, which has its token. */
+  needs?: 'nothing' | 'software' | Permission;
 }
 
 /** A route of the specification: its entry, and the type of its input, are the operation's there. */
