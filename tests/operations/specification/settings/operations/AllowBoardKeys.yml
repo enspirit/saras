@@ -1,0 +1,40 @@
+name: AllowBoardKeys
+agent: Administrator
+entry: PUT /api/organization
+description: >-
+  An administrator says whether the members of the organisation may give an AI
+  agent a key to one of their boards (decision 0160): they may not, until the
+  organisation says so. The keys there are open nothing while they may not, and
+  open what they did once they may again.
+input: BoardKeysAllowed
+output: Done
+
+DomPre:
+  - ( ) keys were allowed, or not, as it was chosen
+DomPost:
+  - (x) they are allowed or not, as chosen: myOrganization.boardKeys == input.boardKeys
+ReqPre:
+  - (x) the requester is signed in
+  - (x) the requester is an administrator
+ReqPost:
+  - (x) every member of the organisation is told: seenBy.member.myOrganization.boardKeys == input.boardKeys
+  - (x) nothing else of the organisation changes: >-
+      me == merge(old.me, {
+        organization: merge(old.me.organization, { boardKeys: me.organization.boardKeys })
+      })
+
+examples:
+  - when: an administrator allows them
+    given: test/base, as admin
+    input: { boardKeys: true }
+    then: 200
+    and:
+      - they were not, as in every organisation that said nothing: "!old.myOrganization.boardKeys"
+      - another organisation says for itself: "!seenBy.outsider.myOrganization.boardKeys"
+
+counterexamples:
+  - when: what is given says neither yes nor no
+    for: BoardKeysAllowed
+    given: test/base, as admin
+    input: { boardKeys: sometimes }
+    then: 400 organization.invalidBoardKeys

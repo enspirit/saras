@@ -64,6 +64,7 @@ export const MESSAGES = {
   'organization.invalidWorkflow': 'Unknown workflow.',
   'organization.invalidFurnishing': 'Unknown attribute to start with.',
   'organization.invalidPuttingBack': 'Putting back in the inbox is chosen or not.',
+  'organization.invalidBoardKeys': 'Giving keys to AI agents is allowed or not.',
   'organization.nameMismatch': 'This is not the name of the organisation.',
   'organization.notFound': 'Organisation not found.',
   'mailboxes.folderRequired': 'Choose the folder to watch.',

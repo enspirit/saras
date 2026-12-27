@@ -65,6 +65,7 @@ import { aThreadSaysWhichLineSortedIt } from './migrations/0057-a-thread-says-wh
 import { threadsMayBeMerged } from './migrations/0058-threads-may-be-merged.ts';
 import { aCardRemembersWhatWasToldOfItAlone } from './migrations/0059-a-card-remembers-what-was-told-of-it-alone.ts';
 import { aSortingLineMaySpeakOfWhoAnEmailWasSentTo } from './migrations/0060-a-sorting-line-may-speak-of-who-an-email-was-sent-to.ts';
+import { aKeyOpensOneBoard } from './migrations/0061-a-key-opens-one-board.ts';
 
 export interface Migration {
   /** Its number and its name, as its file: 0002-what-it-does. */
@@ -140,4 +141,5 @@ export const MIGRATIONS: Migration[] = [
   threadsMayBeMerged,
   aCardRemembersWhatWasToldOfItAlone,
   aSortingLineMaySpeakOfWhoAnEmailWasSentTo,
+  aKeyOpensOneBoard,
 ];

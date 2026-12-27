@@ -140,7 +140,8 @@
     "invalidWriting": "Unknown way of preparing replies.",
     "invalidPuttingBack": "Putting back in the inbox is chosen or not.",
     "invalidWorkflow": "Unknown workflow.",
-    "invalidFurnishing": "Unknown attribute to start with."
+    "invalidFurnishing": "Unknown attribute to start with.",
+    "invalidBoardKeys": "Giving keys to AI agents is allowed or not."
   },
   "assist": {
     "nothingWritten": "Write something first: there is nothing to check or improve.",

@@ -27,6 +27,7 @@ async function asItStarted(db: Sql, { member, organization }: Actor): Promise<vo
   await forgetAttributes(db, organization.id);
   await addFirstPrompt(db, organization.id, member.id, member.language);
   await keepOfOrganization(db, organization.id, 'workflow', WORKFLOW_KEYS[0]);
+  await keepOfOrganization(db, organization.id, 'boardKeys', false);
   await startAgain(db, organization.id);
   await noteFurnished(db, organization.id, false);
 }

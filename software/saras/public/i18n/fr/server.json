@@ -140,7 +140,8 @@
     "invalidWriting": "Façon de préparer les réponses inconnue.",
     "invalidPuttingBack": "Remettre dans la boîte de réception se choisit ou non.",
     "invalidWorkflow": "Workflow inconnu.",
-    "invalidFurnishing": "Attribut de départ inconnu."
+    "invalidFurnishing": "Attribut de départ inconnu.",
+    "invalidBoardKeys": "Donner des clés à des agents IA est autorisé ou non."
   },
   "assist": {
     "nothingWritten": "Écrivez d’abord quelque chose : il n’y a rien à corriger ni à améliorer.",
