@@ -1,5 +1,5 @@
 name: ListAttributes
-agent: Member
+agent: Assistant
 entry: GET /api/attributes
 description: >-
   Tells a member the attributes their organisation gives its emails, each with
@@ -7,7 +7,7 @@ description: >-
 output: Attributes
 
 ReqPre:
-  - (x) the requester is signed in
+  - (x) the requester is signed in, or has a key
 ReqPost:
   - (x) where an email stands comes first, then the organisation's own, in the order they were made: >-
       first(output).key == 'status'
@@ -24,6 +24,10 @@ ReqPost:
       in noneAmong(keys(filter(output, a ~> !a.system)), keys(theirs))
 
 examples:
+  - when: an agent asks, to tell the values of its conversations by their names
+    given: test/board-keys, as assistant
+    then: 200
+
   - when: a member of Atelier Nord asks
     given: test/base, as member
     then: 200

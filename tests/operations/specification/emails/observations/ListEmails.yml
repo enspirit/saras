@@ -1,5 +1,5 @@
 name: ListEmails
-agent: Member
+agent: Assistant
 entry: GET /api/emails
 description: >-
   Tells a member the emails received of a box, or of every box, most recent
@@ -9,7 +9,7 @@ input: EmailsAsked
 output: EmailsOfBox
 
 ReqPre:
-  - (x) the requester is signed in
+  - (x) the requester is signed in, or has a key
 ReqPost:
   - (x) each email told stands in the box asked for, among the emails to sort when none we know is: >-
       ofBox(output.emails, input.box | 'sort') == output.emails

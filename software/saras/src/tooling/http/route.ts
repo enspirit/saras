@@ -16,7 +16,7 @@ export type Handle<Input = never> = (http: Http, req: Request, res: Response, in
 
 interface Guarded {
   handle: Handle;
-  /** What who calls it must be allowed: a permission, `use` unless said, which every member has. Nothing, for a visitor; or to be the software, which has its token. */
+  /** What who calls it must be allowed: a permission, `use` unless said, which every member has and no key does. Nothing, for a visitor; or to be the software, which has its token. */
   needs?: 'nothing' | 'software' | Permission;
 }
 
@@ -33,8 +33,8 @@ interface Unspecified extends Guarded {
 
 export type Route = Specified | Unspecified;
 
-/** Who a request is made by: the person, the organisation their session acts in, and their membership of it. */
-export const actorOf = (req: Request): Actor => ({ member: req.user, membership: req.membership, organization: req.org });
+/** Who a request is made by: the person, the organisation they act in, their membership of it, and the key they ask with, when it is not a session. */
+export const actorOf = (req: Request): Actor => ({ member: req.user, membership: req.membership, organization: req.org, ...(req.key ? { key: req.key } : {}) });
 
 /** Where a request comes from: what the brake on guessing counts by. */
 export const originOf = (req: Request): string => req.ip || '';

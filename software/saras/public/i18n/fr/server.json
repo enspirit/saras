@@ -23,7 +23,9 @@
     "wrongCode": "Ce code n’est pas le bon, ou a déjà servi.",
     "signInExpired": "Cette connexion a pris trop de temps : recommencez avec votre mot de passe.",
     "resetInvalid": "Ce lien n’est plus valable : demandez-en un nouveau.",
-    "resetNotByEmail": "Ce serveur n’envoie pas d’email : demandez à un administrateur un lien vers un nouveau mot de passe."
+    "resetNotByEmail": "Ce serveur n’envoie pas d’email : demandez à un administrateur un lien vers un nouveau mot de passe.",
+    "notPermitted": "Cette clé ne permet pas à son agent de faire cela.",
+    "keyOnly": "Cette clé n’ouvre rien : elle a été révoquée, a expiré, ou n’a jamais existé."
   },
   "invitation": {
     "invalid": "Invitation invalide ou expirée. Demandez-en une nouvelle à votre administrateur.",
@@ -184,9 +186,11 @@
   },
   "boardKeys": {
     "notAllowed": "Les administrateurs de cette organisation n’autorisent pas les agents IA.",
+    "paused": "Le tableau de cette clé a changé : la personne qui l’a créée doit la confirmer, dans les réglages.",
     "notFound": "Clé introuvable.",
     "nameRequired": "Une clé porte un nom : celui de l’agent à qui elle est destinée.",
     "invalidDays": "Une clé est valable de 1 à 365 jours.",
-    "invalidAttributes": "Un agent peut remplir des propriétés de l’organisation, pas l’étape d’une conversation."
+    "invalidAttributes": "Un agent peut remplir des propriétés de l’organisation, pas l’étape d’une conversation.",
+    "notSettable": "Cette clé ne permet pas à son agent de remplir cette propriété."
   }
 }

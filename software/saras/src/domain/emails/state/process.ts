@@ -7,6 +7,7 @@ import type { Sql } from '../../../tooling/db.ts';
 import { STEP_KEYS } from '../../../../shared/workflow.ts';
 import type { Conditions } from '../computations/conditions.ts';
 import { cameInSince } from '../computations/since.ts';
+import { withinBoard } from '../../boards/computations/within-board.ts';
 import type { Actor } from '../../world.ts';
 import { SEEN_BY_MEMBER } from './email-summaries.ts';
 import { changesAmong } from './changes.ts';
@@ -34,11 +35,11 @@ const all = (sql: string[]): string => sql.join(' AND ') || 'TRUE';
 /** That a thread `s` holds an email that came in after the moment given as parameter `n`; never, with no moment. */
 const changedAfter = (n: number | null): string => (n ? `EXISTS (SELECT 1 FROM emails z WHERE z.thread_ref = s.id AND ${cameInSince('z', n)})` : 'FALSE');
 
-/** Each thread the member may see, once: whether it is told, whether a reply waits in it, when it was last written in, by us or by somebody else. */
-const seen = ({ shown, drafting }: ProcessAsked): string => `SELECT t.id, t.status,
+/** Each thread who asks may see, once: whether it is told, whether a reply waits in it, when it was last written in, by us or by somebody else. */
+const seen = ({ shown, drafting }: ProcessAsked, within: string[]): string => `SELECT t.id, t.status,
     bool_or(${all(shown.sql)}) AS shown, bool_or(${all(drafting)}) AS drafting,
     max(e.date) AS written
-  ${SEEN_BY_MEMBER} GROUP BY t.id`;
+  ${[SEEN_BY_MEMBER, ...within].join(' AND ')} GROUP BY t.id`;
 
 /** Of each step: the threads told, those with a reply waiting, those told that changed; every thread, and those that changed since the moment of the menu. */
 const steps = (since: number | null, ofMenu: number | null): string => `SELECT status,
@@ -52,12 +53,13 @@ const told = ({ most, of }: ProcessAsked): string => `SELECT id FROM (
     SELECT id, row_number() OVER (${of === 'each step' ? 'PARTITION BY status ' : ''}ORDER BY written DESC, id DESC) AS place FROM seen WHERE shown) r
   WHERE place <= ${Math.trunc(most)}`;
 
-/** The statement, and its parameters: the organisation, the member, those of the conditions, then each moment given. */
-function statement(asked: ProcessAsked, { member, organization }: Actor): [string, unknown[]] {
-  const params: unknown[] = [organization.id, member.id, ...asked.shown.params];
+/** The statement, and its parameters: the organisation, the member, those of the conditions, those that keep a key to its board, then each moment given. */
+function statement(asked: ProcessAsked, actor: Actor): [string, unknown[]] {
+  const within = withinBoard(actor, 3 + asked.shown.params.length);
+  const params: unknown[] = [actor.organization.id, actor.member.id, ...asked.shown.params, ...within.params];
   const at = (moment?: Date): number | null => (moment ? params.push(moment) : null);
   const [since, ofMenu] = [at(asked.since), at(asked.ofMenu)];
-  return [`WITH seen AS (${seen(asked)}), steps AS (${steps(since, ofMenu)}), told AS (${told(asked)})
+  return [`WITH seen AS (${seen(asked, within.sql)}), steps AS (${steps(since, ofMenu)}), told AS (${told(asked)})
     SELECT (SELECT json_agg(steps) FROM steps) AS steps,
       (SELECT json_agg(l) FROM (${THREAD_LINE} WHERE t.id IN (SELECT id FROM told)) l) AS threads,
       ${since ? `(SELECT json_agg(c) FROM (${changesAmong('IN (SELECT id FROM told)', since)}) c)` : 'NULL'} AS changes`, params];

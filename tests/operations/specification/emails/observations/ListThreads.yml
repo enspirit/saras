@@ -1,5 +1,5 @@
 name: ListThreads
-agent: Member
+agent: Assistant
 entry: GET /api/threads
 description: >-
   Tells a member the threads of a box, or of every box, as searched, and of
@@ -16,8 +16,14 @@ input: ThreadsAsked
 output: ThreadsOfBox
 
 ReqPre:
-  - (x) the requester is signed in
+  - (x) the requester is signed in, or has a key
+  - (x) a key opens its board - not revoked, not expired
+  - (x) the board of a key filters as when the member last confirmed it
+  - (x) the organisation of who gave a key allows keys
 ReqPost:
+  - (x) asked with a key, the threads told are those of its board, and no other is counted: >-
+      world.requester.opens == null || (count(output.threads) <= old.seenBy.member.board(1001).count
+      && all(output.threads, t ~> valueFor(t, '1002') == {value: '1'}))
   - (x) each thread told stands in the box asked for, among the threads to sort when none is asked: >-
       input.box == 'all' || all(output.threads, t ~> t.status == statusOfBox(input.box | 'sort'))
   - (x) when who wrote last is asked, each thread told ends with an email of theirs, or of ours: >-
@@ -171,7 +177,42 @@ examples:
     and:
       - no thread is told: count(output.threads) == 0
 
+  - when: an agent asks for every box
+    given: test/board-keys, as assistant
+    input: { box: all }
+    then: 200
+    and:
+      - it is told what its board shows, and counted nothing else: >-
+          count(output.threads) == 2 && old.seenBy.member.board(1001).count == 2
+          && output.counts.sort + output.counts.ours + output.counts.waiting + output.counts.closed + output.counts.dropped == 2
+
+  - when: an agent searches what is said outside its board alone
+    given: test/board-keys, as assistant
+    input: { box: all, search: "winter sale" }
+    then: 200
+    and:
+      - nothing is told, though milo has such an email: >-
+          count(output.threads) == 0 && any(old.seenBy.member.emails, e ~> contains(lower(e.subject), 'winter sale'))
+
 counterexamples:
+  - when: the key expired
+    for: a key opens its board - not revoked, not expired
+    given: test/board-keys, as assistantLate
+    input: { box: all }
+    then: 401 auth.keyOnly
+
+  - when: the board changed since the member confirmed the key
+    for: the board of a key filters as when the member last confirmed it
+    given: test/board-keys, as assistantPaused
+    input: { box: all }
+    then: 403 boardKeys.paused
+
+  - when: the organisation allows keys no more
+    for: the organisation of who gave a key allows keys
+    given: test/board-keys-forbidden, as assistant
+    input: { box: all }
+    then: 403 boardKeys.notAllowed
+
   - when: the moment is no moment
     for: ThreadsAsked
     given: test/base, as member

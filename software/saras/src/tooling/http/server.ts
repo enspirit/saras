@@ -48,7 +48,7 @@ function mounted(route: Route, specification: Specification): Mounted {
 }
 
 /** Read once, when the server starts: a route of an operation the specification does not name, or of a type it does not declare, keeps it from starting. */
-const MOUNTED = ((specification) => ROUTES.map((route) => mounted(route, specification)))(readSpecification());
+export const MOUNTED: readonly Mounted[] = ((specification) => ROUTES.map((route) => mounted(route, specification)))(readSpecification());
 
 /** The largest body of a request that gives a file: the files of a message, in base64, and the little that names one. */
 const FILE_BODY_AT_MOST = Math.ceil((FILES_AT_MOST * 4) / 3) + 4096;

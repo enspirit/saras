@@ -1,5 +1,5 @@
 name: ReadEmail
-agent: Member
+agent: Assistant
 entry: GET /api/emails/:id
 description: >-
   Tells a member one email as its reader sees it: its content, where its thread
@@ -9,7 +9,7 @@ input: EmailNamed
 output: EmailWithItsReply
 
 ReqPre:
-  - (x) the requester is signed in
+  - (x) the requester is signed in, or has a key
   - (x) the requester may use its mailbox
 ReqPost:
   - (x) the email is told as its box tells it, with its whole text: >-
@@ -131,7 +131,21 @@ examples:
           && output.reply.finalText == 'A reply still to finish.'
       - the prompt for its topic is suggested all the same: output.suggestedPromptId == 1002
 
+  - when: an agent reads an email of its board
+    given: test/board-keys, as assistant
+    input: { id: 1001 }
+    then: 200
+    and:
+      - its text is told, and it stays as unread as it was: >-
+          startsWith(output.bodyText, 'Good afternoon,') && seenBy.member.emails == old.seenBy.member.emails
+
 counterexamples:
+  - when: an agent names an email its board does not hold
+    for: the requester may use its mailbox
+    given: test/board-keys, as assistant
+    input: { id: 1016 }
+    then: 404 emails.notFound
+
   - when: no email has this number
     for: the requester may use its mailbox
     given: test/base, as member

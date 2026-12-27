@@ -1,3 +1,4 @@
+import type { Key } from '../../domain/model/key.ts';
 import type { MembershipRow, UserRow } from '../../domain/model/member.ts';
 import type { OrganizationRow } from '../../domain/model/organization.ts';
 
@@ -15,6 +16,8 @@ declare global {
       membership: MembershipRow;
       /** The organisation the session acts in: nothing outside it is reachable. */
       org: OrganizationRow;
+      /** The key it is asked with, in place of a session: what is reachable is then its board alone. */
+      key?: Key;
     }
   }
 }

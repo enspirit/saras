@@ -25,12 +25,21 @@ agents:
       Someone who reaches the front door without having signed in: creates an
       organisation, signs in, accepts an invitation.
 
-  # What a visitor may ask, a member may ask too: to sign in again, say.
+  # Not a person, and not the AI of saras: it calls the same operations as a member, with the key to a
+  # board that a member gave it in place of a session, and is let through those named after it alone.
+  - name: Assistant
+    description: >-
+      An AI agent a member gave a key to one of their boards: it reads the
+      conversations of that board, proposes replies and sets the values its key
+      names. Nothing outside the board exists for it.
+    is: Visitor
+
+  # What a visitor may ask, a member may ask too: to sign in again, say. So is what their agent may.
   - name: Member
     description: >-
       Answers email: reads, writes, asks the AI, sends or files; connects and
       manages their own mailboxes; sets their own settings.
-    is: Visitor
+    is: Assistant
 
   # The software of the server, on its own clock: it runs the jobs no person asks for. It calls
   # the front door with its token alone, and no session: no person is behind what it does.

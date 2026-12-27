@@ -1,19 +1,26 @@
 name: ListBoardKeys
-agent: Member
+agent: Assistant
 entry: GET /api/board-keys
 description: >-
   Tells a member the keys they gave AI agents, each with the board it opens and
-  where it stands.
+  where it stands; and an agent its own, which says what it may set.
 output: BoardKeys
 
 ReqPre:
-  - (x) the requester is signed in
+  - (x) the requester is signed in, or has a key
 ReqPost:
   - (x) the most recent first: ids(output) == reverse(sort(ids(output)))
   - ( ) nothing of what opens is told - it was told once, when the key was made
   - ( ) each says when its agent last used it, within a few minutes
 
 examples:
+  - when: an agent asks
+    given: test/board-keys, as assistant
+    then: 200
+    and:
+      - it is told its key alone, and what it may set: >-
+          ids(output) == [1001] && first(output).attributes == ['1001']
+
   - when: a member who made three asks
     given: test/board-keys, as member
     then: 200

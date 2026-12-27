@@ -16,6 +16,6 @@ const boxOfThreads: Handle<Asked> = async ({ world }, req, res, { box, search, c
 const thread: Handle = async ({ world }, req, res) => void res.json(await run(world, readThread, actorOf(req), req.params.id));
 
 export const THREADS: Route[] = [
-  { operation: 'ListThreads', handle: boxOfThreads },
-  { method: 'get', path: '/threads/:id', handle: thread },
+  { operation: 'ListThreads', handle: boxOfThreads, needs: 'read' },
+  { method: 'get', path: '/threads/:id', handle: thread, needs: 'read' },
 ];

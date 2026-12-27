@@ -1,0 +1,11 @@
+# What is asked of a key, by whatever operation it is used for. Where a key stands is read of milo, who gave every key the suite
+# knows: `world.requester.opens` is the number of the requester's, and nothing for who is signed in.
+
+- description: a key opens its board - not revoked, not expired
+  formaldef: world.requester.opens == null || any(seenBy.member.boardKeys, k ~> k.id == world.requester.opens && k.state != 'expired')
+
+- description: the board of a key filters as when the member last confirmed it
+  formaldef: world.requester.opens == null || !any(seenBy.member.boardKeys, k ~> k.id == world.requester.opens && k.state == 'paused')
+
+- description: the organisation of who gave a key allows keys
+  formaldef: world.requester.opens == null || seenBy.member.myOrganization.boardKeys

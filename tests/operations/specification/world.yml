@@ -101,6 +101,23 @@ actors:
     is: Software
     with: { scheme: bearer }
 
+  # Not people: AI agents that call with the key milo gave them, whose Background holds its hash
+  # (`test/board-keys`). Everywhere else their keys open nothing.
+  - name: assistant
+    description: The AI agent of milo, whose key opens the shared board Billing and lets it set the priority.
+    is: Assistant
+    with: { key: the-key-of-milo-to-billing, opens: 1001 }
+
+  - name: assistantLate
+    description: Another agent of milo, whose key expired.
+    is: Assistant
+    with: { key: the-key-of-milo-that-expired, opens: 1002 }
+
+  - name: assistantPaused
+    description: Another agent of milo, whose board filters otherwise than when he gave it its key.
+    is: Assistant
+    with: { key: the-key-of-milo-that-is-paused, opens: 1003 }
+
 # What the server tells once and keeps as a hash: the hook of the seed
 # (software/storage/data/test/base/after_seeding.sql) gives it these.
 password: a-password-for-the-tests

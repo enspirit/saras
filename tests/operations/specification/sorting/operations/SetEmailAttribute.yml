@@ -1,5 +1,5 @@
 name: SetEmailAttribute
-agent: Member
+agent: Assistant
 entry: PUT /api/emails/:id/attributes/:key
 description: >-
   A member gives the thread of an email a value for an attribute by hand, or
@@ -19,12 +19,13 @@ DomPost:
   - (+) every email of its thread has it with it: >-
       all(threadOf(input.id), e ~> valueFor(e, input.key) == valueOf(input.id, input.key))
 ReqPre:
-  - (x) the requester is signed in
+  - (x) the requester is signed in, or has a key
   - (+) the member may use the email's mailbox: >-
       withId(emailsKept, input.id) == null || seesEmail(input.id)
   - (x) the value is one of the attribute's
   - (x) not "Stands in", unless the value is taken away
   - (+) an email: withId(emailsKept, input.id) != null
+  - (x) asked with a key, the attribute is one the key names: world.requester.opens != 1001 || input.key == '1001'
 ReqPost:
   - (x) the values the email has for the other attributes are kept: >-
       let was = old.email(input.id),
@@ -98,7 +99,26 @@ examples:
     and:
       - nothing a member is told changes: emails == old.emails && seenBy.admin.emails == old.seenBy.admin.emails
 
+  - when: an agent gives a priority to a conversation of its board
+    given: test/board-keys, as assistant
+    input: { id: 1010, key: "1001", value: "1" }
+    then: 200
+    and:
+      - milo sees it: "seenBy.member.valueOf(1010, '1001') == {value: '1'}"
+
 counterexamples:
+  - when: an agent gives a topic, which its key does not name
+    for: asked with a key, the attribute is one the key names
+    given: test/board-keys, as assistant
+    input: { id: 1010, key: "1002", value: "2" }
+    then: 403 boardKeys.notSettable
+
+  - when: an agent names an email its board does not hold
+    for: the member may use the email's mailbox
+    given: test/board-keys, as assistant
+    input: { id: 1016, key: "1001", value: "1" }
+    then: 404 emails.notFound
+
   - when: nobody has an email of this number
     for: an email
     given: test/base, as member

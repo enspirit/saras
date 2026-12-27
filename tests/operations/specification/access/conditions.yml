@@ -8,6 +8,11 @@
   formaldef: signedIn
   violated: as visitor -> 401 auth.signedOut
 
+# What is asked with a key is asked of the same operations: `opens`, of the requester, is the number of theirs.
+- description: the requester is signed in, or has a key
+  formaldef: signedIn || world.requester.opens != null
+  violated: as visitor -> 401 auth.signedOut
+
 - description: the requester is an administrator
   formaldef: administrator
   violated: as member -> 403 auth.adminOnly
