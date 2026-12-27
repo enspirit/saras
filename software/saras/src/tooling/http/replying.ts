@@ -10,6 +10,7 @@ import type { Operation } from '../../domain/operation.ts';
 import { Refusal } from '../../domain/refusal.ts';
 import { checkTypos } from '../../domain/replying/check-typos.ts';
 import { discardDraft } from '../../domain/replying/discard-draft.ts';
+import { proposeReply } from '../../domain/replying/propose-reply.ts';
 import { requestProposals } from '../../domain/replying/request-proposals.ts';
 import { improveStyle } from '../../domain/replying/improve-style.ts';
 import { saveReplyAsDraft } from '../../domain/replying/save-reply-as-draft.ts';
@@ -52,6 +53,9 @@ const send: Handle = async ({ world }, req, res) => {
   res.json({ ok: true, ...leaving });
 };
 
+/** A reply written outside saras, by an AI agent say, for a member to read. */
+const propose: Handle<{ id: number; text: string }> = async ({ world }, req, res, { id, text }) => void res.status(201).json(await run(world, proposeReply, actorOf(req), id, text));
+
 const undoSend: Handle = async ({ world }, req, res) => {
   await run(world, undoSendReply, actorOf(req), req.params.id);
   done(res);
@@ -81,6 +85,7 @@ const request: Handle = async ({ world }, req, res) => void res.json({ error: aw
 
 export const REPLYING: Route[] = [
   { method: 'post', path: '/emails/:id/assist', handle: assist },
+  { operation: 'ProposeReply', handle: propose, needs: 'propose' },
   { method: 'post', path: '/emails/:id/send', handle: send },
   { operation: 'UndoSendReply', handle: undoSend },
   { operation: 'SendReplyNow', handle: sendNow },

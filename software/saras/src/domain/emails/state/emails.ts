@@ -4,6 +4,7 @@ import type { Side } from '../../../../shared/email.ts';
 import type { EmailRow } from '../../model/email.ts';
 import { Refusal } from '../../refusal.ts';
 import type { Actor } from '../../world.ts';
+import { withinBoard } from '../../boards/computations/within-board.ts';
 import { mayUse } from '../../mailboxes/state/mailboxes.ts';
 import { SIDES, firstFirst, us } from '../computations/sides.ts';
 
@@ -14,12 +15,13 @@ export const HELD_BY_THREAD = 't.status, t.status_rule, t.attributes_json';
 /** An email row joined with the address of the mailbox it belongs to. */
 export type OwnedEmailRow = EmailRow & { side: Side; account_email: string; account_shared: boolean; account_kind: string };
 
-/** The email with this number, if the member may use its mailbox. Refused as not found otherwise: what one may not see does not exist. */
+/** The email with this number, if the member may use its mailbox, and it is on the board of the key they ask with, if any. Refused as not found otherwise: what one may not see does not exist. */
 /** `also`: more columns, read with it in the same statement. */
-export async function emailFor<Also = unknown>(db: Sql, { member, organization }: Actor, id: unknown, also = ''): Promise<OwnedEmailRow & Also> {
+export async function emailFor<Also = unknown>(db: Sql, actor: Actor, id: unknown, also = ''): Promise<OwnedEmailRow & Also> {
+  const within = withinBoard(actor, 4);
   const row = await db.one<OwnedEmailRow & Also>(
-    `SELECT e.*, ${SIDES.side('e', '$2')} AS side, ${HELD_BY_THREAD}, a.email AS account_email, a.shared AS account_shared, a.kind AS account_kind${also ? `, ${also}` : ''} FROM emails e ${THREAD_OF_EMAIL} JOIN accounts a ON a.id = e.account_id WHERE e.id = $1 AND ${mayUse('$2', '$3')}`,
-    [Number(id) || 0, organization.id, member.id],
+    `SELECT e.*, ${SIDES.side('e')} AS side, ${HELD_BY_THREAD}, a.email AS account_email, a.shared AS account_shared, a.kind AS account_kind${also ? `, ${also}` : ''} FROM emails e ${THREAD_OF_EMAIL} JOIN accounts a ON a.id = e.account_id WHERE ${[`e.id = $3 AND ${mayUse('$1', '$2')}`, ...within.sql].join(' AND ')}`,
+    [actor.organization.id, actor.member.id, Number(id) || 0, ...within.params],
   );
   if (!row) throw new Refusal('notFound', 'emails.notFound');
   return row;

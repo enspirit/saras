@@ -20,4 +20,6 @@ export interface OrganizationRow {
   created_at: Date;
   /** Whether what saras archived in a mailbox stays there when no case wants it archived any more (decision 0100): put back, when not. */
   archive_one_way: boolean;
+  /** Whether its members may give an AI agent a key to one of their boards (decision 0160). */
+  board_keys: boolean;
 }

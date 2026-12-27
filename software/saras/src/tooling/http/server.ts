@@ -23,10 +23,11 @@ import { PROMPTS } from './prompts.ts';
 import { checkOf } from './inputs.ts';
 import type { Check } from './inputs.ts';
 import { HttpError, tellRefusal, unknownRoute } from './refusals.ts';
+import { BOARD_KEYS } from './board-keys.ts';
 import { COMPOSING } from './composing.ts';
 import { REPLYING } from './replying.ts';
+import { whoMay } from './requester.ts';
 import type { Http, Route } from './route.ts';
-import { administratorsOnly, membersOnly, operatorsOnly } from './session.ts';
 import { SETTINGS } from './settings.ts';
 import { SOFTWARE, softwareOnly } from './software.ts';
 import { THREADS } from './threads.ts';
@@ -34,7 +35,7 @@ import { readSpecification } from '../specification.ts';
 import type { Specification, Specified } from '../specification.ts';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../../../public', import.meta.url));
-export const ROUTES: Route[] = [...ACCESS, ...SETTINGS, ...MAILBOXES, ...PROMPTS, ...MEMBERS, ...EMAILS, ...THREADS, ...REPLYING, ...COMPOSING, ...BOARDS, ...RULES, ...ATTRIBUTES, ...ADMINISTRATION, ...SOFTWARE];
+export const ROUTES: Route[] = [...ACCESS, ...SETTINGS, ...MAILBOXES, ...PROMPTS, ...MEMBERS, ...EMAILS, ...THREADS, ...REPLYING, ...COMPOSING, ...BOARDS, ...RULES, ...ATTRIBUTES, ...ADMINISTRATION, ...BOARD_KEYS, ...SOFTWARE];
 
 /** A route where it is mounted: its method and path, and the check of what it is given, for an operation of the specification. */
 type Mounted = Route & Pick<Specified, 'method' | 'path'> & { check?: Check };
@@ -47,7 +48,7 @@ function mounted(route: Route, specification: Specification): Mounted {
 }
 
 /** Read once, when the server starts: a route of an operation the specification does not name, or of a type it does not declare, keeps it from starting. */
-const MOUNTED = ((specification) => ROUTES.map((route) => mounted(route, specification)))(readSpecification());
+export const MOUNTED: readonly Mounted[] = ((specification) => ROUTES.map((route) => mounted(route, specification)))(readSpecification());
 
 /** The largest body of a request that gives a file: the files of a message, in base64, and the little that names one. */
 const FILE_BODY_AT_MOST = Math.ceil((FILES_AT_MOST * 4) / 3) + 4096;
@@ -65,27 +66,27 @@ function serveInterface(app: Express, config: Config): void {
   // What installs the interface on a device, and what keeps it there (decision 0101): each is asked for again at every visit.
   app.get('/manifest.webmanifest', (_req, res) => void res.type('application/manifest+json').set('cache-control', 'no-cache').json(manifestOf(brandSaid(brands))));
   app.get('/sw.js', (_req, res) => void res.set('cache-control', 'no-cache').sendFile(resolve(PUBLIC_DIR, 'js/worker.js')));
+  // The command-line tool an AI agent runs with the key it was given (cli/saras.ts).
+  app.get('/agent/saras.mjs', (_req, res) => void res.type('text/javascript').set('cache-control', 'no-cache').sendFile(resolve(PUBLIC_DIR, 'js/agent.mjs')));
   if (config.brandDir) app.use('/brand', express.static(resolve(config.brandDir)));
   app.use(express.static(PUBLIC_DIR));
 }
 
 /** Who a route lets through, before it is handled. */
 function guardsOf(route: Route, http: Http): RequestHandler[] {
-  if (route.for === 'visitors') return [];
-  if (route.for === 'software') return [softwareOnly(http.world.config.softwareToken)];
-  const members = membersOnly(http.world);
-  if (route.for === 'administrators') return [members, administratorsOnly];
-  return route.for === 'operators' ? [members, operatorsOnly] : [members];
+  const { needs = 'use' } = route;
+  if (needs === 'nothing') return [];
+  return [needs === 'software' ? softwareOnly(http.world.config.softwareToken) : whoMay(http.world, needs)];
 }
 
 function serveApi(app: Express, http: Http): void {
   app.use('/api', jsonOnly);
   // A file is given in base64, in JSON as everything is: the two routes that take one read a body as large as the files of a message, encoded.
   // Who asks is checked first: a body of that size is read for a member only.
-  app.use(/^\/api\/(emails\/\d+|new-email)\/attach-file$/, membersOnly(http.world), express.json({ limit: FILE_BODY_AT_MOST }));
+  app.use(/^\/api\/(emails\/\d+|new-email)\/attach-file$/, whoMay(http.world, 'use'), express.json({ limit: FILE_BODY_AT_MOST }));
   app.use(express.json({ limit: '1mb' }));
   // The software's calls are answered only where its token is set: elsewhere they are unknown routes.
-  const answered = MOUNTED.filter((route) => route.for !== 'software' || http.world.config.softwareToken);
+  const answered = MOUNTED.filter((route) => route.needs !== 'software' || http.world.config.softwareToken);
   for (const route of answered) app[route.method](`/api${route.path}`, ...guardsOf(route, http), async (req, res) => route.handle(http, req, res, route.check?.(req) as never));
   app.use('/api', unknownRoute);
 }

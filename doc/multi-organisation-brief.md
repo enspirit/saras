@@ -80,7 +80,7 @@ Each of these becomes a record in [`decisions/`](decisions/) when its part is bu
 | --- | --- |
 | A person and their membership are one row: address, password and second factor, with `org_id` and `role`. | `users` |
 | An address is a member of one organisation at most. | `users.email` is unique; InviteMember refuses a taken address |
-| A session names a person; the organisation follows from the person. | `sessions.user_id`; `membersOnly` in `src/tooling/http/session.ts` |
+| A session names a person; the organisation follows from the person. | `sessions.user_id`; `whoMay` in `src/tooling/http/requester.ts` |
 | An operation acts on behalf of `Actor { member, organization }`. | `src/domain/world.ts`, received by about 70 files |
 | A mailbox is unique per organisation and kind. | index `accounts_identity (org_id, kind, email)` |
 | "May use a mailbox": in my organisation, and mine or shared. | `mayUse` in `src/domain/mailboxes/state/mailboxes.ts` |
@@ -122,7 +122,7 @@ Almost. The prerequisite is two pieces of work, and they do not answer alike.
 | Step | What |
 | --- | --- |
 | Migration | `memberships`, filled from `users (id, org_id, role)`; `sessions.org_id`, nullable, filled from the person. |
-| State | A session is opened with the organisation of the person's membership. `membersOnly` builds the actor from the session's organisation and the membership. |
+| State | A session is opened with the organisation of the person's membership. `whoMay` builds the actor from the session's organisation and the membership. |
 | Domain | `Actor` gains the membership; every reading of `member.role` (about 20) and of `member.org_id` goes through it. |
 | Guards | Unchanged in effect: everyone still has exactly one membership, because InviteMember and CreateOrganization still refuse a taken address. |
 

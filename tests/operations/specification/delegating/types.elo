@@ -1,0 +1,35 @@
+# Keys to a board.
+
+# The name of a key: that of the agent it is for.
+BoardKeyName = String(n | 'boardKeys.nameRequired': !isBlank(n), trim(n) == n && length(n) <= 80)
+
+# For how many days a key is good.
+BoardKeyDays = Int(d | 'boardKeys.invalidDays': d >= 1 && d <= 365)
+
+# Where a key stands: it opens its board, its time is up, or its board changed since its member last confirmed it.
+BoardKeyState = String(s | s == 'open' || s == 'expired' || s == 'paused')
+
+# A key as the member who made it sees it: never what opens.
+BoardKey = {
+  id: Id,
+  name: BoardKeyName,
+  board: Id,
+  attributes: [String],
+  state: BoardKeyState,
+  createdAt: String,
+  expiresAt: String,
+  usedAt: String|Null
+}
+
+# The keys a member made.
+BoardKeys = [BoardKey]
+
+# What a member gives to make a key: the agent it is for, the board it opens, for how many days, and the
+# attributes whose value the agent may set, by their keys.
+BoardKeyGiven = { name: BoardKeyName, board: Id, days: BoardKeyDays, attributes: [String] }
+
+# A key just made, with what opens, told once.
+NewBoardKey = { key: BoardKey, secret: String }
+
+# A key, named by its number.
+BoardKeyNamed = { id: Id }

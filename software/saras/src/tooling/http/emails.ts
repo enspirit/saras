@@ -87,13 +87,13 @@ const markRead: Handle<{ ids: number[]; read: boolean }> = async ({ world }, req
 };
 
 export const EMAILS: Route[] = [
-  { method: 'get', path: '/emails', handle: box },
+  { method: 'get', path: '/emails', handle: box, needs: 'read' },
   { operation: 'ListKnownAddresses', handle: known },
   // Before the routes of one email, whose number would otherwise be read as "selection".
   { method: 'post', path: '/emails/selection/status', handle: correctSelection },
-  { method: 'get', path: '/emails/:id', handle: read },
-  { method: 'get', path: '/emails/:id/html', handle: asWritten },
-  { method: 'get', path: '/emails/:id/attachments/:index', handle: file },
+  { method: 'get', path: '/emails/:id', handle: read, needs: 'read' },
+  { method: 'get', path: '/emails/:id/html', handle: asWritten, needs: 'read' },
+  { method: 'get', path: '/emails/:id/attachments/:index', handle: file, needs: 'read' },
   { method: 'post', path: '/emails/:id/status', handle: correctSorting },
   { operation: 'NameThread', handle: name },
   { operation: 'MergeThreads', handle: merge },

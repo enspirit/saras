@@ -2,7 +2,8 @@
 import { STATUS } from '../../../shared/attribute.ts';
 import type { Attribute } from '../../../shared/attribute.ts';
 import { operation } from '../operation.ts';
-import { Refusal } from '../refusal.ts';
+import { Refusal, accepted } from '../refusal.ts';
+import { maySetValue } from '../delegating/computations/board-keys.ts';
 import { attributeOf } from '../attributes/state/attributes.ts';
 import { emailFor, forgetValue, keepValue } from '../emails/state/emails.ts';
 import type { Actor } from '../world.ts';
@@ -19,6 +20,7 @@ export const setEmailAttribute = operation({
   name: 'SetEmailAttribute',
   call: async ({ db }, actor: Actor, emailId: unknown, key: unknown, given: unknown): Promise<void> => {
     const email = await emailFor(db, actor, emailId);
+    accepted(maySetValue(actor, String(key)));
     const attribute = await attributeOf(db, actor.organization, key);
     const value = valueOf(attribute, given);
     await (value === null ? forgetValue(db, email.id, attribute.key) : keepValue(db, email.id, attribute.key, value));

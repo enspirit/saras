@@ -2,7 +2,7 @@
 // emails and from how it is signed.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { linesSaid, partsOfText } from '../../web/ui/text-parts.ts';
+import { linesSaid, partsOfText } from '../../shared/text-parts.ts';
 
 /** The parts, one per line: their kind, then their text with its lines joined by ' / '. */
 const read = (text: string): string[] => partsOfText(text).map((part) => `${part.kind}: ${part.text.split('\n').join(' / ')}`);

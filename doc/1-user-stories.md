@@ -18,7 +18,7 @@ How the screens are designed and built is in [the design document](4-design.md).
 | Area | Stories |
 | --- | --- |
 | [A. Access and organisation](#a-access-and-organisation) | US-01 – US-09, US-0A – US-0E |
-| [J. Boards and attributes](#j-boards) | US-90 – US-97 |
+| [J. Boards and attributes](#j-boards) | US-90 – US-97, US-9A |
 | [B. Mailboxes](#b-mailboxes) | US-10 – US-18 |
 | [C. Sorting and the five boxes](#c-sorting-and-the-five-boxes) | US-20 – US-29, US-2A |
 | [D. Writing and sending a reply](#d-writing-and-sending-a-reply) | US-30 – US-41 |
@@ -685,6 +685,15 @@ These are behaviours of the system rather than screens, but they are what the pr
 - I drag a board of the menu and drop it where I want it; a line shows where it will land. With the keyboard, Alt and the up or down arrow moves the board that has the focus.
 - The order is mine: arranging my menu changes nobody else's, even for shared boards.
 - Until I arrange them, shared boards come first, then mine, each in the order they were made. A board made or shared later comes last.
+
+### US-9A — Let an AI agent work on one board
+**As** a member, **I want** to give an AI agent of mine access to one of my boards, **so that** it reads the conversations there, says what matters and drafts my replies, and sees nothing else of my mail.
+
+- **Settings → AI agents** is where I make a key: the agent's name, the board, for how long, and the attributes it may set, none unless I tick some. The key is shown once, in the commands that hand it over. The screen warns that what the agent reads goes to its own AI provider ([decision 0160](decisions/0160-an-ai-agent-reads-one-board-with-a-key-of-its-own.md)).
+- Nobody makes one until an administrator allows AI agents, on the same tab. Allowed no more, every key stops at once.
+- The agent sees the conversations the board shows me, with their files, and no other. Reading marks nothing as read.
+- Its reply waits as a proposal does (US-34): I send it or not. It never replaces a draft of mine, and sends, moves and deletes nothing.
+- When the board filters otherwise, the key is paused until I confirm it. I see when each key was last used, and revoke one when I want.
 
 ### US-93 — Give conversations our own attributes
 **As** an administrator, **I want** to define the attributes we organise ourselves by (a topic, an assignee, urgent or not), **so that** boards can show our mail the way we work.

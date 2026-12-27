@@ -30,10 +30,10 @@ const setOnEmail: Handle = async ({ world }, req, res) => {
 };
 
 export const ATTRIBUTES: Route[] = [
-  { method: 'get', path: '/attributes', handle: list },
+  { method: 'get', path: '/attributes', handle: list, needs: 'read' },
   { method: 'post', path: '/attributes', handle: create },
   { method: 'put', path: '/attributes/:key', handle: edit },
   { method: 'delete', path: '/attributes/:key', handle: remove },
   { method: 'post', path: '/emails/selection/attributes/:key', handle: setOnSelection },
-  { method: 'put', path: '/emails/:id/attributes/:key', handle: setOnEmail },
+  { method: 'put', path: '/emails/:id/attributes/:key', handle: setOnEmail, needs: 'setValues' },
 ];

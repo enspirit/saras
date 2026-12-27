@@ -32,6 +32,9 @@ KeyRemoved = { openrouterKey: String(k | isBlank(k)) }
 # inbox when its conversation meets no case any more.
 PuttingBackGiven = { putsBack: Bool }
 
+# Whether the members of an organisation may give an AI agent a key to one of their boards.
+BoardKeysAllowed = { boardKeys: Bool }
+
 # An attribute saras furnishes an organisation with: what an email is, who takes it, how urgent it
 # is, whom it is from, what it asks.
 FurnishedAttribute = String(a | 'organization.invalidFurnishing': contains(['type', 'who', 'priority', 'relationship', 'category'], a))

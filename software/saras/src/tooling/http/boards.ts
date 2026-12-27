@@ -40,7 +40,7 @@ const remove: Handle<Named> = async ({ world }, req, res, { id }) => {
 
 // /boards/try, /boards/process and /boards/order before /boards/:id, which would take them.
 export const BOARDS: Route[] = [
-  { operation: 'ListBoards', handle: list },
+  { operation: 'ListBoards', handle: list, needs: 'read' },
   { operation: 'CreateBoard', handle: create },
   { operation: 'TryBoardFilter', handle: tryIt },
   { operation: 'ReadProcess', handle: process },

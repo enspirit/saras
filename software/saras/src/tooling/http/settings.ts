@@ -4,6 +4,7 @@
 import { run } from '../../domain/operation.ts';
 import { applyFurnishing } from '../../domain/settings/apply-furnishing.ts';
 import { choosePuttingBack } from '../../domain/settings/choose-putting-back.ts';
+import { allowBoardKeys } from '../../domain/settings/allow-board-keys.ts';
 import { chooseLanguage } from '../../domain/settings/choose-language.ts';
 import { chooseWorkflow } from '../../domain/settings/choose-workflow.ts';
 import { chooseWriting } from '../../domain/settings/choose-writing.ts';
@@ -29,12 +30,13 @@ const ownSettings: Handle = async ({ world }, req, res) => {
 };
 
 const organizationSettings: Handle = async ({ world }, req, res) => {
-  const { name, writing, workflow, putsBack, model, openrouterKey } = req.body;
+  const { name, writing, workflow, putsBack, boardKeys, model, openrouterKey } = req.body;
   const actor = actorOf(req);
   if (typeof name === 'string') await run(world, renameOrganization, actor, name);
   if (writing !== undefined) await run(world, chooseWriting, actor, writing);
   if (workflow !== undefined) await run(world, chooseWorkflow, actor, workflow);
   if (putsBack !== undefined) await run(world, choosePuttingBack, actor, putsBack);
+  if (boardKeys !== undefined) await run(world, allowBoardKeys, actor, boardKeys);
   if (typeof model === 'string') await run(world, setOrganizationModel, actor, model);
   if (typeof openrouterKey === 'string') await run(world, setOrganizationKey, actor, openrouterKey);
   done(res);
@@ -46,7 +48,7 @@ const reset: Handle = async ({ world }, req, res) => (await run(world, resetOrga
 export const SETTINGS: Route[] = [
   { method: 'get', path: '/me', handle: profile },
   { method: 'put', path: '/settings', handle: ownSettings },
-  { method: 'put', path: '/organization', handle: organizationSettings, for: 'administrators' },
-  { operation: 'ApplyFurnishing', handle: furnish, for: 'administrators' },
+  { method: 'put', path: '/organization', handle: organizationSettings, needs: 'administer' },
+  { operation: 'ApplyFurnishing', handle: furnish, needs: 'administer' },
   { operation: 'ResetOrganization', handle: reset },
 ];

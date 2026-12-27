@@ -53,12 +53,12 @@ const changeRole: Handle = async ({ world }, req, res) => {
 };
 
 export const MEMBERS: Route[] = [
-  { method: 'get', path: '/members', handle: list, for: 'administrators' },
-  { method: 'get', path: '/invitations', handle: invitations, for: 'administrators' },
+  { method: 'get', path: '/members', handle: list, needs: 'administer' },
+  { method: 'get', path: '/invitations', handle: invitations, needs: 'administer' },
   { method: 'post', path: '/invitations', handle: invite },
   { method: 'delete', path: '/invitations/:id', handle: revoke },
   { method: 'delete', path: '/members/:id', handle: remove },
-  { method: 'put', path: '/members/:id', handle: changeRole, for: 'administrators' },
+  { method: 'put', path: '/members/:id', handle: changeRole, needs: 'administer' },
   { method: 'post', path: '/members/:id/password-reset', handle: resetLink },
   { method: 'delete', path: '/members/:id/second-factor', handle: resetFactor },
 ];

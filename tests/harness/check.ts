@@ -20,6 +20,7 @@ const files = (...patterns: string[]): string[] =>
 const BOUNDARIES: Boundary[] = [
   { within: 'software/saras/src/domain', mayNotImport: ['express', 'software/saras/src/tooling/http'], why: 'the domain knows nothing of HTTP' },
   { within: 'software/saras/web', mayNotImport: ['software/saras/src', 'software/saras/test'], why: 'the browser reaches the server through /api, and shares only shared/ with it' },
+  { within: 'software/saras/cli', mayNotImport: ['software/saras/src', 'software/saras/web', 'software/saras/test'], why: 'the tool of an AI agent ships alone, and reaches the server through its API' },
   { within: 'software/saras/src', mayNotImport: ['software/saras/web', 'software/saras/test'], why: 'the server ships without the browser code and without the tests' },
   { within: 'software/saras/shared', mayNotImport: ['software/saras/src', 'software/saras/web', 'software/saras/test'], why: 'shared/ depends on nothing but itself' },
   { within: 'tests/operations', mayNotImport: ['software', 'express'], why: 'the operations are specified knowing nothing of what performs them' },

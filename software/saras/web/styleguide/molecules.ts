@@ -23,6 +23,7 @@ import { PageHeader } from '../ui/molecules/page-header.ts';
 import { Block, CheckField, Field } from '../ui/molecules/field.ts';
 import { Actions, Form, FormRow, FormSection } from '../ui/molecules/form.ts';
 import { Message, MessageViews } from '../ui/molecules/message.ts';
+import { partsOfText } from '../../shared/text-parts.ts';
 import { MessageText } from '../ui/molecules/message-text.ts';
 import { NavItem } from '../ui/molecules/nav-item.ts';
 import { Person } from '../ui/molecules/person.ts';
@@ -129,7 +130,7 @@ const noticeCard = (): HTMLElement => {
 const emailsCard = (): HTMLDivElement =>
   Card({ title: t('styleguide.emails') },
     Message(Prose(t('styleguide.sample.body'))),
-    MessageViews([{ label: t('reading.asWritten'), show: () => Message(RichText(t('styleguide.sample.rich'))) }, { label: t('reading.asText'), show: () => MessageText(t('styleguide.sample.body'), t('reading.earlier')) }], { label: t('reading.imagesHeldShort'), explanation: t('reading.imagesHeld') }),
+    MessageViews([{ label: t('reading.asWritten'), show: () => Message(RichText(t('styleguide.sample.rich'))) }, { label: t('reading.asText'), show: () => MessageText(partsOfText(t('styleguide.sample.body')), t('reading.earlier')) }], { label: t('reading.imagesHeldShort'), explanation: t('reading.imagesHeld') }),
     EmptyState(t('styleguide.empty')),
     EmptyState(t('styleguide.empty'), { icon: 'mail', title: t('styleguide.emptyTitle'), action: Button(t('styleguide.emptyAction'), { icon: 'refresh-cw' }) }),
     CardSection(t('styleguide.noticeCard'), noticeCard()),
