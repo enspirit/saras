@@ -65,11 +65,14 @@ function leafHeaders(leaf: Node, read: boolean): string[] {
 const CRLF = Buffer.from('\r\n');
 const line = (text: string): Buffer => Buffer.from(`${text}\r\n`);
 
-/** A part as it travels: its headers, an empty line, and what it holds, which is nothing when it was not read. */
+/**
+ * A part as it travels: its headers, an empty line, and what it holds. One that was not read ends at the empty line: a line
+ * break after it would be read as two bytes of the file.
+ */
 function partOf(node: Node, parts: Map<string, Buffer>, boundary: string, depth = '0'): Buffer {
   if (!node.childNodes?.length) {
     const read = parts.get(node.part ?? '');
-    return Buffer.concat([...leafHeaders(node, Boolean(read)).map(line), CRLF, read ?? Buffer.alloc(0), CRLF]);
+    return Buffer.concat([...leafHeaders(node, Boolean(read)).map(line), CRLF, ...(read ? [read, CRLF] : [])]);
   }
   const between = `${boundary}-${depth}`;
   const children = node.childNodes.flatMap((child, i) => [line(`--${between}`), partOf(child, parts, boundary, `${depth}.${i}`)]);
