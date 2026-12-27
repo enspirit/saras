@@ -10,6 +10,7 @@ import { Chip } from '../ui/atoms/chip.ts';
 import type { Child } from '../ui/dom.ts';
 import { Card, CardSection } from '../ui/molecules/card.ts';
 import { Segmented } from '../ui/molecules/segmented.ts';
+import { partsOfText } from '../../shared/text-parts.ts';
 import { MessageText } from '../ui/molecules/message-text.ts';
 import { ThreadLeaving } from '../ui/molecules/thread-leaving.ts';
 import { ThreadFold, ThreadFoot, ThreadMessage, ThreadMessages } from '../ui/molecules/thread-message.ts';
@@ -27,7 +28,7 @@ const row = (date: string, sent: boolean, action?: ThreadMessageAction): ThreadM
 
 const unfolded = (date: string, sent: boolean, files?: Child): ThreadMessageUnfolded => ({
   address: (sent ? US : THEM).address, when: fmtWhen(date), to: t('reading.to', { to: (sent ? THEM : US).address }), files,
-  body: MessageText(t(sent ? 'styleguide.sample.reply' : 'styleguide.sample.body'), t('reading.earlier')),
+  body: MessageText(partsOfText(t(sent ? 'styleguide.sample.reply' : 'styleguide.sample.body')), t('reading.earlier')),
 });
 
 const reply = (pressed: boolean): ThreadMessageAction => ({ icon: 'reply', label: t('reading.reply'), pressed, onClick: () => {} });

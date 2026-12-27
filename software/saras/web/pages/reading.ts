@@ -20,7 +20,7 @@ import { MessageText } from '../ui/molecules/message-text.ts';
 import { Panel } from '../ui/molecules/panel.ts';
 import { WorkflowPath } from '../ui/molecules/workflow-path.ts';
 import type { Noticed } from '../ui/molecules/notice-card.ts';
-import { linesSaid } from '../ui/text-parts.ts';
+import { linesSaid, partsOfText } from '../../shared/text-parts.ts';
 import { smallScreen } from '../navigation.ts';
 import { run } from '../operation.ts';
 
@@ -96,7 +96,7 @@ const linesOf = (text: string): number => (smallScreen() ? linesSaid(text, Math.
 export function originalOf(email: EmailWithItsReply): Child {
   // As written whenever the email has HTML, in a frame as tall as what its text says, else its text; an image held back is said under it.
   if (email.hasHtml) return [MessageAsWritten(`/api/emails/${email.id}/html`, t('reading.frameTitle'), linesOf(email.bodyText)), email.hostedImagesHeld && Text({ small: true, muted: true }, t('reading.imagesHeld'))];
-  return email.bodyText ? MessageText(email.bodyText, t('reading.earlier')) : Text({ muted: true }, t('reading.erased'));
+  return email.bodyText ? MessageText(partsOfText(email.bodyText), t('reading.earlier')) : Text({ muted: true }, t('reading.erased'));
 }
 
 /** The draft kept for an email, in a step no reply is written from: there no row under the email resumes it, and it is read under the email it answers. */
