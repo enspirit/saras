@@ -1,0 +1,105 @@
+# Keys to a board, and what an AI agent that has one is told.
+
+# The name of a key: that of the agent it is for.
+BoardKeyName = String(n | 'boardKeys.nameRequired': !isBlank(n), trim(n) == n && length(n) <= 80)
+
+# For how many days a key is good.
+BoardKeyDays = Int(d | 'boardKeys.invalidDays': d >= 1 && d <= 365)
+
+# Where a key stands: it opens its board, its time is up, or its board changed since its member last confirmed it.
+BoardKeyState = String(s | s == 'open' || s == 'expired' || s == 'paused')
+
+# A key as the member who made it sees it: never what opens.
+BoardKey = {
+  id: Id,
+  name: BoardKeyName,
+  board: Id,
+  attributes: [String],
+  state: BoardKeyState,
+  createdAt: String,
+  expiresAt: String,
+  usedAt: String|Null
+}
+
+# The keys a member made.
+BoardKeys = [BoardKey]
+
+# What a member gives to make a key: the agent it is for, the board it opens, for how many days, and the
+# attributes whose value the agent may set, by their keys.
+BoardKeyGiven = { name: BoardKeyName, board: Id, days: BoardKeyDays, attributes: [String] }
+
+# A key just made, with what opens, told once.
+NewBoardKey = { key: BoardKey, secret: String }
+
+# A key, named by its number.
+BoardKeyNamed = { id: Id }
+
+# An attribute an agent may set, with the labels of its values.
+SettableAttribute = { key: String, name: String, values: [String] }
+
+# What a key opens.
+DelegatedBoard = { board: String, expiresAt: String, maySet: [SettableAttribute] }
+
+# What waits in answer to a conversation, or was last written: a member's draft, a reply that is leaving, one sent, or a proposal.
+DelegatedReply = String(r | r == 'draft' || r == 'leaving' || r == 'sent' || r == 'proposed')
+
+# The conversations of the board an agent asks for: those that hold the words searched, and how many at most.
+DelegatedAsked = { search :? String(s | length(s) <= 200), most :? Int(n | n >= 1 && n <= 100) }
+
+# A conversation in a few words. Its values are the label of each, by the name of its attribute.
+DelegatedConversation = {
+  id: Id,
+  title: String,
+  from: Correspondent,
+  date: String,
+  lastIsOurs: Bool,
+  emails: Int,
+  step: EmailStatus,
+  values: .,
+  reply: DelegatedReply|Null,
+  excerpt: String
+}
+
+# The conversations asked for, and how many there are.
+DelegatedConversations = { conversations: [DelegatedConversation], total: Int }
+
+# A conversation to read, and whether its emails are told with the earlier ones they repeat.
+DelegatedConversationAsked = { id: Id, whole :? Bool }
+
+# An email of a conversation, as an agent reads it.
+DelegatedEmail = {
+  id: Id,
+  from: Correspondent,
+  to: [Correspondent],
+  cc: [Correspondent],
+  date: String,
+  ours: Bool,
+  text: String,
+  shortened: Bool,
+  files: [AttachedFile]
+}
+
+# A conversation read, the oldest email first.
+DelegatedConversationRead = {
+  id: Id,
+  title: String,
+  from: Correspondent,
+  date: String,
+  lastIsOurs: Bool,
+  step: EmailStatus,
+  values: .,
+  reply: DelegatedReply|Null,
+  emails: [DelegatedEmail]
+}
+
+# A file of an email, by the number of the email and its place among the files, from 0.
+DelegatedFileNamed = { id: Id, index: Int(i | i >= 0) }
+
+# A reply an agent proposes to a conversation, as plain text: a blank line between two paragraphs.
+DelegatedReplyGiven = { id: Id, text: String(t | length(t) <= 100000) }
+
+# The email a proposal answers.
+DelegatedReplyProposed = { emailId: Id }
+
+# A value an agent gives a conversation, by its key or its label; none takes it away.
+DelegatedValueGiven = { id: Id, key: String, value: String|Null }

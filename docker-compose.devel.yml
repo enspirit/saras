@@ -57,6 +57,7 @@ services:
       - ./software/saras/src:/app/src
       - ./software/saras/shared:/app/shared
       - ./software/saras/web:/app/web
+      - ./software/saras/cli:/app/cli
       - ./software/saras/scripts:/app/scripts
       - ./software/saras/test:/app/test
       - ./software/saras/brands:/app/brands

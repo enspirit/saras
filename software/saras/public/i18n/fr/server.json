@@ -23,7 +23,8 @@
     "wrongCode": "Ce code n’est pas le bon, ou a déjà servi.",
     "signInExpired": "Cette connexion a pris trop de temps : recommencez avec votre mot de passe.",
     "resetInvalid": "Ce lien n’est plus valable : demandez-en un nouveau.",
-    "resetNotByEmail": "Ce serveur n’envoie pas d’email : demandez à un administrateur un lien vers un nouveau mot de passe."
+    "resetNotByEmail": "Ce serveur n’envoie pas d’email : demandez à un administrateur un lien vers un nouveau mot de passe.",
+    "keyOnly": "Cette clé n’ouvre rien : elle a été révoquée, a expiré, ou n’a jamais existé."
   },
   "invitation": {
     "invalid": "Invitation invalide ou expirée. Demandez-en une nouvelle à votre administrateur.",
@@ -140,7 +141,8 @@
     "invalidWriting": "Façon de préparer les réponses inconnue.",
     "invalidPuttingBack": "Remettre dans la boîte de réception se choisit ou non.",
     "invalidWorkflow": "Workflow inconnu.",
-    "invalidFurnishing": "Attribut de départ inconnu."
+    "invalidFurnishing": "Attribut de départ inconnu.",
+    "invalidBoardKeys": "Donner des clés à des agents IA est autorisé ou non."
   },
   "assist": {
     "nothingWritten": "Écrivez d’abord quelque chose : il n’y a rien à corriger ni à améliorer.",
@@ -180,5 +182,16 @@
     "valuesRequired": "Un choix a besoin d’au moins deux valeurs.",
     "systemFixed": "Le nom et les valeurs d’une propriété préconfigurée sont fixes.",
     "valueUnknown": "Ce n’est pas une valeur de cette propriété."
+  },
+  "boardKeys": {
+    "notAllowed": "Les administrateurs de cette organisation n’autorisent pas les agents IA.",
+    "paused": "Le tableau de cette clé a changé : la personne qui l’a créée doit la confirmer, dans les réglages.",
+    "notFound": "Clé introuvable.",
+    "nameRequired": "Une clé porte un nom : celui de l’agent à qui elle est destinée.",
+    "invalidDays": "Une clé est valable de 1 à 365 jours.",
+    "invalidAttributes": "Un agent peut remplir des propriétés de l’organisation, pas l’étape d’une conversation.",
+    "notSettable": "Cette clé ne permet pas à son agent de remplir cette propriété.",
+    "outside": "Aucune conversation de ce numéro sur le tableau de cette clé.",
+    "draftWaiting": "Un membre écrit une réponse à cette conversation : elle est laissée telle quelle."
   }
 }

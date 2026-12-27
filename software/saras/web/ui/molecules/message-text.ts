@@ -1,7 +1,11 @@
 import { h } from '../dom.ts';
 import { Prose } from '../atoms/text.ts';
-import { partsOfText } from '../text-parts.ts';
-import type { TextPart } from '../text-parts.ts';
+
+/** A part of an email's text: what it says, the signature under it, or what it quotes (shared/text-parts.ts). */
+interface TextPart {
+  kind: 'said' | 'signed' | 'quoted';
+  text: string;
+}
 
 /** Whether a quoted part is the history at the end, which nothing said follows. */
 const isHistory = (parts: TextPart[], index: number): boolean => parts.slice(index + 1).every((part) => part.kind !== 'said');
@@ -14,8 +18,7 @@ function shownPart(part: TextPart, index: number, parts: TextPart[], earlier: st
   return isHistory(parts, index) ? h('details', { class: 'message-text__earlier' }, h('summary', {}, earlier), quote) : quote;
 }
 
-/** An email's text, to be read: `earlier` names the earlier emails it carries, folded. */
-export function MessageText(text: string, earlier: string): HTMLDivElement {
-  const parts = partsOfText(text);
+/** An email's text, to be read, in its parts: `earlier` names the earlier emails it carries, folded. */
+export function MessageText(parts: TextPart[], earlier: string): HTMLDivElement {
   return h('div', { class: 'message-text' }, parts.map((part, index) => shownPart(part, index, parts, earlier)));
 }

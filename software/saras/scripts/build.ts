@@ -1,4 +1,4 @@
-// Builds what the browser loads into public/js/: the interface and its style sheets, bundled
+// Builds the tool an AI agent runs, and what the browser loads, into public/js/: the interface and its style sheets, bundled
 // and minified, and the translations, one file per language. `--watch` rebuilds on change.
 import { context } from 'esbuild';
 import type { BuildOptions } from 'esbuild';
@@ -49,6 +49,20 @@ const workerBundle = (mark: string): BuildOptions => ({
   logLevel: 'info',
 });
 
+/** The command-line tool of an AI agent, alone in one file it runs with Node.js, from anywhere. Served as /agent/saras.mjs. */
+const agentBundle: BuildOptions = {
+  absWorkingDir: fileURLToPath(root),
+  entryPoints: [{ in: 'cli/saras.ts', out: 'agent' }],
+  outdir: 'public/js',
+  outExtension: { '.js': '.mjs' },
+  bundle: true,
+  format: 'esm',
+  platform: 'node',
+  target: 'node20',
+  banner: { js: '#!/usr/bin/env node' },
+  logLevel: 'info',
+};
+
 /** The mark of an interface: a digest of the files written for it, in the order of their names. */
 function markOf(written: string[]): string {
   const digest = createHash('sha256');
@@ -78,5 +92,7 @@ const { metafile } = await building.rebuild();
 bundleTranslations();
 const worker = await context(workerBundle(markOf(Object.keys(metafile?.outputs ?? {}))));
 await worker.rebuild();
-if (watching) await Promise.all([building.watch(), worker.watch()]);
-else await Promise.all([building.dispose(), worker.dispose()]);
+const agent = await context(agentBundle);
+await agent.rebuild();
+const built = [building, worker, agent];
+await Promise.all(built.map((bundle) => (watching ? bundle.watch() : bundle.dispose())));

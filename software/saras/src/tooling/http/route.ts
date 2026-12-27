@@ -1,6 +1,7 @@
 // What a route is: an operation of the specification, or a method and a path under /api; who
 // may call it, and what it does with what it is given.
 import type { Request, Response } from 'express';
+import type { Delegate } from '../../domain/delegating/state/board-keys.ts';
 import type { Actor, World } from '../../domain/world.ts';
 import type { Fetch } from '../fetch.ts';
 
@@ -15,8 +16,8 @@ export type Handle<Input = never> = (http: Http, req: Request, res: Response, in
 
 interface Guarded {
   handle: Handle;
-  /** Who may call it: anyone, a signed-in member (the default), an administrator of their organisation, an operator of the installation, or the software, by its token. */
-  for?: 'visitors' | 'members' | 'administrators' | 'operators' | 'software';
+  /** Who may call it: anyone, a signed-in member (the default), an administrator of their organisation, an operator of the installation, the software, by its token, or an AI agent, by the key to a board a member gave it. */
+  for?: 'visitors' | 'members' | 'administrators' | 'operators' | 'software' | 'agents';
 }
 
 /** A route of the specification: its entry, and the type of its input, are the operation's there. */
@@ -34,6 +35,9 @@ export type Route = Specified | Unspecified;
 
 /** Who a request is made by: the person, the organisation their session acts in, and their membership of it. */
 export const actorOf = (req: Request): Actor => ({ member: req.user, membership: req.membership, organization: req.org });
+
+/** Which AI agent a request is made by: the member who gave it its key, and what that key opens. */
+export const delegateOf = (req: Request): Delegate => req.delegate;
 
 /** Where a request comes from: what the brake on guessing counts by. */
 export const originOf = (req: Request): string => req.ip || '';

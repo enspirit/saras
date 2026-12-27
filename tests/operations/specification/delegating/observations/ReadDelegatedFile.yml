@@ -1,0 +1,38 @@
+name: ReadDelegatedFile
+agent: Assistant
+entry: GET /api/agent/emails/:id/files/:index
+description: >-
+  Hands an AI agent a file attached to an email of a conversation of its board,
+  read again from its mailbox. The answer is the file itself, not JSON.
+input: DelegatedFileNamed
+
+ReqPre:
+  - (x) the key opens its board - not revoked, not expired
+  - (x) the board filters as when the member last confirmed the key
+  - (x) the organisation of who gave the key allows keys
+  - ( ) the conversation of the email is on the board of the key, now
+  - ( ) the email is not past its retention, its mailbox answers, is of a kind that hands files over, and has the file still
+ReqPost:
+  - ( ) the file is handed over as the mailbox holds it, to be saved, never opened
+  - ( ) nothing of the file is kept
+
+examples: []
+
+counterexamples:
+  - when: the organisation allows keys no more
+    for: the organisation of who gave the key allows keys
+    given: test/board-keys-forbidden, as assistant
+    input: { id: 1001, index: 0 }
+    then: 403 boardKeys.notAllowed
+
+  - when: the member may open the file, and the board does not hold its conversation
+    for: the conversation of the email is on the board of the key, now
+    given: test/board-keys, as assistant
+    input: { id: 1017, index: 0 }
+    then: 404 boardKeys.outside
+
+  - when: the email has no file
+    for: the email is not past its retention, its mailbox answers, is of a kind that hands files over, and has the file still
+    given: test/board-keys, as assistant
+    input: { id: 1001, index: 0 }
+    then: 404 emails.attachmentNotFound

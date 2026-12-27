@@ -42,6 +42,11 @@ const configure: Configure = ({ env, dbagent }) => {
     // scheme world.yml names). The stack requires no second factor: a sign-in that waits for one
     // is a Background's, and the browser of who it is for is given its cookie.
     signIn: async (browser, actor, name) => {
+      // An AI agent, by the key a member gave it, whose hash the Background holds.
+      if (typeof actor.key === 'string') {
+        browser.header('authorization', `Bearer ${actor.key}`);
+        return;
+      }
       if (actor.scheme === 'bearer') {
         browser.header('authorization', `Bearer ${env('SOFTWARE_TOKEN')}`);
         return;

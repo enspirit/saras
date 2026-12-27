@@ -23,6 +23,8 @@ import { PROMPTS } from './prompts.ts';
 import { checkOf } from './inputs.ts';
 import type { Check } from './inputs.ts';
 import { HttpError, tellRefusal, unknownRoute } from './refusals.ts';
+import { AGENTS, agentsOnly } from './agents.ts';
+import { BOARD_KEYS } from './board-keys.ts';
 import { COMPOSING } from './composing.ts';
 import { REPLYING } from './replying.ts';
 import type { Http, Route } from './route.ts';
@@ -34,7 +36,7 @@ import { readSpecification } from '../specification.ts';
 import type { Specification, Specified } from '../specification.ts';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../../../public', import.meta.url));
-export const ROUTES: Route[] = [...ACCESS, ...SETTINGS, ...MAILBOXES, ...PROMPTS, ...MEMBERS, ...EMAILS, ...THREADS, ...REPLYING, ...COMPOSING, ...BOARDS, ...RULES, ...ATTRIBUTES, ...ADMINISTRATION, ...SOFTWARE];
+export const ROUTES: Route[] = [...ACCESS, ...SETTINGS, ...MAILBOXES, ...PROMPTS, ...MEMBERS, ...EMAILS, ...THREADS, ...REPLYING, ...COMPOSING, ...BOARDS, ...RULES, ...ATTRIBUTES, ...ADMINISTRATION, ...BOARD_KEYS, ...AGENTS, ...SOFTWARE];
 
 /** A route where it is mounted: its method and path, and the check of what it is given, for an operation of the specification. */
 type Mounted = Route & Pick<Specified, 'method' | 'path'> & { check?: Check };
@@ -65,6 +67,8 @@ function serveInterface(app: Express, config: Config): void {
   // What installs the interface on a device, and what keeps it there (decision 0101): each is asked for again at every visit.
   app.get('/manifest.webmanifest', (_req, res) => void res.type('application/manifest+json').set('cache-control', 'no-cache').json(manifestOf(brandSaid(brands))));
   app.get('/sw.js', (_req, res) => void res.set('cache-control', 'no-cache').sendFile(resolve(PUBLIC_DIR, 'js/worker.js')));
+  // The command-line tool an AI agent runs with the key it was given (cli/saras.ts).
+  app.get('/agent/saras.mjs', (_req, res) => void res.type('text/javascript').set('cache-control', 'no-cache').sendFile(resolve(PUBLIC_DIR, 'js/agent.mjs')));
   if (config.brandDir) app.use('/brand', express.static(resolve(config.brandDir)));
   app.use(express.static(PUBLIC_DIR));
 }
@@ -73,6 +77,7 @@ function serveInterface(app: Express, config: Config): void {
 function guardsOf(route: Route, http: Http): RequestHandler[] {
   if (route.for === 'visitors') return [];
   if (route.for === 'software') return [softwareOnly(http.world.config.softwareToken)];
+  if (route.for === 'agents') return [agentsOnly(http.world)];
   const members = membersOnly(http.world);
   if (route.for === 'administrators') return [members, administratorsOnly];
   return route.for === 'operators' ? [members, operatorsOnly] : [members];

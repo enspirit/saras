@@ -1,0 +1,62 @@
+name: SetDelegatedValue
+agent: Assistant
+entry: PUT /api/agent/conversations/:id/values/:key
+description: >-
+  An AI agent gives a conversation of its board a value for an attribute its
+  key lets it set, or takes it away: a priority, say. The value is named by its
+  key or by its label, in any case.
+input: DelegatedValueGiven
+output: Done
+
+DomPre:
+  - ( ) the conversation is on the board of the key, now
+DomPost:
+  - (x) it has this value, or none: >-
+      output.ok && (input.value != null || seenBy.member.valueOf(input.id, input.key) == null)
+ReqPre:
+  - (x) the key opens its board - not revoked, not expired
+  - (x) the board filters as when the member last confirmed the key
+  - (x) the organisation of who gave the key allows keys
+  - (x) the key lets its agent set this attribute: input.key == '1001'
+  - ( ) the value is one the attribute has
+ReqPost:
+  - (x) every conversation stands where it stood: >-
+      map(seenBy.member.emails, e ~> e.status) == map(old.seenBy.member.emails, e ~> e.status)
+
+examples:
+  - when: the agent says a conversation is urgent, by the label of the value
+    given: test/board-keys, as assistant
+    input: { id: 1001, key: "1001", value: high }
+    then: 200
+    and:
+      - it is High for every member: "seenBy.admin.valueOf(1001, '1001') == {value: '1'}"
+
+  - when: the agent takes the value away
+    given: test/board-keys, as assistant
+    input: { id: 1001, key: "1001", value: null }
+    then: 200
+
+counterexamples:
+  - when: the organisation allows keys no more
+    for: the organisation of who gave the key allows keys
+    given: test/board-keys-forbidden, as assistant
+    input: { id: 1001, key: "1001", value: high }
+    then: 403 boardKeys.notAllowed
+
+  - when: the conversation is not on the board
+    for: the conversation is on the board of the key, now
+    given: test/board-keys, as assistant
+    input: { id: 1016, key: "1001", value: high }
+    then: 404 boardKeys.outside
+
+  - when: its key does not let it set the topic, which the board filters on
+    for: the key lets its agent set this attribute
+    given: test/board-keys, as assistant
+    input: { id: 1001, key: "1002", value: Sales }
+    then: 403 boardKeys.notSettable
+
+  - when: the attribute has no such value
+    for: the value is one the attribute has
+    given: test/board-keys, as assistant
+    input: { id: 1001, key: "1001", value: enormous }
+    then: 400 attributes.valueUnknown

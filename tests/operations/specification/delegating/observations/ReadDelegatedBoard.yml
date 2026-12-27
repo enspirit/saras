@@ -1,0 +1,28 @@
+name: ReadDelegatedBoard
+agent: Assistant
+entry: GET /api/agent/board
+description: >-
+  Tells an AI agent what its key opens: the name of the board, until when, and
+  the attributes it may set, each with its values.
+output: DelegatedBoard
+
+ReqPre:
+  - (x) the key opens its board - not revoked, not expired
+  - (x) the board filters as when the member last confirmed the key
+  - (x) the organisation of who gave the key allows keys
+ReqPost:
+  - ( ) nothing is told of another board, nor of who gave the key
+
+examples:
+  - when: the agent of milo asks
+    given: test/board-keys, as assistant
+    then: 200
+    and:
+      - it opens Billing, and may set the priority: >-
+          output.board == 'Billing' && map(output.maySet, a ~> a.key) == ['1001'] && first(output.maySet).values == ['High', 'Normal', 'Low']
+
+counterexamples:
+  - when: the organisation allows keys no more
+    for: the organisation of who gave the key allows keys
+    given: test/board-keys-forbidden, as assistant
+    then: 403 boardKeys.notAllowed

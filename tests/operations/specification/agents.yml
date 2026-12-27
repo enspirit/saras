@@ -40,6 +40,13 @@ agents:
       expiring sessions, erasing what is past retention, fetching every watched
       mailbox, when its clock says so or when it is asked, and nothing else.
 
+  # Not a person, and not the AI of saras: it calls the front door with the key to a board that a
+  # member gave it, and no session. What it may ask is no part of what a member may.
+  - name: Assistant
+    description: >-
+      An AI agent a member gave a key to one of their boards: it reads the
+      conversations of that board and proposes replies, and does nothing else.
+
   - name: Administrator
     description: >-
       A member who also invites and removes members, connects shared mailboxes,

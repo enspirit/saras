@@ -1,0 +1,13 @@
+# What the operations of delegating say in the same words. Where a key stands is read of milo, who gave
+# every key the suite knows: `world.requester.opens` is the number of the requester's.
+
+- description: the key opens its board - not revoked, not expired
+  formaldef: any(seenBy.member.boardKeys, k ~> k.id == world.requester.opens && k.state != 'expired')
+  violated: as assistantLate -> 401 auth.keyOnly
+
+- description: the board filters as when the member last confirmed the key
+  formaldef: "!any(seenBy.member.boardKeys, k ~> k.id == world.requester.opens && k.state == 'paused')"
+  violated: as assistantPaused -> 403 boardKeys.paused
+
+- description: the organisation of who gave the key allows keys
+  formaldef: seenBy.member.myOrganization.boardKeys

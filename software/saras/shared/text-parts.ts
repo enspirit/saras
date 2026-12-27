@@ -1,5 +1,5 @@
 // An email's text cut into what its sender says, what it quotes and how it is signed: a pure
-// decision, beside the components, which the tests read without a browser.
+// decision, read by the page of a conversation and by what an agent is told, which the tests read without a browser.
 
 /** What a stretch of an email's text is: what its sender says, what it quotes of earlier emails, or how it is signed. */
 export type TextKind = 'said' | 'quoted' | 'signed';

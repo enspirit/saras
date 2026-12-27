@@ -1,0 +1,10 @@
+# Held by delegating.
+- name: boardKeys
+  description: >-
+    The keys who looks gave AI agents, each to one board. In the database,
+    those of every member: that of what opens only a hash is kept.
+  item: boardKey(id)
+  web: GET /api/board-keys -> BoardKeys
+  db:
+    table: board_keys
+    attributes: [user_id, board_id, token_hash, {settable_json: settable}]

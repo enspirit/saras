@@ -1,0 +1,57 @@
+name: ListDelegatedConversations
+agent: Assistant
+entry: GET /api/agent/conversations
+description: >-
+  Tells an AI agent the conversations of the board its key opens, the most
+  recent first, each in a few words: thirty at most, unless it says how many;
+  those that hold every word searched, when it searches.
+input: DelegatedAsked
+output: DelegatedConversations
+
+ReqPre:
+  - (x) the key opens its board - not revoked, not expired
+  - (x) the board filters as when the member last confirmed the key
+  - (x) the organisation of who gave the key allows keys
+ReqPost:
+  - (x) as many as asked at most, the most recent first: >-
+      count(output.conversations) <= (input.most | 30)
+      && map(output.conversations, c ~> c.date) == reverse(sort(map(output.conversations, c ~> c.date)))
+  - (x) how many there are is told, whatever is asked: output.total >= count(output.conversations)
+  - (x) each is one the board shows the member who gave the key: >-
+      all(output.conversations, c ~> any(old.seenBy.member.emails, e ~> e.subject == c.title))
+
+examples:
+  - when: the agent asks for its board
+    given: test/board-keys, as assistant
+    input: {}
+    then: 200
+    and:
+      - it is told as many as the board shows milo: output.total == old.seenBy.member.board(1001).count
+
+  - when: the agent searches what no conversation of its board says
+    given: test/board-keys, as assistant
+    input: { search: "winter sale" }
+    then: 200
+    and:
+      - nothing is told, though milo has such an email: >-
+          output.total == 0 && any(old.seenBy.member.emails, e ~> contains(lower(e.subject), 'winter sale'))
+
+  - when: the agent asks for one
+    given: test/board-keys, as assistant
+    input: { most: 1 }
+    then: 200
+    and:
+      - one is told, of two: count(output.conversations) == 1 && output.total == 2
+
+counterexamples:
+  - when: the organisation allows keys no more
+    for: the organisation of who gave the key allows keys
+    given: test/board-keys-forbidden, as assistant
+    input: {}
+    then: 403 boardKeys.notAllowed
+
+  - when: the agent asks for more than it may
+    for: DelegatedAsked
+    given: test/board-keys, as assistant
+    input: { most: 1000 }
+    then: 400 request.invalid

@@ -1,3 +1,4 @@
+import type { Delegate } from '../../domain/delegating/state/board-keys.ts';
 import type { MembershipRow, UserRow } from '../../domain/model/member.ts';
 import type { OrganizationRow } from '../../domain/model/organization.ts';
 
@@ -15,6 +16,8 @@ declare global {
       membership: MembershipRow;
       /** The organisation the session acts in: nothing outside it is reachable. */
       org: OrganizationRow;
+      /** The AI agent who asks, by the key a member gave it: on the routes of agents only, which know no session. */
+      delegate: Delegate;
     }
   }
 }
