@@ -1,7 +1,12 @@
 // An AI agent, with the key to a board a member gave it: what it reads and writes there, what stays shut to it, and what
-// closes the door (decisions 0160, 0161).
+// closes the door (decisions 0160, 0161). By the API, then by the command-line tool.
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join as path } from 'node:path';
 import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { MOUNTED } from '../../src/tooling/http/server.ts';
 import { startLogging } from '../../src/tooling/log.ts';
 import { createClient, join } from '../support/client.ts';
@@ -121,6 +126,27 @@ test('it sets what its key says, and nothing else', async () => {
   assert.equal((await agent('PUT', `/emails/${email}/attributes/${priority}`, { value: '1' })).status, 200);
   assert.equal((await alice('GET', `/emails/${email}`)).body.attributes[priority].value, '1');
   assert.deepEqual(await refused(agent('PUT', `/emails/${email}/attributes/status`, { value: 'closed' })), [403, 'boardKeys.notSettable']);
+});
+
+test('the command-line tool reads, saves the files, and stops at the board', async () => {
+  const folder = await mkdtemp(path(tmpdir(), 'saras-agent-'));
+  const run = (...args: string[]): Promise<string> => new Promise((said) =>
+    execFile(process.execPath, [fileURLToPath(new URL('../../cli/saras.ts', import.meta.url)), ...args], { cwd: folder, env: { SARAS_URL: stack.url, SARAS_KEY: secret } }, (_error, out, err) => said(out + err)));
+  try {
+    assert.match(await run('list'), /Security report[\s\S]+1 of 1/);
+    assert.match(await run('read', String(report)), /Three findings/);
+    await run('files', String(report), 'saved');
+    const [saved = ''] = await readdir(path(folder, 'saved'));
+    assert.match(saved, /^\d+-1-[^/]*findings\.json$/);
+    assert.equal((await readFile(path(folder, 'saved', saved), 'utf8')).trim(), '{"findings":3}');
+    assert.match(await run('set', String(report), 'priority', 'low'), /^Set/);
+    assert.match(await run('read', String(report)), /Priority: Low/);
+    assert.match(await run('set', String(report), 'priority', 'Enormous'), /takes: High, Low, or none/);
+    assert.match(await run('board'), /Board: Security[\s\S]+May set Priority: High, Low/);
+    assert.match(await run('read', String(elsewhere.thread)), /Email not found/);
+  } finally {
+    await rm(folder, { recursive: true });
+  }
 });
 
 test('a board that changes pauses its key until its member confirms it', async () => {

@@ -5,7 +5,7 @@ saras is a self-hosted web tool to answer email with the help of AI. One Node.js
 ## The map
 
 ```
-software/saras/     the server and its interface: src/ (domain, tooling), web/, shared/, public/, test/
+software/saras/     the server and its interface: src/ (domain, tooling), web/, cli/ (the tool of AI agents), shared/, public/, test/
 software/storage/   the seeds of the stack's database (dbagent): data/empty, data/demo, data/test
 world/mailbox/      a member's mailbox, as the stack meets it (IMAP + SMTP, sample emails)
 world/fakesmtp/     the outgoing mail server of the stack (delivers nothing)

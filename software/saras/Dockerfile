@@ -30,12 +30,13 @@ COPY software/saras/scripts ./scripts
 COPY software/saras/shared ./shared
 COPY software/saras/src ./src
 COPY software/saras/web ./web
+COPY software/saras/cli ./cli
 COPY software/saras/public ./public
 COPY software/saras/brands ./brands
 COPY software/saras/test ./test
 COPY tests/operations/specification ./specification
 
-# --- build: bundle what the browser loads (web/, shared/, the style sheets and
+# --- build: bundle the tool of AI agents (cli/) and what the browser loads (web/, shared/, the style sheets and
 # the translations -> public/js/), once ---------------------------------------
 FROM sources AS build
 RUN npm run build

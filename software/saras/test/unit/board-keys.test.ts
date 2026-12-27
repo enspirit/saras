@@ -1,6 +1,10 @@
-// Who may do what, and the keys to a board: when one opens, what it lets do, what it keeps to.
+// Who may do what, and the keys to a board: when one opens, what it lets do, what it keeps to; how a conversation is told to an agent, and what the
+// command-line tool lets reach a terminal and a folder.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { accessOf } from '../../cli/asking.ts';
+import { fileNamed, harmless } from '../../cli/telling.ts';
+import { answered, labelled, textWithoutHistory, valueNamed } from '../../cli/shortening.ts';
 import { mayDo, permissionsOf } from '../../src/domain/access/computations/permissions.ts';
 import type { Permission } from '../../src/domain/access/computations/permissions.ts';
 import { withinBoard } from '../../src/domain/boards/computations/within-board.ts';
@@ -44,4 +48,43 @@ test('a key keeps to its board, whose conditions are numbered after those before
   const { sql, params } = withinBoard({ organization, key: { id: 1, name: '', board: 2, filter: { attributes: { status: ['sort'] } }, settable: [] } }, 5);
   assert.deepEqual(params, [7, ['sort']]);
   assert.match(sql.join(' AND '), /^e\.thread_ref IN \(SELECT .+ o\.org_id = \$5\) AND .+t\.status = ANY\(\$6\)/s);
+});
+
+test('a reply answers the newest email that is not ours', () => {
+  const emails = ['them', 'them', 'us'].map((side, id) => ({ id, side: side as 'us' }));
+  assert.deepEqual([answered(emails).id, answered(emails.slice(2)).id], [1, 2]);
+});
+
+test('a value is named by its key, or by its label in any case', () => {
+  const priority = { values: [{ key: '1', label: 'High' }, { key: '2', label: '1' }] } as Parameters<typeof valueNamed>[0];
+  assert.deepEqual(['1', ' hIGH ', 'enormous'].map((given) => valueNamed(priority, given)), ['1', '1', undefined]);
+});
+
+test('values are told by their labels; what the organisation has no more is not told', () => {
+  const attributes = [{ key: '12', name: 'Priority', values: [{ key: '1', label: 'High' }], system: false }, { key: 'status', name: 'Stands in', values: [{ key: '1', label: 'To sort' }], system: true }] as Parameters<typeof labelled>[0];
+  assert.deepEqual(labelled(attributes, { 12: { value: '1' }, 13: { value: '1' } }), { Priority: 'High' });
+  assert.deepEqual(labelled(attributes, { 12: { value: '9' } }), {});
+});
+
+test('an email is told without the history it ends with; the first of a conversation, and one that only quotes, whole', () => {
+  const answered = 'Yes, on Monday.\n\nOn 1 Dec 2026, Ana wrote:\n> When?\n> Ana';
+  assert.equal(textWithoutHistory(answered, true), answered);
+  assert.equal(textWithoutHistory(answered, false), 'Yes, on Monday.');
+  assert.equal(textWithoutHistory('> When?', false), '> When?');
+  assert.equal(textWithoutHistory('Nothing quoted.', false), 'Nothing quoted.');
+  assert.match(textWithoutHistory('> When?\n\nOn Monday.\n\n> Where?\n> Ana', false), /> When\?[\s\S]+On Monday\./, 'what is answered in the middle of a quotation keeps it');
+});
+
+test('the tool lets no email act on a terminal, nor a file name a path', () => {
+  assert.equal(harmless('a\u001b[2Jb\u0007\r\nc\td\u202ee'), 'a[2Jb\nc\tde');
+  assert.equal(fileNamed(12, 0, '../../.ssh/authorized_keys'), '12-1-.._.._.ssh_authorized_keys');
+  assert.equal(fileNamed(12, 1, 'rapport été.pdf'), '12-2-rapport été.pdf');
+  assert.equal(fileNamed(12, 2, '\u0000'), '12-3-file');
+});
+
+test('a key travels encrypted, unless to this machine', () => {
+  const access = (SARAS_URL: string) => (): unknown => accessOf({ SARAS_URL, SARAS_KEY: 'k' });
+  assert.deepEqual(access('https://inbox.example/app')(), { origin: 'https://inbox.example', key: 'k' });
+  assert.doesNotThrow(access('http://localhost:7230'));
+  for (const refused of ['http://inbox.example', 'ftp://inbox.example', 'inbox', '']) assert.throws(access(refused), refused);
 });

@@ -7,5 +7,5 @@
     "lib": ["ES2023"],
     "types": ["node"]
   },
-  "include": ["src", "shared", "test", "scripts"]
+  "include": ["src", "cli", "shared", "test", "scripts"]
 }

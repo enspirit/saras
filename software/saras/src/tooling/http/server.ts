@@ -66,6 +66,8 @@ function serveInterface(app: Express, config: Config): void {
   // What installs the interface on a device, and what keeps it there (decision 0101): each is asked for again at every visit.
   app.get('/manifest.webmanifest', (_req, res) => void res.type('application/manifest+json').set('cache-control', 'no-cache').json(manifestOf(brandSaid(brands))));
   app.get('/sw.js', (_req, res) => void res.set('cache-control', 'no-cache').sendFile(resolve(PUBLIC_DIR, 'js/worker.js')));
+  // The command-line tool an AI agent runs with the key it was given (cli/saras.ts).
+  app.get('/agent/saras.mjs', (_req, res) => void res.type('text/javascript').set('cache-control', 'no-cache').sendFile(resolve(PUBLIC_DIR, 'js/agent.mjs')));
   if (config.brandDir) app.use('/brand', express.static(resolve(config.brandDir)));
   app.use(express.static(PUBLIC_DIR));
 }
